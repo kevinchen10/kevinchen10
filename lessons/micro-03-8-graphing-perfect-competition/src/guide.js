@@ -102,7 +102,7 @@
     background: [
       'The loss rectangle at $10 is exactly $14, the fixed cost: at the shut-down price revenue just covers variable cost, so the loss is the fixed cost. Above $10 the loss is smaller than the fixed cost; that is the whole rule.',
       'The violet band in the shut-down drag is the area between AVC and ATC up to Q: AFC × Q = FC, always $14, whatever Q.',
-      'Every loss the lesson prints is the cost table\'s whole-bushel value: $8 at 3 or at 4 bushels when the price is $12, $14 at $10, about $17 at $9, $20 at $8 and $24 at $6, always worse than the $14 shut-down loss below $10 and better above it. The rectangle at 3½ bushels is drawn from the smooth curves, so its area is a little under $8.',
+      'Every loss the lesson prints is the cost table\'s whole-bushel value: $8 at 3 or at 4 bushels when the price is $12, $14 at $10, $17 at $9, $20 at $8 and $24 at $6, always worse than the $14 shut-down loss below $10 and better above it. The rectangle at 3½ bushels is drawn from the smooth curves, so its area is a little under $8.',
       'A farmer who cut his cotton crop when ethanol raised corn prices moved up his supply curve (his MC), and his costs rose with it as fertilizer and fuel got dearer.',
       'More for the teacher: a lobster shack that opens only in summer (the price covers AVC only then), and a graph with TR $1,000, TC $750 and profit $250 (profit is the rectangle between price and ATC).',
       'The your-turn\'s second part: with a fixed cost of $6,000, a $10,000 loss means revenue falls $4,000 short of variable cost, so shut down now (losing $6,000 instead of $10,000) and exit.',

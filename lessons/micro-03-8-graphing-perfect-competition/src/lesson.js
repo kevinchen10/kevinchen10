@@ -47,6 +47,7 @@
   // ---------------------------------------------------------------- the firm's panel: axes, MC and ATC (AVC from its own beat), one price line
   const REGION = (pad2 = 0.5) => S.ax.region(pad2);
   function panel(ctx, o = {}) {
+    S.nar = !!ctx.narrow;
     S.ax = FIG.axes(ctx.scene);
     S.mc = S.ax.curve('mc', { schedule: SCH, color: K.mc });
     S.atc = S.ax.curve('atc', { schedule: SCH, color: K.atc });
@@ -64,6 +65,11 @@
     const lab = S.pl.mobs[1], pl = S.pl;
     lab.addUpdater(() => lab.setContent(`\\mathrm{P}=${MICRO.fmtTex(pl.p())}`));
     lab.setContent(`\\mathrm{P}=${MICRO.fmtTex(p)}`);
+    // the label sits above the line at the right edge; when the end of ATC or AVC (and its name) is in that spot, it drops below the line instead
+    lab.addUpdater(() => {
+      const v = pl.p(), hit = (lo, hi) => { for (let q = 6.8; q <= 7.21; q += 0.2) for (const k of S.avc ? ['atc', 'avc'] : ['atc']) { const c = SCH.at(k, q); if (c > lo && c < hi) return true; } return false; };
+      if (hit(v + 0.2, v + 3.6) && !hit(v - 3.6, v - 0.2)) lab.dy = -lab.dy;
+    });
     return S.pl;
   }
   // the gray name of a break-even or shut-down mark, under its dashed line at the right of the graph
@@ -74,11 +80,13 @@
     S.out = S.ax.dots([() => [qOut(), S.pl.p()]], { color: K.text });
     return S.out;
   }
-  // the profit or loss rectangle; its labels sit 72% of the way along (the kit centers them, which at $18 lands on the ATC curve)
+  // the profit or loss rectangle; its labels sit 45% of the way along (the kit centers them, which at $18 lands on C)
   function rectOf() {
     S.rect = MICRO.profitRect(S.ax, { p: () => S.pl.p(), q: qOut, atc: (q) => SCH.at('atc', q) });
-    const at = () => { const q = qOut(); if (!(q > 0)) return [-1e4, -1e4]; const w = S.ax.w([0.72 * q, (S.pl.p() + SCH.at('atc', q)) / 2]); return w; };
+    const at = () => { const q = qOut(); if (!(q > 0)) return [-1e4, -1e4]; const w = S.ax.w([(S.pl.p() > SCH.at('atc', q) ? 0.45 : 0.55) * q, (S.pl.p() + SCH.at('atc', q)) / 2]); return w; };
     for (const m of S.rect.mobs.slice(1)) m.at = at;
+    // on a phone the rectangle is only about 15 px tall: its one label is the number, centered in it (the word is in the caption and the readout)
+    if (S.nar) { const [, nm, nv] = S.rect.mobs; if (nm) nm.addUpdater(() => { if (S.rect.kind() !== 'break-even') nm.vis = 0; }); if (nv) nv.addUpdater(() => { nv.dy = 0; }); }
     // the printed number is the cost table's whole-bushel value, never a smooth-curve value the table would disagree with
     const num = S.rect.mobs[2];
     if (num) num.addUpdater(() => {
@@ -202,7 +210,7 @@
 
   beat('rect-formula', {
     learn: 'In symbols, profit = TR − TC. Per bushel that\'s P − ATC, so profit = (P − ATC) × Q: height times width.',
-    teach: 'Profit is height times width.',
+    teach: 'Watch it become height × width.',
     ask: 'What is the profit rectangle\'s formula?',
     answer: 'Profit = TR − TC. Per bushel that is P − ATC, so profit = (P − ATC) × Q: the rectangle\'s height times its width.',
   }, async (ctx) => {
@@ -504,7 +512,9 @@
     S.card = cardOf(ctx, { name: 'Shut-down price', text: 'The shut-down price is the lowest point of AVC. Below it no output covers variable cost, so the firm stops for now. At or above it, it produces where P = MC.' }, { place: 'bottom' });
     await ctx.play(cam(ctx, REGION(), ins(S.eqs.inset(), S.card.inset()), 0.6));
     await ctx.play(S.pl.toP(10, { runTime: 0.8 }));
+    const before = new Set(S.pl.mobs);
     await ctx.play(S.pl.mark('shutDown', { label: '' }));
+    S.sdMarks = S.pl.mobs.filter((m) => !before.has(m));
     S.sdT = markName(ctx, 'shut-down price', 8.4);
     await ctx.play(FadeIn(S.sdT, { runTime: 0.5 }));
     const tr = ab('TR'), vc = ab('VC'), p = ab('P'), avc = ab('AVC');
@@ -530,13 +540,15 @@
   });
 
   beat('resolve', {
-    learn: `Back to ${usd('12')}: growing about 3½ bushels loses ${usd('8')}, but shutting down loses the whole ${usd('14')}. So the farm keeps growing.`,
+    learn: `Back to ${usd('12')}: B is between 3 and 4 bushels; either loses ${usd('8')} (${usd('36')} − ${usd('44')} or ${usd('48')} − ${usd('56')}). Shutting down loses ${usd('14')}: keep growing.`,
     teach: 'Compare your guess with the blue answer.',
     ask: 'At $12, should the farm stop growing?',
     answer: 'No: keep growing. At $12 it grows 3½ bushels (B) and loses $8 by the table, while shutting down loses the whole $14. The hook\'s answer was "Keep growing, even at a loss".',
   }, async (ctx) => {
     paint(ctx);
     ctx.say();
+    // the shut-down mark has done its job: at $12 the price label sits below the line, where the dashed $10 line and its name would run through it
+    await ctx.play(fade(S.sdT, S.sdMarks));
     const w = (S.hookW = options(ctx, HOOK));
     await ctx.play(cam(ctx, REGION(), ins(S.ro.inset(), { bottom: w.inset().bottom }), 0.6));
     await ctx.play(S.pl.toP(12, { runTime: 1.2 }));
@@ -655,8 +667,11 @@
     S.rise = false;
     await bring(ctx, { avc: true, p: 12 });
     const u = ctx.narrow ? 13 : 16;
-    S.tags = [Text('for years', { at: S.ax.w([6.3, 9.4]), size: u + 1, color: K.muted, z: 22 }), Text('tractor: sold', { at: S.ax.w([6.3, 7.0]), size: u + 1, color: K.fc, z: 22 }),
-      Text('fixed cost $0: out of the industry', { at: S.ax.w([5.9, 4.6]), size: u, color: K.muted, z: 22 })];
+    // on a phone the plot is small: the three notes stack below the graph instead of over its curves
+    const at = ctx.narrow ? [[5, -3.8], [5, -4.6], [5, -5.4]] : [[6.3, 6.6], [6.3, 5.0], [5.9, 3.4]];
+    const w = (k) => (ctx.narrow ? at[k] : S.ax.w(at[k]));
+    S.tags = [Text('for years', { at: w(0), size: u + 1, color: K.muted, z: 22 }), Text('tractor: sold', { at: w(1), size: u + 1, color: K.fc, z: 22 }),
+      Text('fixed cost $0: out of the industry', { at: w(2), size: u, color: K.muted, z: 22 })];
     await ctx.play(LaggedStart(S.tags.map((t) => FadeIn(t, { runTime: 0.5 })), { lagRatio: 0.5, runTime: 1.8 }));
   });
 
@@ -670,7 +685,7 @@
     ctx.say();
     await ctx.play(AnimGroup([fade(S.tags), S.pl.toP(18, { runTime: 1.2 })]));
     const u = ctx.narrow ? 13 : 16;
-    S.tags = [Text('for years', { at: S.ax.w([0.95, 20.2]), size: u + 1, color: K.muted, z: 22 })];
+    S.tags = [Text('for years', { at: ctx.narrow ? [5, -3.8] : S.ax.w([0.95, 20.2]), size: u + 1, color: K.muted, z: 22 })];
     S.farms = FIG.farms(ctx, [6.6, 0.45]);
     await ctx.play(FadeIn(S.tags, { runTime: 0.5 }));
     await ctx.play(S.farms.show());
@@ -680,11 +695,11 @@
     learn: `Two prices sum it up. Above the break-even price, ${usd('14')}, a profit; below it, a loss. Below the shut-down price, ${usd('10')}, stop now.`,
     teach: 'Read the card.',
     ask: 'What are the two prices to know?',
-    answer: 'Break-even price = lowest ATC ($14): above it a profit, below it a loss. Shut-down price = lowest AVC ($10): below it, stop producing now.',
+    answer: 'Break-even price = lowest ATC ($14): above it a profit, and in the long run new firms enter; below it a loss, and firms exit. Shut-down price = lowest AVC ($10): below it, stop producing now.',
   }, async (ctx) => {
     paint(ctx, ['ATC', 'AVC']);
     ctx.say();
-    S.card = cardOf(ctx, { name: 'Two prices to know', text: `Break-even price = lowest ATC (${usd('14')}): above it a profit, below it a loss. Shut-down price = lowest AVC (${usd('10')}): below it, stop producing now.` }, { place: 'bottom' });
+    S.card = cardOf(ctx, { name: 'Two prices to know', text: `Break-even price = lowest ATC (${usd('14')}): above it a profit, and in the long run new firms enter; below it a loss, and firms exit. Shut-down price = lowest AVC (${usd('10')}): below it, stop producing now.` }, { place: 'bottom' });
     await ctx.play(AnimGroup([fade(S.tags, S.farms && S.farms.mobs), cam(ctx, REGION(), S.card.inset(), 0.6), S.pl.toP(12, { runTime: 1.0 })]));
     await ctx.play(AnimGroup([S.pl.mobs[0], S.pl.mobs[1]].map((m) => FadeOut(m, { runTime: 0.4 }))));
     await ctx.play(S.pl.mark('breakEven', { label: '' }));
@@ -733,13 +748,14 @@
     paint(ctx, ['TR', 'VC', 'FC']);
     ctx.say();
     await ctx.play(S.ytW.hide());
-    S.eqs = eqsOf(ctx, { maxNarrow: 2, width: 360 });
+    S.eqs = eqsOf(ctx, { maxNarrow: 3, width: 360 });
     await ctx.play(cam(ctx, [1.2, 1.4, 8.8, 4.8], S.eqs.inset(), 0.6));
     const tr = ab('TR'), vc = ab('VC'), fc = ab('FC');
     await ctx.play(S.eqs.add(`\\text{Profit} = (${tr} - ${vc}) - ${fc}`, { id: 'why', runTime: 0.9 }).anim);
     await ctx.wait(ctx.rebuilding ? 0 : 0.8);
     await ctx.play(S.eqs.replace('why', `-\\$10{,}000 = \\$5{,}000 - \\$15{,}000`, { runTime: 1.4 }));
-    await ctx.play(S.eqs.note(`${gray('\\text{if fixed cost were }\\$6{,}000\\text{: TR} - \\text{VC} = -\\$4{,}000 \\to \\text{shut down}')}`, { id: 'six', near: 'why' }).anim);
+    await ctx.play(S.eqs.note(gray('\\text{if fixed cost were }\\$6{,}000\\text{:}'), { id: 'six', near: 'why' }).anim);
+    await ctx.play(S.eqs.note(gray('\\text{TR} - \\text{VC} = -\\$4{,}000 \\to \\text{shut down}'), { id: 'six2', near: 'why' }).anim);
   });
 
   // ================================================================== takeaway and teaser

@@ -80,7 +80,7 @@
     const sz = ctx.narrow ? 13 : 16;
     const one = (x, y) => [box(x, y, x + 0.9, y + 0.65, K.text, { z: 5 }), new Arc([x + 0.45, y + 0.95], 0.22, 0, 360, stroke({ z: 5 }))];
     const farms = [0, 1.15, 2.3].map((dx) => one(at[0] + dx, at[1]));
-    const note = tag('same costs', [at[0] + 1.6, at[1] + 1.75], K.muted, sz);
+    const note = tag('same costs', ctx.narrow ? [at[0] + 2.0, at[1] + 1.65] : [at[0] + 1.6, at[1] + 1.75], K.muted, sz);
     const A = { farms, note };
     A.mobs = [...farms.flat(), note];
     A.show = () => Succession([LaggedStart(farms.map((f) => AnimGroup(f.map((m) => Create(m, { runTime: 0.6 })))), { lagRatio: 0.5, runTime: 1.8 }), FadeIn(note, { runTime: 0.5 })]);
@@ -114,8 +114,8 @@
 
   // ------------------------------------------------------------------ the your-turn card: a business that loses $10,000 a year, fixed cost $15,000 a year
   FIG.ytCard = (ctx) => {
-    const sz = ctx.narrow ? 16 : 22;
-    const b = box(2.0, 2.2, 8.0, 4.4, K.text, { z: 5 });
+    const sz = ctx.narrow ? 15 : 22;
+    const b = box(0.7, 2.2, 9.3, 4.4, K.text, { z: 5 });
     const a = tag('loses $10,000 a year', [5.0, 3.7], K.text, sz);
     const c = tag('fixed cost $15,000 a year', [5.0, 2.9], K.fc, sz);
     const A = { b, a, c, mobs: [b, a, c] };

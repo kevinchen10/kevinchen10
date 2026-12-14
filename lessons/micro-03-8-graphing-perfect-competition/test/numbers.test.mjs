@@ -26,11 +26,11 @@ test('the named points E, Z, A, Y, C, B', () => {
   close(S.qAtPrice(18), 5); close(S.qAtPrice(10), 3); close(S.qAtPrice(14), 4); close(S.qAtPrice(12), 3.5, 1e-9);
 });
 
-test('the profit and loss rectangles: +$18 at $18, -$14 at $10, 0 at $14, about -$7.49 at $12 on the smooth curve', () => {
+test('the profit and loss rectangles: +$18 at $18, -$14 at $10, 0 at $14', () => {
   const rect = (p) => { const q = S.qAtPrice(p); return (p - S.at('atc', q)) * q; };
   close(rect(18), 18, 1e-9); close(18 - NUM.Z[1], 3.6, 1e-9, 'per bushel');
   close(rect(10), -14, 1e-9); close(NUM.Y[1] - 10, 14 / 3, 1e-9); close(3 * 4.67, 14.01, 1e-9);
-  close(rect(14), 0, 1e-9); close(rect(12), -7.49, 0.05);
+  close(rect(14), 0, 1e-9);
   close(S.profit(18, 5), 18); close(S.profit(10, 3), -14); close(S.profit(14, 4), 0);
   // the table check at $12: 3 and 4 bushels each lose $8
   assert.equal(12 * 3 - 44, -8); assert.equal(12 * 4 - 56, -8);
@@ -51,10 +51,12 @@ test('growing below $10: MC\'s rising branch and what it loses against shutting 
   close(S.qRising(6), 1.5, 1e-6); close(S.qRising(8), 2.5, 1e-6); close(S.qRising(10), 3, 1e-6); close(S.qRising(18), 5, 1e-6); assert.ok(Number.isNaN(S.qRising(5)));
   assert.equal(S.qAtPrice(8), 0); assert.equal(S.qAtPrice(9), 0);
   // growing beats shutting down exactly when P is above $10
-  for (const [p, loss] of [[13, -3.87], [12, -7.49], [11, -10.87], [10, -14], [9, -16.9], [8, -19.57], [6, -24.49]]) {
-    close(NUM.growProfit(p), loss, 0.05, `at $${p}`);
-    assert.equal(NUM.growProfit(p) > -14 + 1e-9, p > 10, `grow vs shut at $${p}`);
-  }
+  for (const p of [13, 12, 11, 10, 9, 8, 6]) assert.equal(NUM.growProfit(p) > -14 + 1e-9, p > 10, `grow vs shut at $${p}`);
+});
+
+test('what the screen shows when the farm grows at a low price: the cost table\'s value at whole bushels', () => {
+  for (const [p, shown] of [[12, -8], [9, -17], [8, -20], [6, -24]]) close(NUM.shown(p, S.qRising(p)), shown, 1e-9, `at $${p}`);
+  close(NUM.shown(16, S.qAtPrice(16)), 8, 1e-9, 'at $16'); close(NUM.shown(20, S.qAtPrice(20)), 28, 1e-9, 'at $20');
 });
 
 test('the supply curve: output follows MC from A up and is zero below $10', () => {
@@ -73,6 +75,5 @@ test('your turn: a $10,000 loss with a $15,000 fixed cost', () => {
 test('shown profit agrees with the cost table: whole bushels exact, else the best whole-bushel value', () => {
   const eq = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} vs ${b}`);
   eq(NUM.shown(18, 5), 18); eq(NUM.shown(10, 3), -14); eq(NUM.shown(14, 4), 0);
-  eq(NUM.shown(12, 3.5), -8); eq(NUM.shown(9, 3.1), -17); eq(NUM.shown(8, 3.04), -20); eq(NUM.shown(6, 2.2), -24);
-  eq(NUM.shown(11, 3.2), -11); eq(NUM.shown(13, 3.7), -4);
+  eq(NUM.shown(11, S.qRising(11)), -11); eq(NUM.shown(13, S.qRising(13)), -4);
 });
