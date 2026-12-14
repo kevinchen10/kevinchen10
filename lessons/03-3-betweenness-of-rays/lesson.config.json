@@ -1,2 +1,2 @@
-{ "title": "Betweenness of Rays", "scripts": ["src/zones.js", "src/figures.js", "src/lesson.js"],
+{ "title": "Betweenness of Rays", "scripts": ["src/zones.js", "src/figures.js", "src/lesson.js", "src/summary.js", "src/summary-thumbs.js"],
   "guide": { "scripts": ["src/zones.js", "src/figures.js", "src/lesson.js", "src/guide.js"] } }
