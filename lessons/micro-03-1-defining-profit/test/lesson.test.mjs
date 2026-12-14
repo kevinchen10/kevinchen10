@@ -30,6 +30,7 @@ const ORDER = ['quote', 'crossroads', 'college-bills', 'hook-guess', 'cafe', 'pr
   'opp-cost', 'implicit', 'capital', 'sort-guess', 'econ-guess', 'econ-reveal', 'usually-less', 'loss-means', 'case2-guess', 'case-sweep', 'normal-guess',
   'normal-name', 'signals', 'your-turn', 'your-turn-why', 'resolve', 'resolve-why', 'takeaway', 'teaser'];
 
+const FIGK = { lav: '#C08CE8', teal: '#5CD0B3', pink: '#EE8FC6', peri: '#8C93F5' }; // the MICRO colors of the lesson's quantities
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -327,6 +328,156 @@ test('on a phone the sketch steps aside once the ledger grows, and nothing scrol
     await at(page, id);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${id} scrolls sideways`);
   }
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+// ---------------------------------------------------------------- the review fixes
+const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`; };
+// the text of every glyph in the caption that is drawn in one color
+const coloredCaption = (page, hex) => page.evaluate((c) => {
+  const cap = document.querySelector('#caption .cap').cloneNode(true);
+  const host = document.querySelector('#caption .cap');
+  const out = [];
+  host.querySelectorAll('.katex-html *, .tint').forEach((e) => { if (!e.children.length && getComputedStyle(e).color === c) out.push(e.textContent); });
+  return out.join('');
+}, rgb(hex));
+// every visible stroke in the sketch as screen points, and every visible sketch label as a screen rectangle
+const sketchGeometry = (page) => page.evaluate(() => {
+  const pts = [];
+  for (const p of document.querySelector('svg').querySelectorAll('path')) {
+    if (parseFloat(getComputedStyle(p).opacity) < 0.5 || !p.getTotalLength) continue;
+    const m = p.getScreenCTM(), L = p.getTotalLength();
+    if (!m || !(L > 0)) continue;
+    for (let s = 0; s <= L; s += 2) { const q = p.getPointAtLength(s); pts.push([m.a * q.x + m.c * q.y + m.e, m.b * q.x + m.d * q.y + m.f]); }
+  }
+  const labels = [...document.querySelectorAll('#labels .lbl')].filter((e) => parseFloat(getComputedStyle(e).opacity) > 0.5).map((e) => {
+    const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove());
+    const r = e.getBoundingClientRect();
+    return { t: c.textContent.replace(/[\s​]/g, ''), x0: r.left, y0: r.top, x1: r.right, y1: r.bottom };
+  });
+  return { pts, labels };
+});
+const SKETCH_LABEL = /^(college|job|tuition|books|computer|\$35,000ayear|morethan)/;
+const hits = (a, b, gap = 0) => a.x0 < b.x1 + gap && b.x0 < a.x1 + gap && a.y0 < b.y1 + gap && b.y0 < a.y1 + gap;
+
+test('case-sweep ends with the sketch tag matching the ledger: chef pay $30,000 in both', async () => {
+  for (const vp of [LAPTOP]) {
+    const { ctx, page, errors } = await open(vp, '?mode=learn');
+    await at(page, 'case-sweep');
+    await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 60000 });
+    await hasL(page, 'Chefpaygivenup=$30,000');
+    await hasL(page, 'chef:$30,000ayear');
+    assert.ok(!(await lbl(page)).some((x) => x.includes('chef:$34,000ayear')), 'the tag still shows the start value');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('the crossroads sketch: no label touches another or a stroke, on a phone and a laptop', async () => {
+  for (const vp of [PHONE, LAPTOP]) {
+    const { ctx, page, errors } = await open(vp, '?mode=learn');
+    for (const id of ['college-bills', 'hook-guess', 'resolve', 'resolve-why']) {
+      await at(page, id);
+      await page.waitForTimeout(700);
+      const { pts, labels } = await sketchGeometry(page);
+      const ls = labels.filter((l) => SKETCH_LABEL.test(l.t));
+      assert.ok(ls.length >= 5, `${id} at ${vp.width}: ${ls.map((l) => l.t)}`);
+      for (let a = 0; a < ls.length; a++) {
+        for (let b = a + 1; b < ls.length; b++) assert.ok(!hits(ls[a], ls[b]), `${id} at ${vp.width}: ${ls[a].t} touches ${ls[b].t}`);
+        const hit = pts.find(([x, y]) => x > ls[a].x0 + 1 && x < ls[a].x1 - 1 && y > ls[a].y0 + 1 && y < ls[a].y1 - 1);
+        assert.ok(!hit, `${id} at ${vp.width}: ${ls[a].t} lies across a stroke at ${hit}`);
+      }
+      const job = ls.find((l) => l.t === 'job'), tag = ls.find((l) => l.t.startsWith('$35,000'));
+      assert.ok(tag.y1 + 2 <= job.y0, `${id} at ${vp.width}: the pay tag sits on "job"`);
+      if (vp === PHONE && id !== 'resolve-why') {
+        const bills = ls.filter((l) => /^(tuition|books|computer)/.test(l.t)).sort((a, b) => a.y0 - b.y0);
+        assert.equal(bills.length, 3);
+        for (let k = 1; k < 3; k++) assert.ok(bills[k].y0 - bills[k - 1].y1 >= 0, `${id}: the bill tags overlap`);
+      }
+    }
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+test('money tints work: $16 lavender, $54,500 teal, $18 pink', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await at(page, 'your-turn-why');
+  assert.match(await coloredCaption(page, FIGK.lav), /\$16/);
+  await at(page, 'resolve');
+  assert.match(await coloredCaption(page, FIGK.teal), /\$54,500/);
+  await at(page, 'teaser');
+  assert.match(await coloredCaption(page, FIGK.pink), /\$18/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('the wear tags fade once depreciation is in the ledger (capital)', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await at(page, 'depreciation');
+  assert.ok((await lbl(page)).some((x) => x.includes('−$5,000')), 'depreciation shows the wear');
+  await at(page, 'capital');
+  await page.waitForTimeout(500);
+  const t = await lbl(page);
+  assert.ok(!t.some((x) => x === '−$5,000' || x === 'wear'), `wear tags still on stage: ${t.join('|')}`);
+  await hasL(page, 'bank');
+  await ctx.close();
+});
+
+test('the takeaway tints "explicit costs" in item 2 as it does in item 1', async () => {
+  const { ctx, page } = await open(LAPTOP, '?mode=learn');
+  await at(page, 'takeaway');
+  const found = await page.evaluate((c) => {
+    const out = [];
+    document.querySelectorAll('#hud *, #labels *').forEach((e) => {
+      if (!e.children.length && getComputedStyle(e).color === c) out.push(e.textContent);
+    });
+    return out;
+  }, rgb(FIGK.peri));
+  assert.ok((found.join(' ').match(/explicit\s+costs/gi) || []).length >= 2, `tinted: ${found.join('|')}`);
+  await ctx.close();
+});
+
+test('the sorter says what to do: tap the box each cost card belongs in', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const { ctx, page } = await open(vp, '?mode=learn');
+    await at(page, 'sort-guess');
+    assert.match(await captionOf(page), /Tap the box each cost card belongs in/);
+    assert.ok((await lines(page, '#caption')) <= (vp === LAPTOP ? 2 : 3));
+    await ctx.close();
+  }
+  const g = await (async () => { const { ctx, page } = await open(LAPTOP, '?mode=teach'); await at(page, 'sort-guess'); const t = await text(page, '#direction'); await ctx.close(); return t; })();
+  assert.match(g, /^Tap the box each card belongs in/);
+});
+
+test('on a phone the sketch stays through the opp-cost beat, below the ledger, and steps aside after it', async () => {
+  const { ctx, page, errors } = await open(PHONE, '?mode=learn');
+  const ledgerBottom = () => page.evaluate(() => {
+    let b = 0;
+    for (const e of document.querySelectorAll('#hud .lbl')) { const r = e.getBoundingClientRect(); if (r.height > 0 && r.top < 300 && parseFloat(getComputedStyle(e).opacity) > 0.5) b = Math.max(b, r.bottom); }
+    return b;
+  });
+  for (const [id, word] of [['acct-guess', 'owned'], ['acct-name', 'owned'], ['confess', 'profitable'], ['opp-cost', 'anotherrestaurant']]) {
+    await at(page, id);
+    await page.waitForTimeout(600);
+    const { labels } = await sketchGeometry(page);
+    const l = labels.find((x) => x.t === word);
+    assert.ok(l, `${id}: the sketch is gone (no "${word}")`);
+    const bottom = await ledgerBottom();
+    assert.ok(l.y0 >= bottom - 1, `${id}: "${word}" starts at ${l.y0}, inside the ledger that ends at ${bottom}`);
+    const boxes = await page.evaluate(() => [...document.querySelectorAll('[data-opt], [data-bin], #hud .card, #hud [class*="card"]')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }).filter((r) => r[2] > r[0] && r[3] > r[1]));
+    for (const [x0, y0, x1, y1] of boxes) assert.ok(!(l.x0 < x1 && x0 < l.x1 && l.y0 < y1 && y0 < l.y1), `${id}: a control covers "${word}"`);
+  }
+  await at(page, 'confess');
+  await hasL(page, 'profitable');
+  await at(page, 'opp-cost');
+  await hasL(page, 'anotherrestaurant');
+  await at(page, 'implicit');
+  await page.waitForTimeout(700);
+  assert.ok(!(await lbl(page)).some((x) => x === 'owned' || x === 'profitable' || x === 'anotherrestaurant'), 'the sketch should have stepped aside at implicit');
+  await at(page, 'opp-cost');
+  await hasL(page, 'anotherrestaurant'); // replaying back brings it back, the same picture
   assert.deepEqual(errors, []);
   await ctx.close();
 });

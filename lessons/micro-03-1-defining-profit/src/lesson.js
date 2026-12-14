@@ -15,9 +15,10 @@
   const beats = [];
   const flat = (x) => [x].flat(Infinity).filter(Boolean);
   const pos = (id) => beats.findIndex((b) => b.id === id);
-  // On a phone the sketch steps aside from the accountant's guess to the signals: the ledger and equations take the room.
+  // On a phone the sketch steps aside once the ledger has more than four rows (the chef pay opens the fifth, in "implicit") and
+  // stays away to the signals: the ledger, equations and cards take the room. Up to there it sits in the free area below the ledger.
   async function gate(ctx, id) {
-    if (ctx.narrow && S.sk && pos(id) >= pos('acct-guess') && pos(id) <= pos('signals')) {
+    if (ctx.narrow && S.sk && pos(id) >= pos('implicit') && pos(id) <= pos('signals')) {
       S.sk = false;
       await ctx.play(FIG.fadeOut(S.skMobs, 0.4));
     }
@@ -56,7 +57,7 @@
   };
   // the tints of one beat: every earlier entry is cleared first, so each caption carries only its own colors
   const PATTERNS = ['TR', 'TC', 'total revenue', 'total cost', 'explicit costs', 'explicit cost', 'implicit costs', 'implicit cost', 'explicit', 'implicit',
-    '\\$19{,}500', '\\$35{,}000', '\\$54{,}500', '\\$100{,}000', '\\$60{,}000', '\\$37{,}000', '\\$16'];
+    '\\char36 19{,}500', '\\char36 35{,}000', '\\char36 54{,}500', '\\char36 100{,}000', '\\char36 60{,}000', '\\char36 37{,}000', '\\char36 16', '\\char36 18'];
   const paint = (ctx, list = []) => ctx.tint([...PATTERNS.map((p) => [p, null]), ...list]);
   const tp = (p, sc) => [p, K.pink, sc], te = (p, sc) => [p, K.peri, sc], tl = (p, sc) => [p, K.lav, sc], tt = (p, sc) => [p, K.teal, sc];
 
@@ -286,6 +287,8 @@
     ctx.say();
     if (S.sk) {
       S.other = FIG.anotherRestaurant(ctx);
+      // the tag always reads the chef pay in the ledger, whatever it is tweened to
+      S.other.chefTag.addUpdater((m) => m.setContent(`chef: ${MICRO.fmt(Math.round(S.chef))} a year`));
       sk(S.other.mobs);
       await ctx.play(Succession([FIG.drawOn(S.other.building, { lag: 0.08, runTime: 0.5 }), FIG.fadeIn(S.other.name, { runTime: 0.4 }), FIG.drawOn(S.other.arrow, { runTime: 0.6, lag: 0.3 }), FIG.fadeIn(S.other.chefTag, { runTime: 0.5 })]));
     }
@@ -317,6 +320,7 @@
     await ctx.play(S.card.hide());
     S.card = null;
     const open = openRow('int');
+    await ctx.play(FIG.fadeOut(S.wear, 0.4)); // depreciation is in the ledger now; the wear tags would crowd the bank and its arrows
     if (S.sk) {
       S.bank = FIG.bank(ctx);
       sk(S.bank.mobs);
@@ -338,8 +342,8 @@
     paid: 'Food, supplies and wages are paid out in money every month, so they\'re explicit costs.',
   };
   beat('sort-guess', {
-    learn: 'Sort the restaurant\'s costs. Which are paid in money, and which are paid by giving something up?',
-    teach: 'Place each cost in a box.',
+    learn: 'Tap the box each cost card belongs in: paid in money, or paid by giving something up?',
+    teach: 'Tap the box each card belongs in.',
     ask: 'Which of the restaurant\'s costs are explicit and which implicit?',
     answer: 'Explicit: food and supplies, wages, rent. Implicit: the $3,000 of interest the equipment could earn and the $34,000 she could earn as a chef.',
   }, async (ctx) => {
@@ -475,7 +479,6 @@
     ctx.say();
     if (S.loss) { await ctx.play(FadeOut(S.loss, { runTime: 0.4 })); S.loss = null; }
     S.chef = N.cafe.chef2; S.econShown = false;
-    if (S.sk) S.other.chefTag.setContent('chef: $30,000 a year');
     refresh(ctx);
     const w = (S.optW = options(ctx, CASE2, { layout: 'row' }));
     await cam(ctx, hud(ctx), 0.5);
@@ -499,7 +502,6 @@
     await ctx.play(S.optW.hide());
     S.optW = null;
     S.chef = N.cafe.chef1; S.econShown = true; S.tag = 'else';
-    if (S.sk) S.other.chefTag.setContent('chef: $34,000 a year');
     const open = openRow('tag');
     refresh(ctx);
     await cam(ctx, hud(ctx), 0.4);
@@ -527,7 +529,6 @@
     paint(ctx);
     ctx.say();
     S.chef = N.cafe.chefZero; S.econShown = true; S.tag = 'normal';
-    if (S.sk) S.other.chefTag.setContent('chef: $32,000 a year');
     refresh(ctx);
     const w = (S.optW = options(ctx, NORMAL));
     await cam(ctx, hud(ctx), 0.5);
@@ -603,7 +604,7 @@
     ask: 'Why is $500 the tempting answer, and what does it leave out?',
     answer: 'You pay nothing for your own time, so no bill shows it. But two hours at $8 is $16 you could have earned, so economic profit is $500 − $16 = $484.',
   }, async (ctx) => {
-    paint(ctx, [tl('\\$16', 'tex')]);
+    paint(ctx, [tl('\\char36 16', 'tex')]);
     ctx.say();
     await ctx.play(S.optW.hide());
     S.optW = null;
@@ -626,7 +627,7 @@
     ask: 'What does a year of college really cost?',
     answer: '$54,500: $19,500 of explicit cost (the bills) plus $35,000 of implicit cost (the pay given up).',
   }, async (ctx) => {
-    paint(ctx, [te('explicit', 'text'), tl('implicit', 'text'), tt('\\$54{,}500', 'tex')]);
+    paint(ctx, [te('explicit', 'text'), tl('implicit', 'text'), tt('\\char36 54{,}500', 'tex')]);
     await wipe(ctx, 0.6);
     ctx.say();
     S.sk = true; S.skMobs = [];
@@ -658,7 +659,7 @@
     await ctx.play(S.optW.hide());
     S.optW = null;
     await cam(ctx, hud(ctx), 0.4);
-    S.more = sk(FIG.tag(ctx, ctx.narrow ? 'more than the bills' : 'more than all the bills', [ctx.narrow ? 8.5 : 7.8, 2.25], K.muted, ctx.narrow ? { size: 11 } : {}));
+    S.more = sk(FIG.moreNote(ctx));
     await ctx.play(AnimGroup([Transform(S.jobTag, { scale: 1.35 }, { runTime: 0.9 }), FIG.fadeIn(S.more, { runTime: 0.6 }), ...S.bills.map((b) => Indicate(b, { scale: 1.1, runTime: 0.8 }))]));
   });
 
@@ -675,7 +676,7 @@
     ask: 'What are the four things to keep from this lesson?',
     answer: 'Explicit costs are paid in money and implicit costs by giving something up; accounting profit is revenue minus explicit costs and depreciation; economic profit also takes off implicit costs; zero economic profit is a normal profit.',
   }, async (ctx) => {
-    paint(ctx, [te('Explicit costs', 'text'), tl('implicit costs', 'text')]);
+    paint(ctx, [te('Explicit costs', 'text'), te('explicit costs', 'text'), tl('implicit costs', 'text')]);
     await wipe(ctx, 0.8);
     ctx.say();
     S.keep = CH8.list(ctx.scene, KEEP, { numbered: true, size: ctx.narrow ? 16 : 19, width: ctx.narrow ? undefined : 680 });
@@ -688,7 +689,7 @@
     ask: 'What question does the next lesson answer?',
     answer: 'A tomato farm can sell every bushel for $18: how many bushels should it grow to earn the most profit? The next lesson finds the best quantity.',
   }, async (ctx) => {
-    paint(ctx, [tp('$18', 'text')]);
+    paint(ctx, [tp('\\char36 18', 'tex')]);
     await wipe(ctx, 0.8);
     ctx.say();
     S.sk = true; S.skMobs = [];

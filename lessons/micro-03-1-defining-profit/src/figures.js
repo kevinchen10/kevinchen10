@@ -96,19 +96,27 @@
     const road = [ln([5, 0.15], [5, 1.3]), ln([5, 1.3], [3.1, 2.75]), ln([5, 1.3], [6.9, 2.75])];
     const college = columns(2.2, 2.8, 1.6, 0.85);
     const job = shop(7.0, 2.8, 8.6, 4.1);
-    const names = [F.tag(ctx, 'college', [2.2, 4.95], K.text, { size: ctx.narrow ? 14 : 17 }), F.tag(ctx, 'job', [7.8, 4.95], K.text, { size: ctx.narrow ? 14 : 17 })];
+    // on a phone the sketch is about 21 px to the unit, so the names sit lower to leave the pay tag a clear row above "job"
+    const ny = ctx.narrow ? 4.8 : 4.95;
+    const names = [F.tag(ctx, 'college', [2.2, ny], K.text, { size: ctx.narrow ? 14 : 17 }), F.tag(ctx, 'job', [7.8, ny], K.text, { size: ctx.narrow ? 14 : 17 })];
     return { road, college, job, names, mobs: [...road, ...college, ...job, ...names] };
   };
   // the job's pay tag (lavender) and the three bills (periwinkle), each as its own tag so they appear one at a time
-  F.jobTag = (ctx) => F.tag(ctx, '$35,000 a year', [7.8, 5.55], K.lav);
+  F.jobTag = (ctx) => F.tag(ctx, '$35,000 a year', [7.8, ctx.narrow ? 5.75 : 5.55], K.lav);
   F.billTags = (ctx) => {
     if (ctx.narrow) {
-      const short = ['tuition', 'books', 'computer'], yn = [2.1, 1.55, 1.0];
+      // left of the left branch (which leaves the stem at height 1.3), 0.7 apart, tops at 1.85 / 1.15 / 0.45
+      const short = ['tuition', 'books', 'computer'], yn = [1.85, 1.15, 0.45];
       return N.college.bills.map((b, i) => F.tag(ctx, `${short[i]} ${M.fmt(b.amount)}`, [0.1, yn[i]], K.peri, { align: 'left', valign: 'top', size: 12 }));
     }
     const ys = [2.55, 1.95, 0.7];
     return N.college.bills.map((b, i) => F.tag(ctx, `${b.text} ${M.fmt(b.amount)}`, [0.15, ys[i]], K.peri, { align: 'left', valign: 'top', width: 150 }));
   };
+
+  // the gray note of the last beat, below the job and clear of the road: one line on a laptop, two on a phone
+  F.moreNote = (ctx) => (ctx.narrow
+    ? F.tag(ctx, 'more than the bills', [8.7, 2.0], K.muted, { size: 11, width: 62 })
+    : F.tag(ctx, 'more than all the bills', [8.35, 2.15], K.muted));
 
   // ---------------------------------------------------------------- the small restaurant
   F.restaurant = (ctx) => {
