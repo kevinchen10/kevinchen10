@@ -1,2 +1,2 @@
-{ "title": "Betweenness of Points", "scripts": ["src/map.js", "src/net.js", "src/lesson.js"],
+{ "title": "Betweenness of Points", "scripts": ["src/map.js", "src/net.js", "src/lesson.js", "src/summary.js", "src/summary-thumbs.js"],
   "guide": { "scripts": ["src/map.js", "src/net.js", "src/lesson.js", "src/guide.js"] } }
