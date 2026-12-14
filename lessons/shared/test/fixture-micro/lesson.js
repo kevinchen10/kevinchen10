@@ -73,11 +73,43 @@
   };
   FIG.cursor = (scene) => cursorFig(scene, false);
 
+
+  // the tomato farm (a table schedule) with a draggable price line, its marks and the profit rectangle
+  const tomato = () => MICRO.costs({ q: [0, 1, 2, 3, 4, 5, 6, 7], tc: [14, 30, 36, 44, 56, 72, 92, 116] });
+  window.__tomato = tomato;
+  FIG.price = (scene) => {
+    const S = tomato();
+    const ax = MICRO.axes(scene, { id: 'px', box: [0, 0, 10, 6], q: [0, 8], c: [0, 30], qTicks: { every: 1, label: 1 }, cTicks: { every: 5, label: 1 }, qTitle: 'Bushels', cTitle: 'Price and cost ($)' });
+    const mc = ax.curve('mc', { schedule: S }), avc = ax.curve('avc', { schedule: S }), atc = ax.curve('atc', { schedule: S });
+    const pl = MICRO.priceLine(ax, { p: 18, drag: true, snap: 0.5, schedule: S, range: [0, 28] });
+    const opt = ax.dots([pl.optimum()], { color: MICRO.COLORS.p });
+    const pr = MICRO.profitRect(ax, { p: () => pl.p(), q: () => pl.optimumQ(), atc: (q) => S.at('atc', q) });
+    ax.spot('opt', pl.optimum());
+    return { objs: { S, ax, mc, avc, atc, pl, opt, pr }, region: ax.region(0.5),
+      steps: [() => ax.show(), () => mc.show(), () => avc.show(), () => atc.show(), () => pl.show(), () => opt.show(), () => pl.mark('shutDown'), () => pl.mark('breakEven'), () => pr.show()] };
+  };
+
+  // the market beside the firm: straight demand and supply, the industry supply from 100 firms, one price line across both panels
+  FIG.market = (scene) => {
+    const S = tomato();
+    const FM = MICRO.firmMarket(scene, { market: { q: [0, 800], c: [0, 30], qTicks: { every: 200, label: 1 }, cTicks: { every: 5, label: 1 }, qTitle: 'Bushels (thousands)', cTitle: 'Price ($)' }, firm: { q: [0, 8], qTicks: { every: 1, label: 1 }, qTitle: 'Bushels' } });
+    const ind = MICRO.industrySupply(S, 100), dem = MICRO.line([[0, 28], [800, 4]]);
+    const sup = FM.market.curve({ param: ind.param, t: ind.t }, { color: MICRO.COLORS.mc, label: 'S' });
+    const d = FM.market.curve((q) => dem.at(q), { from: 0, to: 800, color: MICRO.COLORS.d, label: 'D' });
+    const mc = FM.firm.curve('mc', { schedule: S }), atc = FM.firm.curve('atc', { schedule: S });
+    const pl = FM.priceLine({ p: 18, drag: true, schedule: S, range: [0, 28] });
+    const shifted = { param: (t) => { const a = ind.param(t); return [a[0] + 150, a[1]]; }, t: ind.t.slice() };
+    return { objs: { S, FM, ind, dem, sup, d, mc, atc, pl, shifted }, region: FM.region(0.4),
+      steps: [() => FM.show(), () => d.show(), () => sup.show(), () => mc.show(), () => atc.show(), () => pl.show()] };
+  };
+
   const played = async (ctx, f) => { ctx.frameNow(f.region, f.inset ? { insets: f.inset() } : undefined); for (const s of f.steps) await ctx.play(s()); window.__t = f.objs; };
   beat('family', async (ctx) => { ctx.say('The salsa maker.', 'Look.'); await played(ctx, FIG.family(ctx.scene)); });
   beat('single', async (ctx) => { ctx.say('The measured curves.', 'Look.'); await played(ctx, FIG.single(ctx.scene)); });
 
   beat('cursor', async (ctx) => { ctx.say('The cursor.', 'Drag it.'); await played(ctx, FIG.cursor(ctx.scene)); });
+  beat('price', async (ctx) => { ctx.say('The price line.', 'Drag it.'); await played(ctx, FIG.price(ctx.scene)); });
+  beat('market', async (ctx) => { ctx.say('The market.', 'Look.'); await played(ctx, FIG.market(ctx.scene)); });
   beat('table', async (ctx) => { ctx.say('The table.', 'Look.'); await played(ctx, FIG.table(ctx.scene)); });
 
   beat('guess', async (ctx) => {

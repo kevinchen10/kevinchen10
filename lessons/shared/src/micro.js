@@ -1,4 +1,85 @@
-// HEADER-PLACEHOLDER (written last)
+// AP Microeconomics kit: window.MICRO. Loaded per lesson (after the shared scripts, before the lesson's own figures). The pure
+// helpers (COLORS, fmt, fmtCol, fmtTex, smooth, production, costs, line, meet, lowerEnvelope, industrySupply) also load in Node
+// (module.exports); the drawing parts need the browser and CH10 (handle, readout) and W (mark, chevron, measure).
+//
+// FINAL API
+//   Data units: q on the quantity axis, c (dollars) on the cost axis. World units, y up. A data point is [q, c] or a function
+//   returning it. Every Anim's finish() sets the exact final state even if it was never played (instant replay, rebuilds); a hide()
+//   made before its mobs are on stage still works. Every drawing object has mobs (an array) and show/hide/destroy; world objects have
+//   region(pad) -> [x0, y0, x1, y1] (world), HUD objects (table, cursor) have inset() -> { right } | { top } in px, for
+//   ctx.frame(region, { insets }). Only handles and the table's pager keys take pointer events. Colors follow the course: MC and MP
+//   gold, TC and ATC teal, VC and AVC lavender, FC and AFC periwinkle, P, MR, D, TR pink, axes gray, a guess yellow, the truth blue;
+//   green and red are used only for the right/wrong mark that reveal() draws on a right guess. Money: US dollars, true minus sign.
+//
+//   Pure helpers
+//   MICRO.COLORS                       { axis, guess, truth, mc, mp, tc, atc, vc, avc, fc, afc, p, mr, d, tr, rect, tp } (frozen)
+//   MICRO.fmt(v, { kind 'money', sign false }) -> '$1,308' | '$81.60' | '−$14' | '+$36'; kinds: money (cents only when needed),
+//        cents (always two), int, num (plain number); halves round up in decimal. MICRO.fmtCol(values, kind) -> same-width strings.
+//   MICRO.fmtTex(v, o)                 fmt for KaTeX: '\$1{,}308'
+//   MICRO.smooth(points, { slopes }) -> f(x)  monotone cubic through the points (no overshoot), with .from .to .knots .slopes .deriv;
+//        slopes forces the slope at chosen knots. Throws on a repeated x.
+//   MICRO.production({ L, Q }) -> { L, Q, rows, steps [{ from, to, at, dL, dQ, mp }], at('tp' | 'mp', l), curve(kind) }
+//   MICRO.costs(spec) -> S  spec: { q: [..], tc: [..] } | { q, fc, vc: [..] | (q) => number, mc?: (q) => number } |
+//        costs.fromProduction(P, { fc, wage }). S: { kind, fc, q, rows [{ q, fc, vc, tc, afc, avc, atc }], steps [{ from, to, at, dQ,
+//        dTC, mc }], row(q), at(key, q) (fc vc tc afc avc atc mc; averages are defined for 0 < q, NaN outside), curve(key) -> { fn,
+//        from, to }, min('atc' | 'avc' | 'mc') -> { q, value }, interiorMin(key) (null when the lowest point is an end),
+//        qAtPrice(p) (profit-maximizing q on the rising part of MC: 0 below the lowest AVC, NaN above the last MC), breakEven() (=
+//        min atc), shutDown() (= min avc), tr(p, q), profit(p, q) (profit(p, 0) = −FC) }.
+//        A table's curves are smoothed so ATC = AVC + FC/q everywhere, MC crosses ATC and AVC at their lowest points, and VC, TC
+//        pass through every row.
+//   MICRO.line([[q0, p0], [q1, p1]]) -> { at(q), q(p), slope };  MICRO.meet(f, g, [a, b]) -> q where f = g (throws without a crossing)
+//   MICRO.lowerEnvelope(fns, [q0, q1]) -> f(q) with f.which(q);  MICRO.industrySupply(S, n) -> { q(p), param(p) = [q(p), p], pFrom,
+//        pTo, t: [pFrom, pTo] } (a { param, t } curve source from the shut-down price up)
+//
+//   MICRO.axes(scene, { id 'ax', box [0, 0, 10, 6], q: [q0, q1], c: [c0, c1], qTicks { every, label 1 } | [values], cTicks, money true,
+//        qTitle, cTitle (<= 32 chars, $KaTeX$ allowed), grid false, size 15 (13 under 700 px), color gray, z 2 }) -> ax
+//     w(pt) / d(pt) (data <-> world; a function point stays a function), box(), window() -> { q, c }, region(pad 0.6), show({ runTime 1,
+//     parts }), hide(), setWindow({ q, c, qTicks, cTicks }, { runTime 1.2 }) (everything drawn from data follows), moveTo(box, { runTime }),
+//     qLabels(on) / qLabelsOn(), ticks() -> [{ axis, v, text, shown }], numSize(), mobs, children, destroy(),
+//     curve(src, { schedule | production, color, width 3, from, to, label, labelAt, labelDir, dash, opacity, samples 160, z 5 }) -> C
+//        src: a key ('mc'), a function (q) => c (give from/to), [[q, c]..] (smoothed), or { param: (t) => [q, c], t: [t0, t1] };
+//        C: show({ runTime 1.2 }), hide(), set({ color, opacity, width, dash }), flash(), at(q), point(q) (world function point),
+//        morphTo(src, { runTime 1.2 }) (each sample tweens; afterwards the curve is the new source), mob, label, fn, mobs.
+//        Curves are clipped to the plot area and include the table rows, step midpoints and minima as exact sample points.
+//     dots(points, { color, r 5, names, nameDir }) -> { show({ lag }), hide(), dot(i), dots, names, point(i), mobs };
+//     point(id, pt, { name, color white, r, nameDir }); legs(p, q, { run: { color, label }, rise: { color, label } }) (a label may be
+//        (values) => KaTeX); vline(q, { color gray, dash, label, to }), hline(c, { to }); brace(q, cLow, cHigh, { color, label, side });
+//        marker(q, c, 'up' | 'down', { color, length }); spot(id, pt) (an invisible 2 px target data-spot="<id>" kept at the data point).
+//   MICRO.panels(scene, { totals (an axes to adopt or axes opts), units (axes opts, box always (0,0)-(10,6)), layout 'auto' | 'side' |
+//        'stack', insets }) -> { totals, units, layout, show({ runTime }), hide(), setQ([q0, q1], o), slot(name), region(pad), mobs }.
+//        'auto' is side when the free stage is at least as wide as tall (totals at (−12.4,0)-(−2.4,6)), else stack (totals at
+//        (0,7.6)-(10,13.6), its quantity numbers and title hidden).
+//   MICRO.table(scene, { id 'tbl', cols: [{ id, head, color, fmt, values }], rows: [{ id, cells }], marginal: [{ id, of, head, color gold,
+//        values 'auto' | [..], fmt, sign }], window 4 (3 under 700 px), start, narrowCols, place 'auto' | 'right' | 'top' | 'center',
+//        pager false, size, offset }) -> T  The first column is the quantity column. Under 700 px at most 3 columns show (a marginal
+//        column counts), 3 rows, no cell off stage. null cells show a gray "?" until filled (from `values` or the value passed).
+//        show({ runTime, lag }), hide(), scrollTo(rowId), window(), page(dir), highlight(rowId | null), highlighted(), fill(rowId, colId,
+//        value?), fillCol(colId, { lag }), addCol(col), hideCol(colId), value(rowId, colId), text(rowId, colId), cols(), rows(),
+//        arrows(marginalId) -> { show({ lag }), hide(), set(i, tex), flash(i), value(i), text(i) } (i = step index: the gap between
+//        rows i and i + 1), drop(rowId, ax, { q, c, name, color }), dropAll(ax, { q, c, names, lag, color }), dropArrow(marginalId, i, ax),
+//        dropped(colId) -> { dots, names, dot(i), mobs }, cell(rowId, colId) -> { x, y, w, h } (stage px), mark(rowId, colId) (blue frame),
+//        strike(rowId, colId) -> Anim, rect(), region(pad), inset(), destroy(), mobs. DOM hooks: the frame has data-table="<id>", each
+//        row an invisible 2 px target data-row="<rowId>" (data-table too); pager keys are [data-page="-1"] and [data-page="1"].
+//   MICRO.cursor(target (ax | panels), { id 'q', q, range, snap 0 | number | 'table', schedule, guess false, color, marks [key | { fn,
+//        color }], readout [{ id, tex, value: key | (q) => number, color, fmt }] (default fmt 'cents' for mc avc atc afc, else 'money'),
+//        readoutPlace, compare [keyA, keyB], gap [keyHigh, keyLow, { color, label }], chord { key, run }, trend key, keyStep (data units) })
+//     -> cur: q(), setQ(q) (instant, silent), toQ(q, { runTime }) (a sweep, no events), handle (CH10.handle on the per-unit panel's
+//     quantity axis), readout (CH10.readout or null), compareText(), on('change' | 'release', ({ q })), releases [{ q, moved }], lock(),
+//     unlock(), locked, show(), hide(), region(pad), inset(), destroy(), mobs. The cursor is on stage as soon as it is made, like
+//     CH10.handle; show() fades in the readout and anything hidden. [data-compare] is the chip's element.
+//     Guess mode (the W widget contract, so ctx.ask(cur) works): draft (undefined until the first release), setDraft(q), onChange,
+//     judge(truth, tol) -> 'right' | 'wrong', reveal(truth, { tol, label, markWrong false, runTime 1 }) -> Anim (a blue line at the
+//     truth, a green check beside the handle within tol, no cross unless markWrong; the yellow line stays), judged(), truthMobs.
+//   MICRO.priceLine(target (ax | panels | firmMarket), { id 'p', p, color pink, label 'P = MR = D', drag false, snap 0.5, range, guess,
+//        schedule, hidden false, keyStep }) -> pl: p(), setP(p), toP(p, { runTime }), handle (null when static), on('change' | 'release',
+//     ({ p })), releases, lock(), unlock(), optimum() (a data-point function (S.qAtPrice(p), p) for ax.dots / ax.point / ax.spot),
+//     optimumQ(), mark('breakEven' | 'shutDown', { label, runTime }) -> Anim, markValue(kind), guess mode as the cursor (dollars),
+//     show(), hide(), region(pad), destroy(), mobs. The handle sits on the dollar axis of the per-unit / firm panel.
+//   MICRO.profitRect(ax, { p: () => number, q: () => number, atc: (q) => number, label true, value true }) -> { show(), hide(), value()
+//        (signed (p − atc(q))·q), kind() -> 'profit' | 'loss' | 'break-even' | null (q = 0), mobs }  white only; live every frame.
+//   MICRO.firmMarket(scene, { market: axes opts, firm: axes opts (box (0,0)-(10,6)), layout 'auto', insets }) -> { market, firm, layout,
+//        show(), hide(), region(pad), slot(name), priceLine(opts), mobs, destroy() }  side: market at (−12.4,0)-(−2.4,6); stack: at
+//        (0,7.6)-(10,13.6). Both share the dollar window.
 (function (root) {
   const MICRO = {};
   const MINUS = '−';
@@ -1090,7 +1171,7 @@
 
     // ---- mobs
     const z = 40;
-    const frame = runsMob({ space: 'hud', stroke: GRAY, width: 1.5, z, cap: 'butt' });
+    const frame = runsMob({ space: 'hud', stroke: GRAY, width: 1.5, z, cap: 'butt', attrs: { 'data-table': st.id } });
     frame.addUpdater(() => {
       const L = layout(), runs = [rectRun({ x: L.x0, y: L.y0, w: L.w, h: L.h }), [[L.x0, L.y0 + L.rowH], [L.x0 + L.w, L.y0 + L.rowH]]];
       for (const it of L.items.slice(0, -1)) runs.push([[it.x1, L.y0], [it.x1, L.y0 + L.h]]);
@@ -1113,6 +1194,12 @@
       });
       return l;
     };
+    // an invisible 2 px target per row, data-row="<rowId>", for the tests and the checker to aim at
+    const rowHooks = rows.map((r, i) => {
+      const d = new E.Dot([0, 0], { space: 'hud', r: 2, style: { fill: '#000000', fillOpacity: 0, stroke: 'none', width: 0 }, z: z + 6, attrs: { 'data-row': r.id, 'data-table': st.id, 'aria-hidden': 'true' } });
+      d.addUpdater(() => { const L = layout(); d.p = [L.x0 + 3, L.rowY(i) + L.rowH / 2]; d.style.opacity = L.rowA(i) > 0 ? 1 : 0; });
+      return d;
+    });
     const heads = new Map(), cellMobs = [];
     const buildCol = (c) => { heads.set(c, mkHead(c)); for (const cell of c.cells) { cell.label = cellLabel(cell); cellMobs.push(cell.label); } };
     cols.forEach(buildCol);
@@ -1177,7 +1264,7 @@
     }
     const pagerOnly = () => pagerMobs;
     T.pagerMobs = pagerMobs;
-    const allMobs = () => [frame, ...heads.values(), ...cellMobs, ...margMobs, ...(hlMob ? [hlMob] : []), ...pagerMobs];
+    const allMobs = () => [frame, ...heads.values(), ...cellMobs, ...rowHooks, ...margMobs, ...(hlMob ? [hlMob] : []), ...pagerMobs];
     Object.defineProperty(T, 'mobs', { get: allMobs, enumerable: true });
 
     // ---- showing
@@ -1185,7 +1272,7 @@
     T.show = (so = {}) => lazy(scene, (so.runTime ?? 0.8) + 0.6, () => {
       const lag = so.lag ?? 0.08, rt = so.runTime ?? 0.8;
       shownAll = true;
-      const heads2 = cols.map((c) => heads.get(c)), rowsM = rows.map((r, i) => cols.map((c) => c.cells[i].label));
+      const heads2 = cols.map((c) => heads.get(c)), rowsM = rows.map((r, i) => [rowHooks[i], ...cols.map((c) => c.cells[i].label)]);
       const cellAnims = rowsM.map((ms) => E.AnimGroup(ms.map((m) => E.FadeIn(m, { runTime: 0.3 }))));
       const extra = [];
       for (const m of margs) extra.push(E.FadeIn(m.headMob, { runTime: 0.3 }));
@@ -1554,6 +1641,176 @@
     return cur;
   }
   MICRO.cursor = cursor;
+
+  // ------------------------------------------------------------ priceLine: P = MR = D
+  function priceLine(target, opts = {}) {
+    const isFM = !!(target && target.market && target.firm);
+    const axs = isFM ? [target.market, target.firm] : [target.units || target];
+    const P0 = axs[axs.length - 1], scene = P0.scene;
+    if (!P0 || typeof P0.w !== 'function') fail('priceLine', 'target is an axes, a panels or a firmMarket');
+    const st = Object.assign({ id: 'p', color: COLORS.p, label: '\\mathrm{P} = \\mathrm{MR} = \\mathrm{D}', drag: false, snap: 0.5, guess: false, hidden: false, keyStep: null }, opts);
+    const S = st.schedule || null;
+    const range = st.range || P0.window().c.slice();
+    const snapP = (v) => { v = clamp(v, range[0], range[1]); if (st.snap > 0) v = clamp(Math.round(v / st.snap) * st.snap, range[0], range[1]); return Math.round(v * 1e9) / 1e9; };
+    const pl = { id: st.id };
+    let p = snapP(st.p ?? (range[0] + range[1]) / 2), muted = false;
+    const listeners = { change: [], release: [] };
+    const hasHandle = st.drag || st.guess;
+    // ---- the lines (one per panel), the label on the primary panel
+    const lines = axs.map((A) => {
+      const m = new E.PathMob([[0, 0], [1, 0]], { stroke: st.color, width: 2.5, z: 6, cap: 'butt' });
+      m.addUpdater(() => { const w = A.window(); m.pts = [A.w([w.q[0], p]), A.w([w.q[1], p])]; m.style.strokeOpacity = p >= w.c[0] && p <= w.c[1] ? 1 : 0; });
+      return m;
+    });
+    const label = st.label === false ? null : placed(scene, st.label, () => { const w = P0.window(); return P0.w([w.q[1], p]); }, 90, { size: 18, color: st.color, z: 9, gap: 8 });
+    if (label) label.align = 'right';
+    // ---- the handle rides on the dollar axis
+    let H = null;
+    const proj = (v) => v;
+    proj.param = (pt) => snapP(P0.d([P0.box()[0], pt[1]])[1]);
+    proj.at = (c) => [P0.box()[0], P0.w([0, c])[1]];
+    proj.tangent = () => [0, 1];
+    proj.away = () => 180;
+    proj.snapWorld = () => Math.abs(P0.w([0, range[0] + (st.keyStep ?? (st.snap > 0 ? st.snap : 1))])[1] - P0.w([0, range[0]])[1]);
+    if (hasHandle) {
+      H = CH10.handle(scene, proj.at(p), { id: st.id, project: proj, value: (pt) => proj.param(pt), valueText: (pt) => `P = ${MICRO.fmt(proj.param(pt), { kind: 'money' })}${S ? `, Q = ${MICRO.fmt(S.qAtPrice(proj.param(pt)), { kind: 'num' }).replace('$', '')}` : ''}`, z: 20 });
+      H.on('change', (ev) => { p = ev.value; if (muted) return; for (const f of listeners.change) f({ p }); });
+      H.on('release', (ev) => { if (muted) return; for (const f of listeners.release) f({ p: ev.value, moved: ev.moved }); });
+      pl.handle = H;
+    } else pl.handle = null;
+    pl.optimum = () => { if (!S) fail('priceLine', 'optimum() needs a schedule'); return () => [Number.isFinite(S.qAtPrice(p)) ? S.qAtPrice(p) : 0, p]; };
+    pl.optimumQ = () => (S ? S.qAtPrice(p) : NaN);
+    // ---- break-even and shut-down marks
+    const markSet = new Map();
+    pl.mark = (kind, mo = {}) => {
+      if (!S) fail('priceLine', 'mark() needs a schedule');
+      if (kind !== 'breakEven' && kind !== 'shutDown') fail('priceLine', `mark: "${kind}" is breakEven or shutDown`);
+      let rec = markSet.get(kind);
+      if (!rec) {
+        const m = kind === 'breakEven' ? S.breakEven() : S.shutDown();
+        const line = new E.PathMob([[0, 0], [1, 0]], { stroke: GRAY, width: 1.5, dash: dashOf([6, 5]), z: 4, cap: 'butt' });
+        line.addUpdater(() => { const w = P0.window(); line.pts = [P0.w([w.q[0], m.value]), P0.w([w.q[1], m.value])]; });
+        const lab = placed(scene, mo.label ?? MICRO.fmtTex(m.value, { kind: 'money' }), () => P0.w([P0.window().q[0], m.value]), 45, { size: 16, color: GRAY, z: 9, gap: 8 });
+        const dot = new E.Dot([0, 0], { r: 5, style: { fill: WHITE, stroke: 'none' }, z: 9 });
+        dot.addUpdater(() => { dot.p = P0.w([m.q, m.value]); });
+        rec = { m, line, lab, dot, mobs: [line, lab, dot] };
+        markSet.set(kind, rec);
+      }
+      return lazy(scene, (mo.runTime ?? 0.8) + 0.4, () => E.Succession([E.Create(rec.line, { runTime: mo.runTime ?? 0.8 }), E.AnimGroup([E.Write(rec.lab, { runTime: 0.4 }), E.FadeIn(rec.dot, { runTime: 0.4 })])]));
+    };
+    pl.markValue = (kind) => (kind === 'breakEven' ? S.breakEven() : S.shutDown());
+    // ---- state
+    const base = () => [...lines, label, ...(H ? H.mobs : [])].filter(Boolean);
+    Object.defineProperty(pl, 'mobs', { get: () => [...base(), ...[...markSet.values()].flatMap((r) => r.mobs), ...(pl.truthMobs || [])], enumerable: true });
+    if (st.hidden) { if (H) scene.remove(...H.mobs); } else scene.add(...lines, ...(label ? [label] : []));
+    pl.p = () => p;
+    pl.setP = (v) => { p = snapP(v); if (H) { muted = true; try { H.setDraft(proj.at(p)); } finally { muted = false; } } scene.requestRender(); return pl; };
+    pl.toP = (v, so = {}) => {
+      let a = 0, b = 0;
+      return anim(scene, so.runTime ?? 1.2, {
+        begin: () => { a = p; b = snapP(v); },
+        update: (t) => { p = lerp(a, b, t); if (H) { muted = true; try { H.setDraft(proj.at(p)); } finally { muted = false; } } else scene.requestRender(); },
+        finish: () => { pl.setP(snapP(v)); },
+      });
+    };
+    pl.on = (kind, fn) => { if (!listeners[kind]) fail('priceLine', `no event "${kind}"`); listeners[kind].push(fn); return pl; };
+    Object.defineProperty(pl, 'releases', { get: () => (H ? H.releases.map((r) => ({ p: r.value, moved: r.moved })) : []), enumerable: true });
+    pl.lock = () => { if (H) H.lock(); return pl; };
+    pl.unlock = () => { if (H) H.unlock(); return pl; };
+    pl.show = (so = {}) => lazy(scene, (so.runTime ?? 0.8) + 0.5, () => {
+      const rt = so.runTime ?? 0.8, off = lines.filter((m) => !m.scene);
+      const parts = [];
+      if (off.length) parts.push(E.AnimGroup(off.map((m) => E.Create(m, { runTime: rt }))));
+      if (label && !label.scene) parts.push(E.Write(label, { runTime: 0.5 }));
+      if (H && !H.mobs[2].scene) parts.push(H.show({ runTime: 0.5 }));
+      return parts.length ? E.AnimGroup(parts) : null;
+    });
+    pl.hide = () => fadeOnStage(scene, () => pl.mobs, 0.4);
+    pl.region = (pad = 0.4) => { const a = axs.map((A) => A.region(0)); return [Math.min(...a.map((r) => r[0])) - pad, Math.min(...a.map((r) => r[1])) - pad, Math.max(...a.map((r) => r[2])) + pad, Math.max(...a.map((r) => r[3])) + pad]; };
+    pl.destroy = () => { scene.remove(...pl.mobs); };
+    if (st.guess) {
+      guessApi(scene, pl, {
+        handle: H, muted: () => muted, valueOf: (ev) => ev.value, current: () => p,
+        place: (v) => pl.setP(v), markAt: () => H.p(),
+        truth: (truth, ro) => {
+          const out = axs.map((A) => {
+            const m = new E.PathMob([[0, 0], [1, 0]], { stroke: TRUTH, width: 2.5, z: 5, cap: 'butt' });
+            m.addUpdater(() => { const w = A.window(); m.pts = [A.w([w.q[0], truth]), A.w([w.q[1], truth])]; });
+            return m;
+          });
+          if (ro.label) { const l = placed(scene, ro.label, () => { const w = P0.window(); return P0.w([w.q[1], truth]); }, 90, { size: 18, color: TRUTH, z: 9, gap: 8 }); l.isLabel = true; out.push(l); }
+          return out;
+        },
+      });
+    }
+    return pl;
+  }
+  MICRO.priceLine = priceLine;
+
+  // ------------------------------------------------------------ profitRect
+  function profitRect(ax, opts = {}) {
+    const scene = ax.scene, st = Object.assign({ label: true, value: true }, opts);
+    const R = {};
+    const read = () => ({ p: val(st.p), q: val(st.q) });
+    const info = () => {
+      const { p, q } = read(), a = q > 0 ? st.atc(q) : NaN;
+      if (!(q > 0) || !Number.isFinite(a) || !Number.isFinite(p)) return { kind: null, p, q, a, v: 0 };
+      const kind = Math.abs(p - a) < 0.005 * Math.abs(p) ? 'break-even' : p > a ? 'profit' : 'loss';
+      return { kind, p, q, a, v: (p - a) * q };
+    };
+    const rect = new E.PathMob([[0, 0], [1, 0]], { stroke: WHITE, width: 1.5, fill: WHITE, fillOpacity: 0.15, closed: true, z: 3, join: 'miter', cap: 'butt' });
+    rect.addUpdater(() => {
+      const i = info();
+      if (!i.kind) { rect.pts = [[-1e4, -1e4], [-1e4, -1e4 + 1]]; rect.style.strokeOpacity = 0; rect.style.fillOpacity = 0; return; }
+      rect.style.strokeOpacity = 1;
+      if (i.kind === 'break-even') { rect.pts = [ax.w([0, i.p]), ax.w([i.q, i.p])]; rect.style.fillOpacity = 0; return; }
+      rect.pts = [ax.w([0, i.a]), ax.w([i.q, i.a]), ax.w([i.q, i.p]), ax.w([0, i.p])]; rect.style.fillOpacity = 0.15;
+    });
+    const centerPt = () => { const i = info(); return i.kind ? ax.w([i.q / 2, (i.p + i.a) / 2]) : [-1e4, -1e4]; };
+    const name = st.label ? wlabel('profit', { at: centerPt, size: 15, color: WHITE, z: 9 }) : null;
+    const num = st.value ? vlabel('', { at: centerPt, size: 15, color: WHITE, z: 9 }) : null;
+    if (name) name.addUpdater(() => {
+      const i = info(), c = i.kind || ''; if (c !== name.content) name.setContent(c);
+      const u = ui(scene); name.dy = i.kind === 'break-even' ? -12 * u : (st.value ? -10 * u : 0); name.vis = i.kind ? 1 : 0;
+    });
+    if (num) num.addUpdater(() => {
+      const i = info(), c = i.kind && i.kind !== 'break-even' ? MICRO.fmtTex(i.v, { kind: 'cents' }) : ''; if (c !== num.content) num.setContent(c);
+      num.dy = 11 * ui(scene); num.vis = i.kind && i.kind !== 'break-even' ? 1 : 0;
+    });
+    R.mobs = [rect, name, num].filter(Boolean);
+    R.show = (so = {}) => lazy(scene, so.runTime ?? 0.8, () => E.AnimGroup(R.mobs.filter((m) => !m.scene).map((m) => E.FadeIn(m, { runTime: so.runTime ?? 0.8 }))));
+    R.hide = () => fadeOnStage(scene, () => R.mobs, 0.4);
+    R.value = () => info().v;
+    R.kind = () => info().kind;
+    R.destroy = () => scene.remove(...R.mobs);
+    return R;
+  }
+  MICRO.profitRect = profitRect;
+
+  // ------------------------------------------------------------ firmMarket
+  function firmMarket(scene, opts = {}) {
+    const st = Object.assign({ layout: 'auto' }, opts);
+    const A = scene.baseInsets || { top: 0, right: 0, bottom: 0, left: 0 }, ins = opts.insets || {};
+    const fw = scene.size.w - (A.left || 0) - (A.right || 0) - (ins.left || 0) - (ins.right || 0);
+    const fh = scene.size.h - (A.top || 0) - (A.bottom || 0) - (ins.top || 0) - (ins.bottom || 0);
+    const layout = st.layout === 'auto' ? (fw >= fh ? 'side' : 'stack') : st.layout;
+    if (layout !== 'side' && layout !== 'stack') fail('firmMarket', `layout must be 'auto', 'side' or 'stack', not ${JSON.stringify(st.layout)}`);
+    if (!st.market || !st.firm) fail('firmMarket', 'needs { market, firm } axes options');
+    const SLOT = layout === 'side' ? { market: [-12.4, 0, -2.4, 6], firm: [0, 0, 10, 6] } : { market: [0, 7.6, 10, 13.6], firm: [0, 0, 10, 6] };
+    const c = st.market.c || st.firm.c;
+    const market = axes(scene, Object.assign({ id: 'market', c }, st.market, { box: SLOT.market }));
+    const firm = axes(scene, Object.assign({ id: 'firm', c }, st.firm, { box: SLOT.firm }));
+    const F = { layout, market, firm };
+    Object.defineProperty(F, 'mobs', { get: () => [...market.mobs, ...firm.mobs], enumerable: true });
+    F.slot = (name) => { if (!SLOT[name]) fail('firmMarket', `no slot "${name}" (market or firm)`); return SLOT[name].slice(); };
+    F.show = (so = {}) => E.AnimGroup([market.show(so), firm.show(so)]);
+    F.hide = () => E.AnimGroup([market.hide(), firm.hide()]);
+    F.region = (pad = 0.6) => { const a = market.region(pad), b = firm.region(pad); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]; };
+    F.priceLine = (o) => priceLine(F, o);
+    F.destroy = () => { market.destroy(); firm.destroy(); };
+    return F;
+  }
+  MICRO.firmMarket = firmMarket;
 
   root.MICRO = MICRO;
 })(typeof window !== 'undefined' ? window : globalThis);

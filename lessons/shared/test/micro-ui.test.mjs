@@ -18,7 +18,7 @@ const MICRO = require('../src/micro.js');
 
 const close = (a, b, eps = 1e-6, msg = '') => assert.ok(Math.abs(a - b) <= eps, `${msg} ${a} is not ${b} (eps ${eps})`);
 const closeV = (p, q, eps = 1e-6, msg = '') => { assert.equal(p.length, q.length, msg); p.forEach((x, i) => close(x, q[i], eps, `${msg} [${i}]`)); };
-const BEAT = { family: 0, single: 1, cursor: 2, table: 3, guess: 4, scratch: 5 };
+const BEAT = { family: 0, single: 1, cursor: 2, price: 3, market: 4, table: 5, guess: 6, scratch: 7 };
 let browser, base;
 before(async () => {
   base = mkdtempSync(join(tmpdir(), 'micro-fixture-'));
@@ -178,7 +178,7 @@ test('MICRO.axes: setWindow and moveTo move everything drawn from data; finish()
   await h.ctx.close();
 });
 
-for (const beat of ['family', 'single', 'table']) {
+for (const beat of ['family', 'single', 'table', 'price', 'market']) {
   test(`MICRO instant replay: finish() on never-played animations gives the picture the played ones give (${beat})`, async () => {
     const h = await open('laptop125', { beat: BEAT.scratch });
     await h.ev(SNAP);
@@ -233,6 +233,7 @@ test('MICRO.table: the marginal column, the pager, fill, drop (never played, fin
   assert.equal(r.mc, '+\\$60');
   close(r.mcv, 60);
   assert.equal(r.hl, 'r4');
+  assert.equal(await h.ev(() => document.querySelectorAll('[data-table="tbl"]').length > 1 && !!document.querySelector('[data-row="r4"]')), true, 'data-table and data-row hooks');
   assert.ok(r.dot, 'a dot was dropped');
   closeV(r.dot, r.dotWant, 0.5, 'dot at (4, 300)');
   closeV(r.dm, r.dmWant, 0.5, 'marginal dot at (2.5, 60)');
@@ -375,7 +376,7 @@ for (const [guess, mark] of [[6, true], [4, false]]) {
 }
 
 // ---------------------------------------------------------------- every kit object: events, colors, rebuilds
-for (const beat of ['family', 'single', 'cursor', 'table']) {
+for (const beat of ['family', 'single', 'cursor', 'table', 'price', 'market']) {
   test(`MICRO (${beat}): nothing but handles and pager keys takes pointer events; no kit object is green or red; a rebuild repeats the picture`, async () => {
     const h = await open('laptop125', { beat: BEAT[beat] });
     const r = await h.ev(() => {
@@ -394,13 +395,120 @@ for (const beat of ['family', 'single', 'cursor', 'table']) {
     assert.deepEqual(r.colors, []);
     await h.ev(SNAP);
     const first = await h.ev(() => window.__snap());
-    const state1 = await h.ev(() => (window.__t.T ? { win: __t.T.window(), cols: __t.T.cols(), hl: __t.T.highlighted() } : window.__t.cur ? { q: __t.cur.q(), avc: __t.cur.readout.value('avc') } : {}));
+    const state1 = await h.ev(() => (window.__t.T ? { win: __t.T.window(), cols: __t.T.cols(), hl: __t.T.highlighted() } : window.__t.cur ? { q: __t.cur.q(), avc: __t.cur.readout.value('avc') } : window.__t.pl ? { p: __t.pl.p() } : {}));
     await h.goto(BEAT[beat], 'done');
     await h.ev(SNAP);
     const again = await h.ev(() => window.__snap());
     assert.equal(again, first, diffAt(first, again));
-    const state2 = await h.ev(() => (window.__t.T ? { win: __t.T.window(), cols: __t.T.cols(), hl: __t.T.highlighted() } : window.__t.cur ? { q: __t.cur.q(), avc: __t.cur.readout.value('avc') } : {}));
+    const state2 = await h.ev(() => (window.__t.T ? { win: __t.T.window(), cols: __t.T.cols(), hl: __t.T.highlighted() } : window.__t.cur ? { q: __t.cur.q(), avc: __t.cur.readout.value('avc') } : window.__t.pl ? { p: __t.pl.p() } : {}));
     assert.deepEqual(state2, state1);
+    assert.deepEqual(h.errors, []);
+    await h.ctx.close();
+  });
+}
+
+// ---------------------------------------------------------------- the price line, the profit rectangle, marks
+for (const vp of ['laptop125', 'phone360']) {
+  test(`MICRO.priceLine at ${vp}: dragging the dollar-axis handle moves P; the optimum rides MC; the rectangle is profit, break-even or loss`, async () => {
+    const h = await open(vp, { beat: BEAT.price });
+    const at = async (price) => {
+      const from = await handleAt(h, 'p');
+      const to = await h.ev((p) => scene.cam.toScreen(__t.ax.w([0, p])), price);
+      await drag(h, from, [from[0], to[1]]);
+      await frames(h);
+    };
+    const info = () => h.ev(() => {
+      const pl = __t.pl, S = __t.S, ax = __t.ax;
+      const sp = document.querySelector('[data-spot="opt"]').getBoundingClientRect(), q = pl.optimumQ();
+      const want = scene.cam.toScreen(ax.w([q, pl.p()]));
+      const el = document.querySelector('[data-handle="p"]');
+      return { p: pl.p(), q, kind: __t.pr.kind(), value: __t.pr.value(), spot: [sp.x + sp.width / 2, sp.y + sp.height / 2], want, vt: el.getAttribute('aria-valuetext'), role: el.getAttribute('role'),
+        profit: Number.isFinite(q) && q > 0 ? S.profit(pl.p(), q) : null, labels: [...document.querySelectorAll('#labels .lbl')].map((e) => e.textContent) };
+    });
+    await at(18);
+    let r = await info();
+    assert.equal(r.p, 18); close(r.q, 5, 1e-6); assert.equal(r.kind, 'profit'); close(r.value, 18, 1e-6);
+    closeV(r.spot, r.want, 0.6, 'the optimum is on the curve at (Q, P)');
+    assert.equal(r.role, 'slider'); assert.match(r.vt, /^P = \$18, Q = 5/);
+    assert.ok(r.labels.some((t) => /\$18\.00/.test(t)) && r.labels.includes('profit'), `rectangle labels ${r.labels.slice(-6)}`);
+    await at(14.1);
+    r = await info();
+    assert.equal(r.p, 14); close(r.q, 4, 1e-6); assert.equal(r.kind, 'break-even');
+    await at(12);
+    r = await info();
+    assert.equal(r.p, 12); assert.equal(r.kind, 'loss'); assert.ok(r.value < 0); close(r.value, r.profit, 1e-6);
+    await at(8);
+    r = await info();
+    assert.equal(r.q, 0); assert.equal(r.kind, null);
+    assert.equal(await h.ev(() => __t.pl.releases.length), 4);
+    // the marks: a dashed gray line at the shut-down price ($10) and the break-even price ($14), a white dot at each lowest point
+    const m = await h.ev(() => {
+      const out = {};
+      for (const [k, v, q] of [['shutDown', 10, 3], ['breakEven', 14, 4]]) {
+        const rec = __t.pl.mobs.find((x) => x.style && x.style.dash && Math.abs(scene.cam.toWorld(x.pts[0])[1] - scene.cam.toWorld(__t.ax.w([0, v]))[1]) < 1e-9);
+        out[k] = !!rec;
+      }
+      const dots = __t.pl.mobs.filter((x) => x.r === 5 && x.style.fill === '#FFFFFF').map((d) => d.p);
+      return { out, dots, want: [__t.ax.w([3, 10]), __t.ax.w([4, 14])] };
+    });
+    assert.ok(m.out.shutDown && m.out.breakEven, JSON.stringify(m.out));
+    for (const w of m.want) assert.ok(m.dots.some((d) => Math.hypot(d[0] - w[0], d[1] - w[1]) < 1e-6), 'a white dot at the lowest point');
+    // arrow keys step the snap
+    await h.ev(() => { __t.pl.setP(18); document.querySelector('[data-handle="p"]').focus(); });
+    await h.page.keyboard.press('ArrowUp');
+    assert.equal(await h.ev(() => __t.pl.p()), 18.5);
+    assert.deepEqual(h.errors, []);
+    await h.ctx.close();
+  });
+}
+
+test('MICRO.priceLine guess mode: draft, judge in dollars, reveal with a check, no cross', async () => {
+  const h = await open('laptop125', { beat: BEAT.scratch });
+  const r = await h.ev(() => {
+    scene.clear();
+    const S = __tomato(), ax = MICRO.axes(scene, { box: [0, 0, 10, 6], q: [0, 8], c: [0, 30], cTicks: { every: 5, label: 1 }, qTicks: { every: 1, label: 1 } });
+    scene.frameNow(ax.region(0.5));
+    ax.show().finish();
+    const pl = MICRO.priceLine(ax, { p: 10, guess: true, schedule: S, range: [0, 28] });
+    const before = pl.draft;
+    pl.setDraft(14);
+    const out = { before, draft: pl.draft, right: pl.judge(14.2, 0.5), wrong: pl.judge(20, 0.5) };
+    pl.reveal(14, { tol: 0.5, label: '\\$14' }).finish();
+    out.judged = pl.judged(); out.glyphs = pl.truthMobs.filter((m) => m.d !== undefined).length; out.blue = pl.truthMobs.filter((m) => m.style && m.style.stroke === '#58C4DD').length;
+    pl.setDraft(undefined);
+    out.keep = pl.draft;
+    return out;
+  });
+  assert.equal(r.before, undefined); assert.equal(r.draft, 14); assert.equal(r.right, 'right'); assert.equal(r.wrong, 'wrong');
+  assert.equal(r.judged, 'right'); assert.equal(r.glyphs, 1); assert.equal(r.blue, 1); assert.equal(r.keep, 14);
+  assert.deepEqual(h.errors, []);
+  await h.ctx.close();
+});
+
+// ---------------------------------------------------------------- firmMarket, parametric curves, morphTo
+for (const [vp, layout] of [['laptop125', 'side'], ['phone360', 'stack']]) {
+  test(`MICRO.firmMarket at ${vp} (${layout}): one price line across both panels; the industry supply is a parametric curve; morphTo lands exactly`, async () => {
+    const h = await open(vp, { beat: BEAT.market });
+    const r = await h.ev(() => {
+      const t = __t, FM = t.FM, ys = t.pl.mobs.filter((m) => m.pts && m.style.stroke === '#EE8FC6').map((m) => scene.cam.toScreen(m.pts[0])[1]);
+      const sp = t.sup.mob.runs.flat();
+      const p0 = t.ind.param(t.ind.t[0]), p1 = t.ind.param(t.ind.t[1]);
+      return { layout: FM.layout, mb: FM.market.box(), fb: FM.firm.box(), ys, first: sp[0], last: sp[sp.length - 1], w0: FM.market.w(p0), w1: FM.market.w(p1), q18: t.ind.q(18), q9: t.ind.q(9) };
+    });
+    assert.equal(r.layout, layout);
+    closeV(r.fb, [0, 0, 10, 6]);
+    closeV(r.mb, layout === 'side' ? [-12.4, 0, -2.4, 6] : [0, 7.6, 10, 13.6]);
+    assert.equal(r.ys.length, 2); close(r.ys[0] - r.ys[1], layout === 'side' ? 0 : r.ys[0] - r.ys[1], 1e-6);
+    closeV(r.first, r.w0, 1e-6); closeV(r.last, r.w1, 1e-6);
+    close(r.q18, 500, 1e-6); close(r.q9, 0, 1e-6);
+    // supply shifts right by 150: morphTo, never played then finished, lands on the new curve exactly
+    const m = await h.ev(() => {
+      const t = __t, a = t.sup.morphTo(t.shifted); a.finish();
+      scene.render();
+      const sp = t.sup.mob.runs.flat();
+      return { first: sp[0], want: t.FM.market.w(t.shifted.param(t.shifted.t[0])) };
+    });
+    closeV(m.first, m.want, 1e-6);
     assert.deepEqual(h.errors, []);
     await h.ctx.close();
   });
