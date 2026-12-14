@@ -1,2 +1,2 @@
-{ "title": "Inscribed Angles", "scripts": ["../shared/src/ch6.js", "src/figures.js", "src/lesson.js"],
+{ "title": "Inscribed Angles", "scripts": ["../shared/src/ch6.js", "src/figures.js", "src/lesson.js", "src/summary.js", "src/summary-thumbs.js"],
   "guide": { "scripts": ["../shared/src/ch6.js", "src/figures.js", "src/lesson.js", "src/guide.js"] } }

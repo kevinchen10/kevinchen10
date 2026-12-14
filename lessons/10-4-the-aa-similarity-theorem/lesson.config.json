@@ -1,2 +1,2 @@
-{ "title": "The A.A. Similarity Theorem", "scripts": ["src/aa.js", "src/figures.js", "src/lesson.js"],
+{ "title": "The A.A. Similarity Theorem", "scripts": ["src/aa.js", "src/figures.js", "src/lesson.js", "src/summary.js", "src/summary-thumbs.js"],
   "guide": { "scripts": ["src/aa.js", "src/figures.js", "src/lesson.js", "src/guide.js"] } }

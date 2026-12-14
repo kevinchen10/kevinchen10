@@ -1,2 +1,2 @@
-{ "title": "Similar Polygons", "scripts": ["src/similar.js", "src/figures.js", "src/lesson.js"],
+{ "title": "Similar Polygons", "scripts": ["src/similar.js", "src/figures.js", "src/lesson.js", "src/summary.js", "src/summary-thumbs.js"],
   "guide": { "scripts": ["src/similar.js", "src/figures.js", "src/lesson.js", "src/guide.js"] } }
