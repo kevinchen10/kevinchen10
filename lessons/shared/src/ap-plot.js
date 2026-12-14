@@ -2,7 +2,7 @@
 // lesson.config.json says "course": "ap". Pure: it also loads in Node (module.exports is AP).
 //
 // FINAL API
-//   AP.plot.sample(f, x0, x1, { yLo, yHi, pxPerUnit 50, tolPx 0.5, maxPts 1500 }) -> [[[x, y], ...], ...]
+//   AP.plot.sample(f, x0, x1, { yLo, yHi, pxPerUnit 50, tolPx 0.5, maxPts 1500, at [] }) -> [[[x, y], ...], ...]
 //     One polyline per connected piece of y = f(x) over [x0, x1] (pieces of a single point are dropped).
 //     - It starts from 64 even points and splits an interval while the curve's middle is more than tolPx px off the chord
 //       (or the chord climbs more than 32 px, so a jump can't hide behind a midpoint that happens to sit on the chord).
@@ -11,6 +11,7 @@
 //     - Each domain edge is found by bisection (to 1e-15 of the x scale), so √x starts at (0, 0).
 //     - With yLo and yHi, y is clipped to [yLo − span, yHi + span] (span = yHi − yLo), so no coordinate is huge.
 //     - About maxPts points at most: once the budget is spent it stops splitting.
+//     - Every x in `at` that lies in [x0, x1] is a point of the line (a vertex or a corner is never cut).
 //     World units are plane units; the plane draws x and y at the same pxPerUnit.
 //   AP.plot.niceStep(pxPerUnit, minPx = 48) -> the smallest of 1, 2, 5 × 10^k whose screen length is at least minPx.
 (function (root) {
@@ -97,10 +98,14 @@
       refine(a, m, d + 1); refine(m, b, d + 1);
     }
 
-    let prev = pt(x0);
+    const xs = [];
+    for (let i = 0; i < START; i++) xs.push(i === START - 1 ? x1 : x0 + (x1 - x0) * i / (START - 1));
+    for (const x of o.at || []) if (x > x0 && x < x1 && !xs.includes(x)) xs.push(x);
+    xs.sort((a, b) => a - b);
+    let prev = pt(xs[0]);
     if (ok(prev.y)) emit(prev);
-    for (let i = 1; i < START; i++) {
-      const p = pt(x0 + (x1 - x0) * i / (START - 1));
+    for (let i = 1; i < xs.length; i++) {
+      const p = pt(xs[i]);
       refine(prev, p, 0);
       prev = p;
     }

@@ -71,3 +71,10 @@ test('niceStep: the smallest 1, 2 or 5 × 10^k at least minPx long', () => {
   assert.equal(AP.plot.niceStep(30), 2);
   assert.equal(AP.plot.niceStep(48), 1);
 });
+
+test('points named in `at` are always sampled, so a corner or a vertex is never cut', () => {
+  const pieces = AP.plot.sample((x) => Math.abs(x - 0.3), -1, 2, { at: [0.3, 5] });
+  assert.equal(pieces.length, 1);
+  assert.ok(pieces[0].some((p) => p[0] === 0.3 && p[1] === 0), 'the corner (0.3, 0) is a point of the line');
+  assert.ok(pieces[0].every((p) => p[0] >= -1 && p[0] <= 2), 'an `at` outside [x0, x1] is ignored');
+});
