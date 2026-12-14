@@ -23,7 +23,7 @@
   // boxes that hold only a formula are drawn larger: a small i or exponent must read at a glance
   const optSize = (ctx, items) => (!items.every((it) => it.tex) ? sz(ctx, 17, 15) : sz(ctx, 22, items.some((it) => it.text.length > 18) ? 17 : 20));
   // short boxes stay in one row on a phone too; longer ones stack there when they don't fit
-  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: optSize(ctx, items), layout: items.length <= 2 || items.every((it) => it.text.length <= 8) ? 'row' : 'auto' }, o));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: optSize(ctx, items), layout: items.length <= 2 || items.every((it) => it.text.length <= 7) ? 'row' : 'auto' }, o));
   const pad = (ctx) => (ctx.narrow ? 8 : 16);
   // on a phone the figure keeps a little clear of the Back and Continue zones, so no label sits under an arrow
   const side = (ctx, extra) => (ctx.narrow ? ins(extra, { left: 18, right: 18 }) : extra || {});
@@ -123,7 +123,12 @@
   const CARD_NEG = { name: 'Square roots of negative numbers', text: 'For ${r > 0}{:}$ ${\\sqrt{-r} = i\\sqrt{r}}.$ The two square roots of $-r$ are $i\\sqrt{r}$ and ${-i\\sqrt{r}}.$ Write the $i$ in front: $i\\sqrt{3}$, not $\\sqrt{3}\\,i$.' };
   // the product formula may break after its "=" on a narrow card
   const CARD_ARITH = { name: 'Arithmetic with complex numbers', text: 'Add or subtract the real parts and the imaginary parts. Multiply like binomials, then use ${i^2 = -1}{:}$ $(a + bi)(c + di) = (ac - bd) + (ad + bc)i.$' };
-  const CARD_CONJ = { name: 'Complex conjugate', text: 'The conjugate of ${z = a + bi}$ is ${\\overline{z} = a - bi}.$ Their product is a real number: ${(a + bi)(a - bi) = a^2 + b^2}.$' };
+  const CARD_CONJ = { name: 'Complex conjugate', text: 'The conjugate of ${z = a + bi}$ is ${\\overline{z} = a - bi}.$ Their product is a real number: ${(a + bi)(a - bi)} = {a^2 + b^2}.$' };
+  // on an upright phone the cards' long names do not fit, and the multiply card leaves out its general formula (in teaching
+  // mode its larger type would cover the last line of working)
+  const NARROW_CARDS = new Map([[CARD_NEG, { name: 'Roots of negatives' }],
+    [CARD_ARITH, { name: 'Complex arithmetic', text: 'Add or subtract the real parts and the imaginary parts. Multiply like binomials, then use ${i^2 = -1}.$' }]]);
+  const cardFor = (ctx, c) => (ctx.narrow && NARROW_CARDS.has(c) ? Object.assign({}, c, NARROW_CARDS.get(c)) : c);
   // the card from Exponents and Radicals, with the clause this lesson takes back and, on a line of its own, the amended one
   const CARD_ROOTS = { name: 'Properties of roots', text: '${\\sqrt[n]{ab} = \\sqrt[n]{a}\\,\\sqrt[n]{b}},$ ${\\sqrt[n]{a/b} = \\sqrt[n]{a}/\\sqrt[n]{b}},$ and ${\\sqrt{a^2} = \\lvert a \\rvert}.$ (Whenever the roots exist.)$\\\\$For square roots, only when ${a, b \\ge 0}.$' };
 
@@ -375,7 +380,7 @@
     ctx.say();
     await wipe(ctx, 0.5);
     S.eq = topEqs(ctx, { card: true });
-    const card = cardOf(ctx, CARD_NEG, true);
+    const card = cardOf(ctx, cardFor(ctx, CARD_NEG), true);
     const ac = chainOf(S.eq, 'a', `(${pink('5i')})^2`);
     await ctx.play(ac.add());
     await ctx.play(ac.step('25i^2', { runTime: 1 }));
@@ -466,8 +471,7 @@
     paint(ctx, [TP('i² = −1')]);
     ctx.say();
     await ctx.play(S.mW.hide());
-    // the card's name fits an upright phone's narrow card only when short
-    const card = cardOf(ctx, ctx.narrow ? Object.assign({}, CARD_ARITH, { name: 'Complex arithmetic' }) : CARD_ARITH, true);
+    const card = cardOf(ctx, cardFor(ctx, CARD_ARITH), true);
     // F 2·5, O 2·(−3i) above the line; I 6i·5, L 6i·(−3i) below it
     const arcs = [[['2', 0], ['5', 0], 'above', 0.45, 'F'], [['2', 0], ['3i', 0], 'above', 0.3, 'O'], [['6i', 0], ['5', 0], 'below', 0.3, 'I'], [['6i', 0], ['3i', 0], 'below', 0.45, 'L']]
       .map(([a, b, sd, bend, lab]) => AP.sym.arrow(S.eq, { id: 'm', frag: a[0], nth: a[1] }, { id: 'm', frag: b[0], nth: b[1] }, { side: sd, bend, color: K.muted, label: `\\text{${lab}}` }));
