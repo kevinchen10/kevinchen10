@@ -1,0 +1,1 @@
+{ "title": "Fixture Summary Lesson", "quote": { "text": "Fixture quote for the summary tests.", "who": "Nobody (1 BC - 2 AD)", "source": "Fixture, 1999", "attributed": false }, "scripts": ["lesson.js", "summary.js"], "guide": null }

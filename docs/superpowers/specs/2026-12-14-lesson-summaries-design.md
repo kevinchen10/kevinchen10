@@ -15,9 +15,10 @@ lanes.
   supplies only data and its own hero figure.
 - **The summary opens:**
   - by itself when the last step ends, with the intro;
-  - from the "Lesson summary" button at any time, also with the intro;
+  - from the "Lesson summary" button at any time, also with the intro (except right after a zoom, below);
   - with no intro when returning from a part the student zoomed into from the summary: it comes back where it was
-    left.
+    left. The next open after a zoom is quiet too, whether by itself or from the button; after that, the intro is
+    back.
 - Learn mode shows the guesses ledger and the right/wrong chips on the part cards. Teach mode shows neither.
 - Each lesson's intro is that lesson's own figure being drawn, not a generic animation. Its words fly into the
   colored formula.
@@ -83,8 +84,11 @@ window.LESSON_SUMMARY = {
   - Words that fly from the hero carry `data-fly="<name>"`, matching a hero element `data-fly-src="<name>"`.
 - **`keep`** holds 2 to 4 short takeaways, using the same color classes.
 - **`hero.svg`** is a figure from this lesson, in the lesson's colors. Each element in the intro has `data-a`.
-  - `steps` are `[name, 'draw' | 'fade' | 'pop' | 'slide', startMs, durationMs]`.
+  - `steps` are `[name, 'draw' | 'fade' | 'pop' | 'move', startMs, durationMs]`.
   - `draw` needs `pathLength="1"`.
+  - `move` carries an element (like slope's plane) from `data-from="x y"` to `data-to="x y"`, turned by
+    `data-rot` degrees; with `data-leave` it fades out at the end.
+  - A word the formula names with `data-fly="w"` flies in from the figure's `data-fly-src="w"`.
   - Names may repeat.
   - The intro finishes its own figure by `end` (at most 3000 ms). The shared sequence (title, formula, keep points,
     strip, track, cards, chips, ledger, next) runs after it.
@@ -92,7 +96,9 @@ window.LESSON_SUMMARY = {
   linking to a beat.
 - **`parts`** has 4 to 8 cards in lesson order. Each `beat` is a beat id. The first card's beat is the first beat after
   the quote.
-- **`guesses`** has one entry for every beat that asks (has `ask`).
+  - `still` (optional) is the beat whose screenshot is the card's thumbnail, when the part's first beat looks bare.
+- **`guesses`** has one entry for every beat that asks a choice (its `ask()` answers with an option key; a slider,
+  a drag or a typed answer has no entry).
   - `opts` maps each option key the lesson code uses to its label.
   - `right` is the correct key.
   - `see` is the beat that shows why (defaults to `beat`).
@@ -117,7 +123,7 @@ window.LESSON_SUMMARY = {
 - **Zooming into a part:**
   - The card's thumbnail grows to the stage, then `player.goTo(index of beat)`.
   - `fromZoom` and the kept scroll make the next open quiet.
-  - The button and the replay icon always play the intro.
+  - Coming back to the end (or pressing the button) opens it quietly, once.
 - **Lesson end:** the teaser beat stays, and the summary opens after it.
 
 ## Tests
@@ -130,8 +136,8 @@ window.LESSON_SUMMARY = {
   - no overlaps across 7 viewports (the playground's overlap check);
   - reduced motion.
 - **Per-lesson checks** (`node lessons/shared/summary-check.mjs <dir>`):
-  - the data validates against the lesson's beats (ids exist, the asks are all covered, option keys appear in the
-    lesson source);
+  - the data validates against the lesson's beats (ids exist, every choice question found by replaying the lesson
+    has a guesses entry, option keys appear in the lesson source);
   - thumbnails exist for every part;
   - no banned words;
   - US spelling;
