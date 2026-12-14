@@ -415,7 +415,7 @@ test('m6 and N1: the resolve caption and the tint agree; free entry and exit is 
   const guide = readFileSync(join(here, 'src', 'guide.js'), 'utf8');
   assert.doesNotMatch(guide, /Free entry and exit usually comes with it/);
   assert.doesNotMatch(guide, /is required for perfect competition\."'/);
-  assert.match(guide, /AP treats free entry and exit as a feature of perfect competition/);
+  assert.match(guide, /AP treats free entry and exit as a defining feature of perfect competition/);
   await o.ctx.close();
 });
 
