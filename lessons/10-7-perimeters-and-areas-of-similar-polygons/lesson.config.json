@@ -1,2 +1,2 @@
-{ "title": "Perimeters and Areas of Similar Polygons", "scripts": ["src/areas.js", "src/figures.js", "src/lesson.js"],
+{ "title": "Perimeters and Areas of Similar Polygons", "scripts": ["src/areas.js", "src/figures.js", "src/lesson.js", "src/summary.js", "src/summary-thumbs.js"],
   "guide": { "scripts": ["src/areas.js", "src/figures.js", "src/lesson.js", "src/guide.js"] } }
