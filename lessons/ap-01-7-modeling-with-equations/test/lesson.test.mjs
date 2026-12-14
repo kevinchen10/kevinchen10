@@ -201,7 +201,7 @@ test('phone360 upright: "your-turn" after the hint keeps every key on screen and
 
 test('the step chips: all gray in model-loop; chip 3 lit in a guess, chip 4 in a solve; none in interest, the lot or the reservoir', async () => {
   const o = await open(LAPTOP);
-  const lit = async (id) => { await o.page.evaluate((k) => window.player.goTo(k, { animate: false }), await idx(o.page, id)); await settle(o.page); await o.page.waitForTimeout(150); return chips(o.page); };
+  const lit = async (id) => { await goTo(o.page, await idx(o.page, id)); await settle(o.page); await o.page.waitForTimeout(150); return chips(o.page); };
   let c = await lit('model-loop');
   assert.equal(c.length, 4); assert.ok(c.every((x) => !x.lit));
   for (const [id, n] of [['rental', 2], ['rental-guess', 3], ['rental-solve', 4], ['split-guess', 3], ['split-explore', 3], ['split-solve', 4],
@@ -235,7 +235,7 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone sideways', SIDE], ['phone 
     assert.ok(await tinted(o.page, /^h=45$/, BLUE), 'shadow: h = 45 in blue');
     l = await end('mixture-solve');
     assert.ok(await tinted(o.page, /^x=40$/, BLUE), 'mixture: x = 40 in blue');
-    assert.match(l, /64640=10%/);
+    assert.match(l, /(64640|64064)=10%/); // KaTeX writes a fraction denominator first
     l = await end('jet-solve');
     assert.ok(await tinted(o.page, /^s=400$/, BLUE), 'jet: s = 400 in blue');
     assert.match(l, /\(s−400\)\(9s\+500\)=0/);
