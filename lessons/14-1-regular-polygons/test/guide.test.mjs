@@ -39,7 +39,7 @@ test('guide: every beat appears once in the script table, in order, with a scree
   const rows = await page.$$eval('#script tbody tr', (els) => els.map((e) => ({ id: e.dataset.beat, screen: e.children[1].textContent.trim(), dir: e.children[2].textContent.trim() })));
   assert.deepEqual(rows.map((r) => r.id), beats);
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(rows.length, 39);
+  assert.equal(rows.length, 38);
   assert.ok(rows.every((r) => r.screen.length > 10 && r.dir.length > 3));
   await ctx.close();
 });
@@ -48,11 +48,13 @@ test('guide: names the lesson\'s own numbers and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
   for (const s of ['regular polygon', 'Regular Polygon Circle Theorem', 'apothem', 'central angle', 'S.A.S.', 'Perpendicular Chord Theorem', 'rhombus', 'rectangle',
-    'Wilson A. Bentley', 'B (0, 3.2)', 'G (0, −2.589)', '72°', '120°', '360°/n', '√5', 'snowflake']) assert.ok(text.includes(s), `names ${s}`);
+    'farmer-meteorologist in Vermont', 'B (0, 3.2)', 'G (0, −2.589)', '72°', '120°', '360°/n', '√5', 'snowflake']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, new RegExp(`${Buffer.from('amFjb2JzfGhhcm9sZA==', 'base64')}|exercise \\d`, 'i'));
   // the opening quote's source ("Elements, Book IV") is the one allowed use of the word
   assert.doesNotMatch(text.replace(/Elements, Book IV/g, ''), /\bbook\b/i, 'the guide never mentions the book');
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 7);
+  assert.doesNotMatch(text, /Bentley|Jericho|Snow Crystals|5,000/, 'the photographer is not named');
+  assert.doesNotMatch(text, /rhombus shows/, 'no rhombus in the proof');
   await ctx.close();
 });
 

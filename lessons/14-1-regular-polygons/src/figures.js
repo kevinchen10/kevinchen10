@@ -63,7 +63,7 @@
     designs: ['twig', 'fern', 'plate'],
     wide: { centers: [[-7, 0], [0, 0], [7, 0]], box: [-10.5, -4.3, 10.5, 3.6], note: [0, -3.75] },
     narrow: { centers: [[0, 7], [0, 0], [0, -7]], box: [-3.6, -11.8, 3.6, 10.2], note: [0, -11.0] },
-    note: 'Our drawings, after Wilson Bentley’s photographs of snowflakes',
+    note: 'Our drawings, after photographs by a farmer-meteorologist in Vermont',
   };
   // the middle flake alone, and the hexagon through its tips: side 3, angles 120°, center (0, 0)
   F.HEX = {
@@ -109,13 +109,6 @@
     box: [-4.4, -3.6, 4.4, 4.05],
     corner: 108, central: 72, apothem: r3(PR * Math.cos(36 * RAD)),
   };
-  // the counterexample beside it: the rhombus (sides 3, angles 60° and 120°) and the circle through three of its corners
-  const RH2 = (c) => [[c[0] - 2.598, c[1]], [c[0], c[1] - 1.5], [c[0] + 2.598, c[1]], [c[0], c[1] + 1.5]].map((p) => p.map(r3));
-  F.NEED = {
-    wide: { rh: RH2([8.4, 0.3]), box: [-4.4, -3.6, 11.6, 4.05] },
-    narrow: { rh: RH2([0, -6.2]), box: [-4.2, -8.4, 4.2, 4.05] },
-  };
-  F.NEED.circle = (rh) => { const c = F.circumcenter(rh[0], rh[1], rh[3]); return { c, r: F.dist(c, rh[0]) }; };
 
   // ---------------------------------------------------------------- your turn: the 4-by-2 rectangle in its circle
   F.YT = { box: [-3.4, -2.7, 3.4, 2.7], rect: [[-2, -1], [2, -1], [2, 1], [-2, 1]], r: Math.sqrt(5), w: 4, h: 2 };
