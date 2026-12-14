@@ -41,6 +41,7 @@
     cubBox: [-4, -4, 4, 4],         // g(x) and g(2x)
     orderBox: [-3, -7.5, 5, 6],     // the two orders side by side
     ytHome: [-5, -3, 5, 4],         // your turn: the pan's home
+    ytHomeN: [-4.5, -1.5, 3.5, 3.5], // the same on an upright phone
     ytBox: [-4, -1, 3, 3],          // your turn: the part that must stay in view
   };
 

@@ -139,3 +139,73 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone sideways', SIDE]]) {
     await ctx.close();
   });
 }
+
+test('laptop: "your-turn" locks Continue; typing keeps the beat; a typed right answer opens Continue', async () => {
+  const { ctx, page, errors } = await at(LAPTOP, 'your-turn');
+  const i = await idx(page, 'your-turn');
+  assert.equal(await nextLocked(page), true);
+  await page.click('.ap-ans-in');
+  await page.keyboard.type('2 x');
+  for (const k of ['ArrowLeft', 'ArrowRight', 'Space', 'Backspace', 'Backspace', 'Backspace', 'Backspace']) await page.keyboard.press(k);
+  assert.equal(await page.evaluate(() => +document.body.dataset.beat), i, 'the keys stayed in the box');
+  await page.keyboard.type('x');
+  await page.keyboard.press('Enter');
+  assert.equal(await nextLocked(page), true, 'x is wrong');
+  assert.match(await page.evaluate(() => document.querySelector('.ap-msg').textContent), /✗/);
+  await page.fill('.ap-ans-in', '');
+  await page.keyboard.type('2-sqrt(x+3)');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.getElementById('next').getAttribute('aria-disabled') !== 'true');
+  assert.equal(await page.evaluate(() => +document.body.dataset.beat), i, 'Enter judged; it did not move on');
+  assert.match(await page.evaluate(() => document.querySelector('.ap-msg').textContent), /✓/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('phone sideways: "your-turn" by the keypad: 2 − √ x + 3 ) and Check', async () => {
+  const { ctx, page, errors } = await at(SIDE, 'your-turn');
+  assert.equal(await nextLocked(page), true);
+  for (const k of ['2', '−', '√', 'x', '+', '3', ')', 'check']) {
+    const r = await page.evaluate((s) => { const e = document.querySelector(`.ap-keys [data-key="${s}"]`).getBoundingClientRect(); return [e.x + e.width / 2, e.y + e.height / 2]; }, k);
+    await page.touchscreen.tap(r[0], r[1]);
+    await page.waitForTimeout(40);
+  }
+  await page.waitForFunction(() => document.getElementById('next').getAttribute('aria-disabled') !== 'true');
+  assert.equal(await page.evaluate(() => document.querySelector('.ap-ans-in').value), '2−√(x+3)');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+for (const [pick, ok] of [['m1', true], ['m2', false]]) {
+  test(`"resolve" judges the held guess: ${pick} gets ${ok ? 'a check' : 'a cross'}`, async () => {
+    const { ctx, page, errors } = await at(LAPTOP, 'mystery-guess');
+    await page.locator(`[data-opt="${pick}"]`).first().click();
+    await finishGuess(page);
+    await goTo(page, await idx(page, 'resolve'));
+    await settle(page);
+    const marks = await page.evaluate(() => {
+      const on = (c) => [...document.querySelectorAll('svg *')].filter((e) => (e.getAttribute('stroke') || '').toLowerCase() === c && getComputedStyle(e).opacity !== '0' && +(e.getAttribute('opacity') ?? 1) > 0).length;
+      return { right: on('#83c167'), wrong: on('#fc6255') };
+    });
+    if (ok) assert.ok(marks.right > 0 && marks.wrong === 0, JSON.stringify(marks));
+    else assert.ok(marks.wrong > 0 && marks.right === 0, JSON.stringify(marks));
+    assert.match(await caption(page), ok ? /^You picked .*: right/ : /^You picked /);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+}
+
+for (const [name, vp] of [['laptop', LAPTOP], ['phone sideways', SIDE]]) {
+  test(`${name}: on "order-reveal" the wrong order's top is (1, −6) and the right order's (1, 3), within half a pixel`, async () => {
+    const { ctx, page, errors } = await at(vp, 'order-reveal');
+    for (const [order, p] of [['wrong', [1, -6]], ['right', [1, 3]]]) {
+      const pts = await page.evaluate((o) => { const e = document.querySelector(`[data-ap="curve"][data-order="${o}"]`); const n = (e.getAttribute('d') || '').match(/-?\d*\.?\d+(e-?\d+)?/g) || []; const out = []; for (let i = 0; i + 1 < n.length; i += 2) out.push([+n[i], +n[i + 1]]); return out; }, order);
+      assert.ok(pts.length > 20, `${order}: ${pts.length} points`);
+      const top = pts.reduce((m, q) => (q[1] < m[1] ? q : m));
+      const v = await page.evaluate((w) => window.scene.cam.toScreen(w), p);
+      assert.ok(Math.hypot(top[0] - v[0], top[1] - v[1]) <= 0.5, `${order}: top at ${top}, (${p}) at ${v}`);
+    }
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  });
+}

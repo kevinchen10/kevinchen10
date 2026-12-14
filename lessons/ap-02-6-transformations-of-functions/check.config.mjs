@@ -10,11 +10,19 @@ const RT = [[-4, -1.5], [5, 4.5]];
 const FLIP = [[-4, -5], [4, 5]];
 const FLIPY = [[-5, -1.5], [5, 3.5]];
 const EO = [[-3.5, -4], [3.5, 5]];
+const STRETCH = [[-3, -1], [3, 6]];
+const CUB = [[-4, -4], [4, 4]];
+const ORDER = [[-3, -7.5], [5, 6]];
+const YT = [[-4, -1], [3, 3]];
 const BOXES = {
   plane: HOME, mystery: HOME, 'mystery-guess': HOME, up: HOME, 'why-up': HOME,
   'right-guess': RIGHT, 'right-reveal': RIGHT, 'why-right': RIGHT,
   both: RT, 'flip-x': FLIP, 'flip-y-guess': FLIPY, 'even-odd-guess': EO, 'even-odd': EO,
+  stretch: STRETCH, 'squeeze-guess': CUB, 'squeeze-reveal': CUB, 'order-guess': ORDER, 'order-reveal': ORDER,
+  resolve: HOME, 'your-turn': YT, 'your-turn-why': YT, takeaway: null, teaser: [[-1.5, -1], [3, 5]],
 };
+// the keypad, key by key, then Check
+const keys = (list) => async (h) => { for (const k of [...list, 'check']) await h.clickSel(`.ap-keys [data-key="${k}"]`); };
 
 async function drags(h, steps, label) {
   for (let k = 0; k < steps.length; k++) {
@@ -39,5 +47,22 @@ export default {
     },
     'flip-y-guess': pick('left', 'right'),
     'even-odd-guess': pick('g', 'f'),
+    stretch: {
+      right: (h) => drags(h, [[[1, 1], [1, 2]], [[1, 2], [1, 0.5]]], 'stretch'),
+    },
+    'squeeze-guess': pick('half', 'double'),
+    'order-guess': pick('diff', 'same'),
+    'your-turn': {
+      right: keys(['2', '−', '√', 'x', '+', '3', ')']),
+      // a wrong try first (x, then Check: a cross and the fallback hint), then the right one; check.mjs needs Continue open
+      // at the end of an explore's act, so the wrong path ends right
+      wrong: async (h) => {
+        await keys(['x'])(h);
+        if (!(await h.locked())) h.problem('your-turn: Continue opened after a wrong answer');
+        if (!/✗/.test(await h.screenText())) h.problem('your-turn: no cross after a wrong answer');
+        await h.clickSel('.ap-keys [data-key="⌫"]');
+        await keys(['2', '−', '√', 'x', '+', '3', ')'])(h);
+      },
+    },
   },
 };

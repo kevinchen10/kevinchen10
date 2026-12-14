@@ -413,5 +413,309 @@
     await ctx.play(card.show());
   });
 
+  // ================================================================== outside, times a number: stretches
+  // a written with halves as fractions (½, 3/2), so the learner reads the number they set
+  const aTex = (a) => {
+    const m = Math.abs(a), sg = a < 0 ? '-' : '';
+    return Number.isInteger(m) ? `${sg}${m}` : Number.isInteger(m * 2) ? `${sg}\\tfrac{${m * 2}}{2}` : `${sg}${num(m)}`;
+  };
+  const eqA = (a) => `${pink(aTex(a))}x^2`;
+  const stretchText = () => `${dotMark(S.aHits.two)} a = 2  ${dotMark(S.aHits.half)} a = ½`;
+  beat('stretch', {
+    learn: 'Now a number times the heights: $y = a x^2$. Drag the point above x = 1 to set a. Make a = 2, then a = ½.',
+    teach: 'Drag the point to a = 2, then to a = ½.',
+    ask: 'What does multiplying x² by a number a do to the graph?',
+    answer: 'It multiplies every height by a: a = 2 stretches the curve to twice as tall (it looks narrower), a = ½ squeezes it to half as tall (it looks wider).',
+  }, async (ctx) => {
+    begin(ctx);
+    await wipe(ctx, 0.5);
+    ctx.say();
+    S.pl = planeOf(ctx);
+    S.aHits = { two: false, half: false };
+    S.cp = curveOf(ctx, 'sq', {}, K.lav);
+    S.eq = eqOf(ctx, eqA(1));
+    S.eq.addUpdater(() => { S.eq.setContent(`y = ${eqA(S.cp.params().a)}`); });
+    S.count = counter(ctx, stretchText());
+    const extra = ins(eqIns(ctx), counterIns(ctx));
+    camNow(ctx, WD.stretchBox, side(ctx, extra));
+    parentSq(ctx, [-1.95, 2.9], 'right');
+    await ctx.play(S.pl.show({ runTime: 0.6 }));
+    await ctx.play(AnimGroup([S.par.show({ runTime: 0.8 }), Write(S.parLab, { runTime: 0.5 })]));
+    S.pan = AP.pan(ctx.scene, { home: WD.stretchBox, insets: side(ctx, extra), pad: pad(ctx) });
+    S.ha = CH10.handle(ctx.scene, [1, 1], { id: 'a', project: CH10.onSegment([1, -1], [1, 5], { snapT: 0.5 / 6 }), valueText: (p) => `a is ${num(p[1])}` });
+    S.ha.on('change', (ev) => { S.cp.set({ a: ev.p[1] }); });
+    S.ha.on('release', () => {
+      const a = S.ha.p()[1];
+      if (near(a, 2)) S.aHits.two = true;
+      if (near(a, 0.5)) S.aHits.half = true;
+      S.count.setContent(stretchText());
+      Object.assign(ctx.store, { a, hits: Object.assign({}, S.aHits) });
+      ctx.poke();
+    });
+    S.aGuide = E.Line([1, -1], [1, 5], { stroke: K.muted, width: 1.2, dash: '4 5', z: 3 });
+    await ctx.play(AnimGroup([S.cp.show({ runTime: 0.6 }), Create(S.aGuide, { runTime: 0.5 }), FadeIn(S.eq, { runTime: 0.5 }), FadeIn(S.count, { runTime: 0.4 }), S.ha.show()]));
+    const done = () => S.aHits.two && S.aHits.half;
+    if (ctx.rebuilding) {
+      if (ctx.store.hits) Object.assign(S.aHits, ctx.store.hits);
+      if (ctx.store.a !== undefined) { S.ha.setDraft([1, ctx.store.a]); S.cp.set({ a: ctx.store.a }); }
+      S.count.setContent(stretchText());
+      S.ha.lock();
+      return;
+    }
+    await ctx.explore({ done, progress: () => (S.aHits.two ? 1 : 0) + (S.aHits.half ? 1 : 0) });
+    S.ha.lock();
+    await moveOn(ctx);
+  });
+
+  // ================================================================== inside, times a number: squeezes across
+  const SQZ = [{ id: 'half', text: 'At −1, 0 and 1' }, { id: 'double', text: 'At −4, 0 and 4' }];
+  beat('squeeze-guess', {
+    learn: 'A new curve, $y = g(x)$, crosses the x-axis at −2, 0 and 2. Where does $y = g(2x)$ cross it?',
+    teach: 'Tap one of the two boxes below.',
+    ask: 'g(x) crosses the x-axis at −2, 0 and 2. Where does y = g(2x) cross it?',
+    answer: 'At −1, 0 and 1: g(2x) is 0 when 2x is −2, 0 or 2, that is when x is −1, 0 or 1. The curve is squeezed to half its width.',
+  }, async (ctx) => {
+    begin(ctx);
+    if (S.pan) S.pan.off();
+    await wipe(ctx, 0.5);
+    ctx.say();
+    S.pl = planeOf(ctx);
+    S.eq = eqOf(ctx, form('cub', { b: 2 }));
+    const w = (S.qW = options(ctx, SQZ));
+    camNow(ctx, WD.cubBox, ins(eqIns(ctx), { bottom: w.inset().bottom }));
+    S.g = curveOf(ctx, 'cub', {}, K.text);
+    S.gLab = wlab('y = g(x)', [2.25, 3.2]);
+    S.gZeros = [-2, 0, 2].map((x) => FIG.dot([x, 0], K.text, 4.5));
+    await ctx.play(S.pl.show({ runTime: 0.6 }));
+    await ctx.play(AnimGroup([S.g.show({ runTime: 1 }), Write(S.gLab, { runTime: 0.5 }), FadeIn(S.eq, { runTime: 0.5 })]));
+    await ctx.play(LaggedStart(S.gZeros.map((d) => FadeIn(d, { runTime: 0.3 })), { lagRatio: 0.3 }));
+    await ctx.play(w.show());
+    S.qGuess = await ctx.ask(w, { default: 'half' });
+    ctx.say('Let\'s see.', 'Watch the curve change.');
+    await ctx.wait(0.5);
+  });
+
+  const SQZ_SAY = {
+    half: 'Right: −1, 0 and 1. With 2x inside, the curve gets to each height twice as fast, so it is half as wide. Inside acts backwards again.',
+    double: 'It crosses at −1, 0 and 1: with 2x inside, the curve gets to each height twice as fast, so it is half as wide, not twice.',
+  };
+  beat('squeeze-reveal', {
+    learn: 'With $2x$ inside, the curve reaches every height twice as fast, so it is half as wide. Inside acts backwards again: ×2 squeezes.',
+    teach: 'Watch the curve squeeze toward the y-axis.',
+    ask: 'Why is y = g(2x) narrower than y = g(x), not wider?',
+    answer: 'At x = 1, g(2x) is g(2): it reaches the height g had at 2 already at 1. Every height arrives at half the x, so the curve is squeezed to half its width.',
+  }, async (ctx) => {
+    begin(ctx);
+    ctx.say(SQZ_SAY[S.qGuess] || SQZ_SAY.half, 'It crosses at −1, 0 and 1.');
+    await ctx.play(S.qW.reveal('half'));
+    S.qc = curveOf(ctx, 'cub', {}, K.truth);
+    S.qArr = [[-2, -1], [2, 1]].map(([a, b]) => FIG.arrow([a, 0], [b, 0], { color: K.gold }));
+    await ctx.play(S.qc.show({ runTime: 0.4 }));
+    await ctx.play(AnimGroup([S.qc.to({ b: 2 }, { runTime: 1.4 }), ...S.qArr.map((a) => a.show(1))]));
+    S.qZeros = [-1, 1].map((x) => FIG.dot([x, 0], K.truth, 4.5));
+    await ctx.play(AnimGroup(S.qZeros.map((d) => FadeIn(d, { runTime: 0.3 }))));
+  });
+
+  // ================================================================== order matters
+  const ORD = [{ id: 'diff', text: 'Different curves' }, { id: 'same', text: 'The same curve' }];
+  beat('order-guess', {
+    learn: 'Start from $y = (x - 1)^2$. Lift it 3, then stretch ×2 and flip; or stretch ×2 and flip, then lift it 3. Same curve?',
+    teach: 'Tap one of the two boxes below.',
+    ask: 'From y = (x − 1)²: shift up 3, then stretch by 2 and flip; or stretch by 2 and flip, then shift up 3. Do the two orders give the same curve?',
+    answer: 'No. Stretching after the lift stretches the lift too: up 3 then ×(−2) gives −2(x − 1)² − 6, with its top at (1, −6). ×(−2) then up 3 gives −2(x − 1)² + 3, with its top at (1, 3).',
+  }, async (ctx) => {
+    begin(ctx);
+    await wipe(ctx, 0.5);
+    ctx.say();
+    S.pl = planeOf(ctx);
+    const w = (S.oW = options(ctx, ORD));
+    camNow(ctx, WD.orderBox, { bottom: w.inset().bottom });
+    S.o0 = curveOf(ctx, 'sq', { h: 1 }, K.text);
+    S.o0Lab = wlab('y = (x - 1)^2', [-1.2, 3], K.text, { align: 'right' });
+    await ctx.play(S.pl.show({ runTime: 0.6 }));
+    await ctx.play(AnimGroup([S.o0.show({ runTime: 0.9 }), Write(S.o0Lab, { runTime: 0.5 })]));
+    await ctx.play(w.show());
+    S.oGuess = await ctx.ask(w, { default: 'diff' });
+    ctx.say('Let\'s build both.', 'Watch both orders.');
+    await ctx.wait(0.5);
+  });
+
+  const ORD_SAY = {
+    diff: 'Right: different. Stretch first, then lift: top at (1, 3). Lift first, and the stretch doubles and flips the lift too: top at (1, −6).',
+    same: 'They differ. Stretch first, then lift: top at (1, 3). Lift first, and the stretch doubles and flips the lift too: top at (1, −6).',
+  };
+  beat('order-reveal', {
+    learn: 'Stretch first, then lift: top at (1, 3). Lift first, and the stretch doubles and flips the lift too: top at (1, −6).',
+    teach: 'Watch both orders, one after the other.',
+    ask: 'Why does lifting first put the top at (1, −6)?',
+    answer: 'After the lift the heights are (x − 1)² + 3. Multiplying them by −2 also turns the + 3 into − 6, so the top lands at (1, −6). In y = −2(x − 1)² + 3 the stretch comes first and the lift last.',
+  }, async (ctx) => {
+    begin(ctx);
+    ctx.say(ORD_SAY[S.oGuess] || ORD_SAY.diff, 'Stretch first, then lift: top at (1, 3).');
+    await ctx.play(S.oW.reveal('diff'));
+    await ctx.wait(ctx.rebuilding ? 0 : 0.8);
+    // the start curve has done its job; the options make room for the whole picture
+    const legend = (row, tex) => new Label(`\\text{${tex}}`, { space: 'hud', at: [ctx.insets.left + 14, ctx.insets.top + 6 + row * 26 * ctx.uiScale * (ctx.narrow ? 0.85 : 1)], align: 'left', valign: 'top', size: ctx.narrow ? 15 : 18, color: K.lav, z: 30, cls: 'ap-eq' });
+    const legIns = { top: Math.round(60 * ctx.uiScale) };
+    await ctx.play(AnimGroup([S.oW.hide(), fadeOf([S.o0Lab, S.o0.mobs]), cam(ctx, WD.orderBox, legIns, 0.6)]));
+    // the right order (solid): stretch and flip, then up 3; the wrong order (dashed): up 3, then stretch and flip
+    S.oR = curveOf(ctx, 'sq', { h: 1 }, K.lav);
+    S.oW2 = curveOf(ctx, 'sq', { h: 1 }, K.lav, { dash: '8 6' });
+    S.oR.mobs[0].el.dataset.order = 'right';
+    S.oW2.mobs[0].el.dataset.order = 'wrong';
+    await ctx.play(AnimGroup([S.oR.show({ runTime: 0.3 }), S.oW2.show({ runTime: 0.3 })]));
+    await ctx.play(S.oR.to({ a: -2 }, { runTime: 1 }));
+    await ctx.play(S.oR.to({ k: 3 }, { runTime: 0.8 }));
+    S.oRLab = legend(0, 'solid: stretch, then up 3');
+    S.oRDot = FIG.dot([1, 3], K.lav, 5);
+    await ctx.play(AnimGroup([FadeIn(S.oRDot, { runTime: 0.3 }), Write(S.oRLab, { runTime: 0.5 })]));
+    await ctx.play(S.oW2.to({ k: 3 }, { runTime: 0.8 }));
+    await ctx.play(S.oW2.to({ a: -2, k: -6 }, { runTime: 1.2 }));
+    S.oWLab = legend(1, 'dashed: up 3, then stretch');
+    S.oWDot = FIG.dot([1, -6], K.lav, 5);
+    await ctx.play(AnimGroup([FadeIn(S.oWDot, { runTime: 0.3 }), Write(S.oWLab, { runTime: 0.5 })]));
+  });
+
+  // ================================================================== back to the mystery curve
+  const RESOLVE_SAY = {
+    m1: 'You picked $y = -2(x - 1)^2 + 3$: right. Right 1, stretch ×2 and flip, then up 3: it lands exactly on the mystery curve.',
+    m2: 'You picked $y = -2(x + 1)^2 + 3$, which moves left 1. Inside acts backwards: $x - 1$ moves right 1. The answer is $-2(x - 1)^2 + 3$.',
+    m3: 'You picked $y = -\\tfrac{1}{2}(x - 1)^2 + 3$, which is wider. This curve is narrower: ×2, not ×½. The answer is $-2(x - 1)^2 + 3$.',
+  };
+  beat('resolve', {
+    learn: 'The mystery curve is $y = -2(x - 1)^2 + 3$: right 1, stretched ×2 and flipped, then lifted 3. Check your pick.',
+    teach: 'Check your guess.',
+    ask: 'Which formula draws the mystery curve, and what does each number do?',
+    answer: 'y = −2(x − 1)² + 3. The 1 inside moves x² right 1, the −2 stretches it ×2 and flips it, and the 3 lifts it 3. −2(x + 1)² + 3 moves left; −½(x − 1)² + 3 is too wide.',
+  }, async (ctx) => {
+    begin(ctx);
+    await wipe(ctx, 0.5);
+    ctx.say();
+    S.pl = planeOf(ctx);
+    S.eq = eqOf(ctx, form('sq', WD.mystery));
+    const w = (S.mW = options(ctx, MYS, { markWrong: true }));
+    w.setDraft(S.mGuess); w.lock();
+    camNow(ctx, WD.home, ins(eqIns(ctx), { bottom: w.inset().bottom }));
+    S.mys = curveOf(ctx, 'sq', WD.mystery, K.peri, { width: 5 });
+    await ctx.play(S.pl.show({ runTime: 0.6 }));
+    await ctx.play(S.mys.show({ runTime: 0.9 }));
+    S.fit = curveOf(ctx, 'sq', {}, K.lav);
+    await ctx.play(S.fit.show({ runTime: 0.4 }));
+    await ctx.play(S.fit.to({ h: 1 }, { runTime: 0.7 }));
+    await ctx.play(S.fit.to({ a: -2 }, { runTime: 0.8 }));
+    await ctx.play(S.fit.to({ k: 3 }, { runTime: 0.7 }));
+    S.fit.setColor(K.truth);
+    await ctx.play(AnimGroup([FadeIn(S.eq, { runTime: 0.5 }), E.Indicate(S.fit.mobs, { runTime: 0.8 })]));
+    await ctx.play(w.show());
+    await ctx.wait(ctx.rebuilding ? 0 : 0.8);
+    ctx.say(RESOLVE_SAY[S.mGuess] || RESOLVE_SAY.m1, 'It is y = −2(x − 1)² + 3.');
+    await ctx.play(w.reveal('m1'));
+  });
+
+  // ================================================================== your turn
+  // (an upright phone frames a little less around the curve, so it is not drawn at 20 px to a unit)
+  const ytHome = (ctx) => (ctx.narrow ? WD.ytHomeN : WD.ytHome);
+  beat('your-turn', {
+    learn: 'Your turn. The periwinkle curve is √x, moved and flipped. Type its formula, or build it with the keys.',
+    teach: 'Type the formula, then press Check.',
+    ask: 'The curve starts at (−3, 2) and falls to the right, the shape of √x. What is its formula?',
+    answer: 'y = 2 − √(x + 3): √x moved 3 left (+ 3 inside), flipped (a minus outside), then lifted 2. The tempting slip is √(x − 3), which would start at x = 3.',
+  }, async (ctx) => {
+    begin(ctx);
+    await wipe(ctx, 0.5);
+    ctx.say();
+    S.pl = planeOf(ctx);
+    const ans = (S.ans = AP.answer(ctx, {
+      prompt: 'Type a formula for this curve.', answer: '2-√(x+3)', lo: -3, hi: 10,
+      hints: [['2-√(x-3)', 'It starts at x = −3. What number inside makes √( ) zero there?'], ['2+√(x+3)', 'That one rises. This curve falls: what flips heights?']],
+      fallback: 'Find where it starts, (−3, 2), then ask which way it goes.',
+    }));
+    camNow(ctx, ytHome(ctx), ans.insets);
+    S.yt = curveOf(ctx, 'rt', { a: -1, h: -3, k: 2 }, K.peri);
+    S.ytDot = FIG.dot([-3, 2], K.peri, 5);
+    await ctx.play(S.pl.show({ runTime: 0.6 }));
+    await ctx.play(AnimGroup([S.yt.show({ runTime: 1 }), FadeIn(S.ytDot, { runTime: 0.4 })]));
+    S.pan = AP.pan(ctx.scene, { home: ytHome(ctx), insets: side(ctx, ans.insets), pad: pad(ctx) });
+    S.ytRight = false;
+    ans.then(() => { S.ytRight = true; ctx.poke(); });
+    if (ctx.rebuilding) return;
+    await ctx.explore({ done: () => S.ytRight });
+    await moveOn(ctx);
+  });
+
+  beat('your-turn-why', {
+    learn: 'Build it from $\\sqrt{x}$: 3 to the left (+3 inside), flip the heights (a minus outside), then 2 up: $y = 2 - \\sqrt{x + 3}$.',
+    teach: 'Watch √x move, flip and rise.',
+    ask: 'How is y = 2 − √(x + 3) built from y = √x?',
+    answer: 'Move √x 3 to the left (+ 3 inside acts backwards), flip it across the x-axis (a minus outside flips heights), then lift it 2: it starts at (−3, 2) and falls to the right.',
+  }, async (ctx) => {
+    begin(ctx);
+    if (S.pan) S.pan.off();
+    await wipe(ctx, 0.5);
+    ctx.say();
+    S.pl = planeOf(ctx);
+    S.yb = curveOf(ctx, 'rt', {}, K.lav);
+    S.eq = eqOf(ctx, form('rt', {}));
+    S.eq.addUpdater(() => { S.eq.setContent(`y = ${form('rt', S.yb.params())}`); });
+    camNow(ctx, ytHome(ctx), eqIns(ctx));
+    S.ytw = curveOf(ctx, 'rt', {}, K.text);
+    S.ytp = curveOf(ctx, 'rt', { a: -1, h: -3, k: 2 }, K.peri, { dash: '6 6', width: 2 });
+    await ctx.play(S.pl.show({ runTime: 0.6 }));
+    await ctx.play(AnimGroup([S.ytw.show({ runTime: 0.8 }), S.ytp.show({ runTime: 0.8 }), FadeIn(S.eq, { runTime: 0.5 })]));
+    await ctx.play(S.yb.show({ runTime: 0.3 }));
+    // 3 left (gold)
+    S.w1 = FIG.arrow([0, 0], [-3, 0], { color: K.gold });
+    await ctx.play(AnimGroup([S.w1.show(0.9), S.yb.to({ h: -3 }, { runTime: 1 })]));
+    // flip (pink): two points to their mirror images
+    S.w2 = [[1, 2], [6, 3]].map(([x, y]) => FIG.arrow([x, y], [x, -y], { color: K.pink, width: 1.8 }));
+    await ctx.play(AnimGroup([...S.w2.map((a) => a.show(0.9)), S.yb.to({ a: -1 }, { runTime: 1 })]));
+    // 2 up (pink)
+    S.w3 = FIG.arrow([-3, 0], [-3, 2], { color: K.pink });
+    await ctx.play(AnimGroup([S.w3.show(0.7), S.yb.to({ k: 2 }, { runTime: 0.8 })]));
+    S.yb.setColor(K.truth);
+    S.ybDot = FIG.dot([-3, 2], K.truth, 5);
+    await ctx.play(FadeIn(S.ybDot, { runTime: 0.3 }));
+  });
+
+  // ================================================================== takeaway and teaser
+  const KEEP = [
+    `Outside the function (${pink('a')} and ${pink('k')}): it changes heights, and does what it says.`,
+    `Inside (${gold('h')}, and a number times x): it changes x, and does the opposite.`,
+  ];
+  beat('takeaway', {
+    learn: 'Two things to keep: outside the function changes heights and does what it says; inside changes x and does the opposite.',
+    teach: 'Read the two points to keep.',
+    ask: 'What does each part of y = a·f(x − h) + k do to the graph of f?',
+    answer: 'Outside the function, a stretches (and with a minus flips) the heights and k lifts them: they do what they say. Inside, h moves the graph h to the right, and a number times x squeezes it: they do the opposite.',
+  }, async (ctx) => {
+    begin(ctx);
+    await wipe(ctx, 0.8);
+    ctx.say();
+    const big = (S.big = new Label(`y = ${pink('a')}\\,f(x - ${gold('h')}) + ${pink('k')}`, { space: 'hud', at: [centerX(ctx), ctx.insets.top + (ctx.narrow ? 40 : 60)], size: ctx.narrow ? 30 : 40, color: K.text, z: 30 }));
+    await ctx.play(Write(big, { runTime: 0.8 }));
+    S.keep = CH8.list(ctx.scene, KEEP.map((t) => t.replace(/\\textcolor\{[^}]+\}\{([^}]+)\}/g, (m) => `$${m}$`)), { numbered: true, size: ctx.narrow ? 16 : 20, width: ctx.narrow ? undefined : 640, top: (ctx.insets.top + (ctx.narrow ? 84 : 116)) / ctx.size.h });
+    await ctx.play(S.keep.show({ lag: 0.6 }));
+  });
+
+  beat('teaser', {
+    learn: 'Next: here are $x^2$ and $\\sqrt{x}$, and a curve that rises out of both. What does adding two curves do?',
+    teach: 'Next: Combining Functions',
+    ask: 'What could it mean to add two curves, like x² and √x, instead of adding a number to one curve?',
+    answer: 'The next lesson adds, subtracts, multiplies and divides functions: at each x, the new height is built from the two heights. x² + √x adds the heights of x² and √x at every x ≥ 0.',
+  }, async (ctx) => {
+    begin(ctx);
+    await wipe(ctx);
+    ctx.say();
+    S.pl = planeOf(ctx);
+    camNow(ctx, [-1.5, -1, 3, 5]);
+    S.t1 = curveOf(ctx, 'sq', {}, K.text);
+    S.t2 = curveOf(ctx, 'rt', {}, K.text);
+    S.t3 = curveOf(ctx, (x) => x * x + Math.sqrt(x), {}, K.lav);
+    S.tLabs = [wlab('y = x^2', [-1.7, 2], K.text, { align: 'right' }), wlab('y = \\sqrt{x}', [2.05, 1.9]), wlab('y = x^2 + \\sqrt{x}', [1.2, 4.3], K.lav, { align: 'right' })];
+    await ctx.play(S.pl.show({ runTime: 0.6 }));
+    await ctx.play(AnimGroup([S.t1.show({ runTime: 0.8 }), S.t2.show({ runTime: 0.8 }), Write(S.tLabs[0], { runTime: 0.5 }), Write(S.tLabs[1], { runTime: 0.5 })]));
+    await ctx.play(AnimGroup([S.t3.show({ runTime: 1.2 }), Write(S.tLabs[2], { runTime: 0.6 })]));
+  });
+
   root.LESSON = { title: 'Transformations of Functions', beats, tint: [] };
 })(window);
