@@ -18,7 +18,7 @@
     keep: [
       'Industry supply adds up the <span class="c-gold">firms’ supply curves</span>.',
       'Profit brings entry, losses bring exit, until <span class="c-pink">P</span> = lowest <span class="c-teal">ATC</span>.',
-      'Long-run supply is flatter, here flat; the result is efficient.',
+      'Long-run supply is flatter, here flat. Productively efficient (P = lowest <span class="c-teal">ATC</span>) and allocatively efficient (P = <span class="c-gold">MC</span>).',
     ],
     hero: {
       viewBox: '0 0 470 300',

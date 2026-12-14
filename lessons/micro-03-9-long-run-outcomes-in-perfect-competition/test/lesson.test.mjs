@@ -251,3 +251,37 @@ test('a takeaway beat states what to keep on screen, just before the teaser', as
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+// the gold supply overlay (the two fat lines on the farm panel) is cleared when the price line comes in, and stays gone
+const goldFat = (page) => page.evaluate(() => window.scene.mobs.filter((m) => m.style && m.style.width === 6 && /^#f0ac5f$/i.test(m.style.stroke || '') && m.style.opacity > 0.01).length);
+test('the gold supply overlay is gone from the farm panel from the profit beat on, and a replay matches', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  await at(page, 'one-farm-supply');
+  assert.ok((await goldFat(page)) >= 2, 'overlay shown while it is taught');
+  await at(page, 'firm-profit');
+  assert.equal(await goldFat(page), 0, 'overlay still on at firm-profit');
+  await at(page, 'cost-slopes');
+  assert.equal(await goldFat(page), 0, 'overlay back later');
+  await at(page, 'one-farm-supply');
+  await at(page, 'firm-profit');
+  assert.equal(await goldFat(page), 0, 'replay differs');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('the AP terms and the long-run supply name are in the captions, the takeaway and the guide', async () => {
+  const { ctx, page, errors } = await open(LAPTOP, '?mode=learn');
+  const norm = (t) => t.replace(/[\s​⁠]+/g, ' ');
+  await at(page, 'min-atc'); assert.match(norm(await caption(page)), /productively efficient: P = lowest ATC/);
+  await at(page, 'efficient'); assert.match(norm(await caption(page)), /allocatively efficient: P = MC/);
+  await at(page, 'lr-eq'); assert.match(norm(await caption(page)), /zero economic profit/);
+  await at(page, 'lrs');
+  assert.match(norm(await caption(page)), /That's the long-run industry supply curve, LRS\.$/);
+  const learn = await page.evaluate(() => window.LESSON.beats.find((b) => b.id === 'lrs').guide.learn);
+  assert.equal(norm(await caption(page)), norm(learn.replace(/\$\\char"24 /g, '\u0001').replace(/\$/g, '').replace(/\u0001/g, '$')));
+  await at(page, 'takeaway');
+  const t = norm(await bodyText(page));
+  assert.ok(t.includes('productively efficient') && t.includes('allocatively efficient'));
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

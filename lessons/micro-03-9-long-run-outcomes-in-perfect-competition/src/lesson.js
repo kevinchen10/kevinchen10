@@ -58,7 +58,7 @@
     return FM;
   }
   // the price line carries a small pink P at the right end of each panel it crosses (the kit's long label would sit on E and ATC)
-  const pTags = (ctx, axs, pl) => axs.map((A) => new Label('\\mathrm{P}', { at: () => { const w = A.window(), pt = A.w([w.q[1], pl.p()]); return [pt[0] - 0.2, pt[1] + 0.3]; }, size: sizeOf(ctx, 20, 16), color: K.p, z: 9 }));
+  const pTags = (ctx, axs, pl) => axs.map((A) => new Label('\\mathrm{P}', { at: () => { const w = A.window(), pt = A.w([w.q[1], pl.p()]); return [pt[0] - (A === S.FM.firm ? 0.7 : 0.2), pt[1] + 0.3]; }, size: sizeOf(ctx, 20, 16), color: K.p, z: 9 }));
   const bothBox = () => S.FM.region(0.5);
 
   // ================================================================== the hook: demand for organic tomatoes jumps
@@ -188,7 +188,8 @@
     begin(ctx);
     paint(ctx);
     ctx.say();
-    S.tag = FIG.words('× 100 farms', S.FM.firm.w([6.45, 19]), { color: K.gray, size: sizeOf(ctx, 20, 15), z: 9 });
+    // on a phone the note sits below the curves, right of the dashed guides, in two short lines clear of E and the ATC name
+    S.tag = FIG.words('× 100 farms', S.FM.firm.w(ctx.narrow ? [6.3, 7] : [6.45, 19]), { color: K.gray, size: sizeOf(ctx, 20, 15), width: ctx.narrow ? 60 : undefined, z: 9 });
     const w = (S.hundW = options(ctx, HUND));
     await ctx.play(AnimGroup([cam(ctx, S.FM.firm.region(0.6), { bottom: w.inset().bottom }, 0.6), FadeIn(S.tag, { runTime: 0.6 })]));
     await ctx.play(w.show());
@@ -266,7 +267,7 @@
     paint(ctx);
     ctx.say();
     const FM = S.FM;
-    await ctx.play(FIG.fade([S.supA, S.supB], 0.5));
+    await ctx.play(FIG.fade([S.supA.mobs, S.supB.mobs], 0.5));
     S.pl = FM.priceLine({ p: 18, schedule: S.sched, label: false });
     S.ptags = pTags(ctx, [FM.market, FM.firm], S.pl);
     await ctx.play(AnimGroup([S.pl.show({ runTime: 1 }), FadeIn(S.ptags, { runTime: 0.8 })]));
@@ -358,7 +359,9 @@
     const v = await ctx.ask(g, { default: 14 });
     const right = g.judge(14, 0.5) === 'right';
     say(ctx, STOP_SAY[right ? 'right' : v >= 9.5 && v <= 10.5 ? 'shut' : 'other'], 'Entry stops at $14.');
-    await ctx.play(g.reveal(14, { tol: 0.5, label: dtx(14) }));
+    // the blue $14 sits at the market's right end: the farm's right end already carries the ATC name
+    S.truthTag = new Label(dtx(14), { at: () => { const A = S.FM.market, w = A.window(), pt = A.w([w.q[1], 14]); return [pt[0] - 0.2, pt[1] + 0.35]; }, size: sizeOf(ctx, 20, 16), color: K.truth, z: 9 });
+    await ctx.play(AnimGroup([g.reveal(14, { tol: 0.5 }), FadeIn(S.truthTag, { runTime: 0.8 })]));
     await ctx.wait(1);
   });
 
@@ -396,7 +399,7 @@
     paint(ctx, [tP('P', 'text')]);
     ctx.say();
     const FM = S.FM;
-    await ctx.play(AnimGroup([S.guess.hide(), S.guess.truthMobs ? FIG.fade(S.guess.truthMobs, 0.5) : Wait(0.01)]));
+    await ctx.play(AnimGroup([S.guess.hide(), S.guess.truthMobs ? FIG.fade([S.guess.truthMobs, S.truthTag], 0.5) : Wait(0.01)]));
     S.pl = FM.priceLine({ p: 18, schedule: S.sched, label: false });
     S.ptags = pTags(ctx, [FM.market, FM.firm], S.pl);
     S.n = 100; S.stage = 0;
@@ -464,7 +467,7 @@
   const LR3 = `${LR2} = ${dtx(14)}`;
   const PMC = (c) => [tP('\\mathrm{P}', 'tex'), tMC('\\mathrm{MC}', 'tex'), tATC('\\mathrm{ATC}', 'tex')];
   beat('lr-eq', {
-    learn: 'No farm now wants to enter or leave, and supply meets demand. That\'s a long-run market equilibrium: $\\mathrm{P} = \\mathrm{MC} = \\text{lowest } \\mathrm{ATC}$.',
+    learn: 'No farm wants to enter or leave: zero economic profit. That\'s a long-run market equilibrium: $\\mathrm{P} = \\mathrm{MC} = \\text{lowest } \\mathrm{ATC}$.',
     teach: 'Name this long-run equilibrium.',
     ask: 'What is a long-run market equilibrium, and what is true of the price in it?',
     answer: 'No farm wants to enter or leave and supply meets demand. The price equals MC and equals the lowest ATC: $14 here.',
@@ -497,7 +500,7 @@
     const g2 = FM.market.dots([[751.5, 16]], { color: K.gray, r: 5.5 });
     S.ghosts = [g1, g2];
     S.note1 = FIG.words('5 → 4.5 → 4', FM.firm.w([6.2, 11]), { size: sizeOf(ctx, 18, 14), z: 9 });
-    S.note2 = FIG.words('500 → ≈ 750 → 1,000', FM.market.w([1350, 4.2]), { size: sizeOf(ctx, 18, 14), z: 9 });
+    S.note2 = FIG.words('500 → ≈ 750 → 1,000', FM.market.w([1000, 3.6]), { size: sizeOf(ctx, 18, 14), z: 9 });
     await ctx.play(cam(ctx, bothBox(), {}, 0.6));
     await ctx.play(AnimGroup([g1.show(), g2.show(), FadeIn(S.note1, { runTime: 0.7 }), FadeIn(S.note2, { runTime: 0.7 })]));
     await ctx.wait(0.4);
@@ -514,7 +517,7 @@
     paint(ctx, [tATC('ATC', 'text')]);
     ctx.say();
     const FM = S.FM;
-    await ctx.play(FIG.fade([S.note1, S.note2, ...S.ghosts.map((g) => g.mobs), S.stagePts[1].mobs, S.stagePts[2].names, S.AC.names[1]], 0.6));
+    await ctx.play(FIG.fade([S.note1, S.note2, ...S.ghosts.map((g) => g.mobs), S.stagePts[1].mobs, S.stagePts[2].names, S.AC.names[1], S.E1.mobs, S.e1h.mobs], 0.6));
     S.X = FM.market.point('Xm', [1000, 14], { name: '\\mathrm{X}_{\\text{mkt}}', nameDir: 90 });
     S.Xf = FM.firm.point('X', [4, 14], { name: 'X', nameDir: 90 });
     S.n250 = FIG.words('250 farms', FM.market.w([1480, 6]), { size: sizeOf(ctx, 18, 14), z: 9 });
@@ -570,14 +573,14 @@
   });
 
   beat('lrs', {
-    learn: `Join X and Z: a flat line at ${D(14)}. Given time, farms supply any amount at ${D(14)}. That's long-run supply, LRS.`,
+    learn: `Join X and Z: a flat line at ${D(14)}. Given time, farms supply any amount at ${D(14)}. That's the long-run industry supply curve, LRS.`,
     teach: 'Join the two long-run points.',
     ask: 'What is the long-run industry supply curve, and what shape does it have here?',
     answer: 'The line joining the two long-run points X and Z: flat at $14. Given time to enter, farms supply any amount at $14. It is called LRS.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx, [tS('LRS', 'text')]);
-    say(ctx, `Join the two long-run points: a flat line at ${D(14)}. Given time, farms supply any amount at ${D(14)}. That's long-run supply, LRS.`, 'The flat line is LRS.');
+    ctx.say();
     S.lrs = S.FM.market.curve(() => 14, { from: 0, to: 2000, color: K.supply, dash: [9, 6], width: 4, label: '\\mathrm{LRS}', z: 8 });
     await ctx.play(S.lrs.show({ runTime: 1.6 }));
     await ctx.wait(0.4);
@@ -630,13 +633,16 @@
   });
 
   // three small graphs of long-run supply: flat, rising, falling
+  // on a phone the three sit in a column, each graph wide with its name above it
   const glyph = (x, y, kind, label, ctx) => {
-    const w = 2.6, h = 2.0;
+    const col = ctx.narrow;
+    const w = col ? 5.0 : 2.6, h = col ? 1.9 : 2.0;
     const axes = FIG.line([[x, y + h], [x, y], [x + w, y]], { stroke: K.gray, width: 2 });
     const ys = kind === 'flat' ? [0.55, 0.55] : kind === 'rise' ? [0.2, 0.95] : [0.95, 0.2];
     const sup = FIG.line([[x + 0.15, y + h * ys[0]], [x + w - 0.1, y + h * ys[1]]], { stroke: K.supply, width: 3.5, dash: '9 6', z: 5 });
-    const name = FIG.words(label, [x + w / 2, y - 0.5], { color: K.text, size: sizeOf(ctx, 17, 13), width: sizeOf(ctx, 250, 110), z: 8 });
-    const tag = FIG.words('LRS', [x + w - 0.1, y + h * ys[1] + (kind === 'fall' ? 0.3 : 0.32)], { color: K.supply, size: sizeOf(ctx, 15, 12), z: 8 });
+    const name = col ? FIG.words(label, [x + w / 2, y + h + 0.5], { color: K.text, size: 17, width: 300, z: 8 })
+      : FIG.words(label, [x + w / 2, y - 0.5], { color: K.text, size: sizeOf(ctx, 17, 13), width: sizeOf(ctx, 250, 110), z: 8 });
+    const tag = FIG.words('LRS', [x + w - 0.1, y + h * ys[1] + (kind === 'fall' ? 0.3 : 0.32)], { color: K.supply, size: sizeOf(ctx, 15, 14), z: 8 });
     return { mobs: [axes, sup, name, tag], axes, sup, name, tag };
   };
   beat('cost-slopes', {
@@ -649,9 +655,9 @@
     paint(ctx, [tS('LRS', 'text')]);
     ctx.say();
     await wipe(ctx, 0.6);
-    const gs = [['flat', 'farms, bakeries'], ['rise', 'beachfront hotels'], ['fall', 'electric cars']].map(([k, t], i) => glyph(ctx.narrow ? 0.9 + 3.3 * i : 0.7 + 3.2 * i, ctx.narrow ? 2.0 : 1.8, k, t, ctx));
+    const gs = [['flat', 'farms, bakeries'], ['rise', 'beachfront hotels'], ['fall', 'electric cars']].map(([k, t], i) => ctx.narrow ? glyph(0.4, 6.4 - 3.1 * i, k, t, ctx) : glyph(0.7 + 3.2 * i, 1.8, k, t, ctx));
     S.glyphs = gs;
-    camNow(ctx, ctx.narrow ? [0, 0.6, 10, 4.6] : [0, 0.6, 10, 4.6], {});
+    camNow(ctx, ctx.narrow ? [0, 0.1, 5.6, 9.2] : [0, 0.6, 10, 4.6], {});
     await ctx.play(LaggedStart(gs.map((g) => AnimGroup([Create(g.axes, { runTime: 0.6 }), Create(g.sup, { runTime: 0.9 }), FadeIn([g.name, g.tag], { runTime: 0.6 })])), { lagRatio: 0.5 }));
     await ctx.wait(0.4);
   });
@@ -696,24 +702,24 @@
   });
 
   beat('min-atc', {
-    learn: 'With zero profit, each farm sits at the bottom of its ATC. So the industry grows its tomatoes at the lowest possible total cost.',
+    learn: 'With zero profit, each farm sits at the bottom of its ATC. That\'s productively efficient: P = lowest ATC, the lowest cost.',
     teach: 'Each farm sits at the bottom of ATC.',
     ask: 'Where does each farm sit on its ATC curve in long-run equilibrium, and what does that mean for cost?',
-    answer: 'At the very bottom of its ATC, because profit is zero. So the whole industry produces its tomatoes at the lowest possible total cost.',
+    answer: 'At the very bottom of its ATC, because profit is zero. That is productively efficient: P = lowest ATC, so the industry grows its tomatoes at the lowest possible total cost.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx, [tATC('ATC', 'text')]);
     ctx.say();
-    S.note = FIG.words('zero profit, bottom of ATC', S.FM.firm.w([6.0, 6]), { color: K.gray, size: sizeOf(ctx, 17, 13), width: sizeOf(ctx, 280, 150), z: 9 });
+    S.note = FIG.words('zero profit, bottom of ATC', S.FM.firm.w([4.2, 2.6]), { color: K.gray, size: sizeOf(ctx, 17, 13), width: sizeOf(ctx, 280, 150), z: 9 });
     await ctx.play(AnimGroup([E.Indicate(S.C.dots[0], { runTime: 1 }), FadeIn(S.note, { runTime: 0.8 })]));
     await ctx.wait(0.4);
   });
 
   beat('efficient', {
-    learn: `And every buyer willing to pay at least the ${D(14)} it costs gets tomatoes. No trade that would help both sides is missed: the outcome is efficient.`,
+    learn: `Every buyer willing to pay the ${D(14)} it costs gets tomatoes. That\'s allocatively efficient: P = MC, so no trade is missed.`,
     teach: 'Why is this outcome efficient?',
     ask: 'Why is the long-run outcome efficient?',
-    answer: 'Every buyer who will pay at least the $14 a bushel costs to grow gets tomatoes, so no trade that would help both sides is missed.',
+    answer: 'Every buyer who will pay at least the $14 a bushel costs to grow gets tomatoes, so no trade that would help both sides is missed. That is allocatively efficient: P = MC.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx);
@@ -728,7 +734,7 @@
     await ctx.play(AnimGroup([S.dCurve.show({ runTime: 1 }), S.sCurve.show({ runTime: 1 })]));
     S.X = FM.market.point('Xm', [1000, 14], { name: '\\mathrm{X}_{\\text{mkt}}', nameDir: 90 });
     S.eh = FM.market.hline(14, { to: 1000 });
-    S.note = FIG.words('every buyer who\'ll pay $14 gets tomatoes', FM.market.w([1250, 5]), { color: K.gray, size: sizeOf(ctx, 17, 13), width: sizeOf(ctx, 280, 150), z: 9 });
+    S.note = FIG.words('every buyer who\'ll pay $14 gets tomatoes', FM.market.w([850, 3.2]), { color: K.gray, size: sizeOf(ctx, 17, 13), width: sizeOf(ctx, 280, 150), z: 9 });
     await ctx.play(AnimGroup([S.X.show(), S.eh.show(), FadeIn(S.note, { runTime: 0.8 })]));
     await ctx.wait(0.4);
   });
@@ -743,11 +749,12 @@
     paint(ctx);
     ctx.say();
     await wipe(ctx, 0.6);
-    const g = FIG.grapes(5, 5.1, 1.7);
-    const w = ctx.narrow ? 100 : 230;
-    const tags = (ctx.narrow ? ['price +50%', 'output ≈ 2×', 'price fell'] : ['prices up about 50%', 'output nearly doubled', 'prices fell']).map((t, i) => FIG.words(t, ctx.narrow ? [1.8 + 3.2 * i, 1.4] : [1.7 + 3.3 * i, 1.4], { color: K.gray, size: sizeOf(ctx, 18, 13), width: w, z: 8 }));
+    const g = FIG.grapes(5, ctx.narrow ? 5.7 : 5.1, ctx.narrow ? 1.3 : 1.7);
+    const w = ctx.narrow ? 300 : 230;
+    // on a phone the three notes stack under the cluster, large enough to read
+    const tags = (ctx.narrow ? ['price up about 50%', 'output nearly doubled', 'price fell'] : ['prices up about 50%', 'output nearly doubled', 'prices fell']).map((t, i) => FIG.words(t, ctx.narrow ? [5, 2.5 - 0.9 * i] : [1.7 + 3.3 * i, 1.4], { color: K.gray, size: sizeOf(ctx, 18, 16), width: w, z: 8 }));
     S.grapes = { g, tags };
-    camNow(ctx, [0, 0.3, 10, 5.9], {});
+    camNow(ctx, ctx.narrow ? [1.5, 0, 8.5, 8] : [0, 0.3, 10, 5.9], {});
     await ctx.play(FIG.showList(g.mobs, 0.6, 0.04));
     await ctx.play(LaggedStart(tags.map((t) => FadeIn(t, { runTime: 0.7 })), { lagRatio: 0.7 }));
     await ctx.wait(0.4);
@@ -771,10 +778,10 @@
     ctx.say();
     await wipe(ctx, 0.6);
     const c = FIG.carton(3.1, 1.8, 1.0);
-    const tag = FIG.words('demand falls', [5.0, 4.3], { color: K.gray, size: sizeOf(ctx, 22, 17), z: 8 });
+    const tag = FIG.words('demand falls', [5.0, 4.9], { color: K.gray, size: sizeOf(ctx, 22, 17), z: 8 });
     const arrow = FIG.line([[7.1, 4.5], [7.1, 3.6], [6.9, 3.85], [7.1, 3.6], [7.3, 3.85]], { stroke: K.gray, width: 2.5, z: 8 });
     const w = (S.eggW = options(ctx, EGG, { markWrong: true }));
-    camNow(ctx, [2.4, 1.2, 7.8, 5.2], { bottom: w.inset().bottom });
+    camNow(ctx, [2.4, 1.2, 7.8, 5.5], { bottom: w.inset().bottom });
     await ctx.play(AnimGroup([FIG.showList(c.mobs, 0.7, 0.05), FadeIn([tag], { runTime: 0.8 }), Create(arrow, { runTime: 0.8 })]));
     S.eggSketch = { c, tag, arrow };
     await ctx.play(w.show());
@@ -799,8 +806,8 @@
     const EG = FIG.EGG, ax = (S.egg = eggAxes(ctx));
     camNow(ctx, ax.region(0.6), {});
     await ctx.play(ax.show({ runTime: 0.8 }));
-    const lrs = ax.curve(() => EG.LRATC, { from: 0, to: 10, color: K.supply, dash: [9, 6], width: 3, label: '\\text{lowest ATC}', labelAt: 9.2 });
-    const sc = (S.eggS = ax.curve((q) => EG.S0.at(q), { from: 0, to: 9, color: K.supply, label: '\\mathrm{S}' }));
+    const lrs = ax.curve(() => EG.LRATC, { from: 0, to: 10, color: K.supply, dash: [9, 6], width: 3, label: ctx.narrow ? '\\begin{array}{r}\\text{LRS =}\\\\ \\text{lowest ATC}\\end{array}' : '\\text{LRS = lowest ATC}', labelAt: ctx.narrow ? 9.4 : 9.2, labelDir: 90 });
+    const sc = (S.eggS = ax.curve((q) => EG.S0.at(q), { from: 0, to: 9, color: K.supply, label: '\\mathrm{S}', labelAt: 6 }));
     const dc = (S.eggD = ax.curve((q) => EG.D0.at(q), { from: 0, to: 9, color: K.demand, label: '\\mathrm{D}' }));
     await ctx.play(AnimGroup([lrs.show({ runTime: 1 }), sc.show({ runTime: 1 }), dc.show({ runTime: 1 })]));
     const p0 = ax.point('p0', [5, 3], { nameDir: 90 });
@@ -825,7 +832,7 @@
     'Short run: the farms are fixed; industry supply is their supply curves added up.',
     'Profit draws farms in and losses push them out, shifting supply until P = lowest ATC.',
     'Long-run equilibrium: zero economic profit, each firm at the bottom of ATC, P = MC.',
-    'Long-run supply is flatter than short-run, here flat at $14; the outcome is efficient.'];
+    'Long-run supply is flatter, flat at $14: productively efficient (P = lowest ATC), allocatively efficient (P = MC).'];
   beat('takeaway', {
     learn: 'Four things to keep from this lesson.',
     teach: 'Read the four points to keep.',
