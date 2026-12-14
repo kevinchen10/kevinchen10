@@ -1,2 +1,2 @@
-{ "title": "Rectangles, Rhombuses, and Squares", "scripts": ["src/figures.js", "src/lesson.js"],
+{ "title": "Rectangles, Rhombuses, and Squares", "scripts": ["src/figures.js", "src/lesson.js", "src/summary.js", "src/summary-thumbs.js"],
   "guide": { "scripts": ["src/figures.js", "src/lesson.js", "src/guide.js"] } }

@@ -1,2 +1,2 @@
-{ "title": "The Exterior Angle Theorem", "scripts": ["src/exterior.js", "src/figures.js", "src/lesson.js"],
+{ "title": "The Exterior Angle Theorem", "scripts": ["src/exterior.js", "src/figures.js", "src/lesson.js", "src/summary.js", "src/summary-thumbs.js"],
   "guide": { "scripts": ["src/exterior.js", "src/figures.js", "src/lesson.js", "src/guide.js"] } }

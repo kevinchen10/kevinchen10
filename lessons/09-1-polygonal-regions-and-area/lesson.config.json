@@ -1,2 +1,2 @@
-{ "title": "Polygonal Regions and Area", "scripts": ["src/shapes.js", "src/lesson.js"],
+{ "title": "Polygonal Regions and Area", "scripts": ["src/shapes.js", "src/lesson.js", "src/summary.js", "src/summary-thumbs.js"],
   "guide": { "scripts": ["src/shapes.js", "src/lesson.js", "src/guide.js"] } }
