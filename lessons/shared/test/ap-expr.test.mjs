@@ -313,3 +313,72 @@ test('AP.form.check aPlusBi: one real part plus one imaginary part (needs-g2 tab
   // exact reads a complex answer's decimal points too
   assert.equal(AP.form.check(C('3.0+4i'), 'exact').ok, false);
 });
+
+// ---------------------------------------------------------------- equations in x and y (1.10): parseEq, sameEq
+const EQ = (s, o) => {
+  const r = AP.expr.parseEq(s, o);
+  assert.equal(r.ok, true, `${s} parses: ${r.msg || ''}`);
+  return r;
+};
+
+test('parseEq: one = sign, each side an expression in x and y', () => {
+  for (const s of ['2x+3y=9', 'y=-2/3x+3', 'x=4', '(x-2)^2+(y+1)^2=9', '9=2x+3y']) EQ(s);
+  const r = EQ('2x+3y=9');
+  assert.equal(AP.expr.evaluate(r.left, { x: 1, y: 2 }), 8);
+  assert.equal(AP.expr.evaluate(r.right, {}), 9);
+});
+
+test('parseEq: an expression with no y is read as y = it', () => {
+  const r = EQ('-2/3x+3');
+  assert.deepEqual(r.left, { t: 'var', n: 'y' });
+  assert.equal(AP.expr.evaluate(r.right, { x: 3 }), 1);
+});
+
+test('parseEq: what is wrong, and where', () => {
+  assert.deepEqual(AP.expr.parseEq('2x+3y'), { ok: false, at: 5, msg: 'Type a whole equation, with an = sign' });
+  assert.deepEqual(AP.expr.parseEq('2x=3y=4'), { ok: false, at: 5, msg: 'Use one = sign' });
+  assert.deepEqual(AP.expr.parseEq('=4'), { ok: false, at: 0, msg: 'Something is missing before “=”' });
+  assert.deepEqual(AP.expr.parseEq('y='), { ok: false, at: 2, msg: 'Something is missing after “=”' });
+  assert.deepEqual(AP.expr.parseEq('y = '), { ok: false, at: 4, msg: 'Something is missing after “=”' });
+  // a side's own parse message, at its place in the whole text
+  assert.deepEqual(AP.expr.parseEq('y=2x+'), { ok: false, at: 5, msg: 'Something is missing after “+”' });
+  assert.deepEqual(AP.expr.parseEq('y=2z'), { ok: false, at: 3, msg: 'This answer has no “z” in it (use x, y)' });
+  assert.deepEqual(AP.expr.parseEq(''), { ok: false, at: 0, msg: 'Type an answer' });
+});
+
+const sameEq = (a, b, o) => AP.expr.sameEq(EQ(a), EQ(b), o);
+test('sameEq: the same line in any arrangement (needs-g4 table)', () => {
+  for (const s of ['2x+3y=9', '3y=-2x+9', 'y-1=-2/3(x-3)', '2x+3y-9=0', '9=2x+3y', '-2/3x+3', 'y=-2/3x+3'])
+    assert.equal(sameEq('y=-2/3x+3', s), true, s);
+  for (const s of ['y=2/3x-1', 'y=-3/2x+11/2', 'y=-2/3x+1', '0=0'])
+    assert.equal(sameEq('y=-2/3x+3', s), false, s);
+  assert.equal(sameEq('x=4', '2x-8=0'), true);
+  assert.equal(sameEq('x=4', 'y=4'), false);
+  assert.equal(sameEq('y=x', 'x-y=0'), true);
+  assert.equal(sameEq('y=x', '5x-9=0'), false);
+  assert.equal(sameEq('y=x', 'y=x+0.001'), false);
+  assert.equal(sameEq('(x-2)^2+(y+1)^2=9', 'x^2+y^2-4x+2y-4=0'), true);
+  assert.equal(sameEq('0=0', '0=0'), false, '0 = 0 is never the same as anything');
+  assert.equal(sameEq('y=-2/3x+3', '2x+3y=9', { lo: -6, hi: 6 }), true);
+  // y³ = x³ has the same points as y = x but is not a multiple of it (D-g4.1)
+  assert.equal(sameEq('y=x', 'y^3=x^3'), false);
+});
+
+test('sameEq: its sample points are 40 distinct points spread over the whole square', () => {
+  const pts = AP.expr.eqPoints({ lo: -10, hi: 10, n: 40 });
+  assert.equal(pts.length, 40);
+  assert.equal(new Set(pts.map(([x, y]) => `${x},${y}`)).size, 40);
+  for (const [x, y] of pts) assert.ok(x >= -10.5 && x <= 10.5 && y >= -10.5 && y <= 10.5, `${x}, ${y}`);
+  for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]])
+    assert.ok(pts.some(([x, y]) => Math.sign(x) === sx && Math.sign(y) === sy), `a point in the quarter ${sx}, ${sy}`);
+  // x as in same(), y reordered by j = 7k mod n
+  assert.ok(Math.abs(pts[3][0] - (-10 + 20 * ((3.5) / 40 + 0.0123 * Math.sin(3)))) < 1e-12);
+  assert.ok(Math.abs(pts[3][1] - (-10 + 20 * ((21.5) / 40 + 0.0123 * Math.cos(1.7 * 3)))) < 1e-12);
+});
+
+test('sameEq: undefined points are skipped, but at least 12 must remain', () => {
+  // √x is undefined for x < 0: about half the points remain, enough
+  assert.equal(sameEq('y=√x', 'y-√x=0'), true);
+  // defined only on a sliver: too few points to judge
+  assert.equal(sameEq('y=√(x-9.5)', 'y-√(x-9.5)=0'), false);
+});

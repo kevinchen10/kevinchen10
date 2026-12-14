@@ -610,3 +610,93 @@ test('complex: on a laptop i is typed into the box; teaching mode\'s Show answer
   assert.deepEqual(t.errors, []);
   await t.ctx.close();
 });
+
+// ---------------------------------------------------------------- equations (1.10): beat "ans-eq", the line through (3, 1)
+// perpendicular to 3x − 2y = 8
+for (const vp of ['laptop125', 'phoneSide']) {
+  test(`equation (${vp}): 2x + 3y = 9 is right; hints, the fallback, the exact message and a parse problem`, async () => {
+    const o = await openTyped(vp, 'ans-eq');
+    await hinted(o, 'y=2/3x-1', /opposite signs/);
+    assert.equal(await colorOf(o.page, '.ap-ans .ap-mark'), 'rgb(252, 98, 85)', 'a red cross');
+    await hinted(o, 'y=x', /negative reciprocal, then use the point/);
+    await formMsg(o, '2x+3y=9.0', /^Right value; now give it exactly, without decimals\.$/);
+    // no = sign with a y in it: the parse message in gray, not judged
+    await o.page.fill('.ap-ans-in', '2x+3y');
+    assert.match(await o.page.evaluate(() => document.querySelector('.ap-ans .ap-prev').textContent), /Type a whole equation, with an = sign/);
+    assert.equal(await colorOf(o.page, '.ap-ans .ap-prev'), 'rgb(136, 136, 136)');
+    assert.equal(await o.page.evaluate(() => document.querySelector('.ap-keys [data-key="check"]').disabled), true);
+    await o.page.focus('.ap-ans-in');
+    await o.page.keyboard.press('Enter');
+    assert.equal(await msg(o.page), '', 'not judged');
+    // the preview shows the whole equation, with no "y =" in front of it
+    await o.page.fill('.ap-ans-in', '2x+3y=9');
+    assert.match(await o.page.evaluate(() => document.querySelector('.ap-ans .ap-prev .katex-mathml').textContent), /^2x\+3y=9/);
+    await rightNow(o, '2x+3y=9');
+    assert.equal(await o.page.evaluate(() => player.guesses()['ans-eq']), 'tried');
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}
+
+test('equation: right at the first try in another arrangement; the ledger says right', async () => {
+  const o = await openTyped('laptop125', 'ans-eq');
+  await rightNow(o, 'y-1=-2/3(x-3)');
+  assert.equal(await o.page.evaluate(() => player.guesses()['ans-eq']), 'right');
+  assert.deepEqual(o.errors, []);
+  await o.ctx.close();
+  // a bare expression is read as y = it
+  const p = await openTyped('laptop125', 'ans-eq');
+  await rightNow(p, '-2/3x+3');
+  await p.ctx.close();
+});
+
+test('equation: ± negates the right side, after the = sign', async () => {
+  const o = await openTyped('phoneSide', 'ans-eq');
+  await o.page.fill('.ap-ans-in', 'y=2/3x');
+  await tapKey(o, '±');
+  assert.equal(await value(o.page), 'y=−(2/3x)');
+  await tapKey(o, '±');
+  assert.equal(await value(o.page), 'y=2/3x');
+  await o.ctx.close();
+});
+
+for (const vpName of ['phoneSide', 'phoneSideMini', 'phone360']) {
+  test(`equation (${vpName}): keys add y and = before ⌫ and Check; y = −2/3x + 3 by the keys; the keypad on screen, clear of the zones`, async () => {
+    const o = await openTyped(vpName, 'ans-eq');
+    const keys = await o.page.evaluate(() => [...document.querySelectorAll('.ap-keys [data-key]')].map((k) => k.dataset.key));
+    assert.deepEqual(keys.slice(-4), ['y', '=', '⌫', 'check']);
+    const vw = await o.page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
+    for (const sel of ['.ap-keys', '.ap-ans-in', '.ap-prompt', '.ap-msg']) {
+      const r = await rect(o.page, sel);
+      assert.ok(r.x >= -0.5 && r.y >= -0.5 && r.x + r.w <= vw.w + 0.5 && r.y + r.h <= vw.h + 0.5, `${sel} on screen: ${JSON.stringify(r)}`);
+      for (const z of ['#back', '#next']) assert.ok(!overlap(r, await rect(o.page, z)), `${sel} under ${z}`);
+    }
+    const cap = await rect(o.page, '#caption .cap');
+    if (cap && cap.w) assert.ok(!overlap(await rect(o.page, '.ap-keys'), cap), 'the keys clear of the subtitle');
+    for (const k of ['y', '=', '−', '2', '/', '3', 'x', '+', '3']) await tapKey(o, k);
+    assert.equal(await value(o.page), 'y=−2/3x+3');
+    await tapKey(o, 'check');
+    await o.page.waitForFunction(() => window.__t.result);
+    assert.match(await msg(o.page), /✓/);
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}
+
+test('equation: teaching mode\'s Show answer fills the box and judges it', async () => {
+  const t = await openTyped('laptop125', 'ans-eq', 'teach');
+  await t.page.click('.ap-keys [data-key="show"]');
+  await t.page.waitForFunction(() => window.__t.result);
+  assert.equal(await value(t.page), 'y=−2/3x+3');
+  assert.deepEqual(t.errors, []);
+  await t.ctx.close();
+});
+
+test('AP.answer refuses a kind it does not know, and an equation answer that does not parse', async () => {
+  const o = await openTyped('laptop125', 'ans-abs');
+  const err = (spec) => o.page.evaluate((sp) => { try { AP.answer({ scene: scene, id: 'x' }, sp); return null; } catch (e) { return e.message; } }, spec);
+  assert.match(await err({ answer: '1', kind: 'table' }), /unknown kind "table"/);
+  assert.match(await err({ answer: '2x+3y', kind: 'equation' }), /does not parse/);
+  assert.match(await err({ answer: '3+4i', kind: 'equation', complex: true }), /complex/);
+  await o.ctx.close();
+});

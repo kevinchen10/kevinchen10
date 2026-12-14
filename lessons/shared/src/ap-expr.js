@@ -19,6 +19,17 @@
 //     fixed points lo + (hi − lo)·((k + 0.5)/n + 0.0123·sin(k)) (never random). At each point: both finite and within
 //     1e-9 + 1e-7·max(|a|, |b|) agree; both undefined are skipped; exactly one defined means their domains differ, so they
 //     are not the same. At least 6 points must agree.
+//   AP.expr.parseEq(text, { vars: ['x', 'y'] }) -> { ok: true, left, right } | { ok: false, at, msg }: an equation, each side
+//     read by parse with vars. No "=" and no y (the second of vars): read as y = text; no "=" with a y: "Type a whole equation,
+//     with an = sign" (at the end); two or more: "Use one = sign" (at the second); an empty side: "Something is missing
+//     before “=”" (at the =) or "… after “=”" (at the end); a side's own parse problem keeps its place in the whole text.
+//   AP.expr.sameEq(a, b, { lo: -10, hi: 10, n: 40, vars: ['x', 'y'] }) -> boolean: two parsed equations are the same when
+//     g = left − right of one is a nonzero constant multiple of the other's at the points AP.expr.eqPoints gives (points where
+//     either is undefined are skipped; at least 12 must remain): c = g_a/g_b where |g_b| is largest (false if |g_b| < 1e-9,
+//     c not finite or |c| < 1e-12, so 0 = 0 is never the same), then |g_a − c·g_b| ≤ 1e-9 + 1e-7·max(|g_a|, |c·g_b|) at
+//     every point. Lines and circles: exactly "the same solution points"; y = x and y³ = x³ are judged different.
+//   AP.expr.eqPoints({ lo, hi, n }) -> [[x, y], …]: n fixed points over [lo, hi]²: x_k as in same, y_k = lo + (hi − lo)·
+//     ((j + 0.5)/n + 0.0123·cos(1.7k)), j = 7k mod n.
 //   AP.poly.coeffs(ast, v = 'x', { maxDeg: 8 }) -> [a0, a1, …] | null: the coefficients of a polynomial in v, or null when the
 //     expression is not one (of degree maxDeg or less). It evaluates at v = 0 … maxDeg, takes forward differences, turns them
 //     into monomial coefficients, rounds each to the nearest integer when within 1e-9, then checks the result against the
@@ -230,6 +241,54 @@
       agree++;
     }
     return agree >= 6;
+  }
+
+  // ------------------------------------------------------------ equations in x and y
+  // the letter of "y = …": the second of vars
+  function parseEq(text, o = {}) {
+    const vars = o.vars || ['x', 'y'], yv = vars[1] || 'y';
+    text = String(text);
+    const eqs = [...text].map((c, i) => (c === '=' ? i : -1)).filter((i) => i >= 0);
+    if (eqs.length > 1) return { ok: false, at: eqs[1], msg: 'Use one = sign' };
+    if (!eqs.length) {
+      const r = parse(text, { vars });
+      if (!r.ok) return r;
+      if (some(r.ast, (m) => m.t === 'var' && m.n === yv)) return { ok: false, at: text.length, msg: 'Type a whole equation, with an = sign' };
+      return { ok: true, left: { t: 'var', n: yv }, right: r.ast };
+    }
+    const k = eqs[0], L = text.slice(0, k), R = text.slice(k + 1);
+    if (!L.trim()) return { ok: false, at: k, msg: 'Something is missing before “=”' };
+    if (!R.trim()) return { ok: false, at: text.length, msg: 'Something is missing after “=”' };
+    const l = parse(L, { vars });
+    if (!l.ok) return l;
+    const r = parse(R, { vars });
+    if (!r.ok) return { ok: false, at: r.at + k + 1, msg: r.msg };
+    return { ok: true, left: l.ast, right: r.ast };
+  }
+  // n fixed points spread over the square [lo, hi]²: x as in same(), y reordered by j = 7k mod n
+  function eqPoints(o = {}) {
+    const lo = o.lo ?? -10, hi = o.hi ?? 10, n = o.n ?? 40, out = [];
+    for (let k = 0; k < n; k++) {
+      const j = (7 * k) % n;
+      out.push([lo + (hi - lo) * ((k + 0.5) / n + 0.0123 * Math.sin(k)), lo + (hi - lo) * ((j + 0.5) / n + 0.0123 * Math.cos(1.7 * k))]);
+    }
+    return out;
+  }
+  // the same equation: left − right of one is a nonzero constant multiple of the other's at every sample point
+  function sameEq(a, b, o = {}) {
+    const [xv, yv] = o.vars || ['x', 'y'];
+    const g = (e, env) => { const l = evaluate(e.left, env), r = evaluate(e.right, env); return Number.isFinite(l) && Number.isFinite(r) ? l - r : NaN; };
+    const pts = [];
+    for (const [x, y] of eqPoints(o)) {
+      const env = { [xv]: x, [yv]: y }, ga = g(a, env), gb = g(b, env);
+      if (Number.isFinite(ga) && Number.isFinite(gb)) pts.push([ga, gb]);
+    }
+    if (pts.length < 12) return false;
+    const [ga0, gb0] = pts.reduce((m, p) => (Math.abs(p[1]) > Math.abs(m[1]) ? p : m));
+    if (Math.abs(gb0) < 1e-9) return false;
+    const c = ga0 / gb0;
+    if (!Number.isFinite(c) || Math.abs(c) < 1e-12) return false;
+    return pts.every(([ga, gb]) => Math.abs(ga - c * gb) <= 1e-9 + 1e-7 * Math.max(Math.abs(ga), Math.abs(c * gb)));
   }
 
   // ------------------------------------------------------------ toTex
@@ -526,7 +585,7 @@
     return Math.abs(za[0] - zb[0]) <= tol && Math.abs(za[1] - zb[1]) <= tol;
   }
 
-  AP.expr = { parse, evaluate, same, toTex };
+  AP.expr = { parse, evaluate, same, toTex, parseEq, sameEq, eqPoints };
   AP.cx = { evaluate: cxEvaluate, same: cxSame };
   AP.poly = { coeffs };
   AP.form = { check };

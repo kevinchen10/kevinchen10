@@ -4,7 +4,8 @@
 //
 // FINAL API
 //   AP.answer(ctx, { prompt, answer, lo, hi, hints: [[wrongText, hintText], …], fallback, vars ['x'], form [], formMsg {},
-//                    keys { drop: [], add: [] }, id (the beat's id), preview ('y = ', or '' when vars is []), complex (false) })
+//                    keys { drop: [], add: [] }, id (the beat's id), preview ('y = ', or '' when vars is []), complex (false),
+//                    kind ('expression') })
 //     -> Promise<{ right: true, tries }>
 //     An HTML block (.ap-ans) in #labels: the prompt, a text box (.ap-ans-in, inputmode="none", so a phone shows no system
 //     keyboard; a laptop types into it as usual), a live KaTeX preview of what parses (or the parse message in gray), the
@@ -19,6 +20,11 @@
 //     complex: true makes a complex answer: the box (and the answer and hints) parse with { vars: [], complex: true }, so i
 //     is the imaginary unit and no letter is read; AP.cx.same judges in place of AP.expr.same (lo and hi are not used);
 //     preview defaults to ''. The keypad gets an i key only from keys: { add: ['i'] } (a laptop types i into the box).
+//     kind: 'expression' (or 'expr'; the default, all of the above) or 'equation': an equation in x and y. Its answer, its
+//     hints and the box are read by AP.expr.parseEq with vars (default ['x', 'y']; a bare expression is y = it) and compared
+//     by AP.expr.sameEq on [lo, hi]² (in place of AP.expr.same); every form must pass on both sides; preview defaults to ''
+//     and shows the whole equation; nothing is stripped from the front; ± negates what follows the = sign. The keypad gets y
+//     and = only from keys: { add: ['y', '='] }. An unknown kind throws, and so does complex: true with 'equation'.
 //     Judging (Enter in the box, or Check): (1) a box that does not parse shows the parse message in gray and judges nothing;
 //     (2) AP.expr.same(input, answer, { lo, hi, v }) (AP.cx.same for a complex answer) and every form passes: a green ✓, the box locks and the promise resolves;
 //     (3) the same value in a form that fails: that form's message in white (the first failing form, in `form` order), no mark,
@@ -51,6 +57,7 @@
     ['0', '.', '±', '⌫', 'check'],
   ];
   const LAST = ['⌫', 'check']; // added keys go before these
+  const KINDS = ['expression', 'expr', 'equation'];
   const INSERT = { '√': '√(' };
   const OPS = new Set(['+', '−', '±', '^', '.']); // glyphs the text face draws small
   const LABEL = { check: 'Check', show: 'Show answer' };
@@ -80,23 +87,40 @@
   AP.answer = function (ctx, spec) {
     const scene = ctx.scene;
     const store = ctx.store || {};
+    // the kind of answer: how the box is read (parse), compared (same), checked for forms (sides) and previewed (tex)
+    const kind = spec.kind ?? 'expression';
+    if (!KINDS.includes(kind)) throw new Error(`AP.answer: unknown kind "${kind}" (known: expression, equation)`);
+    const eq = kind === 'equation';
     // a complex answer is a number: i is the imaginary unit, no letters, the real and imaginary parts compared
     const complex = !!spec.complex;
-    const vars = complex ? [] : spec.vars || ['x'], v = vars[0] || 'x';
-    const parseText = (text) => AP.expr.parse(text, { vars, complex });
-    const target = parseText(spec.answer);
-    if (!target.ok) throw new Error(`AP.answer: the answer does not parse: ${spec.answer}`);
+    if (complex && eq) throw new Error('AP.answer: complex: true goes with the expression kind only');
+    const vars = complex ? [] : spec.vars || (eq ? ['x', 'y'] : ['x']), v = vars[0] || 'x';
     const range = { lo: spec.lo ?? -10, hi: spec.hi ?? 10, v };
-    const same = complex ? (a, b) => AP.cx.same(a, b) : (a, b) => AP.expr.same(a, b, range);
+    const K = eq ? {
+      parse: (text) => AP.expr.parseEq(text, { vars }),
+      same: (p, q) => AP.expr.sameEq(p, q, { lo: range.lo, hi: range.hi, vars }),
+      sides: (p) => [p.left, p.right],
+      tex: (p) => `${AP.expr.toTex(p.left)} = ${AP.expr.toTex(p.right)}`,
+    } : {
+      parse: (text) => AP.expr.parse(text, { vars, complex }),
+      same: complex ? (p, q) => AP.cx.same(p.ast, q.ast) : (p, q) => AP.expr.same(p.ast, q.ast, range),
+      sides: (p) => [p.ast],
+      tex: (p) => AP.expr.toTex(p.ast),
+    };
+    const target = K.parse(spec.answer);
+    if (!target.ok) throw new Error(`AP.answer: the answer does not parse: ${spec.answer}`);
     const forms = spec.form || [];
-    for (const f of forms) if (!AP.form.check(target.ast, f, { v }).ok) throw new Error(`AP.answer: the answer ${spec.answer} is not in the form "${f}"`);
+    // the first form (in `form` order) that some side of the answer fails, with its message: [name, msg] or undefined
+    const formFail = (p) => forms.map((f) => [f, K.sides(p).map((a) => AP.form.check(a, f, { v })).find((r) => !r.ok)]).find(([, r]) => r);
+    const bad0 = formFail(target);
+    if (bad0) throw new Error(`AP.answer: the answer ${spec.answer} is not in the form "${bad0[0]}"`);
     const formMsg = spec.formMsg || {};
     const ledgerId = spec.id ?? ctx.id;
-    const lead0 = spec.preview ?? (vars.length ? 'y = ' : '');
+    const lead0 = spec.preview ?? (vars.length && !eq ? 'y = ' : '');
     const hints = (spec.hints || []).map(([w, h]) => {
-      const p = parseText(w);
+      const p = K.parse(w);
       if (!p.ok) throw new Error(`AP.answer: a hint's wrong answer does not parse: ${w}`);
-      return { ast: p.ast, text: h };
+      return { p, text: h };
     });
 
     // ------------------------------------------------------------ the block
@@ -137,10 +161,11 @@
     let tries = 0, locked = false, resolveP;
     const promise = new Promise((r) => { resolveP = r; });
     // a learner may write the whole equation: a leading "y =" or "f(x) =" is part of the answer, not a parse problem
-    const LEAD = /^\s*(y|f\s*\(\s*x\s*\))\s*=\s*/i;
+    // (an equation is read whole: its left side is part of it; ± negates its right side)
+    const LEAD = eq ? /^[^=]*=\s*/ : /^\s*(y|f\s*\(\s*x\s*\))\s*=\s*/i;
     const lead = () => (LEAD.exec(input.value) || [''])[0];
-    const body = () => input.value.slice(lead().length);
-    const parsed = () => (body().trim() ? parseText(body()) : null);
+    const body = () => (eq ? input.value : input.value.slice(lead().length));
+    const parsed = () => (body().trim() ? K.parse(body()) : null);
 
     function render() {
       const p = parsed();
@@ -148,7 +173,7 @@
       if (!p) prev.textContent = '';
       else if (!p.ok) prev.textContent = p.msg;
       else {
-        try { prev.innerHTML = root.katex.renderToString(`${lead0}${AP.expr.toTex(p.ast)}`, { throwOnError: false }); } catch (e) { prev.textContent = ''; }
+        try { prev.innerHTML = root.katex.renderToString(`${lead0}${K.tex(p)}`, { throwOnError: false }); } catch (e) { prev.textContent = ''; }
       }
       btn.check.disabled = locked || !(p && p.ok);
     }
@@ -197,8 +222,8 @@
       const p = parsed();
       if (!p || !p.ok) return;
       tries++;
-      if (same(p.ast, target.ast)) {
-        const bad = forms.map((f) => [f, AP.form.check(p.ast, f, { v })]).find(([, r]) => !r.ok);
+      if (K.same(p, target)) {
+        const bad = formFail(p);
         if (bad) {
           firstTry('tried');
           say(null, formMsg[bad[0]] || bad[1].msg);
@@ -213,7 +238,7 @@
         return;
       }
       firstTry('tried');
-      const h = hints.find((x) => same(p.ast, x.ast));
+      const h = hints.find((x) => K.same(p, x.p));
       say('✗', h ? h.text : spec.fallback || '');
     }
     function setValue(v, caret) {

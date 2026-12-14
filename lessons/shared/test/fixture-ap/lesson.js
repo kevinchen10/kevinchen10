@@ -199,6 +199,14 @@
       ['4+4i', 'Check i²: the top is (7 + i)(1 + i) = 7 + 8i + i², and i² = −1, so it’s 6 + 8i.']],
     fallback: 'Multiply top and bottom by the conjugate of the bottom, 1 + i. The bottom becomes 1² + 1² = 2.',
   });
+  typed('ans-eq', '3x - 2y = 8', {
+    prompt: 'Find an equation of the line through (3, 1) perpendicular to 3x − 2y = 8.', answer: 'y=-2/3x+3', kind: 'equation',
+    vars: ['x', 'y'], lo: -6, hi: 6, form: ['exact'], keys: { add: ['y', '='], drop: ['π', '√'] },
+    hints: [['y=2/3x-1', 'That’s the reciprocal 2/3, but perpendicular slopes also have opposite signs.'],
+      ['y=-3/2x+11/2', '−3/2 flips the sign but not the fraction. Use the negative reciprocal of 3/2.'],
+      ['y=-2/3x+1', 'Right slope, but check (3, 1): this line gives y = −1 at x = 3.']],
+    fallback: 'Find the slope of 3x − 2y = 8, take its negative reciprocal, then use the point (3, 1).',
+  });
 
   window.LESSON = { title: 'AP Fixture', beats };
 })();
