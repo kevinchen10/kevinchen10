@@ -15,7 +15,10 @@
   const FIG = root.FIG, K = FIG.K, WD = FIG.W, X = FIG.ex, PL = FIG.pool;
   const S = {};
   const beats = [];
-  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  // a caption never starts a line with "=": the space before each " = " outside $…$ is a no-break space
+  const nb = (t) => (typeof t === 'string' ? t.split('$').map((x, i) => (i % 2 ? x : x.replace(/ = /g, '\u00a0= '))).join('$') : t);
+  const beat = (id, guide, run) => beats.push({ id, guide: Object.assign({}, guide, { learn: nb(guide.learn) }), run });
+  const say = (ctx, text, short) => ctx.say(nb(text), short);
   beats.push(root.Q.beat()); // the opening quote
 
   // ---------------------------------------------------------------- helpers
@@ -85,7 +88,20 @@
     eq.add('\\,', { id, runTime: 0.01 }).anim,
     eq.replace(id, tex, { extra: [extra].flat(), key: o.key || [], runTime: o.runTime ?? 1.2 }),
   ]);
-  const readoutOf = (ctx, rows, o = {}) => CH10.readout(ctx.scene, rows, Object.assign({ size: ctx.narrow ? 16 : 19, place: ctx.narrow ? 'top' : 'right' }, o));
+  // a readout whose rows sit on a black ground too (on a phone the plane's y-axis runs up behind it)
+  const readoutOf = (ctx, rows, o = {}) => {
+    const R = CH10.readout(ctx.scene, rows, Object.assign({ size: ctx.narrow ? 16 : 19, place: ctx.narrow ? 'top' : 'right' }, o));
+    const g = E.Poly([[0, 0], [0, 0]], { space: 'hud', stroke: 'none', opacity: 0 });
+    g.addUpdater(() => {
+      for (const l of R.mobs) {
+        if (!(l instanceof E.Label) || l.cls) continue;
+        l.cls = 'ap-eq';
+        if (l.el) l.el.classList.add('ap-eq');
+      }
+    });
+    ctx.scene.add(g);
+    return R;
+  };
   // a card at the bottom on a laptop; on a phone at the top, or at the bottom when equation lines hold the top
   const cardOf = (ctx, c, eqsAbove = false) => CH10.card(ctx.scene, { name: c.name, text: c.text }, { place: ctx.narrow && !eqsAbove ? 'top' : 'bottom', width: ctx.narrow ? 560 : 640 });
   // beside a figure: on a wide stage the card sits bottom right, under the equation column and as wide as it, so the figure keeps
@@ -96,7 +112,7 @@
   // the explore counter, just above the caption band
   const counterAt = (ctx) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 14 * ctx.uiScale];
   const counterIns = (ctx) => ({ bottom: Math.round(30 * ctx.uiScale) });
-  const counter = (ctx, text) => Text(text, { space: 'hud', at: counterAt(ctx), size: ctx.narrow ? 14 : 17, color: K.muted, z: 30 });
+  const counter = (ctx, text) => Text(text, { space: 'hud', at: counterAt(ctx), size: ctx.narrow ? 14 : 17, color: K.muted, z: 30, cls: 'ap-eq' });
   const anim = (runTime, update, rateFunc = E.rate.smooth) => new E.Anim({ runTime, rateFunc }, { update, finish: () => update(1) });
   // a guess's boxes
   async function ask(ctx, items, def, o) {
@@ -123,8 +139,8 @@
   // a point's name, on a black ground: dir 'ul' | 'ur' | 'dl' | 'dr' | 'l' | 'r' (screen side of the dot)
   const name = (ctx, tex, p, dir = 'ul', color = K.text, size) => {
     const u = ctx.uiScale, s = size || sz(ctx, 18, 15);
-    const dx = { ul: -8, dl: -8, l: -10, ur: 8, dr: 8, r: 10 }[dir] * u, dy = { ul: -13, ur: -13, dl: 13, dr: 13, l: 0, r: 0 }[dir] * u;
-    return wl(tex, p, s, color, { align: dir.includes('l') ? 'right' : 'left', dx, dy, cls: 'ap-eq' });
+    const dx = { ul: -8, dl: -8, l: -10, ur: 8, dr: 8, r: 10, u: 0 }[dir] * u, dy = { ul: -13, ur: -13, dl: 13, dr: 13, l: 0, r: 0, u: -16 }[dir] * u;
+    return wl(tex, p, s, color, { align: dir === 'u' ? 'center' : dir.includes('l') ? 'right' : 'left', dx, dy, cls: 'ap-eq' });
   };
   // a nonvertical line through p with slope m (AP.curve: y = m(x − x₁) + y₁), tagged data-fig="line"
   const lineOf = (ctx, p, m, color = K.text, o = {}) => { const C = AP.curve(ctx.scene, FIG.lin, Object.assign({ params: FIG.linParams(p, m), color, width: 2.5 }, o)); fig(C.mobs[0], o.figName || 'line'); return C; };
@@ -226,7 +242,7 @@
     await ctx.play(cam(ctx, WD.pool, ins(S.clock.inset(), { bottom: w.inset().bottom }), 0.6));
     await ctx.play(w.show());
     S.pGuess = await ctx.ask(w, { default: 'd15' });
-    ctx.say('Saved. A steady rate draws a straight line; we\'ll learn to read lines, then check.', 'Guess saved for the end.');
+    say(ctx, 'Saved. A steady rate draws a straight line; we\'ll learn to read lines, then check.', 'Guess saved for the end.');
     await ctx.wait(1);
   });
 
@@ -298,7 +314,7 @@
   };
   const abParts = (ctx) => {
     const { A, B } = X.AB;
-    S.A = dot(A); S.An = name(ctx, 'A(-2,\\ 4)', A, 'ul');
+    S.A = dot(A); S.An = name(ctx, 'A(-2,\\ 4)', A, ctx.narrow ? 'u' : 'ul');
     S.ab = lineOf(ctx, A, -0.5);
   };
   beat('slope-guess', {
@@ -318,7 +334,7 @@
     await ctx.play(AnimGroup([S.ab.show({ runTime: 1 }), FadeIn([S.A, S.B], { runTime: 0.4 }), Write(S.An, { runTime: 0.4 }), Write(S.Bn, { runTime: 0.4 })]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'r' });
-    ctx.say(SLOPE_SAY[g] || SLOPE_SAY.r, 'Rise −3 over run 6: −1/2.');
+    say(ctx, SLOPE_SAY[g] || SLOPE_SAY.r, 'Rise −3 over run 6: −1/2.');
     await ctx.play(w.reveal('r'));
     S.L = legsOf(ctx, X.AB.A, X.AB.B);
     await ctx.play(S.L.show({ runTime: 0.8, lag: 0.9 }));
@@ -343,14 +359,14 @@
       { id: 'slope', tex: '\\text{slope}', value: () => rise() / run(), color: K.text, frac: true },
     ]);
     // the live triangle takes the place of the fixed one; a gray copy of the big triangle stays behind
-    const Bd = liveDot(Bp, K.text, 5), Bn = wl('B', [0, 0], sz(ctx, 18, 15), K.text, { align: 'left', dx: 8 * ctx.uiScale, dy: -13 * ctx.uiScale, cls: 'ap-eq' });
+    const Bd = liveDot(Bp, K.text, 5), Bn = wl('B', [0, 0], sz(ctx, 18, 15), K.text, { align: 'right', dx: -8 * ctx.uiScale, dy: 14 * ctx.uiScale, cls: 'ap-eq' });
     Bn.addUpdater((m) => { m.at = Bp(); });
     const big = fig(E.Poly([A, [B[0], A[1]], B], { closed: true, stroke: K.muted, width: 2, dash: '6 5', z: 4 }), 'copy');
     ctx.scene.add(Bd);
     const L = legsOf(ctx, A, Bp);
     await ctx.play(AnimGroup([FIG.fade([S.L.mobs, S.B, S.Bn], 0.3), FadeIn(Bn, { runTime: 0.3 }), L.show({ runTime: 0.01 }), cam(ctx, WD.ab, S.ro.inset(), 0.6), S.ro.show()]));
     await ctx.play(Create(big, { runTime: 0.5 }));
-    const note = wt('similar triangles', [1, 5.2], sz(ctx, 16, 13), K.muted, { cls: 'ap-eq' });
+    const note = wt('similar triangles', [1, -1], sz(ctx, 16, 13), K.muted, { cls: 'ap-eq' });
     for (const [k, q] of slides.entries()) {
       await ctx.play(anim(1.6, ((x0) => (t) => { S.bx = x0 + (q[0] - x0) * t; })(S.bx)));
       if (k === 0) await ctx.play(Write(note, { runTime: 0.5 }));
@@ -375,7 +391,7 @@
       [lineOf(ctx, [0, 1], 1), name(ctx, 'm = 1', [3.2, 4.2], 'l', K.text, ls)],
       [lineOf(ctx, [0, 1], -2), name(ctx, 'm = -2', [2.2, -3.4], 'r', K.text, ls)],
       [lineOf(ctx, [0, 1], 0), name(ctx, 'm = 0', [4.6, 1], 'ul', K.text, ls)],
-      [{ mobs: [vLine(ctx, f[3].x)] }, name(ctx, '\\text{no slope}', [-3, 4.4], 'r', K.text, ls)],
+      [{ mobs: [vLine(ctx, f[3].x)] }, name(ctx, '\\text{no slope}', [-3, -3.4], 'r', K.text, ls)],
     ];
     for (const [ln, lab] of parts) {
       await ctx.play(AnimGroup([ln.show ? ln.show({ runTime: 0.8 }) : Create(ln.mobs[0], { runTime: 0.8 }), Succession([E.Wait(0.4), Write(lab, { runTime: 0.4 })])]));
@@ -385,7 +401,7 @@
   // ================================================================== equations of lines
   const CARD_PS = { name: 'Point-slope form', text: 'The line through ${(x_1, y_1)}$ with slope $m$ is ${y - y_1 = m(x - x_1)}.$' };
   beat('point-slope', {
-    learn: 'A point (x, y) is on the line exactly when its slope with P₁ is m: $\\tfrac{y - y_1}{x - x_1} = m$. Clear the fraction: y − y₁ = m(x − x₁).',
+    learn: 'A point (x, y) is on the line exactly when its slope with P₁ is m. Clear the fraction and you get y − y₁ = m(x − x₁).',
     teach: 'Watch the legs as P slides.',
     ask: 'Why is y − y₁ = m(x − x₁) an equation of the line?',
     answer: 'A point is on the line exactly when its slope with (x₁, y₁) is m; multiplying (y − y₁)/(x − x₁) = m by x − x₁ gives the equation, which (x₁, y₁) also satisfies.',
@@ -400,10 +416,14 @@
     S.px = xs[0];
     const P = () => [S.px, y(S.px)];
     const ln = lineOf(ctx, P1, m);
-    const p1n = name(ctx, 'P_1(1,\\ 1)', P1, 'ul');
+    const p1n = name(ctx, 'P_1(1,\\ 1)', P1, 'dr');
     await ctx.play(AnimGroup([ln.show({ runTime: 1 }), FadeIn(dot(P1), { runTime: 0.4 }), Write(p1n, { runTime: 0.4 })]));
     const Pd = liveDot(P, K.text, 6), Pn = wl('(x,\\ y)', [0, 0], sz(ctx, 18, 15), K.text, { align: 'left', dx: 8 * ctx.uiScale, dy: -13 * ctx.uiScale, cls: 'ap-eq' });
-    Pn.addUpdater((mm) => { mm.at = P(); });
+    // the label keeps clear of the legs: above left while P is right of P₁, below right once it is left
+    Pn.addUpdater((mm) => {
+      const left = S.px < P1[0], u = ctx.uiScale;
+      mm.at = P(); mm.align = left ? 'left' : 'right'; mm.dx = (left ? 8 : -8) * u; mm.dy = (left ? 14 : -13) * u;
+    });
     const L = legsOf(ctx, P1, P, { labels: { run: gold('x - x_1'), rise: pink('y - y_1') }, size: 18 });
     await ctx.play(AnimGroup([FadeIn([Pd, Pn], { runTime: 0.4 }), L.show({ runTime: 0.7 })]));
     await ctx.play(anim(1.2, (t) => { S.px = xs[0] + (xs[1] - xs[0]) * t; }));
@@ -415,7 +435,7 @@
   });
 
   beat('sketch', {
-    learn: 'Slope $-\\tfrac{1}{3}$ through (2, −3): from the point, 3 right and 1 down. The equation is y − (−3) = $-\\tfrac{1}{3}$(x − 2), or y + 3 = $-\\tfrac{1}{3}$(x − 2).',
+    learn: 'Slope $-\\tfrac{1}{3}$ through (2, −3): from the point, 3 right and 1 down. In point-slope form, y + 3 = $-\\tfrac{1}{3}$(x − 2).',
     teach: 'Follow the steps from the point.',
     ask: 'Find and sketch the line through (2, −3) with slope −1/3.',
     answer: 'y + 3 = −⅓(x − 2). From (2, −3) go right 3 and down 1 to (5, −4); the line runs through both points.',
@@ -462,7 +482,7 @@
     await ctx.play(S.twoL.show({ runTime: 0.7, lag: 0.9 }));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'r' });
-    ctx.say(TWO_SAY[g] || TWO_SAY.r, 'x − (−1) is x + 1.');
+    say(ctx, TWO_SAY[g] || TWO_SAY.r, 'x − (−1) is x + 1.');
     await ctx.play(w.reveal('r'));
   });
 
@@ -508,7 +528,7 @@
     S.eq = eqsOf(ctx);
     await ctx.play(AnimGroup([plane(ctx), cam(ctx, WD.si, S.eq.inset(), 0.8)]));
     const b0 = [0, X.si.b];
-    const bd = dot(b0, K.pink, 6), bn = name(ctx, `(0,\\ ${pink('b')})`, b0, 'r');
+    const bd = dot(b0, K.pink, 6), bn = name(ctx, `(0,\\ ${pink('b')})`, b0, 'l');
     await ctx.play(AnimGroup([FadeIn(bd, { runTime: 0.4 }), Write(bn, { runTime: 0.4 })]));
     await ctx.play(fromLine(S.eq, 'a', `y - ${pink('b')} = m(x - 0)`, [bn], { runTime: 1.2 }));
     await ctx.play(fromLine(S.eq, 'b', `y - ${pink('b')} = mx`, ['a'], { runTime: 1.1 }));
@@ -516,7 +536,7 @@
     const card = sideCard(ctx, CARD_SI);
     await ctx.play(AnimGroup([cam(ctx, WD.si, ins(S.eq.inset(), cardIns(ctx, card)), 0.6), card.show()]));
     // the line with slope −2 and b = 5
-    const bn5 = name(ctx, `(0,\\ ${pink('5')})`, b0, 'r');
+    const bn5 = name(ctx, `(0,\\ ${pink('5')})`, b0, 'l');
     await ctx.play(E.TransformMatchingTex(bn, bn5, { runTime: 0.8 }));
     const L = legsOf(ctx, b0, X.si.Q);
     await ctx.play(L.show({ runTime: 0.6, lag: 0.9 }));
@@ -544,7 +564,7 @@
     S.eq = topEqs(ctx);
     await ctx.play(S.eq.add('4y + 3x = 8', { id: 'a' }).anim);
     const { w, g } = await ask(ctx, READ, 'r');
-    ctx.say(READ_SAY[g] || READ_SAY.r, 'y = −3/4·x + 2: m = −3/4, b = 2.');
+    say(ctx, READ_SAY[g] || READ_SAY.r, 'y = −3/4·x + 2: m = −3/4, b = 2.');
     await ctx.play(w.reveal('r'));
   });
 
@@ -567,7 +587,7 @@
     await ctx.play(LaggedStart(arcs.map((a) => a.show()), { lagRatio: 0.4 }));
     await ctx.play(AnimGroup([...arcs.map((a) => a.hide()), fromLine(S.eq, 'c', `y = -\\tfrac{3}{4}x + ${pink('2')}`, ['b'], { runTime: 1.3 })]));
     const b0 = [0, X.read.b];
-    await ctx.play(AnimGroup([FadeIn(dot(b0, K.pink, 6), { runTime: 0.4 }), Write(name(ctx, `(0,\\ ${pink('2')})`, b0, 'ur'), { runTime: 0.4 })]));
+    await ctx.play(AnimGroup([FadeIn(dot(b0, K.pink, 6), { runTime: 0.4 }), Write(name(ctx, `(0,\\ ${pink('2')})`, b0, 'dl'), { runTime: 0.4 })]));
     const L = legsOf(ctx, b0, X.read.Q);
     await ctx.play(L.show({ runTime: 0.6, lag: 0.9 }));
     await ctx.play(lineOf(ctx, b0, X.read.m).show({ runTime: 1 }));
@@ -597,7 +617,7 @@
     await ctx.play(AnimGroup([plane(ctx), FadeIn(dot(P), { runTime: 0.4 }), Write(name(ctx, '(4,\\ -1)', P, 'dr'), { runTime: 0.4 })]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'r' });
-    ctx.say(VERT_SAY[g] || VERT_SAY.r, 'Vertical: x = 4. Horizontal: y = −1.');
+    say(ctx, VERT_SAY[g] || VERT_SAY.r, 'Vertical: x = 4. Horizontal: y = −1.');
     await ctx.play(w.reveal('r'));
     const ls = sz(ctx, 18, 15);
     await ctx.play(AnimGroup([Create(vLine(ctx, 4), { runTime: 0.8 }), Succession([E.Wait(0.4), Write(name(ctx, gold('x = 4'), [4, 3.2], 'r', K.text, ls), { runTime: 0.4 })])]));
@@ -609,7 +629,7 @@
 
   const CARD_GEN = { name: 'General equation of a line', text: 'Every line is the graph of an equation ${Ax + By + C = 0},$ with $A$ and $B$ not both 0, and every such graph is a line. ${B = 0}$ gives a vertical line.' };
   beat('general', {
-    learn: 'Move every term to one side and any line fits Ax + By + C = 0: y = −2x + 5 is 2x + y − 5 = 0. x = 4 fits too, with B = 0.',
+    learn: 'Move every term to one side: y = −2x + 5 becomes 2x + y − 5 = 0, the form Ax + By + C = 0. A vertical line fits too, with B = 0.',
     teach: 'Read the card.',
     ask: 'Why is Ax + By + C = 0 called the general equation of a line?',
     answer: 'Every line, vertical ones included, has an equation of this form, and every such equation (A, B not both 0) has a line as its graph; y = mx + b cannot write a vertical line.',
@@ -618,7 +638,8 @@
     paint(ctx);
     ctx.say();
     await wipe(ctx, 0.5);
-    S.eq = topEqs(ctx, { gap: ctx.narrow ? 30 : 38 });
+    // the card takes the bottom, so on a wide (short) stage the lines start higher
+    S.eq = topEqs(ctx, { gap: ctx.narrow ? 34 : 36, size: ctx.narrow ? 24 : 28, offset: { top: () => (ctx.narrow ? 0.2 : 0.07) * ctx.size.h } });
     await ctx.play(S.eq.add('y = -2x + 5', { id: 'a' }).anim);
     await ctx.play(fromLine(S.eq, 'b', '2x + y - 5 = 0', ['a'], { key: [['2x', '2x'], ['5', '5']], runTime: 1.3 }));
     // gray tags A, B, C under the coefficients' terms
@@ -655,7 +676,7 @@
     await ctx.play(AnimGroup([plane(ctx), S.eq.add('2x - 5y - 10 = 0', { id: 'a' }).anim]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'x5' });
-    ctx.say(ICPT_SAY[g] || ICPT_SAY.x5, 'y = 0 gives x = 5: (5, 0).');
+    say(ctx, ICPT_SAY[g] || ICPT_SAY.x5, 'y = 0 gives x = 5: (5, 0).');
     await ctx.play(w.reveal('x5'));
   });
 
@@ -676,7 +697,7 @@
     await ctx.play(AnimGroup([FadeIn(dot(xi, K.gold, 6), { runTime: 0.4 }), Write(name(ctx, gold('(5,\\ 0)'), xi, 'ul'), { runTime: 0.4 })]));
     await ctx.play(fromLine(S.eq, 'c', `${head('x = 0')}-5y - 10 = 0`, ['a'], { key: [['5y', '5y'], ['10', '10']], runTime: 1.2 }));
     await ctx.play(S.eq.replace('c', `${head('x = 0')}-5y - 10 = 0,\\ ${pink('y = -2')}`, { key: [[`${head('x = 0')}-5y - 10 = 0`, `${head('x = 0')}-5y - 10 = 0`]], runTime: 1 }));
-    await ctx.play(AnimGroup([FadeIn(dot(yi, K.pink, 6), { runTime: 0.4 }), Write(name(ctx, pink('(0,\\ -2)'), yi, 'dr'), { runTime: 0.4 })]));
+    await ctx.play(AnimGroup([FadeIn(dot(yi, K.pink, 6), { runTime: 0.4 }), Write(name(ctx, pink('(0,\\ -2)'), yi, 'ul'), { runTime: 0.4 })]));
     await ctx.play(lineOf(ctx, yi, 0.4).show({ runTime: 1 }));
     await ctx.play(legsOf(ctx, yi, xi).show({ runTime: 0.6, lag: 0.9 }));
   });
@@ -718,7 +739,7 @@
       keep(S.b);
       S.count.setContent(famText());
       Object.assign(ctx.store, { b: S.b, vals: S.vals.slice() });
-      if (S.vals.length >= FAM_N) { try { ctx.say(FAM_DONE, 'Same slope: the lines are parallel.'); } catch (e) { /* moved on */ } }
+      if (S.vals.length >= FAM_N) { try { say(ctx, FAM_DONE, 'Same slope: the lines are parallel.'); } catch (e) { /* moved on */ } }
       ctx.poke();
     });
     await ctx.play(AnimGroup([S.fl.show({ runTime: 1 }), S.ro.show(), FadeIn(S.count, { runTime: 0.4 }), S.h.show()]));
@@ -727,7 +748,7 @@
       if (ctx.store.vals) for (const v of ctx.store.vals) keep(v);
       if (ctx.store.b !== undefined) { S.b = ctx.store.b; S.h.setDraft([0, S.b]); }
       S.count.setContent(famText());
-      if (done()) ctx.say(FAM_DONE, 'Same slope: the lines are parallel.');
+      if (done()) say(ctx, FAM_DONE, 'Same slope: the lines are parallel.');
       S.h.lock();
       return;
     }
@@ -751,7 +772,7 @@
     const { m, b, from } = X.par, ls = sz(ctx, 18, 15);
     const l1 = lineOf(ctx, [0, b[0]], m), l2 = lineOf(ctx, [0, b[1]], m, K.lav);
     await ctx.play(AnimGroup([l1.show({ runTime: 1 }), Succession([E.Wait(0.3), l2.show({ runTime: 1 })])]));
-    await ctx.play(AnimGroup([Write(name(ctx, 'y = \\tfrac{1}{3}x + 1', [3.2, 2.07], 'ul', K.text, ls), { runTime: 0.5 }), Write(name(ctx, lav('y = \\tfrac{1}{3}x - 2'), [3.6, -0.8], 'dr', K.text, ls), { runTime: 0.5 })]));
+    await ctx.play(AnimGroup([Write(name(ctx, 'y = \\tfrac{1}{3}x + 1', [3.2, 2.07], 'ul', K.text, ls), { runTime: 0.5 }), Write(name(ctx, lav('y = \\tfrac{1}{3}x - 2'), ctx.narrow ? [-5, -11 / 3] : [5.4, -0.2], 'dr', K.text, ls), { runTime: 0.5 })]));
     const L1 = legsOf(ctx, from[0], [from[0][0] + 3, from[0][1] + 1]), L2 = legsOf(ctx, from[1], [from[1][0] + 3, from[1][1] + 1]);
     await ctx.play(AnimGroup([L1.show({ runTime: 0.6, lag: 0.9 }), L2.show({ runTime: 0.6, lag: 0.9 })]));
     await ctx.play(AnimGroup([L1.flash('both'), L2.flash('both')]));
@@ -759,7 +780,7 @@
     await ctx.play(AnimGroup([cam(ctx, WD.fam, card.inset(), 0.6), card.show()]));
   });
 
-  const PARG = [{ id: 's2', text: '2' }, { id: 's4', text: '4' }, { id: 'sm2', text: '−2' }];
+  const PARG = [{ id: 's2', text: '2', tex: true }, { id: 's4', text: '4', tex: true }, { id: 'sm2', text: '-2', tex: true }];
   const PARG_SAY = {
     s2: 'Right: solved for y, 4x − 2y = 5 is y = 2x − $\\tfrac{5}{2}$. The new line keeps slope 2: y − 1 = 2(x + 3), y = 2x + 7.',
     s4: '4 is the coefficient of x, not the slope. Solve for y: y = 2x − $\\tfrac{5}{2}$, slope 2.',
@@ -779,12 +800,12 @@
     const w = options(ctx, PARG, { layout: 'row' });
     camNow(ctx, WD.parG, ins(S.eq.inset(), { bottom: w.inset().bottom }));
     const { m, b, P } = X.parG;
-    const given = lineOf(ctx, [0, b], m), gl = name(ctx, '4x - 2y = 5', [1.9, 1.3], 'r');
+    const given = lineOf(ctx, [0, b], m), gl = name(ctx, '4x - 2y = 5', ctx.narrow ? [3.5, 4.5] : [1.9, 1.3], ctx.narrow ? 'ul' : 'r');
     const pn = name(ctx, '(-3,\\ 1)', P, 'ul');
     await ctx.play(AnimGroup([plane(ctx), given.show({ runTime: 1 }), Succession([E.Wait(0.5), Write(gl, { runTime: 0.5 })]), FadeIn(dot(P), { runTime: 0.4 }), Write(pn, { runTime: 0.4 })]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 's2' });
-    ctx.say(PARG_SAY[g] || PARG_SAY.s2, 'Slope 2: y = 2x + 7.');
+    say(ctx, PARG_SAY[g] || PARG_SAY.s2, 'Slope 2: y = 2x + 7.');
     await ctx.play(w.reveal('s2'));
     await ctx.play(fromLine(S.eq, 'a', 'y = 2x - \\tfrac{5}{2}', [gl], { runTime: 1.3 }));
     await ctx.play(fromLine(S.eq, 'b', 'y - 1 = 2(x + 3)', [pn, 'a'], { runTime: 1.3 }));
@@ -833,7 +854,7 @@
     await ctx.play(AnimGroup([plane(ctx), Create(S.wl, { runTime: 1 }), Succession([E.Wait(0.4), S.T.show({ runTime: 0.8 })]), Write(on, { runTime: 0.4 })]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'r' });
-    ctx.say(PERP_SAY[g] || PERP_SAY.r, 'Turned: 3 up for 2 left, −3/2.');
+    say(ctx, PERP_SAY[g] || PERP_SAY.r, 'Turned: 3 up for 2 left, −3/2.');
     await ctx.play(w.reveal('r'));
     S.lavL = turnLine(() => FIG.perpDeg + S.lav, K.lav);
     ctx.scene.add(S.lavL);
@@ -885,12 +906,14 @@
     const w = options(ctx, CORNER, { layout: 'row' });
     camNow(ctx, WD.corner, ins(S.eq.inset(), { bottom: w.inset().bottom }));
     const { P, R, Q } = X.corner;
-    const T = CH10.poly(ctx.scene, [{ id: 'P', p: P, name: 'P(2,\\ 1)', dot: true }, { id: 'R', p: R, name: 'R(8,\\ 3)', dot: true }, { id: 'Q', p: Q, name: 'Q(6,\\ 9)', dot: true }],
-      { color: K.text, width: 2.5, nameSize: sz(ctx, 18, 15), z: 6 });
-    await ctx.play(AnimGroup([plane(ctx), T.show({ runTime: 1 })]));
+    // the corners' names are the lesson's (on a black ground, placed clear of the axes), not the polygon's
+    const T = CH10.poly(ctx.scene, [{ id: 'P', p: P, dot: true }, { id: 'R', p: R, dot: true }, { id: 'Q', p: Q, dot: true }],
+      { color: K.text, width: 2.5, names: false, z: 6 });
+    const nm = [name(ctx, 'P(2,\\ 1)', P, 'dr'), name(ctx, 'R(8,\\ 3)', R, 'dr'), name(ctx, 'Q(6,\\ 9)', Q, 'ur')];
+    await ctx.play(AnimGroup([plane(ctx), T.show({ runTime: 1 }), Succession([E.Wait(0.6), AnimGroup(nm.map((n) => Write(n, { runTime: 0.4 })))])]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'cR' });
-    ctx.say(CORNER_SAY[g] || CORNER_SAY.cR, 'Slopes 1/3 and −3 multiply to −1: R.');
+    say(ctx, CORNER_SAY[g] || CORNER_SAY.cR, 'Slopes 1/3 and −3 multiply to −1: R.');
     await ctx.play(w.reveal('cR'));
     await ctx.play(S.eq.add('m_{PR} = \\dfrac{2}{6} = \\dfrac{1}{3}', { id: 'a' }).anim);
     await ctx.play(S.eq.add('m_{RQ} = \\dfrac{6}{-2} = -3', { id: 'b' }).anim);
@@ -951,10 +974,10 @@
     await ctx.play(E.TransformMatchingTex(gl, gl2, { runTime: 1.2 }));
     // the tempting line: slope 2/3 through (3, 1), gray and dashed, and why it is not square
     const bad = lineOf(ctx, P, wrong.m, K.muted, { dash: '6 6', width: 2 });
-    const bn = name(ctx, gray('\\tfrac{2}{3} \\cdot \\tfrac{3}{2} = 1'), [6.2, 3.1], 'dr', K.text, ls);
+    const bn = name(ctx, gray('\\tfrac{2}{3} \\cdot \\tfrac{3}{2} = 1'), ctx.narrow ? [4.2, 1] : [6.2, 3.1], ctx.narrow ? 'r' : 'dr', K.text, ls);
     await ctx.play(AnimGroup([bad.show({ runTime: 1 }), Succession([E.Wait(0.5), Write(bn, { runTime: 0.5 })])]));
     await ctx.play(S.eq.add(`m = ${blue('-\\tfrac{2}{3}')} \\qquad ${gray('\\tfrac{2}{3}')}`, { id: 'a' }).anim);
-    await ctx.play(AP.sym.cancel(S.eq, 'a', [['2', 1], ['3', 1]]));
+    await ctx.play(AP.sym.cancel(S.eq, 'a', [['\\tfrac{2}{3}', 1]]));
     await ctx.play(fromLine(S.eq, 'b', 'y - 1 = -\\tfrac{2}{3}(x - 3)', ['a'], { runTime: 1.3 }));
     await ctx.play(fromLine(S.eq, 'c', 'y = -\\tfrac{2}{3}x + 3', ['b'], { runTime: 1.3 }));
     const good = lineOf(ctx, P, -1 / m, K.truth);
@@ -1026,7 +1049,7 @@
       S.eq.add(gray('\\text{empty: } y = 1.5t'), { id: 'b' }).anim]));
     await ctx.play(w.show());
     await ctx.wait(ctx.rebuilding ? 0 : 0.6);
-    ctx.say(RESOLVE_SAY[S.pGuess] || RESOLVE_SAY.d15, 'The start is the intercept: 1.5 ft.');
+    say(ctx, RESOLVE_SAY[S.pGuess] || RESOLVE_SAY.d15, 'The start is the intercept: 1.5 ft.');
     await ctx.play(w.reveal('d15'));
   });
 
