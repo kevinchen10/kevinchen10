@@ -264,17 +264,151 @@ test('your turn: 4 is right; 5 explains why it tempts in the next beat; wrong pi
   await o.ctx.close();
 });
 
-test('the numbers on screen are the plan\'s: salsa table, atc points, the realistic minima', async () => {
+test('the numbers on screen are the plan\'s: salsa table, atc points, the guess-and-reveal readouts, the M label', async () => {
   const o = await open(LAPTOP, '?mode=learn');
   await at(o.page, 'salsa');
-  for (const s of ['$108', '$1,308']) { /* the table shows rows 0-3 */ }
   await hasL(o.page, '$216');
   await at(o.page, 'atc-define');
   await hasL(o.page, '$75.00');
   await at(o.page, 'two-effects');
-  await at(o.page, 'real-curves');
+  const t = await lbl(o.page);
+  assert.ok(t.includes('M'), `the M label is on screen: ${t.join('|')}`);
   const n = await o.page.evaluate(() => ({ avc: NUM.REAL.min('avc'), atc: NUM.REAL.min('atc'), mc: NUM.REAL.min('mc') }));
   assert.ok(Math.abs(n.avc.q - 6) < 1e-3 && Math.abs(n.atc.q - 8) < 1e-3 && Math.abs(n.mc.q - 4) < 1e-3);
+  // the guess-and-reveal step: dragged to 6 units, the on-screen AVC and MC readouts both say $27.00
+  await at(o.page, 'avc-low-drag');
+  await dragWorld(o.page, [0.909, 0], [5.455, 0]);
+  await hasL(o.page, 'AVC=$27.00');
+  await hasL(o.page, 'MC=$27.00');
+  await finishGuess(o.page);
+  await hasL(o.page, 'AVC=$27.00');
+  await hasL(o.page, 'MC=$27.00');
   assert.deepEqual(o.errors, []);
+  await o.ctx.close();
+});
+
+// ---- the review fixes
+const boxOf = (page, match) => page.evaluate((m) => [...document.querySelectorAll('.lbl')].filter((e) => getComputedStyle(e).opacity !== '0').map((e) => {
+  const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove());
+  const r = e.getBoundingClientRect();
+  return { t: c.textContent.replace(/[\s\u200b\u2060]/g, ''), x: r.x, y: r.y, w: r.width, h: r.height, px: parseFloat(getComputedStyle(e).fontSize) };
+}).filter((b) => new RegExp(m).test(b.t)), match);
+const hit = (a, b, m = 0) => a.x < b.x + b.w + m && b.x < a.x + a.w + m && a.y < b.y + b.h + m && b.y < a.y + a.h + m;
+
+test('phone sketches: every label is at least 12 px and no two labels of a sketch overlap (learn and teach)', async () => {
+  for (const mode of ['learn', 'teach']) {
+    const o = await open(PHONE, `?mode=${mode}`);
+    for (const id of ['farm', 'hook-guess', 'specialize', 'gpa-guess']) {
+      await at(o.page, id);
+      const all = await boxOf(o.page, '.');
+      const sketch = all.filter((b) => b.y > 40 && b.y < 500 && b.t.length > 0);
+      assert.ok(sketch.length >= 3, `${id}: ${sketch.length} labels`);
+      for (const b of sketch) assert.ok(b.px >= 12, `${id} ${mode}: "${b.t}" is ${b.px}px`);
+      for (let i = 0; i < sketch.length; i++) for (let k = i + 1; k < sketch.length; k++) assert.ok(!hit(sketch[i], sketch[k]), `${id} ${mode}: "${sketch[i].t}" overlaps "${sketch[k].t}"`);
+    }
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  }
+});
+
+test('phone farm: one "$200 each" tag, not a tag per worker', async () => {
+  const o = await open(PHONE, '?mode=learn');
+  await at(o.page, 'hook-guess');
+  const t = await boxOf(o.page, '200');
+  assert.equal(t.length, 1, JSON.stringify(t));
+  assert.match(t[0].t, /\$200each/);
+  await o.ctx.close();
+});
+
+test('steeper-guess on a phone names I, so "from A to I" can be followed; on a laptop the check clears the axis title', async () => {
+  const o = await open(PHONE, '?mode=learn');
+  await at(o.page, 'steeper-guess');
+  const t = await lbl(o.page);
+  for (const n of ['A', 'B', 'I']) assert.ok(t.includes(n), `${n} in ${t.join('|')}`);
+  assert.match(await captionOf(o.page), /from A to I/);
+  await o.ctx.close();
+  const l = await open(LAPTOP, '?mode=learn');
+  await at(l.page, 'steeper-guess');
+  await pickOpt(l.page, 'steeper');
+  const tick = await l.page.evaluate(() => { const e = document.querySelector('path[d^="M16 54 L40 76"]'); const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+  const [title] = await boxOf(l.page, 'Quantityofwheat');
+  assert.ok(!hit(tick, title), `tick ${JSON.stringify(tick)} overlaps title ${JSON.stringify(title)}`);
+  await l.ctx.close();
+});
+
+test('phone averaging: the $60 and $84 tags clear each other, M and the curves labels', async () => {
+  const o = await open(PHONE, '?mode=learn');
+  await at(o.page, 'averaging');
+  const [a] = await boxOf(o.page, '^\\$60$'), [b] = await boxOf(o.page, '^\\$84$'), [m] = await boxOf(o.page, '^M$');
+  assert.ok(a && b && m);
+  assert.ok(!hit(a, b, 2) && !hit(a, m, 2) && !hit(b, m, 2), JSON.stringify([a, b, m]));
+  await o.ctx.close();
+});
+
+test('phone afc and avc tags: clear of M and of the "MC will be back" note; the avc tag position is pinned', async () => {
+  const o = await open(PHONE, '?mode=learn');
+  const pin = await o.page.evaluate(() => FIG.TAG_AT);
+  assert.deepEqual(pin, { afc: { narrow: [6.4, 166] }, avc: { narrow: [6.4, 166], laptop: [5.2, 150] } });
+  for (const [id, re] of [['afc', '27$'], ['avc', '48$']]) {
+    await at(o.page, id);
+    const [tag] = await boxOf(o.page, '\\$\\d+÷4=\\$' + re), [m] = await boxOf(o.page, '^M$'), [note] = await boxOf(o.page, 'MCwillbeback');
+    assert.ok(tag && m && note, id);
+    assert.ok(!hit(tag, m) && !hit(tag, note, 5), `${id}: ${JSON.stringify([tag, m, note])}`);
+  }
+  await o.ctx.close();
+  const l = await open(LAPTOP, '?mode=learn');
+  await at(l.page, 'avc');
+  const [tag] = await boxOf(l.page, '\\$192÷4=\\$48'), [note] = await boxOf(l.page, 'MCwillbeback'), [m] = await boxOf(l.page, '^M$');
+  assert.ok(!hit(tag, m, 2) && !hit(tag, note, 5));
+  await l.ctx.close();
+});
+
+test('teaser: a dashed alternative curve and a "?" above it; the teach direction fits two phone lines', async () => {
+  for (const vp of [LAPTOP, PHONE]) {
+    const o = await open(vp, '?mode=learn');
+    await at(o.page, 'teaser');
+    const dashed = await o.page.evaluate(() => [...document.querySelectorAll('svg path')].filter((e) => { const d = e.getAttribute('stroke-dasharray'); return d && /\d+ \d+/.test(d) && e.getBoundingClientRect().width > 100; }).length);
+    assert.ok(dashed >= 1, `dashed alt curve at ${vp.width}`);
+    await o.ctx.close();
+  }
+  const o = await open(PHONE, '?mode=teach');
+  await at(o.page, 'teaser');
+  // the plan's longer name does not fit in two lines beside the mode label (the kit keeps the direction about 170 px wide): see the ledger
+  assert.equal(await text(o.page, '#direction'), 'Next: Long-Run Costs');
+  assert.ok((await lines(o.page, '#direction')) <= 2);
+  await o.ctx.close();
+});
+
+test('two-effects names the effect with its fixed name', async () => {
+  const o = await open(LAPTOP, '?mode=learn');
+  await at(o.page, 'two-effects');
+  assert.match(await captionOf(o.page), /the diminishing returns effect/);
+  await o.ctx.close();
+});
+
+test('mc-atc-explore: only exactly 3 cases counts as "at M"', async () => {
+  const o = await open(LAPTOP, '?mode=learn');
+  await at(o.page, 'mc-atc-explore');
+  let from = 5;
+  for (const q of [2.75, 3.25]) {
+    await dragWorld(o.page, [from, 0], [q, 0]);
+    from = q;
+    assert.match(await bodyText(o.page), /at M ○/, `q=${q}`);
+  }
+  await dragWorld(o.page, [3.25, 0], [3, 0]);
+  assert.match(await bodyText(o.page), /at M ●/);
+  assert.deepEqual(o.errors, []);
+  await o.ctx.close();
+});
+
+test('tc-guess on a phone says which row is highlighted: 51 beside it and "51 bushels" under the table, clear of the Back zone', async () => {
+  const o = await open(PHONE, '?mode=learn');
+  await at(o.page, 'tc-guess');
+  const [n] = await boxOf(o.page, '^51$'), [u] = await boxOf(o.page, 'highlightedrow:51bushels');
+  assert.ok(n && u && n.px >= 12 && u.px >= 12);
+  const row = await o.page.evaluate(() => { const r = document.querySelector('[data-row="r3"]').getBoundingClientRect(); return r.y + r.height / 2; });
+  assert.ok(Math.abs(n.y + n.h / 2 - row) < 14, `label ${n.y} vs row ${row}`);
+  const zone = await o.page.evaluate(() => document.querySelector('.zone').getBoundingClientRect().right);
+  assert.ok(n.x >= zone - 1 && u.x >= zone - 1, `labels start at ${n.x}, ${u.x}; the Back zone ends at ${zone}`);
   await o.ctx.close();
 });

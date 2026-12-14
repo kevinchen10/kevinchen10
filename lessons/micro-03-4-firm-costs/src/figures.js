@@ -21,6 +21,8 @@
   FIG.salsaUnitsOpts = { id: 'units', q: [0, 10], c: [0, 250], qTicks: qT(1), cTicks: qT(50), qTitle: 'Quantity of salsa (cases)', cTitle: 'Cost per case ($)' };
   FIG.salsaTotals = (scene) => MICRO.axes(scene, Object.assign({ box: [0, 0, 10, 6] }, FIG.salsaTotalsOpts));
   FIG.salsaUnits = (scene) => MICRO.axes(scene, Object.assign({ box: [0, 0, 10, 6] }, FIG.salsaUnitsOpts));
+  // where the "AVC = VC / Q" tag sits on the cost-per-case axes (pinned by a test): clear of the "MC will be back" note, near Q = 4
+  FIG.TAG_AT = { afc: { narrow: [6.4, 166] }, avc: { narrow: [6.4, 166], laptop: [5.2, 150] } };
   FIG.real = (scene) => MICRO.axes(scene, { id: 'real', q: [0, 11], c: [0, 160], qTicks: qT(1), cTicks: { every: 20, label: 2 }, qTitle: 'Quantity', cTitle: 'Cost per unit ($)' });
 
   // ------------------------------------------------------------------ small drawing helpers
@@ -51,23 +53,26 @@
   const WX = [2.2, 3.7, 5.2, 6.7, 8.2];
   FIG.farm = (ctx) => {
     const narrow = ctx.narrow;
-    const field = [Poly([[0.6, 0.3], [9.4, 0.3], [9.4, 2.8], [0.6, 2.8]], stroke({ closed: true, width: 2.2 })),
-      tagText('10 acres', [8.1, 2.4], K.muted, narrow ? 12 : 16)];
-    const land = tagText('land: $400', narrow ? [3.0, 2.4] : [2.0, 2.4], K.fc, narrow ? 13 : 18);
+    const fy = narrow ? 3.3 : 2.8, ty = narrow ? 2.65 : 2.4, wy = narrow ? 3.6 : 3.1;
+    const field = [Poly([[0.6, 0.3], [9.4, 0.3], [9.4, fy], [0.6, fy]], stroke({ closed: true, width: 2.2 })),
+      tagText('10 acres', [narrow ? 7.6 : 8.1, ty], K.muted, narrow ? 16 : 16)];
+    const land = tagText('land: $400', [narrow ? 3.0 : 2.0, ty], K.fc, narrow ? 16 : 18);
     const sx = [1.4, 2.4, 3.4, 4.4, 5.4, 6.4, 7.4, 8.4];
     const stalksA = sx.slice(0, 4).map((x, i) => stalk(x, 0.6 + (i % 2) * 0.35, 0.9));
     const stalksB = sx.slice(4).map((x, i) => stalk(x, 0.6 + (i % 2) * 0.35, 0.9));
-    const workers = WX.map((x) => ({ body: stick(x, 3.1, 1.5), tag: tagText('$200', [x, 4.95], K.vc, narrow ? 12 : 18) }));
+    // on a phone five "$200" tags would run together: one "$200 each" tag over the workers, shown with the first
+    const one = narrow ? tagText('workers: $200 each', [5.2, narrow ? 5.5 : 4.95], K.vc, 16) : null;
+    const workers = WX.map((x, i) => ({ body: stick(x, wy, 1.5), tag: narrow ? (i === 0 ? one : null) : tagText('$200', [x, 4.95], K.vc, 18) }));
     const w = (i) => [workers[i].body, workers[i].tag];
     const F = { field, land, stalksA, stalksB, workers };
     F.show = () => AnimGroup([Create(field.filter((m) => m instanceof E.PathMob), { runTime: 0.9 }), FadeIn(field.filter((m) => m.isText), { runTime: 0.6 }), FadeIn(land, { runTime: 0.6 }), Create(stalksA.flat(), { runTime: 0.8 })]);
-    F.worker = (i) => AnimGroup([Create(workers[i].body, { runTime: 0.6 }), FadeIn(workers[i].tag, { runTime: 0.6 })]);
+    F.worker = (i) => AnimGroup([Create(workers[i].body, { runTime: 0.6 })].concat(workers[i].tag ? [FadeIn(workers[i].tag, { runTime: 0.6 })] : []));
     F.workersIn = (from, to) => { const a = []; for (let i = from; i < to; i++) a.push(F.worker(i)); return E.Succession(a, { lagRatio: 1 }); };
     F.more = () => Create(stalksB.flat(), { runTime: 0.8 });
     F.flashLand = () => E.Indicate(land, { runTime: 0.8 });
     Object.defineProperty(F, 'mobs', { get: () => [field, land, stalksA, stalksB, workers.map((x) => [x.body, x.tag])].flat(Infinity).filter(Boolean) });
     // the pieces already drawn when a beat starts from the end of an earlier one (instant): the same mobs, added at once
-    F.region = () => [0.2, 0, 9.8, 5.3];
+    F.region = () => [0.2, 0, 9.8, narrow ? 5.9 : 5.3];
     return F;
   };
 
@@ -90,24 +95,25 @@
   // ------------------------------------------------------------------ specialization: five tasks tied to one worker, then shared
   const TASKS = ['choose', 'chop', 'mix', 'bottle', 'pack'];
   FIG.tasks = (ctx) => {
-    const narrow = ctx.narrow, w = narrow ? 1.75 : 1.6, h = 0.62, size = narrow ? 10.5 : 16;
-    const startX = [1.2, 3.1, 5.0, 6.9, 8.8];
+    // on a phone the chips are bigger and sit in two rows (three over two), then stack two high over the workers they go to
+    const narrow = ctx.narrow, w = narrow ? 3.0 : 1.6, h = narrow ? 0.72 : 0.62, size = 16;
+    const startAt = narrow ? [[1.7, 5.75], [5.0, 5.75], [8.3, 5.75], [3.35, 4.5], [6.65, 4.5]] : [1.2, 3.1, 5.0, 6.9, 8.8].map((x) => [x, 4.7]);
     const chips = TASKS.map((name, i) => {
-      const box = Poly([[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]], stroke({ closed: true, width: 1.8 }));
+      const box = Poly([[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]], stroke({ closed: true, width: 1.8, fill: narrow ? '#000000' : 'none' }));
       const lab = Text(name, { at: [0, 0], size, color: K.text, z: 8 });
-      return { name, box, lab, at: [startX[i], 4.7] };
+      return { name, box, lab, at: startAt[i] };
     });
     const place = (c, p) => { c.at = p.slice(); c.box.offset = [0, 0]; c.box.pts = [[p[0] - w / 2, p[1] - h / 2], [p[0] + w / 2, p[1] - h / 2], [p[0] + w / 2, p[1] + h / 2], [p[0] - w / 2, p[1] + h / 2]]; c.lab.at = p.slice(); };
     chips.forEach((c) => place(c, c.at));
     const one = stick(5, 0.5, 1.5), a = stick(1.9, 0.5, 1.5), b = stick(5, 0.5, 1.5), d = stick(8.1, 0.5, 1.5);
-    const ties = (chipIdx, xs, color) => chipIdx.map((i) => Line([chips[i].at[0], 4.4], [xs, 2.3], stroke({ stroke: color, width: 1.2, z: 3 })));
+    const ties = (pos, xs, color) => pos.map((p) => Line([p[0], p[1] - h / 2], [xs, 2.3], stroke({ stroke: color, width: 1.2, z: 3 })));
     const T = { chips, one, a, b, d, w };
-    T.tiesOne = ties([0, 1, 2, 3, 4], 5, K.muted);
+    T.tiesOne = ties(startAt, 5, K.muted);
     T.show = () => AnimGroup([Create(chips.map((c) => c.box), { runTime: 0.8 }), FadeIn(chips.map((c) => c.lab), { runTime: 0.8 }), Create(one, { runTime: 0.8 }), Create(T.tiesOne, { runTime: 0.8 })]);
     // each chip glides to its place above a worker (chips move by tweening their points: a box and its word)
-    const dest = [[1.1, 4.7], [2.95, 4.7], [5.0, 4.7], [7.05, 4.7], [8.9, 4.7]];
+    const dest = narrow ? [[1.9, 5.75], [1.9, 4.5], [5.0, 4.5], [8.1, 5.75], [8.1, 4.5]] : [[1.1, 4.7], [2.95, 4.7], [5.0, 4.7], [7.05, 4.7], [8.9, 4.7]];
     const to = [1.9, 1.9, 5, 8.1, 8.1];
-    T.tiesMany = chips.map((c, i) => Line([dest[i][0], 4.4], [to[i], 2.3], stroke({ stroke: K.muted, width: 1.2, z: 3 })));
+    T.tiesMany = chips.map((c, i) => Line([dest[i][0], dest[i][1] - h / 2], [to[i], 2.3], stroke({ stroke: K.muted, width: 1.2, z: 3 })));
     T.split = () => {
       const moves = chips.map((c, i) => {
         const p0 = c.at.slice(), p1 = dest[i];
@@ -116,28 +122,30 @@
       return E.Succession([AnimGroup([fadeAll(T.tiesOne, 0.4), Create(a, { runTime: 0.7 }), Create(d, { runTime: 0.7 })]), AnimGroup(moves.concat([Create(T.tiesMany, { runTime: 1.2 })]))], { lagRatio: 1 });
     };
     Object.defineProperty(T, 'mobs', { get: () => [chips.map((c) => [c.box, c.lab]), one, a, d, T.tiesOne, T.tiesMany].flat(Infinity) });
-    T.region = () => [0.2, 0, 9.8, 5.2];
+    T.region = () => [0.2, 0, 9.8, narrow ? 6.2 : 5.2];
     return T;
   };
 
   // ------------------------------------------------------------------ the grades: five earlier cards, a teal average, a new gold card
   const GRADES = ['3.2', '3.6', '3.4', '3.5', '3.3'];
   FIG.grades = (ctx) => {
-    const narrow = ctx.narrow, cw = narrow ? 1.35 : 1.4, ch = 1.0, size = narrow ? 13 : 22;
-    const xs = [0, 1, 2, 3, 4, 5].map((i) => 0.5 + i * (cw + 0.3)), y = 1.8;
+    // on a phone the cards are a little narrower and the labels bigger: "next grade" sits under the new card, the average over the old ones
+    const narrow = ctx.narrow, cw = narrow ? 1.45 : 1.4, ch = 1.0, size = narrow ? 16 : 22, gap = narrow ? 0.15 : 0.3;
+    const xs = [0, 1, 2, 3, 4, 5].map((i) => (narrow ? 0.3 : 0.5) + i * (cw + gap)), y = 1.8;
     const card = (x, label, color) => ({
       box: Poly([[x, y], [x + cw, y], [x + cw, y + ch], [x, y + ch]], stroke({ closed: true, stroke: color, width: 2.2 })),
       lab: Text(label, { at: [x + cw / 2, y + ch / 2], size, color, z: 8 }),
     });
     const old = GRADES.map((g, i) => card(xs[i], g, K.muted));
     const nw = card(xs[5], String(FIG.N.GPA.next.toFixed(1)), K.mc);
-    const avg = Text('average so far: 3.4', { at: [(xs[0] + xs[4] + cw) / 2, 3.55], size: narrow ? 14 : 22, color: K.atc, z: 8 });
-    const newTag = Text('next grade', { at: [xs[5] + cw / 2, 3.55], size: narrow ? 13 : 17, color: K.mc, z: 8 });
+    const avg = Text('average so far: 3.4', { at: [(xs[0] + xs[4] + cw) / 2, 3.55], size: narrow ? 16 : 22, color: K.atc, z: 8 });
+    const newTag = narrow ? Text('next grade', { at: [xs[5] + cw, 1.15], align: 'right', size: 16, color: K.mc, z: 8 })
+      : Text('next grade', { at: [xs[5] + cw / 2, 3.55], size: 17, color: K.mc, z: 8 });
     const G = { old, nw, avg, newTag };
     G.show = () => AnimGroup([LaggedStart(old.map((c) => AnimGroup([Create(c.box, { runTime: 0.5 }), FadeIn(c.lab, { runTime: 0.5 })])), { lagRatio: 0.3 }), FadeIn(avg, { runTime: 0.8 })]);
     G.slideIn = () => AnimGroup([Create(nw.box, { runTime: 0.8 }), FadeIn(nw.lab, { runTime: 0.8 }), FadeIn(newTag, { runTime: 0.8 })]);
     Object.defineProperty(G, 'mobs', { get: () => [old.map((c) => [c.box, c.lab]), nw.box, nw.lab, avg, newTag].flat(Infinity) });
-    G.region = () => [0.1, 0.8, 10.8, 4.2];
+    G.region = () => (narrow ? [0.1, 0.7, 9.9, 4.2] : [0.1, 0.8, 10.8, 4.2]);
     return G;
   };
 

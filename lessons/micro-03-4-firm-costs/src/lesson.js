@@ -60,7 +60,6 @@
   const W_ = FIG.wheat = {};
 
   // ================================================================== the wheat farm
-  const FARM_BOX = [0.2, 0, 9.8, 5.3];
   beat('farm', {
     learn: `A wheat farm works 10 acres. The land costs ${usd('400')} however much wheat it grows, and every worker it hires costs ${usd('200')}.`,
     teach: 'Meet the wheat farm and its two costs.',
@@ -71,7 +70,7 @@
     paint(ctx);
     ctx.say();
     S.farm = FIG.farm(ctx);
-    camNow(ctx, FARM_BOX);
+    camNow(ctx, S.farm.region());
     await ctx.play(S.farm.show());
     await ctx.play(S.farm.workersIn(0, 3));
   });
@@ -87,7 +86,7 @@
     ctx.say();
     await ctx.play(AnimGroup([S.farm.workersIn(3, 5), S.farm.more()]));
     const w = (S.hookW = options(ctx, HOOK));
-    await ctx.play(cam(ctx, FARM_BOX, { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(cam(ctx, S.farm.region(), { bottom: w.inset().bottom }, 0.6));
     await ctx.play(w.show());
     S.hook = await ctx.ask(w, { default: 'both' });
     ctx.say('Saved. We\'ll work out the farm\'s cost per bushel and check your guess at the end.', 'Guess saved for the end.');
@@ -193,8 +192,18 @@
     await ctx.play(S.tbl.show());
     await ctx.play(S.tbl.scrollTo('r3', { runTime: ctx.narrow ? 0.6 : 0.01 }));
     S.tbl.highlight('r3');
+    // a phone's table has no Q column: say which row is the highlighted one
+    S.rowLab = null;
+    if (ctx.narrow) {
+      // "51" beside the highlighted row, and a line under the table that says what it counts (the Back zone leaves no room for more beside it)
+      const r0 = () => S.tbl.rect();
+      S.rowLab = [T('51', () => { const c = S.tbl.cell('r3', 'fc'); return [r0().x - 8, c.y + c.h / 2]; }, { size: 17, color: K.text, align: 'right' }),
+        T('highlighted row: 51 bushels', () => [r0().x + r0().w / 2, r0().y + r0().h + 16], { size: 14, color: K.muted })];
+      await ctx.play(FadeIn(S.rowLab, { runTime: 0.4 }));
+    }
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 't1000' });
+    if (S.rowLab) await ctx.play(gone(ctx, S.rowLab[1])); // the equation takes the place under the table
     const s = TC_SAY[g] || TC_SAY.t1000;
     paint(ctx, s[1]);
     ctx.say(s[0], 'Total cost is fixed plus variable.');
@@ -217,12 +226,12 @@
   }, async (ctx) => {
     paint(ctx, ['total cost']);
     ctx.say();
-    await ctx.play(AnimGroup([S.tbl.hide(), S.eqs.clear(), S.tcW.hide()]));
+    await ctx.play(AnimGroup([S.tbl.hide(), S.eqs.clear(), S.tcW.hide(), gone(ctx, S.rowLab)]));
     S.tbl = costTable(ctx, 'cost3', ['q', 'tc'], ['tc'], { window: 4, start: 0 });
     S.ax = FIG.wheatTC(ctx.scene);
     camNow(ctx, S.ax.region(0.4), S.tbl.inset());
     await ctx.play(AnimGroup([S.ax.show({ runTime: 0.9 }), S.tbl.show()]));
-    const drops = W0.rows.map((r, i) => AnimGroup([quick(S.tbl.scrollTo(`r${i}`), 0.3), quick(S.tbl.drop(`r${i}`, S.ax, { q: 'q', c: 'tc', name: ctx.narrow && i > 1 ? undefined : N.POINTS[i] }), 0.5)]));
+    const drops = W0.rows.map((r, i) => AnimGroup([quick(S.tbl.scrollTo(`r${i}`), 0.3), quick(S.tbl.drop(`r${i}`, S.ax, { q: 'q', c: 'tc', name: ctx.narrow && i > 1 && i < W0.rows.length - 1 ? undefined : N.POINTS[i] }), 0.5)]));
     await ctx.play(Succession(drops));
     S.tcCurve = S.ax.curve('tc', { schedule: W0, color: K.tc, label: '' });
     await ctx.play(S.tcCurve.show({ runTime: 1.4 }));
@@ -244,7 +253,7 @@
     ctx.say();
     await ctx.play(S.tbl.hide());
     const w = (S.steepW = options(ctx, STEEP));
-    await ctx.play(cam(ctx, S.ax.region(0.4), { bottom: w.inset().bottom }, 0.7));
+    await ctx.play(cam(ctx, S.ax.region(0.4), { bottom: w.inset().bottom + 16 }, 0.7));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'steeper' });
     ctx.say(STEEP_SAY[g] || STEEP_SAY.steeper, 'It gets steeper.');
@@ -483,7 +492,7 @@
     ctx.say();
     await ctx.play(AnimGroup([S.mcC.hide(), S.cur.hide(), gone(ctx, S.mcTbl.dropped('marginal:mc').mobs)]));
     S.cur.destroy();
-    S.mcNote = Text('MC will be back', { at: [7.2, 4.7], size: ctx.narrow ? 14 : 17, color: K.muted, z: 8 });
+    S.mcNote = Text('MC will be back', { at: ctx.narrow ? [7.0, 5.5] : [7.2, 4.7], size: ctx.narrow ? 14 : 17, color: K.muted, z: 8 });
     await ctx.play(FadeIn(S.mcNote, { runTime: 0.6 }));
     await ctx.play(S.tcC.flash());
   });
@@ -568,7 +577,7 @@
     await ctx.play(S.afcDots.show({ lag: 0.2 }));
     S.afcC = U().curve('afc', { schedule: SQ, color: K.afc });
     await ctx.play(S.afcC.show({ runTime: 1.1 }));
-    S.tagA = tag(ctx, '\\$108 \\div 4 = \\$27', U().w([6.6, 48]), K.afc);
+    S.tagA = tag(ctx, '\\$108 \\div 4 = \\$27', U().w(ctx.narrow ? FIG.TAG_AT.afc.narrow : [6.6, 48]), K.afc);
     await ctx.play(Write(S.tagA, { runTime: 0.8 }));
   });
 
@@ -587,7 +596,7 @@
     await ctx.play(S.avcDots.show({ lag: 0.2 }));
     S.avcC = U().curve('avc', { schedule: SQ, color: K.avc, labelAt: 8, labelDir: 270 });
     await ctx.play(S.avcC.show({ runTime: 1.1 }));
-    S.tagV = tag(ctx, '\\$192 \\div 4 = \\$48', ctx.narrow ? U().w([6.3, 158]) : U().w([5.2, 152]), K.avc);
+    S.tagV = tag(ctx, '\\$192 \\div 4 = \\$48', U().w(FIG.TAG_AT.avc[ctx.narrow ? 'narrow' : 'laptop']), K.avc);
     await ctx.play(Write(S.tagV, { runTime: 0.8 }));
   });
 
@@ -614,7 +623,7 @@
   });
 
   beat('two-effects', {
-    learn: 'At low output falling AFC wins and drags ATC down: the spreading effect. At high output rising AVC wins: diminishing returns.',
+    learn: 'At low output, falling AFC wins: the spreading effect. At high output, rising AVC wins: the diminishing returns effect.',
     teach: 'Compare the arrows beside M.',
     ask: 'Why is ATC U-shaped?',
     answer: 'Two effects pull in opposite directions. At low output, AFC falls fast and wins (the spreading effect), so ATC falls. At high output, AVC rises fast and wins (the diminishing returns effect), so ATC rises.',
@@ -755,7 +764,8 @@
     S.avDot = dot;
     const bar = (q, c) => U().vline(q, { color: K.mc, to: c });
     S.b1 = bar(2.5, 60); S.b2 = bar(3.5, 84);
-    S.t1 = tag(ctx, '\\$60', U().w([2.1, 15]), K.mc); S.t2 = tag(ctx, '\\$84', U().w([3.95, 15]), K.mc);
+    // on a phone the two tags sit at different heights above the curves, clear of each other and of the dimmed AFC and AVC
+    S.t1 = tag(ctx, '\\$60', U().w(ctx.narrow ? [2.3, 150] : [2.1, 15]), K.mc); S.t2 = tag(ctx, '\\$84', U().w(ctx.narrow ? [4.1, 180] : [3.95, 15]), K.mc);
     await ctx.play(dot.show());
     await ctx.wait(ctx.rebuilding ? 0 : 0.5);
     await ctx.play(AnimGroup([S.b1.show({ runTime: 0.9 }), FadeIn(S.t1, { runTime: 0.9 })]));
@@ -788,7 +798,7 @@
     await ctx.play(FadeIn(counter, { runTime: 0.4 }));
     const told = () => { paint(ctx, ['MC', 'ATC']); ctx.say('Where MC is below ATC, ATC falls; where MC is above, ATC rises. They can meet only where ATC is flat: at its bottom.', 'MC meets ATC only at ATC\'s bottom.'); };
     S.cur.on('release', ({ q }) => {
-      const k = q <= 2.5 ? 0 : Math.abs(q - 3) <= 0.25 ? 1 : q >= 3.5 ? 2 : -1;
+      const k = q <= 2.5 ? 0 : q === 3 ? 1 : q >= 3.5 ? 2 : -1;
       if (k < 0) return;
       st.seen[k] = true; st.q = q;
       counter.setContent(line());
@@ -1024,9 +1034,9 @@
     await ctx.play(S.ax.show({ runTime: 0.9 }));
     S.atcC = S.ax.curve('atc', { schedule: SQ, color: K.atc });
     await ctx.play(S.atcC.show({ runTime: 1.2 }));
-    S.alt = S.ax.curve((q) => 0.85 * SQ.at('atc', q * 0.7), { from: 1.2, to: 10, color: K.muted, dash: true, label: '' });
+    S.alt = S.ax.curve((q) => 0.85 * SQ.at('atc', q * 0.7), { from: 1.2, to: 10, color: K.muted, dash: [9, 6], label: '' });
     await ctx.play(S.alt.show({ runTime: 1.4 }));
-    S.qm = Text('?', { at: S.ax.w([7.2, 62]), size: ctx.narrow ? 26 : 34, color: K.muted, z: 8 });
+    S.qm = Text('?', { at: S.ax.w([9.5, 104]), size: ctx.narrow ? 18 : 28, color: K.muted, z: 8 });
     S.fcTag = Text('$216 a day?', { at: S.ax.w([7.4, 190]), size: ctx.narrow ? 16 : 20, color: K.fc, z: 8 });
     await ctx.play(FadeIn([S.qm, S.fcTag], { runTime: 0.8 }));
   });
