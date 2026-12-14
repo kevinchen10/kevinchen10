@@ -13,6 +13,9 @@
 //     promise resolves. Same as a hint's wrongText: a red ✗ and that hint in white. Anything else: a red ✗ and fallback.
 //     A leading "y =" or "f(x) =" is allowed and ignored. A box that does not parse is never judged. Keys typed in the box stay in it (AP.keepKeys): ←/→ move the caret,
 //     Space types a space, Enter judges; none of them reaches the player.
+//     Focus, on a fine pointer (a laptop): the box takes the focus when the beat goes live (the player's mode turns "exploring")
+//     and again on a keypad press, so typing and Enter always reach it; a right answer blurs it, so Enter, Space and → continue.
+//     On a coarse pointer (a phone) the box never takes the focus by itself.
 //     The promise also carries, at once:
 //       insets: { right } (a laptop or a phone held sideways: a side panel at the stage's right, inside the edge zone) or
 //               { bottom } (a phone held upright: docked at the bottom, above the subtitle). Frame the figure with
@@ -137,7 +140,12 @@
       input.readOnly = true;
       for (const k in btn) btn[k].disabled = true;
       el.classList.add('done');
+      // the locked box lets go of the keys: Enter, Space and → move the lesson on again
+      if (document.activeElement === input) input.blur();
     }
+    // a laptop (a fine pointer) types straight into the box; a phone never focuses it by itself (no system keyboard)
+    const fine = !!(root.matchMedia && root.matchMedia('(pointer: fine)').matches);
+    const grab = () => { if (fine && !locked && input.isConnected && document.activeElement !== input) input.focus({ preventScroll: true }); };
     function judge() {
       if (locked) return;
       const p = parsed();
@@ -189,7 +197,7 @@
     keys.addEventListener('pointerdown', (e) => { if (e.target.closest('.k')) e.preventDefault(); });
     keys.addEventListener('click', (e) => {
       const b = e.target.closest('.k');
-      if (b && !b.disabled) press(b.dataset.key);
+      if (b && !b.disabled) { grab(); press(b.dataset.key); }
     });
 
     // ------------------------------------------------------------ layout (inside the player's insets: never over the
@@ -217,6 +225,20 @@
       say('✓');
       lock();
       resolveP({ right: true, tries: 0 });
+    }
+
+    // the box takes the focus when the beat goes live (the player's mode turns "exploring"), not during the beat's intro,
+    // where → and Space still skip the animation
+    const live = () => document.body.dataset.mode === 'exploring';
+    if (fine && !locked) {
+      if (live()) grab();
+      else if (root.MutationObserver) {
+        const mo = new MutationObserver(() => {
+          if (!el.isConnected || locked) { mo.disconnect(); return; }
+          if (live()) { mo.disconnect(); grab(); }
+        });
+        mo.observe(document.body, { attributes: true, attributeFilter: ['data-mode'] });
+      }
     }
 
     return Object.assign(promise, {

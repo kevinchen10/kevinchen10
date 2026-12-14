@@ -109,6 +109,72 @@ for (const vpName of ['phoneSide', 'phoneSideMini', 'phone360']) {
   });
 }
 
+// I1: a laptop student types at once, the mouse on the keypad leaves the keyboard working, and a right answer lets go of the keys
+const active = (page) => page.evaluate(() => { const a = document.activeElement; return a ? (a.className || a.tagName) : null; });
+test('laptop: when the answer goes live the box has the focus: typing goes in, and t and ← stay in it', async () => {
+  const o = await open('laptop125');
+  assert.equal(await active(o.page), 'ap-ans-in', 'the box has the focus without a click');
+  await o.page.keyboard.type('2-sqr');
+  assert.equal(await value(o.page), '2-sqr');
+  await o.page.keyboard.press('t');
+  assert.equal(await o.page.evaluate(() => document.body.dataset.lessonMode), 'learn', 't is typed, not a mode switch');
+  await o.page.keyboard.press('ArrowLeft');
+  assert.equal(await beatIdx(o.page), BEAT, '← moved the caret, not the beat');
+  assert.equal(await o.page.evaluate(() => window.scrollY), 0, 'no scroll');
+  assert.deepEqual(o.errors, []);
+  await o.ctx.close();
+});
+
+test('laptop: a mouse click on a keypad key puts the focus in the box, so Enter then judges', async () => {
+  const o = await open('laptop125');
+  await o.page.evaluate(() => document.activeElement && document.activeElement.blur());
+  assert.equal(await active(o.page), 'BODY');
+  await tapKey(o, '2');
+  assert.equal(await active(o.page), 'ap-ans-in', 'a keypad click gives the box the focus');
+  await o.page.keyboard.type('-sqrt(x+3)');
+  assert.equal(await value(o.page), '2-sqrt(x+3)', 'typed after the key, at the caret');
+  await o.page.keyboard.press('Enter');
+  await o.page.waitForFunction(() => window.__t.result);
+  assert.equal(await beatIdx(o.page), BEAT, 'Enter judged; it did not move on');
+  assert.deepEqual(o.errors, []);
+  await o.ctx.close();
+});
+
+test('laptop: after a right answer the keys reach the player again: Enter ends the beat, → moves on', async () => {
+  const o = await open('laptop125');
+  await o.page.click('.ap-ans-in');
+  await o.page.keyboard.type('2-sqrt(x+3)');
+  await o.page.keyboard.press('Enter');
+  await o.page.waitForFunction(() => window.__t.result);
+  assert.notEqual(await active(o.page), 'ap-ans-in', 'the locked box lets go of the focus');
+  await o.page.keyboard.press('Enter');
+  await o.page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 5000 });
+  await o.page.keyboard.press('ArrowRight');
+  await o.page.waitForFunction((k) => +document.body.dataset.beat === k + 1, BEAT, { timeout: 5000 });
+  // the same by the keypad: Check with the mouse, then the keyboard continues
+  await o.page.evaluate((k) => { player.goTo(k); }, BEAT);
+  await o.page.waitForFunction((k) => +document.body.dataset.beat === k && document.body.dataset.mode === 'exploring', BEAT);
+  for (const k of ['2', '−', '√', 'x', '+', '3', ')', 'check']) await tapKey(o, k);
+  await o.page.waitForFunction(() => window.__t.result);
+  assert.notEqual(await active(o.page), 'ap-ans-in');
+  await o.page.keyboard.press('Space');
+  await o.page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 5000 });
+  assert.deepEqual(o.errors, []);
+  await o.ctx.close();
+});
+
+for (const vpName of ['phone360', 'phoneSide']) {
+  test(`phone (${vpName}): the box never takes the focus by itself, not even from a key (no system keyboard)`, async () => {
+    const o = await open(vpName);
+    assert.notEqual(await active(o.page), 'ap-ans-in', 'not on arrival');
+    await tapKey(o, '2');
+    assert.equal(await value(o.page), '2');
+    assert.notEqual(await active(o.page), 'ap-ans-in', 'not from a key');
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}
+
 test('the keypad edits: ⌫ deletes, π and ^ insert, ± negates the whole answer', async () => {
   const o = await open('phoneSide');
   for (const k of ['x', '^', '2', '⌫', '3']) await tapKey(o, k);
