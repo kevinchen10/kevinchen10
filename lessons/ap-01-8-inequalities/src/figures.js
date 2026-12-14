@@ -110,10 +110,11 @@
   F.mid = ([a, b]) => (a + b) / 2;
   // where the rows sit: wide stages put each row's name left of the span; narrow ones put it above its row, rows further apart
   F.chartGeo = (n, narrow) => {
-    const rowY = Array.from({ length: n }, (_, k) => (narrow ? -2.3 - 1.7 * k : -1.5 - k));
+    // on a phone each name sits over its row, so the rows are further apart (2.6 units, about 65 px at a phone's scale)
+    const rowY = Array.from({ length: n }, (_, k) => (narrow ? -3 - 2.6 * k : -1.5 - k));
     const last = rowY[n - 1];
-    const prodY = narrow ? last - 1.9 : last - 1.2;
-    return { rowY, prodY, ruleY: last - (narrow ? 0.75 : 0.55), labelDy: narrow ? 0.8 : 0, cutTop: 0.3, cutBottom: prodY - 0.6, narrow };
+    const prodY = narrow ? last - 2.9 : last - 1.2;
+    return { rowY, prodY, ruleY: last - (narrow ? 1.2 : 0.55), labelDy: narrow ? 1.15 : 0, cutTop: 0.3, cutBottom: prodY - 0.6, narrow };
   };
   // the chart's world box: the span (and the names' room on the left on wide stages), the line and its marks above, the rows
   F.chartBox = (c, narrow, left = 4) => {
@@ -176,7 +177,7 @@
   // ---------------------------------------------------------------- the world boxes [x0, y0, x1, y1]
   F.W = {
     fence: [-9, -6, 46, 46],
-    resolve: [-9, -14, 53, 46],
+    resolve: [-9, -14, 53, 36],
     ray: [-2.6, -1.4, 7.6, 2.4],
     flip: [-11.6, -1.4, 6.6, 2.8],
     linear: [-6.6, -1.4, 4.6, 2.4],
@@ -192,6 +193,8 @@
   for (const [k, c] of Object.entries(F.charts)) {
     F.W[`chart_${k}`] = F.chartBox(c, false, k === 'yourTurn' || k === 'quad' ? 4 : 4.2);
     F.W[`chart_${k}N`] = F.chartBox(c, true);
+    // the line alone (a phone's guess, when the boxes need the room under it)
+    F.W[`line_${k}`] = [c.span[0] - 0.6, -1.4, c.span[1] + 0.6, 1.8];
   }
 
   root.FIG = F;

@@ -112,7 +112,7 @@
   // ---------------------------------------------------------------- cards (a card's lines are 1.3 em apart: \tfrac only)
   const cardOf = (ctx, c, eqsAbove = false) => CH10.card(ctx.scene, { name: c.name, text: c.text.replace(/\\dfrac/g, '\\tfrac') },
     { place: ctx.narrow && !eqsAbove ? 'top' : 'bottom', width: ctx.narrow ? 560 : 640 });
-  const CARD_RULES = { name: 'Rules for Inequalities', text: 'Adding or subtracting the same quantity on both sides keeps an inequality\'s direction. Multiplying or dividing both sides by a positive number keeps it; by a negative number reverses it.' };
+  const CARD_RULES = { name: 'Rules for Inequalities', text: 'Add or subtract the same number on both sides: the sign stays. Multiply or divide both sides by a positive number: it stays; by a negative number: it reverses.' };
   const CARD_SIGN = { name: 'The sign of a product', text: 'A product or quotient with an even number of negative factors is positive; with an odd number, negative. A factor changes sign only where it is 0.' };
   const CARD_ABS = { name: 'Absolute value inequalities', text: 'For ${c > 0}$: ${\\lvert x - a \\rvert < c}$ means ${a - c < x < a + c}$ (within c of a); ${\\lvert x - a \\rvert > c}$ means ${x < a - c}$ or ${x > a + c}.$ The same with ≤ and ≥.' };
 
@@ -218,7 +218,8 @@
     await wipe(ctx, 0.6);
     const eq = eqsFor(ctx);
     await ctx.play(eq.add('3x + 5 \\le 17', { id: 'r1', runTime: 0.8 }).anim);
-    S.tab = tableOf(ctx, eq.band(['n']).top + (ctx.narrow ? 10 : 6) * ctx.uiScale);
+    const r1 = eq.rect('r1');
+    S.tab = tableOf(ctx, r1.y + r1.h + (ctx.narrow ? 16 : 12) * ctx.uiScale);
     await ctx.play(S.tab.show());
   });
 
@@ -280,7 +281,7 @@
     paint(ctx);
     ctx.say();
     await wipe(ctx, 0.6);
-    const eq = eqsFor(ctx), T = FLIP_LINES();
+    const eq = eqsFor(ctx, true), T = FLIP_LINES();
     const w = (S.flW = options(ctx, FLIP_OPTS));
     camNow(ctx, WD.flip, ins(eq.band(['n', 'n', 'n']), { bottom: w.inset().bottom }));
     S.L = lineOf(ctx, 'flip');
@@ -426,6 +427,9 @@
 
   // the chart's world box on this stage, and the line, the zeros (dots in their colors) and the chart of `c`
   const chartBox = (ctx, key) => (ctx.narrow ? WD[`chart_${key}N`] : WD[`chart_${key}`]);
+  // a phone's guess frames the line alone (the boxes need the room under it); the chart's cuts come with the chart there
+  const guessBox = (ctx, key) => (ctx.narrow ? WD[`line_${key}`] : chartBox(ctx, key));
+  const cutsBack = () => (S.ch.cuts.some((m) => !m.scene) ? [S.ch.showCuts()] : []);
   const chartSizes = (ctx) => (short(ctx) ? { signSize: 19, labelSize: 16 } : {});
   function chartStart(ctx, key) {
     const c = FIG.charts[key];
@@ -479,7 +483,7 @@
     paint(ctx, QUAD_TINT());
     ctx.say();
     const w = (S.qW = options(ctx, QUAD_OPTS));
-    await ctx.play(cam(ctx, chartBox(ctx, 'quad'), ins(S.eq.band(['n', 'n', 'n']), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(AnimGroup([cam(ctx, guessBox(ctx, 'quad'), ins(S.eq.band(['n', 'n', 'n']), { bottom: w.inset().bottom }), 0.6), ...(ctx.narrow ? [FIG.fade(S.ch.cuts, 0.4)] : [])]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'r' });
     paint(ctx, [...QUAD_TINT(), TB('[−2, 4]')]);
@@ -516,7 +520,7 @@
       { id: 'prod', tex: QUAD.product.tex.replace('(x - 4)', lav('(x - 4)')), value: val(QUAD.product.f), dp: 2 },
     ], { size: ctx.narrow ? 16 : short(ctx) ? 16 : 19, place: ctx.narrow ? 'top' : 'right' });
     S.count = counter(ctx, tpText());
-    await ctx.play(AnimGroup([FIG.fade(gone, 0.5), cam(ctx, chartBox(ctx, 'quad'), ins(S.ro.inset(), counterIns(ctx)), 0.6)]));
+    await ctx.play(AnimGroup([FIG.fade(gone, 0.5), cam(ctx, guessBox(ctx, 'quad'), ins(S.ro.inset(), counterIns(ctx)), 0.6)]));
     // the piece under the point lights
     const P = FIG.pieces(QUAD.span, QUAD.zeros);
     S.light = E.Poly([[0, 0], [0, 0], [0, 0], [0, 0]], { closed: true, stroke: 'none', width: 0, fill: K.text, fillOpacity: 0.25, z: 1 });
@@ -567,7 +571,7 @@
     await ctx.play(AnimGroup([FIG.fade([S.ro.mobs, S.count, S.light, S.h.mobs], 0.5)]));
     const eq = eqsFor(ctx, true);
     await ctx.play(AnimGroup([cam(ctx, chartBox(ctx, 'quad'), eq.band(['n', 'n']), 0.6), eq.add(QUAD_TEX, { id: 'c1' }).anim]));
-    await ctx.play(buildChart());
+    await ctx.play(Succession([...cutsBack(), buildChart()]));
     // the bar from the guess is still there; it is grown here only if it is not
     await ctx.play(AnimGroup([S.ch.showPicks(), ...(S.qBar ? [] : [ivShow(ctx, S.L, 'q', [-2, 4], [false, false], 1)])]));
     await ctx.play(eq.add(blue(`x \\in ${AP.intervalTex([-2, 4])}`), { id: 'c2' }).anim);
@@ -593,12 +597,12 @@
     await wipe(ctx, 0.6);
     const eq = eqsFor(ctx, true);
     const w = (S.rW = options(ctx, REP_OPTS));
-    camNow(ctx, chartBox(ctx, 'repeated'), ins(eq.band(['n', 'n']), { bottom: w.inset().bottom }));
+    camNow(ctx, guessBox(ctx, 'repeated'), ins(eq.band(['n', 'n']), { bottom: w.inset().bottom }));
     chartStart(ctx, 'repeated');
     await ctx.play(eq.add(REP_TEX, { id: 'p1' }).anim);
     await ctx.play(S.L.show({ runTime: 0.8 }));
     await ctx.play(zerosShow(ctx));
-    await ctx.play(S.ch.showCuts());
+    if (!ctx.narrow) await ctx.play(S.ch.showCuts());
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'r' });
     ctx.say(REP_SAY[g] || REP_SAY.r, '2 is left out.');
@@ -615,7 +619,7 @@
     paint(ctx, REP_TINT());
     ctx.say();
     await ctx.play(AnimGroup([S.rW.hide(), cam(ctx, chartBox(ctx, 'repeated'), S.eq.band(['n', 'n']), 0.6)]));
-    await ctx.play(buildChart());
+    await ctx.play(Succession([...cutsBack(), buildChart()]));
     await ctx.play(AnimGroup([S.ch.showPicks(), ivShow(ctx, S.L, 'r1', [0, 2], [true, true], 1), ivShow(ctx, S.L, 'r2', [2, 5], [true, true], 1)]));
     await ctx.play(S.eq.add(blue(`x \\in ${AP.intervalTex([0, 2], [true, true])} \\cup ${AP.intervalTex([2, 5], [true, true])}`), { id: 'p2' }).anim);
   });
@@ -640,7 +644,7 @@
     await wipe(ctx, 0.6);
     const eq = eqsFor(ctx, true);
     const w = (S.uW = options(ctx, Q_OPTS));
-    camNow(ctx, chartBox(ctx, 'quotient'), ins(eq.band(['f', 'f', 'f']), { bottom: w.inset().bottom }));
+    camNow(ctx, guessBox(ctx, 'quotient'), ins(eq.band(['f', 'f', 'f']), { bottom: w.inset().bottom }));
     chartStart(ctx, 'quotient');
     await ctx.play(eq.add(`${Q_TEX} \\ge 1`, { id: 'u1' }).anim);
     await ctx.play(S.L.show({ runTime: 0.8 }));
@@ -692,7 +696,7 @@
     paint(ctx);
     ctx.say();
     await wipe(ctx, 0.6);
-    const eq = eqsFor(ctx);
+    const eq = eqsFor(ctx, true);
     const w = (S.aW = options(ctx, ABS_OPTS));
     camNow(ctx, WD.abs, ins(eq.band(['n', 'n', 'n']), { bottom: w.inset().bottom }));
     S.L = lineOf(ctx, 'abs');
@@ -881,7 +885,7 @@
     const eq = eqsFor(ctx);
     await ctx.play(eq.add(YT, { id: 'y1' }).anim);
     // five chips under the line: in one row on a wide stage, in two rows (3 + 2) on a phone; gray, then white one by one
-    const u = ctx.uiScale, top = eq.band(['n']).top + 28 * u, cx = centerX(ctx), cs = sz(ctx, 19, 16);
+    const y1 = eq.rect('y1'), u = ctx.uiScale, cs = sz(ctx, 19, 16), top = y1.y + y1.h + 34 * u, cx = centerX(ctx);
     const rows = ctx.narrow ? [[0, 1, 2], [3, 4]] : [[0, 1, 2, 3, 4]];
     const widths = STEPS.map((s) => (s.length * 0.55 + 2.2) * cs * u);
     S.chips = [];
