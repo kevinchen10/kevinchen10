@@ -10,3 +10,12 @@ export function keyInSource(key, src) {
   if (m && src.includes('`' + m[1] + '${')) return true;
   return k !== k.toUpperCase() && quoted(k.toUpperCase()) && src.includes('toLowerCase()');
 }
+
+// The guesses summary-check replays the lesson with: the right answer for each beat (the first one, when
+// more than one is right), except the first guess, which is wrong when the beat has a wrong answer.
+export function replayPicks(guesses) {
+  return guesses.map((g, i) => {
+    const rights = Array.isArray(g.right) ? g.right : [g.right], wrong = Object.keys(g.opts || {}).find((k) => !rights.includes(k));
+    return { beat: g.beat, guess: i === 0 && wrong !== undefined ? wrong : rights[0] };
+  });
+}

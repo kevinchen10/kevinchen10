@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 import { chromium, VIEWPORTS, noHScroll } from './test/helpers.mjs';
 import { BANNED, ukSpellings } from './lint.mjs';
-import { keyInSource } from './summary-keys.mjs';
+import { keyInSource, replayPicks } from './summary-keys.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2), dir = resolve(args.find((a) => !a.startsWith('--')) || '');
@@ -65,7 +65,7 @@ for (const [name, vp] of Object.entries(SIZES)) for (const mode of ['learn', 'te
     checkAsks = true;
   }
   // play to the end with the right answer for every guess, except the first, which is wrong when it can be
-  await page.evaluate((gs) => { const p = window.player; gs.forEach((g, i) => { const keys = Object.keys(g.opts); const wrong = keys.find((k) => k !== g.right); p.state[g.beat] = Object.assign(p.state[g.beat] || {}, { guess: i === 0 && wrong ? wrong : g.right }); }); p.goTo(p.beats.length - 1); }, d.guesses || []);
+  await page.evaluate((gs) => { const p = window.player; gs.forEach((g) => { p.state[g.beat] = Object.assign(p.state[g.beat] || {}, { guess: g.guess }); }); p.goTo(p.beats.length - 1); }, replayPicks(d.guesses || []));
   try { await page.waitForFunction(() => { const s = document.getElementById('summary'); return s && !s.hidden; }, null, { timeout: 20000 }); } catch (e) { note(`${where}: the summary did not open at the end`); await c.close(); continue; }
   if (checkAsks) {
     checkAsks = false;
