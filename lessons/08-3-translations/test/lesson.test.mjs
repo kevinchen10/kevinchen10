@@ -198,7 +198,7 @@ test('your turn: the tempting “On △GHI again” gets its own explanation and
   await goTo(b.page, i); await settle(b.page);
   await b.page.locator('[data-opt="left"]').click();
   await finishGuess(b.page);
-  assert.match(await text(b.page, '#caption'), /^Yes\. The same two mirrors and the same gap give the same distance, 2d\. But this time the slide points left/);
+  assert.match((await text(b.page, '#caption')).replace(/\u2060/g, ''), /^Yes\. The same two mirrors and the same gap give the same distance, 2d\. But this time the slide points left/);
   assert.ok(await b.page.evaluate(() => /#83c167|rgb\(131, 193, 103\)/i.test(document.body.innerHTML)), 'a green check marks the right pick');
   // A lands 12 to the left: the arrow is labeled 12
   assert.match(await text(b.page, '#labels'), /12/);
