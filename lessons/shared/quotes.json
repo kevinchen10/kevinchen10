@@ -878,5 +878,13 @@
     "attributed": true,
     "ask": "Kronecker says the integers came ready-made. Which numbers in this lesson have to be built from them, and which can't be?",
     "answer": "Fractions are built as ratios of two integers: those are the rational numbers. A length like √2 is no ratio of integers at all; such irrational numbers fill the rest of the real line."
+  },
+  "ap-01-2-exponents-and-radicals": {
+    "text": "There are some, King Gelon, who think that the number of the sand is infinite in multitude.",
+    "who": "Archimedes (c. 287–212 BC)",
+    "source": "The Sand-Reckoner, opening (trans. T. L. Heath, The Works of Archimedes, 1897)",
+    "attributed": false,
+    "ask": "Archimedes showed that fewer than 10⁶³ grains of sand would fill the whole universe as he pictured it. How many zeros does 10⁶³ have, and why is the short form so useful?",
+    "answer": "63 zeros after the 1. The exponent says in two digits what would take 64 digits to write, which is why scientists write very large and very small numbers as powers of 10."
   }
 }
