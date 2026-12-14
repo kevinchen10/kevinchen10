@@ -488,9 +488,9 @@
 
   const QF = [{ id: 'r', text: '\\dfrac{3 \\pm \\sqrt{41}}{4}', tex: true }, { id: 'w1', text: '\\dfrac{-3 \\pm \\sqrt{41}}{4}', tex: true }, { id: 'w2', text: '\\dfrac{3 \\pm \\sqrt{-23}}{4}', tex: true }];
   const QF_SAY = {
-    r: 'Right: a = 2, b = −3, c = −4. So −b = 3, and b² − 4ac = 9 + 32 = 41.',
+    r: 'Right: a = 2, b = −3, c = −4. So −b = 3, and b²\u00a0−\u00a04ac = 9 + 32 = 41.',
     w1: 'b is −3, so −b is +3. Watch the sign: x = (3 ± √41)/4.',
-    w2: 'c is −4, so −4ac = −4 · 2 · (−4) = +32, and b² − 4ac = 9 + 32 = 41.',
+    w2: 'c is −4, so −4ac = −4 · 2 · (−4) = +32, and b²\u00a0−\u00a04ac = 9 + 32 = 41.',
   };
   beat('formula-guess', {
     learn: 'Use the formula on 2x² − 3x − 4 = 0. Which are the solutions?',
@@ -534,9 +534,9 @@
   // ================================================================== the discriminant
   const DISC = [{ id: 'two', text: 'two' }, { id: 'one', text: 'one' }, { id: 'none', text: 'none' }];
   const DISC_SAY = {
-    one: 'Right: b² − 4ac = 144 − 144 = 0, so ± adds nothing: x = −12/18 = −2/3 only. It\'s (3x + 2)² = 0.',
-    two: '± usually gives two, but here b² − 4ac = 144 − 144 = 0, and ±0 is just 0. One solution: −2/3.',
-    none: 'None happens when b² − 4ac is negative. Here it is 144 − 144 = 0: exactly one solution, −2/3.',
+    one: 'Right: b²\u00a0−\u00a04ac = 144 − 144 = 0, so ± adds nothing: x = −12/18 = −2/3 only. It\'s (3x + 2)² = 0.',
+    two: '± usually gives two, but here b²\u00a0−\u00a04ac = 144 − 144 = 0, and ±0 is just 0. One solution: −2/3.',
+    none: 'None happens when b²\u00a0−\u00a04ac is negative. Here it is 144 − 144 = 0: exactly one solution, −2/3.',
   };
   beat('disc-guess', {
     learn: 'How many real solutions does 9x² + 12x + 4 = 0 have?',
@@ -551,12 +551,12 @@
     eqStart(topEqs(ctx));
     await ctx.play(put('a', ex('9x^2 + 12x + 4 = 0')));
     const { w, g } = await ask(ctx, DISC, 'one');
-    ctx.say(DISC_SAY[g] || DISC_SAY.one, 'One solution: b² − 4ac = 0.');
+    ctx.say(DISC_SAY[g] || DISC_SAY.one, 'One solution: b²\u00a0−\u00a04ac = 0.');
     await ctx.play(w.reveal('one'));
   });
 
   beat('discriminant', {
-    learn: 'The number under the root, b² − 4ac, is the discriminant. Positive: two solutions. Zero: one. Negative: none.',
+    learn: 'The number under the root, b²\u00a0−\u00a04ac, is the discriminant. Positive: two solutions. Zero: one. Negative: none.',
     teach: 'Read the card.',
     ask: 'Why does a negative discriminant mean no real solution?',
     answer: 'The formula needs √(b² − 4ac), and no real number squares to a negative; x² + 2x + 5 = 0 has D = −16, so it has no real solution.',
@@ -617,7 +617,7 @@
 
   // the explore: drag the target height
   const twoNone = () => `${S.two ? '●' : '○'} two times ${S.none ? '●' : '○'} no time`;
-  const HEIGHTS_DONE = 'Low heights come twice, high ones never, as b² − 4ac turns from positive to negative. Where is it exactly 0?';
+  const HEIGHTS_DONE = 'Low heights come twice, high ones never, as b²\u00a0−\u00a04ac turns from positive to negative. Where is it exactly 0?';
   beat('heights', {
     learn: 'Drag the pink bar to a height. For each height, the equation 16t² − 160t + h = 0 has two times, one, or none.',
     teach: 'Drag the white dot up and down the ruler.',
@@ -847,12 +847,12 @@
 
   // ================================================================== the arrow's top
   const RESOLVE_SAY = {
-    a400: 'You picked 400 feet: right. At the top the arrow is at one height only once, so b² − 4ac = 0 there: h = 400.',
+    a400: 'You picked 400 feet: right. At the top the arrow is at one height only once, so b²\u00a0−\u00a04ac = 0 there: h = 400.',
     a800: 'You picked 800 feet, 160 ft/s for 5 s. But the arrow slows as it climbs, averaging 80 ft/s on the way up: 400 feet.',
     a1600: 'You picked 1600 feet, 160 ft/s for all 10 s. But it slows as it climbs and falls back half the time: the top is 400 feet.',
   };
   beat('resolve', {
-    learn: 'The top is the one height reached only once, so there b² − 4ac = 0: 160² − 4 · 16 · h = 0, and h = 400 feet.',
+    learn: 'The top is the one height reached only once, so there b²\u00a0−\u00a04ac = 0: 160² − 4 · 16 · h = 0, and h = 400 feet.',
     teach: 'Compare your guess with the blue answer.',
     ask: 'How high does the arrow go, and why not 800 or 1600 feet?',
     answer: '400 ft, reached at t = 5 s: 25600 − 64h = 0. 1600 is 160 ft/s for 10 s and 800 is 160 ft/s for 5 s, but the arrow slows as it climbs, averaging 80 ft/s on the way up.',
@@ -864,7 +864,8 @@
     eqStart(eqsOf(ctx));
     const w = options(ctx, ARROW);
     w.setDraft(S.ag); w.lock();
-    camNow(ctx, WD.sky, ins(S.eq.inset(), { bottom: w.inset().bottom }));
+    // the boxes' mark (✓ or ✗) sits above them: keep it off the time line's numbers
+    camNow(ctx, WD.sky, ins(S.eq.inset(), { bottom: w.inset().bottom + Math.round(22 * ctx.uiScale) }));
     const P = skyParts(ctx), T = timeLine(ctx), u = ctx.uiScale, R = FIG.ruler;
     S.t = 0;
     const A = arrowMob(flightOf);
@@ -885,7 +886,7 @@
     await ctx.play(anim(1.6, (k) => { S.t = FIG.tTop() + (FIG.tLand() - FIG.tTop()) * k; }));
     await ctx.play(w.show());
     await ctx.wait(ctx.rebuilding ? 0 : 0.6);
-    ctx.say(RESOLVE_SAY[S.ag] || RESOLVE_SAY.a400, '400 feet: b² − 4ac = 0 at the top.');
+    ctx.say(RESOLVE_SAY[S.ag] || RESOLVE_SAY.a400, '400 feet: b²\u00a0−\u00a04ac = 0 at the top.');
     await ctx.play(w.reveal('a400'));
   });
 

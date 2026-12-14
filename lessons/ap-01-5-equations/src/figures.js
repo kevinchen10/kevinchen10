@@ -66,7 +66,7 @@
     labels: [2, 4, 6, 8, 10].map((y) => ({ y, ft: y * 50 })),
     bow: { string: [[-1.5, 0.06], [-0.5, 0.06]], limb: Array.from({ length: 17 }, (_, k) => { const a = Math.PI * (k / 16); return [-1 - 0.5 * Math.cos(a), 0.06 + 0.34 * Math.sin(a)]; }) },
     timeY: -1.4, span: [0, 10],
-    bar: [-1.6, -0.4], // the pink target bar, across the ruler
+    bar: [-1.35, -0.65], // the pink target bar, across the ruler (short: it must not cross the ruler's numbers)
     ghosts: { up: -0.15, down: 0.45 }, // the x of the two ghost arrows at 256 ft, right of the ruler (its labels are on the left)
     note: [-1, -0.4], // "no air resistance", under the ground
   };
