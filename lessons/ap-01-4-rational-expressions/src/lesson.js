@@ -64,8 +64,8 @@
   const eqStart = (eq) => { S.lift = null; S.eq = eq; return eq; };
   const readoutOf = (ctx, rows) => CH10.readout(ctx.scene, rows, { size: ctx.narrow ? 16 : short(ctx) ? 16 : 19, place: ctx.narrow ? 'top' : 'right' });
   // a card sits at the bottom on a laptop; on a phone at the top, or at the bottom when equation lines hold the top
-  // (a card's lines sit close and its $…$ math is set in display style, so its fractions are \tfrac: a \dfrac reaches into the
-  // next line; a name too long for a phone's card is shortened)
+  // (a card's lines are 1.3 em apart, so its fractions are \tfrac: an inline \dfrac reaches into the next line; a name too
+  // long for a phone's card is shortened)
   const SHORT_NAME = { 'Multiplying and dividing fractions': 'Multiplying & dividing fractions' };
   const cardOf = (ctx, c, eqsAbove = false) => CH10.card(ctx.scene, { name: (ctx.narrow && SHORT_NAME[c.name]) || c.name, text: c.text.replace(/\\dfrac/g, '\\tfrac') },
     { place: ctx.narrow && !eqsAbove ? 'top' : 'bottom', width: ctx.narrow ? 560 : 640 });
