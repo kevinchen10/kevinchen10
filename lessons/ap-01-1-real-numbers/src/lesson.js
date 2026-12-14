@@ -758,6 +758,7 @@
   });
 
   // ================================================================== your turn
+  // AP.answer writes the first try to the ledger as 'right' or 'tried' (the summary's your-turn row lists both)
   beat('your-turn', {
     learn: 'Your turn. Write |√5 − 3| as an exact expression with no absolute value bars.',
     teach: 'Type the answer, then press Check.',
