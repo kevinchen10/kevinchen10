@@ -8,7 +8,7 @@
 //     (2x, 2(x+1), (x+1)(x-1), x√x); sqrt(…), √(…), √x (√ takes the next factor only: √x+3 is √(x)+3, √x^2 is √(x^2));
 //     |…|, abs(…), pi, π, e; sin cos tan asin acos atan ln log (log is base 10). Unary minus sits below ^ (-x^2 is -(x^2));
 //     ^ is right-associative (2^3^2 is 2^9). Scientific notation is not read: 1e-3 is 1·e − 3.
-//     AST nodes: {t:'num',v} | {t:'var',n} | {t:'op',op,a,b} (op one of + - * / ^) | {t:'neg',a} | {t:'fn',f,a}
+//     AST nodes: {t:'num',v} (dec: true when it was typed with a decimal point) | {t:'var',n} | {t:'op',op,a,b} (op one of + - * / ^) | {t:'neg',a} | {t:'fn',f,a}
 //     (f one of sqrt abs sin cos tan asin acos atan ln log); π and e are {t:'num'} nodes that also carry their name (c).
 //   AP.expr.evaluate(ast, { x }) -> number: NaN outside the domain (a square root or logarithm of a negative, a division by
 //     0, any step that is not finite). It never throws.
@@ -17,6 +17,23 @@
 //     fixed points lo + (hi − lo)·((k + 0.5)/n + 0.0123·sin(k)) (never random). At each point: both finite and within
 //     1e-9 + 1e-7·max(|a|, |b|) agree; both undefined are skipped; exactly one defined means their domains differ, so they
 //     are not the same. At least 6 points must agree.
+//   AP.poly.coeffs(ast, v = 'x', { maxDeg: 8 }) -> [a0, a1, …] | null: the coefficients of a polynomial in v, or null when the
+//     expression is not one (of degree maxDeg or less). It evaluates at v = 0 … maxDeg, takes forward differences, turns them
+//     into monomial coefficients, rounds each to the nearest integer when within 1e-9, then checks the result against the
+//     expression at v = 0.5, −1.7 and 2.3 (within 1e-9 + 1e-9·|value|). Trailing zeros are dropped (the zero polynomial is
+//     [0]). It never throws.
+//   AP.form.check(ast, name, { v: 'x' }) -> { ok, msg }: does the answer have the form `name`? msg is '' when ok, else the
+//     default "Right value; now …" text (AP.answer shows it in white). Names:
+//     'exact'           no number typed with a decimal point.
+//     'noAbs'           no absolute value (|…| or abs).
+//     'simplestRadical' every √ of a whole number (a constant inside that evaluates to one) has no square factor > 1; no √ in
+//                       a denominator; no two terms of the top-level sum with the same radical part (the product of their
+//                       radicands; terms with no root share the part 1, and their letters must match too).
+//     'factored'        after a leading minus, a product of at least two factors, or a power G^n (n a whole number ≥ 2) of a
+//                       sum. Every factor is a constant, or G or G^n with G a polynomial in v with whole-number coefficients:
+//                       a monomial (3x, x²), or one whose coefficients have no common factor > 1 and, at degree 2 or 3, no
+//                       rational root. (Degree 4 and up: only the common-factor check.)
+//     An unknown name throws.
 (function (root) {
   const AP = root.AP || (root.AP = {});
 
@@ -37,7 +54,7 @@
         const m = /^[0-9]*\.?[0-9]*/.exec(text.slice(i))[0];
         if (m === '.') throw err(i, 'A decimal point needs a digit next to it');
         if (text[i + m.length] === '.') throw err(i + m.length, 'That number has two decimal points');
-        out.push({ k: 'num', v: parseFloat(m), at: i });
+        out.push({ k: 'num', v: parseFloat(m), dec: m.includes('.'), at: i });
         i += m.length;
         continue;
       }
@@ -121,7 +138,7 @@
     }
     function primary() {
       const t = peek();
-      if (t.k === 'num') { next(); return { t: 'num', v: t.v }; }
+      if (t.k === 'num') { next(); return t.dec ? { t: 'num', v: t.v, dec: true } : { t: 'num', v: t.v }; }
       if (t.k === 'const') { next(); return { t: 'num', v: t.v, c: t.c }; }
       if (t.k === 'var') { next(); return { t: 'var', n: t.v }; }
       if (t.k === '(') return group(')');
@@ -227,6 +244,127 @@
     }
   }
 
+  // ------------------------------------------------------------ polynomials
+  const fact = (k) => { let r = 1; for (let i = 2; i <= k; i++) r *= i; return r; };
+  function coeffs(ast, v = 'x', o = {}) {
+    try {
+      if (!ast || typeof ast !== 'object') return null;
+      const maxDeg = o.maxDeg ?? 8, n = maxDeg + 1;
+      const at = (x) => evaluate(ast, { [v]: x });
+      const ys = [];
+      for (let k = 0; k < n; k++) { const y = at(k); if (!Number.isFinite(y)) return null; ys.push(y); }
+      // forward differences at 0: f(x) = Σ Δᵏf(0)·C(x, k), C(x, k) = x(x − 1)…(x − k + 1)/k!
+      const d = [];
+      let row = ys.slice();
+      for (let k = 0; k < n; k++) { d.push(row[0]); row = row.slice(1).map((y, i) => y - row[i]); }
+      const out = new Array(n).fill(0);
+      let fall = [1]; // x(x − 1)…(x − k + 1), lowest power first
+      for (let k = 0; k < n; k++) {
+        if (k > 0) { const nf = new Array(fall.length + 1).fill(0); fall.forEach((c, i) => { nf[i + 1] += c; nf[i] -= (k - 1) * c; }); fall = nf; }
+        const f = d[k] / fact(k);
+        fall.forEach((c, i) => { out[i] += f * c; });
+      }
+      const cs = out.map((c) => { const r = Math.round(c); if (Math.abs(c - r) <= 1e-9) return r === 0 ? 0 : r; return Math.round(c * 1e12) / 1e12; });
+      const poly = (x) => cs.reduceRight((acc, c) => acc * x + c, 0);
+      for (const x of [0.5, -1.7, 2.3]) {
+        const y = at(x), p = poly(x);
+        if (!Number.isFinite(y) || Math.abs(y - p) > 1e-9 + 1e-9 * Math.abs(y)) return null;
+      }
+      while (cs.length > 1 && cs[cs.length - 1] === 0) cs.pop();
+      return cs;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // ------------------------------------------------------------ answer forms
+  const FORM_MSG = {
+    exact: 'Right value; now give it exactly, without decimals.',
+    noAbs: 'Right value; now write it without the absolute value bars.',
+    simplestRadical: 'Right value; now take every square out of the roots and combine like roots.',
+    factored: 'Right value; now write it as a product of factors that can’t be factored further.',
+  };
+  const some = (n, pred) => !!n && (pred(n) || (n.a ? some(n.a, pred) : false) || (n.b ? some(n.b, pred) : false));
+  const hasVar = (n) => some(n, (m) => m.t === 'var');
+  const isInt = (x) => Number.isFinite(x) && Math.abs(x - Math.round(x)) < 1e-9;
+  // the factors of a product (a neg inside contributes −1), and of a sum its terms (a minus folds into the term)
+  const factorsOf = (n) => (n.t === 'op' && n.op === '*' ? [...factorsOf(n.a), ...factorsOf(n.b)] : n.t === 'neg' ? [{ t: 'num', v: -1 }, ...factorsOf(n.a)] : [n]);
+  const termsOf = (n) => (n.t === 'op' && n.op === '+' ? [...termsOf(n.a), ...termsOf(n.b)] : n.t === 'op' && n.op === '-' ? [...termsOf(n.a), ...termsOf(n.b)] : n.t === 'neg' ? termsOf(n.a) : [n]);
+  const squareFree = (k) => { for (let d = 2; d * d <= k; d++) if (k % (d * d) === 0) return false; return true; };
+  function simplestRadical(ast) {
+    // (1) no square factor under a root of a whole number
+    if (some(ast, (m) => m.t === 'fn' && m.f === 'sqrt' && !hasVar(m.a) && (() => { const r = evaluate(m.a); return isInt(r) && r > 0 && !squareFree(Math.round(r)); })())) return false;
+    // (2) no root in a denominator
+    if (some(ast, (m) => m.t === 'op' && m.op === '/' && some(m.b, (q) => q.t === 'fn' && q.f === 'sqrt'))) return false;
+    // (3) like roots combined: the terms' radical parts differ
+    const seen = new Set();
+    for (const t of termsOf(ast)) {
+      let rad = 1;
+      const letters = [];
+      const walk = (n) => {
+        if (n.t === 'op' && (n.op === '*' || n.op === '/')) { walk(n.a); if (n.op === '*') walk(n.b); else if (hasVar(n.b)) letters.push('/' + toTex(n.b)); return; }
+        if (n.t === 'neg') { walk(n.a); return; }
+        if (n.t === 'fn' && n.f === 'sqrt') { if (hasVar(n.a)) letters.push(toTex(n)); else rad *= evaluate(n.a); return; }
+        if (hasVar(n)) letters.push(toTex(n));
+      };
+      walk(t);
+      const key = `${Math.round(rad * 1e9) / 1e9}|${letters.sort().join(',')}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+    }
+    return true;
+  }
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+  const divisors = (k) => { k = Math.abs(k); const out = []; for (let d = 1; d <= k; d++) if (k % d === 0) out.push(d); return out; };
+  // a rational root p/q of the integer polynomial cs (lowest power first)?
+  function rationalRoot(cs) {
+    if (cs[0] === 0) return true;
+    const n = cs.length - 1;
+    for (const p of divisors(cs[0])) for (const q of divisors(cs[n])) for (const s of [p, -p]) {
+      let sum = 0;
+      for (let k = 0; k <= n; k++) sum += cs[k] * s ** k * q ** (n - k);
+      if (sum === 0) return true;
+    }
+    return false;
+  }
+  function irreducible(G, v) {
+    const cs = coeffs(G, v);
+    if (!cs || !cs.every(Number.isInteger)) return false;
+    const deg = cs.length - 1;
+    if (deg < 1) return true;
+    if (cs.filter((c) => c !== 0).length === 1) return true; // a monomial: a number times a power of v
+    if (cs.reduce((g, c) => gcd(g, c), 0) !== 1) return false;
+    if ((deg === 2 || deg === 3) && rationalRoot(cs)) return false;
+    return true;
+  }
+  const isSumNode = (n) => n.t === 'op' && (n.op === '+' || n.op === '-');
+  const intPow = (n) => n.t === 'op' && n.op === '^' && !hasVar(n.b) && isInt(evaluate(n.b)) && evaluate(n.b) >= 2;
+  function factored(ast, v) {
+    let e = ast;
+    while (e.t === 'neg') e = e.a;
+    const fs = factorsOf(e);
+    if (fs.length < 2 && !(intPow(e) && isSumNode(e.a))) return false;
+    return fs.every((f) => {
+      if (!hasVar(f)) return Number.isFinite(evaluate(f));
+      return irreducible(intPow(f) ? f.a : f, v);
+    });
+  }
+  const FORMS = {
+    exact: (ast) => !some(ast, (m) => m.t === 'num' && m.dec),
+    noAbs: (ast) => !some(ast, (m) => m.t === 'fn' && m.f === 'abs'),
+    simplestRadical,
+    factored,
+  };
+  function check(ast, name, o = {}) {
+    const f = FORMS[name];
+    if (!f) throw new Error(`AP.form.check: unknown form "${name}" (known: ${Object.keys(FORMS).join(', ')})`);
+    let ok = false;
+    try { ok = !!f(ast, o.v || 'x'); } catch (e) { ok = false; }
+    return { ok, msg: ok ? '' : FORM_MSG[name] };
+  }
+
   AP.expr = { parse, evaluate, same, toTex };
+  AP.poly = { coeffs };
+  AP.form = { check };
   if (typeof module !== 'undefined' && module.exports) module.exports = AP;
 })(typeof window !== 'undefined' ? window : globalThis);

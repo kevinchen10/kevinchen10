@@ -98,3 +98,71 @@ test('toTex: true minus signs, \\sqrt{} and \\left|\\right|', () => {
   assert.equal(AP.expr.toTex(P('x^2')), 'x^{2}');
   assert.equal(AP.expr.toTex(P('1/2')), '\\frac{1}{2}');
 });
+
+// ---------------------------------------------------------------- AP.poly and AP.form (answer forms, Chapter 1)
+const Pv = (s, vars = ['x']) => {
+  const r = AP.expr.parse(s, { vars });
+  assert.equal(r.ok, true, `${s} parses: ${r.msg || ''}`);
+  return r.ast;
+};
+const coeffs = (s) => AP.poly.coeffs(Pv(s));
+
+test('AP.poly.coeffs reads the coefficients of a polynomial in x, lowest power first', () => {
+  assert.deepEqual(coeffs('(3x-4)(2x+3)'), [-12, 1, 6]);
+  assert.deepEqual(coeffs('(x+1)^3'), [1, 3, 3, 1]);
+  assert.deepEqual(coeffs('x^2/2'), [0, 0, 0.5]);
+  assert.deepEqual(coeffs('7'), [7]);
+  assert.deepEqual(coeffs('x^8'), [0, 0, 0, 0, 0, 0, 0, 0, 1]);
+  assert.deepEqual(coeffs('2x^3-x'), [0, -1, 0, 2]);
+});
+
+test('AP.poly.coeffs is null for anything that is not a polynomial of degree 8 or less, and never throws', () => {
+  assert.equal(coeffs('√x'), null);
+  assert.equal(coeffs('1/x'), null);
+  assert.equal(coeffs('x^9'), null);
+  assert.equal(coeffs('|x|'), null);
+  assert.equal(coeffs('2^x'), null);
+  assert.equal(AP.poly.coeffs(null), null);
+  assert.equal(AP.poly.coeffs({ t: 'nonsense' }), null);
+  assert.deepEqual(AP.poly.coeffs(Pv('3t^2+1', ['t']), 't'), [1, 0, 3]);
+  assert.equal(AP.poly.coeffs(Pv('x^5'), 'x', { maxDeg: 4 }), null);
+});
+
+const form = (s, name, vars = ['x']) => AP.form.check(Pv(s, vars), name);
+const ok = (s, name, vars) => form(s, name, vars).ok;
+
+test('AP.form.check exact: no number with a decimal point', () => {
+  assert.equal(ok('3/4', 'exact', []), true);
+  assert.equal(ok('3-√5', 'exact', []), true);
+  assert.equal(ok('0.764', 'exact', []), false);
+  assert.equal(ok('(6x-8)(x+1.5)', 'exact'), false);
+  assert.equal(ok('.5', 'exact', []), false);
+  assert.equal(ok('2.0', 'exact', []), false);
+  assert.equal(form('0.764', 'exact', []).msg, 'Right value; now give it exactly, without decimals.');
+  assert.deepEqual(form('3/4', 'exact', []), { ok: true, msg: '' });
+});
+
+test('AP.form.check noAbs: no absolute value bars', () => {
+  assert.equal(ok('3-√5', 'noAbs', []), true);
+  assert.equal(ok('|√5-3|', 'noAbs', []), false);
+  assert.equal(ok('abs(√5-3)', 'noAbs', []), false);
+  assert.equal(form('|√5-3|', 'noAbs', []).msg, 'Right value; now write it without the absolute value bars.');
+});
+
+test('AP.form.check simplestRadical: no square factor under a root, no root in a denominator, like roots combined', () => {
+  for (const s of ['7√3', '√3·7', '8√2', '3√5/5', '3-√5', '√2+√3', '2√6', '5', '√2·√3+1']) assert.equal(ok(s, 'simplestRadical', []), true, s);
+  for (const s of ['√147', '2√3+5√3', '√12+√75', '3/√5', '√8', '√(3·4)', '√2·√3+√6', '1/(1+√2)']) assert.equal(ok(s, 'simplestRadical', []), false, s);
+  assert.equal(form('√147', 'simplestRadical', []).msg, 'Right value; now take every square out of the roots and combine like roots.');
+});
+
+test('AP.form.check factored: a product of factors that cannot be factored further', () => {
+  for (const s of ['(3x-4)(2x+3)', '(2x+3)(3x-4)', '-(4-3x)(2x+3)', '5x(x+3)', '3x^2(x-2)(x+2)', '(x^2+3)(x+2)', '(x+3)^2', '2(x+1)', '-(x+1)(x-1)', '(x^2+x+1)(x-1)'])
+    assert.equal(ok(s, 'factored'), true, s);
+  for (const s of ['6x^2+x-12', '3x^2(x^2-4)', '(2x-4)(2x+3)', '(6x-8)(x+3/2)', 'x^2-9', '(x^2-1)(x+2)', '(2x+6)^2', 'x(x^3-x^2+x-1)', '(x+1)/(x+2)'])
+    assert.equal(ok(s, 'factored'), false, s);
+  assert.equal(form('6x^2+x-12', 'factored').msg, 'Right value; now write it as a product of factors that can’t be factored further.');
+});
+
+test('AP.form.check refuses a form it does not know', () => {
+  assert.throws(() => AP.form.check(Pv('x'), 'tidy'), /unknown form/);
+});
