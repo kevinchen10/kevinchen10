@@ -193,3 +193,83 @@ When the publisher is set, the build writes `ads.txt` at the site root:
 The exact slot styling (matching the site's grey and type), the stand-in script, where the game's
 results screen is detected (the game is a built bundle: inject from `build-site.mjs`, as the "Learn"
 link already is), and the loader's exact form.
+
+## Extension (2026-12-14): more spots, and ads around the daily game
+
+The owner asked for more ad spots and for the daily game to sit in a smaller window with black around it and side
+banners. The proposals were mocked in `lessons/home/playground/ads.html` ("Proposed") and approved as shown. This
+section overrides the goals and non-goals above where they differ ("no ads inside the game", "not on the course view").
+
+### The spots
+
+1. **The game, laptop: side rails.** The game sits in a framed window centered on black, with one ad rail on each
+   side: 160×600 when the window is at least 1100 px wide and 660 px tall, 300×600 from 1600 px wide. Narrower or
+   shorter: no rails, and the game fills the screen as today. The rails are requested once per page load, when the
+   page opens (before a round starts), and stay through all six rounds; they never reload between rounds.
+2. **The game, phone (under 760 px wide): a 320×50 strip above the game**, on the start screen and the results
+   screen only. During the six rounds the strip folds away (its height goes to 0 and the game takes the space), so
+   no ad sits near a button a student taps under time pressure. It is the same ad, shown again on the results
+   screen, never a second request.
+3. **Home, course view (`#/learn`)**: the home slot also shows under the "Open Geometry" button: 728×90 (phone
+   320×100), under a divider with the "Advertisement" label, with the chapter view's rules (only where it fits on a
+   laptop, below on an upright phone, never on a phone held sideways). It is the same layer and the same ad as the
+   chapter view's slot: one request per load.
+4. **Teacher's guide, middle**: a second slot before the section heading nearest the middle of the guide (by
+   height), 728×90 (300×250 under 800 px), labeled, hidden in print.
+5. **Teacher's guide, side rail** on wide screens: 300×600 at 1700 px wide and up, 160×600 from 1400 px, fixed
+   beside the guide's column (it scrolls with nothing), hidden in print and below 1400 px.
+
+Everything else stands: no ads on lessons or the legal pages; none on the home or the game in Teach mode (switching
+to Teach removes them); generic ads everywhere except a guide in Teach mode, whose three slots follow the guide's
+rule; each slot reserves its size before it loads; at least 40 px and a divider between an ad and any button.
+
+### How the game gets its window (my call)
+
+The game is another project's build, copied in as built, and it sizes itself to the viewport. Shrinking it from
+outside (CSS on its root) would break on its next update. So `play/index.html` becomes a small shell page, built by
+`build-site.mjs`, and the game moves to `play/game.html` unchanged except for what `build-site.mjs` already injects:
+
+- The shell is black, holds the rails (laptop) or the strip (phone), and frames `game.html` in a same-origin
+  `<iframe>` sized to the space left. The ads sit in the shell, a top-level page, never inside a frame (AdSense
+  forbids ads in frames).
+- The shell exists only when a game slot (`gameRail` or `gameStrip`) is on. With both off, `play/index.html` is the
+  game exactly as today. In Teach mode the shell's iframe fills the screen and nothing else is on the page.
+- The shell reads the game's progress (start, a round in play, results) from the same-origin frame and the
+  `localStorage` the home's game panel already reads, to fold and unfold the phone strip.
+- Links inside the game that leave it (the "Learn" link, the legal pages) open in the top window (`target="_top"`).
+  The shell focuses the frame on load so keys go to the game.
+- **Headers**: `play/game.html` alone gets `frame-ancestors 'self'` and `X-Frame-Options: SAMEORIGIN` (one new
+  `_headers` rule); every other page keeps `'none'`/`DENY`. The shell gets the ad pages' strict policy; the
+  framed game keeps its own policy, with no ad hosts.
+- Old links to `/play/` keep working (they reach the shell). Direct links to `/play/game.html` show the game alone,
+  with no ads.
+
+### Config
+
+`ads.json` gains four optional slots: `gameRail`, `gameStrip`, `guideMid`, `guideRail` (each `null` or a digit
+string, `null` = off). The course view reuses `home`. A missing key reads as `null`; unknown keys still fail the
+build. The owner creates the four extra ad units in AdSense.
+
+### Words
+
+The privacy page's sentence "The lessons and the game never show ads" becomes: the home page, the daily game and
+the teacher's guides show ads from Google; the lessons never do; neither the home page nor the game shows any while
+a device is in Teach mode. The short version changes to match, and the effective date moves. The ad notice
+stays once per browser.
+
+### Testing (in addition to the above)
+
+- With the test IDs and the stand-in: rails at 1100×700 (160) and 1600×900 (300), none at 1099 wide or 659 tall;
+  the strip on a 390-wide phone at start and results, folded (0 px, game resized) during a round; one ad request
+  per slot per load on the game, across all six rounds; no CSP violation in the shell or the frame.
+- The game plays the same in the frame: a full game run (start, six rounds, results) passes in the shell at a
+  laptop and a phone size, keys reach the game, the "Learn" link leaves the frame.
+- Course view: the slot shows under "Open Geometry" where it fits, the same element as the chapter view's.
+- Guides: the mid slot sits before the middle heading; the rail appears at 1400 and 1700 px; both hidden in print;
+  a guide with ads off is byte-identical to before.
+- Off (no game slot): `dist/quantl` is file-for-file as before.
+
+### Left to the builder
+
+The exact frame margins at each size, the progress signal the shell reads from the game (whatever the game's
+build exposes in its storage), and the strip's fold animation.
