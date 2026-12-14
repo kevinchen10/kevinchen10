@@ -4,7 +4,7 @@
 //
 // FINAL API
 //   AP.answer(ctx, { prompt, answer, lo, hi, hints: [[wrongText, hintText], …], fallback, vars ['x'], form [], formMsg {},
-//                    keys { drop: [], add: [] }, id (the beat's id), preview ('y = ', or '' when vars is []) })
+//                    keys { drop: [], add: [] }, id (the beat's id), preview ('y = ', or '' when vars is []), complex (false) })
 //     -> Promise<{ right: true, tries }>
 //     An HTML block (.ap-ans) in #labels: the prompt, a text box (.ap-ans-in, inputmode="none", so a phone shows no system
 //     keyboard; a laptop types into it as usual), a live KaTeX preview of what parses (or the parse message in gray), the
@@ -16,8 +16,11 @@
 //     answer itself must pass them (else AP.answer throws). formMsg: { name: text } replaces a form's "Right value; now …".
 //     keys: data-key values to take off the keypad (drop) or put on it (add, typed as they are, before ⌫ and Check).
 //     preview: the text in front of the live preview.
+//     complex: true makes a complex answer: the box (and the answer and hints) parse with { vars: [], complex: true }, so i
+//     is the imaginary unit and no letter is read; AP.cx.same judges in place of AP.expr.same (lo and hi are not used);
+//     preview defaults to ''. The keypad gets an i key only from keys: { add: ['i'] } (a laptop types i into the box).
 //     Judging (Enter in the box, or Check): (1) a box that does not parse shows the parse message in gray and judges nothing;
-//     (2) AP.expr.same(input, answer, { lo, hi, v }) and every form passes: a green ✓, the box locks and the promise resolves;
+//     (2) AP.expr.same(input, answer, { lo, hi, v }) (AP.cx.same for a complex answer) and every form passes: a green ✓, the box locks and the promise resolves;
 //     (3) the same value in a form that fails: that form's message in white (the first failing form, in `form` order), no mark,
 //     the box stays open; (4) the same as a hint's wrongText: a red ✗ and that hint in white; (5) anything else: a red ✗ and
 //     fallback.
@@ -77,17 +80,21 @@
   AP.answer = function (ctx, spec) {
     const scene = ctx.scene;
     const store = ctx.store || {};
-    const vars = spec.vars || ['x'], v = vars[0] || 'x';
-    const target = AP.expr.parse(spec.answer, { vars });
+    // a complex answer is a number: i is the imaginary unit, no letters, the real and imaginary parts compared
+    const complex = !!spec.complex;
+    const vars = complex ? [] : spec.vars || ['x'], v = vars[0] || 'x';
+    const parseText = (text) => AP.expr.parse(text, { vars, complex });
+    const target = parseText(spec.answer);
     if (!target.ok) throw new Error(`AP.answer: the answer does not parse: ${spec.answer}`);
     const range = { lo: spec.lo ?? -10, hi: spec.hi ?? 10, v };
+    const same = complex ? (a, b) => AP.cx.same(a, b) : (a, b) => AP.expr.same(a, b, range);
     const forms = spec.form || [];
     for (const f of forms) if (!AP.form.check(target.ast, f, { v }).ok) throw new Error(`AP.answer: the answer ${spec.answer} is not in the form "${f}"`);
     const formMsg = spec.formMsg || {};
     const ledgerId = spec.id ?? ctx.id;
     const lead0 = spec.preview ?? (vars.length ? 'y = ' : '');
     const hints = (spec.hints || []).map(([w, h]) => {
-      const p = AP.expr.parse(w, { vars });
+      const p = parseText(w);
       if (!p.ok) throw new Error(`AP.answer: a hint's wrong answer does not parse: ${w}`);
       return { ast: p.ast, text: h };
     });
@@ -133,7 +140,7 @@
     const LEAD = /^\s*(y|f\s*\(\s*x\s*\))\s*=\s*/i;
     const lead = () => (LEAD.exec(input.value) || [''])[0];
     const body = () => input.value.slice(lead().length);
-    const parsed = () => (body().trim() ? AP.expr.parse(body(), { vars }) : null);
+    const parsed = () => (body().trim() ? parseText(body()) : null);
 
     function render() {
       const p = parsed();
@@ -190,7 +197,7 @@
       const p = parsed();
       if (!p || !p.ok) return;
       tries++;
-      if (AP.expr.same(p.ast, target.ast, range)) {
+      if (same(p.ast, target.ast)) {
         const bad = forms.map((f) => [f, AP.form.check(p.ast, f, { v })]).find(([, r]) => !r.ok);
         if (bad) {
           firstTry('tried');
@@ -206,7 +213,7 @@
         return;
       }
       firstTry('tried');
-      const h = hints.find((x) => AP.expr.same(p.ast, x.ast, range));
+      const h = hints.find((x) => same(p.ast, x.ast));
       say('✗', h ? h.text : spec.fallback || '');
     }
     function setValue(v, caret) {

@@ -545,3 +545,68 @@ for (const vp of ['laptop125', 'phoneSide']) {
     await o.ctx.close();
   });
 }
+
+// ---------------------------------------------------------------- complex answers (1.6): beat "ans-cx", (7 + i)/(1 − i) as a + bi
+for (const vp of ['laptop125', 'phoneSide']) {
+  test(`complex (${vp}): (7 + i)/(1 − i) as a + bi, with forms exact, aPlusBi`, async () => {
+    const o = await openTyped(vp, 'ans-cx');
+    await hinted(o, '7-i', /divides part by part/);
+    assert.equal(await colorOf(o.page, '.ap-ans .ap-mark'), 'rgb(252, 98, 85)', 'a red cross');
+    await hinted(o, '4+4i', /Check i²/);
+    await hinted(o, '3-4i', /conjugate of the bottom/);
+    await formMsg(o, '(6+8i)/2', /^Right value; now write it as one real part plus one imaginary part: a \+ bi\.$/);
+    await formMsg(o, '3.0+4i', /^Right value; now give it exactly, without decimals\.$/);
+    // x is not a letter of a complex answer; the preview has no "y =" and shows the i
+    await o.page.fill('.ap-ans-in', 'x');
+    assert.match(await o.page.evaluate(() => document.querySelector('.ap-ans .ap-prev').textContent), /This answer has no “x” in it/);
+    await o.page.fill('.ap-ans-in', '3+4i');
+    const prev = await o.page.evaluate(() => document.querySelector('.ap-ans .ap-prev .katex-mathml').textContent);
+    assert.match(prev, /^3\+4i/);
+    await rightNow(o, '3+4i');
+    assert.equal(await o.page.evaluate(() => player.guesses()['ans-cx']), 'tried');
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}
+
+test('complex: the parts in either order are right at the first try', async () => {
+  const o = await openTyped('laptop125', 'ans-cx');
+  await rightNow(o, '4i+3');
+  assert.deepEqual(await o.page.evaluate(() => window.__t.result), { right: true, tries: 1 });
+  assert.equal(await o.page.evaluate(() => player.guesses()['ans-cx']), 'right');
+  assert.deepEqual(o.errors, []);
+  await o.ctx.close();
+});
+
+for (const vpName of ['phoneSide', 'phone360']) {
+  test(`complex (${vpName}): keys add i (one key, before ⌫ and Check); 3 + 4 i Check gives a check`, async () => {
+    const o = await openTyped(vpName, 'ans-cx');
+    const keys = await o.page.evaluate(() => [...document.querySelectorAll('.ap-keys [data-key]')].map((k) => k.dataset.key));
+    assert.equal(keys.filter((k) => k === 'i').length, 1);
+    assert.deepEqual(keys.slice(-3), ['i', '⌫', 'check']);
+    for (const k of ['x', 'π', '√', '^']) assert.ok(!keys.includes(k), `no ${k}`);
+    for (const k of ['3', '+', '4', 'i']) await tapKey(o, k);
+    assert.equal(await value(o.page), '3+4i');
+    await tapKey(o, 'check');
+    await o.page.waitForFunction(() => window.__t.result);
+    assert.match(await msg(o.page), /✓/);
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}
+
+test('complex: on a laptop i is typed into the box; teaching mode\'s Show answer fills and judges it', async () => {
+  const o = await openTyped('laptop125', 'ans-cx');
+  await o.page.focus('.ap-ans-in');
+  await o.page.keyboard.type('3+4i');
+  assert.equal(await value(o.page), '3+4i');
+  await o.page.keyboard.press('Enter');
+  await o.page.waitForFunction(() => window.__t.result);
+  await o.ctx.close();
+  const t = await openTyped('laptop125', 'ans-cx', 'teach');
+  await t.page.click('.ap-keys [data-key="show"]');
+  await t.page.waitForFunction(() => window.__t.result);
+  assert.equal(await value(t.page), '3+4i');
+  assert.deepEqual(t.errors, []);
+  await t.ctx.close();
+});

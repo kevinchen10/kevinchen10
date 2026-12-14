@@ -2,16 +2,18 @@
 // lesson.config.json says "course": "ap". Pure: it also loads in Node (module.exports is AP).
 //
 // FINAL API
-//   AP.expr.parse(text, { vars: ['x'] }) -> { ok: true, ast } | { ok: false, at, msg }
+//   AP.expr.parse(text, { vars: ['x'], complex: false }) -> { ok: true, ast } | { ok: false, at, msg }
 //     at: the index in text where the problem is (text.length when something is missing at the end); msg says what is wrong.
 //     Accepted: numbers (2, 0.5, .5), the variables in vars, + - * / ^ and the Unicode − × ÷ · ⋅; implicit multiplication
 //     (2x, 2(x+1), (x+1)(x-1), x√x); sqrt(…), √(…), √x (√ takes the next factor only: √x+3 is √(x)+3, √x^2 is √(x^2));
 //     |…|, abs(…), pi, π, e; sin cos tan asin acos atan ln log (log is base 10). Unary minus sits below ^ (-x^2 is -(x^2));
 //     ^ is right-associative (2^3^2 is 2^9). Scientific notation is not read: 1e-3 is 1·e − 3.
+//     complex: true (and 'i' not in vars) reads the letter i as the imaginary unit, a node {t:'i'}: a factor like a number, so
+//     4i, i√2, 3i/5, (2+i)i and i^3 parse. Without it, i is "This answer has no “i” in it" as before.
 //     AST nodes: {t:'num',v} (dec: true when it was typed with a decimal point) | {t:'var',n} | {t:'op',op,a,b} (op one of + - * / ^) | {t:'neg',a} | {t:'fn',f,a}
-//     (f one of sqrt abs sin cos tan asin acos atan ln log); π and e are {t:'num'} nodes that also carry their name (c).
+//     (f one of sqrt abs sin cos tan asin acos atan ln log) | {t:'i'}; π and e are {t:'num'} nodes that also carry their name (c).
 //   AP.expr.evaluate(ast, { x }) -> number: NaN outside the domain (a square root or logarithm of a negative, a division by
-//     0, any step that is not finite). It never throws.
+//     0, any step that is not finite, any tree with an i: evaluate, same, coeffs and the real forms stay real). It never throws.
 //   AP.expr.toTex(ast) -> KaTeX: true minus signs (U+2212), \sqrt{}, \left|\right|, \frac{}{}, \left(\right).
 //   AP.expr.same(a, b, { lo: -10, hi: 10, n: 40, v: 'x' }) -> boolean: a and b agree as functions. They are sampled at the n
 //     fixed points lo + (hi − lo)·((k + 0.5)/n + 0.0123·sin(k)) (never random). At each point: both finite and within
@@ -22,6 +24,13 @@
 //     into monomial coefficients, rounds each to the nearest integer when within 1e-9, then checks the result against the
 //     expression at v = 0.5, −1.7 and 2.3 (within 1e-9 + 1e-9·|value|). Trailing zeros are dropped (the zero polynomial is
 //     [0]). It never throws.
+//   AP.cx.evaluate(ast) -> [re, im]: [NaN, NaN] outside the domain; never throws. Numbers, π, e, i; + − × ÷ (÷ by 0 is NaN);
+//     a minus; ^ with a whole exponent n, |n| ≤ 64, by repeated multiplication (n < 0: the reciprocal; i^30 is −1 exactly),
+//     else only a real base and a real exponent (Math.pow, as evaluate); √ of a real: ≥ 0 the real root, < 0 i√|v| (the
+//     principal root); √ of a non-real: NaN; |z| the modulus; the other functions only on a real argument. ("Real" allows
+//     an imaginary part of float noise, 1e-12·(1 + |re|).) A variable gives NaN: complex answers are numbers.
+//   AP.cx.same(a, b) -> boolean: both finite, and the real parts and the imaginary parts each within
+//     1e-9 + 1e-7·max(|a|, |b|) (moduli).
 //   AP.form.check(ast, name, { v: 'x' }) -> { ok, msg }: does the answer have the form `name`? msg is '' when ok, else the
 //     "Right value; now …" text (AP.answer shows it in white); oneFraction's depends on what is missing. Names:
 //     'exact'           no number typed with a decimal point.
@@ -41,6 +50,10 @@
 //                       coefficients share no whole-number factor > 1. Its message says what is missing: "… write it as one
 //                       fraction, a single top over a single bottom." or "… cancel the common factor x − 3 from the top and
 //                       the bottom." (the factor named when it has small whole-number coefficients and degree ≤ 4).
+//     'aPlusBi'         the top-level sum has at most two terms (a minus in front belongs to its term): at most one with no i
+//                       (the real part) and at most one with exactly one i, reached from the term's root only through ·, a
+//                       minus and the top of a fraction (4i, 11i/5, (11/5)i, 5i√2, −i); each term with its i read as 1 is a
+//                       real number (so √(−16) and √(−4)·i fail). Either order. (6 + 8i)/2, 3 + 2i + 2i, i², −(3 + 4i) fail.
 //     An unknown name throws.
 (function (root) {
   const AP = root.AP || (root.AP = {});
@@ -51,8 +64,8 @@
   const err = (at, msg) => { const e = new Error(msg); e.at = at; e.parse = true; return e; };
 
   // ------------------------------------------------------------ tokens: { k, v, at }
-  // k: 'num' | 'var' | 'const' | 'fn' | 'root' | 'op' | '(' | ')' | '|' | 'end'
-  function tokenize(text, vars) {
+  // k: 'num' | 'var' | 'const' | 'imag' | 'fn' | 'root' | 'op' | '(' | ')' | '|' | 'end'
+  function tokenize(text, vars, complex) {
     const out = [];
     let i = 0;
     while (i < text.length) {
@@ -78,6 +91,7 @@
         if (w === 'pi') { out.push({ k: 'const', v: Math.PI, c: 'pi', at: i }); i += 2; continue; }
         if (w) { out.push({ k: w === 'sqrt' ? 'root' : 'fn', v: w, at: i }); i += w.length; continue; }
         if (vars.includes(ch)) { out.push({ k: 'var', v: ch, at: i }); i++; continue; }
+        if (complex && ch === 'i') { out.push({ k: 'imag', at: i }); i++; continue; }
         if (ch === 'e') { out.push({ k: 'const', v: Math.E, c: 'e', at: i }); i++; continue; }
         throw err(i, `This answer has no “${ch}” in it${vars.length ? ` (use ${vars.join(', ')})` : ''}`);
       }
@@ -91,7 +105,7 @@
   function parse(text, opts = {}) {
     const vars = opts.vars || ['x'];
     let toks;
-    try { toks = tokenize(String(text), vars); } catch (e) { if (e.parse) return { ok: false, at: e.at, msg: e.message }; throw e; }
+    try { toks = tokenize(String(text), vars, !!opts.complex); } catch (e) { if (e.parse) return { ok: false, at: e.at, msg: e.message }; throw e; }
     let p = 0, absDepth = 0;
     const peek = () => toks[p];
     const next = () => toks[p++];
@@ -104,7 +118,7 @@
       return err(t.at, what ? `Something is missing after “${what}”` : `Something is missing before “${shown(t) || t.k}”`);
     };
     // can this token start a factor (implicit multiplication)? A bar does only outside |…|, where it can't be the closing one.
-    const starts = (t) => t.k === 'num' || t.k === 'var' || t.k === 'const' || t.k === 'fn' || t.k === 'root' || t.k === '(' || (t.k === '|' && absDepth === 0);
+    const starts = (t) => t.k === 'num' || t.k === 'var' || t.k === 'const' || t.k === 'imag' || t.k === 'fn' || t.k === 'root' || t.k === '(' || (t.k === '|' && absDepth === 0);
 
     function expr() {
       let a = term();
@@ -149,6 +163,7 @@
       if (t.k === 'num') { next(); return t.dec ? { t: 'num', v: t.v, dec: true } : { t: 'num', v: t.v }; }
       if (t.k === 'const') { next(); return { t: 'num', v: t.v, c: t.c }; }
       if (t.k === 'var') { next(); return { t: 'var', n: t.v }; }
+      if (t.k === 'imag') { next(); return { t: 'i' }; }
       if (t.k === '(') return group(')');
       if (t.k === '|') { absDepth++; try { return { t: 'fn', f: 'abs', a: group('|') }; } finally { absDepth--; } }
       if (t.k === 'root' || t.k === 'fn') {
@@ -228,6 +243,7 @@
     switch (n.t) {
       case 'num': return n.c === 'pi' ? '\\pi' : n.c === 'e' ? 'e' : numTex(n.v);
       case 'var': return n.n;
+      case 'i': return 'i';
       case 'neg': { const a = toTex(n.a); return MINUS + (isSum(n.a) || n.a.t === 'neg' ? paren(a) : a); }
       case 'fn':
         if (n.f === 'sqrt') return `\\sqrt{${toTex(n.a)}}`;
@@ -292,6 +308,7 @@
     simplestRadical: 'Right value; now take every square out of the roots and combine like roots.',
     factored: 'Right value; now write it as a product of factors that can’t be factored further.',
     oneFraction: 'Right value; now write it as one fraction, a single top over a single bottom.',
+    aPlusBi: 'Right value; now write it as one real part plus one imaginary part: a + bi.',
   };
   const some = (n, pred) => !!n && (pred(n) || (n.a ? some(n.a, pred) : false) || (n.b ? some(n.b, pred) : false));
   const hasVar = (n) => some(n, (m) => m.t === 'var');
@@ -412,12 +429,34 @@
     const words = factorWords(content, g, v);
     return words ? `Right value; now cancel the common factor ${words} from the top and the bottom.` : 'Right value; now cancel the factor that the top and the bottom share.';
   }
+  // aPlusBi: at most one term without i (the real part) and one with exactly one i, reached through ·, a minus and the top
+  // of a fraction only (4i, 11i/5, (11/5)i, 5i√2, −i)
+  const hasI = (n) => some(n, (m) => m.t === 'i');
+  const sumTerms = (n) => (n.t === 'op' && (n.op === '+' || n.op === '-') ? [...sumTerms(n.a), ...sumTerms(n.b)] : [n]);
+  function iPath(n) {
+    if (n.t === 'i') return true;
+    if (n.t === 'neg') return iPath(n.a);
+    if (n.t === 'op' && n.op === '*') return hasI(n.a) ? iPath(n.a) : iPath(n.b);
+    if (n.t === 'op' && n.op === '/') return !hasI(n.b) && iPath(n.a);
+    return false;
+  }
+  // the tree with its i read as 1: a real number when a and b are (√(−4) is not)
+  const iAsOne = (n) => (n.t === 'i' ? { t: 'num', v: 1 } : n.a ? Object.assign({}, n, { a: iAsOne(n.a) }, n.b ? { b: iAsOne(n.b) } : {}) : n);
+  function aPlusBi(ast) {
+    const terms = sumTerms(ast);
+    if (terms.length > 2) return false;
+    const im = terms.filter(hasI);
+    if (im.length > 1 || terms.length - im.length > 1) return false;
+    if (!terms.every((t) => Number.isFinite(evaluate(iAsOne(t))))) return false;
+    return im.every((t) => { let k = 0; some(t, (m) => { if (m.t === 'i') k++; return false; }); return k === 1 && iPath(t); });
+  }
   const FORMS = {
     exact: (ast) => !some(ast, (m) => m.t === 'num' && m.dec),
     noAbs: (ast) => !some(ast, (m) => m.t === 'fn' && m.f === 'abs'),
     simplestRadical,
     factored,
     oneFraction,
+    aPlusBi,
   };
   // a form returns true (ok), false (not ok: its default message) or a string (not ok: that message, which says exactly
   // what is missing)
@@ -430,7 +469,65 @@
     return { ok: false, msg: typeof r === 'string' ? r : FORM_MSG[name] };
   }
 
+  // ------------------------------------------------------------ complex numbers: [re, im]
+  const CNAN = [NaN, NaN];
+  const cfin = (z) => (Number.isFinite(z[0]) && Number.isFinite(z[1]) ? z : CNAN);
+  const cmul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+  function cdiv(a, b) {
+    const d = b[0] * b[0] + b[1] * b[1];
+    if (d === 0) return CNAN;
+    return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d];
+  }
+  // real within float noise
+  const isReal = (z) => Math.abs(z[1]) <= 1e-12 * (1 + Math.abs(z[0]));
+  function cpow(a, b) {
+    if (!isReal(b)) return CNAN;
+    const n = b[0];
+    if (isInt(n) && Math.abs(n) <= 64) {
+      let r = [1, 0];
+      for (let k = 0; k < Math.abs(Math.round(n)); k++) r = cmul(r, a);
+      return n < 0 ? cdiv([1, 0], r) : r;
+    }
+    return isReal(a) ? [Math.pow(a[0], n), 0] : CNAN;
+  }
+  function cev(n) {
+    switch (n.t) {
+      case 'num': return [n.v, 0];
+      case 'i': return [0, 1];
+      case 'neg': { const a = cev(n.a); return [-a[0], -a[1]]; }
+      case 'fn': {
+        const a = cev(n.a);
+        if (Number.isNaN(a[0]) || Number.isNaN(a[1])) return CNAN;
+        if (n.f === 'abs') return [Math.hypot(a[0], a[1]), 0];
+        if (!isReal(a)) return CNAN;
+        if (n.f === 'sqrt') return a[0] < 0 ? [0, Math.sqrt(-a[0])] : [Math.sqrt(a[0]), 0];
+        return [FN[n.f](a[0]), 0];
+      }
+      case 'op': {
+        const a = cev(n.a), b = cev(n.b);
+        if ([...a, ...b].some(Number.isNaN)) return CNAN;
+        if (n.op === '+') return [a[0] + b[0], a[1] + b[1]];
+        if (n.op === '-') return [a[0] - b[0], a[1] - b[1]];
+        if (n.op === '*') return cmul(a, b);
+        if (n.op === '/') return cdiv(a, b);
+        if (n.op === '^') return cpow(a, b);
+        return CNAN;
+      }
+      default: return CNAN; // a variable is not read: complex answers are numbers
+    }
+  }
+  function cxEvaluate(ast) {
+    try { return cfin(cev(ast)).slice(); } catch (e) { return [NaN, NaN]; }
+  }
+  function cxSame(a, b) {
+    const za = cxEvaluate(a), zb = cxEvaluate(b);
+    if (![...za, ...zb].every(Number.isFinite)) return false;
+    const tol = 1e-9 + 1e-7 * Math.max(Math.hypot(za[0], za[1]), Math.hypot(zb[0], zb[1]));
+    return Math.abs(za[0] - zb[0]) <= tol && Math.abs(za[1] - zb[1]) <= tol;
+  }
+
   AP.expr = { parse, evaluate, same, toTex };
+  AP.cx = { evaluate: cxEvaluate, same: cxSame };
   AP.poly = { coeffs };
   AP.form = { check };
   if (typeof module !== 'undefined' && module.exports) module.exports = AP;

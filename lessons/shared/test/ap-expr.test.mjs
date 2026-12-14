@@ -215,3 +215,101 @@ test('AP.form.check oneFraction never throws', () => {
   assert.equal(ok('(x^2+1)/(x^4-1)', 'oneFraction'), false);
   assert.equal(form('(x^2+1)/(x^4-1)', 'oneFraction').msg, 'Right value; now cancel the common factor x² + 1 from the top and the bottom.');
 });
+
+// ---------------------------------------------------------------- complex numbers (1.6): i, AP.cx, aPlusBi
+const cplx = { vars: [], complex: true };
+const C = (s) => {
+  const r = AP.expr.parse(s, cplx);
+  assert.equal(r.ok, true, `${s} parses: ${r.msg || ''}`);
+  return r.ast;
+};
+const cx = (s) => AP.cx.evaluate(C(s));
+const near = (got, want, tol = 1e-12) => {
+  assert.equal(got.length, 2);
+  for (let k = 0; k < 2; k++) assert.ok(Math.abs(got[k] - want[k]) <= tol, `${JSON.stringify(got)} vs ${JSON.stringify(want)}`);
+};
+
+test('parse with complex: true reads i as the imaginary unit, a factor like a number', () => {
+  assert.deepEqual(C('i'), { t: 'i' });
+  for (const s of ['4i', 'i√2', '3i/5', '(2+i)i', 'i^3', '3+4i', '-3-4i', '7/5+(11/5)i', '2i(3-i)']) C(s);
+  near(cx('4i'), [0, 4]);
+  near(cx('i√2'), [0, Math.SQRT2]);
+  near(cx('3i/5'), [0, 0.6]);
+  near(cx('(2+i)i'), [-1, 2]);
+  near(cx('i^3'), [0, -1]);
+  // a variable named i stays a variable; sin and pi are still words
+  const v = AP.expr.parse('2i', { vars: ['i'], complex: true });
+  assert.deepEqual(v.ast.b, { t: 'var', n: 'i' });
+  assert.equal(AP.expr.parse('sin(pi)+i', cplx).ok, true);
+});
+
+test('parse without complex: i is still not a letter of the answer (unchanged)', () => {
+  const r = AP.expr.parse('3+4i', { vars: [] });
+  assert.equal(r.ok, false);
+  assert.equal(r.msg, 'This answer has no “i” in it');
+  assert.equal(AP.expr.parse('3+4i', { vars: ['x'] }).msg, 'This answer has no “i” in it (use x)');
+});
+
+test('evaluate, same and coeffs stay real: a tree with i is NaN', () => {
+  assert.ok(Number.isNaN(AP.expr.evaluate(C('2i'))));
+  assert.ok(Number.isNaN(AP.expr.evaluate(C('i^2'))));
+  assert.equal(AP.expr.same(C('i'), C('i')), false);
+  assert.equal(AP.poly.coeffs(C('i')), null);
+});
+
+test('toTex prints i', () => {
+  assert.equal(AP.expr.toTex(C('3+4i')), '3 + 4i');
+  assert.equal(AP.expr.toTex(C('5i√2')), '5i\\sqrt{2}');
+  assert.equal(AP.expr.toTex(C('2-i')), '2 − i');
+  assert.equal(AP.expr.toTex(C('i^3')), 'i^{3}');
+});
+
+test('AP.cx.evaluate: complex arithmetic (needs-g2 table)', () => {
+  near(cx('(7+i)/(1-i)'), [3, 4]);
+  near(cx('i^30'), [-1, 0], 0);
+  near(cx('i^23'), [0, -1], 0);
+  near(cx('(2+6i)(5-3i)'), [28, 24]);
+  near(cx('√(-16)'), [0, 4]);
+  near(cx('√(-4)·√(-9)'), [-6, 0]);
+  near(cx('i^-1'), [0, -1]);
+  near(cx('(1+i)^2'), [0, 2]);
+  near(cx('|3+4i|'), [5, 0]);
+  near(cx('-(2-3i)'), [-2, 3]);
+  near(cx('2^0.5'), [Math.SQRT2, 0]);
+  near(cx('π+e·i'), [Math.PI, Math.E]);
+});
+
+test('AP.cx.evaluate: NaN outside the domain, and it never throws', () => {
+  for (const s of ['1/(i-i)', '√(1+i)', 'i^0.5', '(-8)^(1/3)', 'sin(i)', '2^i', 'ln(-1)', '0^-1', 'i^65']) {
+    const r = cx(s);
+    assert.ok(Number.isNaN(r[0]) && Number.isNaN(r[1]), `${s}: ${JSON.stringify(r)}`);
+  }
+  const x = AP.cx.evaluate(AP.expr.parse('x+i', { vars: ['x'], complex: true }).ast);
+  assert.ok(Number.isNaN(x[0]) && Number.isNaN(x[1]), 'a variable is not read');
+  assert.doesNotThrow(() => AP.cx.evaluate(null));
+  assert.doesNotThrow(() => AP.cx.evaluate({ t: 'nonsense' }));
+  near(cx('sin(0)+i'), [0, 1]);
+});
+
+test('AP.cx.same compares the real and imaginary parts', () => {
+  const same = (a, b) => AP.cx.same(C(a), C(b));
+  assert.equal(same('3+4i', '4i+3'), true);
+  assert.equal(same('3+4i', '(6+8i)/2'), true);
+  assert.equal(same('3+4i', '3-4i'), false);
+  assert.equal(same('3+4i', '(7+i)/(1-i)'), true);
+  assert.equal(same('3+4i', '3+4.000001i'), false);
+  assert.equal(same('1/(i-i)', '1/(i-i)'), false, 'NaN is never the same');
+  assert.equal(same('-1', 'i^2'), true);
+});
+
+test('AP.form.check aPlusBi: one real part plus one imaginary part (needs-g2 table)', () => {
+  const okc = (s) => AP.form.check(C(s), 'aPlusBi').ok;
+  for (const s of ['3+4i', '4i+3', '3-4i', '-3-4i', '7/5+11i/5', '7/5+(11/5)i', '5i', '-9', 'i', '2-i', '5√2+5i√2', '-i', 'i·4+3', '3+i/2'])
+    assert.equal(okc(s), true, s);
+  for (const s of ['(6+8i)/2', '3+2i+2i', '1+2+4i', '(7+i)/(1-i)', 'i^2+4i+4', '4i·i', '3+4/i', '-(3+4i)', '√(-16)', '|i|', '2(3+4i)', 'i^3', '√(-4)·i', '3+√(-4)'])
+    assert.equal(okc(s), false, s);
+  assert.equal(AP.form.check(C('(6+8i)/2'), 'aPlusBi').msg, 'Right value; now write it as one real part plus one imaginary part: a + bi.');
+  assert.deepEqual(AP.form.check(C('3+4i'), 'aPlusBi'), { ok: true, msg: '' });
+  // exact reads a complex answer's decimal points too
+  assert.equal(AP.form.check(C('3.0+4i'), 'exact').ok, false);
+});

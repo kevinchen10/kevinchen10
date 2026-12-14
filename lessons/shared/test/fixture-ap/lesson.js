@@ -192,6 +192,13 @@
     hints: [['3/(2x-2)', 'That adds the tops and adds the bottoms. Rewrite both over (x + 1)(x − 3) first, then add the tops.']],
     fallback: 'Use the LCD (x + 1)(x − 3): the tops become 2(x − 3) and x + 1. Add them over it.',
   });
+  typed('ans-cx', '\\dfrac{7 + i}{1 - i}', {
+    prompt: 'Write (7 + i)/(1 − i) in the form a + bi.', answer: '3+4i', vars: ['x'], complex: true, form: ['exact', 'aPlusBi'],
+    keys: { drop: ['x', 'π', '√', '^'], add: ['i'] },
+    hints: [['7-i', 'That divides part by part, but a quotient mixes the parts. Multiply top and bottom by 1 + i.'],
+      ['4+4i', 'Check i²: the top is (7 + i)(1 + i) = 7 + 8i + i², and i² = −1, so it’s 6 + 8i.']],
+    fallback: 'Multiply top and bottom by the conjugate of the bottom, 1 + i. The bottom becomes 1² + 1² = 2.',
+  });
 
   window.LESSON = { title: 'AP Fixture', beats };
 })();
