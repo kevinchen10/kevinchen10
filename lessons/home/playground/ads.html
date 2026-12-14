@@ -28,9 +28,12 @@ h1{font-weight:400;font-size:22px;margin:0 8px 0 0}
 .pick button:hover{color:var(--ink);border-color:#555}
 .pick button[aria-pressed=true]{color:#000;background:var(--blue);border-color:var(--blue)}
 .pick .d{width:8px;height:8px;border-radius:50%;background:#ff9ee8;flex:none}
-.pick .d.no{background:none;border:1.5px solid #666}
+.pick .d.no,.cell .d.no{background:none;border:1.5px solid #666}
+.cell .d{background:#ff9ee8}
+.d.pr{background:none!important;border:1.5px dashed #ff9ee8}
+.verdict.prop i{background:none;border:1.5px dashed #ff9ee8}
 .pick button[aria-pressed=true] .d.no{border-color:#000}
-.sep{color:#444;flex:none}
+.sep{color:#444;flex:none;white-space:nowrap}
 .lede{margin:8px 0 0;color:#bbb;font-size:15px}
 .view{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:22px 32px;padding:18px max(3vw,16px,env(safe-area-inset-right,0px)) 40px max(3vw,16px,env(safe-area-inset-left,0px));max-width:1500px;margin:0 auto;align-items:start}
 .shot{position:relative;justify-self:center;width:100%;border:1px solid #333;border-radius:8px;overflow:hidden;background:#000}
@@ -61,7 +64,7 @@ dd{margin:0}
   <div class="row"><h1>Ad placements</h1><span style="color:#bbb;font-size:15px">the site built with ads on; pink stripes stand in for Google's ads</span></div>
   <div class="row"><span class="lab">Place</span><div class="pick" id="pickP"></div></div>
   <div class="row"><span class="lab">Device</span><div class="pick" id="pickD" style="flex:none"></div></div>
-  <p class="lede">Ads show in three places: the home's chapter view, the home after today's game, and every teacher's guide. Never in a lesson, the game or the legal pages, and never on the home in Teach mode.</p>
+  <p class="lede">Ads show in three places: the home's chapter view, the home after today's game, and every teacher's guide. Never in a lesson, the game or the legal pages, and never on the home in Teach mode. The dashed group at the end is proposed and not built: side banners around a smaller game window, a slot on the course view, and two more guide slots.</p>
 </div>
 <div class="view">
   <div class="shot" id="shot"><img id="img" alt=""></div>
@@ -71,7 +74,7 @@ dd{margin:0}
 
 <script>
 {
-const DATA = {"landing-laptop": {"vw": 1366, "vh": 768, "slots": [], "npa": [], "notice": false, "foreign": 0}, "landing-done-laptop": {"vw": 1366, "vh": 768, "slots": [{"name": "game", "x": 807.2, "y": 628.5, "w": 320, "h": 124, "adW": 320, "adH": 100}], "npa": [1], "notice": false, "foreign": 4}, "chapter-laptop": {"vw": 1366, "vh": 768, "slots": [{"name": "chapter", "x": 34, "y": 593.1, "w": 728, "h": 114, "adW": 728, "adH": 90}], "npa": [1], "notice": false, "foreign": 4}, "short-laptop": {"vw": 1280, "vh": 440, "slots": [], "npa": [], "notice": false, "foreign": 0}, "teach-laptop": {"vw": 1366, "vh": 768, "slots": [], "npa": [], "notice": false, "foreign": 0}, "notice-laptop": {"vw": 1366, "vh": 768, "slots": [], "npa": [], "notice": true, "foreign": 0}, "guide-learn-laptop": {"vw": 1366, "vh": 768, "slots": [{"name": "guide", "x": 319, "y": 653.5, "w": 728, "h": 114, "adW": 728, "adH": 90}], "npa": [1], "notice": false, "foreign": 4}, "guide-teach-laptop": {"vw": 1366, "vh": 768, "slots": [{"name": "guide", "x": 319, "y": 653.5, "w": 728, "h": 114, "adW": 728, "adH": 90}], "npa": [0], "notice": false, "foreign": 4}, "lesson-laptop": {"vw": 1366, "vh": 768, "slots": [], "npa": [], "notice": false, "foreign": 0}, "game-laptop": {"vw": 1366, "vh": 768, "slots": [], "npa": [], "notice": false, "foreign": 0}, "privacy-laptop": {"vw": 1366, "vh": 768, "slots": [], "npa": [], "notice": false, "foreign": 0}, "landing-phone": {"vw": 390, "vh": 844, "slots": [], "npa": [], "notice": false, "foreign": 0}, "landing-done-phone": {"vw": 390, "vh": 844, "slots": [{"name": "game", "x": 16, "y": 636.9, "w": 320, "h": 124, "adW": 320, "adH": 100}], "npa": [1], "notice": false, "foreign": 4}, "chapter-phone": {"vw": 390, "vh": 844, "slots": [{"name": "chapter", "x": 16, "y": 719.8, "w": 320, "h": 124, "adW": 320, "adH": 100}], "npa": [1], "notice": false, "foreign": 4}, "teach-phone": {"vw": 390, "vh": 844, "slots": [], "npa": [], "notice": false, "foreign": 0}, "notice-phone": {"vw": 390, "vh": 844, "slots": [], "npa": [], "notice": true, "foreign": 0}, "guide-learn-phone": {"vw": 390, "vh": 844, "slots": [{"name": "guide", "x": 45, "y": 569.9, "w": 300, "h": 274, "adW": 300, "adH": 250}], "npa": [1], "notice": false, "foreign": 4}, "guide-teach-phone": {"vw": 390, "vh": 844, "slots": [{"name": "guide", "x": 45, "y": 569.9, "w": 300, "h": 274, "adW": 300, "adH": 250}], "npa": [0], "notice": false, "foreign": 4}, "lesson-phone": {"vw": 390, "vh": 844, "slots": [], "npa": [], "notice": false, "foreign": 0}, "game-phone": {"vw": 390, "vh": 844, "slots": [], "npa": [], "notice": false, "foreign": 0}, "privacy-phone": {"vw": 390, "vh": 844, "slots": [], "npa": [], "notice": false, "foreign": 0}};
+const DATA = {"landing-laptop": {"vw": 1366, "vh": 768, "slots": [], "npa": [], "notice": false, "foreign": 0}, "landing-done-laptop": {"vw": 1366, "vh": 768, "slots": [{"name": "game", "x": 807.2, "y": 628.5, "w": 320, "h": 124, "adW": 320, "adH": 100}], "npa": [1], "notice": false, "foreign": 4}, "chapter-laptop": {"vw": 1366, "vh": 768, "slots": [{"name": "chapter", "x": 34, "y": 593.1, "w": 728, "h": 114, "adW": 728, "adH": 90}], "npa": [1], "notice": false, "foreign": 4}, "short-laptop": {"vw": 1280, "vh": 440, "slots": [], "npa": [], "notice": false, "foreign": 0}, "teach-laptop": {"vw": 1366, "vh": 768, "slots": [], "npa": [], "notice": false, "foreign": 0}, "notice-laptop": {"vw": 1366, "vh": 768, "slots": [], "npa": [], "notice": true, "foreign": 0}, "guide-learn-laptop": {"vw": 1366, "vh": 768, "slots": [{"name": "guide", "x": 319, "y": 653.5, "w": 728, "h": 114, "adW": 728, "adH": 90}], "npa": [1], "notice": false, "foreign": 4}, "guide-teach-laptop": {"vw": 1366, "vh": 768, "slots": [{"name": "guide", "x": 319, "y": 653.5, "w": 728, "h": 114, "adW": 728, "adH": 90}], "npa": [0], "notice": false, "foreign": 4}, "lesson-laptop": {"vw": 1366, "vh": 768, "slots": [], "npa": [], "notice": false, "foreign": 0}, "game-laptop": {"vw": 1366, "vh": 768, "slots": [], "npa": [], "notice": false, "foreign": 0}, "privacy-laptop": {"vw": 1366, "vh": 768, "slots": [], "npa": [], "notice": false, "foreign": 0}, "landing-phone": {"vw": 390, "vh": 844, "slots": [], "npa": [], "notice": false, "foreign": 0}, "landing-done-phone": {"vw": 390, "vh": 844, "slots": [{"name": "game", "x": 16, "y": 636.9, "w": 320, "h": 124, "adW": 320, "adH": 100}], "npa": [1], "notice": false, "foreign": 4}, "chapter-phone": {"vw": 390, "vh": 844, "slots": [{"name": "chapter", "x": 16, "y": 719.8, "w": 320, "h": 124, "adW": 320, "adH": 100}], "npa": [1], "notice": false, "foreign": 4}, "teach-phone": {"vw": 390, "vh": 844, "slots": [], "npa": [], "notice": false, "foreign": 0}, "notice-phone": {"vw": 390, "vh": 844, "slots": [], "npa": [], "notice": true, "foreign": 0}, "guide-learn-phone": {"vw": 390, "vh": 844, "slots": [{"name": "guide", "x": 45, "y": 569.9, "w": 300, "h": 274, "adW": 300, "adH": 250}], "npa": [1], "notice": false, "foreign": 4}, "guide-teach-phone": {"vw": 390, "vh": 844, "slots": [{"name": "guide", "x": 45, "y": 569.9, "w": 300, "h": 274, "adW": 300, "adH": 250}], "npa": [0], "notice": false, "foreign": 4}, "lesson-phone": {"vw": 390, "vh": 844, "slots": [], "npa": [], "notice": false, "foreign": 0}, "game-phone": {"vw": 390, "vh": 844, "slots": [], "npa": [], "notice": false, "foreign": 0}, "privacy-phone": {"vw": 390, "vh": 844, "slots": [], "npa": [], "notice": false, "foreign": 0}, "p-game-start-laptop": {"vw": 1366, "vh": 768, "slots": [{"name": "proposed", "x": 23, "y": 96, "w": 160, "h": 600, "adW": 160, "adH": 600}, {"name": "proposed", "x": 1183, "y": 96, "w": 160, "h": 600, "adW": 160, "adH": 600}], "npa": [], "notice": false, "foreign": 0}, "p-game-round-laptop": {"vw": 1366, "vh": 768, "slots": [{"name": "proposed", "x": 23, "y": 96, "w": 160, "h": 600, "adW": 160, "adH": 600}, {"name": "proposed", "x": 1183, "y": 96, "w": 160, "h": 600, "adW": 160, "adH": 600}], "npa": [], "notice": false, "foreign": 0}, "p-game-results-laptop": {"vw": 1366, "vh": 768, "slots": [{"name": "proposed", "x": 23, "y": 96, "w": 160, "h": 600, "adW": 160, "adH": 600}, {"name": "proposed", "x": 1183, "y": 96, "w": 160, "h": 600, "adW": 160, "adH": 600}], "npa": [], "notice": false, "foreign": 0}, "p-game-start-wide": {"vw": 1920, "vh": 1080, "slots": [{"name": "proposed", "x": 31, "y": 252, "w": 300, "h": 600, "adW": 300, "adH": 600}, {"name": "proposed", "x": 1589, "y": 252, "w": 300, "h": 600, "adW": 300, "adH": 600}], "npa": [], "notice": false, "foreign": 0}, "p-game-start-phone": {"vw": 390, "vh": 844, "slots": [{"name": "proposed", "x": 35, "y": 32, "w": 320, "h": 50, "adW": 320, "adH": 50}], "npa": [], "notice": false, "foreign": 0}, "p-game-round-phone": {"vw": 390, "vh": 844, "slots": [], "npa": [], "notice": false, "foreign": 0}, "p-game-results-phone": {"vw": 390, "vh": 844, "slots": [{"name": "proposed", "x": 35, "y": 32, "w": 320, "h": 50, "adW": 320, "adH": 50}], "npa": [], "notice": false, "foreign": 0}, "p-course-laptop": {"vw": 1366, "vh": 768, "slots": [{"name": "proposed", "x": 244.8, "y": 626.9, "w": 728, "h": 90, "adW": 728, "adH": 90}], "npa": [], "notice": false, "foreign": 0}, "p-course-phone": {"vw": 390, "vh": 844, "slots": [{"name": "proposed", "x": 35, "y": 723.5, "w": 320, "h": 100, "adW": 320, "adH": 100}], "npa": [], "notice": false, "foreign": 0}, "p-guide-mid-laptop": {"vw": 1366, "vh": 768, "slots": [{"name": "proposed", "x": 179, "y": 351.3, "w": 728, "h": 90, "adW": 728, "adH": 90}], "npa": [], "notice": false, "foreign": 0}, "p-guide-mid-phone": {"vw": 390, "vh": 844, "slots": [{"name": "proposed", "x": 16, "y": 309, "w": 300, "h": 250, "adW": 300, "adH": 250}], "npa": [], "notice": false, "foreign": 0}, "p-guide-rail-wide": {"vw": 1920, "vh": 1080, "slots": [{"name": "proposed", "x": 1512, "y": 144, "w": 300, "h": 600, "adW": 300, "adH": 600}], "npa": [], "notice": false, "foreign": 0}};
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PLACES = [
@@ -100,14 +103,40 @@ const PLACES = [
   { id: 'lesson', name: 'Lesson', ad: false, why: 'Lessons carry no ad code and make no request to any other site.' },
   { id: 'game', name: 'Daily game', ad: false, why: 'The game page carries no ad code and makes no request to any other site.' },
   { id: 'privacy', name: 'Privacy and terms', ad: false, why: 'The legal pages carry no ad code. The privacy policy describes the ads and their effective date.' },
+  { id: 'p-game-start', name: 'Game: start screen', proposed: true,
+    where: { laptop: 'The game shrinks into a framed window in the middle; black fills the rest, with a tall banner on each side.', wide: 'Same layout; from 1600 px wide the side banners grow to 300 × 600.', phone: 'A phone has no room at the sides, so a short banner sits above the game instead.' },
+    size: { laptop: '160 × 600 on each side (1100 px wide or more)', wide: '300 × 600 on each side (1600 px wide or more)', phone: '320 × 50 above the game' },
+    kind: 'Generic', when: 'Filled once when the game page opens. The same two ads stay for the whole visit: no new request between rounds.',
+    hides: 'Narrower than 1100 px or shorter than 660 px: the side banners go and the phone strip takes over. Never in Teach mode.' },
+  { id: 'p-game-round', name: 'Game: during a round', proposed: true,
+    where: { laptop: 'The side banners stay put while a round is played; nothing moves inside the game window.', phone: 'None. The strip folds away when Start is tapped, so the whole screen is the game.' },
+    size: { laptop: '160 × 600 on each side', phone: 'no ad' },
+    kind: 'Generic', when: 'Laptop: the banners from the start screen, unchanged.', hides: 'Phone: hidden for all six rounds. Rounds are drag and tap; an ad next to the Skip and Submit buttons invites accidental taps, which Google counts against the site.' },
+  { id: 'p-game-results', name: 'Game: results', proposed: true,
+    where: { laptop: 'The side banners, unchanged.', phone: 'The 320 × 50 strip comes back above the results.' },
+    size: { laptop: '160 × 600 on each side', phone: '320 × 50 above the game' },
+    kind: 'Generic', when: 'After the sixth round.', hides: 'Same rules as the start screen.' },
+  { id: 'p-course', name: 'Home: course view', proposed: true,
+    where: { laptop: 'Under the subject panel, below “Open Geometry”, 40 px of clear space above its label: the same rules as the chapter view.', phone: 'Under “Open Geometry”, centered.' },
+    size: { laptop: '728 × 90', phone: '320 × 100' },
+    kind: 'Generic', when: 'Opening the Learn page (the line of subjects).', hides: 'Teach mode; a short window.' },
+  { id: 'p-guide-mid', name: 'Guide: second slot mid-guide', proposed: true,
+    where: { laptop: 'Before the section heading nearest the middle of the guide, so a long guide gets a second ad halfway. Always between sections, never inside a script table.', phone: 'Same place.' },
+    size: { laptop: '728 × 90', phone: '300 × 250' },
+    kind: 'Same as the guide’s first slot: generic in Learn, personalized in Teach.', when: 'Guides taller than about three screens (every guide today is).', hides: 'When printed.' },
+  { id: 'p-guide-rail', name: 'Guide: side rail on wide screens', proposed: true,
+    where: { wide: 'A tall banner to the right of the guide’s text. It stays in view as the teacher scrolls.' },
+    size: { wide: '300 × 600 (1700 px wide or more); 160 × 600 from 1400 px' },
+    kind: 'Same as the guide’s first slot.', when: 'Guide windows wide enough to leave the text column at its full width.', hides: 'Narrower windows; when printed.' },
 ];
 const st = { p: 'chapter', d: 'laptop' };
+const DEVS = ['laptop', 'wide', 'phone'], DEVN = { laptop: 'Laptop', wide: 'Wide monitor', phone: 'Phone' };
 const key = (p = st.p, d = st.d) => `${p}-${d}`;
 const has = (p, d) => !!DATA[key(p, d)];
 
 function show() {
   const P = PLACES.find(x => x.id === st.p);
-  if (!has(st.p, st.d)) st.d = 'laptop';
+  if (!has(st.p, st.d)) st.d = DEVS.find(d => has(st.p, d));
   const m = DATA[key()], s = m.slots[0];
   const shot = $('#shot'); shot.className = 'shot ' + st.d;
   $('#img').src = `ads-shots/${key()}.jpg`; $('#img').alt = `${P.name} on a ${st.d}`;
@@ -115,11 +144,17 @@ function show() {
   for (const x of m.slots) {
     const b = document.createElement('div'); b.className = 'box';
     Object.assign(b.style, { left: x.x / m.vw * 100 + '%', top: x.y / m.vh * 100 + '%', width: x.w / m.vw * 100 + '%', height: x.h / m.vh * 100 + '%' });
-    b.innerHTML = `<span class="tag">${esc(x.name)} slot · ${x.adW} × ${x.adH}</span>`;
+    b.innerHTML = `<span class="tag"${x.x + x.w / 2 > m.vw * 0.6 ? ' style="left:auto;right:0"' : ''}>${esc(x.name)} slot · ${x.adW} × ${x.adH}</span>`;
     shot.appendChild(b);
   }
   const npa = m.npa.length ? (m.npa.every(v => v === 1) ? 'generic (requestNonPersonalizedAds = 1)' : 'personalized allowed (no non-personalized flag)') : '';
-  $('#facts').innerHTML = P.ad
+  const pick = v => typeof v === 'object' ? (v[st.d] || '') : v;
+  $('#facts').innerHTML = P.proposed
+    ? `<h2>${esc(P.name)}</h2><p class="verdict prop"><i></i>Proposed: not built yet</p><dl>
+        <dt>Where</dt><dd>${esc(pick(P.where))}</dd><dt>Size</dt><dd>${esc(pick(P.size))}</dd><dt>Ads</dt><dd>${esc(P.kind)}</dd>
+        <dt>Shows</dt><dd>${esc(P.when)}</dd><dt>Hides</dt><dd>${esc(P.hides)}</dd></dl>
+        <p class="proof">A mock: the real page with a stand-in placed where the slot would go${m.slots.length ? '' : ' (no slot on this device)'}.</p>`
+    : P.ad
     ? `<h2>${esc(P.name)}</h2><p class="verdict"><i></i>Ad shown</p><dl>
         <dt>Where</dt><dd>${esc(P.where)}</dd><dt>Size</dt><dd>${esc(P.size(s))}</dd><dt>Ads</dt><dd>${esc(P.kind)}</dd>
         <dt>Shows</dt><dd>${esc(P.when)}</dd><dt>Hides</dt><dd>${esc(P.hides)}</dd></dl>
@@ -130,11 +165,12 @@ function show() {
   document.querySelectorAll('#pickD button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.k === st.d); b.disabled = !has(st.p, b.dataset.k); b.style.opacity = b.disabled ? .35 : 1; });
   document.querySelectorAll('.cell').forEach(c => c.setAttribute('aria-current', c.dataset.k === st.p));
 }
-const ads = PLACES.filter(p => p.ad), none = PLACES.filter(p => !p.ad);
-const btn = p => `<button type="button" data-k="${p.id}"><span class="d${p.ad ? '' : ' no'}"></span>${esc(p.name)}</button>`;
-$('#pickP').innerHTML = ads.map(btn).join('') + '<span class="sep">|</span>' + none.map(btn).join('');
-$('#pickD').innerHTML = ['laptop', 'phone'].map(d => `<button type="button" data-k="${d}">${d[0].toUpperCase() + d.slice(1)}</button>`).join('');
-$('#grid').innerHTML = PLACES.map(p => `<button class="cell" type="button" data-k="${p.id}"><img src="ads-shots/${p.id}-laptop.jpg" alt="" loading="lazy"><span><span class="d${p.ad ? '' : ' no'}" style="width:8px;height:8px;border-radius:50%;flex:none;${p.ad ? 'background:#ff9ee8' : 'border:1.5px solid #666'}"></span>${esc(p.name)}</span></button>`).join('');
+const ads = PLACES.filter(p => p.ad), none = PLACES.filter(p => !p.ad && !p.proposed), prop = PLACES.filter(p => p.proposed);
+const dot = p => p.proposed ? ' pr' : p.ad ? '' : ' no';
+const btn = p => `<button type="button" data-k="${p.id}"><span class="d${dot(p)}"></span>${esc(p.name)}</button>`;
+$('#pickP').innerHTML = ads.map(btn).join('') + '<span class="sep">|</span>' + none.map(btn).join('') + '<span class="sep">|</span><span class="sep" style="color:#bbb;font-size:14px">Proposed</span>' + prop.map(btn).join('');
+$('#pickD').innerHTML = DEVS.map(d => `<button type="button" data-k="${d}">${DEVN[d]}</button>`).join('');
+$('#grid').innerHTML = PLACES.map(p => `<button class="cell" type="button" data-k="${p.id}"><img src="ads-shots/${p.id}-${DEVS.find(d => has(p.id, d))}.jpg" alt="" loading="lazy"><span><span class="d${dot(p)}" style="width:8px;height:8px;border-radius:50%;flex:none"></span>${esc(p.name)}</span></button>`).join('');
 $('#pickP').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.p = b.dataset.k; show(); } });
 $('#pickD').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) { st.d = b.dataset.k; show(); } });
 $('#grid').addEventListener('click', e => { const b = e.target.closest('.cell'); if (b) { st.p = b.dataset.k; show(); scrollTo({ top: 0, behavior: 'smooth' }); } });
