@@ -59,7 +59,7 @@
       { wrong: '"Identical means the goods are physically the same."',
         say: 'Identical (standardized) means buyers treat them as the same: buyers decide. Gas stations sell the same gas, but a station at your exit differs from one ten miles away.' },
       { wrong: '"Free entry and exit is optional for perfect competition."',
-        say: 'AP treats free entry and exit as a feature of perfect competition; some textbooks call it only usual, so accept it as a defining feature.' },
+        say: 'AP treats free entry and exit as a defining feature of perfect competition: it is what drives economic profit to zero in the long run.' },
     ],
     screens: {
       neighbors: 'Our sketch: two farm plots with rows of tomato plants, a dashed fence between them, two crates above each, and a gray belt carrying them to one store outline labeled "grocery chain".',
