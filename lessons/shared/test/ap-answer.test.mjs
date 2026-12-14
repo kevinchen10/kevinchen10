@@ -163,6 +163,28 @@ test('a parse problem shows in gray without judging; Check waits until the answe
   await o.ctx.close();
 });
 
+test('a typed "y =" (or "f(x) =") in front of the formula is read as part of the answer, not as a parse problem', async () => {
+  const o = await open('laptop125');
+  await o.page.click('.ap-ans-in');
+  await o.page.keyboard.type('f(x) = 2-√(x-3)');
+  assert.equal(await o.page.evaluate(() => document.querySelector('.ap-ans .ap-prev').classList.contains('bad')), false, 'f(x) = parses');
+  await o.page.keyboard.press('Enter');
+  assert.match(await msg(o.page), /What number inside makes √\( \) zero there\?/, 'judged: the hint');
+  // ± negates the formula after "y =", not the "y =" itself, and a second press takes it off again
+  await o.page.fill('.ap-ans-in', 'y = x');
+  await tapKey(o, '±');
+  assert.equal(await value(o.page), 'y = −(x)');
+  await tapKey(o, '±');
+  assert.equal(await value(o.page), 'y = x');
+  await o.page.fill('.ap-ans-in', 'y = 2 − √(x + 3)');
+  assert.equal(await o.page.evaluate(() => document.querySelector('.ap-ans .ap-prev').classList.contains('bad')), false, 'y = parses');
+  await o.page.keyboard.press('Enter');
+  await o.page.waitForFunction(() => window.__t.result);
+  assert.deepEqual(await o.page.evaluate(() => window.__t.result), { right: true, tries: 2 });
+  assert.deepEqual(o.errors, []);
+  await o.ctx.close();
+});
+
 test('teaching mode: Show answer fills the box and judges it', async () => {
   const o = await open('laptop125', 'teach');
   await o.page.click('.ap-keys [data-key="show"]');

@@ -11,7 +11,7 @@
 //     √ types "√(", ± wraps the whole answer in −( … ) or takes that wrap off again, ⌫ deletes before the caret.
 //     Judging (Enter in the box, or Check): right if AP.expr.same(input, answer, { lo, hi }): a green ✓, the box locks and the
 //     promise resolves. Same as a hint's wrongText: a red ✗ and that hint in white. Anything else: a red ✗ and fallback.
-//     A box that does not parse is never judged. Keys typed in the box stay in it (AP.keepKeys): ←/→ move the caret,
+//     A leading "y =" or "f(x) =" is allowed and ignored. A box that does not parse is never judged. Keys typed in the box stay in it (AP.keepKeys): ←/→ move the caret,
 //     Space types a space, Enter judges; none of them reaches the player.
 //     The promise also carries, at once:
 //       insets: { right } (a laptop or a phone held sideways: a side panel at the stage's right, inside the edge zone) or
@@ -102,7 +102,11 @@
     // ------------------------------------------------------------ state
     let tries = 0, locked = false, resolveP;
     const promise = new Promise((r) => { resolveP = r; });
-    const parsed = () => (input.value.trim() ? AP.expr.parse(input.value) : null);
+    // a learner may write the whole equation: a leading "y =" or "f(x) =" is part of the answer, not a parse problem
+    const LEAD = /^\s*(y|f\s*\(\s*x\s*\))\s*=\s*/i;
+    const lead = () => (LEAD.exec(input.value) || [''])[0];
+    const body = () => input.value.slice(lead().length);
+    const parsed = () => (body().trim() ? AP.expr.parse(body()) : null);
 
     function render() {
       const p = parsed();
@@ -164,9 +168,10 @@
       let a = input.selectionStart ?? v.length;
       const b = input.selectionEnd ?? v.length;
       if (k === '±') {
-        const inner = unwrapNeg(v);
-        if (inner != null) setValue(inner);
-        else if (v.trim()) setValue(`${MINUS}(${v})`);
+        const pre = lead(), rest = v.slice(pre.length);
+        const inner = unwrapNeg(rest);
+        if (inner != null) setValue(pre + inner);
+        else if (rest.trim()) setValue(`${pre}${MINUS}(${rest})`);
         return;
       }
       if (k === '⌫') {
