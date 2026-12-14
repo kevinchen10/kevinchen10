@@ -29,8 +29,6 @@
     twoPlane: { x: [-1, 12], y: [-1, 8.5] }, twoBox: [-1.6, -2.6, 12.6, 8.8],
     // any segment: the plane widens
     anyPlane: { x: [-6, 9], y: [-5, 7] }, anyBox: [-6.6, -5.6, 9.6, 7.6], anyBounds: [-5.5, -4.5, 8.5, 6.5],
-    // halving one end: the segment from (3, −6) to (4, −7)
-    H1: [3, -6], H2: [4, -7], Hhalf: [2, -3.5], Hmid: [3.5, -6.5], halfPlane: { x: [-1, 6], y: [-8, 1] }, halfBox: [-1.6, -8.6, 6.6, 1.6],
     // your turn: the circle with center C(1, −2) through E(5, −4); F the other end of the diameter; (3, −3) the tempting answer
     C: [1, -2], E: [5, -4], F: [-3, 0], Y: [3, -3], R2: 20, ytPlane: { x: [-5, 7], y: [-7, 3] }, ytBox: [-5.6, -7.6, 7.6, 3.6],
     // on a phone the plane and its box hug the circle (x from −3.5 to 5.5, y from −6.5 to 2.5), with room on the left for F's name

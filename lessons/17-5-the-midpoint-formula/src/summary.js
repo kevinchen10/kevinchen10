@@ -20,7 +20,7 @@
     keep: [
       `The midpoint of P<sub>1</sub>(<span class="c-gold">${x1}</span>, <span class="c-pink">${y1}</span>) and P<sub>2</sub>(<span class="c-gold">${x2}</span>, <span class="c-pink">${y2}</span>) averages the ends: average the <span class="c-gold">x</span>’s, average the <span class="c-pink">y</span>’s. The wire from A(0, 0) to B(<span class="c-gold">54</span>, <span class="c-pink">45</span>) has its midpoint at <span class="c-teal">(27, 22.5)</span>.`,
       `Why it works: on one line, <span class="c-peri">P<sub>1</sub>M = MP<sub>2</sub></span> becomes <span class="c-gold"><i>x</i> − ${x1} = ${x2} − <i>x</i></span>. On a slant, AAS-congruent triangles and two rectangles copy the equal halves down to the x-axis as <span class="c-gold">RS = ST</span>.`,
-      'Halving one end’s coordinates gives the midpoint only when the other end is (0, 0). From (3, −6) to (4, −7), the midpoint is <span class="c-teal">(3.5, −6.5)</span>, not (2, −3.5).',
+      'Halving one end’s coordinates gives the midpoint only when the other end is (0, 0). On the wire A is the origin, so the midpoint <span class="c-teal">(27, 22.5)</span> is half of B(54, 45).',
       'Given the midpoint and one end, take the step from that end to the midpoint once more: E(5, −4) to C(1, −2) is 4 left and 2 up, so F is <span class="c-teal">(−3, 0)</span>.',
     ],
     hero: {
@@ -75,14 +75,12 @@
       { title: 'Drop the points to the x-axis', beat: 'plane-need', still: 'feet' },
       { title: 'Congruent triangles, equal runs', beat: 'around', still: 's-mid' },
       { title: 'Average the x’s, average the y’s', beat: 'same-y', still: 'card' },
-      { title: 'When halving works', beat: 'half-rule' },
       { title: 'Your turn: the far end of a diameter', beat: 'your-turn', still: 'your-turn-why' },
     ],
     guesses: [
       { beat: 'halfway-guess', q: 'Midpoint of the wire', opts: { half: '(27, 22.5)', x: '(27, 45)', y: '(54, 22.5)' }, right: 'half', see: 'resolve' },
       { beat: 'idea', q: 'Is S the midpoint of RT?', opts: { yes: 'Yes, S is halfway', no: 'No, S is off-center', dep: 'It depends on the slant' }, right: 'yes', see: 's-mid' },
       { beat: 'aas-guess', q: 'Test for △P₁UM ≅ △MVP₂', opts: { aas: 'Two angles and a side: AAS', asa: 'Two angles, side between: ASA', sss: 'All three sides: SSS' }, right: 'aas' },
-      { beat: 'half-rule', q: 'Does halving one end give the midpoint?', opts: { origin: 'Only if the other end is (0, 0)', always: 'Yes, always', never: 'No, never' }, right: 'origin' },
       { beat: 'your-turn', q: 'Your turn: the other end F', opts: { f: '(−3, 0)', mid: '(3, −3)', neg: '(−5, 4)', sum: '(6, −6)' }, right: 'f', see: 'your-turn-why' },
     ],
   };
