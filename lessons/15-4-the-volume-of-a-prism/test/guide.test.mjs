@@ -48,9 +48,10 @@ test('guide: every beat appears once in the script table, in order, with a scree
 test('guide: names the lesson\'s own numbers and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
-  for (const s of ['telephone booth', '3 · 3 · 7 = 63', '63 ÷ 22 ≈ 2.86', '2.5 · 2 · 1.5 = 7.5', 'V = lwh', 'V = Bh', 'about 5.59', 'B = 12', 'V = 60',
+  for (const s of ['telephone booth', '3 · 3 · 7 = 63', '63 ÷ 22 ≈ 2.86', '20 · 10 · 15 = 3,000', 'V = lwh', 'V = Bh', 'about 5.59', 'B = 12', 'V = 60',
     'Cavalieri', 'e³', '1,728', '144', 'Box Volume Postulate', 'Prism Volume Postulate']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, /\x6aacobs|\x68arold|exercise \d/i);
+  assert.doesNotMatch(text, /2\.5 · 2 · 1\.5|7\.5|9 · 5 = 45|legs 3 and 6/);
   assert.equal(await page.$$eval('#concepts li', (e) => e.length), 10);
   await ctx.close();
 });
