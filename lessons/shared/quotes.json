@@ -894,5 +894,13 @@
     "attributed": false,
     "ask": "In 6x² + x − 12, which term is al-Khwarizmi's square, which his root, and which his simple number?",
     "answer": "6x² is the square term, x the root term (x is the 'root' whose square is x²), and −12 the simple number. Sorting terms by their power is how we add, multiply and factor polynomials."
+  },
+  "ap-01-6-complex-numbers": {
+    "text": "In this manner we are led to the idea of numbers, which from their nature are impossible; and therefore they are usually called imaginary quantities, because they exist merely in the imagination.",
+    "who": "Leonhard Euler (1707–1783)",
+    "source": "Elements of Algebra, 1770, Part I, Section I, Chapter XIII, §143 (trans. John Hewlett, 1822)",
+    "attributed": false,
+    "ask": "Euler called √−4 'impossible', yet he computed with it. What do we know about √−4 that lets us compute with it?",
+    "answer": "That it is a number whose square is −4. With i² = −1 it is 2i, since (2i)² = 4i² = −4. Knowing how a number multiplies is enough to compute with it, imaginary or not."
   }
 }
