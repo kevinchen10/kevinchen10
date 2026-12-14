@@ -227,16 +227,73 @@ try {
     await ctx.close();
   }
 
-  // the guides: after the guide; generic in Learn, personalized allowed in Teach; not printed
+  // the guides: after the guide, before the section heading nearest the middle, and a rail on wide screens;
+  // generic in Learn, personalized allowed in Teach; none printed
+  const GUIDE = 'learn/09-3-triangles/guide.html';
+  const midInfo = page => page.evaluate(() => {
+    const g = document.getElementById('guide'), m = document.querySelector('.qa-slot[data-slot="guideMid"]');
+    if (!g || !m) return null;
+    const secs = [...g.querySelectorAll(':scope > section')].slice(1);
+    const gr = g.getBoundingClientRect(), mid = gr.top + gr.height / 2;
+    const want = secs.reduce((b, s) => (Math.abs(s.getBoundingClientRect().top - mid) < Math.abs(b.getBoundingClientRect().top - mid) ? s : b), secs[0]);
+    const r = m.getBoundingClientRect(), ins = m.querySelector('ins');
+    return { parent: m.parentElement === g, before: m.nextElementSibling === want, id: want && want.id, w: ins ? parseInt(ins.style.width, 10) : 0, h: ins ? parseInt(ins.style.height, 10) : 0, gap: want.getBoundingClientRect().top - r.bottom };
+  });
+  const sortStub = st => JSON.stringify([...st].sort((a, b) => a.slot.localeCompare(b.slot)));
   for (const [mode, npa] of [['learn', 1], ['teach', 0]]) {
-    const { ctx, page } = await open('learn/09-3-triangles/guide.html', { mode, wait: 4500 });
+    const { ctx, page } = await open(GUIDE, { mode, wait: 4500 });
     const s = await slots(page), st = await stub(page);
-    const after = await page.evaluate(() => { const m = document.getElementById('guide'), s = document.querySelector('.qa-slot'); return !!(m && s && m.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING && s.getBoundingClientRect().top >= m.getBoundingClientRect().bottom); });
-    ok(s.length === 1 && s[0].filled && s[0].label === 'Advertisement' && after && JSON.stringify(st) === JSON.stringify([{ slot: '3333333333', npa }]), `guide, ${mode}: a filled slot after the guide, npa=${npa} (${JSON.stringify(st)})`);
+    const after = await page.evaluate(() => { const m = document.getElementById('guide'), s = document.querySelector('.qa-slot[data-slot="guide"]'); return !!(m && s && m.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING && s.getBoundingClientRect().top >= m.getBoundingClientRect().bottom); });
+    const names = s.map(x => x.name).sort().join(',');
+    ok(names === 'guide,guideMid' && s.every(x => x.filled && x.label === 'Advertisement') && after && sortStub(st) === JSON.stringify([{ slot: '3333333333', npa }, { slot: '6666666666', npa }]),
+      `guide, ${mode}: a filled slot after the guide and one in the middle, npa=${npa}, no rail at 1366 (${names}; ${JSON.stringify(st)})`);
+    const mi = await midInfo(page);
+    ok(!!mi && mi.parent && mi.before && mi.w === 728 && mi.h === 90 && mi.gap >= 24, `guide, ${mode}: the middle slot is 728×90, between sections, right before the one nearest the middle (${JSON.stringify(mi)})`);
     if (mode === 'learn') {
       await page.emulateMedia({ media: 'print' });
-      ok(await page.evaluate(() => getComputedStyle(document.querySelector('.qa-slot')).display === 'none'), 'guide, printed: no slot');
+      ok(await page.evaluate(() => [...document.querySelectorAll('.qa-slot')].every(e => getComputedStyle(e).display === 'none')), 'guide, printed: no slot');
     }
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open(GUIDE, { wait: 4500 }, PHONE);
+    const mi = await midInfo(page);
+    ok(!!mi && mi.before && mi.w === 300 && mi.h === 250, `guide, phone: the middle slot is 300×250 (${JSON.stringify(mi)})`);
+    await ctx.close();
+  }
+  // the rail: fixed in the right margin, 160×600 from 1400 px, 300×600 from 1700 px; none narrower; one request across resizes
+  const railInfo = page => page.evaluate(() => {
+    const r = document.querySelector('.qa-slot[data-slot="guideRail"]'), g = document.getElementById('guide');
+    if (!r || getComputedStyle(r).display === 'none') return null;
+    const b = r.getBoundingClientRect(), gb = g.getBoundingClientRect(), ins = r.querySelector('ins');
+    return { w: ins ? parseInt(ins.style.width, 10) : 0, h: ins ? parseInt(ins.style.height, 10) : 0, clear: b.left >= gb.right + 8, inside: b.right <= innerWidth - 4 && b.bottom <= innerHeight, fixed: getComputedStyle(r).position === 'fixed', filled: !!r.querySelector('iframe') };
+  });
+  {
+    const { ctx, page, requests } = await open(GUIDE, { wait: 4500 }, { viewport: { width: 1400, height: 900 } });
+    const a = await railInfo(page);
+    await page.evaluate(() => window.scrollBy(0, 1500)); await page.waitForTimeout(300);
+    const a2 = await railInfo(page);
+    ok(!!a && a.w === 160 && a.h === 600 && a.clear && a.inside && a.fixed && a.filled && JSON.stringify(a) === JSON.stringify(a2), `guide at 1400×900: a 160×600 rail beside the column, staying put as the page scrolls (${JSON.stringify(a)})`);
+    await page.evaluate(() => { const f = document.querySelector('.qa-slot[data-slot="guideRail"] iframe'); if (f) f.__tag = 1; });
+    await page.setViewportSize({ width: 1399, height: 900 }); await page.waitForTimeout(800);
+    const none = await railInfo(page);
+    await page.setViewportSize({ width: 1400, height: 900 }); await page.waitForTimeout(800);
+    const back = await page.evaluate(() => { const f = document.querySelector('.qa-slot[data-slot="guideRail"] iframe'); return !!(f && f.__tag === 1); });
+    const rails = (await stub(page)).filter(x => x.slot === '7777777777').length;
+    ok(none === null && back && rails === 1 && scriptLoads(requests) === 1, `guide rail: gone at 1399, back at 1400 with the same ad, one request (${rails})`);
+    await page.emulateMedia({ media: 'print' });
+    ok(await page.evaluate(() => getComputedStyle(document.querySelector('.qa-slot[data-slot="guideRail"]')).display === 'none'), 'guide rail, printed: none');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open(GUIDE, { wait: 4500 }, { viewport: { width: 1700, height: 900 } });
+    const a = await railInfo(page);
+    ok(!!a && a.w === 300 && a.h === 600 && a.clear && a.inside && a.filled, `guide at 1700×900: a 300×600 rail (${JSON.stringify(a)})`);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open(GUIDE, { wait: 4500 }, { viewport: { width: 1399, height: 900 } });
+    ok((await railInfo(page)) === null && !(await stub(page)).some(x => x.slot === '7777777777'), 'guide at 1399×900: no rail, no rail request');
     await ctx.close();
   }
 
