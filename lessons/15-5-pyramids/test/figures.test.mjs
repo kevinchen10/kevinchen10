@@ -26,14 +26,8 @@ test('the leaning pyramid: B = 9, h = 4, V = 12, cross section 2.25 at half heig
   assert.ok(Math.hypot(...FIG.LEAN.spots.far) >= FIG.LEAN.need && Math.hypot(...FIG.LEAN.spots.far) <= FIG.LEAN.disk);
 });
 
-test('the regular pyramid on a square of side 16: V = 1,280, PE = 17, lateral area 544; the box 3,840', () => {
-  assert.equal(FIG.EX.B, 256);
-  assert.equal(FIG.EX.V, 1280);
-  assert.equal(FIG.EX.boxV, 3840);
-  assert.equal(FIG.EX.OE, 8);
-  assert.equal(FIG.EX.PE, 17);
-  assert.equal(FIG.EX.face, 136);
-  assert.equal(FIG.EX.lateral, 544);
+test('the worked regular pyramid on a square of side 16 is gone', () => {
+  assert.equal(FIG.EX, undefined);
 });
 
 test('your turn: six pyramids in a cube of edge 6 hold 36 each; the tempting 72 uses the edge as the height', () => {

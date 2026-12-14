@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
-const BEATS = 35;
+const BEATS = 30;
 let browser;
 before(async () => {
   execFileSync('node', [join(dir, '../shared/build.mjs'), dir], { stdio: 'pipe' });
@@ -48,10 +48,10 @@ test('guide: every beat appears once in the script table, in order, with a scree
 test('guide: names the lesson\'s own numbers and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
-  for (const s of ['Great Pyramid', 'P-JKL', 'P-KLM', 'L-PMN', 'V = ⅓Bh', 'V = Bh', '⅓ · 256 · 15 = 1,280', 'PE = 17', '544', '216 ÷ 6 = 36', '⅓ · 36 · 3 = 36',
+  for (const s of ['Great Pyramid', 'P-JKL', 'P-KLM', 'L-PMN', 'V = ⅓Bh', 'V = Bh', '216 ÷ 6 = 36', '⅓ · 36 · 3 = 36',
     '2.25', 'Pyramid Volume Theorem', 'Cavalieri', 'regular pyramid', 'one third', '⅔Bh', 'Democritus']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, /\x6aacobs|\x68arold|exercise \d/i);
-  assert.equal(await page.$$eval('#concepts li', (e) => e.length), 9);
+  assert.equal(await page.$$eval('#concepts li', (e) => e.length), 8);
   await ctx.close();
 });
 

@@ -1,9 +1,8 @@
 // Figures for "Pyramids": the colors, the worlds (3D coordinates, z up, x right, y away from the viewer at yaw 0) and the
 // lesson's own numbers: the stand-in for the Great Pyramid and its box, the three pyramids on different bases, plane A with the
 // pentagon R and the point P, the leaning pyramid whose altitude lands outside its base, the regular pentagonal pyramid, the
-// prism JKL-PMN cut into three pyramids, the square pyramid that leans at a fixed height, the regular pyramid on a square of
-// side 16 with altitude 15, the cube of edge 6 made of six pyramids, and the pyramids of the teaser. Pure numbers are also
-// exported for Node (module.exports) so the tests can pin them.
+// prism JKL-PMN cut into three pyramids, the square pyramid that leans at a fixed height, the cube of edge 6 made of six
+// pyramids, and the pyramids of the teaser. Pure numbers are also exported for Node (module.exports) so the tests can pin them.
 (function (root) {
   const K = {
     text: '#FFFFFF', muted: '#888888', light: '#BBBBBB',
@@ -93,20 +92,6 @@
   LEAN.cross = (LEAN.side * (1 - LEAN.cut / LEAN.h)) ** 2;   // 2.25: a square of side 1.5 at half height, wherever P is
   LEAN.patch = { x: [-2.8, 2.8], y: [-2.8, 2.8] };
 
-  // ---------------------------------------------------------------- the regular pyramid on a square of side 16, altitude 15
-  const EX = { side: 16, h: 15 };
-  EX.base = sq(EX.side);                              // the front edge, from D to C, runs along y = -8
-  EX.D = EX.base[0]; EX.C = EX.base[1];
-  EX.P = [0, 0, EX.h]; EX.O = [0, 0, 0]; EX.E = [0, -EX.side / 2, 0];
-  EX.B = EX.side ** 2;                                // 256
-  EX.V = EX.B * EX.h / 3;                             // 1,280
-  EX.boxV = EX.B * EX.h;                              // 3,840: the box with the same base and height
-  EX.OE = EX.side / 2;                                // 8
-  EX.PE = Math.hypot(EX.h, EX.OE);                    // 17
-  EX.face = EX.side * EX.PE / 2;                      // 136
-  EX.lateral = 4 * EX.face;                           // 544
-  EX.viewPOE = { yaw: -70, pitch: 28 };               // opens the right triangle POE (in the plane x = 0); no lateral edge near PO
-
   // ---------------------------------------------------------------- your turn: a cube of edge 6 made of six pyramids
   const YT = { e: 6 };
   YT.c = [YT.e / 2, YT.e / 2, YT.e / 2];
@@ -122,7 +107,7 @@
   // ---------------------------------------------------------------- the teaser: more and more sides, then a cone
   const TEASE = { sides: [4, 8, 16, 48], r: 2, h: 2.8 };
 
-  const FIG = { K, RAD, round, ngon, ngonArea, dist, tetVol, count, EDGES5, GREAT, SHAPES, REC, OBL, REG, DIS, LEAN, EX, YT, TEASE };
+  const FIG = { K, RAD, round, ngon, ngonArea, dist, tetVol, count, EDGES5, GREAT, SHAPES, REC, OBL, REG, DIS, LEAN, YT, TEASE };
   if (typeof module !== 'undefined' && module.exports) { module.exports = FIG; return; }
   root.FIG = FIG;
 })(typeof window !== 'undefined' ? window : globalThis);
