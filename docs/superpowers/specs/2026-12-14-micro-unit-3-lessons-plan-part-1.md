@@ -941,7 +941,7 @@ figure (§2.6). Data → world: x = 10·(q − q0)/(q1 − q0), y = 6·(c − c0
 
 Tests the lesson adds to the standard ones (§2.1, process doc §6): `numbers.test.mjs` pins, through `MICRO.costs` in
 Node, every number in §3.3 that appears on screen (the wheat TC column and per-bushel values; the salsa table; M = (3, 72);
-AVC's and ATC's lowest points (6, 24) and (8, 60) on the realistic schedule; the pie stand's ATC column and its minimum at
+AVC's and ATC's lowest points (6, 27) and (8, 63) (R1) on the realistic schedule; the pie stand's ATC column and its minimum at
 4); `lesson.test.mjs` pins the your turn's `p5` explanation text in `your-turn-why`, that `avc-low-drag` judges Q = 6 ±
 0.5 right and Q = 4 wrong with the "MC's lowest point" after-caption, and that `cross-guess` judges within 0.6.
 
