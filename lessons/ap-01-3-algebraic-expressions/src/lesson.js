@@ -721,13 +721,14 @@
     paint(ctx);
     ctx.say();
     await wipe(ctx, 0.5);
-    S.eq = topEqs(ctx);
+    S.eq = topEqs(ctx, { maxNarrow: 4 }); // on a phone three equation lines and the gray note
     await ctx.play(S.eq.add(ex('3x^4 - 12x^2'), { id: 'c' }).anim);
     await ctx.play(S.eq.add(ex('3x^4 - 12x^2'), { id: 'd', runTime: 0.4 }).anim);
     await ctx.play(S.eq.replace('d', `= ${pink(ex('3x^2'))}${gold(ex('(x^2 - 4)'))}`, { key: [['3x^2', '3x^2']], runTime: 1.4 }));
     const dc = chainOf(S.eq, 'd', `= ${pink(ex('3x^2'))}${gold(ex('(x^2 - 4)'))}`);
     await ctx.play(S.eq.note(ex('x^2 - 4 = x^2 - 2^2'), { id: 'n', near: 'd' }).anim);
-    await ctx.play(dc.step(`${pink(ex('3x^2'))}${gold('(x - 2)(x + 2)')}`, { key: [['3x^2', '3x^2']], runTime: 1.4 }));
+    // on a phone the full factoring goes on a line of its own, so neither line shrinks to fit the width
+    await ctx.play(dc.step(`${pink(ex('3x^2'))}${gold('(x - 2)(x + 2)')}`, { key: [['3x^2', '3x^2']], wrap: ctx.narrow ? 'd2' : undefined, runTime: 1.4 }));
   });
 
   beat('grouping', {
@@ -745,10 +746,17 @@
     await ctx.play(S.eq.add(G, { id: 'g' }).anim);
     await ctx.play(S.eq.add(G, { id: 'h', runTime: 0.4 }).anim);
     await ctx.play(S.eq.replace('h', `= (${ex('x^3 + 2x^2')}) + (3x + 6)`, { runTime: 1.2 }));
-    const H2 = `${gold(ex('x^2'))}${pink('(x + 2)')} + ${gold('3')}${pink('(x + 2)')}`;
+    const H2 = `${gold(ex('x^2'))}${pink('(x + 2)')} + ${gold('3')}${pink('(x + 2)')}`, F = `${gold(ex('(x^2 + 3)'))}${pink('(x + 2)')}`;
+    if (ctx.narrow) {
+      // a phone has room for three full-size lines: each pair factors in place, and the common factor comes out on line three
+      const hc = chainOf(S.eq, 'h', `= (${ex('x^3 + 2x^2')}) + (3x + 6)`);
+      await ctx.play(hc.swap(`= ${H2}`, { runTime: 1.4 }));
+      await ctx.play(hc.step(F, { wrap: 'h2', key: [['(x + 2)', '(x + 2)']], runTime: 1.4 }));
+      return;
+    }
     const hc = chainOf(S.eq, 'h2', `= ${H2}`);
     await ctx.play(wrapLine(S.eq, 'h', 'h2', `= ${H2}`, { runTime: 1.4 }));
-    await ctx.play(hc.step(`${gold(ex('(x^2 + 3)'))}${pink('(x + 2)')}`, { key: [['(x + 2)', '(x + 2)']], runTime: 1.4 }));
+    await ctx.play(hc.step(F, { key: [['(x + 2)', '(x + 2)']], runTime: 1.4 }));
   });
 
   // ================================================================== your turn

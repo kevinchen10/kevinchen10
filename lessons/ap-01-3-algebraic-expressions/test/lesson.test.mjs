@@ -267,7 +267,13 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone upright', PHONE], ['phone 
   test(`${name}: worked chains stay whole on screen (three lines at most), with their braces; strikes clear of the notes`, async () => {
     const o = await open(vp);
     const p = o.page, narrow = vp === PHONE;
-    const end = async (id) => { await goTo(p, await idx(p, id)); await settle(p); return labels(p); };
+    // every equation line of every beat reads at a fair size (the gray notes are the kit's smaller size)
+    const small = [];
+    const end = async (id) => {
+      await goTo(p, await idx(p, id)); await settle(p);
+      small.push(...(await p.evaluate(() => [...document.querySelectorAll('.lbl')].filter((e) => getComputedStyle(e).opacity !== '0' && /=/.test(e.textContent) && getComputedStyle(e).color !== 'rgb(136, 136, 136)').map((e) => [e.textContent.replace(/\s+/g, ''), parseFloat(getComputedStyle(e).fontSize)]).filter(([, f]) => f < 15))).map((x) => [id, ...x]));
+      return labels(p);
+    };
     const has = (L, t, what) => assert.ok(L.includes(t), `${what}: no "${t}" in ${L.join(' | ')}`);
     let L = await end('add');
     has(L, '=3x3+3x2+2x+1', 'add');
@@ -290,9 +296,9 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone upright', PHONE], ['phone 
     if (narrow) { has(L, '9x2−16=(3x)2−42', 'special'); has(L, '=(3x−4)(3x+4)', 'special'); } else has(L, '9x2−16=(3x)2−42=(3x−4)(3x+4)', 'special');
     assert.equal(await visible(p, '[data-ap="brace"]'), 2, 'special: the braces A and B stay');
     L = await end('completely');
-    has(L, '=3x2(x2−4)=3x2(x−2)(x+2)', 'completely');
+    if (narrow) { has(L, '=3x2(x2−4)', 'completely'); has(L, '=3x2(x−2)(x+2)', 'completely'); } else has(L, '=3x2(x2−4)=3x2(x−2)(x+2)', 'completely');
     L = await end('grouping');
-    has(L, '=(x3+2x2)+(3x+6)', 'grouping'); has(L, '=x2(x+2)+3(x+2)=(x2+3)(x+2)', 'grouping');
+    if (narrow) { has(L, '=x2(x+2)+3(x+2)', 'grouping'); has(L, '=(x2+3)(x+2)', 'grouping'); } else { has(L, '=(x3+2x2)+(3x+6)', 'grouping'); has(L, '=x2(x+2)+3(x+2)=(x2+3)(x+2)', 'grouping'); }
     L = await end('your-turn-why');
     const t2 = await strikeClear(p, /^\(3x\+4\)\(2x−3\)−9x\+8x=−x$/);
     assert.ok(t2.ok, `your-turn-why: ${t2.why}`);
@@ -300,8 +306,6 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone upright', PHONE], ['phone 
     has(L, 'b2−(b−2x)2', 'four-strips'); has(L, '=(b−(b−2x))(b+(b−2x))', 'four-strips'); has(L, '=2x(2b−2x)=4x(b−x)', 'four-strips');
     L = await end('resolve');
     has(L, '502−402=(50−40)(50+40)', 'resolve'); has(L, '=10⋅90=900', 'resolve'); has(L, '4⋅5⋅45=900', 'resolve');
-    // every equation line reads at a fair size (the gray notes are the kit's smaller size)
-    const small = await p.evaluate(() => [...document.querySelectorAll('.lbl')].filter((e) => getComputedStyle(e).opacity !== '0' && /=/.test(e.textContent) && getComputedStyle(e).color !== 'rgb(136, 136, 136)').map((e) => [e.textContent.replace(/\s+/g, ''), parseFloat(getComputedStyle(e).fontSize)]).filter(([, f]) => f < 15));
     assert.deepEqual(small, []);
     assert.deepEqual(o.errors, []);
     await o.ctx.close();
