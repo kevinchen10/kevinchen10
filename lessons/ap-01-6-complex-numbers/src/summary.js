@@ -20,7 +20,7 @@
       viewBox: '0 0 470 300',
       svg: `<path data-a="line" pathLength="1" d="M20 ${Y} H450 ${tick(0)} ${tick(4)} ${tick(13)}" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
         <text data-a="nums" font-size="18" fill="#FFFFFF"><tspan x="${X(0)}" y="${Y + 28}" text-anchor="middle">0</tspan><tspan x="${X(4)}" y="${Y + 28}" text-anchor="middle">4</tspan><tspan x="${X(13)}" y="${Y + 28}" text-anchor="middle">13</tspan></text>
-        <g data-a="dot" data-from="${X(13) - X(4)} 0" data-to="0 0"><circle cx="${X(4)}" cy="${Y}" r="8" fill="#C08CE8"/><text x="${X(4)}" y="${Y - 18}" text-anchor="middle" font-size="18" fill="#C08CE8">x² − 6x + 13</text></g>
+        <g data-a="dot" data-from="${X(13) - X(4)} 0" data-to="0 0"><circle cx="${X(4)}" cy="${Y}" r="8" fill="#C08CE8"/><text x="${X(4)}" y="${Y - 18}" text-anchor="middle" font-size="18" fill="#C08CE8"><tspan font-style="italic">x</tspan>² − 6<tspan font-style="italic">x</tspan> + 13</text></g>
         <path data-a="brace" pathLength="1" d="${brace}" stroke="#888888" stroke-width="2" fill="none"/>
         <text data-a="never" x="${bm}" y="${by + 30}" text-anchor="middle" font-size="17" fill="#888888">never reached</text>
         <g data-a="rootIn"><text data-a="root" data-from="0 0" data-to="0 -12" data-leave x="330" y="70" text-anchor="middle" font-size="30" fill="#FFFFFF" style="opacity:0">√−16</text></g>
