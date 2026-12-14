@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 33;
+const BEATS = 32;
 let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser.close(); });
@@ -66,7 +66,7 @@ async function guessWith(vp, id, opt) {
   return o;
 }
 // the caption as read on screen: KaTeX's hidden MathML copy left out
-const captionOf = (page) => page.evaluate(() => { const c = document.querySelector('#caption').cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return c.textContent.replace(/\u200b/g, '').trim(); });
+const captionOf = (page) => page.evaluate(() => { const c = document.querySelector('#caption').cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return c.textContent.replace(/[\u200b\u2060]/g, '').trim(); });
 const bodyText = (page) => page.evaluate(() => document.body.innerText.replace(/ /g, ' '));
 const red = (page) => page.evaluate(() => { const h = document.getElementById('hud').innerHTML; return h.toLowerCase().includes('#fc6255') || h.includes('rgb(252, 98, 85)'); });
 const readout = (page) => page.evaluate(() => [...document.querySelectorAll('.lbl')].filter((e) => getComputedStyle(e).opacity !== '0').map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((x) => x.remove()); return c.textContent.replace(/[\s​]/g, '').replace(/∘/g, '°'); }).join('|'));
@@ -186,14 +186,6 @@ test('many sides: B climbs to 12.53 and Bh to 62.65 at 48 sides; Continue opens 
   await ctx.close();
 });
 
-test('the leaning cylinder holds 63π; 21π gets its own reason', async () => {
-  const { ctx, page, errors } = await guessWith(LAPTOP, 'oblique-q', 'v21');
-  assert.match(await captionOf(page), /^21π is a third of the cylinder’s 63π\. The cross sections match at every height, so by Cavalieri’s Principle both hold 63π/);
-  assert.match(await readout(page), /V=63π/);
-  assert.deepEqual(errors, []);
-  await ctx.close();
-});
-
 test('doubling a cone: the radius ×4 from 2.25π to 9π; Continue opens only once the height alone (×2) and both (×8) are found', async () => {
   const a = await guessWith(LAPTOP, 'double-q', 'x2');
   assert.match(await captionOf(a.page), /^If the radius appeared once, yes\. But r is squared/);
@@ -255,7 +247,7 @@ test('first-timer order, the definition cards, no confession, US spelling', asyn
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   const order = ['magritte', 'street-q', 'circle-region', 'cone-recipe', 'cone-def', 'cone-parts', 'cone-axis', 'oblique-cone', 'cone-alt', 'right-q', 'cyl-recipe',
-    'cyl-def', 'cyl-parts', 'vol-need', 'sides-q', 'many-sides', 'cyl-thm', 'oblique-q', 'cone-sides', 'cone-thm', 'double-q', 'double', 'wrap-need', 'unroll-q',
+    'cyl-def', 'cyl-parts', 'vol-need', 'sides-q', 'many-sides', 'cyl-thm', 'cone-sides', 'cone-thm', 'double-q', 'double', 'wrap-need', 'unroll-q',
     'lat-area', 'total-area', 'your-turn', 'your-turn-why', 'resolve', 'resolve-roof', 'takeaway', 'teaser'];
   assert.deepEqual(ids, ['quote', ...order]);
   const g = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));

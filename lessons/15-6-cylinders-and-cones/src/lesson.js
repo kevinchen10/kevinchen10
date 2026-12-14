@@ -2,7 +2,7 @@
 // every object is on screen before it is named or asked about, one idea per beat, a reason after each reveal. Every beat carries its
 // own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later beats reuse; the first real beat
 // (magritte) resets it, so replaying the beats up to any step always rebuilds the same picture.
-// Colors by quantity: teal a base, its area B, R and every cross section; gold the altitude and its length h; lavender a radius and r;
+// Colors by quantity: teal a base, its area B and R; gold the altitude and its length h; lavender a radius and r;
 // violet the lateral surface and the lateral area; pink the volume V. Edges, points and the axis white; planes and hidden edges gray.
 // The learner's guess yellow, the truth blue; green and red only mean right and wrong.
 (function (root) {
@@ -539,57 +539,6 @@
     await ctx.play(c.show());
   });
 
-  // ================================================================== the leaning cylinder: equal cross sections, equal volumes
-  const PR = FIG.PAIR;
-  const pairPts = () => [...[PR.patch.x[0], PR.patch.x[1]].flatMap((x) => [PR.patch.y[0], PR.patch.y[1]].map((y) => [x, y, 0])), ...ring([PR.upright[0], 0, PR.h], PR.r), ...ring([PR.lean[0] + PR.shear[0], 0, PR.h], PR.r), [PR.upright[0], 0, PR.h + 1]];
-  const pairBox = (sp) => boxOf(sp, pairPts(), 0.3);
-  const OBL_OPTS = [{ id: 'v63', text: '63π' }, { id: 'v21', text: '21π' }, { id: 'cant', text: 'Can’t tell: it leans' }];
-  const OBL_SAY = {
-    v63: 'Yes. By Cavalieri’s Principle the two have equal volumes, and the upright one holds $\\pi \\cdot 3^2 \\cdot 7 = 63\\pi$.',
-    v21: '21π is a third of the cylinder’s 63π. The cross sections match at every height, so by Cavalieri’s Principle both hold 63π.',
-    cant: 'Leaning doesn’t matter: equal cross sections at every height mean equal volumes, by Cavalieri’s Principle. So 63π.',
-  };
-  beat('oblique-q', {
-    learn: 'Every plane parallel to the floor cuts these two solids in cross sections of equal area. What is the leaning one’s volume? Tap a box below.',
-    teach: 'Tap one of the three boxes below.',
-    ask: 'An upright cylinder with radius 3 and altitude 7 stands beside a leaning solid; every plane parallel to the floor cuts the two in cross sections of equal area. What is the leaning solid’s volume?',
-    answer: '63π: by Cavalieri’s Principle the two solids have equal volumes, and the upright cylinder holds π · 3² · 7 = 63π.',
-  }, async (ctx) => {
-    if (S.card) { await ctx.play(S.card.hide()); S.card = null; }
-    await wipe(ctx);
-    ctx.say();
-    const sp = newSpace(ctx);
-    S.cz = PR.cut;
-    S.floor = sp.plane({ origin: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], a: PR.patch.x, b: PR.patch.y }, { fillOpacity: 0.06 });
-    S.up = sp.cylinder({ c: PR.upright, r: PR.r, h: PR.h, lateralFill: K.pink, fillOpacity: 0.15 });
-    S.stack = sp.stack({ base: { circle: PR.r, c: PR.lean }, h: PR.h, count: PR.disks, shear: PR.shear, fillOpacity: 0.12 });
-    S.rad = sp.seg([PR.upright[0], 0, PR.h], [PR.upright[0] + PR.r, 0, PR.h], { color: K.lav, width: 2.5 });
-    S.radLab = halo(sp.label([PR.upright[0] + PR.r / 2, 0, PR.h], '3', { color: K.lav, size: 19, dir: 90, gap: 8 }));
-    // on a phone the pair is small: the altitude stands just outside the cylinder's left side, its 7 to the left of it, clear of the teal sections
-    const ax = ctx.narrow ? [PR.upright[0] + (PR.r + 0.7) * Math.cos(210 * FIG.RAD), (PR.r + 0.7) * Math.sin(210 * FIG.RAD)] : [PR.upright[0], 0];
-    S.upAlt = sp.seg([ax[0], ax[1], 0], [ax[0], ax[1], PR.h], { color: K.gold, width: 2.5 });
-    S.upAltLab = halo(sp.label([ax[0], ax[1], ctx.narrow ? PR.h / 2 : PR.h * 0.22], '7', { color: K.gold, size: 19, dir: 180, gap: 8 }));
-    S.cut = sp.plane({ origin: () => [0, 0, S.cz], u: [1, 0, 0], v: [0, 1, 0], a: PR.patch.x, b: PR.patch.y }, { fillOpacity: 0.08 });
-    S.secs = [() => [PR.upright[0], 0, S.cz], () => [PR.lean[0] + PR.shear[0] * S.cz / PR.h, 0, S.cz]].map((c) => sp.circle3(c, [0, 0, 1], PR.r, { color: K.teal, width: 2.5, fill: K.teal, fillOpacity: 0.45 }));
-    const w = (S.opts = options(ctx, OBL_OPTS));
-    camNow(ctx, pairBox(sp), { bottom: w.inset().bottom });
-    await ctx.play(S.floor.show({ runTime: 0.5 }));
-    await ctx.play(AnimGroup([S.up.show({ runTime: 1 }), S.stack.show({ runTime: 1.2 })]));
-    await ctx.play(AnimGroup([S.rad.show({ runTime: 0.5 }), S.radLab.show({ runTime: 0.5 }), S.upAlt.show({ runTime: 0.6 }), S.upAltLab.show({ runTime: 0.5 })]));
-    await ctx.play(S.cut.show({ runTime: 0.6 }));
-    await ctx.play(LaggedStart(S.secs.map((s) => s.show({ runTime: 0.6 })), { lagRatio: 0.5 }));
-    await ctx.play(w.show());
-    const g = await ctx.ask(w, { default: 'v63' });
-    ctx.say(OBL_SAY[g] || OBL_SAY.v63, 'Equal cross sections: both hold 63π.');
-    await ctx.play(w.reveal('v63'));
-    // other heights: the two cross sections stay equal all the way up
-    for (const z of PR.sweep) await ctx.play(ease(ctx, 'cz', z, 0.9));
-    const q = (S.eq = eqsOf(ctx));
-    await ctx.play(cam(ctx, pairBox(sp), ins(q.inset(), { bottom: w.inset().bottom }), 0.6));
-    await ctx.play(q.add(`${cV} = \\pi \\cdot ${col(K.lav, '3')}^2 \\cdot ${col(K.gold, '7')}`, { id: 'v' }).anim);
-    await ctx.play(q.replace('v', `${cV} = 63\\pi`, { runTime: 1.2 }));
-  });
-
   // ================================================================== the cone: pyramids with more and more sides
   beat('cone-sides', {
     learn: 'The same works for cones. Pyramids with more and more sides close in on the cone, so $\\tfrac13 B h$ closes in on $\\tfrac13 \\pi r^2 h$.',
@@ -597,7 +546,7 @@
     ask: 'How do pyramids inside a cone, with more and more sides, help find the cone’s volume?',
     answer: 'Their bases close in on the circle, so their volumes ⅓Bh close in on ⅓πr²h: 17.32, 18.86, 20, 20.71, 20.88 for 6, 8, 12, 24 and 48 sides, against ⅓πr²h ≈ 20.94.',
   }, async (ctx) => {
-    if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
+    if (S.card) { await ctx.play(S.card.hide()); S.card = null; }
     await wipe(ctx);
     ctx.say();
     const sp = newSpace(ctx);
@@ -1048,7 +997,6 @@
   root.LESSON = {
     title: 'Cylinders and Cones', beats,
     tint: [['V', K.pink, 'tex'], ['B', K.teal, 'tex'], ['h', K.gold, 'tex'], ['r', K.lav, 'tex'], ['R', K.teal, 'tex'],
-      ['base', K.teal, 'text'], ['bases', K.teal, 'text'], ['altitude', K.gold, 'text'], ['lateral surface', K.peri, 'text'], ['lateral area', K.peri, 'text'],
-      ['cross section', K.teal, 'text'], ['cross sections', K.teal, 'text']],
+      ['base', K.teal, 'text'], ['bases', K.teal, 'text'], ['altitude', K.gold, 'text'], ['lateral surface', K.peri, 'text'], ['lateral area', K.peri, 'text']],
   };
 })(window);
