@@ -112,5 +112,29 @@
     window.__t = { L, S, T, P, B, to: null };
   });
 
+  // marks over equation lines (AP.sym): three lines with no world figure; the tests cancel, draw arrows and braces on them
+  beat('sym', async (ctx) => {
+    ctx.say('Marks.', 'Look.');
+    ctx.frameNow([0, 0, 1, 1]);
+    const Q = CH10.eqs(ctx.scene, { place: 'top', size: 30 });
+    const a = Q.add('\\frac{x\\,x\\,x}{x\\,x}', { id: 'frac' });
+    const b = Q.add('12(25 + x)', { id: 'dist' });
+    const c = Q.add('2 \\cdot 2 \\cdot 2 \\cdot 2', { id: 'pow' });
+    await ctx.play(a.anim, b.anim, c.anim);
+    window.__t = { Q };
+  });
+
+  // an arrow from the 12 to the x of 12(25 + x), built in the beat, so a resize rebuilds it
+  beat('sym-arrow', async (ctx) => {
+    ctx.say('Distribute.', 'Look.');
+    ctx.frameNow([0, 0, 1, 1]);
+    const Q = CH10.eqs(ctx.scene, { place: 'top', size: 30 });
+    const a = Q.add('12(25 + x)', { id: 'dist' });
+    await ctx.play(a.anim);
+    const arr = AP.sym.arrow(Q, { id: 'dist', frag: '12' }, { id: 'dist', frag: 'x' }, { color: '#EE8FC6', label: 'F' });
+    await ctx.play(arr.show());
+    window.__t = { Q, arr };
+  });
+
   window.LESSON = { title: 'AP Fixture', beats };
 })();

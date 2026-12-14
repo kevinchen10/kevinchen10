@@ -46,7 +46,7 @@ const GUIDE_SCRIPTS = ['vendor/katex/katex.min.js', 'src/geom.js', 'src/engine.j
 // to the lesson's style block after style.css. A lesson with no "course" gets none, so Geometry's built pages stay exactly
 // as they were.
 const COURSE_SCRIPTS = {
-  ap: ['src/ap-expr.js', 'src/ap-plot.js', 'src/ap-plane.js', 'src/ap-line.js', 'src/ap-answer.js'],
+  ap: ['src/ap-expr.js', 'src/ap-plot.js', 'src/ap-plane.js', 'src/ap-line.js', 'src/ap-sym.js', 'src/ap-answer.js'],
 };
 const COURSE_STYLES = {
   ap: ['src/ap.css'],
