@@ -48,7 +48,6 @@
       head: [0, 2.6], headR: 0.4, neck: [0, 2.2], shoulder: [0, 1.6], hip: [0, -0.2],
       ONE: { hl: [-3.3, 1.6], hr: [3.3, 1.6], fl: [-0.3, -3.6], fr: [0.3, -3.6] },          // arms level, feet together
       TWO: { hl: [-2.991, 2.995], hr: [2.991, 2.995], fl: [-1.6, -3.215], fr: [1.6, -3.215] }, // arms up 25°, feet apart
-      THREE: { hl: [-2.121, 4.128], hr: [2.121, 4.128], fl: [-0.9, -3.492], fr: [0.9, -3.492] }, // another even stance
       SQUARE: [[-3.3, -3.6], [3.3, -3.6], [3.3, 3.0], [-3.3, 3.0]],
       BOX: [-5.4, -4.4, 5.4, 5.2],
     },
@@ -59,8 +58,6 @@
       SLIDE: { from: 25, to: 185, snapDeg: 5, gap: 20 },
       BOX: [-4.4, -4.0, 4.4, 4.4],
     },
-    // ZEUS on the same circle: arc EU 60°, arc US 130°
-    ZEUS: { deg: { Z: 200, E: 280, U: 340, S: 110 }, BOX: [-4.4, -4.0, 4.4, 4.4] },
     // MARS: an isosceles trapezoid with bases MA and SR, on the circle centered (0, −0.86)
     MARS: { M: [-3, -1.4], A: [3, -1.4], R: [1.8, 1.6], S: [-1.8, 1.6], BOX: [-4.4, -4.2, 4.4, 2.6] },
     // the your turn: rhombus ECHO with sides 3 and ∡E = 112°; on a phone a tighter frame (the circle through E, C, H reaches y −2.0)
@@ -71,7 +68,6 @@
   const M = F.W.MAIN;
   F.onMain = (deg) => F.polar(M.O, M.R, deg);
   for (const k of ['A', 'B', 'C', 'D']) M[k] = F.onMain(M.deg[k]); // A (−2.819, −1.026), B (1.026, −2.819), C (2.954, 0.521), D (−1.5, 2.598)
-  F.ZEUS = Object.fromEntries(Object.entries(F.W.ZEUS.deg).map(([k, d]) => [k, F.onMain(d)]));
 
   // the rest of the file draws, so it needs the browser engine
   if (typeof window === 'undefined' || !root.E) { if (typeof module !== 'undefined') module.exports = F; return; }

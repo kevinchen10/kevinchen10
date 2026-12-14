@@ -39,7 +39,7 @@ test('guide: every beat appears once in the script table, in order, with a scree
   const rows = await page.$$eval('#script tbody tr', (els) => els.map((e) => ({ id: e.dataset.beat, screen: e.children[1].textContent.trim(), dir: e.children[2].textContent.trim() })));
   assert.deepEqual(rows.map((r) => r.id), beats);
   assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
-  assert.equal(rows.length, 38);
+  assert.equal(rows.length, 36);
   assert.ok(rows.every((r) => r.screen.length > 10 && r.dir.length > 3));
   await ctx.close();
 });
@@ -48,10 +48,12 @@ test('guide: names the lesson\'s own numbers and never the book', async () => {
   const { ctx, page } = await open();
   const text = await page.$eval('main', (m) => m.textContent.replace(/\s+/g, ' '));
   for (const s of ['cyclic quadrilateral', 'Cyclic Quadrilateral Theorem', 'Inscribed Angle Theorem', 'Supplement Theorem', 'Exterior Angle Theorem', 'Same-Side Interior Angles Property',
-    'Isosceles Trapezoid Angles Theorem', 'Leonardo da Vinci', 'ZEUS', '95°', '85°', 'MARS', 'ECHO', '112°', '224°', '(−2.2, 3.4)', 'E (−2.429, 1.760)']) assert.ok(text.includes(s), `names ${s}`);
+    'Isosceles Trapezoid Angles Theorem', 'Leonardo da Vinci', '95°', '85°', 'MARS', 'ECHO', '112°', '224°', '(−2.2, 3.4)', 'E (−2.429, 1.760)']) assert.ok(text.includes(s), `names ${s}`);
   assert.doesNotMatch(text, new RegExp(`${Buffer.from('amFjb2JzfGhhcm9sZA==', 'base64')}|exercise \\d`, 'i'));
   assert.doesNotMatch(text.replace(/Elements, Book III\b/g, ''), /\bbook\b/i, 'the guide never mentions the book'); // the quote's source names Euclid's own Book III
-  assert.equal(await page.$$eval('#concepts li', (e) => e.length), 9);
+  assert.equal(await page.$$eval('#concepts li', (e) => e.length), 8);
+  assert.doesNotMatch(text, /ZEUS/, 'the cut ZEUS problem is gone');
+  assert.doesNotMatch(text, /Yes,? for anyone standing evenly/i, 'no firm yes for the hook');
   await ctx.close();
 });
 
