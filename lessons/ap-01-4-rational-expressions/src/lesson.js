@@ -171,7 +171,7 @@
 
   beat('circuit', {
     learn: 'Two resistors, 3 ohms and 6 ohms, sit side by side, so current can take either path. Their total resistance R is this fraction of fractions.',
-    teach: 'Watch the current split between the two paths.',
+    teach: 'Watch the current split in two.',
     ask: 'What does the picture show?',
     answer: 'Two resistors of 3 Ω and 6 Ω joined in parallel, and the formula R = 1/(1/R₁ + 1/R₂) for their total resistance.',
   }, async (ctx) => {
@@ -562,7 +562,7 @@
 
   beat('lcd', {
     learn: 'Same idea with letters. The LCD is (x + 3)(x − 1): each fraction gets the factor it\'s missing, then the tops add.',
-    teach: 'Watch each fraction get its missing factor.',
+    teach: 'Watch each fraction get its factor.',
     ask: 'What is 2/(x + 3) + x/(x − 1)?',
     answer: '(x² + 5x − 2)/((x + 3)(x − 1)): over the LCD the tops are 2(x − 1) and x(x + 3), which add to x² + 5x − 2.',
   }, async (ctx) => {
@@ -851,7 +851,7 @@
   };
   beat('resolve', {
     learn: 'R = (3 · 6)/(3 + 6) = 18/9 = 2 ohms, less than either resistor: two paths let more current through. 9 Ω treats 1/3 + 1/6 as 1/9.',
-    teach: 'Compare your guess with the blue answer.',
+    teach: 'Compare your guess with the answer.',
     ask: 'What is the total resistance, and why isn\'t it 9 Ω or 4.5 Ω?',
     answer: '2 Ω: R = R₁R₂/(R₁ + R₂) = 18/9. 9 Ω comes from 1/3 + 1/6 = 1/9, adding the bottoms; 4.5 Ω is the average. Two paths make R smaller than either resistor.',
   }, async (ctx) => {
