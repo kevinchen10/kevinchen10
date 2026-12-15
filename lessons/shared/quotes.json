@@ -958,5 +958,13 @@
     "attributed": false,
     "ask": "A graph gives the solutions of x² − 6x + 7 = 0 only as about 1.59 and 4.41. What insight does it give that the two numbers don't?",
     "answer": "It shows why there are two: the U dips below the x-axis and comes back up. Raise it and the two crossings merge into one, then vanish, which is why a quadratic can have 2, 1 or 0 real solutions."
+  },
+  "ap-01-12-modeling-variation": {
+    "text": "Ut tensio sic vis; That is, The Power of any Spring is in the same proportion with the Tension thereof: That is, if one power stretch or bend it one space, two will bend it two, and three will bend it three, and so forward.",
+    "who": "Robert Hooke (1635–1703)",
+    "source": "Lectures de Potentia Restitutiva, or of Spring, 1678",
+    "attributed": false,
+    "ask": "Hooke says the force and the stretch grow together. What kind of variation is that, and what would its graph look like?",
+    "answer": "Direct variation: F = kx, where x is the stretch and k (the spring constant) the force per unit of stretch. Twice the force, twice the stretch; its graph is a line through the origin with slope k."
   }
 }
