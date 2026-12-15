@@ -1,0 +1,1626 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8z/mR148cafwnMplJlcp0D43CXJceb+3jsXfHxyGxw8=' 'sha256-EPyycBAGejWYrER4vx3/BucyavuhKaD8YnvbyiRkFIA=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-833xrf/qwQ/dElt/39BJhCSmfU+QjNVredn+ccrUEmo=' 'sha256-vH1dMGOBwMCKeCxs+eKDb4kS8PjVKo7iFZoJ42btYlM=' 'sha256-sEfhZnUvSSkxDVr2xhWdaYjkahj0HfSgPIvvV0ecZhk=' 'sha256-VCAX6ckEZrBZ6S4okX50ZrI0ulMw6QJE1B2eWgj62H0=' 'sha256-CMdZwokLPWcIJXQmMvCbUZwsCxL9VCTS8IaCqHdtFdo='; style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'sha256-S0nRW077BIh3Rv1ElxhpOIjdqUtm9vVnsUL7v3iB+Hc='; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>The S.A.S. Similarity Theorem</title>
+<link rel="stylesheet" href="../../core/shared/6126bf3eeff8a5b9.css">
+<script>try{var m=new URLSearchParams(location.search).get('mode');if(m==='teach'||m==='learn')document.documentElement.setAttribute('data-skip-chooser','')}catch(e){}</script>
+<style id="quantl-home-css">
+#quantl-home{position:absolute;top:10px;right:calc(var(--zone) + 8px);z-index:21;width:68px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0;
+  font-family:var(--text-serif);font-size:15px;letter-spacing:.02em;color:var(--muted);text-decoration:none;-webkit-tap-highlight-color:transparent}
+#quantl-home:hover{color:var(--text)}
+#quantl-home:focus-visible{outline:2px solid var(--text);outline-offset:0}
+#mode-label{right:calc(var(--zone) + 8px + 68px)}
+@media (max-width: 699px){#quantl-home{right:calc(var(--zone) + 4px)}#mode-label{right:calc(var(--zone) + 4px + 68px)}}
+</style>
+<link rel="stylesheet" href="../../turn.css">
+</head>
+<body>
+<div id="app" data-next-href="../10-6-the-angle-bisector-theorem/" data-next-title="The Angle Bisector Theorem">
+  <a id="quantl-home" href="../../#/learn/geometry/10" aria-label="QuantL: back to the lessons">QuantL</a>
+  <main class="stage-wrap" id="stage-wrap">
+    <svg id="stage" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Lesson stage">
+      <g id="world"></g>
+      <g id="hud"></g>
+    </svg>
+    <div id="labels"></div>
+    <p id="direction" aria-live="polite"></p>
+    <p id="caption" aria-live="polite"></p>
+  </main>
+  <button id="back" class="zone" inert type="button" aria-label="Back" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 L7 12 L15 20"/></svg></button>
+  <button id="next" class="zone" inert type="button" aria-label="Continue" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 L17 12 L9 20"/></svg><span class="check"></span></button>
+  <div id="progress" aria-hidden="true"><i></i></div>
+  <button id="mode-label" type="button" hidden inert></button>
+  <section id="chooser" aria-label="Choose a mode">
+    <div class="chooser-in">
+      <h1>The S.A.S. Similarity Theorem</h1>
+      <div class="choices">
+        <button type="button" class="k" data-mode="teach"><span class="kl"><b>Teach</b><span>project it and click through with your class</span></span></button>
+        <button type="button" class="k" data-mode="learn"><span class="kl"><b>Learn</b><span>work through it on your own</span></span></button>
+      </div>
+      <a id="guide-link" href="guide.html">Teacher's guide</a>
+    </div>
+  </section>
+</div>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"If two triangles have one angle equal to one angle and the sides about the equal angles proportional, the triangles will be equiangular.","who":"Euclid (fl. 300 BC)","source":"Elements, Book VI, Proposition 6 (trans. T. L. Heath, 1908)","attributed":false,"ask":"Euclid says the sides must be about the equal angle. Why would equal proportions of two sides that do not touch that angle not be enough?","answer":"Then the angle is not between those sides, so it does not pin down the triangle's shape. The angle must be the one the two proportional sides form."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/b48274d8e9a84bc5.js"></script>
+<script src="../../core/shared/3c4adf7df4c25dd1.js"></script>
+<script>/* src/sas.js */
+// The numbers and shapes of "The S.A.S. Similarity Theorem" (window.SAS; also require('./sas.js') in Node): the box camera, the
+// candle, card and wall (1 unit = 1 inch), the two triangles the learner resizes, the triangles of the proof and of the altitude
+// proof, the obtuse pair whose altitudes fall outside, the crossing segments of the your-turn problem and the teaser's lopsided
+// paper airplane. World units, y up. Pure functions only; the drawings live in figures.js.
+(function (root) {
+  const R = {};
+  const RAD = Math.PI / 180;
+  const clean = (v) => { const r = Math.round(v * 1e9) / 1e9; return Object.is(r, -0) ? 0 : r; };
+  const cp = (p) => [clean(p[0]), clean(p[1])];
+  const add = (p, v, k = 1) => cp([p[0] + k * v[0], p[1] + k * v[1]]);
+  const dir = (deg) => [Math.cos(deg * RAD), Math.sin(deg * RAD)];
+  R.dir = dir;
+  R.dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  // the angle at v between the directions of a and b, in degrees (0 to 180)
+  R.angleAt = (v, a, b) => {
+    const u = [a[0] - v[0], a[1] - v[1]], w = [b[0] - v[0], b[1] - v[1]];
+    const c = (u[0] * w[0] + u[1] * w[1]) / (Math.hypot(u[0], u[1]) * Math.hypot(w[0], w[1]));
+    return Math.acos(Math.max(-1, Math.min(1, c))) / RAD;
+  };
+  // the foot of the perpendicular from p to line ab
+  R.foot = (p, a, b) => {
+    const d = [b[0] - a[0], b[1] - a[1]], t = ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / (d[0] * d[0] + d[1] * d[1]);
+    return cp([a[0] + t * d[0], a[1] + t * d[1]]);
+  };
+  const shift = (o, v) => { const r = {}; for (const k of Object.keys(o)) r[k] = add(o[k], v); return r; };
+
+  // ---------------------------------------------------------------- the box camera (hook): a closed box, a pinhole in the center
+  // of its left wall, a candle outside; the flame lands upside down on the back wall, twice as tall (the wall is twice as far in
+  // as the candle is out)
+  R.BOX = { x0: 1, y0: -1.5, x1: 7, y1: 3.5, hole: [1, 1], candleX: -2, flame: [0.5, 1.5], candleBase: -1.5 };
+  // where the ray from the candle's flame at height y lands on the back wall
+  R.boxLand = (y) => { const B = R.BOX, k = (B.x1 - B.hole[0]) / (B.hole[0] - B.candleX); return clean(B.hole[1] - (y - B.hole[1]) * k); };
+  R.BOX_VIEW = [-3.5, -2, 7.5, 4];
+
+  // ---------------------------------------------------------------- the candle, the card and the wall (1 unit = 1 inch)
+  R.WALL = 6; // the wall is 6 inches from the candle
+  R.FLAME = { A: [0, 1.5], B: [0, 0.5] }; // the flame is 1 inch tall (our choice): the image equals it with the card halfway
+  R.AXIS = 1; // the pinhole's height, level with the middle of the flame
+  R.CANDLE = [-0.3, -1, 0.3, 0.5];
+  R.WALL_Y = [-1, 3];
+  R.CARD_Y = [-0.8, 2.8];
+  R.P_START = 3;
+  R.P_GUESS = 4.5;
+  R.P_RANGE = [1.5, 5];
+  R.P_SNAP = 0.25;
+  R.P_NEAR = 2; // a release at p <= 2 counts as "near the candle"
+  R.P_FAR = 4; // and at p >= 4 as "near the wall"
+  // everything that depends on the card's distance p from the candle: the pinhole P, the image (C the image of A, low; D the image
+  // of B, high), the feet X and Y of the altitudes from P, and PX, PY, CD/AB
+  R.cam = (p) => {
+    const s = (R.WALL - p) / p, y = R.AXIS;
+    return {
+      p, s, P: [p, y], A: R.FLAME.A.slice(), B: R.FLAME.B.slice(),
+      C: cp([R.WALL, y - 0.5 * s]), D: cp([R.WALL, y + 0.5 * s]), X: [0, y], Y: [R.WALL, y],
+      px: p, py: R.WALL - p, ratio: s,
+    };
+  };
+  R.CARD_VIEW = [-1, -2, 7, 3.2]; // room under the floor for the 6-inch dimension line and its label
+
+  // ---------------------------------------------------------------- the explore: △ABC with ∡B = 70°, BA = 2, BC = 3, and △DEF with
+  // the same 70° at E, its sides ED and EF set by the learner
+  R.EX_B = 70;
+  R.EX_BA = 2;
+  R.EX_BC = 3;
+  const EXW = { B: [-8.4, -1.5], C: [-5.4, -1.5] }; // C stays well clear of E, so the names C and E never run together
+  EXW.A = add(EXW.B, dir(R.EX_B), R.EX_BA);
+  R.EX_SHIFT = [5.9, 7]; // on a phone △ABC sits above △DEF
+  R.exABC = (narrow) => (narrow ? shift(EXW, R.EX_SHIFT) : Object.assign({}, EXW));
+  R.EX_E = [-2.5, -1.5];
+  R.ED_RANGE = [1, 6];
+  R.ED_SNAP = 0.5;
+  R.ED_START = 4;
+  R.EF_RANGE = [1.5, 9];
+  R.EF_RANGE_NARROW = [1.5, 6]; // a phone is narrow: F stops at 6, which still reaches the equal ratios (4.5) and an unequal one
+  R.EF_SNAP = 0.75;
+  R.EF_START = 4.5;
+  R.exDEF = (ed, ef) => ({ D: add(R.EX_E, dir(R.EX_B), ed), E: R.EX_E.slice(), F: add(R.EX_E, [1, 0], ef) });
+  // the two ratios and the four angles the readout and the arcs show
+  R.exState = (ed, ef) => {
+    const A = EXW, T = R.exDEF(ed, ef);
+    return {
+      rBA: ed / R.EX_BA, rBC: ef / R.EX_BC,
+      A: R.angleAt(A.A, A.B, A.C), C: R.angleAt(A.C, A.A, A.B), D: R.angleAt(T.D, T.E, T.F), F: R.angleAt(T.F, T.D, T.E),
+    };
+  };
+  R.equalRatios = (ed, ef) => Math.abs(ed / R.EX_BA - ef / R.EX_BC) < 1e-9;
+  R.EX_VIEW = [-8.9, -2.2, 7, 4.6];
+  R.EX_VIEW_NARROW = [-3.6, -2.2, 4.5, 8.2];
+
+  // ---------------------------------------------------------------- the proof: the last lesson's triangles, ∡B = ∡E = 70° (and 50°
+  // at A and D), △DEF 1.6 times △ABC
+  R.ANG = { A: 50, B: 70, C: 60 };
+  R.BC = 3;
+  R.AB = R.BC * Math.sin(R.ANG.C * RAD) / Math.sin(R.ANG.A * RAD); // ≈ 3.392
+  R.K = 1.6;
+  const PRW = { B: [-7.5, -1.5], C: [-4.5, -1.5] };
+  PRW.A = add(PRW.B, dir(R.ANG.B), R.AB);
+  R.PR_SHIFT = [5.1, 8];
+  R.abc = (narrow) => (narrow ? shift(PRW, R.PR_SHIFT) : Object.assign({}, PRW));
+  R.E = [-2.4, -1.5];
+  R.def = () => ({ D: add(R.E, dir(R.ANG.B), R.AB * R.K), E: R.E.slice(), F: add(R.E, [1, 0], R.BC * R.K) });
+  // G on ED with EG = BA; H where the parallel to DF through G meets EF (so EH = BC, as the proof shows)
+  R.gh = () => {
+    const T = R.def(), t = R.AB / R.dist(T.E, T.D);
+    return { G: add(T.E, [T.D[0] - T.E[0], T.D[1] - T.E[1]], t), H: add(T.E, [T.F[0] - T.E[0], T.F[1] - T.E[1]], t) };
+  };
+  // the altitudes from B and from E: K on AC, L on DF
+  R.alt = (narrow) => {
+    const A = R.abc(narrow), T = R.def();
+    return { K: R.foot(A.B, A.A, A.C), L: R.foot(T.E, T.D, T.F) };
+  };
+  R.TRI_BOX = [-8, -2.2, 3, 4.2];
+  R.TRI_BOX_NARROW = [-3, -2.2, 3, 10.7];
+
+  // ---------------------------------------------------------------- the confession: an obtuse △ABC (∡A ≈ 132°) and △DEF at 1.6 times;
+  // the altitude from B meets line AC at K outside the triangle, beyond A (and L beyond D)
+  const OB = { A: [-5, -1], C: [-3, -1], B: [-7, 1.2] };
+  const obCopy = (o, D) => ({ D, F: add(D, [o.C[0] - o.A[0], o.C[1] - o.A[1]], 1.6), E: add(D, [o.B[0] - o.A[0], o.B[1] - o.A[1]], 1.6) });
+  R.obtuse = (narrow) => {
+    const o = narrow ? shift(OB, [4, 5.6]) : Object.assign({}, OB);
+    const c = obCopy(OB, narrow ? [0.2, -1] : [1.5, -1]);
+    return Object.assign(o, c, { K: R.foot(o.B, o.A, o.C), L: R.foot(c.E, c.D, c.F) });
+  };
+  R.OB_VIEW = [-7.6, -1.8, 5.3, 3.3];
+  R.OB_VIEW_NARROW = [-3.6, -1.8, 4, 7.5];
+
+  // ---------------------------------------------------------------- your turn: TN and UI cross at R, RT/RI = RU/RN = 1.5
+  R.YT = { R: [0, 0], T: [-3.6, 1.2], U: [-3.2, -1.6] };
+  // I on ray UR past R with RI = RT/1.5; N on ray TR past R with RN = RU/1.5
+  const away = (p, len) => { const L = Math.hypot(p[0], p[1]); return cp([-p[0] * len / L, -p[1] * len / L]); };
+  R.YT.I = away(R.YT.U, R.dist(R.YT.R, R.YT.T) / 1.5);
+  R.YT.N = away(R.YT.T, R.dist(R.YT.R, R.YT.U) / 1.5);
+  R.YT_VIEW = [-4.2, -2.2, 3, 1.8];
+
+  // ---------------------------------------------------------------- the teaser: a lopsided paper airplane seen from above
+  // (nose B, front edges BA = 7 and BC = 8, the center line BD halving the angle at the nose)
+  R.PLANE = { B: [-4, 0], A: [2.344, 2.958], C: [3.25, -3.381], D: [2.767, 0] };
+  R.PLANE_VIEW = [-5, -4, 4, 3.6];
+
+  root.SAS = R;
+  if (typeof module !== 'undefined' && module.exports) module.exports = R;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* src/figures.js */
+// Line art for "The S.A.S. Similarity Theorem" (window.FIG): a closed box camera with a pinhole and a candle outside it, a candle
+// flame and its upside-down image (teardrops), a card with a pinhole, a wall, light rays, right-angle squares, parallel chevrons,
+// tick marks' helpers and the teaser's lopsided paper airplane. All new drawings: white strokes for what the geometry uses, gray for
+// scenery; the quantity colors are passed in by the lesson.
+(function (root) {
+  const { Line, Poly, Label, Dot, Create, FadeIn, FadeOut, AnimGroup, LaggedStart, Succession } = E;
+  const K = {
+    text: '#FFFFFF', muted: '#888888', dim: '#555555', gold: '#F0AC5F', pink: '#EE8FC6', vio: '#8C93F5', teal: '#5CD0B3', lav: '#C08CE8',
+    guess: '#FFFF00', truth: '#58C4DD', black: '#000000',
+  };
+  const F = { K };
+  const ui = (ctx) => ctx.uiScale;
+  const pt = (p) => (typeof p === 'function' ? p() : p);
+  F.pt = pt;
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+  const unit = (v) => { const L = Math.hypot(v[0], v[1]) || 1; return [v[0] / L, v[1] / L]; };
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  F.lerp = lerp;
+  const onStage = (list) => list.filter((m) => m && m.scene);
+  const fade = (list, runTime = 0.5) => { const l = onStage([...new Set([list].flat(Infinity))]); return l.length ? FadeOut(l, { runTime }) : E.Wait(0.01); };
+  F.fade = fade;
+  // a polyline whose points are re-read every frame (points or functions)
+  const live = (pts, o) => { const m = Poly(pts.map(pt), o); m.addUpdater(() => { m.pts = pts.map(pt); }); return m; };
+  F.live = live;
+  // a segment whose ends are re-read every frame
+  F.seg = (p, q, o = {}) => live([p, q], Object.assign({ stroke: K.text, width: 2, z: 8 }, o));
+
+  // a label with a thin black halo, so it stays readable over lines
+  const halo = (lab) => {
+    const orig = lab.createEl.bind(lab);
+    lab.createEl = () => { const el = orig(); el.style.textShadow = '0 0 3px #000, 0 0 3px #000, 0 0 2px #000'; return el; };
+    return lab;
+  };
+  F.halo = halo;
+
+  // a name beside a point, pushed gap px along the heading head (degrees, y up; a number or a function), clear of its own box
+  F.name = (ctx, p, tex, head, o = {}) => {
+    const u = ui(ctx), size = o.size || (ctx.narrow ? 17 : 19);
+    const lab = halo(new Label(tex, { at: () => pt(p), size, color: o.color || K.text, z: o.z || 22 }));
+    lab.addUpdater(() => {
+      const h = (typeof head === 'function' ? head() : head) * Math.PI / 180, ux = Math.cos(h), uy = Math.sin(h);
+      const m = W.measure(lab.content, { tex: true, size: lab.size * u });
+      const off = (o.gap ?? 7) * u + Math.min(Math.abs(m.w / 2 / (ux || 1e-9)), Math.abs(m.h / 2 / (uy || 1e-9)));
+      lab.dx = ux * off; lab.dy = -uy * off;
+    });
+    return lab;
+  };
+  // a small white dot at a point
+  F.dot = (p, o = {}) => {
+    const d = new Dot(pt(p), { r: o.r || 3.5, style: { fill: o.color || K.text, stroke: 'none', width: 0 }, z: o.z || 15 });
+    d.addUpdater((m) => { m.p = pt(p); });
+    return d;
+  };
+
+  // ---------------------------------------------------------------- small marks
+  // a right-angle square at v between the directions of p and q
+  F.square = (ctx, v, p, q, o = {}) => {
+    const m = AN.arc(ctx.scene, v, p, q, { right: true, rpx: o.rpx || 10, color: o.color || K.text, width: 1.5, z: o.z || 13, label: '' });
+    m.mobs = [m, m.parts.wedge, m.parts.label].filter(Boolean);
+    return m;
+  };
+  // chevrons pointing p->q at fraction `at` of pq, n of them, size px (they read the same at every zoom)
+  F.chevrons = (ctx, p, q, n = 1, o = {}) => {
+    const u = ui(ctx), s = (o.size || 7) * u, gap = 6 * u;
+    const mobs = [];
+    for (let k = 0; k < n; k++) {
+      const m = Poly([[0, 0], [0, 0], [0, 0]], { stroke: o.color || K.muted, width: o.width || 2, z: o.z || 14 });
+      m.addUpdater(() => {
+        const a = pt(p), b = pt(q), d = unit(sub(b, a)), nn = [-d[1], d[0]], k1 = 1 / (m.scene ? m.scene.cam.s : 40);
+        const mid = lerp(a, b, o.at ?? 0.5), off = (k - (n - 1) / 2) * gap * k1;
+        const tip = [mid[0] + d[0] * (off + s * 0.5 * k1), mid[1] + d[1] * (off + s * 0.5 * k1)];
+        const back = [tip[0] - d[0] * s * k1, tip[1] - d[1] * s * k1];
+        m.pts = [[back[0] + nn[0] * s * 0.7 * k1, back[1] + nn[1] * s * 0.7 * k1], tip, [back[0] - nn[0] * s * 0.7 * k1, back[1] - nn[1] * s * 0.7 * k1]];
+      });
+      mobs.push(m);
+    }
+    return { mobs, show: (runTime = 0.5) => AnimGroup(mobs.map((m) => Create(m, { runTime }))), hide: () => fade(mobs) };
+  };
+  // a filled region (no outline), its corners re-read every frame
+  F.region = (pts, color, opacity, z = 3) => {
+    const m = Poly(pts.map(pt), { closed: true, stroke: 'none', width: 0, fill: color, fillOpacity: opacity, z });
+    m.addUpdater(() => { m.pts = pts.map(pt); });
+    return m;
+  };
+
+  // ---------------------------------------------------------------- a flame: a teardrop whose round end sits on `base` and whose
+  // point is `tip` (both may be functions); its width is a fixed share of its length
+  const dropPts = (b, t, wk = 0.32, n = 32) => {
+    const ax = sub(t, b), h = Math.hypot(ax[0], ax[1]) || 1e-9, d = [ax[0] / h, ax[1] / h], nn = [-d[1], d[0]];
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const a = i / n * 2 * Math.PI, yy = (1 - Math.cos(a)) / 2;
+      const w = Math.sin(a) * (Math.sin(Math.PI * yy) * 0.55 + (1 - yy) * 0.25) * wk * h;
+      pts.push([b[0] + d[0] * yy * h + nn[0] * w, b[1] + d[1] * yy * h + nn[1] * w]);
+    }
+    return pts;
+  };
+  F.drop = (base, tip, o = {}) => {
+    const m = Poly(dropPts(pt(base), pt(tip), o.wk), { closed: true, stroke: o.color || K.muted, width: o.width || 1.6, fill: o.fill || 'none',
+      fillOpacity: o.fillOpacity ?? 0.15, dash: o.dash || null, z: o.z || 6 });
+    m.addUpdater(() => { m.pts = dropPts(pt(base), pt(tip), o.wk); });
+    return m;
+  };
+
+  // a candle body (gray outline) with a wick, the flame above it
+  F.candle = (ctx, box, wickTop) => {
+    const [x0, y0, x1, y1] = box, look = { stroke: K.muted, width: 1.6, z: 5 };
+    const body = Poly([[x0, y0], [x0, y1], [x1, y1], [x1, y0]], Object.assign({ closed: true }, look));
+    const cx = (x0 + x1) / 2;
+    const wick = Line([cx, y1], [cx, wickTop], look);
+    const mobs = [body, wick];
+    return { mobs, show: (runTime = 0.6) => Succession([Create(body, { runTime }), Create(wick, { runTime: 0.25 })]) };
+  };
+
+  // ---------------------------------------------------------------- the box camera of the hook: a closed box (spec from SAS.BOX)
+  // with a pinhole in the middle of its left wall, a candle outside, rays through the hole, and the flame upside down on the back wall
+  F.boxCamera = (ctx, B, land) => {
+    const look = { stroke: K.text, width: 2, z: 6 }, hole = 0.09;
+    const [hx, hy] = B.hole;
+    const box = Poly([[hx, hy + hole], [B.x0, B.y1], [B.x1, B.y1], [B.x1, B.y0], [B.x0, B.y0], [hx, hy - hole]], look);
+    // the hole: two short white ticks across the wall's ends at the gap
+    const lip = [Line([hx - 0.12, hy + hole], [hx + 0.12, hy + hole], { stroke: K.text, width: 2, z: 7 }),
+      Line([hx - 0.12, hy - hole], [hx + 0.12, hy - hole], { stroke: K.text, width: 2, z: 7 })];
+    const fl = B.flame, cx = B.candleX;
+    const candle = F.candle(ctx, [cx - 0.3, B.candleBase, cx + 0.3, fl[0] - 0.12], fl[0]);
+    const flame = F.drop([cx, fl[0]], [cx, fl[1]], { color: K.text, width: 2, fill: K.text, fillOpacity: 0.12, z: 7 });
+    // on the back wall: the image, upside down and twice as tall, its point at the bottom
+    const iTop = land(fl[0]), iBot = land(fl[1]), ix = B.x1 - 0.22;
+    const image = F.drop([ix, iTop], [ix, iBot], { color: K.text, width: 1.8, fill: K.text, fillOpacity: 0.12, z: 7, wk: 0.16 });
+    const rayLook = { stroke: K.muted, width: 1.4, dash: '6 4', z: 4 };
+    const rays = [Line([cx, fl[1]], [B.x1, land(fl[1])], rayLook), Line([cx, fl[0]], [B.x1, land(fl[0])], rayLook)];
+    const word = halo(new Label('\\text{pinhole}', { at: [hx, hy], align: 'right', dx: -10 * ui(ctx), dy: -18 * ui(ctx), size: ctx.narrow ? 12 : 14, color: K.muted, z: 20 }));
+    return {
+      box, lip, candle, flame, image, rays, word, mobs: [box, ...lip, ...candle.mobs, flame, image, ...rays, word],
+      showBox: () => Succession([Create(box, { runTime: 1.2 }), AnimGroup(lip.map((m) => Create(m, { runTime: 0.3 }))), FadeIn(word, { runTime: 0.4 })]),
+      showCandle: () => Succession([candle.show(), Create(flame, { runTime: 0.6 })]),
+    };
+  };
+
+  // a wall: a gray vertical line with short hatching on its far side
+  F.wall = (ctx, x, y0, y1) => {
+    const look = { stroke: K.muted, width: 1.6, z: 4 };
+    const line = Line([x, y0], [x, y1], Object.assign({}, look, { width: 2.2 }));
+    const hatch = [];
+    for (let y = y0 + 0.25; y < y1; y += 0.4) hatch.push(Line([x, y], [x + 0.25, y + 0.25], Object.assign({}, look, { width: 1.2 })));
+    const mobs = [line, ...hatch];
+    return { mobs, show: (runTime = 0.6) => Succession([Create(line, { runTime }), LaggedStart(hatch.map((m) => Create(m, { runTime: 0.15 })), { lagRatio: 0.2 })]) };
+  };
+
+  // the card: a thick gray segment at x = p() from y0 to y1 with a pinhole gap at height hy
+  F.card = (ctx, px, y0, y1, hy) => {
+    const g = 0.07, look = { stroke: K.muted, width: 3.5, z: 9 };
+    const top = live([() => [pt(px), hy + g], () => [pt(px), y1]], look);
+    const bot = live([() => [pt(px), y0], () => [pt(px), hy - g]], look);
+    const mobs = [top, bot];
+    return { mobs, show: (runTime = 0.6) => AnimGroup([Create(top, { runTime }), Create(bot, { runTime })]) };
+  };
+
+  // a gray arrow along the floor from p to q (where the card will slide)
+  F.arrow = (ctx, p, q, o = {}) => {
+    const line = Line(p, q, { stroke: o.color || K.muted, width: 1.6, dash: '6 4', z: 4 });
+    const head = F.chevrons(ctx, p, q, 1, { color: o.color || K.muted, at: 1, size: 9 });
+    return { mobs: [line, ...head.mobs], show: () => Succession([Create(line, { runTime: 0.6 }), head.show(0.3)]) };
+  };
+
+  // ---------------------------------------------------------------- the teaser: a lopsided paper airplane seen from above
+  F.plane = (ctx, P) => {
+    const paper = F.region([P.B, P.A, P.C], K.text, 0.08, 2);
+    const edge = Poly([P.B, P.A, P.C], { closed: true, stroke: K.text, width: 2, z: 6 });
+    const fold = Line(P.B, P.D, { stroke: K.muted, width: 1.6, dash: '6 4', z: 5 });
+    const mobs = [paper, edge, fold];
+    return { mobs, show: () => Succession([Create(edge, { runTime: 1.2 }), AnimGroup([FadeIn(paper, { runTime: 0.5 }), Create(fold, { runTime: 0.7 })])]) };
+  };
+
+  root.FIG = F;
+})(window);
+
+</script>
+<script>/* src/lesson.js */
+// "The S.A.S. Similarity Theorem": the opening quote, then the beats, written for someone meeting the theorem for the first time:
+// every object is on screen before it is named or asked about, one idea per beat, a reason after each reveal. Every beat carries
+// its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later beats reuse; the first
+// real beat (pinhole-box) resets it, so replaying the beats up to any step always rebuilds the same picture.
+// Colors by quantity. The camera: gold the vertical angles ∡APB and ∡CPD, pink the second pair ∡A and ∡C, teal the flame's
+// distance PX, lavender the image's distance PY; the flame, the image and the triangles' sides white; the box, the card, the wall
+// and the light rays gray. The explore: gold the given 70° at B and E, pink ∡A and ∡D, violet ∡C and ∡F. The proof: gold ∡B and
+// ∡E, pink ∡A, ∡EGH and ∡D, lavender the parallel GH; the altitude proof teal BK and lavender EL. The your-turn: gold the vertical
+// angles at R, pink ∡T and ∡I once revealed. White letters and sides, gray scenery. The learner's guess yellow, the truth blue;
+// green and red only mean right and wrong.
+(function (root) {
+  const { Line, Label, Text, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, ShowPassingFlash } = E;
+  const SAS = root.SAS, FIG = root.FIG, K = FIG.K;
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const ins = (...is) => is.reduce((acc, x) => E.mergeInsets(acc, x || {}), {});
+  const T = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: 16, color: K.text, z: 30 }, o));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const centerX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
+  const pad = (ctx) => (ctx.narrow ? 10 : 20);
+  const cam = (ctx, box, extra, runTime = 1) => ctx.frame(box, { insets: extra, pad: pad(ctx), runTime });
+  const camNow = (ctx, box, extra) => ctx.frameNow(box, { insets: extra, pad: pad(ctx) });
+  const hasKid = (m) => m && m.scene;
+  const fadeOf = (mobs, runTime = 0.5) => { const list = [...new Set([mobs].flat(Infinity).filter(hasKid))]; return list.length ? FadeOut(list, { runTime }) : E.Wait(0.01); };
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+  }
+  // TeX colored like the figure
+  const col = (c, s) => `\\textcolor{${c}}{${s}}`;
+  const gold = (s) => col(K.gold, s), pink = (s) => col(K.pink, s), teal = (s) => col(K.teal, s), lav = (s) => col(K.lav, s), gray = (s) => col(K.muted, s);
+  const mA = (v) => `\\measuredangle ${v}`;
+  // the caption tints of one beat: every earlier entry is cleared first, so each caption carries only its own colors
+  // (at most three tinted symbols in any caption)
+  const PATTERNS = ['PX', 'PY', 'GH', '70^\\circ', ...['APB', 'CPD', 'A', 'B', 'C', 'D', 'E', 'F', 'EGH', 'T', 'I'].map(mA)];
+  const paint = (ctx, list = []) => ctx.tint([...PATTERNS.map((p) => [p, null]), ...list.map(([p, c]) => [p, c, 'tex'])]);
+  const TG = (p) => [p, K.gold], TP = (p) => [p, K.pink], TT = (p) => [p, K.teal], TL = (p) => [p, K.lav];
+  // the explore counter, just above the caption band
+  const counterAt = (ctx) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 14 * ctx.uiScale];
+  const counterIns = (ctx) => ({ bottom: Math.round(30 * ctx.uiScale) });
+  // one press does it all: leaving an explore moves straight on to the next beat
+  async function moveOn(ctx) {
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+  // the equation column beside a figure (right on a laptop, above it on a phone)
+  const eqsOf = (ctx, o = {}) => CH10.eqs(ctx.scene, Object.assign({ size: ctx.narrow ? 19 : 23, gap: ctx.narrow ? 6 : 10, width: 300 }, o));
+  // the card's name does not wrap: where it would stick out of a narrow card, it leads the text instead
+  const cardOf = (ctx, name, text, o = {}) => {
+    const u = ctx.uiScale, width = o.width || (ctx.narrow ? 360 : 560);
+    const w = Math.min(width * u, ctx.size.w - ctx.insets.left - ctx.insets.right - 16 * u);
+    if (W.measure(name, { size: 15 * u }).w > w - 36 * u) { text = `${name}. ${text}`; name = ''; }
+    return CH10.card(ctx.scene, { name, text }, Object.assign({ place: 'bottom', width }, o));
+  };
+  // a world label with a halo
+  const wlab = (tex, at, o = {}) => FIG.halo(new Label(tex, Object.assign({ at, size: 17, color: K.text, z: 22 }, o)));
+  const lsz = (ctx) => (ctx.narrow ? 15 : 17);
+  const flash = (mob, color = K.text) => ShowPassingFlash(mob, { color, strokeWidth: 7, runTime: 0.9 });
+  const arcR = (ctx) => (ctx.narrow ? 18 : 24);
+
+  // ================================================================== the box camera (hook)
+  beat('pinhole-box', {
+    learn: 'You can build a working camera from a closed box. Just prick one tiny hole, a *pinhole*, in the middle of one side.',
+    teach: 'Watch the box and its pinhole draw on.',
+    ask: 'What is a pinhole camera made of?',
+    answer: 'A closed box with one tiny hole, the pinhole, in the middle of one side; nothing else.',
+  }, async (ctx) => {
+    reset();
+    paint(ctx);
+    ctx.say();
+    camNow(ctx, SAS.BOX_VIEW);
+    const bc = (S.box = FIG.boxCamera(ctx, SAS.BOX, SAS.boxLand));
+    await ctx.play(bc.showBox());
+    await ctx.play(bc.showCandle());
+  });
+
+  beat('upside-down', {
+    learn: 'Light from the flame\'s top passes the pinhole and lands low; light from its bottom lands high. So the picture is upside down.',
+    teach: 'Watch the light rays cross at the pinhole.',
+    ask: 'Why is the picture in a pinhole camera upside down?',
+    answer: 'Light travels in straight lines through the hole: from the top of the flame it slopes down to the bottom of the back wall, and from the bottom it slopes up, so the rays cross at the pinhole.',
+  }, async (ctx) => {
+    paint(ctx);
+    ctx.say();
+    const bc = S.box;
+    await ctx.play(LaggedStart(bc.rays.map((m) => Create(m, { runTime: 1.2 })), { lagRatio: 0.5 }));
+    await ctx.play(Create(bc.image, { runTime: 0.8 }));
+    await ctx.play(Indicate(bc.image, { scale: 1.15, runTime: 0.8 }));
+  });
+
+  // ================================================================== the candle, the card and the wall (1 unit = 1 inch)
+  const FL = SAS.FLAME;
+  const camOf = () => SAS.cam(S.p);
+  const cpt = (k) => () => camOf()[k];
+  const X = [0, SAS.AXIS], Y = [SAS.WALL, SAS.AXIS];
+  const DIM_Y = -1.4;
+  const cardView = () => SAS.CARD_VIEW;
+  // every part of the candle-card-wall picture, made once per visit (not yet on stage); S.p is the card's distance from the candle
+  const makeCam = (ctx) => {
+    const u = ctx.uiScale, sz = lsz(ctx), rpx = arcR(ctx);
+    const C = {};
+    C.floor = Line([-1, -1], [SAS.WALL, -1], { stroke: K.muted, width: 1.6, z: 4 });
+    C.candle = FIG.candle(ctx, [SAS.CANDLE[0], SAS.CANDLE[1], SAS.CANDLE[2], FL.B[1] - 0.12], FL.B[1]);
+    C.flame = FIG.drop(FL.B, FL.A, { color: K.muted, fill: K.text, fillOpacity: 0.1, z: 6 });
+    C.wall = FIG.wall(ctx, SAS.WALL, SAS.WALL_Y[0], SAS.WALL_Y[1]);
+    C.card = FIG.card(ctx, () => S.p, SAS.CARD_Y[0], SAS.CARD_Y[1], SAS.AXIS);
+    C.image = FIG.drop(cpt('D'), cpt('C'), { color: K.muted, fill: K.text, fillOpacity: 0.1, dash: '4 3', z: 6 });
+    C.AB = FIG.seg(FL.A, FL.B, { width: 2.5, z: 8 });
+    C.CD = FIG.seg(cpt('C'), cpt('D'), { width: 2.5, z: 8 });
+    const rayLook = { stroke: K.muted, width: 1.4, dash: '6 4', z: 4 };
+    C.rays = [FIG.live([FL.A, cpt('P'), cpt('C')], rayLook), FIG.live([FL.B, cpt('P'), cpt('D')], rayLook)];
+    C.sides = [FIG.seg(cpt('P'), FL.A), FIG.seg(cpt('P'), FL.B), FIG.seg(cpt('P'), cpt('C')), FIG.seg(cpt('P'), cpt('D'))];
+    C.fills = [FIG.region([FL.A, cpt('P'), FL.B], K.text, 0.1), FIG.region([cpt('C'), cpt('P'), cpt('D')], K.text, 0.1)];
+    C.pin = FIG.dot(cpt('P'), { r: 3 });
+    // on a phone the flame and the image are small: A and B lean up and down, D and C too, so X (left of the flame) and Y
+    // (right of the image) keep their own room
+    const n = ctx.narrow;
+    C.names = {
+      A: FIG.name(ctx, FL.A, 'A', n ? 110 : 180, { gap: n ? 5 : 14 }), B: FIG.name(ctx, FL.B, 'B', n ? 250 : 180, { gap: n ? 5 : 14 }),
+      P: FIG.name(ctx, cpt('P'), 'P', 62, { gap: 9 }),
+      C: FIG.name(ctx, cpt('C'), 'C', n ? 290 : -38, { gap: n ? 5 : 9 }), D: FIG.name(ctx, cpt('D'), 'D', n ? 70 : 38, { gap: n ? 5 : 9 }),
+    };
+    C.arcP = [AN.arc(ctx.scene, cpt('P'), FL.A, FL.B, { color: K.gold, rpx, label: '', z: 12 }),
+      AN.arc(ctx.scene, cpt('P'), cpt('C'), cpt('D'), { color: K.gold, rpx, label: '', z: 12 })];
+    C.arcA = AN.arc(ctx.scene, FL.A, FL.B, cpt('P'), { color: K.pink, rpx: rpx + 4, label: '', z: 12 });
+    C.arcC = AN.arc(ctx.scene, cpt('C'), cpt('D'), cpt('P'), { color: K.pink, rpx: rpx + 4, label: '', z: 12 });
+    C.PX = FIG.seg(cpt('P'), X, { stroke: K.teal, width: 3, z: 9 });
+    C.PY = FIG.seg(cpt('P'), Y, { stroke: K.lav, width: 3, z: 9 });
+    C.sq = [FIG.square(ctx, X, FL.A, cpt('P')), FIG.square(ctx, Y, cpt('D'), cpt('P'))];
+    C.xy = { X: FIG.name(ctx, X, 'X', 180, { gap: 14 }), Y: FIG.name(ctx, Y, 'Y', 0, { gap: 12 }) };
+    // a gray dimension line under the floor: candle to wall, 6 inches
+    const tick = (x, color) => Line([x, DIM_Y - 0.12], [x, DIM_Y + 0.12], { stroke: color, width: 1.6, z: 5 });
+    C.dim = [Line([0, DIM_Y], [SAS.WALL, DIM_Y], { stroke: K.muted, width: 1.6, z: 5 }), tick(0, K.muted), tick(SAS.WALL, K.muted),
+      wlab('6\\text{ in}', [SAS.WALL / 2, DIM_Y], { valign: 'top', dy: 6 * u, size: sz, color: K.muted })];
+    // the same line split at the card: PX (teal) and PY (lavender), their lengths live
+    const liveLab = (txt, at, color) => {
+      const lab = wlab(txt(), at, { valign: 'top', dy: 6 * u, size: sz, color });
+      let last = lab.content;
+      lab.addUpdater(() => { const c = txt(); if (c !== last) { last = c; lab.setContent(c); } });
+      return lab;
+    };
+    const inches = (v) => `${CH10.num(v, { dp: 2, tex: true })}\\text{ in}`;
+    C.dimX = [FIG.seg([0, DIM_Y], () => [S.p, DIM_Y], { stroke: K.teal, width: 2.5, z: 6 }), tick(0, K.teal),
+      liveLab(() => inches(S.p), () => [S.p / 2, DIM_Y], K.teal)];
+    C.dimY = [FIG.seg(() => [S.p, DIM_Y], [SAS.WALL, DIM_Y], { stroke: K.lav, width: 2.5, z: 6 }), tick(SAS.WALL, K.lav),
+      liveLab(() => inches(SAS.WALL - S.p), () => [(S.p + SAS.WALL) / 2, DIM_Y], K.lav)];
+    C.dimMid = FIG.live([() => [S.p, DIM_Y - 0.12], () => [S.p, DIM_Y + 0.12]], { stroke: K.text, width: 1.6, z: 7 });
+    return C;
+  };
+  // the whole scene at once (later visits): candle, card, wall, image, triangles, names and the vertical angles, and (dim) the
+  // gray 6-inch line under the floor
+  const camAll = (C, o = {}) => AnimGroup([Create(C.floor, { runTime: 0.4 }), C.candle.show(0.4), Create(C.flame, { runTime: 0.4 }), C.wall.show(0.4),
+    C.card.show(0.4), Create(C.image, { runTime: 0.4 }), Create(C.AB, { runTime: 0.4 }), Create(C.CD, { runTime: 0.4 }),
+    ...C.sides.map((m) => Create(m, { runTime: 0.5 })), ...C.fills.map((m) => FadeIn(m, { runTime: 0.5 })), FadeIn(C.pin, { runTime: 0.3 }),
+    ...Object.values(C.names).map((m) => Write(m, { runTime: 0.4 })), ...C.arcP.map((m) => m.show()),
+    ...(o.dim ? [...C.dim.slice(0, 3).map((m) => Create(m, { runTime: 0.4 })), Write(C.dim[3], { runTime: 0.4 })] : [])]);
+
+  beat('card', {
+    learn: 'Now picture the box opened up: a candle 6 inches from a wall, and a card with a pinhole P between them. AB is the flame; CD is its image.',
+    teach: 'Read the letters A, B, P, C and D.',
+    ask: 'What are A, B, P, C and D in the opened-up camera?',
+    answer: 'AB is the candle flame (A its top, B its bottom), P the pinhole in the card, and CD the flame\'s upside-down image on the wall (C the image of A, D the image of B). The wall is 6 inches from the candle.',
+  }, async (ctx) => {
+    paint(ctx);
+    await wipe(ctx);
+    ctx.say();
+    S.p = SAS.P_START;
+    camNow(ctx, cardView());
+    const C = (S.cm = makeCam(ctx));
+    await ctx.play(AnimGroup([Create(C.floor, { runTime: 0.5 }), C.candle.show(0.5), C.wall.show(0.6)]));
+    await ctx.play(AnimGroup([Create(C.flame, { runTime: 0.5 }), Create(C.AB, { runTime: 0.5 })]));
+    await ctx.play(AnimGroup([C.dim.slice(0, 3).map((m) => Create(m, { runTime: 0.5 })), Write(C.dim[3], { runTime: 0.5 })].flat()));
+    await ctx.play(AnimGroup([C.card.show(0.6), FadeIn(C.pin, { runTime: 0.4 })]));
+    await ctx.play(LaggedStart(C.rays.map((m) => Create(m, { runTime: 1 })), { lagRatio: 0.4 }));
+    await ctx.play(AnimGroup([Create(C.image, { runTime: 0.5 }), Create(C.CD, { runTime: 0.5 })]));
+    await ctx.play(LaggedStart(['A', 'B', 'P', 'C', 'D'].map((k) => Write(C.names[k], { runTime: 0.4 })), { lagRatio: 0.35 }));
+  });
+
+  const MOVE_OPTS = [{ id: 'grows', text: 'It grows' }, { id: 'shrinks', text: 'It shrinks' }, { id: 'same', text: 'Same size' }];
+  beat('move-guess', {
+    learn: 'Picture the card sliding closer to the candle. Will the image on the wall grow, shrink, or keep its size? We\'ll check at the end.',
+    teach: 'Tap It grows, It shrinks or Same size.',
+    ask: 'Guess: if the card moves closer to the candle, does the picture on the wall get bigger, get smaller, or keep its size?',
+    answer: 'Held until the end: it grows. CD = AB · PY/PX, and toward the candle PX shrinks while PY grows.',
+  }, async (ctx) => {
+    paint(ctx);
+    ctx.say();
+    S.arrow = FIG.arrow(ctx, [S.p - 0.25, -0.55], [1.1, -0.55]);
+    await ctx.play(S.arrow.show());
+    const w = (S.opts = options(ctx, MOVE_OPTS));
+    await ctx.play(cam(ctx, cardView(), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    S.moveGuess = await ctx.ask(w, { default: 'grows' });
+    ctx.say('Saved. Your guess waits in its box until the end of the lesson.', 'Guess saved for the end.');
+    await ctx.play(Indicate(S.cm.image, { scale: 1.3, runTime: 1.2 }));
+    await ctx.wait(1);
+  });
+
+  beat('two-triangles', {
+    learn: 'The light rays make two triangles that meet at the pinhole: △APB on the candle\'s side and △CPD on the wall\'s side.',
+    teach: 'Watch the two triangles fill.',
+    ask: 'Which two triangles do the light rays make?',
+    answer: '△APB, with the flame AB and the pinhole P, and △CPD, with the image CD and the pinhole P.',
+  }, async (ctx) => {
+    paint(ctx);
+    ctx.say();
+    const C = S.cm;
+    await ctx.play(AnimGroup([S.opts.hide(), fadeOf(S.arrow.mobs, 0.4), cam(ctx, cardView(), null, 0.6)]));
+    await ctx.play(AnimGroup(C.sides.map((m) => Create(m, { runTime: 0.7 }))));
+    await ctx.play(AnimGroup([fadeOf(C.rays, 0.4), ...C.fills.map((m) => FadeIn(m, { runTime: 0.6 }))]));
+  });
+
+  beat('vertical', {
+    learn: '$\\measuredangle APB$ and $\\measuredangle CPD$ are vertical angles, made by the same two lines crossing at P. By the Vertical Angle Theorem, they\'re equal.',
+    teach: 'Watch the two angles at P light up.',
+    ask: 'Why is ∡APB = ∡CPD?',
+    answer: 'They are vertical angles (the rays AC and BD cross at P), and vertical angles are equal by the Vertical Angle Theorem.',
+  }, async (ctx) => {
+    paint(ctx, [TG(mA('APB')), TG(mA('CPD'))]);
+    ctx.say();
+    const C = S.cm;
+    await ctx.play(AnimGroup(C.arcP.map((m) => m.show())));
+    await ctx.play(AnimGroup(C.arcP.map((m) => m.flash())));
+  });
+
+  beat('one-pair', {
+    learn: 'That\'s one pair of equal angles. A.A. would need a second pair. Could the sides around the equal angles do that job instead?',
+    teach: 'Watch the four sides around P glow.',
+    ask: 'We have one pair of equal angles at P. What else might be enough to show the triangles are similar?',
+    answer: 'Instead of a second pair of angles, the sides that form the equal angles: PA and PB in one triangle, PC and PD in the other. If they are in proportion, the next theorem says the triangles are similar.',
+  }, async (ctx) => {
+    paint(ctx);
+    ctx.say();
+    const C = S.cm;
+    for (const m of C.sides) await ctx.play(flash(m));
+  });
+
+  // ================================================================== the explore: one equal angle, two sides that can change
+  const exView = (ctx) => (ctx.narrow ? SAS.EX_VIEW_NARROW : SAS.EX_VIEW);
+  const efRange = (ctx) => (ctx.narrow ? SAS.EF_RANGE_NARROW : SAS.EF_RANGE);
+  const exPt = (k) => () => SAS.exDEF(S.ex.ed, S.ex.ef)[k];
+  const deg1 = (m) => `${CH10.num(m, { dp: 1, tex: true })}^{\\circ}`;
+  const makeExplore = (ctx) => {
+    const A = SAS.exABC(ctx.narrow), sz = ctx.narrow ? 17 : 19, r = arcR(ctx), ls = ctx.narrow ? 14 : 16;
+    S.exA = A;
+    const len = (L) => CH10.num(L, { dp: 2, tex: true });
+    S.xABC = CH10.poly(ctx.scene, ['A', 'B', 'C'].map((id) => ({ id, p: A[id] })), { nameSize: sz, sides: { BA: { label: '2' }, BC: { label: '3' } } });
+    S.xDEF = CH10.poly(ctx.scene, ['D', 'E', 'F'].map((id) => ({ id, p: exPt(id) })), { nameSize: sz, sides: { ED: { label: len }, EF: { label: len } } });
+    // gray tracks: the two sides of the 70° angle at E, as far as D and F can go
+    const E0 = SAS.EX_E, d70 = SAS.dir(SAS.EX_B);
+    S.tracks = [Line(E0, [E0[0] + d70[0] * 6.4, E0[1] + d70[1] * 6.4], { stroke: K.dim, width: 1.6, z: 2 }), Line(E0, [E0[0] + efRange(ctx)[1] + 0.4, E0[1]], { stroke: K.dim, width: 1.6, z: 2 })];
+    const o = (c, l) => ({ color: c, radius: r, label: l });
+    S.xArcs = {
+      B: S.xABC.mark('B', o(K.gold, '70^{\\circ}')), E: S.xDEF.mark('E', o(K.gold, '70^{\\circ}')),
+      A: S.xABC.mark('A', o(K.pink, '')), D: S.xDEF.mark('D', o(K.pink, deg1)),
+      C: S.xABC.mark('C', o(K.vio, '')), F: S.xDEF.mark('F', o(K.vio, deg1)),
+    };
+    // △ABC is small: its two measures sit just outside it, right of A and above-right of C, clear of the arcs inside
+    const u = ctx.uiScale, st = SAS.exState(SAS.ED_START, SAS.EF_START);
+    S.xOut = [wlab(deg1(st.A), () => A.A, { align: 'left', dx: 10 * u, size: ls, color: K.pink }),
+      wlab(deg1(st.C), () => A.C, { align: 'left', dx: 6 * u, dy: -16 * u, size: ls, color: K.vio })];
+    for (const [k, m] of Object.entries(S.xArcs)) m.set({ size: ls, labelColor: { B: K.gold, E: K.gold, A: K.pink, D: K.pink, C: K.vio, F: K.vio }[k] });
+    // on a phone △ABC is small: the 70° at B sits closer to its arc and smaller, clear of side AC
+    if (ctx.narrow) S.xArcs.B.set({ rpx: 14, labelGap: 2, size: 12 });
+  };
+
+  beat('sas-setup', {
+    learn: 'Leave the camera for a moment. △ABC has a $70^\\circ$ angle at B, with BA = 2 and BC = 3. △DEF has the same $70^\\circ$ angle at E.',
+    teach: 'Watch two new triangles draw on.',
+    ask: 'What do △ABC and △DEF have in common, and what is still free to change?',
+    answer: 'The same 70° angle at B and at E. In △ABC the sides around it are BA = 2 and BC = 3; in △DEF the sides ED and EF can have any length.',
+  }, async (ctx) => {
+    paint(ctx, [TG('70^\\circ')]);
+    await wipe(ctx);
+    ctx.say();
+    S.ex = { ed: SAS.ED_START, ef: SAS.EF_START };
+    camNow(ctx, exView(ctx));
+    makeExplore(ctx);
+    await ctx.play(S.xABC.show());
+    await ctx.play(S.xArcs.B.show());
+    await ctx.play(AnimGroup(S.tracks.map((m) => Create(m, { runTime: 0.6 }))));
+    await ctx.play(S.xDEF.show());
+    await ctx.play(S.xArcs.E.show());
+  });
+
+  const seenText = (s) => `ratios equal: ${s.eq ? 'seen' : 'not yet'} · unequal: ${s.ne ? 'seen' : 'not yet'}`;
+  beat('sas-explore', {
+    learn: 'Drag the dots at D and F. Make $\\tfrac{ED}{BA}$ equal $\\tfrac{EF}{BC}$, then make them unequal. Each time, compare the angles at D and A, and at F and C.',
+    teach: 'Drag the white dots at D and F.',
+    ask: 'Keeping ∡E = ∡B, when do ∡D and ∡F match ∡A and ∡C?',
+    answer: 'Exactly when ED/BA = EF/BC: then ∡D = ∡A (70.9°) and ∡F = ∡C (39.1°), and the triangles are similar. When the two ratios differ, the angles differ too.',
+  }, async (ctx) => {
+    paint(ctx);
+    ctx.say();
+    const n = ctx.narrow;
+    for (const k of ['D', 'F']) S.xArcs[k].set({ label: deg1 });
+    for (const k of ['B', 'E']) S.xArcs[k].set({ label: '' }); // the 70° was shown in the setup; four measures are enough here
+    const ro = (S.ro = CH10.readout(ctx.scene, [
+      { id: 'ba', tex: '\\dfrac{ED}{BA}', value: () => S.ex.ed / SAS.EX_BA, dp: 2 },
+      { id: 'bc', tex: '\\dfrac{EF}{BC}', value: () => S.ex.ef / SAS.EX_BC, dp: 2 },
+    ], { size: n ? 16 : 19, place: n ? 'top' : 'right' }));
+    const seen = (S.seen = { eq: false, ne: false });
+    S.counter = T(seenText(seen), counterAt(ctx), { size: n ? 14 : 16, color: K.muted });
+    await ctx.play(AnimGroup([cam(ctx, exView(ctx), ins(ro.inset(), counterIns(ctx)), 0.8), ro.show(), FadeIn(S.counter, { runTime: 0.4 }),
+      ...['A', 'C'].map((k) => S.xArcs[k].show()), ...S.xOut.map((m) => Write(m, { runTime: 0.5 }))]));
+    await ctx.play(AnimGroup(['D', 'F'].map((k) => S.xArcs[k].show())));
+    const E0 = SAS.EX_E;
+    const pD = CH10.onRay(E0, SAS.dir(SAS.EX_B), { min: SAS.ED_RANGE[0], max: SAS.ED_RANGE[1], snap: SAS.ED_SNAP });
+    const pF = CH10.onRay(E0, [1, 0], { min: efRange(ctx)[0], max: efRange(ctx)[1], snap: SAS.EF_SNAP });
+    const hD = (S.hD = CH10.handle(ctx.scene, exPt('D')(), { id: 'D', label: '', project: pD, valueText: (p) => `side ED is ${CH10.num(pD.s(p))} units` }));
+    const hF = (S.hF = CH10.handle(ctx.scene, exPt('F')(), { id: 'F', label: '', project: pF, valueText: (p) => `side EF is ${CH10.num(pF.s(p))} units` }));
+    const finish = () => {
+      S.counter.setContent(seenText(seen));
+      if (seen.eq && seen.ne) {
+        try { ctx.say('When the ratios were equal, the angles matched: ∡D = ∡A and ∡F = ∡C. When the ratios differed, so did the angles.', 'Equal ratios gave equal angles.'); } catch (e) { /* moved on */ }
+      }
+      ctx.store.ex = Object.assign({}, S.ex); ctx.store.seen = Object.assign({}, seen);
+      ctx.poke();
+    };
+    const round = (v) => Math.round(v * 1000) / 1000;
+    hD.on('change', (v) => { S.ex.ed = round(pD.s(v.p)); ctx.scene.requestRender(); });
+    hF.on('change', (v) => { S.ex.ef = round(pF.s(v.p)); ctx.scene.requestRender(); });
+    const rel = (h) => () => {
+      const last = h.releases[h.releases.length - 1];
+      if (last && last.moved) { if (SAS.equalRatios(S.ex.ed, S.ex.ef)) seen.eq = true; else seen.ne = true; }
+      finish();
+    };
+    hD.on('release', rel(hD));
+    hF.on('release', rel(hF));
+    if (ctx.rebuilding) {
+      if (ctx.store.ex) { Object.assign(S.ex, ctx.store.ex); S.ex.ef = Math.min(S.ex.ef, efRange(ctx)[1]); hD.setDraft(exPt('D')()); hF.setDraft(exPt('F')()); }
+      Object.assign(seen, ctx.store.seen || {});
+      S.counter.setContent(seenText(seen));
+      hD.lock(); hF.lock();
+      return;
+    }
+    await ctx.play(AnimGroup([hD.show(), hF.show()]));
+    await ctx.explore({ done: () => seen.eq && seen.ne, progress: () => (seen.eq ? 1 : 0) + (seen.ne ? 1 : 0) });
+    hD.lock(); hF.lock();
+    await moveOn(ctx);
+  });
+
+  beat('including', {
+    learn: 'BA and BC form $\\measuredangle B$, so we say they *include* $\\measuredangle B$. Likewise ED and EF include $\\measuredangle E$.',
+    teach: 'Watch each 70° angle\'s two sides glow.',
+    ask: 'Which sides include ∡B, and which include ∡E?',
+    answer: 'BA and BC include ∡B, because they are the two sides that form it; ED and EF include ∡E.',
+  }, async (ctx) => {
+    paint(ctx, [TG(mA('B')), TG(mA('E'))]);
+    ctx.say();
+    for (const k of ['D', 'F']) S.xArcs[k].set({ label: '' });
+    for (const k of ['B', 'E']) S.xArcs[k].set({ label: '70^{\\circ}' });
+    await ctx.play(AnimGroup([fadeOf([S.hD.mobs, S.hF.mobs, S.counter, S.xOut], 0.4), ...['A', 'C', 'D', 'F'].map((k) => S.xArcs[k].hide())]));
+    await ctx.play(AnimGroup([flash(S.xABC.side('BA').line), flash(S.xABC.side('BC').line), S.xArcs.B.flash()]));
+    await ctx.play(AnimGroup([flash(S.xDEF.side('ED').line), flash(S.xDEF.side('EF').line), S.xArcs.E.flash()]));
+  });
+
+  const SAS_CARD = { name: 'The S.A.S. Similarity Theorem', text: 'If one angle of a triangle equals one angle of another, and the two sides including those angles are in proportion, the triangles are similar.' };
+  const SAS_POST = { name: 'S.A.S. Postulate', text: 'If two sides and the included angle of one triangle are equal to two sides and the included angle of another triangle, the triangles are congruent.' };
+  beat('theorem', {
+    learn: 'Back to equal ratios. One equal angle, with the sides including it in proportion, makes triangles similar: the *S.A.S. Similarity Theorem*.',
+    teach: 'Read the theorem card.',
+    ask: 'What does the S.A.S. Similarity Theorem say?',
+    answer: 'If one angle of a triangle equals one angle of another, and the two sides including those angles are in proportion, the triangles are similar.',
+  }, async (ctx) => {
+    paint(ctx);
+    ctx.say();
+    const c = (S.card = cardOf(ctx, SAS_CARD.name, SAS_CARD.text));
+    // back to a similar pair (ED = 3, EF = 4.5: both ratios 1.5) while the card makes room
+    await ctx.play(AnimGroup([cam(ctx, exView(ctx), ins(S.ro.inset(), c.inset()), 0.8), E.tween(S.ex, { ed: 3, ef: 4.5 }, { runTime: 0.8 })]));
+    await ctx.play(c.show());
+  });
+
+  beat('sas-compare', {
+    learn: 'Like the S.A.S. Postulate, it uses two sides and their included angle. Equal sides mean congruent; proportional sides mean similar.',
+    teach: 'Compare the two cards.',
+    ask: 'How is the S.A.S. Similarity Theorem like the S.A.S. Postulate, and how is it different?',
+    answer: 'Both use two sides and the angle they include (side, angle, side). The postulate needs the sides equal and gives congruent triangles; the theorem needs them only proportional and gives similar triangles.',
+  }, async (ctx) => {
+    paint(ctx);
+    ctx.say();
+    // the two cards get the whole stage: the triangles have done their job
+    await wipe(ctx, 0.5);
+    let a, b;
+    if (ctx.narrow) {
+      a = cardOf(ctx, SAS_POST.name, SAS_POST.text, { place: 'top' });
+      b = cardOf(ctx, SAS_CARD.name, SAS_CARD.text, { place: 'top', offset: { top: () => a.inset().top } });
+    } else {
+      const u = ctx.uiScale;
+      a = cardOf(ctx, SAS_POST.name, SAS_POST.text, { place: 'top', width: 380, offset: { x: -200 * u, top: 100 * u } });
+      b = cardOf(ctx, SAS_CARD.name, SAS_CARD.text, { place: 'top', width: 380, offset: { x: 200 * u, top: 100 * u } });
+    }
+    S.cards = [a, b];
+    await ctx.play(b.show());
+    await ctx.play(a.show());
+    await ctx.play(AnimGroup([a.flash(), b.flash()]));
+  });
+
+  // ================================================================== the proof
+  const triBox = (ctx) => (ctx.narrow ? SAS.TRI_BOX_NARROW : SAS.TRI_BOX);
+  const makeProof = (ctx) => {
+    const A = SAS.abc(ctx.narrow), D = SAS.def(), sz = ctx.narrow ? 17 : 19, r = arcR(ctx);
+    S.pA = A; S.pD = D;
+    S.ABC = CH10.poly(ctx.scene, ['A', 'B', 'C'].map((id) => ({ id, p: A[id] })), { nameSize: sz });
+    S.DEF = CH10.poly(ctx.scene, ['D', 'E', 'F'].map((id) => ({ id, p: D[id] })), { nameSize: sz });
+    S.arcs = { B: S.ABC.mark('B', { color: K.gold, radius: r }), E: S.DEF.mark('E', { color: K.gold, radius: r }) };
+  };
+
+  beat('proof-need', {
+    learn: 'Now a proof. Given: $\\measuredangle B = \\measuredangle E$ and $\\tfrac{BA}{ED} = \\tfrac{BC}{EF}$ (the explore\'s ratios, flipped). A second pair of equal angles would finish it by A.A.',
+    teach: 'Read what we are given.',
+    ask: 'What are we given, and what would finish the proof?',
+    answer: 'Given ∡B = ∡E and BA/ED = BC/EF (the same condition as ED/BA = EF/BC in the explore, with each ratio turned over). A second pair of equal angles would make the triangles similar by the A.A. Similarity Theorem.',
+  }, async (ctx) => {
+    paint(ctx, [TG(mA('B')), TG(mA('E'))]);
+    await wipe(ctx);
+    ctx.say();
+    const eq = (S.eqs = eqsOf(ctx));
+    camNow(ctx, triBox(ctx), eq.inset());
+    makeProof(ctx);
+    await ctx.play(S.ABC.show());
+    await ctx.play(S.DEF.show());
+    await ctx.play(AnimGroup([S.arcs.B.show(), S.arcs.E.show()]));
+    await ctx.play(eq.add('\\dfrac{BA}{ED} = \\dfrac{BC}{EF}', { id: 'given' }).anim);
+  });
+
+  // the obvious attempt first: the A.A. proof's copy of △ABC in the corner at E, and why it stalls here
+  beat('proof-recall', {
+    learn: 'In the A.A. proof we marked G and H with EG = BA and EH = BC; $\\measuredangle A = \\measuredangle D$ then made GH ∥ DF. Here $\\measuredangle A = \\measuredangle D$ is the goal, not a given.',
+    teach: 'Watch G and H mark the A.A. proof\'s copy.',
+    ask: 'Why can\'t this proof copy the A.A. proof step for step?',
+    answer: 'The A.A. proof marked G and H with EG = BA and EH = BC, then used the given ∡A = ∡D to show GH ∥ DF. Here ∡A = ∡D is what we want to prove, so that step is not available.',
+  }, async (ctx) => {
+    paint(ctx);
+    ctx.say();
+    const A = S.pA, D = S.pD, g = SAS.gh();
+    S.tk = [CH5.ticks(ctx.scene, A.B, A.A, 1), CH5.ticks(ctx.scene, D.E, g.G, 1)];
+    S.G = FIG.dot(g.G); S.Gn = FIG.name(ctx, g.G, 'G', 160, { gap: 9 });
+    await ctx.play(S.tk[0].show());
+    await ctx.play(AnimGroup([FadeIn(S.G, { runTime: 0.3 }), Write(S.Gn, { runTime: 0.4 }), S.tk[1].show()]));
+    // H the old way, with a gray dashed GH: only a guess at where the parallel would be
+    const oldH = (S.oldH = { dot: FIG.dot(g.H), name: FIG.name(ctx, g.H, 'H', 270, { gap: 7 }),
+      tk: [CH5.ticks(ctx.scene, A.B, A.C, 2), CH5.ticks(ctx.scene, SAS.E, g.H, 2)],
+      gh: Line(g.G, g.H, { stroke: K.muted, width: 1.8, dash: '6 5', z: 10 }) });
+    await ctx.play(AnimGroup([oldH.tk[0].show(), oldH.tk[1].show(), FadeIn(oldH.dot, { runTime: 0.3 }), Write(oldH.name, { runTime: 0.4 })]));
+    await ctx.play(Create(oldH.gh, { runTime: 0.8 }));
+    await ctx.play(AnimGroup([flash(S.DEF.side('DF').line), flash(oldH.gh, K.muted)]));
+  });
+
+  const IDEA_OPTS = [{ id: 'par', text: 'Parallel to DF' }, { id: 'gf', text: 'Segment GF' }, { id: 'perp', text: 'Perpendicular to ED' }];
+  const IDEA_SAY = {
+    par: 'Parallel to DF. Then the Side-Splitter Corollary can cut △DEF\'s sides in proportion, and the angle the line makes at G will equal ∡D.',
+    gf: 'GF isn\'t parallel to a side, so nothing gets split in proportion. A line through G parallel to DF does that, and copies ∡D at G.',
+    perp: 'A perpendicular makes right angles, which △ABC may not have. A line through G parallel to DF copies ∡D at G instead.',
+  };
+  beat('proof-idea', {
+    learn: 'Keep G on ED with EG = BA, as before, but let H go. Which line through G could make an angle equal to $\\measuredangle D$?',
+    teach: 'Tap Parallel, Segment GF or Perpendicular.',
+    ask: 'G is on ED with EG = BA. Which line through G could make an angle equal to ∡D and help finish the proof?',
+    answer: 'The line through G parallel to DF: its corresponding angle at G equals ∡D, and the Side-Splitter Corollary gives proportional pieces of △DEF\'s sides.',
+  }, async (ctx) => {
+    paint(ctx);
+    ctx.say();
+    const o = S.oldH;
+    await ctx.play(AnimGroup([o.tk[0].hide(), o.tk[1].hide(), fadeOf([o.dot, o.name, o.gh], 0.4)]));
+    await ctx.play(Indicate([S.Gn, S.tk[0].mob, S.tk[1].mob], { scale: 1.3, runTime: 0.8 }));
+    const w = (S.opts = options(ctx, IDEA_OPTS));
+    await ctx.play(cam(ctx, triBox(ctx), ins(S.eqs.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    const gs = await ctx.ask(w, { default: 'par' });
+    ctx.say(IDEA_SAY[gs] || IDEA_SAY.par, 'The line through G parallel to DF.');
+    await ctx.play(w.reveal('par'));
+    // DF is the side the new line will copy; a moment to read the reason before Continue
+    await ctx.play(flash(S.DEF.side('DF').line));
+    await ctx.wait(1.5);
+  });
+
+  beat('construct', {
+    learn: 'Through G there is exactly one line parallel to DF: that\'s the Parallel Postulate. We draw it; it meets EF at a point we name H.',
+    teach: 'Watch GH draw on, parallel to DF.',
+    ask: 'Why can we draw the line through G parallel to DF, and where does it end?',
+    answer: 'By the Parallel Postulate there is exactly one line through G parallel to DF; it meets EF at H.',
+  }, async (ctx) => {
+    paint(ctx, [TL('GH')]);
+    ctx.say();
+    const g = SAS.gh(), D = S.pD;
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, triBox(ctx), S.eqs.inset(), 0.6)]));
+    S.GH = Line(g.G, g.H, { stroke: K.lav, width: 2.5, z: 11 });
+    await ctx.play(Create(S.GH, { runTime: 0.9 }));
+    S.H = FIG.dot(g.H); S.Hn = FIG.name(ctx, g.H, 'H', 270, { gap: 7 });
+    await ctx.play(AnimGroup([FadeIn(S.H, { runTime: 0.3 }), Write(S.Hn, { runTime: 0.4 })]));
+    S.ch = [FIG.chevrons(ctx, g.G, g.H, 1, { color: K.text }), FIG.chevrons(ctx, D.D, D.F, 1, { color: K.text })];
+    await ctx.play(AnimGroup(S.ch.map((c) => c.show())));
+  });
+
+  beat('split', {
+    learn: 'Since $GH \\parallel DF$, the Side-Splitter Corollary gives $\\tfrac{EG}{ED} = \\tfrac{EH}{EF}$. And EG = BA, so BA can take EG\'s place.',
+    teach: 'Watch BA replace EG.',
+    ask: 'What does the Side-Splitter Corollary give in △DEF, and what does EG = BA change?',
+    answer: 'Because GH ∥ DF, the pieces from E are proportional to the whole sides: EG/ED = EH/EF. Substituting EG = BA gives BA/ED = EH/EF.',
+  }, async (ctx) => {
+    paint(ctx, [TL('GH')]);
+    ctx.say();
+    const eq = S.eqs;
+    await ctx.play(eq.note('EG = BA', { id: 'eg', near: 'given' }).anim);
+    await ctx.play(eq.add('\\dfrac{EG}{ED} = \\dfrac{EH}{EF}', { id: 'p1' }).anim);
+    await ctx.play(cam(ctx, triBox(ctx), eq.inset(), 0.4));
+    await ctx.wait(0.3);
+    await ctx.play(eq.replace('p1', '\\dfrac{BA}{ED} = \\dfrac{EH}{EF}', { extra: ['eg'], key: [['EG', null]], runTime: 1.3 }));
+  });
+
+  beat('given', {
+    learn: 'We were given $\\tfrac{BA}{ED} = \\tfrac{BC}{EF}$. So $\\tfrac{BC}{EF}$ and $\\tfrac{EH}{EF}$ both equal $\\tfrac{BA}{ED}$, which makes them equal to each other.',
+    teach: 'Watch the two proportions join.',
+    ask: 'How do BA/ED = BC/EF and BA/ED = EH/EF combine?',
+    answer: 'Both BC/EF and EH/EF equal BA/ED, so BC/EF = EH/EF (the transitive property).',
+  }, async (ctx) => {
+    paint(ctx);
+    ctx.say();
+    await ctx.wait(0.3);
+    await ctx.play(S.eqs.merge(['given', 'p1'], '\\dfrac{BC}{EF} = \\dfrac{EH}{EF}', { id: 'p2', runTime: 1.4 }));
+  });
+
+  beat('cancel', {
+    learn: 'Multiply both sides by EF, by the multiplication property of equality: BC = EH. Two ticks mark the equal lengths.',
+    teach: 'Watch EF cancel from both sides.',
+    ask: 'What does BC/EF = EH/EF give?',
+    answer: 'Multiplying both sides by EF gives BC = EH.',
+  }, async (ctx) => {
+    paint(ctx);
+    ctx.say();
+    const A = S.pA, g = SAS.gh();
+    await ctx.wait(0.3);
+    await ctx.play(S.eqs.replace('p2', 'BC = EH', { runTime: 1.2 }));
+    S.tk.push(CH5.ticks(ctx.scene, A.B, A.C, 2), CH5.ticks(ctx.scene, SAS.E, g.H, 2));
+    await ctx.play(AnimGroup([S.tk[2].show(), S.tk[3].show()]));
+  });
+
+  beat('congruent', {
+    learn: 'So △GEH ≅ △ABC by S.A.S.: EG = BA, EH = BC, and the angles between them are equal. Their angles at G and A match: $\\measuredangle EGH = \\measuredangle A$.',
+    teach: 'Watch a copy of △ABC cover △GEH.',
+    ask: 'Why is △GEH congruent to △ABC, and what follows?',
+    answer: 'EG = BA, EH = BC, and the included angles ∡E = ∡B, so △GEH ≅ △ABC by S.A.S. Matching angles of congruent triangles are equal, so ∡EGH = ∡A.',
+  }, async (ctx) => {
+    paint(ctx, [TP(mA('EGH')), TP(mA('A'))]);
+    ctx.say();
+    const A = S.pA, g = SAS.gh(), r = arcR(ctx);
+    S.gehFill = FIG.region([g.G, SAS.E, g.H], K.text, 0.12);
+    await ctx.play(FadeIn(S.gehFill, { runTime: 0.5 }));
+    const ghost = (S.ghost = S.ABC.copy({ color: K.muted }));
+    for (const s of ['AB', 'BC', 'CA']) ghost.side(s).set({ dash: '6 5' });
+    await ctx.play(ghost.show({ runTime: 0.4 }));
+    await ctx.play(ghost.moveTo(CH10.sim(A.B, A.A, SAS.E, g.G), { runTime: 1.5 }));
+    await ctx.play(FIG.fade(ghost.mobs, 0.4));
+    S.arcA = S.ABC.mark('A', { color: K.pink, radius: r });
+    S.arcG = AN.arc(ctx.scene, g.G, SAS.E, g.H, { color: K.pink, rpx: r, label: '', z: 12 });
+    await ctx.play(AnimGroup([S.arcA.show(), S.arcG.show()]));
+  });
+
+  beat('second-angle', {
+    learn: 'GH ∥ DF, so $\\measuredangle EGH = \\measuredangle D$: the Corresponding Angles Property. Substitute it: $\\measuredangle A = \\measuredangle D$.',
+    teach: 'Watch ∡D replace ∡EGH.',
+    ask: 'Why is ∡A = ∡D?',
+    answer: 'GH ∥ DF with ED crossing both, so the corresponding angles ∡EGH and ∡D are equal (Corresponding Angles Property). Substituting into ∡A = ∡EGH gives ∡A = ∡D.',
+  }, async (ctx) => {
+    paint(ctx, [TP(mA('EGH')), TP(mA('D')), TP(mA('A'))]);
+    ctx.say();
+    const eq = S.eqs, r = arcR(ctx);
+    S.arcD = S.DEF.mark('D', { color: K.pink, radius: r });
+    await ctx.play(AnimGroup([S.arcD.show(), flash(S.GH, K.lav)]));
+    await ctx.play(AnimGroup([S.arcG.flash(), S.arcD.flash()]));
+    await ctx.play(eq.remove('eg'));
+    await ctx.play(eq.note(`${mA('EGH')} = ${mA('D')}`, { id: 'gd', near: 'p2' }).anim);
+    await ctx.play(eq.add(`${pink(mA('A'))} = ${pink(mA('EGH'))}`, { id: 'ag' }).anim);
+    await ctx.play(cam(ctx, triBox(ctx), eq.inset(), 0.4));
+    await ctx.wait(0.3);
+    await ctx.play(eq.replace('ag', `${pink(mA('A'))} = ${pink(mA('D'))}`, { extra: ['gd'], key: [[mA('EGH'), null]], runTime: 1.3 }));
+  });
+
+  beat('proof-done', {
+    learn: 'Now two pairs of angles match: the given pair at B and E, and $\\measuredangle A = \\measuredangle D$. By the A.A. Similarity Theorem, △ABC ∼ △DEF.',
+    teach: 'Read the conclusion.',
+    ask: 'How does the proof end?',
+    answer: '∡B = ∡E (given) and ∡A = ∡D (just shown): two pairs of equal angles, so △ABC ∼ △DEF by the A.A. Similarity Theorem.',
+  }, async (ctx) => {
+    paint(ctx, [TP(mA('A')), TP(mA('D'))]);
+    ctx.say();
+    const eq = S.eqs;
+    await ctx.play(AnimGroup([S.arcs.B.flash(), S.arcs.E.flash()]));
+    await ctx.play(AnimGroup([S.arcA.flash(), S.arcD.flash()]));
+    await ctx.play(eq.add('\\triangle ABC \\sim \\triangle DEF', { id: 'sim' }).anim);
+    await ctx.play(cam(ctx, triBox(ctx), eq.inset(), 0.4));
+  });
+
+  // ================================================================== back to the camera: its triangles are similar
+  beat('upright', {
+    learn: 'A second pair is easy here: AB ∥ CD (both are vertical), so across line AC, $\\measuredangle A = \\measuredangle C$ by the Alternate Interior Angles Property.',
+    teach: 'Watch AB, CD, then line AC light up.',
+    ask: 'Why is ∡A = ∡C in the camera?',
+    answer: 'The flame AB and its image CD are both vertical, so they are parallel; line AC crosses them, and ∡A and ∡C are alternate interior angles, so they are equal (the Alternate Interior Angles Property).',
+  }, async (ctx) => {
+    paint(ctx, [TP(mA('A')), TP(mA('C'))]);
+    await wipe(ctx);
+    ctx.say();
+    S.p = SAS.P_START;
+    camNow(ctx, cardView());
+    const C = (S.cm = makeCam(ctx));
+    await ctx.play(camAll(C, { dim: true }));
+    await ctx.play(AnimGroup([flash(C.AB), flash(C.CD)]));
+    // A, P and C lie on one ray of light: the sides PA and PC together are line AC, the line that crosses AB and CD
+    await ctx.play(AnimGroup([flash(C.sides[0]), flash(C.sides[2])]));
+    await ctx.play(AnimGroup([C.arcA.show(), C.arcC.show()]));
+  });
+
+  beat('camera-similar', {
+    learn: 'With the vertical angles at P, that\'s two equal pairs. So △APB ∼ △CPD by the A.A. Similarity Theorem, A with C and B with D.',
+    teach: 'Read the similarity.',
+    ask: 'Why is △APB similar to △CPD, and which corners match?',
+    answer: '∡APB = ∡CPD (vertical angles) and ∡A = ∡C (alternate interior angles): two pairs of equal angles, so △APB ∼ △CPD by A.A., with A matching C, P matching P and B matching D.',
+  }, async (ctx) => {
+    paint(ctx);
+    ctx.say();
+    const C = S.cm;
+    const eq = (S.eqs = eqsOf(ctx));
+    await ctx.play(cam(ctx, cardView(), eq.inset(), 0.6));
+    await ctx.play(AnimGroup([...C.arcP.map((m) => m.flash()), C.arcA.flash(), C.arcC.flash()]));
+    await ctx.play(eq.add('\\triangle APB \\sim \\triangle CPD', { id: 'sim' }).anim);
+  });
+
+  beat('altitudes-show', {
+    learn: 'Each triangle\'s altitude from P is the perpendicular segment from P to the opposite side: $PX$ to the flame and $PY$ to the image.',
+    teach: 'Watch the two altitudes draw on.',
+    ask: 'What are the altitudes PX and PY?',
+    answer: 'PX is the perpendicular segment from P to the flame AB (the altitude of △APB from P); PY is the perpendicular segment from P to the image CD (the altitude of △CPD from P).',
+  }, async (ctx) => {
+    paint(ctx, [TT('PX'), TL('PY')]);
+    ctx.say();
+    const C = S.cm;
+    await ctx.play(Create(C.PX, { runTime: 0.8 }));
+    await ctx.play(AnimGroup([C.sq[0].show(), Write(C.xy.X, { runTime: 0.4 })]));
+    await ctx.play(Create(C.PY, { runTime: 0.8 }));
+    await ctx.play(AnimGroup([C.sq[1].show(), Write(C.xy.Y, { runTime: 0.4 })]));
+  });
+
+  beat('distances', {
+    learn: '$PX$ runs level from the flame to the card, so it is the card\'s distance from the candle. $PY$ is its distance from the wall. Together, 6 inches.',
+    teach: 'Watch PX and PY slide down.',
+    ask: 'What distances do PX and PY measure?',
+    answer: 'PX is the card\'s distance from the candle and PY the card\'s distance from the wall; together they make the 6 inches from candle to wall, so PX + PY = 6.',
+  }, async (ctx) => {
+    paint(ctx, [TT('PX'), TL('PY')]);
+    ctx.say();
+    const C = S.cm, k = { t: 0 };
+    // copies of PX and PY slide straight down onto the gray 6-inch line, end to end, then fade (their lengths wait for the question)
+    const yAt = () => SAS.AXIS + (DIM_Y - SAS.AXIS) * k.t;
+    const drop = [FIG.seg(() => [0, yAt()], () => [S.p, yAt()], { stroke: K.teal, width: 3, z: 9 }),
+      FIG.seg(() => [S.p, yAt()], () => [SAS.WALL, yAt()], { stroke: K.lav, width: 3, z: 9 })];
+    S.drop = drop;
+    await ctx.play(AnimGroup([flash(C.PX, K.teal), flash(C.PY, K.lav)]));
+    await ctx.play(AnimGroup(drop.map((m) => FadeIn(m, { runTime: 0.2 }))));
+    await ctx.play(E.tween(k, { t: 1 }, { runTime: 1.2 }));
+    await ctx.play(Indicate(C.dim[3], { scale: 1.3, runTime: 0.8 }));
+    await ctx.wait(0.4);
+    await ctx.play(fadeOf(drop, 0.5));
+  });
+
+  const ALT_OPTS = [{ id: 'third', text: 'PY is one third of PX' }, { id: 'eq', text: 'PY = PX' }, { id: 'ninth', text: 'PY is one ninth of PX' }];
+  const ALT_SAY = {
+    third: ['One third: $PX$ = 4.5 inches and $PY$ = 1.5. The altitudes have the same ratio as the image to the flame.', [TT('PX'), TL('PY')]],
+    eq: ['$PX$ = 4.5 inches and $PY$ = 1.5: not equal. The smaller triangle\'s altitude is smaller too, one third as long.', [TT('PX'), TL('PY')]],
+    ninth: ['One ninth is one third of one third. In similar triangles every length shrinks by the same ratio, so $PY$ is one third of $PX$.', [TT('PX'), TL('PY')]],
+  };
+  beat('altitude-guess', {
+    learn: 'The card moves to 4.5 inches from the candle; now the image is one third as tall as the flame. How does $PY$ compare with $PX$?',
+    teach: 'Tap one third, PY = PX or one ninth.',
+    ask: 'With the card 4.5 inches from the candle, the image is one third as tall as the flame. How does PY compare with PX?',
+    answer: 'PY is one third of PX: PX = 4.5 in and PY = 1.5 in, the same ratio as the image to the flame.',
+  }, async (ctx) => {
+    paint(ctx, [TT('PX'), TL('PY')]);
+    ctx.say();
+    const C = S.cm;
+    // the angle marks have done their job; at 4.5 inches they would crowd the small image
+    await ctx.play(AnimGroup([E.tween(S, { p: SAS.P_GUESS }, { runTime: 1.4 }), C.arcA.hide(), C.arcC.hide(), ...C.arcP.map((m) => m.hide())]));
+    // the image's height goes in the equation column, where it cannot be mistaken for a label of P
+    await ctx.play(S.eqs.add('CD = \\tfrac{1}{3}\\,AB', { id: 'third' }).anim);
+    const w = (S.opts = options(ctx, ALT_OPTS));
+    await ctx.play(cam(ctx, cardView(), ins(S.eqs.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'third' });
+    const a = ALT_SAY[g] || ALT_SAY.third;
+    paint(ctx, a[1]);
+    ctx.say(a[0], 'PY is one third of PX.');
+    await ctx.play(w.reveal('third'));
+    await ctx.play(fadeOf(C.dim, 0.3));
+    await ctx.play(AnimGroup([...C.dimX.map((m) => (m.content !== undefined ? Write(m, { runTime: 0.5 }) : Create(m, { runTime: 0.5 }))),
+      ...C.dimY.map((m) => (m.content !== undefined ? Write(m, { runTime: 0.5 }) : Create(m, { runTime: 0.5 }))), Create(C.dimMid, { runTime: 0.3 })]));
+    await ctx.wait(1.5);
+  });
+
+  // one card position is not all similar triangles: the card glides near the candle and back, with both ratios live
+  beat('alt-sweep', {
+    learn: 'Only at 4.5 inches? Watch the card glide toward the candle and back: $\\tfrac{PY}{PX}$ and $\\tfrac{CD}{AB}$ change, but always together.',
+    teach: 'Watch the two ratios as the card glides.',
+    ask: 'As the card moves, how do PY/PX and CD/AB compare?',
+    answer: 'They change as the card moves but stay equal at every position: at 4.5 inches both are 1/3, at 3 inches both are 1, at 2 inches both are 2.',
+  }, async (ctx) => {
+    paint(ctx, [TT('PX'), TL('PY')]);
+    ctx.say();
+    const n = ctx.narrow;
+    await ctx.play(AnimGroup([S.opts.hide(), S.eqs.remove('third')]));
+    const ro = (S.ro = CH10.readout(ctx.scene, [
+      { id: 'r', tex: `\\dfrac{${lav('PY')}}{${teal('PX')}}`, value: () => (SAS.WALL - S.p) / S.p },
+      { id: 'cd', tex: '\\dfrac{CD}{AB}', value: () => { const c = camOf(); return SAS.dist(c.C, c.D) / SAS.dist(c.A, c.B); } },
+    ], { size: n ? 16 : 19, place: 'bottom' }));
+    await ctx.play(AnimGroup([cam(ctx, cardView(), ins(S.eqs.inset(), ro.inset()), 0.6), ro.show()]));
+    await ctx.play(E.tween(S, { p: 2 }, { runTime: 2.4 }));
+    await ctx.wait(0.6);
+    await ctx.play(E.tween(S, { p: SAS.P_GUESS }, { runTime: 2.4 }));
+    await ctx.play(AnimGroup([ro.flash('r'), ro.flash('cd')]));
+  });
+
+  const ALT_CARD = { name: 'Corresponding Altitudes Theorem', text: 'In similar triangles, the ratio of two corresponding altitudes equals the ratio of corresponding sides.' };
+  beat('alt-theorem', {
+    learn: 'This is the *Corresponding Altitudes Theorem*, true for all similar triangles. Corresponding altitudes start at matching corners.',
+    teach: 'Read the theorem card.',
+    ask: 'What does the Corresponding Altitudes Theorem say, and what makes two altitudes "corresponding"?',
+    answer: 'In similar triangles, the ratio of two corresponding altitudes equals the ratio of corresponding sides. Corresponding altitudes are drawn from matching corners (here PX and PY, both from P).',
+  }, async (ctx) => {
+    paint(ctx);
+    ctx.say();
+    await ctx.play(S.ro.hide());
+    const c = (S.card = cardOf(ctx, ALT_CARD.name, ALT_CARD.text));
+    await ctx.play(cam(ctx, cardView(), ins(S.eqs.inset(), c.inset()), 0.8));
+    await ctx.play(c.show());
+  });
+
+  // ================================================================== why corresponding altitudes keep the ratio
+  beat('alt-proof', {
+    learn: 'Why: in △ABC ∼ △DEF, $\\measuredangle A = \\measuredangle D$. Altitudes BK and EL make △ABK and △DEL with right angles at K and L, so those are similar by A.A.',
+    teach: 'Watch the two small right triangles fill.',
+    ask: 'Why are △ABK and △DEL similar?',
+    answer: 'Each has a right angle (at K and at L, where the altitudes meet the sides), and ∡A = ∡D because △ABC ∼ △DEF: two pairs of equal angles, so they are similar by A.A.',
+  }, async (ctx) => {
+    paint(ctx, [TP(mA('A')), TP(mA('D'))]);
+    await wipe(ctx);
+    ctx.say();
+    const eq = (S.eqs = eqsOf(ctx));
+    camNow(ctx, triBox(ctx), eq.inset());
+    makeProof(ctx);
+    const A = S.pA, D = S.pD, al = SAS.alt(ctx.narrow), r = arcR(ctx);
+    await ctx.play(AnimGroup([S.ABC.show({ runTime: 0.7 }), S.DEF.show({ runTime: 0.7 })]));
+    await ctx.play(eq.add('\\triangle ABC \\sim \\triangle DEF', { id: 'sim' }).anim);
+    S.arcA = S.ABC.mark('A', { color: K.pink, radius: r }); S.arcD = S.DEF.mark('D', { color: K.pink, radius: r });
+    await ctx.play(AnimGroup([S.arcA.show(), S.arcD.show()]));
+    S.BK = Line(A.B, al.K, { stroke: K.teal, width: 3, z: 11 }); S.EL = Line(D.E, al.L, { stroke: K.lav, width: 3, z: 11 });
+    await ctx.play(AnimGroup([Create(S.BK, { runTime: 0.8 }), Create(S.EL, { runTime: 0.8 })]));
+    S.sq = [FIG.square(ctx, al.K, A.A, A.B), FIG.square(ctx, al.L, D.D, D.E)];
+    S.KL = [FIG.name(ctx, al.K, 'K', 25, { gap: 8 }), FIG.name(ctx, al.L, 'L', 30, { gap: 8 })];
+    await ctx.play(AnimGroup([...S.sq.map((m) => m.show()), ...S.KL.map((m) => Write(m, { runTime: 0.4 }))]));
+    S.small = [FIG.region([A.A, A.B, al.K], K.text, 0.16), FIG.region([D.D, D.E, al.L], K.text, 0.16)];
+    await ctx.play(LaggedStart(S.small.map((m) => FadeIn(m, { runTime: 0.6 })), { lagRatio: 0.5 }));
+  });
+
+  beat('alt-ratio', {
+    learn: 'So $\\tfrac{BK}{EL} = \\tfrac{AB}{DE}$. And in △ABC ∼ △DEF every side ratio equals $\\tfrac{AB}{DE}$, so the altitudes have the ratio of every pair of sides.',
+    teach: 'Watch the two proportions join.',
+    ask: 'How does △ABK ∼ △DEL give the Corresponding Altitudes Theorem?',
+    answer: 'The similar right triangles give BK/EL = AB/DE; since △ABC ∼ △DEF, AB/DE = BC/EF = AC/DF, so BK/EL equals all three (transitive property).',
+  }, async (ctx) => {
+    paint(ctx, [['BK', K.teal, 'tex'], ['EL', K.lav, 'tex']]);
+    ctx.say();
+    const eq = S.eqs;
+    await ctx.play(eq.add(`\\dfrac{${teal('BK')}}{${lav('EL')}} = \\dfrac{AB}{DE}`, { id: 'r1' }).anim);
+    await ctx.play(eq.note('\\dfrac{AB}{DE} = \\dfrac{BC}{EF} = \\dfrac{AC}{DF}', { id: 'sides', near: 'sim' }).anim);
+    await ctx.play(cam(ctx, triBox(ctx), eq.inset(), 0.4));
+    await ctx.wait(0.3);
+    await ctx.play(eq.replace('r1', `\\dfrac{${teal('BK')}}{${lav('EL')}} = \\dfrac{AB}{DE} = \\dfrac{BC}{EF} = \\dfrac{AC}{DF}`, { extra: ['sides'], runTime: 1.4 }));
+  });
+
+  beat('confess', {
+    learn: 'I have to confess: I drew the altitudes inside. The obtuse angle at A pushes BK outside; the proof changes a bit, but the theorem holds.',
+    teach: 'Watch an altitude fall outside the triangle.',
+    ask: 'What did the drawings so far quietly assume, and does the theorem still hold without it?',
+    answer: 'That each altitude lands inside its triangle. In a triangle with an obtuse angle (here the angle at A, about 132°) the altitude can land on the extension of a side; the proof needs small changes there, and the theorem still holds.',
+  }, async (ctx) => {
+    paint(ctx);
+    await wipe(ctx);
+    ctx.say();
+    const o = SAS.obtuse(ctx.narrow), sz = ctx.narrow ? 17 : 19;
+    camNow(ctx, ctx.narrow ? SAS.OB_VIEW_NARROW : SAS.OB_VIEW);
+    const t1 = CH10.poly(ctx.scene, ['A', 'B', 'C'].map((id) => ({ id, p: o[id] })), { nameSize: sz });
+    const t2 = CH10.poly(ctx.scene, ['D', 'E', 'F'].map((id) => ({ id, p: o[id] })), { nameSize: sz });
+    S.ob = [t1, t2];
+    await ctx.play(AnimGroup([t1.show({ runTime: 0.7 }), t2.show({ runTime: 0.7 })]));
+    // gray arcs mark the obtuse angles at A and D (about 132°)
+    const r = arcR(ctx);
+    S.obArcs = [t1.mark('A', { color: K.muted, radius: r }), t2.mark('D', { color: K.muted, radius: r })];
+    await ctx.play(AnimGroup(S.obArcs.map((m) => m.show())));
+    const ext = [Line(o.A, o.K, { stroke: K.muted, width: 1.6, dash: '6 5', z: 4 }), Line(o.D, o.L, { stroke: K.muted, width: 1.6, dash: '6 5', z: 4 })];
+    await ctx.play(AnimGroup(ext.map((m) => Create(m, { runTime: 0.6 }))));
+    const alts = [Line(o.B, o.K, { stroke: K.teal, width: 3, z: 11 }), Line(o.E, o.L, { stroke: K.lav, width: 3, z: 11 })];
+    await ctx.play(AnimGroup(alts.map((m) => Create(m, { runTime: 0.9 }))));
+    const sq = [FIG.square(ctx, o.K, o.B, o.A), FIG.square(ctx, o.L, o.E, o.D)];
+    const nm = [FIG.name(ctx, o.K, 'K', 225, { gap: 6 }), FIG.name(ctx, o.L, 'L', 225, { gap: 6 })];
+    await ctx.play(AnimGroup([...sq.map((m) => m.show()), ...nm.map((m) => Write(m, { runTime: 0.4 }))]));
+    S.obExtra = [ext, alts, sq.map((m) => m.mobs), nm];
+  });
+
+  // ================================================================== your turn: two segments crossing at R
+  const YT = SAS.YT;
+  const YT_OPTS = [{ id: 'i', text: '\\measuredangle I', tex: true }, { id: 'n', text: '\\measuredangle N', tex: true }, { id: 'u', text: '\\measuredangle U', tex: true }];
+  const YT_SAY = {
+    i: ['$\\measuredangle I$. The vertical angles at R are equal and the sides including them are proportional, so △TRU ∼ △IRN, with T matching I.', [TP(mA('I'))]],
+    n: ['$\\measuredangle N$ is across R from $\\measuredangle T$, like the flame\'s top and its image. But the ratio pairs RT with RI, so T goes with I.', [TP(mA('T'))]],
+    u: ['$\\measuredangle U$ is in the same triangle as $\\measuredangle T$. The angle that matches $\\measuredangle T$ is in the other triangle: $\\measuredangle I$.', [TP(mA('T')), TP(mA('I'))]],
+  };
+  beat('your-turn', {
+    learn: 'Your turn: segments TN and UI cross at R, and $\\tfrac{RT}{RI} = \\tfrac{RU}{RN}$. Which angle must equal $\\measuredangle T$?',
+    teach: 'Tap ∡I, ∡N or ∡U below.',
+    ask: 'TN and UI cross at R, with RT/RI = RU/RN. Which angle must equal ∡T?',
+    answer: '∡I. ∡TRU = ∡IRN (vertical angles) and the sides including them are proportional (RT/RI = RU/RN), so △TRU ∼ △IRN (the S.A.S. Similarity Theorem); T matches I.',
+  }, async (ctx) => {
+    paint(ctx);
+    await wipe(ctx);
+    ctx.say();
+    const eq = (S.eqs = eqsOf(ctx, { maxNarrow: 2 }));
+    camNow(ctx, SAS.YT_VIEW, eq.inset());
+    const sz = ctx.narrow ? 17 : 19, r = arcR(ctx);
+    S.tru = CH10.poly(ctx.scene, ['T', 'R', 'U'].map((id) => ({ id, p: YT[id] })), { nameSize: sz, names: false });
+    S.irn = CH10.poly(ctx.scene, ['I', 'R', 'N'].map((id) => ({ id, p: YT[id] })), { nameSize: sz, names: false });
+    S.ytNames = {
+      T: FIG.name(ctx, YT.T, 'T', 150), U: FIG.name(ctx, YT.U, 'U', 210), R: FIG.name(ctx, YT.R, 'R', 90, { gap: 10 }),
+      I: FIG.name(ctx, YT.I, 'I', 30), N: FIG.name(ctx, YT.N, 'N', -30),
+    };
+    await ctx.play(AnimGroup([S.tru.show({ runTime: 0.8 }), S.irn.show({ runTime: 0.8 })]));
+    await ctx.play(AnimGroup(Object.values(S.ytNames).map((m) => Write(m, { runTime: 0.4 }))));
+    S.ytArcs = { R1: S.tru.mark('R', { color: K.gold, radius: r }), R2: S.irn.mark('R', { color: K.gold, radius: r }) };
+    await ctx.play(AnimGroup([S.ytArcs.R1.show(), S.ytArcs.R2.show()]));
+    await ctx.play(eq.add('\\dfrac{RT}{RI} = \\dfrac{RU}{RN}', { id: 'yt' }).anim);
+    const w = (S.opts = options(ctx, YT_OPTS, { markWrong: true }));
+    await ctx.play(cam(ctx, SAS.YT_VIEW, ins(eq.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'i' });
+    const a = YT_SAY[g] || YT_SAY.i;
+    paint(ctx, a[1]);
+    ctx.say(a[0], '∡T = ∡I.');
+    await ctx.play(w.reveal('i'));
+    S.ytArcs.T = S.tru.mark('T', { color: K.pink, radius: r }); S.ytArcs.I = S.irn.mark('I', { color: K.pink, radius: r });
+    await ctx.play(AnimGroup([S.ytArcs.T.show(), S.ytArcs.I.show()]));
+    await ctx.play(eq.add('\\triangle TRU \\sim \\triangle IRN', { id: 'ytsim' }).anim);
+  });
+
+  beat('your-turn-why', {
+    learn: 'Let the ratio pair the letters: RT with RI, RU with RN. Turn △IRN over and enlarge it onto △TRU: I lands on T, and N lands on U.',
+    teach: 'Watch △IRN turn over onto △TRU.',
+    ask: 'Why does ∡T match ∡I and not ∡N, the angle in its "upside-down" place?',
+    answer: 'The proportion RT/RI = RU/RN pairs RT with RI and RU with RN, so T goes with I and U with N. Turning △IRN over and enlarging it by 1.5 lands I on T and N on U.',
+  }, async (ctx) => {
+    paint(ctx, [TP(mA('T')), TP(mA('I'))]);
+    ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, SAS.YT_VIEW, S.eqs.inset(), 0.5)]));
+    const ghost = (S.ghost = S.irn.copy({ color: K.muted }));
+    for (const s of ['IR', 'RN', 'NI']) ghost.side(s).set({ dash: '6 5' });
+    await ctx.play(ghost.show({ runTime: 0.4 }));
+    await ctx.play(ghost.moveTo(CH10.sim(YT.I, YT.R, YT.T, YT.R, { flip: true }), { runTime: 2 }));
+    await ctx.play(S.tru.flash());
+    await ctx.play(AnimGroup([S.ytArcs.T.flash(), S.ytArcs.I.flash()]));
+  });
+
+  // ================================================================== back to the camera: slide the card
+  const placeTodo = (s) => `near the candle: ${s.near ? 'done' : 'not yet'} · near the wall: ${s.far ? 'done' : 'not yet'}`;
+  beat('card-explore', {
+    learn: 'Back to the camera. Drag the white dot at P to slide the card near the candle, then near the wall. Watch $PX$, $PY$ and the image.',
+    teach: 'Drag the white dot at the pinhole P.',
+    ask: 'As the card moves between candle and wall, how do PX, PY and the image change?',
+    answer: 'PX is the card\'s distance from the candle and PY = 6 − PX. Near the candle PX is small and PY large, so PY/PX and the image are large; near the wall the image is small. CD/AB always equals PY/PX.',
+  }, async (ctx) => {
+    paint(ctx, [TT('PX'), TL('PY')]);
+    await wipe(ctx);
+    ctx.say();
+    const n = ctx.narrow;
+    S.p = SAS.P_START;
+    const ro = (S.ro = CH10.readout(ctx.scene, [
+      { id: 'px', tex: 'PX', value: () => S.p, color: K.teal, unit: 'in' },
+      { id: 'py', tex: 'PY', value: () => SAS.WALL - S.p, color: K.lav, unit: 'in' },
+      { id: 'r', tex: `\\dfrac{${lav('PY')}}{${teal('PX')}}`, value: () => (SAS.WALL - S.p) / S.p },
+      { id: 'cd', tex: '\\dfrac{CD}{AB}', value: () => { const c = camOf(); return SAS.dist(c.C, c.D) / SAS.dist(c.A, c.B); } },
+    ], { size: n ? 15 : 19, place: n ? 'top' : 'right' }));
+    const todo = (S.todo = { near: false, far: false });
+    S.counter = T(placeTodo(todo), counterAt(ctx), { size: n ? 14 : 16, color: K.muted });
+    camNow(ctx, cardView(), ins(ro.inset(), counterIns(ctx)));
+    const C = (S.cm = makeCam(ctx));
+    await ctx.play(camAll(C));
+    await ctx.play(AnimGroup([Create(C.PX, { runTime: 0.5 }), Create(C.PY, { runTime: 0.5 }), ...C.sq.map((m) => m.show()),
+      ...Object.values(C.xy).map((m) => Write(m, { runTime: 0.4 })),
+      ...C.dimX.concat(C.dimY).map((m) => (m.content !== undefined ? Write(m, { runTime: 0.5 }) : Create(m, { runTime: 0.5 }))), Create(C.dimMid, { runTime: 0.3 }),
+      ro.show(), FadeIn(S.counter, { runTime: 0.4 })]));
+    const [lo, hi] = SAS.P_RANGE;
+    const proj = CH10.onSegment([lo, SAS.AXIS], [hi, SAS.AXIS], { snapT: SAS.P_SNAP / (hi - lo) });
+    const h = (S.hP = CH10.handle(ctx.scene, cpt('P')(), { id: 'P', label: '', project: proj, valueText: (p) => `the card is ${CH10.num(p[0])} inches from the candle` }));
+    const finish = () => {
+      S.counter.setContent(placeTodo(todo));
+      if (todo.near && todo.far) {
+        try { ctx.say('Near the candle the image grew taller than the flame; near the wall it shrank. $\\tfrac{CD}{AB}$ stayed equal to $\\tfrac{PY}{PX}$.', 'The image grew near the candle.'); } catch (e) { /* moved on */ }
+      }
+      ctx.store.p = S.p; ctx.store.todo = Object.assign({}, todo);
+      ctx.poke();
+    };
+    h.on('change', (v) => { S.p = Math.round(v.p[0] * 1000) / 1000; ctx.scene.requestRender(); });
+    h.on('release', () => {
+      const last = h.releases[h.releases.length - 1];
+      if (last && last.moved) { if (S.p <= SAS.P_NEAR + 1e-9) todo.near = true; if (S.p >= SAS.P_FAR - 1e-9) todo.far = true; }
+      finish();
+    });
+    if (ctx.rebuilding) {
+      if (ctx.store.p !== undefined) { S.p = ctx.store.p; h.setDraft(cpt('P')()); }
+      Object.assign(todo, ctx.store.todo || {});
+      S.counter.setContent(placeTodo(todo));
+      h.lock();
+      return;
+    }
+    await ctx.play(h.show());
+    await ctx.explore({ done: () => todo.near && todo.far, progress: () => (todo.near ? 1 : 0) + (todo.far ? 1 : 0) });
+    h.lock();
+    await moveOn(ctx);
+  });
+
+  beat('resolve', {
+    learn: 'By the Corresponding Altitudes Theorem, $\\tfrac{CD}{AB} = \\tfrac{PY}{PX}$. Multiply both sides by AB: the image\'s height is $CD = AB \\cdot \\tfrac{PY}{PX}$.',
+    teach: 'Watch AB move across the equals sign.',
+    ask: 'What does the Corresponding Altitudes Theorem say about the image CD?',
+    answer: 'CD/AB = PY/PX (the ratio of corresponding altitudes equals the ratio of corresponding sides), so CD = AB · PY/PX.',
+  }, async (ctx) => {
+    paint(ctx, [TL('PY'), TT('PX')]);
+    ctx.say();
+    await ctx.play(fadeOf([S.hP.mobs, S.counter], 0.4));
+    await ctx.play(S.ro.hide());
+    const eq = (S.eqs = eqsOf(ctx));
+    await ctx.play(cam(ctx, cardView(), eq.inset(), 0.6));
+    await ctx.play(eq.add(`\\dfrac{CD}{AB} = \\dfrac{${lav('PY')}}{${teal('PX')}}`, { id: 'cd' }).anim);
+    await ctx.wait(0.3);
+    await ctx.play(eq.replace('cd', `CD = AB \\cdot \\dfrac{${lav('PY')}}{${teal('PX')}}`, { runTime: 1.3 }));
+  });
+
+  const BACK_SAY = {
+    grows: ['You guessed it grows: right. At 2 inches from the candle, $\\tfrac{PY}{PX}$ = 4 ÷ 2 = 2: the image is twice as tall as the flame.', [TT('PX'), TL('PY')]],
+    shrinks: ['Toward the candle, $PX$ gets smaller and $PY$ bigger, so $\\tfrac{PY}{PX}$ grows, and the image $CD = AB \\cdot \\tfrac{PY}{PX}$ grows with it.', [TT('PX'), TL('PY')]],
+    same: ['The image is $AB \\cdot \\tfrac{PY}{PX}$ tall, and $\\tfrac{PY}{PX}$ changes as the card moves. Toward the candle it grows, and so does the image.', [TT('PX'), TL('PY')]],
+  };
+  beat('guess-back', {
+    learn: 'Toward the candle, $PX$ shrinks and $PY$ grows, so $\\tfrac{PY}{PX}$ grows. Here is the guess you saved at the start.',
+    teach: 'Compare your saved guess with the answer.',
+    ask: 'What does the image do as the card nears the candle, and how did your guess compare?',
+    answer: 'It grows: PX shrinks and PY grows, so PY/PX and CD = AB · PY/PX grow. At 2 inches from the candle the image is twice as tall as the flame.',
+  }, async (ctx) => {
+    paint(ctx, [TT('PX'), TL('PY')]);
+    ctx.say();
+    await ctx.play(E.tween(S, { p: 2 }, { runTime: 1.8 }));
+    const w = (S.opts = options(ctx, MOVE_OPTS));
+    w.setDraft(S.moveGuess); w.lock();
+    await ctx.play(cam(ctx, cardView(), ins(S.eqs.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    const a = BACK_SAY[S.moveGuess] || BACK_SAY.grows;
+    paint(ctx, a[1]);
+    ctx.say(a[0], 'The image grows toward the candle.');
+    await ctx.play(w.reveal('grows'));
+  });
+
+  // ================================================================== takeaway and teaser
+  const KEEP_NARROW = [
+    '\\begin{aligned}&\\text{One equal angle, with the sides}\\\\ &\\text{including it in proportion:}\\\\ &\\text{the triangles are similar}\\end{aligned}',
+    '\\begin{aligned}&\\text{In similar triangles, the ratio of}\\\\ &\\text{corresponding altitudes equals}\\\\ &\\text{the ratio of corresponding sides}\\end{aligned}',
+  ];
+  const KEEP_WIDE = [
+    '\\begin{aligned}&\\text{One equal angle, with the sides including it}\\\\ &\\text{in proportion: the triangles are similar (S.A.S.)}\\end{aligned}',
+    '\\begin{aligned}&\\text{In similar triangles, the ratio of corresponding altitudes}\\\\ &\\text{equals the ratio of corresponding sides}\\end{aligned}',
+  ];
+  beat('takeaway', {
+    learn: 'Keep these two: an equal angle with proportional sides including it means similar; similar triangles\' altitudes keep the sides\' ratio.',
+    teach: 'Read the two lines on screen.',
+    ask: 'What are the two things to keep from this lesson?',
+    answer: 'One equal angle with the sides including it in proportion makes two triangles similar (the S.A.S. Similarity Theorem); in similar triangles, the ratio of two corresponding altitudes equals the ratio of corresponding sides (the Corresponding Altitudes Theorem).',
+  }, async (ctx) => {
+    paint(ctx);
+    await wipe(ctx, 0.8);
+    ctx.say();
+    const i = ctx.insets, n = ctx.narrow, u = ctx.uiScale;
+    const avail = ctx.size.w - i.left - i.right, width = n ? avail - 16 * u : Math.min(avail - 80 * u, 760 * u);
+    const left = n ? i.left + 8 * u : i.left + (avail - width) / 2;
+    const numW = (n ? 24 : 34) * u, base = n ? 19 : 25;
+    const keep = n ? KEEP_NARROW : KEEP_WIDE;
+    // one size for both lines: the largest at which every line fits
+    const fit = keep.map((s) => { const m = W.measure(s, { tex: true, size: base * u }); return m.w > width - numW ? base * (width - numW) / m.w : base; });
+    const size = Math.min(...fit);
+    const hs = keep.map((s) => W.measure(s, { tex: true, size: size * u }).h);
+    const gap = (n ? 18 : 24) * u;
+    const total = hs.reduce((a, b) => a + b, 0) + gap * (keep.length - 1);
+    let y = Math.max(i.top + 10 * u, (i.top + ctx.size.h - i.bottom) / 2 - total / 2);
+    const rows = keep.map((s, k) => {
+      const r = [
+        T(`${k + 1}`, [left, y + hs[k] / 2], { align: 'left', size: base - 2, color: K.muted }),
+        new Label(s, { space: 'hud', at: [left + numW, y + hs[k] / 2], align: 'left', size, color: K.text, z: 30 }),
+      ];
+      y += hs[k] + gap;
+      return r;
+    });
+    S.keep = rows.flat();
+    await ctx.play(LaggedStart(rows.map((r) => AnimGroup([FadeIn(r[0], { runTime: 0.5 }), Write(r[1], { runTime: 1.0 })])), { lagRatio: 0.6 }));
+  });
+
+  beat('teaser', {
+    learn: 'Next: a paper airplane with one wing longer. Its center line halves the angle at the nose. Where does it meet the back edge?',
+    teach: 'Next: The Angle Bisector Theorem',
+    ask: 'On a lopsided paper airplane, where does the center line meet the back edge?',
+    answer: 'The next lesson shows that it cuts the back edge into two pieces in the same ratio as the two front edges.',
+  }, async (ctx) => {
+    paint(ctx);
+    await wipe(ctx);
+    ctx.say();
+    camNow(ctx, SAS.PLANE_VIEW);
+    const pl = (S.plane = FIG.plane(ctx, SAS.PLANE));
+    await ctx.play(pl.show());
+  });
+
+  root.LESSON = { title: 'The S.A.S. Similarity Theorem', beats, tint: [] };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the lesson's explore, 46 px to a unit:
+// △ABC with BA = 2, BC = 3 and the gold 70° at B; then the gray tracks at E, △DEF with the same 70° and ED = 3, EF = 4.5, the two
+// equal ratios (1.5), and only then the angles that follow: pink ∡A and ∡D, periwinkle ∡C and ∡F. "△ABC ∼ △DEF" flies into the key.
+(function () {
+  const U = 46, dir = [Math.cos(70 * Math.PI / 180), -Math.sin(70 * Math.PI / 180)];
+  const r2 = (v) => Math.round(v * 100) / 100;
+  const at = (p, d, k) => [r2(p[0] + d[0] * k), r2(p[1] + d[1] * k)];
+  const B = [30, 222], C = [30 + 3 * U, 222], A = at(B, dir, 2 * U);
+  const E = [228, 222], F = [228 + 4.5 * U, 222], D = at(E, dir, 3 * U);
+  // the short arc at v from the side toward p to the side toward q
+  const arc = (v, p, q, r) => {
+    const u = [p[0] - v[0], p[1] - v[1]], w = [q[0] - v[0], q[1] - v[1]], lu = Math.hypot(...u), lw = Math.hypot(...w);
+    const s = at(v, [u[0] / lu, u[1] / lu], r), e = at(v, [w[0] / lw, w[1] / lw], r);
+    return `M${s} A${r} ${r} 0 0 ${u[0] * w[1] - u[1] * w[0] > 0 ? 1 : 0} ${e}`;
+  };
+  const tri = (p, q, s) => `M${p} L${q} L${s} Z`;
+  const arcEl = (a, d, c) => `<path data-a="${a}" d="${d}" stroke="${c}" stroke-width="2.5" fill="none"/>`;
+  const ang = (c, v) => `<span class="c-${c}">∡<i>${v}</i></span>`;
+  const frac = (t, b) => `<span class="s-frac"><span><i>${t}</i></span><span><i>${b}</i></span></span>`;
+  window.LESSON_SUMMARY = {
+    key: `<span style="white-space:nowrap">${ang('gold', 'B')} = ${ang('gold', 'E')}</span> and <span style="white-space:nowrap">${frac('ED', 'BA')} = ${frac('EF', 'BC')}</span> <span style="white-space:nowrap">⇒ <span data-fly="sim">△<i>ABC</i> ∼ △<i>DEF</i></span></span>`,
+    keep: [
+      'One equal angle is enough when the two sides <i>including</i> it are in proportion: <span class="c-gold">∡B = ∡E = 70°</span> and ED/BA = EF/BC = 1.5 make <span style="white-space:nowrap">△ABC ∼ △DEF</span>. Then the other angles match too: <span class="c-pink" style="white-space:nowrap">∡A = ∡D</span> and <span class="c-peri">∡C = ∡F</span>.',
+      'It is the S.A.S. Postulate’s twin: two sides and the angle between them. Equal sides give congruent triangles; proportional sides give similar ones.',
+      'The proof marks EG = BA on ED and draws <span class="c-lav">GH</span> parallel to DF. The ratios give EH = BC, so <span style="white-space:nowrap">△GEH ≅ △ABC</span> by S.A.S., and <span class="c-pink">∡A = ∡EGH = ∡D</span> finishes it by A.A.',
+      'In similar triangles, corresponding altitudes have the same ratio as the sides. In the pinhole camera the image is CD = AB · <span class="c-lav">PY</span>/<span class="c-teal">PX</span>, so it grows as the card nears the candle.',
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<path data-a="tracks" d="M${E} L${at(E, dir, 4.6 * U)} M${E} H458" stroke="#555555" stroke-width="1.5" fill="none"/>
+        <path data-a="abc" pathLength="1" d="${tri(B, C, A)}" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+        <g data-a="abcN" fill="#FFFFFF" font-size="15" text-anchor="middle"><text x="${A[0]}" y="${A[1] - 12}">A</text><text x="${B[0] - 10}" y="${B[1] + 18}">B</text><text x="${C[0] + 10}" y="${C[1] + 18}">C</text></g>
+        <g data-a="abcS" fill="#FFFFFF" font-size="13"><text x="${B[0] + 4}" y="180" text-anchor="end">2</text><text x="${(B[0] + C[0]) / 2}" y="${B[1] + 20}" text-anchor="middle">3</text></g>
+        ${arcEl('gold', arc(B, C, A, 18), '#F0AC5F')}${arcEl('gold', arc(E, F, D, 18), '#F0AC5F')}
+        <text data-a="goldL" x="${B[0] + 22}" y="${B[1] - 8}" font-size="12" fill="#F0AC5F">70°</text>
+        <text data-a="goldL" x="${E[0] + 22}" y="${E[1] - 8}" font-size="12" fill="#F0AC5F">70°</text>
+        <path data-a="def" pathLength="1" d="${tri(E, F, D)}" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+        <g data-a="defN" fill="#FFFFFF" font-size="15" text-anchor="middle"><text x="${D[0] - 12}" y="${D[1] - 6}">D</text><text x="${E[0] - 10}" y="${E[1] + 18}">E</text><text x="${F[0] + 6}" y="${F[1] + 18}">F</text></g>
+        <g data-a="defS" fill="#FFFFFF" font-size="13"><text x="${(E[0] + D[0]) / 2 - 12}" y="${(E[1] + D[1]) / 2}" text-anchor="end">3</text><text x="${(E[0] + F[0]) / 2}" y="${E[1] + 20}" text-anchor="middle">4.5</text></g>
+        <g data-a="ratio" fill="#FFFFFF" font-size="15" font-style="italic"><text x="22" y="36">ED/BA = 3/2 = 1.5</text><text x="22" y="60">EF/BC = 4.5/3 = 1.5</text></g>
+        ${arcEl('pink', arc(A, B, C, 16), '#EE8FC6')}${arcEl('pink', arc(D, E, F, 18), '#EE8FC6')}
+        ${arcEl('peri', arc(C, A, B, 22), '#8C93F5')}${arcEl('peri', arc(F, D, E, 26), '#8C93F5')}
+        <text data-a="sim" x="${(B[0] + F[0]) / 2}" y="290" text-anchor="middle" font-size="19" fill="#FFFFFF"><tspan data-fly-src="sim">△ABC ∼ △DEF</tspan></text>`,
+      steps: [['abc', 'draw', 0, 650], ['abcN', 'fade', 450, 300], ['abcS', 'fade', 600, 300], ['gold', 'pop', 800, 300], ['goldL', 'fade', 900, 250],
+        ['tracks', 'fade', 1050, 300], ['def', 'draw', 1200, 750], ['defN', 'fade', 1650, 300], ['defS', 'fade', 1800, 300], ['ratio', 'fade', 2000, 350],
+        ['pink', 'pop', 2350, 300], ['peri', 'pop', 2500, 300], ['sim', 'fade', 2650, 300]],
+      end: 2950,
+    },
+    parts: [
+      { title: 'A camera made from a box', beat: 'pinhole-box', still: 'upside-down' },
+      { title: 'Vertical angles at the pinhole', beat: 'two-triangles', still: 'vertical' },
+      { title: 'Equal ratios, equal angles', beat: 'sas-setup', still: 'sas-explore' },
+      { title: 'One angle, two sides in proportion', beat: 'including', still: 'theorem' },
+      { title: 'A copy of △ABC inside △DEF', beat: 'proof-need', still: 'proof-done' },
+      { title: 'Altitudes keep the ratio', beat: 'upright', still: 'alt-theorem' },
+      { title: 'Your turn: crossing segments', beat: 'your-turn', still: 'your-turn-why' },
+      { title: 'Why the image grows', beat: 'card-explore', still: 'resolve' },
+    ],
+    guesses: [
+      { beat: 'move-guess', q: 'Card moves toward the candle: the image…', opts: { grows: 'It grows', shrinks: 'It shrinks', same: 'Same size' }, right: 'grows', see: 'guess-back' },
+      { beat: 'proof-idea', q: 'Which line through G copies ∡D?', opts: { par: 'Parallel to DF', gf: 'Segment GF', perp: 'Perpendicular to ED' }, right: 'par' },
+      { beat: 'altitude-guess', q: 'How PY compares with PX', opts: { third: 'PY is one third of PX', eq: 'PY = PX', ninth: 'PY is one ninth of PX' }, right: 'third' },
+      { beat: 'your-turn', q: 'Your turn: which angle equals ∡T?', opts: { i: '∡I', n: '∡N', u: '∡U' }, right: 'i', see: 'your-turn-why' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"pinhole-box":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCADGAeADASIAAhEBAxEB/8QAGwABAAMBAQEBAAAAAAAAAAAAAAEDBQIEBgf/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIQAxAAAAH83iYAAAAAAAAAAAAAAAAAAAAAAAAAAJgAHXPRETAAAAAAAAAAAAAe/szWkM1pDNaQzWkM1pDNaQzWkM1pDNaQzWl0ZYAAAAHXPRETAAAAAAAAAAAABpZulmgAAAAAAAADTzNMzAAAAAOueiImAAAAAAAAAAAADSzdLNAAAAAAAAAGnmaZmAAAAAdc9ERMAAAAAAAAAAAAGlm6WaAAAAAACSFoqWirUs0T5YAAAADrnoiJgAAAAAAejz/QmFxoeIrWwVrZKVnoPG9vJfm6WaCSFklS0VTZAVi6KhbFYAA2NLw+s+YAAAAA656IiYAAAAAAO9vB3yrF2MghbBWtkpsnkv68Y+t+b9OaeuiuwrWSVLRUs4IAAAABu20e8+VAAAAA656IiYAAAAAALNXO857vLZ5wAAADSzdLNAAAFlYsVi6KhZxHZwtFS0aWlme0+cAAAAA656IiYAAAAAAPR5/R5z0ef0ecAAAA0s3SzQAAAAAAAACdbI0zMAAAAA656IiYAAAAAAPR5/R5z0ef0ecAAAA0s3SzQAAAAAAAABp5mmZgAAAAHXPRETAAAAAAB6PPb0T5/T5gAAADSzdEZzRGc0RnNEZzRGc0RnNEZzRGc0RnNEZ2nzYZQAAAAHXPRETAAAAAAAAAAAAAAAAAAAAAAAAAAAAA656IgAAAAAAAAAAAAAAAAAAAAAAAAAAAAHQf/8QAKhAAAAUCBQMEAwEAAAAAAAAAAAECAwQREhMUMDVAIjEyECEzUAUgcCP/2gAIAQEAAQUC+2I6Dv8AxduMlTGWYGWYGWYGWYGWYGWYGWYGWYGWYGWYGWYGWYGWYGWYGWYGWYGWYGWYGWYGWYGUQpP0yts4kLy+mVtnEheX0yts4kLy+mVtnEheX0yts4kLy+mVtmtQYSxYVOgXIrBVRwzM3+Wywt9WGoGRkegrbNAiMxhqpaKNkdyRedDWo/1b6Px7HXC5bSjgsTGktuYiheKpHQLPfDUCSgk/40VhWK2z0IjMYahZQ+gVTS8G4s9N3pZhKozykFc5MOs1z3/GfsSlg76kTdVok5cyQDxLjUunAfETty3zxkzTwkUMxhqFpDoFyK3mQNaj9VbZ6E4ohfUVQZ0QLPbDUDIy01dUSGVIvKQg1nEdVFMyWszcWeirbNDEWL/aqaUbrYMNVDKn6xjvho6GOU12DHy6Kts1r1DE96op0Cz3gpVmzVWdymuwY+XRVtnDIzSqGtRnymuwY+XRVtnEheXKa7Bj5dFW2cSF5cprsGPl0VbZxIXlymuwY+XRVtnEheXKQokirQSttJ6Lb7OWvhi+GL4Yvhi+GL4Yvhi+GL4Yvhi+GL4Yvhi+GL4Yvhi+GL4Yvhi+GEyI7af6B//EABQRAQAAAAAAAAAAAAAAAAAAAID/2gAIAQMBAT8BQ3//xAAUEQEAAAAAAAAAAAAAAAAAAACA/9oACAECAQE/AUN//8QAPhAAAQICBAkJBgUFAAAAAAAAAQACAxEhNHOxIjBAYZGSk9HSBBASMTJBUXKBEyBQcaHBM0JDcOFSU2Pw8f/aAAgBAQAGPwL4tR+zHtXx2QgXdETB+yrsLVfuVdhar9yrsLVfuVdhar9yrsLVfuVdhar9yrsLVfuVdhar9yrsLVfuVdhar9yrsLVfuVdhar9yrsLVfuVdhar9yrsLVfuVdhar9yrsLVfuVdhar9yrsLVfuVdhar9yeYfKoby1vSlJ274PCtXXDJY1i674PCtXXDJY1i674PCtXXDJY1i674PCtXXDJY1i674PCtXXDJY9k674PCtXXDIKRL50ITeEaSfRUM0lGLID2LekKO/qCivngxeTufLPKn65YWwxMgFx+S6lSJYmFauuGJoE0DKgo4QXWT6IYGkqgAeiOEafdzxX/Qf9UQ/22vHoR/GWM6H40STzmb3D1QfD/CiDpNzZl2ihNrT6Ls6CjInMqHtP0QonNDp0FS6SoNKhWrrhz0Ca6pfNUvahST4rs6SjINE8ypccXydnhDnpJXLG/wBUA5W0HqJUbzkKn8sWj1H8e/1lHpME5d9CZOQ+RUncnYIcz+k1O6Mj8yqGDq/KJoAky7shg2TVyiwfljOUj9Sh2Z3+0qHybvZhP8x7vRUIUSn40KlwRpJ8KFQzSUJACWZdo88K1dc3nGEaEZgU5l2JfIoYRHjQu01Gjq8FTi+TvzFmg/yuWO/xFov+2V91HinYUJwNMnU09xRwoZJpzqlxxMK1dcMT2igJNMsyOD9VQSPmEJObSpyoVPuxofewiILj9l7PvMGJENwuyuJ5ebTdioVq64Y84RpVLWn0QwfqjSdCoe0qG09mLgaVyrwbCcwegllcTy82m7FQrV1wyQEGRCjzcTOE/K4nl5tN2KhWrrhksaxddlcTy82m7FQrV1wyWNYuuyuJ5ebTdioVq64ZLGsXXZXE8vNpuxUK1dcMljWLrsrMxMESXYdrKYY6fmxQhRYT3ScXAtfL7ZlV421HCqvG2o4VV421HCqvG2o4VV421HCqvG2o4VV421HCqvG2o4VV421HCqvG2o4VV421HCqvG2o4VV421HCqvG2o4VV421HCqvG2o4VV421HCqvG2o4VV421HCqvG2o4U/2cCIHOaW4USf2/cH//xAAqEAEAAQMBBgYDAQEAAAAAAAABEQAhMUEwUFFhcbEQQJGhwfAggdHh8f/aAAgBAQABPyHeyKVDSqlZfwN+G/DzZpVAaqAuDxPKlSpUqVKlSpUqVKlSpUqVKlSo2HkSUM5htDfmWo35lqN+ZajfmWo3flBWDLRcGNpjdWUTMCxVwLsm/wCVXAM6ZSoJdtIgUgrhHG7RSBytD6ko/qiqspWlD2HaHkMnmxEAlaRFvBiS9QJFwfJZVYRcq0QwKxUQlOMQXmlC3i0QvUJCSZ1KihcpnKl5cRfP4m//AIX++yuYHv2z3XrtDyDWolP0NTyihPiF+79G3pQM6hDei+wbRZ2qUJRe7oUjsPAlRYWic/KpRD0IvUvFR+aTORMzF+1YaJxB+GVWETwKhFbDDhSULA0v2qDdZYEVHZNmZ0KW2JwURuLRnZj6xR/KkHV/sT/dobc0UAFpJVoAcAYD0Kv+DP3Z7PyxSBBRZTNDn6RP5rVGLzNWBxLCHFGcxFQbUYVn4oAR3gLPerKNhNvI4rR7dCeT8W0PIcLSzol/W37NRLrfcYAdZowC9KM7UCvlWKHeONIO3FQZJHG7RReC1QqWmBZSfxyYqCEGA3CliTlM2UsLgx/SpeBZUgyGvETFI6upuCkICddm9eh3WTsaJPL1pu9toNugBEJVRUZGrqEfcGlERLhFa5aZVE5v5LKEjgIuzWYJ6lT4KtowpRw0WuVBuTomI9awzZRJe9IoCPB/H4IA/wBPRSh+SR2PdtDb/V5nhh6dzzOWMHMXzUkMSRo7VMCxG6ZVDIG6D8qTItEzMd6MRlcXsY9pmoOe2n8m0Nv9XmeGHp3PPZXDIkTSjwJSLrG0Nv8AV5nhh6dzdeWo2/1eZ4Yenc3XlqNv9XmeGHp3N15ajb/V5nhh6dzdeWo27s+SQxX/ACX8rCsITydNkKDuBmBqvKtmzZs2bNmzZs2bNmzZs2bNmy7tNEE8o7Q34b8N+Ff/2gAMAwEAAgADAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAEAFAAAAAAAAAAAAADDDDDDDDDDCAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAACBIAAAAAFAAAAAAABMDACCABDAEMAAAAIAAAAAFAAAAAAANADANIMNDCCAAAAAAAAAAAFAAAAAAAEOAAAAAAAAEMAJCBBAAAAAFAAAAAAAAAAAAAAAAAAAAAAAIAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAACCAAAADDDDDDDDDDDAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHP/8QAFBEBAAAAAAAAAAAAAAAAAAAAgP/aAAgBAwEBPxBDf//EABQRAQAAAAAAAAAAAAAAAAAAAID/2gAIAQIBAT8QQ3//xAAnEAEAAQMCBQQDAQAAAAAAAAABEQAhMTBBEFBRYXFAgZGhILHwwf/aAAgBAQABPxB5sHYWEYacuTKsrxM8DzozwPOjPA+qZ6aJUMIjN6UQIECBAgQIECBAgQIECBAgQIGELLOYJyjq6ZngeYd4nOkZ4HmHeJzpGeB5h3ic6RngeYd4nOkZ4Hl3cECpABdoUiIbbFHOkZ4HlPc9GCWCYKgmCLAI63HWgJZYRIL3QO3WkvAsRELXVZN9qQHsAVD1/wAKh4/LKoVXKVi0x5KDLOJrudIzwOvexCgJILawUBVNVBPk804MchD6Lv2voFfqhnzsFB917Uvj3QVhcQiL9dqA4+4E/ctqw2GYj8ER80ERaMFDMhLLHanBlkLDyKmfwnoJd9/02uXIfyQIqnOkZ4HXHJOQmBl+yIt4d2nbXoS3o71N7gW9JKfMJk6X80shxZBLywXHWgw5f1BgEfmnHC3DZtuja/arebIr2WF6BTrY7vim0NUbwiISLbVLCBEExsROVr0LIFhBdvdi98dvwzlXRAIq0o2LwEPSG+9F3XJaV6CEmh7l5AYsYFWfigoh7wZlhCNv4pqAkILBEWWU+aJKxDdY6eNIzV4Ma8/rX4FDgwR3Q+n5U50jPA63YgAgoNPp8rCJ2AParkJXDsMPy/5CoRRMJQ32SELJCnXFLQcCFAvCG7PxTiyCSraJEQe36rYpsBQDG21Y2KFYoRDC6ESZ/mke9QZFnu71CQuogeD3aVbuuZq8WweyH7GmSFkPa3+6c6RngdYYaMXJBjDBfGDwbUMKmguCPsruq6kKSwmKWgSEEE6yjrQQ5SYJQTE2Ij3qPCTIAbbyyXplsUhbpz/hW+4QMvlZmgSy6iF6xilVluvAkkE9HhCoRhNyh0CyyR2G27QAnIgQ9oiC1OALAWA9bGdrULIhuEgxtDKe1EkhjSWYm4Ee9T6RIsCRMySVKi9BGmBDLtNB/hivm/TB+D7ac6RngdYVSsQBIZ8pT8ShCZ0jqLOIUbNTndpDKJHac0r0IYJDBB6LuTGYFgHSHahSMJuByspC560iFziaBa0IzvvWRHoCXpZ8XoLFSVKeMKA+676LQXRFqTlWQhPxkRkX8v1tQruCPznvNXOkZ4HW+2rn1NjuKIjCYSgggEFTCIvW0JBMu7ZL3o6DQPXtCMbfFLIE2hEtkNnO1JI5cKfawvTvYXIEibE5D2UBtOj8UR9/enOkZ4HW+25B+O55nPQoZEetJ/Aiipr5nenOkZ4HW+25F+O8TnSM8Drfbci/HeJzpGeB1vtuRfjvE50jPA6323Ivx3ic6RngdY1RISi4yMPTpwa2WSAkJRcD10iPOZNoSThe2fS5MmTJkyZMmTJkyZMmTJkyZMkHZ4nmFgix3NMzwPOjPA86M8Dzozwf/9k=",
+"two-triangles":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCADGAeADASIAAhEBAxEB/8QAGwABAQADAQEBAAAAAAAAAAAAAAQBAgUDBgf/xAAVAQEBAAAAAAAAAAAAAAAAAAAAAf/aAAwDAQACEAMQAAAB/N8ZwAAAAAAAAAAAAAAAAAAAAAAAAAAZwADbXYxjOAAAAAAAAAAAAAAeh5vTzAAAAAPfzqiAAAAAAAG2uxjGcAAAAAAAAAAAAACiegT0TgAAAAHQhpnNAAAAAAANtdjGM4AAAAAAAAAAAAAFE9AnonAAAAAL4LtznAAAAAAAba7GMZwAAAAAAAdGd3jgzdrc4Tt6nGdbU5amYAUT0Cf6L54wAVErqbHJdnY4lPV1POfufKmoAAAAAAG2uxjGcAAAAAAAHv3+B3yOO2IGRhQPdqNGpvRH5x0Zp/Q9NvLavXw9dzn5omDOBZHUX8H6H5k8wAAAAAANtdjGM4AAAAAAAOv1OTKdfw58h2NeSOpJMAAFE9AnonAAKa+WOttxx2/TgD6v5fqzEAAAAAAAG2uxjGcAAAAAAAFE9E57+Hv4AAAACiegT0TgAAAAF8FspoAAAAAABtrsYxnAAAAAAABRPROe/h7+AAAAAonoE9E4AAAABdD0IjQAAAAAADbXYxjOAAAAAAbmigJ6Rr4Vak6gTqBOoE6gT7+o8tKBOoE6gTqBOoE6gbS76AAAAAAADbXYxjOAAAAAAAB7+Gx7JxQnFCcUJxQnFCeo1esRQnFCcUJxQnFCcUT7agAAAAAADbXYxjOAAAAAAAAAAAAAAAAAAAAAAAAAAAABtrsYwAAAAAAAAAAAAAAAAAAAAAAAAAAAADYP/8QALBAAAQQBAwMEAQMFAAAAAAAAAwABAgQTMDRQERIUBRUgM0QQITEiI0BgcP/aAAgBAQABBQLlmfov5/2vFJS6deNHHvKSPYXTNJ8PHV9zY3OnNmxyk8n42vubG50y/vCUe1+Nr7mxudMku0XHV9zY3OnOPdCxVkLgYVetENctiRKxxadfc2NzpDrHKjwJVc9h5x4DyC9PT4sOvlNXl5hZLKCSx0pLxBOvbjuiVji+Nfc9oRxf+f1HWOVe3HZeIFljpRWUEV5hWWUppXOkgO7vLgAxaRab90CfuL4wOYa8wsllBJY6cl4I5Qr+lW3NY9KuMXwRxh2UorKCK8wsVM5i/KH1XGdx2GZjcAB2Y1NugyfsL4QAYi8MrLECKyU4ryxMvcbDIdgxbJLBhWfcrLrzBOslKSxgkvDLJTrmH8Rv/Tb+mcu6fASptGt6az2BkrFeeIEVkpRXliZe4nZEsnL8q+5sbn4jsmEvcbDrzBOslKSxAko1Dd3qMewMn6vwErDzBEg4tBhTnpV9zY3OmNoEMeUu3gPxkD79KvubG505u0R8D+MgffpV9zY3OmSLyjLoz8B+MgffpV9zY3OmWXQPA/jIH36Vfc2Nzpzj/blLufgPxkH79KEuyc5d89M31/50Zygs5FnIvIKvIKvJKs5FnIs5FnIs5FnIs5FnIs5FnIs5FnIs5FnIs5FnIs5FnIs5FnIs5FnIs5FKcpvwQotJYliWJYliWJYliWJYliWJYliWJYliWJYliWJYliWJFi0ODZ3bUeDYCA7W03k7/wDRv//EABQRAQAAAAAAAAAAAAAAAAAAAID/2gAIAQMBAT8BQ3//xAAUEQEAAAAAAAAAAAAAAAAAAACA/9oACAECAQE/AUN//8QANxAAAQIDBAcGBQMFAAAAAAAAAQACAxEyEiJykQQhMDFQcYITICNBUdEQQ1JhwWKBwkBCU2Bw/9oACAEBAAY/AuLav9sb6ETV3dw5rfUyTm+hltILfKz+Tw+HiCiYjtILnfTu9dZUzw6HiCiYjtIOH8lSnw6HiCiYjtIUqrG/9zw+HiCiYjtIXkLGs/uU6mTDZMjOXAYkcz1SkiITC8gTMl4kF7ObdnDxBRMR2fhwXv5NWjCPCMg21ZPnrTgG2REd2jpnfwFwtanCRWlBwmXQpnlMKTIz28nK/YiY2Aq/ojOhxavnw8neyuaWzraWq5YiYHgrxIL2c292HiCfFjsnajEbt4G9au54cF7+TVfsQ8bwFf0tnQ0uXz4mTfdXNEZ1uLlcsQ8DAF4sV7wN83LRbUiey1c7RUzv4CAdy0wnzhfyCB+ky71yK9vJyv2ImNgKv6IzocWr58PJ3si6HpTJD6wWqG6GwRWhw1scCnuiMENlo63uAQdE0tkjquNLl8+Jk33VzRIfW4uVyxDwMAV+K93N3e5laHLf2X8ijLnwFs925aYD/i/kFL1PduQnu5NV+xDxvAV/S2dDS5fPiZN91c0RnW4uUmObCH6GgKH2kV77w3uUTs4r2XjucpPc2KP1tBV/RIfQS1bo8PJ3srmls62lqudnFwPBV+E9vNvdI/daIN04Ws/a0UTwHtLZnYD93r5LSbOt/ZSOY1qb7EIeVt4Cv6WzoaXL58TJvurmiM63FyuWIeBgC8SM9/N3eh4gomI97w4r2cnK+WRMbAVf0SH0EtXz4eTvZXNLZ1tLVOEWRMDwVozXAs8LXPeLx1LUJDgJL/7jZNkAbk6TX3hKpBsn6/vs4eIKJiO00VsY3LPrzVl7GNdOeoSI+3ARiPwZz2cPEFExHaQTvNnVmeBDEfgzns4eIKJiO0ggfR+SrpnwEYj8Gc9nDxBRMR2kJvq38ngQxH4M57OHiCiYjtITnU2c9Z4EMR+DOezDh5GaLj5me0g4Pyf6+6ZKpVKtVKtVKpVKpVKpVKpVKpVKpVKpVKpVKpVKpVKpVK8Z8Dfup81WzNVszVbM1WzNVszVbM1WzNVszVbM1WzNVszVbM1WzNVszVbM1WzNVszVbM1WzNVszVbM1WzNVszVbM0zdT5cDP32gd5pxnu2g+3/AEb/xAApEAABAgQFAwUBAQAAAAAAAAABABEhQVHwMDFAYaEggcEQUHGRsdHx/9oACAEBAAE/IfdiE5MUSSclz0D3we1iMLCK0DtH6UuLJmegGudss275Kbsu+74OJECb8oYiWegGus1VZq4gsYAhsG0Iwa6zVVmriCQQHJWyAJm0tANdZqqzVxIPRM2CRoRrrNVWauJnliIkp6MYUXFvzoBoXLgTZkQ7FN7xUgsrkShh2aqs1cPkSihkMgs1F252BOLdonQDQkj2yEwiBkFAoC0gx5+k6iQyeAIRvf6s6M06+SIRyLvbQ8fmvwjlSUNuHdZCW8OmzVTSojHJ8kEdxFMJMYSHRkpVMVJR24d0OL/FAcoVL20q3XyQCF//AFZ0J8UB47II3ME2RJGRSSzfQDQ7jo/Aii5qcKRqH0D0sDJc78EbX+rOjMOvkiEcm720jS8AwwnKRoitSCIZojhEAhmosnIRgjOlVvftoJlV8kAhe/1Z1znxTAZDphm/j/qEQklCyQuTuxReJD6AaErQFEaPBGhAhpSTMz/Yf70OBNc78Ub/APo7ozDp4IBGre2h5980Bwm5KEvzQ63fajNbvtQmmACEv3Q6HJxb9I4QFiTsRpXKn9YIZz8jfTuvufIAnFegRmRAjhczURhezmjaAaF/wgYDA5MM1Iug8BI2ESf5lDhoAeA+HdVTp4IBHIgvbQ8/+aA4U1DblnXIlHqs1VZq9XJtBSE3ZZ0OXvPEcIAxB+2gm3TwRCajIZfnu6N2J2co+EOGAgBoBocnEQHkAGeHx9IGZgQVemyYNPZ2/wAw7NVWauJnAcsWAxYHk5YJvf7DgfCWgGhNtQenD4dmqrNXENVsmkJhRJJcxJ0A0JtqD04fDs1VZq4gFHKAtSAMzXQDQm2oPTh8OzVVmriHDQzTM6EGhNtQenD4dmqrNXECTjB3lkBRhgAIACWgGhNtQenH/uGRnOIHRGc5ibWhDGMExC3a3aAgzmW9+gmciHYLfrdrdrdrdrdrdrdrdrdrdrdrdrdrdrdrdrdrdrdrdrdrfoaJSAYPoRogoEgzgSZojU//AP8A/wD/AP8A/wD/AP8A/wD/AP8A+EAOdxJO8ToRogoCVjiDjlyz+zDhMKURg27ecQCBOVhoR74PfB74F//aAAwDAQACAAMAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAQAUAAAAAAAAAAAAAAEIAAAAAEAAAAAAAUAAAAAAAAAAAAAAAAAAAAAQAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAksIMIAAIAAMEQ4AAAAAAAUAAAAAAAAY04U4YTzc4A0oQAAAAAAAUAAAAAAAAQwgwAAAAAAQwwMAAAAAAAUAAAAAAAAAAAAAAAAAAAAAwAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAEAMAAAAAAAAAAAAoAAAAAAAUAAAAAAAAQAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAc//xAAYEQADAQEAAAAAAAAAAAAAAAABEXAAQf/aAAgBAwEBPxCSFcwVh//EABgRAAMBAQAAAAAAAAAAAAAAAAERQXAA/9oACAECAQE/EMkDvFzYf//EACoQAQABAQUHBQEBAQAAAAAAAAERACExQVHwEDBAkdHh8WFxgaGxIFDB/9oACAEBAAE/EH/WDsK5GGnLkvVldpfsP+0X7D/lIkWx2ydLJavezOk4ECMT1OXtvy/YeNJcLYJiAn7oFwloiZCfreANBSgXsbOMMraQCoBJJeb8v2HjdNy1pufeQdqhtqxssz8GYgeVsAIAwAwPTfl+w8bpuWtNz7xQ0CASrcVbcMzhZTjG/L9h43Tctabn3hyIUvgWRcXL54Av2HjdNy1pufeJNM/cD9jkY0iIK5jFLpaxaLLI35fsPAWKHsE6evowB70yb8BMoTb6g+aEUIxL5pUbrTctabn3UUIITiXzCh9ckEebDeQZw1OFQWm30ECyIxlWyN8X7DwCMiPAPG4uEH4oiJKC1CDJRoLR4GmLRgYtKgIn6p9H2pFZi95yfpUBaZiwv1WvoV9ArXDyw/D8KEUJiXzSKj+NNy0zxFrthoAVMVyPrTbR1UZQwJ2xQQrMD8wih44yWD5fhX3uDzaAC1Jjav1QgY657yPpVLxP1T7PtTNEppBNwWLVyzq0wtMsCCYxWQxsyp5AWr078v2HgDOkqeYKORSUT80avdmPQU5I8/5USh9yrhkwD5DFQkTM0+j7Ums1e45P0qChNxYX6qQ21pyIXFsscKPLUdkGW2TlUZ9pZUyWrjgVfeDTgQtDZDHGghIDGVfqlpMLmPL8FSxF9Q5P0qQiXAPksUIsD2P5NuQmmyxgRb8qRYAF6arLgJIIChxLb9+X7DwCIyHIAp+JmiqsYyQmiewU9BJ5/T+FEIH1auGcwuYRX6dA+X4UnEVe55v2qCYCYMr9VG2/MPKgv0qbr3WyEzWkNaeYOzdLZSGtOsvbvhtq8yrH99sBcxqXm+EqAApsAXMVDwOrnHMPupL4x1yPpQcjd3IihGAL6P8ADPQS2by5A5Pw0qPcWKJD7ESudR6BZBBFxZ7b8v2HgIZ2S4yBMt4IixhShZMGsDAMbDPqetOhCCqLhvGLZetKYjr3vN+1QDBMGV+qj7bmHlQMsbXDB8P0oRAnAPktT/Om5a03P/M0EBhgXyGiKArxV+X6VI/OLyoBEiwEX6pAJy55zPtUBV8pTQuildJEBJxAxk5SuqRCkDA9XF9d+X7DvxhGprCyTP6EoFgsLDa0SHaUVkPxUf2iZMSxMVb91puWtNz7uaUIh08jymwElkTRHpgQAgQLLyDbi4b8v2Hgsen5lN7utNy1pufeEVLik8yPQ55LtlEq4u/L9h4LHp+ZTe7rTctabn3kgYWMAWyuAZ1DIkKQLFDL37b8v2Hgsen5lN7utNy1pufeBSCUrmyH0L4z+OAL9h4LHp+ZTe7rTctabn3jbo+z/ojNw5Cs4JDWDI35fsPAXaTYdmfWKb3dDojC4oyTyodAYXBWWOe8SjMgrJ4AL9h3qoUIYi2vFnSvFnSoItUwgk8q0x/yhApFyAn1XgzpXizpXizpXizpXizpXizpXizpXizpXizpXizpXizpXizpXizpXizpXizpXizpXizpXizpXizpXizpXizpXizpXgzpU0ZVgJWD5XgC/YeBdUWWCjmfZT5rS7K0uytLsrS7K0uytLsrS7K0uytLsrS7K0uytLsrS7K0uytLsrS7K0uytLsrS7K0uytLsrS7K0uytLspxUssFHM+wHxwBfsPAubBc95I/oVNTU1NTU1NTU1NTVjjTNxRgYwBferOZfOIDen0Pw1NTU1NTU1NTU1NTUxoue4lf1eAL9h/2i/Yf9ov2H/aL9j/2Q==",
+"sas-setup":"data:image/jpeg;base64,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",
+"including":"data:image/jpeg;base64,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",
+"proof-need":"data:image/jpeg;base64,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",
+"upright":"data:image/jpeg;base64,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",
+"your-turn":"data:image/jpeg;base64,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",
+"card-explore":"data:image/jpeg;base64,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"};
+
+</script>
+<script src="../../core/shared/3195b1a35c8a8d83.js"></script>
+<script src="../../turn.js" data-turn="lesson" defer></script>
+</body>
+</html>

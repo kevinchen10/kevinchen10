@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8z/mR148cafwnMplJlcp0D43CXJceb+3jsXfHxyGxw8=' 'sha256-+IhKng48QJy6hfUAlE2hCYWAin+/aZmUkaCfAiJ54+g=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-uAe09vfyxw2MITdm98Gdz4Ec06PmUiISjibC+sq0fSc=' 'sha256-6bIMHp+fqnqbVR0ux7lfL7tbQkBiTFIFjUxu0n7Nwbw=' 'sha256-zm4yBxgBuv/qt0lZPWxmXSOWEjm3cqTGACCaEgdJteU=' 'sha256-5L1s+vFTOb9r0+NXwWBcZt5SlStcnjmuO585S4ywcNM='; style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'sha256-S0nRW077BIh3Rv1ElxhpOIjdqUtm9vVnsUL7v3iB+Hc='; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>Coordinate Systems</title>
+<link rel="stylesheet" href="../../core/shared/6126bf3eeff8a5b9.css">
+<script>try{var m=new URLSearchParams(location.search).get('mode');if(m==='teach'||m==='learn')document.documentElement.setAttribute('data-skip-chooser','')}catch(e){}</script>
+<style id="quantl-home-css">
+#quantl-home{position:absolute;top:10px;right:calc(var(--zone) + 8px);z-index:21;width:68px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0;
+  font-family:var(--text-serif);font-size:15px;letter-spacing:.02em;color:var(--muted);text-decoration:none;-webkit-tap-highlight-color:transparent}
+#quantl-home:hover{color:var(--text)}
+#quantl-home:focus-visible{outline:2px solid var(--text);outline-offset:0}
+#mode-label{right:calc(var(--zone) + 8px + 68px)}
+@media (max-width: 699px){#quantl-home{right:calc(var(--zone) + 4px)}#mode-label{right:calc(var(--zone) + 4px + 68px)}}
+</style>
+<link rel="stylesheet" href="../../turn.css">
+</head>
+<body>
+<div id="app" data-next-href="../17-2-the-distance-formula/" data-next-title="The Distance Formula">
+  <a id="quantl-home" href="../../#/learn/geometry/17" aria-label="QuantL: back to the lessons">QuantL</a>
+  <main class="stage-wrap" id="stage-wrap">
+    <svg id="stage" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Lesson stage">
+      <g id="world"></g>
+      <g id="hud"></g>
+    </svg>
+    <div id="labels"></div>
+    <p id="direction" aria-live="polite"></p>
+    <p id="caption" aria-live="polite"></p>
+  </main>
+  <button id="back" class="zone" inert type="button" aria-label="Back" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 L7 12 L15 20"/></svg></button>
+  <button id="next" class="zone" inert type="button" aria-label="Continue" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 L17 12 L9 20"/></svg><span class="check"></span></button>
+  <div id="progress" aria-hidden="true"><i></i></div>
+  <button id="mode-label" type="button" hidden inert></button>
+  <section id="chooser" aria-label="Choose a mode">
+    <div class="chooser-in">
+      <h1>Coordinate Systems</h1>
+      <div class="choices">
+        <button type="button" class="k" data-mode="teach"><span class="kl"><b>Teach</b><span>project it and click through with your class</span></span></button>
+        <button type="button" class="k" data-mode="learn"><span class="kl"><b>Learn</b><span>work through it on your own</span></span></button>
+      </div>
+      <a id="guide-link" href="guide.html">Teacher's guide</a>
+    </div>
+  </section>
+</div>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"Whenever two unknown magnitudes appear in a final equation, we have a locus, the extremity of one of the unknown magnitudes describing a straight line or a curve.","who":"Pierre de Fermat (1601–1665)","source":"Introduction to Plane and Solid Loci (written c. 1636, published 1679)","attributed":false,"ask":"How can an equation with two unknowns, x and y, describe a line you can draw?","answer":"Each pair of numbers (x, y) is a point, so all the pairs that satisfy the equation form a picture: a line or a curve."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/b48274d8e9a84bc5.js"></script>
+<script src="../../core/shared/3c4adf7df4c25dd1.js"></script>
+<script>/* src/figures.js */
+// Line art for "Coordinate Systems" (window.FIG): the plain map sheet with its one marked spot, the bracket over a stretch of the
+// number line, the sign pairs written in the quadrants, and the small free-throw sketch of the teaser.
+// All new drawings: white strokes for what the geometry uses, gray for scenery; the quantity colors are passed in by the lesson.
+// World units are plane units, y up (the plane's point (x, y) is the world point [x, y]).
+(function (root) {
+  const { Poly, Line, Dot, Label, Create, FadeIn, FadeOut, AnimGroup, LaggedStart, Succession, Write } = E;
+  const K = {
+    text: '#FFFFFF', muted: '#888888', gold: '#F0AC5F', pink: '#EE8FC6', teal: '#5CD0B3',
+    guess: '#FFFF00', truth: '#58C4DD', black: '#000000',
+  };
+  const F = { K };
+  const pt = (p) => (typeof p === 'function' ? p() : p);
+  F.pt = pt;
+  const onStage = (list) => list.filter((m) => m && m.scene);
+  F.fade = (list, runTime = 0.5) => { const l = onStage([...new Set([list].flat(Infinity))]); return l.length ? FadeOut(l, { runTime }) : E.Wait(0.01); };
+
+  // ---------------------------------------------------------------- the world: every coordinate the lesson uses
+  F.W = {
+    spot: [3, 4],                   // the map's spot, later A(3, 4)
+    B: [-5, 2],
+    swapped: [4, 3],                // the point (4, 3) of the order question
+    line: [-2, 3],                  // the two points on the number line, 5 apart
+    sheet: [-6, -5, 6, 5],          // the map sheet
+    span: [-6, 6],                  // both axes
+    mapBox: [-6.6, -5.6, 6.6, 5.6], // the map, the number line and the sliding spot
+    lineBox: [-6.4, -1.8, 6.4, 4.8],  // the number line alone (with the faint spot): wide enough to number every step
+    lineDimBox: [-6.4, -2.4, 6.4, 4.8], // the same, with the gray words under the line
+    planeBox: [-6.8, -6.6, 6.8, 6.6],
+    signP: [2, 3],                  // where the drag point P starts
+    signBounds: [-5.5, -5.5, 5.5, 5.5],
+    onAxis: [3, -2],                // slides to (0, −2)
+    drop: [[-5, 3], [-2, -2], [3, 2]], // drop to height 0: their labels clear the y-axis, the letter x and each other on a phone
+    // the free throw, in feet: the ball leaves the hands 7 ft up; the basket is 10 ft up and 15 ft ahead
+    ball: [0, 7], hoop: [15, 10], teaseBox: [-5.4, -3, 21.2, 13.2], teaseBoxNarrow: [-7, -5.2, 23.4, 13.2],
+  };
+
+  // ---------------------------------------------------------------- the map sheet: a gray rectangle with one fold line across
+  // the middle, and the spot: a white dot inside a white ring
+  F.map = (ctx) => {
+    const [x0, y0, x1, y1] = F.W.sheet, s = F.W.spot;
+    const sheet = Poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], { closed: true, stroke: K.muted, width: 2, fill: K.muted, fillOpacity: 0.08, z: 0 });
+    const fold = Line([x0, 0], [x1, 0], { stroke: K.muted, width: 1, dash: '6 6', z: 0 });
+    const ring = new Dot(s, { r: 12, style: { fill: 'none', stroke: K.text, width: 2 }, z: 11 });
+    const dot = new Dot(s, { r: 6, style: { fill: K.text, stroke: 'none', width: 0 }, z: 11 });
+    const M = { sheet, fold, ring, dot, mobs: [sheet, fold, ring, dot] };
+    M.show = () => Succession([Create(sheet, { runTime: 1.1 }), Create(fold, { runTime: 0.6 }), AnimGroup([FadeIn(dot, { runTime: 0.4 }), Create(ring, { runTime: 0.6 })])]);
+    // the sheet and fold at a given opacity (the spot too, unless keepSpot)
+    M.dim = (o, keepSpot, runTime = 0.8) => AnimGroup((keepSpot ? [sheet, fold] : M.mobs).map((m) => E.Transform(m, { opacity: o }, { runTime })));
+    return M;
+  };
+
+  // ---------------------------------------------------------------- a bracket over the stretch a..b of the x-axis, with a label
+  F.bracket = (ctx, a, b, tex, color) => {
+    const u = ctx.uiScale, y = 0.55, h = 0.22;
+    const line = Poly([[a, y - h], [a, y], [b, y], [b, y - h]], { stroke: color, width: 2.5, z: 9 });
+    const label = new Label(tex, { at: [(a + b) / 2, y], size: ctx.narrow ? 19 : 22, color, dy: -16 * u, z: 22 });
+    return { line, label, mobs: [line, label], show: () => Succession([Create(line, { runTime: 0.7 }), Write(label, { runTime: 0.4 })]) };
+  };
+
+  // ---------------------------------------------------------------- a two-headed gray arrow along the line, with words under it
+  F.oneWay = (ctx, words) => {
+    const u = ctx.uiScale, y = -1.35;
+    const shaft = Line([-5.2, y], [5.2, y], { stroke: K.muted, width: 1.5, z: 4 });
+    const heads = [W.chevron([5.4, y], [1, 0], { stroke: K.muted, width: 1.5, z: 4, len: 9 }), W.chevron([-5.4, y], [-1, 0], { stroke: K.muted, width: 1.5, z: 4, len: 9 })];
+    const label = E.Text(words, { at: [0, y], size: ctx.narrow ? 14 : 16, color: K.muted, dy: 16 * u, z: 22 });
+    return { mobs: [shaft, ...heads, label], show: () => Succession([AnimGroup([Create(shaft, { runTime: 0.7 }), ...heads.map((m) => FadeIn(m, { runTime: 0.7 }))]), Write(label, { runTime: 0.6 })]) };
+  };
+
+  // ---------------------------------------------------------------- the signs of each quadrant: (+, +) and so on, under its
+  // numeral, the x sign gold and the y sign pink
+  F.signs = (ctx) => {
+    const u = ctx.uiScale, size = ctx.narrow ? 16 : 19;
+    const sg = (s, c) => `\\textcolor{${c}}{${s === '+' ? '+' : '-'}}`;
+    const rows = [['+', '+', [3, 3]], ['-', '+', [-3, 3]], ['-', '-', [-3, -3]], ['+', '-', [3, -3]]];
+    const labels = rows.map(([a, b, p]) => new Label(`(${sg(a, K.gold)},\\ ${sg(b, K.pink)})`, { at: p, size, color: K.text, dy: 28 * u, z: 22 }));
+    return { labels, mobs: labels, show: () => LaggedStart(labels.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.5 }) };
+  };
+
+  // ---------------------------------------------------------------- the free throw (the next lesson's scene), in feet: the floor,
+  // a stick-figure player with the ball over the head (the arms bend out around the head, which stays clear of the ball), a
+  // pole holding the backboard and the rim, gray dimension marks for 7, 10 and 15 ft, a gray dashed line from the ball to the
+  // basket with a question mark, and a small gray note at the bottom left naming the sketch as a stand-in
+  F.freeThrow = (ctx) => {
+    const u = ctx.uiScale, sz = ctx.narrow ? 13 : 15, b = F.W.ball, h = F.W.hoop;
+    const st = (o = {}) => Object.assign({ stroke: K.text, width: 2, z: 6 }, o);
+    const floor = Line([-3, 0], [18.6, 0], st({ stroke: K.muted }));
+    const legs = Poly([[-0.9, 0], [-0.25, 3], [0.35, 0]], st());
+    const body = Line([-0.25, 3], [-0.25, 5], st());
+    const head = new E.Arc([-0.25, 5.45], 0.45, 0, 360, st());
+    const arms = Poly([[-0.55, 6.6], [-0.95, 5.3], [-0.25, 4.75], [0.45, 5.3], [0.35, 6.6]], st());
+    const ball = new E.Arc(b, 0.45, 0, 360, st({ stroke: K.text }));
+    const pole = Poly([[17.4, 0], [17.4, 11.2], [16.3, 11.2]], st({ stroke: K.muted }));
+    const board = Line([16.3, 9.4], [16.3, 12.6], st({ width: 3 }));
+    const rim = Line([h[0] - 0.75, h[1]], [16.3, h[1]], st({ width: 2.5 }));
+    const net = Poly([[h[0] - 0.7, h[1]], [h[0] - 0.4, h[1] - 1.1], [h[0] + 0.4, h[1] - 1.1], [h[0] + 0.7, h[1]]], st({ stroke: K.muted, width: 1.2 }));
+    const art = [floor, legs, body, head, arms, ball, pole, board, rim, net];
+    const dim = (p, q, tex, dx, dy) => {
+      const line = Line(p, q, { stroke: K.muted, width: 1.2, dash: '4 4', z: 5 });
+      const lab = E.Text(tex, { at: [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], size: sz, color: K.muted, dx: dx * u, dy: dy * u, z: 22 });
+      return [line, lab];
+    };
+    const dims = [...dim([-2.2, 0], [-2.2, 7], '7 ft', -24, 0), ...dim([18.4, 0], [18.4, 10], '10 ft', 26, 0), ...dim([0, -1.1], [15, -1.1], '15 ft', 0, 15)];
+    const gap = Line(b, h, { stroke: K.muted, width: 2, dash: '7 6', z: 7 });
+    const ask = new Label('?', { at: [(b[0] + h[0]) / 2, (b[1] + h[1]) / 2], size: ctx.narrow ? 22 : 26, color: K.text, dy: -20 * u, z: 22 });
+    const note = E.Text('a stand-in sketch of a free throw', { at: [-3, -1.1], align: 'left', size: ctx.narrow ? 12 : 14, color: K.muted, dy: 38 * u, z: 22 });
+    dims.push(note);
+    return {
+      mobs: [...art, ...dims, gap, ask],
+      show: () => Succession([LaggedStart(art.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.25 }),
+        AnimGroup(dims.map((m) => FadeIn(m, { runTime: 0.6 }))), Create(gap, { runTime: 0.8 }), Write(ask, { runTime: 0.4 })]),
+    };
+  };
+
+  root.FIG = F;
+})(window);
+
+</script>
+<script>/* src/lesson.js */
+// "Coordinate Systems": the opening quote, then the beats, written for someone meeting the idea for the first time: every object
+// is on screen before it is named or asked about, one idea per beat, a reason after each reveal. Every beat carries its own guide
+// {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later beats reuse; the first real beat (map)
+// resets it, so replaying the beats up to any step always rebuilds the same picture.
+// Colors by quantity, for the whole lesson: gold the x-coordinates (the foot on the x-axis, its number, the letter x in formulas),
+// pink the y-coordinates (the foot on the y-axis, its number, the letter y), teal the distance 5 on the number line. White the
+// points, their names, the axes and the number line; gray the map sheet, the grid, the tick numbers, the quadrant numerals and
+// the notes. The learner's guess yellow, the truth blue; green and red only mean right and wrong.
+(function (root) {
+  const { Label, Text, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, ShowPassingFlash, Dot, Line, Poly } = E;
+  const FIG = root.FIG, K = FIG.K, WD = FIG.W;
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const ins = (...is) => is.reduce((acc, x) => E.mergeInsets(acc, x || {}), {});
+  const T = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: 16, color: K.text, z: 30 }, o));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const centerX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
+  const pad = (ctx) => (ctx.narrow ? 8 : 16);
+  const cam = (ctx, box, extra, runTime = 1) => ctx.frame(box, { insets: extra, pad: pad(ctx), runTime });
+  const camNow = (ctx, box, extra) => ctx.frameNow(box, { insets: extra, pad: pad(ctx) });
+  const fadeOf = (mobs, runTime = 0.5) => FIG.fade(mobs, runTime);
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+  }
+  const begin = (ctx) => { S.nw = ctx.narrow; };
+  const col = (c, s) => `\\textcolor{${c}}{${s}}`;
+  const gold = (s) => col(K.gold, s), pink = (s) => col(K.pink, s), teal = (s) => col(K.teal, s), gray = (s) => col(K.muted, s);
+  const num = (v, dp = 1) => CH10.num(Math.round(v * 10 ** dp) / 10 ** dp, { dp, tex: true });
+  // a pair written with its x gold and its y pink
+  const pairC = (p, dp = 1) => `(${gold(num(p[0], dp))},\\ ${pink(num(p[1], dp))})`;
+  // the caption tints of one beat: every earlier entry is cleared first, so each caption carries only its own colors
+  // (at most three tinted symbols in any caption). x and y are tinted only inside formulas: the axis names on screen are white.
+  const PATTERNS = ['x', 'y', 'x-coordinate', 'y-coordinate', 'x-coordinates', 'y-coordinates', '3', '4', '−5', '2', '5'];
+  const paint = (ctx, list = []) => ctx.tint([...PATTERNS.map((p) => [p, null]), ...list]);
+  const TG = (p) => [p, K.gold, 'text'], TP = (p) => [p, K.pink, 'text'], TT = (p) => [p, K.teal, 'text'];
+  const XY = [['x', K.gold, 'tex'], ['y', K.pink, 'tex']];
+  const XC = [TG('x-coordinate'), TG('x-coordinates')], YC = [TP('y-coordinate'), TP('y-coordinates')];
+  // the explore counter, just above the caption band
+  const counterAt = (ctx) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 14 * ctx.uiScale];
+  const counterIns = (ctx) => ({ bottom: Math.round(30 * ctx.uiScale) });
+  const dotMark = (on) => (on ? '●' : '○');
+  // one press does it all: leaving an explore moves straight on to the next beat
+  async function moveOn(ctx) {
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+  // the column beside the figure (right on a laptop, above it on a phone)
+  const eqsOf = (ctx, o = {}) => CH10.eqs(ctx.scene, Object.assign({ size: ctx.narrow ? 20 : 24, gap: ctx.narrow ? 6 : 10, width: 240 }, o));
+  const readoutOf = (ctx, rows) => CH10.readout(ctx.scene, rows, { size: ctx.narrow ? 17 : 20, place: ctx.narrow ? 'top' : 'right' });
+  const MAP = WD.mapBox, PLANE = WD.planeBox, LINE = WD.lineBox, LINE_DIM = WD.lineDimBox;
+  // the plane: both axes from −6 to 6, numbered every 1, a faint grid, the quadrant numerals (each part is shown when its beat comes)
+  const makePlane = (ctx) => CH17.plane(ctx.scene, { x: WD.span, y: WD.span, grid: { every: 1 }, quadrants: true });
+  // the 0 under the crossing (the plane never writes 0; on the one numbered line it is needed, until O takes its place)
+  // (shift 0: centered under the crossing; shift 1: below-left of it, where O will sit, so the upright y-axis does not cross it)
+  const zeroLabel = (ctx) => {
+    const lab = new Label('0', { at: [0, 0], size: ctx.narrow ? 13 : 15, color: K.muted, z: 3 });
+    lab.shift = 0;
+    lab.addUpdater(() => {
+      const u = ctx.uiScale, m = W.measure('0', { tex: true, size: lab.size * u });
+      lab.dy = (6 - lab.shift) * u + m.h / 2; lab.dx = -lab.shift * (5 * u + m.w / 2);
+    });
+    return lab;
+  };
+  const spotAt = () => [3, S.sy];
+  // a gray number under the x-axis in the plane's own style: on a phone the plane shows only every other number, so the point
+  // at 3 of the distance question gets its number this way while the learner counts the steps
+  const tickLabel = (ctx, v) => {
+    const tex = num(v, 0), lab = new Label(tex, { at: [v, 0], size: ctx.narrow ? 13 : 15, color: K.muted, z: 3 });
+    lab.addUpdater(() => { const u = ctx.uiScale, m = W.measure(tex, { tex: true, size: lab.size * u }); lab.dy = 6 * u + m.h / 2; });
+    return lab;
+  };
+
+  // ================================================================== the hook: a map with one spot
+  beat('map', {
+    learn: 'Books on reading maps usually begin with one idea: coordinates, a way to say exactly where a place is. Here\'s a map with one spot marked.',
+    teach: 'Watch the map and its spot appear.',
+    ask: 'What do books on reading maps usually begin with?',
+    answer: 'With coordinates: a way to say exactly where a place is. A plain map sheet with one marked spot shows the job they do.',
+  }, async (ctx) => {
+    reset();
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
+    S.map = FIG.map(ctx);
+    camNow(ctx, MAP);
+    await ctx.play(S.map.show());
+  });
+
+  const HOW = [{ id: 'n1', text: 'One number' }, { id: 'n2', text: 'Two numbers' }, { id: 'n3', text: 'Three numbers' }];
+  beat('how-many', {
+    learn: 'Suppose you had to say exactly where the spot is, using only numbers. How many numbers would it take on a flat sheet?',
+    teach: 'Tap One, Two or Three numbers below.',
+    ask: 'To tell someone exactly where a spot on a flat map is, using only numbers, how many numbers do you need?',
+    answer: 'Held until the lesson finds out: two. One number fixes only where a spot is from left to right; a second one is needed for its height.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
+    const w = (S.howW = options(ctx, HOW));
+    await ctx.play(cam(ctx, MAP, { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    S.how = await ctx.ask(w, { default: 'n2' });
+    ctx.say('Your guess is saved. We\'ll build the tool for the job and check your guess along the way.', 'Guess saved for later.');
+    await ctx.play(AnimGroup([Indicate(S.map.ring, { scale: 1.4, runTime: 0.8 }), Indicate(S.map.dot, { scale: 1.4, runTime: 0.8 })]));
+    await ctx.wait(1);
+  });
+
+  // ================================================================== one numbered line
+  beat('ruler', {
+    learn: 'Start with one line. The Ruler Postulate gives each point one number, its coordinate, and each number one point.',
+    teach: 'Watch the numbered line draw on.',
+    ask: 'What does the Ruler Postulate say about the points of a line?',
+    answer: 'They can be numbered so that every point gets exactly one number, its coordinate, and every number belongs to exactly one point.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
+    await ctx.play(AnimGroup([S.howW.hide(), S.map.dim(0.2)]));
+    await ctx.play(cam(ctx, MAP, {}, 0.5));
+    S.pl = makePlane(ctx);
+    S.zero = zeroLabel(ctx);
+    await ctx.play(S.pl.show({ parts: ['x', 'ticks', 'numbers'] }));
+    await ctx.play(Write(S.zero, { runTime: 0.4 }));
+  });
+
+  const DIST = [{ id: 'd5', text: '5' }, { id: 'd1', text: '1' }, { id: 'dm5', text: '−5' }];
+  const DIST_SAY = {
+    d5: 'Right: 2 steps from −2 to 0, then 3 more to 3. That\'s 5 steps in all.',
+    d1: '1 is 3 − 2, which forgets that −2 is left of 0. Count the steps: 2 to reach 0, then 3 more, 5 in all.',
+    dm5: 'A distance is never negative. Count the steps from −2 to 3: 2 to reach 0, then 3 more, 5 in all.',
+  };
+  beat('line-dist', {
+    learn: 'Here are two points on the line, at −2 and 3. How far apart are they?',
+    teach: 'Tap 5, 1 or −5 below.',
+    ask: 'Two points on a numbered line sit at −2 and 3. How far apart are they?',
+    answer: '5: two steps from −2 to 0, then three more to 3. Taking 3 − 2 = 1 forgets that −2 is on the other side of 0, and a distance is never negative.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
+    S.lineDots = WD.line.map((v) => new Dot([v, 0], { r: 6, style: { fill: K.text, stroke: K.black, width: 2 }, z: 12 }));
+    S.ask5 = new Label('?', { at: [0.5, 0.5], size: ctx.narrow ? 20 : 24, color: K.muted, z: 22 });
+    S.three = ctx.narrow ? tickLabel(ctx, WD.line[1]) : null;
+    await ctx.play(LaggedStart([...S.lineDots, ...(S.three ? [S.three] : [])].map((d) => FadeIn(d, { runTime: 0.4 })), { lagRatio: 0.5 }));
+    await ctx.play(Write(S.ask5, { runTime: 0.4 }));
+    const w = (S.distW = options(ctx, DIST));
+    await ctx.play(cam(ctx, LINE, { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'd5' });
+    paint(ctx, [TT('5')]); // teal starts with the reveal, never in the question
+    ctx.say(DIST_SAY[g] || DIST_SAY.d5, 'The two points are 5 apart.');
+    await ctx.play(w.reveal('d5'));
+    S.br = FIG.bracket(ctx, WD.line[0], WD.line[1], teal('5'), K.teal);
+    await ctx.play(AnimGroup([FadeOut(S.ask5, { runTime: 0.3 }), S.br.show()]));
+    await ctx.wait(1);
+  });
+
+  beat('abs', {
+    learn: 'The Ruler Postulate gives a rule for this: a distance is the absolute value of the coordinates\' difference. Here that is ${\\lvert 3 - (-2) \\rvert}$.',
+    teach: 'Watch the difference appear.',
+    ask: 'How does the Ruler Postulate give the distance between the points at −2 and 3?',
+    answer: 'Subtract one coordinate from the other and take the absolute value: |3 − (−2)|. The absolute value keeps a distance from being negative, whichever point comes first.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
+    const eq = (S.eqs = eqsOf(ctx));
+    await ctx.play(S.distW.hide());
+    await ctx.play(cam(ctx, LINE, eq.inset(), 0.6));
+    await ctx.play(eq.add('\\lvert 3 - (-2) \\rvert', { id: 'd' }).anim);
+  });
+
+  beat('abs-step', {
+    learn: 'Subtracting −2 is the same as adding 2, so ${\\lvert 3 - (-2) \\rvert = \\lvert 3 + 2 \\rvert = 5}$, the 5 steps we counted.',
+    teach: 'Watch the difference turn into 5.',
+    ask: 'Why does |3 − (−2)| equal |3 + 2|, and what is it?',
+    answer: 'Subtracting −2 is the same as adding 2, so |3 − (−2)| = |3 + 2| = 5, the 5 steps counted from −2 to 3.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TT('5'), ['5', K.teal, 'tex']]);
+    ctx.say();
+    await ctx.play(S.eqs.replace('d', `\\lvert 3 + 2 \\rvert = ${teal('5')}`, { runTime: 1.2 }));
+    await ctx.play(Indicate(S.br.label, { scale: 1.4, runTime: 0.8 }));
+  });
+
+  beat('one-dim', {
+    learn: 'A line numbered this way is a one-dimensional coordinate system: you can only move along it, so one number names each point.',
+    teach: 'Read the gray words under the line.',
+    ask: 'What is a one-dimensional coordinate system?',
+    answer: 'A line numbered by the Ruler Postulate. You can only move along it, so a single number, the coordinate, names each of its points.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
+    await ctx.play(AnimGroup([fadeOf([S.lineDots, S.br.mobs, S.three], 0.5), S.eqs.clear()]));
+    await ctx.play(cam(ctx, LINE_DIM, {}, 0.5));
+    S.way = FIG.oneWay(ctx, 'along the line only: one number per point');
+    await ctx.play(S.way.show());
+  });
+
+  // ================================================================== a spot off the line
+  beat('spot-above', {
+    learn: 'Our map spot sits off the line, so it has no number yet. Drop a perpendicular to the line: where it lands, its *foot*, is at 3.',
+    teach: 'Watch the dashed line drop down.',
+    ask: 'A spot sits off the numbered line. How can it be given a number from the line?',
+    answer: 'Drop a perpendicular from the spot to the line. The point where it meets the line is its foot; for our spot the foot is at 3.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TG('3')]);
+    ctx.say();
+    S.sy = WD.spot[1];
+    S.spot = S.pl.point('spot', spotAt, { name: '' });
+    await ctx.play(AnimGroup([fadeOf(S.way.mobs, 0.5), fadeOf([S.map.sheet, S.map.fold, S.map.ring, S.map.dot], 0.8), S.spot.show()]));
+    S.dx = S.pl.drops(spotAt, { to: 'x', colorX: K.gold, values: true });
+    await ctx.play(S.dx.show({ runTime: 1 }));
+  });
+
+  const ENOUGH = [{ id: 'yes', text: 'Yes, 3 is enough' }, { id: 'no', text: 'No, 3 is not enough' }];
+  const ENOUGH_SAY = {
+    no: 'Right: every spot straight above or below that foot drops to 3 as well. One number can\'t tell them apart.',
+    yes: 'Not quite: every spot straight above or below the foot also drops to 3. Try it in the next step.',
+  };
+  beat('enough', {
+    learn: 'Does the single number 3 tell us exactly where the spot is?',
+    teach: 'Tap Yes or No below.',
+    ask: 'The spot\'s foot on the line is at 3. Does that one number tell exactly where the spot is?',
+    answer: 'No. Every spot straight above or below the foot drops to 3 as well, so one number can\'t tell them apart.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TG('3')]);
+    ctx.say();
+    const w = (S.enoughW = options(ctx, ENOUGH));
+    await ctx.play(cam(ctx, MAP, { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'no' });
+    ctx.say(ENOUGH_SAY[g] || ENOUGH_SAY.no, 'One number is not enough.');
+    await ctx.play(w.reveal('no'));
+    await ctx.wait(1);
+  });
+
+  // the spot slides up and down the line x = 3
+  const heightsState = () => { const hs = S.heights || []; return { n: hs.length, below: hs.some((y) => y < 0) }; };
+  const heightsDone = () => { const s = heightsState(); return s.n >= 3 && s.below; };
+  const heightsText = () => { const s = heightsState(); return `heights: ${Math.min(s.n, 3)} of 3     ${dotMark(s.below)} one below the line`; };
+  const SLIDE_DONE = 'Every height gives the same foot, 3. One number tells where along the line, but nothing about how high.';
+  beat('slide-spot', {
+    learn: 'The spot is now a white dot you can drag. Drag it up and down, even below the line, and watch where its foot lands.',
+    teach: 'Drag the white dot up and down.',
+    ask: 'As the spot moves straight up and down, where does its foot land?',
+    answer: 'Always at 3. Every height gives the same foot, so the one number says where along the line the spot is, but nothing about how high.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TG('3')]);
+    ctx.say();
+    const n = ctx.narrow;
+    S.heights = [];
+    S.guide = Line([3, -4.5], [3, 4.5], { stroke: K.muted, width: 1.5, dash: '3 6', z: 3 });
+    const ro = (S.ro = readoutOf(ctx, [{ id: 'foot', tex: '\\text{foot}', value: () => 3, color: K.gold, dp: 0 }]));
+    S.counter = T(heightsText(), counterAt(ctx), { size: n ? 13 : 16, color: K.muted });
+    await ctx.play(AnimGroup([S.enoughW.hide(), Create(S.guide, { runTime: 0.6 }), ro.show(), FadeIn(S.counter, { runTime: 0.4 })]));
+    await ctx.play(cam(ctx, MAP, ins(ro.inset(), counterIns(ctx)), 0.5));
+    const h = (S.hSpot = CH10.handle(ctx.scene, spotAt(), {
+      id: 'spot', label: '', project: (p) => [3, Math.max(-4.5, Math.min(4.5, Math.round(p[1] * 2) / 2))],
+      valueText: (p) => `height ${CH10.num(p[1])}`,
+    }));
+    let told = false;
+    const update = () => {
+      S.counter.setContent(heightsText());
+      ctx.store.heights = S.heights.slice(); ctx.store.sy = S.sy;
+      if (heightsDone() && !told) {
+        told = true;
+        try { ctx.say(SLIDE_DONE, 'The foot stays at 3.'); } catch (e) { /* moved on */ }
+      }
+      ctx.poke();
+    };
+    h.on('change', (v) => { S.sy = v.p[1]; ctx.scene.requestRender(); });
+    h.on('release', () => {
+      const last = h.releases[h.releases.length - 1];
+      if (last && last.moved !== false && !S.heights.some((y) => Math.abs(y - S.sy) < 1e-9)) S.heights.push(S.sy);
+      update();
+    });
+    if (ctx.rebuilding) {
+      S.heights = (ctx.store.heights || []).slice();
+      if (ctx.store.sy !== undefined) h.setDraft([3, ctx.store.sy]);
+      S.counter.setContent(heightsText());
+      if (heightsDone()) ctx.say(SLIDE_DONE, 'The foot stays at 3.');
+      h.lock();
+      return;
+    }
+    await ctx.play(h.show());
+    await ctx.explore({ done: heightsDone, progress: () => Math.min(heightsState().n, 3) + (heightsState().below ? 1 : 0) });
+    h.lock();
+    await moveOn(ctx);
+  });
+
+  // ================================================================== the second line
+  const NEED = [{ id: 'perp', text: 'A second numbered line, at right angles' }, { id: 'same', text: 'A second line on top of the first' }, { id: 'long', text: 'A longer first line' }];
+  const NEED_SAY = {
+    perp: 'Right: a numbered line pointing straight up catches the height, as the first line catches the left-right place.',
+    same: 'A line on top of the first gives the same 3 again. The second line has to point a new way: straight up.',
+    long: 'A longer line still gives only 3. The height needs a line that points another way: straight up.',
+  };
+  beat('need-second', {
+    learn: 'We need a second number that measures the height. What could give it to us?',
+    teach: 'Tap one of the three ideas below.',
+    ask: 'One number gives only the foot on the line. What could give a second number, one that measures the height?',
+    answer: 'A second numbered line at right angles to the first, pointing straight up: it catches the height as the first line catches the left-right place. A line on top of the first, or a longer one, gives the same 3 again.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TG('3')]);
+    ctx.say();
+    await ctx.play(AnimGroup([fadeOf([S.hSpot.mobs, S.guide, S.counter], 0.4), S.ro.hide(), E.tween(S, { sy: WD.spot[1] }, { runTime: 0.8 })]));
+    const w = (S.needW = options(ctx, NEED));
+    await ctx.play(cam(ctx, MAP, { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'perp' });
+    ctx.say(NEED_SAY[g] || NEED_SAY.perp, 'A second numbered line, straight up.');
+    await ctx.play(w.reveal('perp'));
+    await ctx.wait(1);
+  });
+
+  beat('y-axis', {
+    learn: 'Here it is: a copy of the numbered line, turned a quarter turn about its 0. The two lines are perpendicular and cross at 0 on each.',
+    teach: 'Watch the copy turn up into place.',
+    ask: 'Where does the second numbered line come from, and how does it sit against the first?',
+    answer: 'It is a copy of the first, turned a quarter turn about its 0. The two lines are perpendicular and cross at the 0 of each.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
+    await ctx.play(S.needW.hide());
+    await ctx.play(cam(ctx, PLANE, {}, 0.8));
+    await ctx.play(AnimGroup([S.pl.swingY({ runTime: 1.6 }), E.tween(S.zero, { shift: 1 }, { runTime: 0.6 })]));
+    S.right = AN.arc(ctx.scene, [0, 0], [1, 0], [0, 1], { color: K.text, rpx: ctx.narrow ? 11 : 14, width: 1.6, label: '', right: true, z: 9 });
+    await ctx.play(S.right.show());
+  });
+
+  beat('axes', {
+    learn: 'These are the axes, the flat x-axis and the upright y-axis: two directions, so a two-dimensional coordinate system.',
+    teach: 'Find x and y at the axes\' ends.',
+    ask: 'What are the two numbered lines called, and what do they make together?',
+    answer: 'The axes: the horizontal one is the x-axis and the vertical one the y-axis. Together they form a two-dimensional coordinate system: two directions, so two numbers for each point.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
+    await ctx.play(S.right.hide());
+    await ctx.play(S.pl.show({ parts: ['names'] }));
+    await ctx.play(AnimGroup([...S.pl.part('arrows').map((m) => Indicate(m, { scale: 1.6, runTime: 0.8 })), ...S.pl.part('names').map((m) => Indicate(m, { scale: 1.4, runTime: 0.8 }))]));
+  });
+
+  beat('origin', {
+    learn: 'The point where the axes cross, 0 on both, gets the letter O. It\'s called the origin: everything is measured from it.',
+    teach: 'Find the letter O where the axes cross.',
+    ask: 'What is the point where the axes cross called?',
+    answer: 'The origin, labeled with the capital letter O. It is 0 on both axes, and every coordinate is measured from it.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
+    S.oDot = new Dot([0, 0], { r: 4, style: { fill: K.text, stroke: 'none', width: 0 }, z: 9 });
+    await ctx.play(AnimGroup([FadeOut(S.zero, { runTime: 0.4 }), FadeIn(S.oDot, { runTime: 0.4 })]));
+    await ctx.play(S.pl.show({ parts: ['origin'] }));
+    const ring = new Dot([0, 0], { r: 16, style: { fill: 'none', stroke: K.text, width: 2 }, z: 9 });
+    await ctx.play(Succession([FadeIn(ring, { runTime: 0.3 }), AnimGroup([Indicate(S.pl.part('origin')[0], { scale: 1.5, runTime: 0.8 }), FadeOut(ring, { runTime: 0.8 })])]));
+  });
+
+  // ================================================================== two numbers for the spot
+  beat('drop-x', {
+    learn: 'Faint grid lines now help us read the numbers. Back to the spot: its perpendicular to the x-axis is the one from before, foot at 3.',
+    teach: 'Find the gold 3 under the dashed line.',
+    ask: 'Where does the perpendicular from the spot to the x-axis land?',
+    answer: 'At 3, the same foot as on the single numbered line, since the x-axis is that line.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TG('3')]);
+    ctx.say();
+    await ctx.play(S.pl.show({ parts: ['grid'] }));
+    await ctx.play(AnimGroup([Indicate(S.dx.values.x, { scale: 1.5, runTime: 0.9 }), Indicate(S.spot.mobs[0], { scale: 1.5, runTime: 0.9 })]));
+  });
+
+  const DROPY = [{ id: 'y4', text: '4' }, { id: 'y3', text: '3' }, { id: 'y7', text: '7' }];
+  const DROPY_SAY = {
+    y4: ['Right: the pink foot lands at 4, the spot\'s height above the x-axis.', [TP('4')]],
+    y3: ['3 is the foot on the x-axis. The foot on the y-axis shows the height: 4.', [TG('3'), TP('4')]],
+    y7: ['7 is 3 + 4, but the feet aren\'t added. The foot on the y-axis lands at the height: 4.', [TG('3'), TP('4')]],
+  };
+  beat('drop-y', {
+    learn: 'Now drop a perpendicular from the spot to the y-axis. Where will its foot land?',
+    teach: 'Tap 4, 3 or 7 below.',
+    ask: 'A perpendicular is dropped from the spot to the y-axis. Where does its foot land?',
+    answer: 'At 4, the spot\'s height above the x-axis. 3 is the foot on the other axis, and the two feet are not added.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
+    S.partial = Line(WD.spot, [1.5, WD.spot[1]], { stroke: K.muted, width: 1.5, dash: '6 5', z: 7 });
+    await ctx.play(Create(S.partial, { runTime: 0.7 }));
+    const w = (S.dropW = options(ctx, DROPY));
+    await ctx.play(cam(ctx, PLANE, { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'y4' });
+    const s = DROPY_SAY[g] || DROPY_SAY.y4;
+    paint(ctx, s[1]);
+    ctx.say(s[0], 'The foot on the y-axis is at 4.');
+    await ctx.play(w.reveal('y4'));
+    S.dy = S.pl.drops(spotAt, { to: 'y', colorY: K.pink, values: true });
+    await ctx.play(AnimGroup([FadeOut(S.partial, { runTime: 0.4 }), S.dy.show({ runTime: 0.9 })]));
+    await ctx.wait(1);
+  });
+
+  const BACK_SAY = {
+    n2: 'You said two numbers: right. One number gives the place from left to right, the other the height.',
+    n1: 'One number fixed only the foot, 3; every height dropped there. The height needs a second number: two in all.',
+    n3: 'Three is one too many here: on a flat sheet, left to right and height are all there is. 3 and 4 pin the spot down.',
+  };
+  beat('two-numbers', {
+    learn: 'So a spot on a flat sheet takes exactly two numbers, 3 and 4: one from each axis. Compare with your guess from the start.',
+    teach: 'Compare your guess with the answer.',
+    ask: 'How many numbers does it take to say exactly where a spot on a flat sheet is?',
+    answer: 'Two: one from each axis, here 3 and 4. One number gives only the place from left to right; the second gives the height.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TG('3'), TP('4')]);
+    ctx.say();
+    await ctx.play(S.dropW.hide());
+    const w = (S.howW = options(ctx, HOW));
+    w.setDraft(S.how); w.lock();
+    await ctx.play(cam(ctx, PLANE, { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    await ctx.wait(ctx.rebuilding ? 0 : 1.2);
+    ctx.say(BACK_SAY[S.how] || BACK_SAY.n2, 'A spot on a flat sheet takes two numbers.');
+    await ctx.play(w.reveal('n2'));
+    await ctx.play(AnimGroup([Indicate(S.dx.values.x, { scale: 1.5, runTime: 0.9 }), Indicate(S.dy.values.y, { scale: 1.5, runTime: 0.9 })]));
+  });
+
+  // ================================================================== names and the way to write them
+  const CARD = {
+    title: 'Coordinates',
+    text: 'A point\'s *x-coordinate* is the number at the foot of its perpendicular to the x-axis. Its *y-coordinate* is the number at the foot of its perpendicular to the y-axis. We write them $(x, y)$, $x$ first.',
+  };
+  beat('coords-def', {
+    learn: 'The two numbers get names. A point\'s x-coordinate is the number at its foot on the x-axis; its y-coordinate, at its foot on the y-axis.',
+    teach: 'Read the card about coordinates.',
+    ask: 'What are a point\'s x-coordinate and y-coordinate?',
+    answer: 'Drop a perpendicular from the point to each axis. Where it meets the x-axis is the x-coordinate; where it meets the y-axis, the y-coordinate. Together they are the point\'s coordinates.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [...XC, ...YC, ...XY]);
+    ctx.say();
+    await ctx.play(S.howW.hide());
+    const c = (S.card = CH8.card(ctx.scene, { title: CARD.title, text: CARD.text }));
+    await ctx.play(cam(ctx, PLANE, c.inset(), 0.6));
+    await ctx.play(c.show());
+    await ctx.play(AnimGroup([Indicate(S.dx.values.x, { scale: 1.5, runTime: 0.9 }), Indicate(S.dy.values.y, { scale: 1.5, runTime: 0.9 })]));
+  });
+
+  beat('write', {
+    learn: 'We write them in parentheses with a comma between, the x-coordinate always first. Our spot is the point A(3, 4).',
+    teach: 'Watch 3 and 4 fly into place.',
+    ask: 'How are a point\'s coordinates written?',
+    answer: 'In parentheses with a comma between them, the x-coordinate first: the spot is the point A(3, 4).',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [...XC, TG('3'), TP('4')]);
+    ctx.say();
+    await ctx.play(S.card.hide());
+    await ctx.play(cam(ctx, PLANE, {}, 0.6));
+    const u = ctx.uiScale;
+    const mk = (tex) => new Label(tex, { at: WD.spot, align: 'left', size: ctx.narrow ? 17 : 20, color: K.text, dx: 10 * u, dy: -17 * u, z: 22 });
+    const from = mk('(\\quad,\\quad)');
+    S.aLab = mk(`\\mathrm{A}(${gold('3')},\\ ${pink('4')})`);
+    await ctx.play(Write(from, { runTime: 0.5 }));
+    await ctx.wait(0.3);
+    await ctx.play(E.TransformMatchingTex(from, S.aLab, { extra: [S.dx.values.x, S.dy.values.y], runTime: 1.2 }));
+  });
+
+  const ORDER = [{ id: 'diff', text: 'No, a different point' }, { id: 'same', text: 'Yes, same two numbers' }];
+  const ORDER_SAY = {
+    diff: 'Right: (4, 3) is 4 across and 3 up, a different spot. Order matters, so we agree: the x-coordinate comes first.',
+    same: 'Same numbers, different order, different place: (4, 3) is 4 across and 3 up. The order carries meaning.',
+  };
+  beat('order', {
+    learn: 'Swap the two numbers. Is the point (4, 3) the same point as (3, 4)?',
+    teach: 'Tap Yes or No below.',
+    ask: 'Is the point (4, 3) the same as the point (3, 4)?',
+    answer: 'No: (4, 3) is 4 across and 3 up, a different spot from A(3, 4). Order matters, so we agree that the x-coordinate comes first.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
+    const eq = (S.eqs = eqsOf(ctx));
+    await ctx.play(cam(ctx, PLANE, eq.inset(), 0.6));
+    await ctx.play(eq.add('(3,\\ 4)', { id: 'o' }).anim);
+    await ctx.wait(0.3);
+    await ctx.play(eq.replace('o', `(4,\\ 3)\\;${gray('?')}`, { key: [['3', '3'], ['4', '4']], runTime: 1 }));
+    const w = (S.orderW = options(ctx, ORDER));
+    await ctx.play(cam(ctx, PLANE, ins(eq.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'diff' });
+    paint(ctx, [...XC]);
+    ctx.say(ORDER_SAY[g] || ORDER_SAY.diff, '(4, 3) is a different point.');
+    await ctx.play(w.reveal('diff'));
+    // on a phone the label goes to the right of the dot, clear of the letter x at the axis end
+    S.swap = S.pl.point('sw', WD.swapped, { name: '', color: K.truth, coords: true, nameDeg: ctx.narrow ? 0 : -40, size: ctx.narrow ? 16 : 18 });
+    // the question is answered: the gray ? goes
+    await ctx.play(AnimGroup([S.swap.show(), S.eqs.replace('o', '(4,\\ 3)', { runTime: 0.8 })]));
+    await ctx.wait(1);
+  });
+
+  // ================================================================== negative coordinates and quadrants
+  beat('negatives', {
+    learn: 'Both axes carry negative numbers too: on the x-axis they lie left of O, and on the y-axis below O.',
+    teach: 'Watch the negative numbers light up.',
+    ask: 'Where are the negative numbers on each axis?',
+    answer: 'Left of the origin on the x-axis and below it on the y-axis, just as on the single numbered line, which had −5 to −1 on the left.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
+    await ctx.play(AnimGroup([S.orderW.hide(), S.eqs.clear(), S.swap.hide(), S.dx.hide(), S.dy.hide(), S.spot.hide(), fadeOf(S.aLab, 0.5)]));
+    await ctx.play(cam(ctx, PLANE, {}, 0.6));
+    const neg = S.pl.part('numbers').filter((l) => l.v < 0);
+    const onX = neg.filter((l) => Array.isArray(l.at)); // x numbers sit at fixed points; y numbers follow the turning axis
+    const onY = neg.filter((l) => !onX.includes(l));
+    const lit = (list) => LaggedStart(list.sort((a, b) => b.v - a.v).map((l) => Indicate(l, { scale: 1.6, runTime: 0.6 })), { lagRatio: 0.25 });
+    await ctx.play(lit(onX));
+    await ctx.play(lit(onY));
+  });
+
+  const B_SAY = {
+    right: ['Right: 5 to the left of O, then 2 up. A negative x-coordinate means left of the y-axis.', [...XC]],
+    swapped: ['That\'s the point with the numbers swapped. B\'s x-coordinate comes first: 5 to the left of O, then 2 up.', [...XC]],
+    other: ['B is 5 to the left of O, since its x-coordinate is −5, and 2 up. Its perpendiculars land at −5 and 2.', [...XC, TG('−5'), TP('2')]],
+  };
+  beat('plot-b', {
+    learn: 'Where is the point B(−5, 2)? Tap the grid where you think it is.',
+    teach: 'Tap the grid where you think B is.',
+    ask: 'Where is the point B(−5, 2)?',
+    answer: '5 units to the left of O (its x-coordinate is −5) and 2 units up (its y-coordinate is 2), in the upper left. Swapping the numbers gives the different point (2, −5).',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TG('−5'), TP('2')]);
+    ctx.say();
+    const eq = (S.eqs = eqsOf(ctx));
+    await ctx.play(cam(ctx, PLANE, eq.inset(), 0.6));
+    await ctx.play(eq.add(`\\mathrm{B}(${gold('-5')},\\ ${pink('2')})`, { id: 'b' }).anim);
+    const g = (S.bGuess = CH8.pointGuess(ctx.scene, { id: 'b', bounds: [-6, -6, 6, 6], snap: 1, label: 'Tap the grid where you think B is' }));
+    const p = await ctx.ask(g, { default: WD.B.slice() });
+    const near = (q) => Math.abs(p[0] - q[0]) < 0.3 && Math.abs(p[1] - q[1]) < 0.3;
+    const s = near(WD.B) ? B_SAY.right : near([WD.B[1], WD.B[0]]) ? B_SAY.swapped : B_SAY.other;
+    paint(ctx, s[1]);
+    ctx.say(s[0], 'B is 5 left of O and 2 up.');
+    await ctx.play(g.reveal(WD.B, { tol: 0.3, name: 'B', nameDeg: 135 }));
+    S.bDrops = S.pl.drops(WD.B, { to: 'both', colorX: K.gold, colorY: K.pink, values: true });
+    await ctx.play(S.bDrops.show({ runTime: 0.9 }));
+    await ctx.wait(1);
+  });
+
+  beat('quadrants', {
+    learn: 'The axes cut the plane into four quadrants, numbered with the Roman numerals I to IV, counterclockwise from the upper right.',
+    teach: 'Watch the quadrants light up.',
+    ask: 'What are the quadrants, and how are they numbered?',
+    answer: 'The four regions the axes cut the plane into. They are numbered I, II, III, IV (Roman numerals for 1 to 4), counterclockwise, starting from the upper right.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
+    // the tap marker and its mark or miss line go; B, its blue dot and its perpendiculars stay
+    const gb = S.bGuess, keep = (gb.revealMobs || []).slice(0, 2);
+    await ctx.play(AnimGroup([S.eqs.clear(), fadeOf([gb.mobs.filter((m) => !keep.includes(m))], 0.4)]));
+    await ctx.play(cam(ctx, PLANE, {}, 0.5));
+    const R = [[0, 0, 6, 6], [-6, 0, 0, 6], [-6, -6, 0, 0], [0, -6, 6, 0]];
+    const regs = R.map(([a, b, c, d]) => Poly([[a, b], [c, b], [c, d], [a, d]], { closed: true, stroke: 'none', width: 0, fill: K.text, fillOpacity: 0.12, z: 1 }));
+    const nums = S.pl.part('quadrants');
+    await ctx.play(LaggedStart(regs.map((r, i) => Succession([FadeIn(r, { runTime: 0.35 }), Write(nums[i], { runTime: 0.4 }), FadeOut(r, { runTime: 0.45 })])), { lagRatio: 0.7 }));
+  });
+
+  const QUAD = [{ id: 'q1', text: 'I' }, { id: 'q2', text: 'II' }, { id: 'q3', text: 'III' }, { id: 'q4', text: 'IV' }];
+  const QUAD_SAY = {
+    q2: 'Right: B is left of the y-axis and above the x-axis: the upper left, quadrant II.',
+    q1: 'I is the upper right. B\'s x-coordinate is negative (left) and its y-coordinate positive (up): quadrant II.',
+    q3: 'III is the lower left. B is above the x-axis, since its y-coordinate is 2: quadrant II.',
+    q4: 'IV is the lower right. B is left and up: quadrant II.',
+  };
+  beat('which-quadrant', {
+    learn: 'Which quadrant is B(−5, 2) in?',
+    teach: 'Tap I, II, III or IV below.',
+    ask: 'Which quadrant is B(−5, 2) in?',
+    answer: 'Quadrant II, the upper left: its x-coordinate is negative (left of the y-axis) and its y-coordinate positive (above the x-axis).',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TG('−5'), TP('2')]);
+    ctx.say();
+    const w = (S.quadW = options(ctx, QUAD));
+    await ctx.play(cam(ctx, PLANE, { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'q2' });
+    paint(ctx, g === 'q3' ? [...YC, TP('2')] : g === 'q1' ? [...XC, ...YC] : [...XC]);
+    ctx.say(QUAD_SAY[g] || QUAD_SAY.q2, 'B is in quadrant II.');
+    await ctx.play(w.reveal('q2'));
+    await ctx.wait(1);
+  });
+
+  // P is dragged through the quadrants; its coordinates' signs show in the readout
+  const ROMAN = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
+  const quadText = (p) => { const q = CH17.quadrant(p); return ROMAN[q] ? `\\mathrm{${ROMAN[q]}}` : '\\text{on an axis}'; };
+  const signsSeen = () => [1, 2, 3, 4].filter((q) => (S.quads || []).includes(q)).length;
+  const signsDone = () => signsSeen() >= 4;
+  const SIGNS_DONE = 'Each quadrant had its own pair of signs. The signs alone tell you which quadrant a point is in.';
+  beat('signs', {
+    learn: 'Now drag the white dot P into each of the four quadrants. Watch the signs of its two coordinates as it moves.',
+    teach: 'Drag P into all four quadrants.',
+    ask: 'As P moves from quadrant to quadrant, what happens to the signs of its coordinates?',
+    answer: 'Each quadrant has its own pair of signs: I (+, +), II (−, +), III (−, −), IV (+, −). So the signs alone tell which quadrant a point is in.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
+    const n = ctx.narrow;
+    S.quads = [];
+    S.P = WD.signP.slice();
+    await ctx.play(AnimGroup([S.quadW.hide(), fadeOf([S.bGuess.mobs, S.bGuess.revealMobs || []], 0.5), S.bDrops.hide()]));
+    const ro = (S.ro = readoutOf(ctx, [
+      { id: 'x', tex: gold('x'), value: () => S.P[0], color: K.gold, dp: 0 },
+      { id: 'y', tex: pink('y'), value: () => S.P[1], color: K.pink, dp: 0 },
+      { id: 'q', tex: '\\text{quadrant}', value: () => quadText(S.P), color: K.text },
+    ]));
+    S.counter = T(`quadrants: ${signsSeen()} of 4`, counterAt(ctx), { size: n ? 13 : 16, color: K.muted });
+    await ctx.play(AnimGroup([ro.show(), FadeIn(S.counter, { runTime: 0.4 })]));
+    await ctx.play(cam(ctx, PLANE, ins(ro.inset(), counterIns(ctx)), 0.5));
+    const h = (S.hP = CH10.handle(ctx.scene, S.P.slice(), { id: 'p', label: '', bounds: WD.signBounds, snap: 1, valueText: (p) => `P at ${CH10.num(p[0])}, ${CH10.num(p[1])}` }));
+    const at = () => S.P;
+    S.pPt = S.pl.point('P', at, { nameDeg: 135, dot: false });
+    S.pDrops = S.pl.drops(at, { to: 'both', colorX: K.gold, colorY: K.pink, values: true });
+    let told = false;
+    const update = () => {
+      S.counter.setContent(`quadrants: ${signsSeen()} of 4`);
+      ctx.store.quads = S.quads.slice(); ctx.store.P = S.P.slice();
+      if (signsDone() && !told) {
+        told = true;
+        try { ctx.say(SIGNS_DONE, 'Each quadrant has its own signs.'); } catch (e) { /* moved on */ }
+      }
+      ctx.poke();
+    };
+    h.on('change', (v) => { S.P = v.p.slice(); ctx.scene.requestRender(); });
+    h.on('release', () => {
+      const q = CH17.quadrant(S.P);
+      if (typeof q === 'number' && !S.quads.includes(q)) S.quads.push(q);
+      update();
+    });
+    await ctx.play(AnimGroup([h.show(), S.pPt.show(), S.pDrops.show()]));
+    if (ctx.rebuilding) {
+      S.quads = (ctx.store.quads || []).slice();
+      if (ctx.store.P) h.setDraft(ctx.store.P);
+      S.counter.setContent(`quadrants: ${signsSeen()} of 4`);
+      if (signsDone()) ctx.say(SIGNS_DONE, 'Each quadrant has its own signs.');
+      h.lock();
+      return;
+    }
+    await ctx.explore({ done: signsDone, progress: signsSeen });
+    h.lock();
+    await moveOn(ctx);
+  });
+
+  beat('sign-chart', {
+    learn: 'The signs in each quadrant: I (+, +), II (−, +), III (−, −), IV (+, −). The first sign is the x-coordinate\'s, the second the y-coordinate\'s.',
+    teach: 'Read the signs in each quadrant.',
+    ask: 'What are the signs of the coordinates in each quadrant?',
+    answer: 'I (+, +), II (−, +), III (−, −), IV (+, −): x is positive right of the y-axis and negative left of it; y is positive above the x-axis and negative below it.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [...XC, ...YC]);
+    ctx.say();
+    await ctx.play(AnimGroup([fadeOf([S.hP.mobs, S.pPt.mobs, S.counter], 0.4), S.pDrops.hide(), S.ro.hide()]));
+    await ctx.play(cam(ctx, PLANE, {}, 0.5));
+    S.chart = FIG.signs(ctx);
+    await ctx.play(S.chart.show());
+  });
+
+  beat('on-axis', {
+    learn: 'And a point whose x-coordinate is 0? It\'s neither left nor right of the y-axis, so it lies on the y-axis itself.',
+    teach: 'Watch the point slide onto the y-axis.',
+    ask: 'Where is a point whose x-coordinate is 0?',
+    answer: 'On the y-axis: with x-coordinate 0 it is neither left nor right of the y-axis. The point (3, −2) slides to (0, −2), and its foot on the x-axis slides into O.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [...XC]);
+    ctx.say();
+    // the quadrant numerals go: this point ends in no quadrant, and IV would sit under its label
+    await ctx.play(fadeOf([...S.chart.mobs, ...S.pl.part('quadrants')], 0.4));
+    S.ox = WD.onAxis[0];
+    const at = () => [S.ox, WD.onAxis[1]];
+    S.oPt = S.pl.point('', at, { name: '', nameDeg: 0, coords: (p) => pairC(p) });
+    S.oDrops = S.pl.drops(at, { to: 'both', colorX: K.gold, colorY: K.pink });
+    await ctx.play(AnimGroup([S.oPt.show(), S.oDrops.show()]));
+    await ctx.wait(0.4);
+    await ctx.play(E.tween(S, { ox: 0 }, { runTime: 1.6 }));
+    await ctx.play(Indicate(S.oPt.mobs[0], { scale: 1.6, runTime: 0.8 }));
+  });
+
+  // ================================================================== your turn
+  const YT = [{ id: 'xaxis', text: 'On the x-axis' }, { id: 'yaxis', text: 'On the y-axis' }, { id: 'origin', text: 'At the origin O' }, { id: 'q1', text: 'In quadrant I' }];
+  const YT_SAY = {
+    xaxis: ['Right: a y-coordinate of 0 means no height at all, so the point sits on the x-axis, like (3, 0) or (−2, 0).', [...YC]],
+    yaxis: ['Tempting, since the letters match, but no. The next step shows why.', []],
+    origin: ['Only (0, 0) is at the origin; that needs both coordinates 0. With just $y = 0$, the point is on the x-axis.', [...XY]],
+    q1: ['Points in quadrant I have both coordinates positive. A y-coordinate of 0 isn\'t positive: the point is on the x-axis.', [...YC]],
+  };
+  beat('your-turn', {
+    learn: 'Your turn. Where is a point whose y-coordinate is 0?',
+    teach: 'Tap one of the four places below.',
+    ask: 'Where is a point whose y-coordinate is 0?',
+    answer: 'On the x-axis, like (3, 0) or (−2, 0): a y-coordinate of 0 means no height above or below the x-axis. The tempting answer is the y-axis, because the letters match.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [...YC]);
+    ctx.say();
+    await ctx.play(AnimGroup([fadeOf([S.oPt.mobs, S.oDot], 0.4), S.oDrops.hide()]));
+    const eq = (S.eqs = eqsOf(ctx));
+    const w = (S.ytW = options(ctx, YT, { markWrong: true }));
+    await ctx.play(cam(ctx, PLANE, ins(eq.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(eq.add(`${pink('y')}\\text{-coordinate} = 0`, { id: 'y0' }).anim);
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'xaxis' });
+    const s = YT_SAY[g] || YT_SAY.xaxis;
+    paint(ctx, s[1]);
+    ctx.say(s[0], 'It lies on the x-axis.');
+    await ctx.play(w.reveal('xaxis'));
+    await ctx.wait(1);
+  });
+
+  beat('your-turn-why', {
+    learn: 'The y-axis is tempting because the letters match. But the y-coordinate is a height, and height 0 is the x-axis itself.',
+    teach: 'Watch each point drop to height 0.',
+    ask: 'Why is a point with y-coordinate 0 on the x-axis and not on the y-axis?',
+    answer: 'The y-coordinate measures height above or below the x-axis. Points such as (−5, 3), (−2, −2) and (3, 2) dropped to height 0 all land on the x-axis: (−5, 0), (−2, 0), (3, 0).',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [...YC]);
+    ctx.say();
+    await ctx.play(S.ytW.hide());
+    await ctx.play(cam(ctx, PLANE, S.eqs.inset(), 0.5));
+    S.fall = { t: 0 };
+    S.fallPts = WD.drop.map((q, i) => S.pl.point(`f${i}`, () => [q[0], q[1] * (1 - S.fall.t)], { name: '', nameDeg: 90, size: ctx.narrow ? 11 : 18, coords: (p) => pairC(p) })); // small on a phone, where (−5, 0) and (−2, 0) sit 3 apart
+    await ctx.play(LaggedStart(S.fallPts.map((p) => p.show()), { lagRatio: 0.3 }));
+    await ctx.wait(0.4);
+    await ctx.play(E.tween(S.fall, { t: 1 }, { runTime: 1.8 }));
+    await ctx.play(AnimGroup(S.pl.part('x').filter((m) => m instanceof E.PathMob).map((m) => ShowPassingFlash(m, { color: K.text, strokeWidth: 6, runTime: 1 }))));
+  });
+
+  // ================================================================== back to the map
+  beat('resolve', {
+    learn: 'Back to the map: lay axes on it and the spot gets two numbers, (3, 4). Two numbers say exactly where it is.',
+    teach: 'Watch the map fade in under the axes.',
+    ask: 'How do the axes answer the map question from the start?',
+    answer: 'Laid on the map with O as the starting point, the axes give the spot two numbers, its coordinates (3, 4): 3 across and 4 up. Two numbers say exactly where it is.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TG('3'), TP('4')]);
+    ctx.say();
+    await ctx.play(AnimGroup([fadeOf(S.fallPts.map((p) => p.mobs), 0.5), S.eqs.clear(), S.pl.hide({ parts: ['grid'] })]));
+    await ctx.play(cam(ctx, PLANE, {}, 0.6));
+    S.map = FIG.map(ctx);
+    S.mapA = S.pl.point('A', WD.spot, { name: '' });
+    S.aDrops = S.pl.drops(WD.spot, { to: 'both', colorX: K.gold, colorY: K.pink, values: true });
+    await ctx.play(AnimGroup([FadeIn(S.map.sheet, { runTime: 1 }), FadeIn(S.map.fold, { runTime: 1 })]));
+    await ctx.play(AnimGroup([S.mapA.show(), Create(S.map.ring, { runTime: 0.6 })]));
+    await ctx.play(S.aDrops.show({ runTime: 0.9 }));
+    const u = ctx.uiScale;
+    // on a phone the plane is small: the label is the pair alone, as the caption says it, a little smaller and close to the spot,
+    // so it ends inside the sheet, clear of the right chevron (to the left it would run into the y-axis)
+    const n = ctx.narrow;
+    S.aLab = new Label(n ? pairC(WD.spot, 0) : `\\mathrm{A}${pairC(WD.spot, 0)}`, { at: WD.spot, align: 'left', size: n ? 14 : 20, color: K.text, dx: (n ? 6 : 17) * u, dy: 24 * u, z: 22 });
+    await ctx.play(Write(S.aLab, { runTime: 0.6 }));
+  });
+
+  // ================================================================== takeaway and teaser
+  const KEEP = [
+    'Two numbered lines at right angles, the x-axis and the y-axis, cross at the origin O.',
+    'A point\'s coordinates $(x, y)$ are the numbers where its perpendiculars meet the axes; $x$ comes first.',
+    'The signs of $x$ and $y$ tell the quadrant; a coordinate of 0 puts the point on an axis.',
+  ];
+  beat('takeaway', {
+    learn: 'Three things to keep from this lesson: the axes and the origin, how to read and write coordinates, and what their signs tell you.',
+    teach: 'Read the three points to keep.',
+    ask: 'What are the three things to keep from this lesson?',
+    answer: 'Two numbered lines at right angles, the x-axis and the y-axis, cross at the origin O. A point\'s coordinates (x, y) are the numbers where its perpendiculars meet the axes, x first. The signs of x and y tell the quadrant, and a coordinate of 0 puts the point on an axis.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [...XY]);
+    await wipe(ctx, 0.8);
+    ctx.say();
+    S.keep = CH8.list(ctx.scene, KEEP, { numbered: true, size: ctx.narrow ? 16 : 19, width: ctx.narrow ? undefined : 620 });
+    await ctx.play(S.keep.show({ lag: 0.6 }));
+  });
+
+  beat('teaser', {
+    learn: 'Next: a basketball free throw. How far is the ball from the basket when it leaves the player\'s hands? Coordinates will measure it.',
+    teach: 'Next: The Distance Formula',
+    ask: 'A free throw leaves the player\'s hands 7 feet up; the basket is 10 feet up and 15 feet ahead. How far apart are the ball and the basket?',
+    answer: 'The next lesson puts the court on a coordinate system, with the ball at (0, 7) and the basket at (15, 10), and finds the distance with the Distance Formula: about 15.3 feet.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    await wipe(ctx);
+    ctx.say();
+    camNow(ctx, ctx.narrow ? WD.teaseBoxNarrow : WD.teaseBox);
+    S.ft = FIG.freeThrow(ctx);
+    await ctx.play(S.ft.show());
+  });
+
+  root.LESSON = { title: 'Coordinate Systems', beats, tint: [] };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the lesson's closing picture: the gray map
+// sheet with its one spot, the two numbered lines laid on it (x-axis, then the y-axis at right angles, crossing at O), the
+// perpendiculars from the spot to each axis, and its two numbers, 3 across (gold, the x-coordinate) and 4 up (pink, the
+// y-coordinate), so the spot is A(3, 4); the quadrant numerals with their sign pairs come last. 22 px to a unit, O at (235, 150).
+// "across" and "up" fly into the key.
+(function () {
+  const GOLD = '#F0AC5F', PINK = '#EE8FC6', GRAY = '#888888', WHITE = '#FFFFFF';
+  const U = 22, OX = 235, OY = 150, X = (v) => OX + U * v, Y = (v) => OY - U * v;
+  const A = [X(3), Y(4)];
+  const grid = [], ticks = [];
+  for (let v = -6; v <= 6; v++) grid.push(`M${X(v)} ${Y(-5)} V${Y(5)}`);
+  for (let v = -5; v <= 5; v++) grid.push(`M${X(-6)} ${Y(v)} H${X(6)}`);
+  for (let v = -6; v <= 6; v++) if (v) ticks.push(`M${X(v)} ${OY - 4} V${OY + 4}`, `M${OX - 4} ${Y(v)} H${OX + 4}`);
+  const arrows = `M${X(6.6) - 8} ${OY - 5} L${X(6.6)} ${OY} L${X(6.6) - 8} ${OY + 5} M${X(-6.6) + 8} ${OY - 5} L${X(-6.6)} ${OY} L${X(-6.6) + 8} ${OY + 5}`
+    + ` M${OX - 5} ${Y(6.4) + 8} L${OX} ${Y(6.4)} L${OX + 5} ${Y(6.4) + 8} M${OX - 5} ${Y(-6.4) - 8} L${OX} ${Y(-6.4)} L${OX + 5} ${Y(-6.4) - 8}`;
+  const sg = (x, y) => `(<tspan fill="${GOLD}">${x}</tspan>, <tspan fill="${PINK}">${y}</tspan>)`;
+  const quad = (n, cx, cy, s) => `<text data-a="quads" x="${cx}" y="${cy}" text-anchor="middle" fill="${GRAY}">${n}</text>`
+    + `<text data-a="quads" x="${cx}" y="${cy + 21}" text-anchor="middle" fill="${GRAY}" style="font-size:15px">${s}</text>`;
+  // the strip: two gray axes and one white dot
+  const kind = (cx, cy) => `<path d="M31 4 V38 M8 21 H54" stroke="${GRAY}" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="4.5" fill="${WHITE}" stroke="none"/>`;
+  window.LESSON_SUMMARY = {
+    key: `(<span class="c-gold"><i>x</i></span>, <span class="c-pink"><i>y</i></span>) = (<span data-fly="across"><span class="c-gold">across</span></span>, <span data-fly="up"><span class="c-pink">up</span></span>)`,
+    keep: [
+      'On one numbered line, one number names each point, and the distance between two points is the absolute value of their difference: |3 − (−2)| = <span class="c-teal">5</span>.',
+      'A spot on a flat sheet needs two numbers. Every spot straight above or below the foot at <span class="c-gold">3</span> drops to 3 too, so a second numbered line at right angles, crossing the first at the origin O, measures the height.',
+      'Drop a perpendicular from a point to each axis: the foot on the x-axis is its <span class="c-gold">x-coordinate</span>, the foot on the y-axis its <span class="c-pink">y-coordinate</span>. The spot is A(<span class="c-gold">3</span>, <span class="c-pink">4</span>), x first, and (4, 3) is a different point.',
+      'The signs tell the quadrant: I (+, +), II (−, +), III (−, −), IV (+, −), counterclockwise from the upper right. A coordinate of 0 puts the point on an axis: <span class="c-pink">y</span> = 0 is the x-axis itself.',
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<rect data-a="sheet" x="${X(-6)}" y="${Y(5)}" width="${12 * U}" height="${10 * U}" stroke="${GRAY}" stroke-width="2" fill="${GRAY}" fill-opacity="0.08"/>
+        <path data-a="grid" d="${grid.join('')}" stroke="#161616" stroke-width="1" fill="none"/>
+        <path data-a="xaxis" pathLength="1" d="M${X(-6.6)} ${OY} H${X(6.6)}" stroke="${WHITE}" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <path data-a="yaxis" pathLength="1" d="M${OX} ${Y(-6.4)} V${Y(6.4)}" stroke="${WHITE}" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <path data-a="axdeco" d="${ticks.join('')}${arrows}" stroke="${WHITE}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <text data-a="axdeco" x="${X(6.6) - 4}" y="${OY - 12}" text-anchor="end" fill="${WHITE}" font-style="italic">x</text>
+        <text data-a="axdeco" x="${OX + 12}" y="${Y(6.4) + 12}" fill="${WHITE}" font-style="italic">y</text>
+        <text data-a="oL" x="${OX - 9}" y="${OY + 21}" text-anchor="end" fill="${WHITE}">O</text>
+        <path data-a="dropx" d="M${A[0]} ${A[1]} V${OY}" stroke="${GOLD}" stroke-width="1.6" stroke-dasharray="5 4" fill="none"/>
+        <path data-a="dropx" d="M${A[0] - 9} ${OY} V${OY - 9} H${A[0]}" stroke="${GOLD}" stroke-width="1.3" fill="none"/>
+        <path data-a="run" pathLength="1" d="M${OX} ${OY} H${A[0]}" stroke="${GOLD}" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <text data-a="runL" x="${(OX + A[0]) / 2 + 14}" y="${OY + 26}" text-anchor="middle" fill="${GOLD}">3 <tspan data-fly-src="across">across</tspan></text>
+        <path data-a="dropy" d="M${A[0]} ${A[1]} H${OX}" stroke="${PINK}" stroke-width="1.6" stroke-dasharray="5 4" fill="none"/>
+        <path data-a="dropy" d="M${OX} ${A[1] + 9} H${OX + 9} V${A[1]}" stroke="${PINK}" stroke-width="1.3" fill="none"/>
+        <path data-a="rise" pathLength="1" d="M${OX} ${OY} V${A[1]}" stroke="${PINK}" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <text data-a="riseL" x="${OX - 10}" y="${(OY + A[1]) / 2 + 6}" text-anchor="end" fill="${PINK}">4 <tspan data-fly-src="up">up</tspan></text>
+        <circle data-a="spot" cx="${A[0]}" cy="${A[1]}" r="11" stroke="${WHITE}" stroke-width="2" fill="none"/>
+        <circle data-a="spot" cx="${A[0]}" cy="${A[1]}" r="5" fill="${WHITE}"/>
+        <text data-a="aL" x="${A[0] + 17}" y="${A[1] - 8}" fill="${WHITE}">A(<tspan fill="${GOLD}">3</tspan>, <tspan fill="${PINK}">4</tspan>)</text>
+        ${quad('I', X(4.6), Y(2.4), sg('+', '+'))}${quad('II', X(-4.6), Y(2.4), sg('−', '+'))}${quad('III', X(-4.6), Y(-2.6), sg('−', '−'))}${quad('IV', X(4.6), Y(-2.6), sg('+', '−'))}`,
+      steps: [['sheet', 'fade', 0, 450], ['grid', 'fade', 100, 400], ['spot', 'pop', 250, 350],
+        ['xaxis', 'draw', 550, 450], ['yaxis', 'draw', 900, 450], ['axdeco', 'fade', 1150, 300], ['oL', 'fade', 1250, 250],
+        ['dropx', 'fade', 1450, 250], ['run', 'draw', 1550, 400], ['runL', 'fade', 1800, 300],
+        ['dropy', 'fade', 1950, 250], ['rise', 'draw', 2050, 400], ['riseL', 'fade', 2300, 300],
+        ['aL', 'fade', 2450, 350], ['quads', 'fade', 2600, 400]],
+      end: 3000,
+    },
+    strip: [
+      { svg: kind(44, 11), value: '(+, +)', label: 'quadrant I', beat: 'sign-chart' },
+      { svg: kind(18, 11), value: '(−, +)', label: 'quadrant II', beat: 'sign-chart' },
+      { svg: kind(18, 31), value: '(−, −)', label: 'quadrant III', beat: 'sign-chart' },
+      { svg: kind(44, 31), value: '(+, −)', label: 'quadrant IV', beat: 'sign-chart' },
+      { svg: kind(44, 21), value: '0', label: 'on an axis', beat: 'on-axis' },
+    ],
+    parts: [
+      { title: 'One spot on a map', beat: 'map' },
+      { title: 'One numbered line', beat: 'ruler', still: 'abs-step' },
+      { title: 'One number isn’t enough', beat: 'spot-above', still: 'enough' },
+      { title: 'A second line, straight up', beat: 'need-second', still: 'origin' },
+      { title: 'Two numbers: A(3, 4)', beat: 'drop-x', still: 'write' },
+      { title: 'Order matters', beat: 'order' },
+      { title: 'Quadrants and signs', beat: 'negatives', still: 'sign-chart' },
+      { title: 'Your turn: y\u00A0=\u00A00', beat: 'your-turn', still: 'your-turn-why' },
+    ],
+    guesses: [
+      { beat: 'how-many', q: 'Numbers needed to pin down a spot', opts: { n1: 'One number', n2: 'Two numbers', n3: 'Three numbers' }, right: 'n2', see: 'two-numbers' },
+      { beat: 'line-dist', q: 'Distance from −2 to 3', opts: { d5: '5', d1: '1', dm5: '−5' }, right: 'd5', see: 'abs-step' },
+      { beat: 'enough', q: 'Does the foot at 3 pin the spot down?', opts: { yes: 'Yes, 3 is enough', no: 'No, 3 is not enough' }, right: 'no', see: 'slide-spot' },
+      { beat: 'need-second', q: 'What gives a second number?', opts: { perp: 'A second numbered line, at right angles', same: 'A second line on top of the first', long: 'A longer first line' }, right: 'perp', see: 'y-axis' },
+      { beat: 'drop-y', q: 'Where the spot’s foot on the y-axis lands', opts: { y4: '4', y3: '3', y7: '7' }, right: 'y4' },
+      { beat: 'order', q: 'Is (4, 3) the same point as (3, 4)?', opts: { diff: 'No, a different point', same: 'Yes, same two numbers' }, right: 'diff' },
+      { beat: 'which-quadrant', q: 'Quadrant of B(−5, 2)', opts: { q1: 'I', q2: 'II', q3: 'III', q4: 'IV' }, right: 'q2' },
+      { beat: 'your-turn', q: 'Your turn: where is y-coordinate 0?', opts: { xaxis: 'On the x-axis', yaxis: 'On the y-axis', origin: 'At the origin O', q1: 'In quadrant I' }, right: 'xaxis', see: 'your-turn-why' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"map":"data:image/jpeg;base64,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",
+"ruler":"data:image/jpeg;base64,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",
+"spot-above":"data:image/jpeg;base64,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",
+"need-second":"data:image/jpeg;base64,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",
+"drop-x":"data:image/jpeg;base64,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",
+"order":"data:image/jpeg;base64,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",
+"negatives":"data:image/jpeg;base64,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",
+"your-turn":"data:image/jpeg;base64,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"};
+
+</script>
+<script src="../../core/shared/3195b1a35c8a8d83.js"></script>
+<script src="../../turn.js" data-turn="lesson" defer></script>
+</body>
+</html>

@@ -1,0 +1,1551 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7TSctaGiIjoZCZSplwixHpicIxSjnP8vkZSYXNCw9UI=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-LWKuWfsbgbA9atLq9kfu5bHLHDyjajpf9f1JUC4Iouo=' 'sha256-nxxvPZr9RjJvRq4VYPwxp6QHdRDaVyNHnrs2h+Nw0iI=' 'sha256-y+PkFPhudWOuWlHrqW6Cw8W4jZ8+tfUxft9u7EgGg9c=' 'sha256-YyfNqZ4v7VbMflUjF83qbDRzkpdg6NPMQgGuE689GSA=' 'sha256-7eJva/y5qvrJ+Tu04o98F1szxMZZHLVSCRMY8qBM/aQ='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: The Tangent Ratio</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"[Thales] measured the pyramids by the shadow they cast, observing at the hour when our own shadow is equal to our height.","who":"Thales of Miletus (c. 624–c. 546 BC), as reported by Hieronymus of Rhodes","source":"Diogenes Laertius, Lives of the Eminent Philosophers I.27 (Hicks translation)","attributed":true,"ask":"When your shadow equals your height, what is the tangent of the sun's angle, and what does that tell you about the pyramid's shadow?","answer":"The tangent is 1 (45 degrees), so the pyramid's height equals the length of its shadow. Other sun angles give other ratios of height to shadow."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script src="../../core/shared/e7346e25fddbdb80.js"></script>
+<script src="../../core/shared/1a3f2832bedcba34.js"></script>
+<script>/* src/figures.js */
+// World constants and pure geometry for "The Tangent Ratio": the two trains of 1895 (one rides over the other on rails laid
+// over the roofs), the end car drawn to scale, the two 35° triangles, the 15° ramp that is stretched, the triangle whose angle
+// turns, the two special triangles, the person and the sun, the palm tree and its shadow, the street and the kite of the teaser.
+// Everything here also loads in Node: require('./figures.js').
+// Colors (one per quantity, for the whole lesson): the leg across from the angle in focus at A, BC, gold (the car's height,
+// EF, the person, the palm tree, the street's rise); the leg beside it, AC, lavender (the car's length, DF, the shadows, the
+// street's 120 m); the hypotenuse violet; the angle in focus at A (and D) teal; the angle at B pink when it is the focus; corner
+// letters, right-angle marks and the words opposite, adjacent and hypotenuse white; trains, wheels, the sun, the palm tree, the
+// stick figures and notes gray. Yellow is only the learner's guess and blue only the truth; green and red only mean right and wrong.
+(function (root) {
+  const RAD = Math.PI / 180;
+  const K = {
+    white: '#ffffff', muted: '#888888', guess: '#ffff00', truth: '#58c4dd',
+    gold: '#f0ac5f', lav: '#c08ce8', peri: '#8c93f5', teal: '#5cd0b3', pink: '#ee8fc6',
+  };
+  const F = { K, RAD };
+  const add = (p, q) => [p[0] + q[0], p[1] + q[1]];
+  const sub = (p, q) => [p[0] - q[0], p[1] - q[1]];
+  const mul = (p, k) => [p[0] * k, p[1] * k];
+  const len = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const lerpP = (p, q, t) => [lerp(p[0], q[0], t), lerp(p[1], q[1], t)];
+  const tan = (deg) => Math.tan(deg * RAD);
+  Object.assign(F, { add, sub, mul, len, lerp, lerpP, tan });
+  F.union = (...bs) => [Math.min(...bs.map((b) => b[0])), Math.min(...bs.map((b) => b[1])), Math.max(...bs.map((b) => b[2])), Math.max(...bs.map((b) => b[3]))];
+  // the interior angle at V of the triangle V, P, Q, in degrees
+  F.angle = (V, P, Q) => {
+    const u = sub(P, V), w = sub(Q, V);
+    return Math.acos(Math.max(-1, Math.min(1, (u[0] * w[0] + u[1] * w[1]) / (Math.hypot(...u) * Math.hypot(...w))))) / RAD;
+  };
+  // the table's value: a tangent rounded to three places (the same rounding as CH11.ratio)
+  F.tan3 = (deg) => Math.round(tan(deg) * 1000) / 1000;
+
+  // ---------------------------------------------------------------- the lesson's numbers
+  // the end car: 14 ft high, 15°, so 14 ÷ 0.268 ≈ 52 ft long (14 ft at 45°, 14√3 ≈ 24 ft at 30°);
+  // the person: 70 in, sun at 40°, shadow 70 ÷ 0.839 ≈ 83 in; the palm tree: 21 ft, shadow 30 ft, tan = 0.700, about 35°;
+  // the street: 15° over 120 m, rise 120 · 0.268 ≈ 32 m (not 40 m, not 448 m)
+  F.N = {
+    car: { h: 14, deg: 15, len: 14 / 0.268, at45: 14, at30: 14 * Math.sqrt(3) },
+    shadow: { h: 70, deg: 40, x: 70 / 0.839 },
+    palm: { h: 21, s: 30, t: 21 / 30 },
+    street: { run: 120, deg: 15, rise: 120 * 0.268, third: 40, divided: 120 / 0.268 },
+  };
+
+  // ---------------------------------------------------------------- the two trains (not to scale)
+  // A gray track along y = −2. A car is 2.4 long; its floor rides 0.25 above the rail it runs on and its roof is 1.2 higher.
+  // The right train faces left and stands still at the end: a ramp car (top rising to the right, to the roofs), boxcars, and a
+  // ramp car at its far end (top falling to the right). On a phone each train has one boxcar fewer.
+  // The left train (engine in front, facing right) runs along PATH: the track, up the first ramp's top, along the roofs, down
+  // the last ramp's top and on along the track.
+  const TR = { rail: -2, floor: 0.25, roof: 1.2, L: 2.4, gap: 0.1 };
+  TR.box = [-9.9, -3.1, 9.9, 1.9];
+  TR.narrowBox = [-7.4, -3.1, 6.7, 1.9];
+  TR.engine = [[0, 0], [2.4, 0], [2.4, 0.75], [2.25, 0.75], [2.25, 1.1], [2.0, 1.1], [2.0, 0.75], [1.5, 0.75], [1.5, 1.45], [0, 1.45]];
+  TR.boxcar = [[0, 0], [2.4, 0], [2.4, 1.2], [0, 1.2]];
+  TR.rampUp = [[0, 0], [2.4, 0], [2.4, 1.2]];      // the first end car: its top rises toward the roofs
+  TR.rampDown = [[0, 0], [2.4, 0], [0, 1.2]];      // the far end car: its top falls back to the track
+  const floorY = TR.rail + TR.floor, roofY = floorY + TR.roof;
+  // the right train's cars: [kind, x of the car's left end]
+  F.rightTrain = (narrow) => {
+    const kinds = narrow ? ['rampUp', 'boxcar', 'rampDown'] : ['rampUp', 'boxcar', 'boxcar', 'rampDown'];
+    return kinds.map((k, i) => ({ kind: k, x0: -1.2 + i * (TR.L + TR.gap) }));
+  };
+  // the right train's cars as world polygons, shifted dx
+  F.rightCars = (narrow, dx = 0) => F.rightTrain(narrow).map((c) => TR[c.kind].map((p) => [c.x0 + p[0] + dx, floorY + p[1]]));
+  F.rightWheels = (narrow, dx = 0) => F.rightTrain(narrow).flatMap((c) => [[c.x0 + 0.5 + dx, TR.rail + 0.12], [c.x0 + 1.9 + dx, TR.rail + 0.12]]);
+  // the path the left train's wheels ride: a polyline with arc length
+  F.trainPath = (narrow) => {
+    const cars = F.rightTrain(narrow), up = cars[0].x0, down = cars[cars.length - 1].x0;
+    const k = TR.roof / TR.L;                       // the ramps' slope
+    const foot = up - TR.floor / k;                 // where the first ramp's top, extended, meets the rail
+    const out = down + TR.L + TR.floor / k;         // where the last ramp's top meets the rail again
+    return [[-40, TR.rail], [foot, TR.rail], [up + TR.L, roofY], [down, roofY], [out, TR.rail], [40, TR.rail]];
+  };
+  F.pathLen = (P) => { let s = 0; for (let i = 1; i < P.length; i++) s += len(P[i - 1], P[i]); return s; };
+  F.pathAt = (P, s) => {
+    let acc = 0;
+    for (let i = 1; i < P.length; i++) {
+      const d = len(P[i - 1], P[i]);
+      if (s <= acc + d || i === P.length - 1) return lerpP(P[i - 1], P[i], Math.max(0, Math.min(1, (s - acc) / d)));
+      acc += d;
+    }
+    return P[P.length - 1].slice();
+  };
+  // the arc length at which the path passes x on the track before the ramps (x < foot)
+  F.arcAtX = (P, x) => x - P[0][0];
+  // the left train's cars, front first, at arc s of the front: each car rides its chord back→front, floor 0.25 above the rail
+  F.leftKinds = (narrow) => (narrow ? ['engine', 'boxcar'] : ['engine', 'boxcar', 'boxcar']);
+  F.leftCars = (narrow, P, s) => F.leftKinds(narrow).map((kind, i) => {
+    const front = s - i * (TR.L + TR.gap), back = front - TR.L;
+    const f = F.pathAt(P, front), b = F.pathAt(P, back), c = len(b, f) || 1;
+    const u = [(f[0] - b[0]) / c, (f[1] - b[1]) / c], n = [-u[1], u[0]], k = c / TR.L;
+    const at = (lx, ly) => [b[0] + u[0] * lx * k + n[0] * (TR.floor + ly), b[1] + u[1] * lx * k + n[1] * (TR.floor + ly)];
+    return { poly: TR[kind].map((p) => at(p[0], p[1])), wheels: [at(0.5, -0.13), at(1.9, -0.13)] };
+  });
+  // the left train stops with its front at x = −1.9, just short of the first ramp; it starts 6 farther back
+  TR.stopX = -1.9;
+  TR.start = 6;
+  // the arc of the front when the whole left train has come down past the far ramp and 0.4 beyond it
+  F.overArc = (narrow) => {
+    const P = F.trainPath(narrow), n = F.leftKinds(narrow).length;
+    const sOut = F.pathLen(P.slice(0, 5)) + 0.4;     // arc at the point where the far ramp meets the rail, plus 0.4
+    return sOut + n * TR.L + (n - 1) * TR.gap;
+  };
+  // the first end car's triangle on the train (its low end, its right-angle corner, its high end)
+  F.rampTri = () => { const x0 = -1.2; return { A: [x0, floorY], C: [x0 + TR.L, floorY], B: [x0 + TR.L, roofY] }; };
+  F.TR = TR;
+
+  // ---------------------------------------------------------------- the end car, to scale (1 unit = 4 ft)
+  // A the low end, C the right angle, B the top of the ramp; ∡A = 15°, BC = 3.5 (14 ft), AC = 3.5 ÷ tan 15° ≈ 13.06 (52.2 ft).
+  // Ghost ramps: 45° from (9.56, 0) (car 14 ft) and 30° from (7.0, 0) (car 14√3 ≈ 24 ft), both to B.
+  const CAR = { ft: 4, h: 3.5 };
+  CAR.w = CAR.h / tan(15);
+  CAR.A = [0, 0]; CAR.C = [CAR.w, 0]; CAR.B = [CAR.w, CAR.h];
+  CAR.ghost45 = [CAR.w - CAR.h, 0];
+  CAR.ghost30 = [CAR.w - CAR.h * Math.sqrt(3), 0];
+  CAR.wheels = [[1.6, -0.32], [CAR.w - 1.6, -0.32]];
+  CAR.box = [-1, -1.2, 14.2, 4.8];
+  // the stretchable ramp: A fixed, C rides [4, 0]–[14, 0] in steps of 1 unit (4 ft), B straight above C on the 15° line
+  CAR.track = [[4, 0], [14, 0]];
+  CAR.snapT = 0.1;
+  CAR.dragStart = 8;                                 // AC 32 ft (the drag starts away from the hook's answer)
+  CAR.dragBox = [-1, -1, 15, 4.8];
+  CAR.at = (cx) => ({ A: [0, 0], C: [cx, 0], B: [cx, cx * tan(15)] });
+  F.CAR = CAR;
+
+  // ---------------------------------------------------------------- two 35° right triangles (similar)
+  // wide: side by side; narrow: △ABC above △DEF. ∡A = ∡D = 35°, so BC = 4 tan 35° ≈ 2.801 and EF = 6 tan 35° ≈ 4.201.
+  F.TWO = (narrow) => (narrow
+    ? { A: [-3, 3], C: [1, 3], B: [1, 3 + 4 * tan(35)], D: [-3, -2.5], F: [3, -2.5], E: [3, -2.5 + 6 * tan(35)], box: [-3.6, -3.2, 3.8, 6.4] }
+    : { A: [-7, -1.5], C: [-3, -1.5], B: [-3, -1.5 + 4 * tan(35)], D: [0, -1.5], F: [6, -1.5], E: [6, -1.5 + 6 * tan(35)], box: [-7.6, -2.2, 6.8, 3.4] });
+
+  // ---------------------------------------------------------------- the 35° triangle for the side roles
+  F.ROLE = { A: [-4, -1.5], C: [2, -1.5], B: [2, -1.5 + 6 * tan(35)], box: [-4.8, -2.4, 3.6, 3.4] };
+
+  // ---------------------------------------------------------------- the turning hypotenuse: A fixed, AB = 5, B on a circle
+  F.TURN = { A: [-3, -2], r: 5, from: 5, to: 75, start: 35, box: [-3.6, -2.8, 3.2, 3.4] };
+  F.turnAt = (deg) => { const A = F.TURN.A, B = [A[0] + 5 * Math.cos(deg * RAD), A[1] + 5 * Math.sin(deg * RAD)]; return { A, B, C: [B[0], A[1]] }; };
+
+  // ---------------------------------------------------------------- the two special triangles
+  // the isosceles right triangle: legs 2 (a), hypotenuse 2√2; the 30°-60° one: BC = 2 (a), AC = 2√3 (a√3), AB = 4 (2a)
+  F.S45 = { A: [-1, -1], C: [1, -1], B: [1, 1], box: [-1.8, -1.7, 2.1, 1.7] };
+  F.S30 = { A: [-1.732, -1], C: [1.732, -1], B: [1.732, 1], box: [-2.6, -1.7, 2.7, 1.7] };
+
+  // ---------------------------------------------------------------- the person and the sun (1 unit = 20 in)
+  // feet C (0, 0), head B (0, 3.5) (70 in); the shadow's tip A at 3.5 ÷ tan 40° ≈ 4.17 to the left (about 83 in); the sun on
+  // the line from A through B, beyond B
+  const SH = { A: [-3.5 / tan(40), 0], C: [0, 0], B: [0, 3.5] };
+  SH.sun = add(SH.B, mul(sub(SH.B, SH.A), 0.55));
+  SH.box = [-5, -0.8, 3.4, 6.2];
+  F.SH = SH;
+
+  // ---------------------------------------------------------------- the palm tree and its shadow (1 unit = 5 ft), to scale
+  // the tree C (0, 0)–B (0, 4.2) (21 ft); its shadow to A (−6, 0) (30 ft); the sun on the line from A through the treetop B
+  const PALM = { A: [-6, 0], C: [0, 0], B: [0, 4.2] };
+  PALM.sun = add(PALM.B, mul(sub(PALM.B, PALM.A), 0.4));
+  PALM.box = [-6.7, -0.8, 3.6, 6.6];
+  F.PALM = PALM;
+  // the tree's outline: a trunk that narrows a little toward the top, and five drooping fronds from the treetop
+  F.palm = (foot, h) => {
+    const [x, y] = foot, top = [x, y + h];
+    const trunk = [[x - 0.05 * h, y], [x - 0.03 * h, y + 0.5 * h], [x - 0.02 * h, y + h], [x + 0.02 * h, y + h], [x + 0.035 * h, y + 0.5 * h], [x + 0.05 * h, y]];
+    const fronds = [[-1, 0.15], [-0.6, 0.45], [0.15, 0.55], [0.65, 0.4], [1, 0.1]].map(([dx, dy]) => {
+      const pts = [];
+      for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push([top[0] + dx * 0.32 * h * t, top[1] + dy * 0.32 * h * t - 0.16 * h * t * t]); }
+      return pts;
+    });
+    return { trunk, fronds };
+  };
+
+  // ---------------------------------------------------------------- your turn: the street (1 unit = 10 m)
+  F.ST = { A: [0, 0], C: [12, 0], B: [12, 12 * tan(15)], box: [-0.8, -0.8, 13, 4] };
+
+  // ---------------------------------------------------------------- stick figures (gray): feet at `foot`, `h` tall
+  F.stick = (foot, h) => {
+    const [x, y] = foot, r = 0.09 * h, neck = y + h - 2 * r, hip = y + 0.48 * h, sh = y + 0.8 * h;
+    const head = [];
+    for (let i = 0; i <= 24; i++) { const f = (i / 24) * 2 * Math.PI; head.push([x + r * Math.cos(f), y + h - r + r * Math.sin(f)]); }
+    return {
+      head,
+      body: [[x, neck], [x, hip]],
+      arms: [[x - 0.18 * h, y + 0.66 * h], [x, sh], [x + 0.18 * h, y + 0.66 * h]],
+      legs: [[x - 0.14 * h, y], [x, hip], [x + 0.14 * h, y]],
+    };
+  };
+  // a circle as a polyline (the sun)
+  F.circle = (c, r, n = 40) => { const pts = []; for (let i = 0; i < n; i++) { const f = (i / n) * 2 * Math.PI; pts.push([c[0] + r * Math.cos(f), c[1] + r * Math.sin(f)]); } return pts; };
+
+  // ---------------------------------------------------------------- the teaser: a kite on 500 ft of string
+  // the flier stands on the ground (y = −2), 1.7 tall; the string leaves the right hand at 35° and runs 8.6 units to the kite
+  const KITE = { ground: -2, foot: [-4.3, -2], hand: [-4.3 + 0.18 * 1.7, -2 + 0.66 * 1.7], box: [-5.4, -2.6, 4.6, 5.2] };
+  KITE.kite = add(KITE.hand, [8.6 * Math.cos(35 * RAD), 8.6 * Math.sin(35 * RAD)]);
+  KITE.tail = [[0, -0.75], [0.18, -1.05], [-0.06, -1.35], [0.14, -1.65]].map((d) => add(KITE.kite, d));
+  F.KITE = KITE;
+  F.kiteShape = (at) => { const [x, y] = at; return [[x, y + 0.55], [x + 0.38, y], [x, y - 0.75], [x - 0.38, y]]; };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = F;
+  else root.FIG = F;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* src/lesson.js */
+// "The Tangent Ratio": the opening quote, then the beats, written for someone meeting the tangent for the first time: every
+// triangle, side and angle is on screen before it is named or asked about, one idea per beat, and a reason after each reveal.
+// Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
+// beats reuse; the first real beat (train-collision) resets it, so replaying the beats up to any step rebuilds the same picture.
+// Colors (one per quantity, for the whole lesson): the leg across from the angle at A, BC, gold (the car's 14 ft, EF, the
+// person's 70 in, the palm tree's 21 ft, the street's rise h); the leg beside it, AC, lavender (the car's length x, DF, the
+// shadows, the street's 120 m); the hypotenuse violet; the angle at A (and D) teal; the angle at B pink when it is the focus.
+// Corner letters, right-angle marks and the words opposite, adjacent and hypotenuse white; trains, wheels, the sun, the palm tree,
+// the stick figure and notes gray. The learner's guess is yellow and the truth blue; green and red only mean right and
+// wrong. Captions take the colors of the lengths and angles they name (tint), never more than three in one caption.
+(function (root) {
+  const { Label, Text, PathMob, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, Wait } = E;
+  const FIG = root.FIG, K = FIG.K, CH6 = root.CH6, CH11 = root.CH11;
+  const TR = FIG.TR, CAR = FIG.CAR, ROLE = FIG.ROLE, TURN = FIG.TURN, SH = FIG.SH, PALM = FIG.PALM, ST = FIG.ST;
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const onStage = (m) => m && m.scene;
+  const flat = (ms) => [...new Set([ms].flat(Infinity).filter(onStage))];
+  const fadeAll = (ms, runTime = 0.5) => { const l = flat(ms); return l.length ? FadeOut(l, { runTime }) : Wait(0.01); };
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+    ctx.scene.clear();
+  }
+  const pad = (ctx) => (ctx.narrow ? 10 : 20);
+  // insets from several HUD pieces: the larger of each side wins
+  const ins = (...xs) => { const o = {}; for (const x of xs) if (x) for (const k of Object.keys(x)) o[k] = Math.max(o[k] || 0, x[k] || 0); return o; };
+  const frameNow = (ctx, region, i) => ctx.frameNow(region, { insets: i || {}, pad: pad(ctx) });
+  const frame = (ctx, region, i, runTime = 1) => ctx.frame(region, { insets: i || {}, pad: pad(ctx), runTime });
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const pt = (x) => (typeof x === 'function' ? x() : x);
+  const flashSeg = (p, q, color = K.white) => E.ShowPassingFlash(E.Line(pt(p), pt(q), { stroke: color, width: 3 }), { color, strokeWidth: 6, runTime: 1 });
+  const midX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
+  const say = (ctx, learn, teach) => { try { ctx.say(learn, teach); } catch (e) { /* the beat changed */ } };
+  const col = (c, s) => `\\textcolor{${c}}{${s}}`;
+  const mr = (s) => `\\mathrm{${s}}`;
+  // the lesson's colored symbols, as they are written in equation lines
+  const gBC = col(K.gold, mr('BC')), gEF = col(K.gold, mr('EF')), lAC = col(K.lav, mr('AC')), lDF = col(K.lav, mr('DF'));
+  const Lx = col(K.lav, 'x'), Gh = col(K.gold, 'h');
+  const D15 = col(K.teal, '15^\\circ'), D40 = col(K.teal, '40^\\circ'), D30 = col(K.teal, '30^\\circ'), D45 = col(K.teal, '45^\\circ'), D60 = col(K.pink, '60^\\circ');
+  const tA = col(K.teal, 'A');
+  // an instant step inside a Succession: fn runs when the Succession reaches it (and on an instant replay, in order)
+  const step = (fn) => new E.Anim({ runTime: 0 }, { begin: fn });
+  const eqsOf = (ctx, o = {}) => CH11.eqs(ctx.scene, Object.assign({ size: ctx.narrow ? 20 : 24, gap: ctx.narrow ? 6 : 10, width: 330 }, o));
+  // the column of equations when the table is on stage too: above the figure on a laptop (the table is at the right),
+  // under it on a phone (the table is at the top)
+  const eqsBeside = (ctx) => eqsOf(ctx, { place: ctx.narrow ? 'bottom' : 'top', maxNarrow: 2 });
+  const tableOf = (ctx) => CH11.table(ctx.scene, { kinds: ['tan'], size: ctx.narrow ? 16 : 18, rowsShown: 7 });
+  const card = (ctx, spec) => CH6.card(ctx, spec, { place: 'bottom' });
+  // a gray counter for an explore, just above the subtitle band
+  const counterAt = (ctx) => [midX(ctx), ctx.size.h - ctx.insets.bottom - 14 * ctx.uiScale];
+  const counterIns = (ctx) => ({ bottom: Math.round(30 * ctx.uiScale) });
+  // leave an explore: once Continue resolves it, move straight on to the next beat
+  async function moveOn(ctx) {
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+  // recolor a side (a CH5.seg), keeping its label
+  function recolor(segm, color, runTime = 0.5) {
+    return Succession([E.Transform(segm.line, { stroke: color }, { runTime }), step(() => segm.set({ color }))]);
+  }
+  // write a label onto a side, fading the old one first (by opacity only, so the Succession never takes it off the stage
+  // after Write has put the same label back)
+  function relabel(segm, label, color) {
+    const lab = segm.label;
+    let swapped = false;
+    const old = lab && lab.scene
+      ? new E.Anim({ runTime: 0.3 }, { update: (a) => { if (!swapped) lab.style.opacity = 1 - a; } })
+      : Wait(0.01);
+    const swap = step(() => { swapped = true; segm.set({ label, labelColor: color }); if (segm.label) segm.label.style.opacity = 1; });
+    return Succession([old, swap, Write(segm.label, { runTime: 0.5 })]);
+  }
+  const gray = { stroke: K.muted, width: 2, z: 3 };
+  const tex = (s, at, o = {}) => new Label(s, Object.assign({ at, size: 18, color: K.white, z: 14 }, o));
+  const nameSize = (ctx) => (ctx.narrow ? 19 : 22);
+  // a right triangle in the lesson's side colors: BC gold, AC lavender, AB violet
+  const colored = (labels = {}) => ({
+    BC: { color: K.gold, label: labels.BC || '' }, CA: { color: K.lav, label: labels.CA || '' }, AB: { color: K.peri, label: labels.AB || '' },
+  });
+  // a gray stick figure standing at foot, h tall
+  function stickMobs(foot, h) {
+    const s = FIG.stick(foot, h);
+    return [new PathMob(s.head, Object.assign({ closed: true }, gray)), new PathMob(s.body, gray), new PathMob(s.arms, gray), new PathMob(s.legs, gray)];
+  }
+  const ground = (x0, x1) => new PathMob([[x0, 0], [x1, 0]], { stroke: K.muted, width: 1.5, z: 2 });
+
+  // ================================================================== the hook: two trains on one track
+  function trainMobs(ctx) {
+    const n = ctx.narrow, P = S.P;
+    const g = { stroke: K.muted, width: 2, z: 4 };
+    const wheel = () => new E.Dot([0, 0], { r: 4, style: { fill: 'none', stroke: K.muted, width: 2 }, z: 4 });
+    const left = FIG.leftKinds(n).flatMap((kind, i) => {
+      const body = new PathMob([[0, 0], [1, 0], [1, 1]], Object.assign({ closed: true }, g));
+      body.addUpdater((m) => { m.pts = FIG.leftCars(n, P, S.s)[i].poly; });
+      const ws = [0, 1].map((j) => { const d = wheel(); d.addUpdater((m) => { m.p = FIG.leftCars(n, P, S.s)[i].wheels[j]; }); return d; });
+      return [body, ...ws];
+    });
+    const right = FIG.rightCars(n, 0).map((poly, i) => {
+      const m = new PathMob(poly, Object.assign({ closed: true }, g));
+      m.addUpdater((mm) => { mm.pts = FIG.rightCars(n, S.dx)[i]; });
+      return m;
+    });
+    const rightWheels = FIG.rightWheels(n, 0).map((p, i) => { const d = wheel(); d.addUpdater((m) => { m.p = FIG.rightWheels(n, S.dx)[i]; }); return d; });
+    const box = n ? TR.narrowBox : TR.box;
+    return {
+      track: new PathMob([[-14, TR.rail], [14, TR.rail]], { stroke: K.muted, width: 1.5, z: 2 }),
+      note: Text('not to scale', { at: [box[2] - 0.3, TR.rail - 0.75], align: 'right', size: n ? 13 : 15, color: K.muted, z: 5 }),
+      left, right, rightWheels,
+    };
+  }
+
+  beat('train-collision', {
+    learn: 'Two trains are heading toward each other on the same track. In 1895, someone patented a strange way for them not to crash.',
+    teach: 'Watch the two trains roll in.',
+    ask: 'What problem does the 1895 invention solve?',
+    answer: 'Two trains meeting on one track: instead of crashing, one train can get past the other.',
+  }, async (ctx) => {
+    reset();
+    S.narrow = ctx.narrow;
+    ctx.say();
+    frameNow(ctx, ctx.narrow ? TR.narrowBox : TR.box);
+    S.P = FIG.trainPath(ctx.narrow);
+    S.sStop = FIG.arcAtX(S.P, TR.stopX);
+    S.s = S.sStop - TR.start; S.dx = TR.start;
+    const t = (S.train = trainMobs(ctx));
+    await ctx.play(AnimGroup([Create(t.track, { runTime: 0.8 }), FadeIn(t.note, { runTime: 0.6 })]));
+    await ctx.play(AnimGroup([FadeIn([...t.left, ...t.right, ...t.rightWheels], { runTime: 0.5 })]));
+    await ctx.play(E.tween(S, { s: S.sStop, dx: 0 }, { runTime: 2.4 }));
+  });
+
+  beat('ramp-car', {
+    learn: 'The right train ends in special cars with slanted rails on top. The left train runs up the slope, along rails over the roofs, and back down.',
+    teach: 'Watch one train ride over the other.',
+    ask: 'How does one train get past the other?',
+    answer: 'The other train’s end cars have slanted rails on top; the train runs up one, along rails laid over the roofs, and down the other end car.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(Indicate(S.train.right[0], { scale: 1.15, runTime: 0.8 }));
+    await ctx.play(E.tween(S, { s: FIG.overArc(ctx.narrow) }, { runTime: 4.2 }));
+  });
+
+  // ---------------------------------------------------------------- the end car, to scale
+  function carTriangle(ctx, labels) {
+    return CH11.right(ctx.scene, { A: CAR.A, B: CAR.B, C: CAR.C }, { size: nameSize(ctx), sides: colored(labels) });
+  }
+  const carWheels = () => CAR.wheels.map((p) => new E.Dot(p, { r: 6, style: { fill: 'none', stroke: K.muted, width: 2 }, z: 4 }));
+  const carRegion = (ctx, i) => FIG.union(CAR.box, S.T.region(0.5, { insets: i }));
+
+  beat('end-car-triangle', {
+    learn: 'The end car is nearly a right triangle. Its ramp must reach the other cars’ roofs, 14 feet up, rising at $15^\\circ$. How long must it be?',
+    teach: 'Read the car’s height and its angle.',
+    ask: 'What do we know about the end car, and what do we want?',
+    answer: 'It is nearly a right triangle 14 feet high, the height of the other cars’ roofs its ramp must reach, and the ramp rises at 15°; we want its length along the track.',
+  }, async (ctx) => {
+    ctx.say();
+    const t = S.train;
+    // the first end car is replaced by a copy that grows into the end car drawn to scale (1 unit = 4 ft)
+    const R0 = FIG.rampTri();
+    S.grow = 0;
+    S.morph = new PathMob([R0.A, R0.C, R0.B], { closed: true, stroke: K.muted, width: 2, z: 4 });
+    S.morph.addUpdater((m) => { m.pts = [FIG.lerpP(R0.A, CAR.A, S.grow), FIG.lerpP(R0.C, CAR.C, S.grow), FIG.lerpP(R0.B, CAR.B, S.grow)]; });
+    if (t.right[0].scene) ctx.scene.remove(t.right[0]);
+    ctx.scene.add(S.morph);
+    S.T = carTriangle(ctx, { BC: '14\\text{ ft}', CA: '?' });
+    S.T.mark('A', { color: K.teal, label: '15^\\circ', radius: 40 });
+    S.wheels = carWheels();
+    await ctx.play(AnimGroup([fadeAll([t.track, t.note, t.left, t.right.slice(1), t.rightWheels], 0.8), E.tween(S, { grow: 1 }, { runTime: 1.8 }), frame(ctx, carRegion(ctx), {}, 1.8)]));
+    S.train = null;
+    await ctx.play(AnimGroup([S.T.show(), FadeOut(S.morph, { runTime: 0.8 }), FadeIn(S.wheels, { runTime: 0.6 })]));
+    S.morph = null;
+    await ctx.play(S.T.mark('A').show());
+    await ctx.play(AnimGroup([flashSeg(CAR.C, CAR.B, K.gold), Indicate(S.T.side('CA').label, { scale: 1.5, runTime: 1 })]));
+  });
+
+  const LEN_OPTS = [{ id: 'l14', text: '14 ft' }, { id: 'l24', text: '24 ft' }, { id: 'l52', text: '52 ft' }];
+  beat('length-guess', {
+    learn: 'Guess the end car’s length now: 14, 24 or 52 feet? We’ll check your guess at the end.',
+    teach: 'Tap 14 ft, 24 ft or 52 ft below.',
+    ask: 'The end car is 14 feet high and its ramp rises at 15°. How long is it?',
+    answer: 'Held until the end: about 52 feet. The lesson builds the tool that finds it.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, LEN_OPTS, { layout: 'row' }));
+    const i = { bottom: w.inset().bottom };
+    await ctx.play(AnimGroup([frame(ctx, carRegion(ctx, i), i, 0.6), w.show()]));
+    S.lenGuess = await ctx.ask(w, { default: 'l52' });
+    ctx.say('Saved. Your guess waits in its box until the end of the lesson.', 'Guess saved for the end.');
+    await ctx.wait(1);
+  });
+
+  // ---------------------------------------------------------------- need: the special triangles only know 30°, 45° and 60°
+  function ghost(ctx, foot, deg, words) {
+    const z = 3, y = -0.62;
+    const slope = new PathMob([foot, CAR.B], { stroke: K.muted, width: 2, dash: '6 5', z });
+    const arc = AN.arc(ctx.scene, foot, CAR.C, CAR.B, { dir: 'short', right: false, color: K.muted, rpx: ctx.narrow ? 22 : 30, label: `${deg}^\\circ`, labelColor: K.muted, size: ctx.narrow ? 14 : 16, z });
+    const tick = (x) => new PathMob([[x, y + 0.14], [x, y - 0.14]], { stroke: K.muted, width: 1.5, z });
+    const bar = [new PathMob([[foot[0], y], [CAR.C[0], y]], { stroke: K.muted, width: 1.5, z }), tick(foot[0]), tick(CAR.C[0])];
+    const lab = Text(words, { at: [(foot[0] + CAR.C[0]) / 2, y], size: ctx.narrow ? 13 : 15, color: K.muted, z, dy: 14 * ctx.uiScale });
+    const mobs = [slope, arc, ...bar, lab];
+    const show = Succession([Create(slope, { runTime: 0.7 }), AnimGroup([arc.show(), ...bar.map((m) => Create(m, { runTime: 0.5 })), Write(lab, { runTime: 0.5 })])]);
+    return { mobs, show };
+  }
+
+  beat('need', {
+    learn: 'At 45° the legs are equal: a 14-foot car. At 30° it is $14\\sqrt{3}$, about 24 feet. At $15^\\circ$ no theorem we know works.',
+    teach: 'Watch the 45° and 30° ramps.',
+    ask: 'Why can’t the theorems we know find the 15° car’s length?',
+    answer: 'They only cover 45° (legs equal: a 14-foot car) and 30°-60° (the car would be 14√3, about 24 feet). At 15° no theorem we know applies; we need a tool for any angle.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.opts.hide());
+    S.opts = null;
+    await ctx.play(frame(ctx, carRegion(ctx), {}, 0.6));
+    const g45 = ghost(ctx, CAR.ghost45, 45, '14 ft');
+    await ctx.play(g45.show);
+    await ctx.wait(0.8);
+    await ctx.play(fadeAll(g45.mobs, 0.5));
+    const g30 = ghost(ctx, CAR.ghost30, 30, 'about 24 ft');
+    await ctx.play(g30.show);
+    await ctx.wait(0.8);
+    await ctx.play(fadeAll(g30.mobs, 0.5));
+    await ctx.play(AnimGroup([flashSeg(CAR.A, CAR.B, K.peri), S.T.mark('A').flash()]));
+  });
+
+  // ================================================================== the idea: right triangles with an equal acute angle
+  const TWO = (ctx) => FIG.TWO(ctx.narrow);
+  function twoTriangles(ctx) {
+    const P = TWO(ctx), o = { size: nameSize(ctx) };
+    S.T1 = CH11.right(ctx.scene, { A: P.A, B: P.B, C: P.C }, o);
+    S.T2 = CH11.right(ctx.scene, { A: P.D, B: P.E, C: P.F }, Object.assign({ names: { A: 'D', B: 'E', C: 'F' } }, o));
+    for (const T of [S.T1, S.T2]) T.mark('A', { color: K.teal, label: '35^\\circ', radius: ctx.narrow ? 22 : 34 });
+  }
+  const twoRegion = (ctx, i) => FIG.union(TWO(ctx).box, S.T1.region(0.5, { insets: i }), S.T2.region(0.5, { insets: i }));
+
+  const IDEA_OPTS = [{ id: 'yes', text: 'Yes, always' }, { id: 'same', text: 'Only if the same size' }, { id: 'no', text: 'Not always' }];
+  const IDEA_SAY = {
+    yes: 'Always: the right angles match and $\\angle A$ = $\\angle D$, so the A.A. Similarity Theorem makes them similar.',
+    same: 'Size doesn’t matter. Two pairs of equal angles, the right angles and $\\angle A$ = $\\angle D$, make them similar by A.A.',
+    no: 'They always are: the right angles match and the $35^\\circ$ angles match. Two pairs of equal angles make them similar by A.A.',
+  };
+  beat('idea-guess', {
+    learn: 'An idea: compare right triangles that share an angle. These two, of different sizes, each have a $35^\\circ$ angle. Must they be similar?',
+    teach: 'Tap one of the three answers below.',
+    ask: 'Two right triangles of different sizes each have a 35° angle. Must they be similar?',
+    answer: 'Yes, always: the right angles are equal and ∠A = ∠D, two pairs of equal angles, so the A.A. Similarity Theorem applies.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.6);
+    S.T = S.wheels = null;
+    ctx.say();
+    twoTriangles(ctx);
+    const w = (S.opts = options(ctx, IDEA_OPTS));
+    const i = { bottom: w.inset().bottom };
+    frameNow(ctx, twoRegion(ctx, i), i);
+    await ctx.play(LaggedStart([S.T1.show(), S.T2.show()], { lagRatio: 0.4 }));
+    await ctx.play(AnimGroup([S.T1.mark('A').show(), S.T2.mark('A').show()]));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'yes' });
+    ctx.say(IDEA_SAY[g] || IDEA_SAY.yes, 'Always similar, by A.A.');
+    await ctx.play(w.reveal('yes'));
+    // the two equal angles; the pause also keeps a quick second tap on Continue from reading as a double-click
+    await ctx.play(AnimGroup([S.T1.mark('A').flash(), S.T2.mark('A').flash()]));
+  });
+
+  beat('two-triangles', {
+    learn: 'Similar triangles have proportional sides. The legs across from the $35^\\circ$ angles match, and so do the legs beside them.',
+    teach: 'Read the proportion beside the triangles.',
+    ask: 'What proportion do the two similar triangles give?',
+    answer: '△ABC ∼ △DEF, so BC/EF = AC/DF: BC and EF lie across from the 35° angles, AC and DF beside them.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.opts.hide());
+    S.opts = null;
+    const q = (S.eq = eqsOf(ctx));
+    await ctx.play(frame(ctx, twoRegion(ctx, q.inset()), q.inset(), 0.6));
+    const T1 = S.T1, T2 = S.T2;
+    await ctx.play(AnimGroup([recolor(T1.side('BC'), K.gold), recolor(T2.side('BC'), K.gold)]));
+    await ctx.play(AnimGroup([recolor(T1.side('CA'), K.lav), recolor(T2.side('CA'), K.lav), recolor(T1.side('AB'), K.peri), recolor(T2.side('AB'), K.peri)]));
+    await ctx.play(q.add('\\triangle ABC \\sim \\triangle DEF', { id: 'sim' }).anim);
+    await ctx.play(q.add(`\\frac{${gBC}}{${gEF}} = \\frac{${lAC}}{${lDF}}`, { id: 'p' }).anim);
+    const P = TWO(ctx);
+    await ctx.play(AnimGroup([flashSeg(P.C, P.B, K.gold), flashSeg(P.F, P.E, K.gold)]));
+    await ctx.play(AnimGroup([flashSeg(P.A, P.C, K.lav), flashSeg(P.D, P.F, K.lav)]));
+  });
+
+  beat('swap', {
+    learn: 'To keep each fraction inside one triangle, multiply both sides by $\\mathrm{EF}$ and divide both by $\\mathrm{AC}$.',
+    teach: 'Watch EF and AC trade places.',
+    ask: 'How does BC/EF = AC/DF become a statement about each triangle by itself?',
+    answer: 'Multiplying both sides by EF and dividing both by AC gives BC/AC = EF/DF: each ratio now compares the leg across from the 35° angle with the leg beside it, in one triangle.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.eq;
+    await ctx.play(q.remove('sim'));
+    await ctx.play(q.note(`\\times ${gEF},\\ \\div ${lAC} \\text{ on both sides}`, { id: 'sn', near: 'p' }).anim);
+    await ctx.play(q.replace('p', `\\frac{${gBC}}{${lAC}} = \\frac{${gEF}}{${lDF}}`, { runTime: 1.4 }));
+    const P = TWO(ctx);
+    await ctx.play(AnimGroup([flashSeg(P.C, P.B, K.gold), flashSeg(P.A, P.C, K.lav)]));
+    await ctx.play(AnimGroup([flashSeg(P.F, P.E, K.gold), flashSeg(P.D, P.F, K.lav)]));
+  });
+
+  beat('same-ratio', {
+    learn: 'Measured, both ratios come out 0.700. So this ratio depends only on the angle, $35^\\circ$ here, not on the triangle’s size.',
+    teach: 'Compare the two ratios.',
+    ask: 'What does BC/AC = EF/DF tell us about the ratio of the legs?',
+    answer: 'It is the same in every right triangle with that acute angle (0.700 for 35°): it depends only on the angle, not on the size.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.eq, T1 = S.T1, T2 = S.T2;
+    await ctx.play(q.remove('sn'));
+    await ctx.play(AnimGroup([relabel(T1.side('BC'), '2.80', K.gold), relabel(T1.side('CA'), '4', K.lav), relabel(T2.side('BC'), '4.20', K.gold), relabel(T2.side('CA'), '6', K.lav)]));
+    const i = q.inset();
+    await ctx.play(frame(ctx, twoRegion(ctx, i), i, 0.5));
+    await ctx.play(q.add(`\\frac{${col(K.gold, '2.80')}}{${col(K.lav, '4')}} = 0.700`, { id: 'r1' }).anim);
+    await ctx.play(q.add(`\\frac{${col(K.gold, '4.20')}}{${col(K.lav, '6')}} = 0.700`, { id: 'r2' }).anim);
+    await ctx.play(AnimGroup([Indicate(q.line('r1'), { scale: 1.15, runTime: 0.9 }), Indicate(q.line('r2'), { scale: 1.15, runTime: 0.9 })]));
+  });
+
+  // ---------------------------------------------------------------- drag C: the 15° ramp at every length
+  const rampTrack = () => CH11.onSegment(CAR.track[0], CAR.track[1], { snapT: CAR.snapT });
+  const rC = () => [S.cx, 0], rB = () => [S.cx, S.cx * FIG.tan(15)];
+  const DRAG_DONE = ['The legs change, but $\\mathrm{BC} \\div \\mathrm{AC}$ stays about 0.268. Every $15^\\circ$ ramp has the same ratio, whatever its size.', 'The ratio stays about 0.268.'];
+  beat('drag-size', {
+    learn: 'Test it on the $15^\\circ$ ramp. Drag the white dot at C to make the car longer or shorter, and watch $\\mathrm{BC} \\div \\mathrm{AC}$.',
+    teach: 'Drag the dot at C to three lengths.',
+    ask: 'As the 15° ramp gets longer or shorter, what happens to BC ÷ AC?',
+    answer: 'The legs change, but BC ÷ AC stays about 0.268 at every length: every 15° ramp has the same ratio.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.6);
+    S.T1 = S.T2 = S.eq = null;
+    ctx.say();
+    const n = 3;
+    S.cx = CAR.dragStart;
+    S.T = CH11.right(ctx.scene, { A: CAR.A, B: rB, C: rC }, { size: nameSize(ctx), sides: colored() });
+    S.T.mark('A', { color: K.teal, label: '15^\\circ', radius: ctx.narrow ? 28 : 40 });
+    const ro = (S.ro = CH11.readout(ctx.scene, [
+      { id: 'bc', tex: gBC, value: () => rB()[1] * CAR.ft, dp: 1, unit: ' ft' },
+      { id: 'ac', tex: lAC, value: () => S.cx * CAR.ft, dp: 1, unit: ' ft' },
+      { id: 'r', tex: `${gBC} \\div ${lAC}`, value: () => rB()[1] / S.cx, dp: 3, fixed: true },
+    ], { size: ctx.narrow ? 17 : 20 }));
+    const count = (seen) => `lengths: ${Math.min(n, seen.length)} of ${n}`;
+    const seen = (ctx.store.seen = ctx.store.seen || []);
+    S.counter = Text(count(seen), { space: 'hud', at: counterAt(ctx), size: ctx.narrow ? 14 : 16, color: K.muted, z: 30 });
+    const i = ins(ro.inset(), counterIns(ctx));
+    frameNow(ctx, FIG.union(CAR.dragBox, S.T.region(0.4, { insets: i })), i);
+    await ctx.play(S.T.show());
+    await ctx.play(AnimGroup([S.T.mark('A').show(), ro.show(), FadeIn(S.counter, { runTime: 0.4 })]));
+    const h = (S.handle = CH11.handle(ctx.scene, rC(), { id: 'C', label: '', project: rampTrack(), value: (p) => p[0], valueText: (p) => `the car is ${CH11.num(p[0] * CAR.ft)} feet long` }));
+    h.on('change', (e) => { S.cx = e.value; ctx.scene.requestRender(); });
+    h.on('release', (e) => {
+      const x = Math.round(e.value);
+      if (x !== CAR.dragStart && !seen.includes(x)) seen.push(x);
+      ctx.store.cx = e.value;
+      S.counter.setContent(count(seen));
+      if (seen.length >= n) say(ctx, DRAG_DONE[0], DRAG_DONE[1]);
+      ctx.poke();
+    });
+    if (ctx.rebuilding) {
+      if (ctx.store.cx !== undefined) { S.cx = ctx.store.cx; h.setDraft([S.cx, 0]); }
+      h.lock();
+      return;
+    }
+    await ctx.play(h.show());
+    await ctx.explore({ done: () => seen.length >= n });
+    h.lock();
+    await moveOn(ctx);
+  });
+
+  // the readout, counter and handle leave
+  function endDrag() {
+    const anim = AnimGroup([S.ro ? S.ro.hide() : Wait(0.01), fadeAll([S.counter], 0.4), S.handle ? S.handle.hide() : Wait(0.01)]);
+    S.ro = null; S.counter = null; S.handle = null;
+    return anim;
+  }
+
+  // ================================================================== naming the legs: opposite and adjacent
+  // on a phone the side labels sit close to the Back and Continue zones, so leave a little more room at the sides
+  const wider = (ctx, b, l, r) => (ctx.narrow ? [b[0] - l, b[1], b[2] + r, b[3]] : b);
+  // on a phone the frame hugs the triangle and its words (region() already keeps every word on screen), so the triangle is
+  // drawn as large as the width allows and the angle labels keep clear of the right-angle mark
+  const roleRegion = (ctx, i) => FIG.union(ctx.narrow ? [ROLE.A[0] - 0.2, ROLE.box[1], ROLE.C[0] + 0.2, ROLE.box[3]] : ROLE.box, S.T.region(0.5, { insets: i }));
+  beat('opposite-adjacent', {
+    learn: 'Name the legs from $\\angle A$. $\\mathrm{BC}$ is across from it: the *opposite* leg. $\\mathrm{AC}$ touches it: the *adjacent* leg (adjacent means next to).',
+    teach: 'Read the three words beside the sides.',
+    ask: 'Which leg is opposite ∠A, and which is adjacent to it?',
+    answer: 'BC is the opposite leg: it lies across the triangle from ∠A. AC is the adjacent leg: it is one of the sides of ∠A (adjacent means next to).',
+  }, async (ctx) => {
+    await wipe(ctx, 0.6);
+    S.T = null;
+    ctx.say();
+    S.T = CH11.right(ctx.scene, { A: ROLE.A, B: ROLE.B, C: ROLE.C }, { size: nameSize(ctx), sides: colored() });
+    S.T.mark('A', { color: K.teal, label: '35^\\circ', radius: ctx.narrow ? 24 : 36 });
+    // on a phone the triangle is small beside its six role words: a smaller 35° sits closer to A, clear of the mark at C
+    if (ctx.narrow) { const arc = S.T.mark('A').arcs[0]; arc.set({ size: 15, labelGap: 8 }); arc.parts.label.size = 15; }
+    S.roles = S.T.roles('A', { size: ctx.narrow ? 15 : 17 });
+    frameNow(ctx, roleRegion(ctx));
+    await ctx.play(S.T.show());
+    await ctx.play(S.T.mark('A').show());
+    await ctx.play(AnimGroup([flashSeg(ROLE.C, ROLE.B, K.gold), Write(S.roles.words.opposite, { runTime: 0.6 })]));
+    await ctx.play(AnimGroup([flashSeg(ROLE.A, ROLE.C, K.lav), Write(S.roles.words.adjacent, { runTime: 0.6 })]));
+    await ctx.play(Write(S.roles.words.hypotenuse, { runTime: 0.6 }));
+  });
+
+  beat('not-adjacent', {
+    learn: 'The hypotenuse touches $\\angle A$ too, but it isn’t a leg, so it is never called adjacent. It keeps its own name, the hypotenuse.',
+    teach: 'Watch the hypotenuse flash.',
+    ask: 'The hypotenuse also touches ∠A. Why isn’t it the adjacent leg?',
+    answer: 'It isn’t a leg at all: it is the side across from the right angle. Only the two legs are called opposite or adjacent.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([flashSeg(ROLE.A, ROLE.B, K.peri), Indicate(S.roles.words.hypotenuse, { scale: 1.3, runTime: 1 })]));
+    await ctx.play(S.T.mark('A').flash());
+  });
+
+  // the legs as W.choice items: a colored copy of each leg turns yellow when picked, over a wide hit band
+  function legChoice(ctx) {
+    const P = S.T.pts();
+    const mk = (id, a, b, color, label) => {
+      const mob = new PathMob([a, b], { stroke: color, width: 2, z: 7 });
+      const hit = new PathMob([a, b], { stroke: '#000000', strokeOpacity: 0, width: 30, hit: 'stroke', z: 30, attrs: { 'data-side': id } });
+      return { id, mob, hit, label };
+    };
+    const items = [mk('BC', P.B, P.C, K.gold, 'Leg BC'), mk('AC', P.A, P.C, K.lav, 'Leg AC')];
+    ctx.scene.add(...items.map((it) => it.mob));
+    S.legs = items;
+    return W.choice(ctx.scene, items);
+  }
+  const ROLE_SAY = {
+    AC: '$\\mathrm{AC}$: it lies across the triangle from $\\angle B$. $\\mathrm{BC}$ touches $\\angle B$, so it is the adjacent leg now.',
+    BC: '$\\mathrm{BC}$ touches $\\angle B$, so it is adjacent to it. The leg across the triangle from $\\angle B$ is $\\mathrm{AC}$.',
+  };
+  beat('roles-guess', {
+    learn: 'Now look from $\\angle B$, the pink angle. Which leg is opposite $\\angle B$? Tap that leg on the triangle.',
+    teach: 'Tap the leg across from the pink angle.',
+    ask: 'Looking from ∠B, which leg is the opposite one?',
+    answer: 'AC: it lies across the triangle from ∠B. BC touches ∠B, so from ∠B it is the adjacent leg; the roles of the legs swap.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.roles.hide());
+    S.T.mark('B', { color: K.pink, radius: ctx.narrow ? 20 : 30 });
+    await ctx.play(S.T.mark('B').show());
+    const w = (S.pick = legChoice(ctx));
+    const g = await ctx.ask(w, { default: 'AC' });
+    ctx.say(ROLE_SAY[g] || ROLE_SAY.AC, 'AC is opposite ∠B.');
+    // the truth: a blue line just under AC; a check mark beside a right pick
+    const P = S.T.pts();
+    S.truth = new PathMob([P.A, P.C], { stroke: K.truth, width: 2.5, z: 8 });
+    S.truth.addUpdater((m, sc) => { const d = 8 * (sc.uiScale || 1) / sc.cam.s; m.pts = [[P.A[0], P.A[1] - d], [P.C[0] - 0.3, P.C[1] - d]]; });
+    const shows = [Create(S.truth, { runTime: 0.6 })];
+    if (g === 'AC') { S.check = W.mark([(P.A[0] + P.C[0]) / 2, P.A[1]], true, { dy: 30 * ctx.uiScale }); shows.push(FadeIn(S.check, { runTime: 0.4 })); }
+    await ctx.play(AnimGroup(shows));
+    await ctx.play(flashSeg(P.A, P.C, K.lav));
+  });
+
+  const TAN_CARD = { name: 'Tangent', text: `In a right triangle, an acute angle’s tangent equals the opposite leg’s length divided by the adjacent leg’s length: $\\tan A = \\frac{${gBC}}{${lAC}}$.` };
+  beat('tangent-def', {
+    learn: 'Opposite leg over adjacent leg gets a name: it is the *tangent* of the angle. For $\\angle A$ we write $\\tan A$ (“tangent of A”).',
+    teach: 'Read the card.',
+    ask: 'In a right triangle, what is the tangent of angle A?',
+    answer: 'The opposite leg’s length divided by the adjacent leg’s length: tan A = BC/AC.',
+  }, async (ctx) => {
+    ctx.say();
+    const legs = S.legs || [];
+    await ctx.play(AnimGroup([fadeAll([S.truth, S.check, legs.map((it) => it.mob)], 0.4), S.T.mark('B').hide()]));
+    for (const it of legs) if (it.hit.scene) ctx.scene.remove(it.hit);
+    S.legs = S.truth = S.check = S.pick = null;
+    S.card = card(ctx, TAN_CARD);
+    const i = S.card.inset();
+    // made before the frame is measured, so the frame leaves room for the words
+    const words = S.roles.show();
+    await ctx.play(frame(ctx, roleRegion(ctx, i), i, 0.6));
+    await ctx.play(words);
+    await ctx.play(S.card.show());
+    await ctx.play(AnimGroup([flashSeg(ROLE.C, ROLE.B, K.gold), flashSeg(ROLE.A, ROLE.C, K.lav)]));
+  });
+
+  beat('tan-b', {
+    learn: 'From $\\angle B$ the legs trade roles, so $\\tan B = \\frac{AC}{BC}$: the same two legs, turned upside down.',
+    teach: 'Watch the legs trade places.',
+    ask: 'What is tan B in the same triangle?',
+    answer: 'tan B = AC/BC: from ∠B, AC is opposite and BC is adjacent. It is tan A turned upside down.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.card.hide());
+    S.card = null;
+    const q = (S.eq = eqsOf(ctx));
+    await ctx.play(frame(ctx, roleRegion(ctx, q.inset()), q.inset(), 0.6));
+    await ctx.play(q.add(`\\tan A = \\frac{${gBC}}{${lAC}}`, { id: 't' }).anim);
+    await ctx.play(AnimGroup([S.T.mark('A').hide(), S.T.mark('B').show()]));
+    await ctx.play(S.roles.set('B', { runTime: 1.2 }));
+    await ctx.play(q.replace('t', `\\tan B = \\frac{${lAC}}{${gBC}}`, { key: [['\\tan A', '\\tan B']], runTime: 1.4 }));
+  });
+
+  beat('trig-word', {
+    learn: 'The tangent belongs to *trigonometry*, which ties sides to angles. Its name joins the Greek for “triangle” and “measurement.”',
+    teach: 'Read the word and its two parts.',
+    ask: 'What does the word trigonometry mean?',
+    answer: 'It comes from Greek words for “triangle” and “measurement”: it measures triangles, tying their sides to their angles. The tangent is one of its ratios.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.6);
+    S.T = S.roles = S.eq = null;
+    ctx.say();
+    frameNow(ctx, [-6, -2.5, 6, 2.5]);
+    S.split = 0;
+    const big = ctx.narrow ? 32 : 44, small = ctx.narrow ? 16 : 20;
+    const off = () => (ctx.narrow ? 0.35 : 0.5) * S.split;
+    const parts = [Text('trigono', { at: () => [-off(), 0.5], align: 'right', size: big, color: K.white, z: 10 }),
+      Text('metry', { at: () => [off(), 0.5], align: 'left', size: big, color: K.white, z: 10 })];
+    const meanings = [Text('triangle', { at: () => [-off(), -0.7], align: 'right', size: small, color: K.muted, z: 10 }),
+      Text('measurement', { at: () => [off(), -0.7], align: 'left', size: small, color: K.muted, z: 10 })];
+    S.word = [...parts, ...meanings];
+    await ctx.play(LaggedStart(parts.map((m) => Write(m, { runTime: 0.6 })), { lagRatio: 0.6 }));
+    await ctx.wait(0.4);
+    await ctx.play(E.tween(S, { split: 1 }, { runTime: 0.8 }));
+    await ctx.play(LaggedStart(meanings.map((m) => FadeIn(m, { runTime: 0.5 })), { lagRatio: 0.6 }));
+  });
+
+  // ================================================================== exact tangents from the special triangles
+  const s45Region = (ctx, i) => FIG.union(FIG.S45.box, S.T.region(0.5, { insets: i }));
+  const s30Region = (ctx, i) => FIG.union(FIG.S30.box, S.T.region(0.5, { insets: i }));
+  const T45_OPTS = [{ id: 'one', text: '1' }, { id: 'half', text: '0.5' }, { id: 'root2', text: '\\sqrt{2}', tex: true }];
+  const T45_SAY = {
+    one: '1. Opposite over adjacent is $a \\div a$, and any number divided by itself is 1. So $\\tan 45^\\circ = 1$.',
+    half: 'The two legs are equal, so their ratio is 1, not 0.5: $\\tan 45^\\circ = 1$.',
+    root2: '$\\sqrt{2}$ compares the hypotenuse with a leg. The tangent compares the two legs, which are equal: $\\tan 45^\\circ = 1$.',
+  };
+  beat('tan45', {
+    learn: 'The isosceles right triangle has two equal legs, $a$ and ${a}\\text{,}$ and its hypotenuse is $a\\sqrt{2}$. What is $\\tan 45^\\circ$?',
+    teach: 'Tap 1, 0.5 or √2 below.',
+    ask: 'In an isosceles right triangle with legs a, what is tan 45°?',
+    answer: '1: the opposite and adjacent legs are both a, and a ÷ a = 1.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.6);
+    S.word = null;
+    ctx.say();
+    const P = FIG.S45;
+    S.T = CH11.right(ctx.scene, { A: P.A, B: P.B, C: P.C }, { size: nameSize(ctx), sides: colored({ BC: 'a', CA: 'a', AB: 'a\\sqrt{2}' }) });
+    S.T.mark('A', { color: K.teal, label: '45^\\circ', radius: 34 });
+    const w = (S.opts = options(ctx, T45_OPTS, { layout: 'row' }));
+    const q = (S.eq = eqsOf(ctx));
+    const i = ins({ bottom: w.inset().bottom }, q.inset());
+    frameNow(ctx, s45Region(ctx, i), i);
+    await ctx.play(S.T.show());
+    await ctx.play(S.T.mark('A').show());
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'one' });
+    ctx.say(T45_SAY[g] || T45_SAY.one, 'tan 45° = 1.');
+    await ctx.play(w.reveal('one'));
+    await ctx.play(q.add(`\\tan ${D45} = \\frac{${col(K.gold, 'a')}}{${col(K.lav, 'a')}}`, { id: 't45' }).anim);
+    await ctx.play(q.replace('t45', `\\tan ${D45} = 1`, { runTime: 1.2 }));
+  });
+
+  beat('tan30', {
+    learn: 'In the 30°-60° right triangle, the legs opposite and adjacent to $30^\\circ$ are $a$ and $a\\sqrt{3}$. Divide both by ${a}\\text{:}$ ${\\tan 30^\\circ = \\frac{1}{\\sqrt{3}}}\\text{,}$ about 0.577.',
+    teach: 'Watch the two a’s cancel.',
+    ask: 'What is tan 30°?',
+    answer: 'In a 30°-60° right triangle the leg opposite 30° is a and the leg adjacent to it is a√3, so tan 30° = a/(a√3) = 1/√3, about 0.577.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), S.eq.clear(), S.T.hide()]));
+    S.opts = null;
+    const P = FIG.S30;
+    S.T = CH11.right(ctx.scene, { A: P.A, B: P.B, C: P.C }, { size: nameSize(ctx), sides: colored({ BC: 'a', CA: 'a\\sqrt{3}', AB: '2a' }) });
+    S.T.mark('A', { color: K.teal, label: '30^\\circ', radius: 38 });
+    S.T.mark('B', { color: K.pink, label: '60^\\circ', radius: ctx.narrow ? 20 : 28 });
+    const q = S.eq;
+    await ctx.play(frame(ctx, s30Region(ctx, q.inset()), q.inset(), 0.6));
+    await ctx.play(S.T.show());
+    await ctx.play(AnimGroup([S.T.mark('A').show(), S.T.mark('B').show()]));
+    await ctx.play(q.add(`\\tan ${D30} = \\frac{${col(K.gold, 'a')}}{${col(K.lav, 'a\\sqrt{3}')}}`, { id: 't30' }).anim);
+    await ctx.play(q.replace('t30', `\\tan ${D30} = \\frac{${col(K.gold, '1')}}{${col(K.lav, '\\sqrt{3}')}}`, { runTime: 1.3 }));
+    await ctx.play(q.add('\\approx 0.577', { id: 't30b' }).anim);
+  });
+
+  beat('tan60', {
+    learn: 'From the $60^\\circ$ angle the legs trade roles: $\\tan 60^\\circ = \\frac{a\\sqrt{3}}{a} = \\sqrt{3}$, about 1.732. It is $\\tan 30^\\circ$ upside down.',
+    teach: 'Watch the a’s cancel again.',
+    ask: 'What is tan 60°?',
+    answer: 'From the 60° angle the leg a√3 is opposite and a is adjacent, so tan 60° = a√3/a = √3, about 1.732: tan 30° turned upside down.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.eq;
+    await ctx.play(S.T.mark('B').flash());
+    await ctx.play(AnimGroup([flashSeg(FIG.S30.A, FIG.S30.C, K.lav), flashSeg(FIG.S30.C, FIG.S30.B, K.gold)]));
+    await ctx.play(q.add(`\\tan ${D60} = \\frac{${col(K.lav, 'a\\sqrt{3}')}}{${col(K.gold, 'a')}}`, { id: 't60' }).anim);
+    await ctx.play(q.replace('t60', `\\tan ${D60} = ${col(K.lav, '\\sqrt{3}')}`, { runTime: 1.3 }));
+    await ctx.play(q.add('\\approx 1.732', { id: 't60b' }).anim);
+  });
+
+  // ---------------------------------------------------------------- drag B: a different angle, a different tangent
+  const turnTrack = () => CH11.onCircle(TURN.A, TURN.r, { from: TURN.from, to: TURN.to, snapDeg: 1 });
+  const tP = () => FIG.turnAt(S.th);
+  const tB = () => tP().B, tC = () => tP().C;
+  const turnRegion = (ctx, i) => FIG.union(TURN.box, S.T.region(0.4, { insets: i }));
+  const ANG_DONE = ['A bigger angle has a bigger tangent. It is 1 at $45^\\circ$, less below and more above, and it shoots up as the angle nears 90°.', 'Bigger angle, bigger tangent.'];
+  beat('drag-angle', {
+    learn: 'Now change the angle itself. Drag the white dot at B around and watch $\\tan A$. What happens as $\\measuredangle A$ grows?',
+    teach: 'Drag the dot at B to 3 angles, one over 45°.',
+    ask: 'As ∡A grows, what happens to tan A?',
+    answer: 'It grows: less than 1 below 45°, exactly 1 at 45°, more than 1 above, and it shoots up as the angle nears 90°. A different angle gives a different tangent.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.6);
+    S.T = S.eq = null;
+    ctx.say();
+    const n = 3;
+    S.th = TURN.start;
+    S.T = CH11.right(ctx.scene, { A: TURN.A, B: tB, C: tC }, { size: nameSize(ctx), sides: colored() });
+    S.T.mark('A', { color: K.teal, radius: 40 });
+    const ro = (S.ro = CH11.readout(ctx.scene, [
+      { id: 'deg', tex: '\\measuredangle A', value: () => S.th, dp: 0, unit: '°', color: K.teal },
+      { id: 'tan', tex: '\\tan A', value: () => FIG.tan(S.th), dp: 3, fixed: true },
+    ], { size: ctx.narrow ? 17 : 20 }));
+    const seen = (ctx.store.angles = ctx.store.angles || []);
+    const done = () => seen.length >= n && seen.some((d) => d > 45);
+    const count = () => (seen.length >= n && !done() ? `angles: ${n} of ${n}, now try one over 45°` : `angles: ${Math.min(n, seen.length)} of ${n}`);
+    S.counter = Text(count(), { space: 'hud', at: counterAt(ctx), size: ctx.narrow ? 14 : 16, color: K.muted, z: 30 });
+    const i = ins(ro.inset(), counterIns(ctx));
+    frameNow(ctx, turnRegion(ctx, i), i);
+    await ctx.play(S.T.show());
+    await ctx.play(AnimGroup([S.T.mark('A').show(), ro.show(), FadeIn(S.counter, { runTime: 0.4 })]));
+    const tr = turnTrack();
+    const h = (S.handle = CH11.handle(ctx.scene, tB(), { id: 'B', label: '', project: tr, value: (p) => tr.deg(p), valueText: (p) => `angle A is ${Math.round(tr.deg(p))} degrees` }));
+    h.on('change', (e) => { S.th = e.value; ctx.scene.requestRender(); });
+    h.on('release', (e) => {
+      const d = Math.round(e.value);
+      if (d !== TURN.start && !seen.includes(d)) seen.push(d);
+      ctx.store.th = e.value;
+      S.counter.setContent(count());
+      if (done()) say(ctx, ANG_DONE[0], ANG_DONE[1]);
+      ctx.poke();
+    });
+    if (ctx.rebuilding) {
+      if (ctx.store.th !== undefined) { S.th = ctx.store.th; h.setDraft(tB()); }
+      h.lock();
+      return;
+    }
+    await ctx.play(h.show());
+    await ctx.explore({ done });
+    h.lock();
+    await moveOn(ctx);
+  });
+
+  beat('table', {
+    learn: 'For other angles we use a table or a calculator; most values are rounded. $\\tan 15^\\circ$ is about 0.268. Near 90°, the tangent gets huge.',
+    teach: 'Watch the table scroll to 15°, then to 89°.',
+    ask: 'How do we find the tangent of an angle like 15°?',
+    answer: 'From a table (or a calculator): tan 15° ≈ 0.268. The values are rounded to three decimal places. Near 90° the tangent is huge: tan 89° ≈ 57.290.',
+  }, async (ctx) => {
+    ctx.say();
+    const tb = (S.table = tableOf(ctx));
+    S.T.mark('A', { label: (m) => `${Math.round(m)}^\\circ` });
+    const i = tb.inset();
+    await ctx.play(AnimGroup([endDrag(), tb.show(), frame(ctx, turnRegion(ctx, i), i, 0.8)]));
+    await ctx.play(AnimGroup([E.tween(S, { th: 15 }, { runTime: 1.2 }), tb.scrollTo(15, { runTime: 1.2 })]));
+    await ctx.play(tb.highlight(15, { kind: 'tan' }));
+    await ctx.wait(0.8);
+    await ctx.play(tb.scrollTo(89, { runTime: 2 }));
+    await ctx.play(tb.highlight(89, { kind: 'tan' }));
+  });
+
+  // ================================================================== the sun's angle of elevation: a shadow
+  const shRegion = (ctx, i) => FIG.union(SH.box, S.T.region(0.5, { insets: i }));
+  function sunMobs() {
+    const c = SH.sun, r = 0.42;
+    const rays = [];
+    for (let k = 0; k < 8; k++) { const f = (k / 8) * 2 * Math.PI; rays.push(new PathMob([[c[0] + 0.6 * Math.cos(f), c[1] + 0.6 * Math.sin(f)], [c[0] + 0.85 * Math.cos(f), c[1] + 0.85 * Math.sin(f)]], gray)); }
+    return [new PathMob(FIG.circle(c, r), Object.assign({ closed: true }, gray)), ...rays];
+  }
+  const ELEV_CARD = { name: 'Angle of elevation', text: 'The angle between the horizontal and your line of sight when you look up at something.' };
+  beat('elevation', {
+    learn: 'From the shadow’s tip, look up at the sun. The angle between the ground and your line of sight is the sun’s *angle of elevation*: $40^\\circ$.',
+    teach: 'Read the card.',
+    ask: 'What is an angle of elevation?',
+    answer: 'The angle between the horizontal and your line of sight when you look up at something; here, from the shadow’s tip up to the sun, it is 40°.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.6);
+    S.T = S.table = null;
+    ctx.say();
+    S.T = CH11.right(ctx.scene, { A: SH.A, B: SH.B, C: SH.C }, { names: false, size: nameSize(ctx), sides: colored({ BC: '70\\text{ in}' }) });
+    S.T.mark('A', { color: K.teal, label: '40^\\circ', radius: 42 });
+    S.card = card(ctx, ELEV_CARD);
+    const i = S.card.inset();
+    frameNow(ctx, shRegion(ctx, i), i);
+    S.ground = ground(SH.box[0], SH.box[2]);
+    S.person = stickMobs(SH.C, 3.5);
+    S.sun = sunMobs();
+    S.ray = new PathMob([SH.sun, SH.B], { stroke: K.muted, width: 1.5, dash: '6 5', z: 3 });
+    await ctx.play(AnimGroup([Create(S.ground, { runTime: 0.6 }), LaggedStart(S.person.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.3 })]));
+    await ctx.play(LaggedStart(S.sun.map((m) => Create(m, { runTime: 0.4 })), { lagRatio: 0.1 }));
+    await ctx.play(Create(S.ray, { runTime: 0.6 }));
+    await ctx.play(S.T.show());
+    await ctx.play(S.T.mark('A').show());
+    await ctx.play(S.card.show());
+  });
+
+  const SH_OPTS = [{ id: 'ox', text: '\\tan 40^\\circ = \\dfrac{70}{x}', tex: true }, { id: 'xo', text: '\\tan 40^\\circ = \\dfrac{x}{70}', tex: true }, { id: 'mul', text: 'x = 70 \\cdot \\tan 40^\\circ', tex: true }];
+  const SH_SAY = {
+    ox: 'Right: $\\tan 40^\\circ = \\frac{70}{x}$. The person, 70 inches, is opposite the angle, and the shadow is the leg adjacent to it.',
+    xo: 'That puts the adjacent leg on top. The tangent is opposite over adjacent: $\\tan 40^\\circ = \\frac{70}{x}$.',
+    mul: 'That would fit if the shadow were opposite the angle. It is adjacent, so $\\tan 40^\\circ = \\frac{70}{x}$.',
+  };
+  beat('shadow-guess', {
+    learn: 'A person 70 inches tall stands in sunlight; the sun’s angle of elevation is $40^\\circ$. Which equation finds the shadow’s length $x$?',
+    teach: 'Tap one of the three equations below.',
+    ask: 'A person 70 inches tall stands in sunlight; the sun’s angle of elevation is 40°. Which equation finds the shadow’s length x?',
+    answer: 'tan 40° = 70/x: the person (70 in) is the leg opposite the 40° angle, and the shadow x is the leg adjacent to it.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.card.hide());
+    S.card = null;
+    const w = (S.opts = options(ctx, SH_OPTS, { layout: ctx.narrow ? 'column' : 'row' }));
+    const i = { bottom: w.inset().bottom };
+    await ctx.play(AnimGroup([frame(ctx, shRegion(ctx, i), i, 0.6), relabel(S.T.side('CA'), 'x', K.lav)]));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'ox' });
+    ctx.say(SH_SAY[g] || SH_SAY.ox, 'tan 40° = 70/x.');
+    await ctx.play(w.reveal('ox'));
+    await ctx.play(AnimGroup([flashSeg(SH.C, SH.B, K.gold), flashSeg(SH.A, SH.C, K.lav)]));
+  });
+
+  beat('shadow-solve', {
+    learn: 'Multiply both sides by $x$ and divide both by $\\tan 40^\\circ$. Then $x$ stands alone: $x = \\frac{70}{\\tan 40^\\circ}$.',
+    teach: 'Watch x leave the fraction bar.',
+    ask: 'How do we get x by itself in tan 40° = 70/x?',
+    answer: 'Multiply both sides by x (x · tan 40° = 70), then divide both by tan 40°: x = 70/tan 40°.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.opts.hide());
+    S.opts = null;
+    const q = (S.eq = eqsBeside(ctx));
+    await ctx.play(frame(ctx, shRegion(ctx, q.inset()), q.inset(), 0.6));
+    await ctx.play(q.add(`\\tan ${D40} = \\frac{${col(K.gold, '70')}}{${Lx}}`, { id: 's' }).anim);
+    await ctx.play(q.replace('s', `${Lx} = \\frac{${col(K.gold, '70')}}{\\tan ${D40}}`, { runTime: 1.4 }));
+  });
+
+  beat('shadow-divide', {
+    learn: 'The table gives $\\tan 40^\\circ$ as 0.839. So $x$ is $70 \\div 0.839$, about 83: the shadow is about 83 inches long.',
+    teach: 'Watch 0.839 fly in from the table.',
+    ask: 'How long is the shadow?',
+    answer: 'tan 40° ≈ 0.839 (from the table), so x = 70 ÷ 0.839 ≈ 83: about 83 inches.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.eq, tb = (S.table = tableOf(ctx));
+    const i = ins(q.inset(), tb.inset());
+    await ctx.play(AnimGroup([tb.show(), frame(ctx, shRegion(ctx, i), i, 0.6)]));
+    await ctx.play(tb.scrollTo(40, { runTime: 1 }));
+    await ctx.play(tb.highlight(40, { kind: 'tan' }));
+    await ctx.play(q.replace('s', `${Lx} \\approx \\frac{${col(K.gold, '70')}}{0.839}`, { extra: [tb.cell('tan', 40)], key: [[`\\tan ${D40}`, null]], runTime: 1.4 }));
+    await ctx.play(q.add('\\approx 83', { id: 's2' }).anim);
+    await ctx.play(relabel(S.T.side('CA'), '\\approx 83\\text{ in}', K.lav));
+  });
+
+  // ================================================================== the table backward: the sun over the palm tree
+  const palmRegion = (ctx, i) => FIG.union(PALM.box, S.T.region(0.5, { insets: i }));
+  const PALM_OPTS = [{ id: 'a35', text: '35°' }, { id: 'a55', text: '55°' }, { id: 'a70', text: '70°' }];
+  const PALM_SAY = {
+    a35: 'About 35°: $\\tan A = 21 \\div 30 = 0.700$, and in the table 0.700 belongs to 35°.',
+    a55: '55° is the angle at the treetop. At the shadow’s tip, $\\tan A = 21 \\div 30 = 0.700$, and 0.700 belongs to 35°.',
+    a70: '0.700 is the tangent, not the angle. Look 0.700 up in the tangent column: it sits beside 35°.',
+  };
+  function palmMobs() {
+    const p = FIG.palm(PALM.C, PALM.B[1]);
+    return [new PathMob(p.trunk, Object.assign({ closed: true }, gray)), ...p.fronds.map((f) => new PathMob(f, gray))];
+  }
+  beat('palm-guess', {
+    learn: 'A 21-foot palm tree throws a 30-foot shadow on level ground. What is the sun’s angle of elevation?',
+    teach: 'Tap 35°, 55° or 70° below.',
+    ask: 'A 21-foot palm tree throws a 30-foot shadow. What is the sun’s angle of elevation?',
+    answer: 'About 35°: tan A = 21/30 = 0.700, and in the table 0.700 belongs to 35°.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.6);
+    S.T = S.eq = S.table = S.ground = S.person = S.sun = S.ray = null;
+    ctx.say();
+    S.T = CH11.right(ctx.scene, { A: PALM.A, B: PALM.B, C: PALM.C }, { names: { B: false, C: false }, size: nameSize(ctx), sides: colored({ BC: '21\\text{ ft}', CA: '30\\text{ ft}' }) });
+    S.T.mark('A', { color: K.teal, label: '?', radius: ctx.narrow ? 30 : 42 });
+    const w = (S.opts = options(ctx, PALM_OPTS, { layout: 'row' }));
+    const i = { bottom: w.inset().bottom };
+    frameNow(ctx, palmRegion(ctx, i), i);
+    const g0 = new PathMob([[PALM.box[0], 0], [PALM.box[2], 0]], { stroke: K.muted, width: 1.5, z: 2 });
+    const sun = new PathMob(FIG.circle(PALM.sun, 0.35), Object.assign({ closed: true }, gray));
+    const ray = new PathMob([PALM.sun, PALM.B], { stroke: K.muted, width: 1.5, dash: '6 5', z: 3 });
+    const tree = palmMobs();
+    S.scene = [g0, sun, ray, ...tree];
+    await ctx.play(AnimGroup([Create(g0, { runTime: 0.6 }), LaggedStart(tree.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.2 })]));
+    await ctx.play(AnimGroup([Create(sun, { runTime: 0.6 }), Create(ray, { runTime: 0.6 })]));
+    await ctx.play(S.T.show());
+    await ctx.play(S.T.mark('A').show());
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'a35' });
+    ctx.say(PALM_SAY[g] || PALM_SAY.a35, 'About 35°.');
+    await ctx.play(w.reveal('a35'));
+    await ctx.play(S.T.mark('A').flash());
+  });
+
+  beat('backward', {
+    learn: 'The table works backward too: find the tangent in its column, then read the angle beside it. 0.700 sits beside 35°.',
+    teach: 'Watch the table find 0.700.',
+    ask: 'How do we find an angle when we know its tangent?',
+    answer: 'Look in the tangent column for the value (or the closest one) and read the angle in the same row: 0.700 belongs to 35°, so the sun is 35° up.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.opts.hide());
+    S.opts = null;
+    const q = (S.eq = eqsBeside(ctx)), tb = (S.table = tableOf(ctx));
+    const i = ins(q.inset(), tb.inset());
+    await ctx.play(AnimGroup([tb.show(), frame(ctx, palmRegion(ctx, i), i, 0.6)]));
+    await ctx.play(q.add(`\\tan A = \\frac{${col(K.gold, '21')}}{${col(K.lav, '30')}}`, { id: 'm' }).anim);
+    await ctx.play(q.replace('m', `\\tan A = 0.700`, { runTime: 1.2 }));
+    await ctx.play(tb.scrollTo(35, { runTime: 1.2 }));
+    await ctx.play(tb.highlight(35, { kind: 'tan' }));
+    await ctx.play(q.add(`\\measuredangle ${tA} \\approx ${col(K.teal, '35^\\circ')}`, { id: 'm2' }).anim);
+    S.T.mark('A', { label: '35^\\circ' });
+    await ctx.play(S.T.mark('A').flash());
+  });
+
+  // ================================================================== your turn: the street
+  const stRegion = (ctx, i) => FIG.union(wider(ctx, ST.box, 0, 2.6), S.T.region(0.5, { insets: i }));
+  function street(ctx, labels) {
+    const T = CH11.right(ctx.scene, { A: ST.A, B: ST.B, C: ST.C }, {
+      names: false, size: nameSize(ctx),
+      sides: { BC: { color: K.gold, label: labels.BC, dash: [6, 5] }, CA: { color: K.lav, label: '120\\text{ m}', dash: [6, 5] }, AB: { color: K.peri } },
+    });
+    T.mark('A', { color: K.teal, label: '15^\\circ', radius: 44 });
+    return T;
+  }
+  const YT_OPTS = [{ id: 'h32', text: 'about 32 m' }, { id: 'h40', text: '40 m' }, { id: 'h448', text: 'about 448 m' }];
+  const YT_SAY = {
+    h32: 'Yes, about 32 m. The rise is opposite $15^\\circ$ and 120 meters is adjacent to it: rise = $120 \\cdot \\tan 15^\\circ$, or $120 \\cdot 0.268$.',
+    h40: '40 m treats $15^\\circ$ as a third of 45°, but tangents don’t grow in step with angles: rise = $120 \\cdot 0.268$, about 32 m.',
+    h448: '448 m divides by $\\tan 15^\\circ$. Here the unknown is on top: $\\tan 15^\\circ$ = rise ÷ 120, so rise = $120 \\cdot 0.268$, about 32 m.',
+  };
+  beat('your-turn', {
+    learn: 'Your turn. A street climbs at $15^\\circ$. Measured level, it runs 120 meters. How much higher is its top end?',
+    teach: 'Tap one of the three heights below.',
+    ask: 'A street rises at 15° over a level distance of 120 meters. How high does it rise?',
+    answer: 'About 32 m: the rise is opposite the 15° angle and the 120 m is adjacent to it, so rise = 120 · tan 15° ≈ 120 · 0.268 ≈ 32.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.6);
+    S.T = S.eq = S.table = S.scene = null;
+    ctx.say();
+    S.T = street(ctx, { BC: '?' });
+    const w = (S.opts = options(ctx, YT_OPTS, { markWrong: true }));
+    const i = { bottom: w.inset().bottom };
+    frameNow(ctx, stRegion(ctx, i), i);
+    S.road = ground(ST.box[0], ST.box[2]);
+    await ctx.play(Create(S.road, { runTime: 0.6 }));
+    await ctx.play(S.T.show());
+    await ctx.play(S.T.mark('A').show());
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'h32' });
+    ctx.say(YT_SAY[g] || YT_SAY.h32, 'The street rises about 32 m.');
+    await ctx.play(w.reveal('h32'));
+    // the leg the answer is about; the pause also keeps a quick second tap on Continue from reading as a double-click
+    await ctx.play(AnimGroup([flashSeg(ST.C, ST.B, K.gold), Indicate(S.T.side('BC').label, { scale: 1.5, runTime: 1.2 })]));
+    await ctx.wait(1.5);
+  });
+
+  beat('your-turn-why', {
+    learn: 'Why not 40? At $45^\\circ$ the rise would be all 120 m ($\\tan 45^\\circ = 1$). But a third of the angle isn’t a third of the tangent: 0.268, not 0.333.',
+    teach: 'Compare tan 45° and tan 15° in the table.',
+    ask: 'Why isn’t the rise 40 meters, a third of 120?',
+    answer: 'At 45° the rise would equal the 120 m (tan 45° = 1), and 40 is a third of that. But tangents don’t grow in step with angles: a third of tan 45° is 0.333, while tan 15° is only 0.268.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.opts.hide());
+    S.opts = null;
+    const q = (S.eq = eqsBeside(ctx)), tb = (S.table = tableOf(ctx));
+    const i = ins(q.inset(), tb.inset());
+    await ctx.play(AnimGroup([tb.show(), frame(ctx, stRegion(ctx, i), i, 0.6)]));
+    await ctx.play(tb.scrollTo(45, { runTime: 1 }));
+    await ctx.play(tb.highlight(45, { kind: 'tan' }));
+    const third = q.add(`\\tan ${D15} \\overset{?}{=} \\tfrac{1}{3} \\tan ${D45} \\approx 0.333`, { id: 'w1', color: K.muted });
+    await ctx.play(third.anim);
+    await ctx.play(tb.scrollTo(15, { runTime: 1 }));
+    await ctx.play(tb.highlight(15, { kind: 'tan' }));
+    await ctx.play(q.add(`\\tan ${D15} \\approx 0.268`, { id: 'w2' }).anim);
+    // the third is struck through: a white line across the gray line
+    const r = q.rect('w1');
+    S.strike = new PathMob([[r.x - 4, r.y + r.h * 0.55], [r.x + r.w + 4, r.y + r.h * 0.45]], { space: 'hud', stroke: K.white, width: 2, z: 41 });
+    await ctx.play(Create(S.strike, { runTime: 0.5 }));
+  });
+
+  beat('your-turn-solve', {
+    learn: 'The rise $h$ is opposite $15^\\circ$ and the 120 meters is adjacent to it: $\\tan 15^\\circ = \\frac{h}{120}$. Multiply both sides by 120.',
+    teach: 'Watch 120 leave the fraction bar.',
+    ask: 'How do we find the rise h?',
+    answer: 'tan 15° = h/120; multiplying both sides by 120 gives h = 120 · tan 15° ≈ 120 · 0.268 ≈ 32 meters.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.eq;
+    await ctx.play(AnimGroup([q.clear(), fadeAll([S.strike], 0.4), relabel(S.T.side('BC'), 'h', K.gold)]));
+    S.strike = null;
+    await ctx.play(q.add(`\\tan ${D15} = \\frac{${Gh}}{${col(K.lav, '120')}}`, { id: 'y' }).anim);
+    await ctx.play(q.replace('y', `${Gh} = ${col(K.lav, '120')} \\cdot \\tan ${D15}`, { runTime: 1.4 }));
+    await ctx.play(q.add(`\\approx 120 \\cdot 0.268 \\approx 32`, { id: 'y2' }).anim);
+    await ctx.play(relabel(S.T.side('BC'), '\\approx 32\\text{ m}', K.gold));
+    // the longer label needs its own room beside the table
+    const i = ins(q.inset(), S.table.inset());
+    await ctx.play(frame(ctx, stRegion(ctx, i), i, 0.5));
+  });
+
+  // ================================================================== the hook resolved
+  const BACK_SAY = {
+    l52: 'About 52 feet. A gentle $15^\\circ$ ramp needs a car almost four times as long as it is high.',
+    l14: '14 feet would be a 45° ramp, where the legs are equal. At $15^\\circ$ the car must be about 52 feet long.',
+    l24: '24 feet would be a 30° ramp. At $15^\\circ$, gentler still, the car must be about 52 feet long.',
+  };
+  beat('resolve', {
+    learn: 'Back to the end car. Its height is opposite the $15^\\circ$ angle and its length $x$ is adjacent to it: $\\tan 15^\\circ = \\frac{14}{x}$, so $x = 14 \\div 0.268$.',
+    teach: 'Watch x leave the fraction bar.',
+    ask: 'How long must the end car be? How did your guess compare?',
+    answer: 'tan 15° = 14/x, so x = 14/tan 15° ≈ 14 ÷ 0.268 ≈ 52 feet: a gentle 15° ramp needs a car almost four times as long as it is high.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.6);
+    S.T = S.eq = S.table = S.road = null;
+    ctx.say();
+    const q = (S.eq = eqsOf(ctx));
+    const w = (S.opts = options(ctx, LEN_OPTS, { layout: 'row' }));
+    w.setDraft(S.lenGuess); w.lock();
+    S.T = carTriangle(ctx, { BC: '14\\text{ ft}', CA: 'x' });
+    S.T.mark('A', { color: K.teal, label: '15^\\circ', radius: 40 });
+    S.wheels = carWheels();
+    const i = ins(q.inset(), { bottom: w.inset().bottom });
+    frameNow(ctx, carRegion(ctx, i), i);
+    await ctx.play(AnimGroup([S.T.show(), FadeIn(S.wheels, { runTime: 0.6 })]));
+    await ctx.play(S.T.mark('A').show());
+    await ctx.play(q.add(`\\tan ${D15} = \\frac{${col(K.gold, '14')}}{${Lx}}`, { id: 'z' }).anim);
+    await ctx.play(q.replace('z', `${Lx} = \\frac{${col(K.gold, '14')}}{\\tan ${D15}}`, { runTime: 1.4 }));
+    await ctx.play(q.add(`\\approx \\frac{${col(K.gold, '14')}}{0.268} \\approx 52`, { id: 'z2' }).anim);
+    await ctx.play(relabel(S.T.side('CA'), '\\approx 52\\text{ ft}', K.lav));
+    await ctx.play(w.show());
+    ctx.say(BACK_SAY[S.lenGuess] || BACK_SAY.l52, 'The end car is about 52 feet long.');
+    await ctx.play(w.reveal('l52'));
+  });
+
+  // ================================================================== takeaway and teaser
+  const KEEP = [
+    `In a right triangle, $\\tan A = \\dfrac{\\text{opposite leg}}{\\text{adjacent leg}}$ for an acute angle $A$.`,
+    'It depends only on the angle, not on the triangle’s size.',
+    'Know one leg and an angle? The tangent finds the other leg, and a table finds an angle from its tangent.',
+  ];
+  beat('takeaway', {
+    learn: 'Keep this: in a right triangle, opposite leg ÷ adjacent leg depends only on the acute angle. That ratio is the angle’s tangent.',
+    teach: 'Read the three lines on screen.',
+    ask: 'What are the three things to keep from this lesson?',
+    answer: 'tan A = opposite leg ÷ adjacent leg; it depends only on the angle, not on the size of the triangle; so one leg and an angle give the other leg, and a table turns a tangent back into an angle.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.6);
+    S.T = S.eq = S.opts = S.wheels = null;
+    ctx.say();
+    S.keep = CH6.keep(ctx, KEEP);
+    await ctx.play(S.keep.show({ lag: 0.7 }));
+  });
+
+  beat('teaser', {
+    learn: 'Next: a kite flies on 500 feet of string. We know the string, the hypotenuse, not a leg. Which ratio finds the kite’s height?',
+    teach: 'Next: the sine and cosine ratios.',
+    ask: 'A kite flies on 500 feet of string. What do we know, and what is missing?',
+    answer: 'We know the hypotenuse (the string), not a leg, so the tangent alone won’t do; the next lesson brings two more ratios that use the hypotenuse.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.6);
+    S.keep = null;
+    ctx.say();
+    const KT = FIG.KITE;
+    frameNow(ctx, KT.box);
+    const g0 = new PathMob([[KT.box[0], KT.ground], [KT.box[2], KT.ground]], { stroke: K.muted, width: 1.5, z: 2 });
+    const flier = stickMobs(KT.foot, 1.7);
+    const string = new PathMob([KT.hand, KT.kite], { stroke: K.muted, width: 1.5, z: 3 });
+    const kite = new PathMob(FIG.kiteShape(KT.kite), { closed: true, stroke: K.muted, width: 2, z: 4, style: { fill: K.muted, fillOpacity: 0.15 } });
+    const tail = new PathMob(KT.tail, { stroke: K.muted, width: 1.5, z: 4 });
+    const lab = Text('500 ft', { at: FIG.lerpP(KT.hand, KT.kite, 0.5), size: ctx.narrow ? 14 : 17, color: K.muted, z: 5, dx: -30 * ctx.uiScale, dy: -14 * ctx.uiScale });
+    S.kite = [g0, ...flier, string, kite, tail, lab];
+    await ctx.play(AnimGroup([Create(g0, { runTime: 0.6 }), LaggedStart(flier.map((m) => Create(m, { runTime: 0.4 })), { lagRatio: 0.3 })]));
+    await ctx.play(Create(string, { runTime: 1 }));
+    await ctx.play(AnimGroup([Create(kite, { runTime: 0.6 }), Create(tail, { runTime: 0.6 })]));
+    await ctx.play(Write(lab, { runTime: 0.6 }));
+  });
+
+  root.LESSON = {
+    title: 'The Tangent Ratio', beats,
+    tint: [['15^\\circ', K.teal, 'tex'], ['35^\\circ', K.teal, 'tex'], ['40^\\circ', K.teal, 'tex'], ['45^\\circ', K.teal, 'tex'], ['30^\\circ', K.teal, 'tex'],
+      ['60^\\circ', K.pink, 'tex'], ['\\angle A', K.teal, 'tex'], ['\\angle D', K.teal, 'tex'], ['\\measuredangle A', K.teal, 'tex'], ['\\angle B', K.pink, 'tex'],
+      ['BC', K.gold, 'tex'], ['EF', K.gold, 'tex'], ['AC', K.lav, 'tex'], ['DF', K.lav, 'tex'], ['x', K.lav, 'tex'], ['h', K.gold, 'tex'],
+      ['14 feet', K.gold, 'text'], ['70 inches', K.gold, 'text'], ['7 feet', K.gold, 'text'], ['45 feet', K.lav, 'text'], ['120 meters', K.lav, 'text']],
+  };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the end car of the opening, drawn to
+// scale: the leg AC along the track lavender, the 14-foot leg BC gold, the hypotenuse periwinkle, the 15° angle at A teal.
+// The words "opposite" and "adjacent" appear on the legs and fly into the formula; then two smaller 15° ramps inside the
+// car (faint gold legs) show that the ratio does not care about size, and tan 15° = 14 ÷ 52 ≈ 0.268 closes the figure.
+(function () {
+  const sp = (c, s) => `<span class="c-${c}">${s}</span>`, it = (s) => `<i>${s}</i>`;
+  const fly = (n, s) => `<span data-fly="${n}">${s}</span>`;
+  const frac = (a, b) => `<span class="s-frac"><span>${a}</span><span>${b}</span></span>`;
+  const GOLD = '#F0AC5F', TEAL = '#5CD0B3', LAV = '#C08CE8', PERI = '#8C93F5', GRAY = '#888888', WHITE = '#FFFFFF';
+  const T15 = Math.tan(15 * Math.PI / 180);
+  // A the low end, C the right angle, B the top of the ramp (BC = AC · tan 15°)
+  const A = [30, 232], C = [370, 232], B = [370, +(232 - 340 * T15).toFixed(1)];
+  const leg = (x) => `M${x} ${A[1]} V${+(A[1] - (x - A[0]) * T15).toFixed(1)}`;
+  const arcEnd = [+(A[0] + 40 * Math.cos(15 * Math.PI / 180)).toFixed(1), +(A[1] - 40 * Math.sin(15 * Math.PI / 180)).toFixed(1)];
+  const seg = (name, p, q, col, w = 3.5) => `<path data-a="${name}" pathLength="1" d="M${p} L${q}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
+  const tri = (a, c, b) => `<path d="M${a} L${c}" stroke="${LAV}"/><path d="M${c} L${b}" stroke="${GOLD}"/><path d="M${a} L${b}" stroke="${PERI}"/>`;
+  window.LESSON_SUMMARY = {
+    key: `tan ${sp('teal', it('A'))} = ${frac(fly('opp', sp('gold', 'opposite')), fly('adj', sp('lav', 'adjacent')))} = ${frac(sp('gold', 'BC'), sp('lav', 'AC'))}`,
+    keep: [
+      `In a right triangle, the tangent of an acute angle is the ${sp('gold', 'opposite leg')} divided by the ${sp('lav', 'adjacent leg')}. The hypotenuse is not in it. Seen from the other acute angle the legs trade roles, so tan <i>B</i> = ${sp('lav', 'AC')} ÷ ${sp('gold', 'BC')}.`,
+      `Right triangles with the same acute angle are similar (A.A.), so the ratio depends only on the angle, not the size: every ${sp('teal', '35°')} triangle gives 0.700, every ${sp('teal', '15°')} ramp 0.268.`,
+      `Know an angle and one leg, and the tangent finds the other leg: tan ${sp('teal', '15°')} = ${sp('gold', '14')} ÷ ${sp('lav', '<i>x</i>')}, so the end car is ${sp('gold', '14')} ÷ 0.268, about ${sp('lav', '52 feet')} long.`,
+      `Know both legs, and the table works backward: the palm tree gives ${sp('gold', '21')} ÷ ${sp('lav', '30')} = 0.700, which sits beside ${sp('teal', '35°')}, so the sun is about ${sp('teal', '35°')} up.`,
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `${seg('base', A, C, LAV)}
+        <g data-a="wheels"><circle cx="95" cy="247" r="7" stroke="${GRAY}" stroke-width="2" fill="none"/><circle cx="305" cy="247" r="7" stroke="${GRAY}" stroke-width="2" fill="none"/></g>
+        ${seg('bc', C, B, GOLD)}
+        <path data-a="sq" d="M${C[0] - 14} ${C[1]} V${C[1] - 14} H${C[0]}" stroke="${WHITE}" stroke-width="1.5" fill="none"/>
+        <text data-a="bcL" x="382" y="215" fill="${GOLD}" style="font-size:16px">14 ft</text>
+        ${seg('hyp', A, B, PERI)}
+        <g data-a="ang"><path d="M${A[0] + 40} ${A[1]} A40 40 0 0 0 ${arcEnd}" stroke="${TEAL}" stroke-width="2" fill="none"/><text x="76" y="229" fill="${TEAL}" style="font-size:14px">15°</text></g>
+        <text data-a="oppL" x="382" y="190" fill="${GOLD}"><tspan data-fly-src="opp">opposite</tspan></text>
+        <text data-a="adjL" x="200" y="272" text-anchor="middle" fill="${LAV}"><tspan data-fly-src="adj">adjacent</tspan></text>
+        <text data-a="hypL" x="190" y="170" text-anchor="middle" fill="${WHITE}" transform="rotate(-15 190 170)" style="font-size:15px">hypotenuse</text>
+        <path data-a="inner" pathLength="1" d="${leg(150)}" stroke="${GOLD}" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <path data-a="inner" pathLength="1" d="${leg(260)}" stroke="${GOLD}" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <text data-a="lenL" x="200" y="293" text-anchor="middle" fill="${LAV}" style="font-size:16px">≈ 52 ft</text>
+        <text data-a="ratio" x="30" y="62" fill="${WHITE}" style="font-size:22px">tan <tspan fill="${TEAL}">15°</tspan> = <tspan fill="${GOLD}">14</tspan> ÷ <tspan fill="${LAV}">52</tspan> ≈ 0.268</text>
+        <text data-a="sizeL" x="30" y="92" fill="${GRAY}" style="font-size:17px">same ratio for every 15° ramp</text>`,
+      steps: [
+        ['base', 'draw', 0, 500], ['wheels', 'pop', 300, 300], ['bc', 'draw', 500, 400], ['bcL', 'fade', 800, 250], ['sq', 'fade', 850, 200],
+        ['hyp', 'draw', 950, 500], ['ang', 'fade', 1300, 300], ['oppL', 'fade', 1550, 300], ['adjL', 'fade', 1700, 300], ['hypL', 'fade', 1850, 250],
+        ['inner', 'draw', 2050, 400], ['lenL', 'fade', 2200, 250], ['ratio', 'fade', 2400, 350], ['sizeL', 'fade', 2650, 300],
+      ],
+      end: 3000,
+    },
+    strip: [
+      { svg: tri([4, 38], [56, 38], [56, 8]), value: '≈ 0.577', label: 'tan 30°, under 1', beat: 'tan30' },
+      { svg: tri([13, 39], [49, 39], [49, 3]), value: '1', label: 'tan 45°, equal legs', beat: 'tan45' },
+      { svg: tri([21, 39], [41, 39], [41, 4]), value: '≈ 1.732', label: 'tan 60°, over 1', beat: 'tan60' },
+      { svg: tri([29, 40], [32, 40], [32, 1]), value: '≈ 57.29', label: 'tan 89°, huge', beat: 'table' },
+    ],
+    parts: [
+      { title: 'Two trains, one track', beat: 'train-collision', still: 'end-car-triangle' },
+      { title: 'Same angle, same ratio', beat: 'idea-guess', still: 'same-ratio' },
+      { title: 'Opposite over adjacent', beat: 'opposite-adjacent', still: 'tangent-def' },
+      { title: 'Exact tangents at 45°, 30°, 60°', beat: 'tan45', still: 'tan60' },
+      { title: 'Bigger angle, bigger tangent', beat: 'drag-angle', still: 'table' },
+      { title: 'A shadow from the sun’s angle', beat: 'elevation', still: 'shadow-divide' },
+      { title: 'From a tangent back to an angle', beat: 'palm-guess', still: 'backward' },
+      { title: 'Your turn: the street', beat: 'your-turn', still: 'your-turn-solve' },
+    ],
+    guesses: [
+      { beat: 'length-guess', q: 'The end car’s length', opts: { l14: '14 ft', l24: '24 ft', l52: '52 ft' }, right: 'l52', see: 'resolve' },
+      { beat: 'idea-guess', q: 'Two right triangles with 35°: similar?', opts: { yes: 'Yes, always', same: 'Only if the same size', no: 'Not always' }, right: 'yes' },
+      { beat: 'roles-guess', q: 'The leg opposite ∠B', opts: { BC: 'Leg BC', AC: 'Leg AC' }, right: 'AC' },
+      { beat: 'tan45', q: 'tan 45° in an isosceles right triangle', opts: { one: '1', half: '0.5', root2: '√2' }, right: 'one' },
+      { beat: 'shadow-guess', q: 'The equation for the shadow x', opts: { ox: 'tan 40° = 70/x', xo: 'tan 40° = x/70', mul: 'x = 70 · tan 40°' }, right: 'ox' },
+      { beat: 'palm-guess', q: 'The sun’s angle over the palm tree', opts: { a35: '35°', a55: '55°', a70: '70°' }, right: 'a35', see: 'backward' },
+      { beat: 'your-turn', q: 'Your turn: how high the street rises', opts: { h32: 'about 32 m', h40: '40 m', h448: 'about 448 m' }, right: 'h32', see: 'your-turn-why' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"train-collision":"data:image/jpeg;base64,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",
+"idea-guess":"data:image/jpeg;base64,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",
+"opposite-adjacent":"data:image/jpeg;base64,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VO06p2nVO06p2nVO06p2nVO06p2nVO06p2nVKwgB7MwXpHp6PzO+b/YbJAHdFUOhSqE+ctxoGJLLSECUHd4bGl1XMxLxGrSHHhTMI6NUwfnb7Dvm+avz6R6ej8zvm+KVIj/xQCjTpEQCJsYCtBERpKYLQL8fzQq0Xp/BDTKGxhJ2CAB8A/4qliXkltBrS/4WAUadIJFBo1lXBN0LWX/iKgrwgKALWKKUXEslsONIJFBo1iUBE2M75vmr8+keno/M79viCK7Td43reRVaropbJjjF/nvBFXjxsb4cYBajKvi66yotEOdjba7+IOkZe3XtZ7uYq1DnFCB9XuqXnBUireeJgmk2NOYa1Wdx5wVlXLUbY1znqIi8h6rKuPhzzDgGgS8/7UAFRb+Q+YOqO4Wa9RwuFKFpXUwczCqgW3jbruTlAw0yC3dFj+mPFyhb47df3lIxtU1dvCVjCghph272yotnlYzVyZclZlFgMvXWLttIuKGxTpC1k0Ws2y3wY+Jg03jQ5Vkbi/ty127WhVhdjOGrhYaqQ6GddNGa9OAt0TNtvD8xSBQrXIn1MldgQGw1LjNwSGmF2wN7tmN0sSiguh2N/NRgKdktciOfzHDWoKreJelJyYMINkLUvhdlRJYlWpNg5zaJGXwP9mr8+keno/M75v8ATRlkOYtt1aY1jj81kPHPU23B857EsNDXePiCKIrNs/LBjWYVpqZRpld9qmfJTSa4ONECO1dg6l78VpHOEzc31hEzlC0bML5Ho0bA3tbfqWagaVurqs8IhgFrKGlWvYg5hrhNfT/YI2A1UWtQGKXo2/Qy/H0unJWWa/Pp983zV+fSPT0fma7fFxnGcpxnKcZynGcpxnKcZynGcpxnKcZynGcpxnKcFiZqUbVscM4LOInEQ5Ua0btP9nES0oaxqX7oB+CcZynGcpxnKcZymVd4krdUAut2JxnKcZynGcpxnKcZynGcpxnKcZynGcpxnKa7fFxmr8+kep53PO553PO553PO553PO553PO553PO553PO553PO553PO553PO553PO553PO553PO553PO553PO553PO553PO553PO553PO/TJ//9oADAMBAAIAAwAAABAAAAAAAAAAAAAAAAAAAAAAAAAAABABQAAAAAAAAAAAAAAAABSgAAAAAAAAABQAAAAAAAAAAAAAAAAaoAAAAAAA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",
+"tan45":"data:image/jpeg;base64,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",
+"drag-angle":"data:image/jpeg;base64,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",
+"elevation":"data:image/jpeg;base64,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",
+"palm-guess":"data:image/jpeg;base64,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",
+"your-turn":"data:image/jpeg;base64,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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "The Tangent Ratio": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'In a right triangle, the leg opposite an acute angle divided by the leg next to it depends only on the angle, not on the triangle’s size: two right triangles with an equal acute angle are similar (A.A.), so their legs are in the same ratio. That ratio is the angle’s tangent, tan A = BC/AC. With a table of tangents, one leg and an angle give the other leg (the 1895 train’s end car: 14 ÷ tan 15° ≈ 14 ÷ 0.268 ≈ 52 feet), and a tangent gives back the angle.',
+      time: 'About 16–18 minutes in teaching mode, with a minute for each prediction and the two drags. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'The train that rides over another', beats: ['train-collision', 'ramp-car', 'end-car-triangle', 'length-guess'],
+        how: 'In 1895 a way out of train collisions was patented: the end cars of one train have slanted rails on top, so the other train runs up one, along rails over the roofs, and down the far end. The end car is nearly a right triangle: its ramp must reach the other cars’ roofs, 14 feet up, rising at 15°. The class guesses its length (14, 24 or 52 feet); the guess is held until the end.' },
+      { name: 'Why the special triangles aren’t enough', beats: ['need'],
+        how: 'At 45° the legs would be equal (a 14-foot car); at 30° the 30°-60° Right Triangle Theorem gives 14√3, about 24 feet. At 15° no theorem we know applies, so we need a tool for any angle.' },
+      { name: 'An equal acute angle means similar triangles, and the same leg ratio', beats: ['idea-guess', 'two-triangles', 'swap', 'same-ratio', 'drag-size'],
+        how: 'Two right triangles with a 35° angle each are always similar: the right angles and the 35° angles are two pairs of equal angles (A.A. Similarity Theorem). So BC/EF = AC/DF; multiplying both sides by EF and dividing both by AC gives BC/AC = EF/DF: each triangle’s own leg ratio is the same (0.700 for 35°). Stretching the 15° ramp to three lengths shows the same thing live: BC ÷ AC stays about 0.268.' },
+      { name: 'Opposite and adjacent legs', beats: ['opposite-adjacent', 'not-adjacent', 'roles-guess', 'tan-b'],
+        how: 'For ∠A, BC (across from it) is the opposite leg and AC (one of its sides) is the adjacent leg; adjacent means next to. The hypotenuse touches ∠A too but is not a leg, so it is never called adjacent. From ∠B the roles swap: AC is opposite and BC adjacent.' },
+      { name: 'The tangent and trigonometry', beats: ['tangent-def', 'tan-b', 'trig-word'],
+        how: 'Pick either acute angle of a right triangle: its tangent is the opposite leg’s length over the adjacent leg’s length: tan A = BC/AC, so tan B = AC/BC, the same fraction upside down. The tangent is one of the ratios of trigonometry, a word made from Greek words for “triangle” and “measurement.”' },
+      { name: 'Exact tangents, the tangent growing with the angle, and the table', beats: ['tan45', 'tan30', 'tan60', 'drag-angle', 'table'],
+        how: 'From the special triangles: tan 45° = a/a = 1; tan 30° = a/(a√3) = 1/√3 ≈ 0.577; tan 60° = a√3/a = √3 ≈ 1.732. Turning the hypotenuse about A shows the tangent growing with the angle: under 1 below 45°, over 1 above, and huge near 90°. Other values come from a table or a calculator, rounded to three places: tan 15° ≈ 0.268, tan 89° ≈ 57.290.' },
+      { name: 'Angle of elevation and finding a leg', beats: ['elevation', 'shadow-guess', 'shadow-solve', 'shadow-divide'],
+        how: 'The angle of elevation is the angle between the horizontal and your line of sight when you look up at something. A person 70 inches tall, with the sun at 40°: the person is opposite the angle and the shadow x adjacent to it, so tan 40° = 70/x; multiplying by x and dividing by tan 40° gives x = 70/tan 40° ≈ 70 ÷ 0.839 ≈ 83 inches.' },
+      { name: 'Finding an angle from its tangent', beats: ['palm-guess', 'backward'],
+        how: 'A 21-foot palm tree throws a level shadow 30 feet long: tan A = 21/30 = 0.700. Reading the table backward, 0.700 sits beside 35°, so the sun is 35° up. When the value is not in the table, take the angle whose tangent is closest.' },
+      { name: 'Using the tangent, the hook resolved and what to keep', beats: ['your-turn', 'your-turn-why', 'your-turn-solve', 'resolve', 'takeaway', 'teaser'],
+        how: 'A street rising at 15° over 120 level meters rises h = 120 · tan 15° ≈ 120 · 0.268 ≈ 32 meters. The tempting 40 meters assumes a third of 45° gives a third of the rise; but tan 45° = 1 and tan 15° = 0.268, not 0.333. Back at the end car: tan 15° = 14/x, so x = 14/tan 15° ≈ 14 ÷ 0.268 ≈ 52 feet. The takeaway lists the definition, that it depends only on the angle, and what it is for; the teaser shows a kite on 500 feet of string, where the known side is the hypotenuse.' },
+    ],
+    examples: [
+      { name: 'The end car (hook and resolve)', beats: ['train-collision', 'ramp-car', 'end-car-triangle', 'length-guess', 'need', 'resolve'],
+        onScreen: 'Two gray trains on one track; the left one rides over the right one. The right train’s first end car grows into a right triangle drawn to scale: BC “14 ft” (gold), ∡A “15°” (teal), AC “?” (lavender).',
+        predict: 'The car’s length: 14 ft, 24 ft or 52 ft.',
+        reveal: 'About 52 feet: tan 15° = 14/x, x = 14 ÷ 0.268 ≈ 52.' },
+      { name: 'Two 35° right triangles', beats: ['idea-guess', 'two-triangles', 'swap', 'same-ratio'],
+        onScreen: '△ABC with legs 2.80 (BC, gold) and 4 (AC, lavender), △DEF with legs 4.20 (EF) and 6 (DF); a teal 35° arc at A and at D.',
+        predict: 'Whether two right triangles with an equal acute angle must be similar.',
+        reveal: 'Always, by A.A.; so BC/AC = EF/DF = 0.700.' },
+      { name: 'The 15° ramp at any length', beats: ['drag-size'],
+        onScreen: 'The ramp with A fixed and C dragged from 16 ft to 56 ft; a readout of BC, AC (in feet) and BC ÷ AC.',
+        predict: 'What BC ÷ AC does as the ramp grows.',
+        reveal: 'It stays about 0.268.' },
+      { name: 'Exact tangents', beats: ['tan45', 'tan30', 'tan60'],
+        onScreen: 'The isosceles right triangle (legs a, a, hypotenuse a√2), then the 30°-60° right triangle (legs a and a√3, hypotenuse 2a).',
+        predict: 'tan 45°: 1, 0.5 or √2.',
+        reveal: 'tan 45° = 1, tan 30° = 1/√3 ≈ 0.577, tan 60° = √3 ≈ 1.732.' },
+      { name: 'The person’s shadow', beats: ['elevation', 'shadow-guess', 'shadow-solve', 'shadow-divide'],
+        onScreen: 'A gray stick figure, its height 70 in (gold), its shadow x (lavender), the sun’s gray ray through the head to the shadow’s tip, a teal 40° at the tip.',
+        predict: 'Which equation finds x: tan 40° = 70/x, tan 40° = x/70 or x = 70 · tan 40°.',
+        reveal: 'tan 40° = 70/x, so x = 70 ÷ 0.839 ≈ 83 inches.' },
+      { name: 'The sun over the palm tree', beats: ['palm-guess', 'backward'],
+        onScreen: 'A gray palm tree 21 ft tall (gold), its shadow 30 ft (lavender), a gray sun, a teal “?” at the shadow’s tip.',
+        predict: 'The sun’s angle of elevation: 35°, 55° or 70°.',
+        reveal: 'About 35°: tan A = 21/30 = 0.700, which the table gives for 35°.' },
+      { name: 'The street (your turn)', beats: ['your-turn', 'your-turn-why', 'your-turn-solve'],
+        onScreen: 'A violet street rising at 15° (teal), its level run 120 m (lavender, dashed) and its rise “?” (gold, dashed).',
+        predict: 'The rise: about 32 m, 40 m or about 448 m.',
+        reveal: 'About 32 m: h = 120 · tan 15° ≈ 120 · 0.268.' },
+    ],
+    mistakes: [
+      { wrong: 'Putting the adjacent leg on top (tan 40° = x/70).', say: 'Tangent is opposite over adjacent. Point at the angle first: the leg across from it goes on top, the leg touching it goes underneath.' },
+      { wrong: 'Calling the hypotenuse the adjacent side.', say: 'The hypotenuse touches the angle too, but it is not a leg. Opposite and adjacent are names for the two legs only.' },
+      { wrong: 'Thinking tangents grow in step with angles (the street’s 40 m).', say: 'tan 45° = 1 but tan 15° = 0.268, not a third of 1. Look the value up; never scale the angle.' },
+      { wrong: 'Dividing when the unknown is on top, or multiplying when it is underneath (the street’s 448 m).', say: 'Write the equation first. If the unknown is on top (tan 15° = h/120), multiply; if it is underneath (tan 15° = 14/x), it ends up dividing.' },
+      { wrong: 'Reading a tangent as an angle (0.156 taken as about 16°).', say: 'A tangent is a ratio of two lengths, not a number of degrees. Find it in the tangent column and read the angle beside it.' },
+      { wrong: 'Forgetting that the legs swap roles for the other acute angle.', say: 'From ∠B, AC is opposite and BC adjacent: tan B = AC/BC, the tangent of A turned upside down.' },
+    ],
+    screens: {
+      'train-collision': 'A gray track and a gray “not to scale” note; two gray trains roll toward each other and stop just short: the left one an engine and boxcars, the right one with a sloping end car at each end. On a phone each train has one boxcar fewer.',
+      'ramp-car': 'The right train’s first end car pulses; the left train climbs its slope, runs along the roofs, and comes down the far end car and on along the track.',
+      'end-car-triangle': 'The other cars fade; the end car grows into a right triangle drawn to scale: A at the low end, C at the right angle, B at the top; BC “14 ft” (gold), AC “?” (lavender), AB violet, a teal 15° arc at A, two gray wheels under it.',
+      'length-guess': 'Three boxes under the end car: 14 ft, 24 ft, 52 ft. The pick stays yellow; nothing is revealed.',
+      need: 'A gray dashed 45° ramp to B with “14 ft” under its car, then it fades; a gray dashed 30° ramp with “about 24 ft,” then it fades; AB and the 15° arc flash.',
+      'idea-guess': 'Two white right triangles of different sizes, ABC and DEF (stacked on a phone), each with a teal 35° arc at A and D; three boxes: Yes, always / Only if the same size / Not always. After the pick, both arcs flash.',
+      'two-triangles': 'BC and EF turn gold, AC and DF lavender, AB and DE violet; “△ABC ∼ △DEF” and “BC/EF = AC/DF” write; the matching legs flash in pairs.',
+      swap: 'A gray note “× EF, ÷ AC on both sides”; the proportion becomes “BC/AC = EF/DF” as EF and AC trade places; each triangle’s two legs flash.',
+      'same-ratio': 'The legs get their lengths: 2.80 and 4, 4.20 and 6; “2.80/4 = 0.700” and “4.20/6 = 0.700” write and pulse.',
+      'drag-size': 'The 15° ramp, 32 ft long, with A, B, C; a readout of BC (ft), AC (ft) and BC ÷ AC; the learner drags the white dot at C to three new lengths (a gray counter) and BC ÷ AC stays 0.268.',
+      'opposite-adjacent': 'A 35° right triangle (BC gold, AC lavender, AB violet, a teal arc at A); BC flashes as “opposite” writes beside it, AC flashes as “adjacent” writes under it, then “hypotenuse” beside AB.',
+      'not-adjacent': 'The hypotenuse flashes violet and its word pulses; the arc at A flashes.',
+      'roles-guess': 'The three words fade and a pink arc marks ∠B; the learner taps a leg, which turns yellow. After the pick, a blue line runs under AC (a check mark under a right pick) and AC flashes.',
+      'tangent-def': 'The pink arc and the marks leave, the words “opposite,” “adjacent,” “hypotenuse” return for ∠A; the Tangent card: tan A = BC/AC; the two legs flash.',
+      'tan-b': '“tan A = BC/AC” writes; the teal arc gives way to the pink arc at B; the words opposite and adjacent slide to their new legs; the line becomes “tan B = AC/BC” as AC and BC trade places.',
+      'trig-word': 'The word “trigonometry” writes in two parts that move apart: “trigono” over the gray word “triangle,” “metry” over “measurement.”',
+      tan45: 'An isosceles right triangle: legs a (gold, lavender), hypotenuse a√2 (violet), a teal 45° arc at A; three boxes: 1, 0.5, √2. After the pick, “tan 45° = a/a” becomes “tan 45° = 1.”',
+      tan30: 'The 30°-60° right triangle: BC = a (gold), AC = a√3 (lavender), AB = 2a (violet), 30° (teal) at A and 60° (pink) at B; “tan 30° = a/(a√3)” becomes “tan 30° = 1/√3,” then “≈ 0.577.”',
+      tan60: 'The 60° arc flashes and the two legs flash; “tan 60° = a√3/a” becomes “tan 60° = √3,” then “≈ 1.732.”',
+      'drag-angle': 'A right triangle with A fixed and the hypotenuse 5 long; a readout of ∡A and tan A; the learner drags the white dot at B to three angles, one over 45° (a gray counter).',
+      table: 'The readout leaves; a gray-framed table of tangents slides in (at the right, or on top on a phone); the triangle turns to 15° as the table scrolls there and frames 0.268 in blue; then the table scrolls to 89° and frames 57.290.',
+      elevation: 'A gray ground line, a gray stick person, a gray sun with rays and a dashed ray to the head; the right triangle: height “70 in” (gold), shadow (lavender), the ray from head to shadow tip (violet), a teal 40° arc at the tip; the Angle of elevation card.',
+      'shadow-guess': 'The card leaves; the shadow is labeled x (lavender); three boxes: tan 40° = 70/x, tan 40° = x/70, x = 70 · tan 40°. After the pick, the height and the shadow flash.',
+      'shadow-solve': '“tan 40° = 70/x” writes and becomes “x = 70/tan 40°” as x moves out from under the bar and tan 40° moves down.',
+      'shadow-divide': 'The table slides in, scrolls to 40° and frames 0.839; the line becomes “x ≈ 70/0.839” as 0.839 flies in from the table; “≈ 83” writes; the shadow’s label becomes “≈ 83 in.”',
+      'palm-guess': 'A gray palm tree (21 ft, gold), its shadow (30 ft, lavender), a gray sun with a dashed ray to the treetop, a teal “?” at the shadow’s tip, labeled A; three boxes: 35°, 55°, 70°. After the pick, the arc flashes.',
+      backward: '“tan A = 21/30” becomes “tan A = 0.700”; the table scrolls to 35° and frames 0.700; “∡A ≈ 35°” writes and the arc’s “?” becomes 35°.',
+      'your-turn': 'A violet street rising at 15° (teal) from A; its level run “120 m” (lavender, dashed) and its rise “?” (gold, dashed); three boxes: about 32 m, 40 m, about 448 m. After the pick, the rise flashes.',
+      'your-turn-why': 'The table scrolls to 45° (1.000); a gray line “tan 15° =? ⅓ tan 45° ≈ 0.333”; the table scrolls to 15° (0.268); “tan 15° ≈ 0.268” writes and the gray line is struck through.',
+      'your-turn-solve': 'The rise is labeled h; “tan 15° = h/120” becomes “h = 120 · tan 15°” as 120 moves out from under the bar; “≈ 120 · 0.268 ≈ 32”; the rise’s label becomes “≈ 32 m.”',
+      resolve: 'The end car returns with BC “14 ft” and AC “x”; “tan 15° = 14/x” becomes “x = 14/tan 15°”; “≈ 14/0.268 ≈ 52”; x becomes “≈ 52 ft”; the three boxes return with the saved pick, and 52 ft is framed blue.',
+      takeaway: 'Three numbered rows: tan A = opposite leg ÷ adjacent leg; it depends only on the angle; one leg and an angle give the other leg, and a table turns a tangent back into an angle.',
+      teaser: 'A gray ground line, a stick figure flying a gray kite on a long gray string labeled “500 ft.”',
+    },
+    background: [
+      'Why the tangent depends only on the angle: two right triangles with an equal acute angle have two pairs of equal angles (the right angles and the acute angles), so they are similar by A.A., and similar triangles have proportional sides. Rearranging the proportion compares each triangle’s own legs.',
+      'tan A · tan B = 1 for the two acute angles of one right triangle, since tan B = AC/BC is tan A = BC/AC turned upside down. Students can check it with tan 30° ≈ 0.577 and tan 60° ≈ 1.732.',
+      'The table’s values are rounded to three decimal places; a calculator gives more digits and must be in degree mode. The exact value 1/√3 for tan 30° can also be written √3/3.',
+      'Problem to try (the palm tree, one step further): sunrise came at 6:00 a.m., and at 12:00 the sun will be straight above the tree. What is the time now? The sun is 35° up; at 90° in 6 hours it climbs 15° an hour, so about 2 hours 20 minutes after sunrise: about 8:20 a.m.',
+      'Numbers used on screen. The end car, to scale at 1 unit = 4 ft: A (0, 0), C (13.06, 0), B (13.06, 3.5). The ghost ramps start at (9.56, 0) (45°) and (7.0, 0) (30°). The 35° triangles: A (−7, −1.5), C (−3, −1.5), B (−3, 1.30) and D (0, −1.5), F (6, −1.5), E (6, 2.70); on a phone △ABC sits above △DEF. The stretched ramp: C from (4, 0) to (14, 0) in steps of 1 unit, starting at (8, 0). The turning triangle: A (−3, −2), AB = 5, ∡A from 5° to 75°. The shadow: 1 unit = 20 in; the palm tree, to scale at 1 unit = 5 ft: A (−6, 0), C (0, 0), B (0, 4.2); the street at 1 unit = 10 m.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

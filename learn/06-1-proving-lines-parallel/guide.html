@@ -1,0 +1,1704 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-sky6XrH4slZV24lMbUtd5kj+TCqVGdxpYIJtdD+kVRo=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-FrMoTj1KFdudV3afXtuDyI2QZP1NBHLn2qniN1d6uXg=' 'sha256-Hn1P766pQfz5v76deGuLbeV8fItTs1fJe0j7+d9g4IQ=' 'sha256-EEvcDW0nOS89R7zTJaUHfPtMqEu6PMshW29ghr+kbDM=' 'sha256-/RJETZGxhvMRyA288BGH3CRO8CjnZfMYwwwL7xqaFd8=' 'sha256-VBbx+lVll2Kr3zLJGCi8azcnG2axxspOZG7UiiuzPwA='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: Proving Lines Parallel</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"In geometry I find certain imperfections which I hold to be the reason why this science can as yet make no advance from that state in which it has come to us from Euclid.","who":"Nikolai Lobachevsky (1792–1856)","source":"Geometrical Researches on the Theory of Parallels, 1840 (Halsted translation, 1891)","attributed":false,"ask":"The imperfection Lobachevsky had in mind was the theory of parallels. Before you use any special rule about parallels, what can equal angles alone already prove?","answer":"Equal corresponding or alternate interior angles are enough to prove two lines parallel, with no extra rule needed."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script src="../../core/shared/e7346e25fddbdb80.js"></script>
+<script>/* src/figures.js */
+// Line art and world constants for "Proving Lines Parallel": the two lines across flat land (with a person between them),
+// the crossing of two lines by a transversal, the four lines y, a, c, k, the takeaway icons and the
+// leaning bell tower of the teaser. Everything is stroke-only and new: white 2 px line art, muted gray for idle marks.
+// Colors: the transversal lavender, corresponding pairs gold, alternate interior pairs pink, same-side interior pairs periwinkle.
+(function (root) {
+  const { PathMob, Dot, Line, Arc } = E;
+  const RAD = Math.PI / 180;
+  const K = { white: '#ffffff', muted: '#888888', guess: '#ffff00', truth: '#58c4dd', lav: '#c08ce8', gold: '#f0ac5f', pink: '#ee8fc6', peri: '#8c93f5' };
+  const F = { K, RAD };
+  const polar = (at, r, deg) => [at[0] + r * Math.cos(deg * RAD), at[1] + r * Math.sin(deg * RAD)];
+  F.polar = polar;
+  const tc = (color, s) => `\\textcolor{${color}}{${s}}`;
+  F.tc = tc;
+
+  // ---------------------------------------------------------------- the crossing (world units, y up)
+  // A on l1 (y = 1.6), B on l2 (y = -1.6); the transversal t heads 65 degrees, so the parallel lines make 65 and 115 degrees
+  F.A = [0.746, 1.6];
+  F.B = [-0.746, -1.6];
+  F.T = 65;
+  // a laptop shows the plan's 13-unit box; a phone a 7.2-unit one, so the two crossings stay far enough apart to tap. On a phone
+  // the box reaches lower, so t's name (at its lower end) sits well below B and its angle numbers
+  F.box = (narrow) => (narrow ? [-3.6, -4.2, 3.6, 3.4] : [-6.5, -3.4, 6.5, 3.4]);
+  // the supposed meeting point of the proof, with l2 turned to 30 degrees: C = (4.797, 1.6); on a phone the box slides right to hold it
+  F.H_SUPPOSED = 30;
+  F.C = [-0.746 + 3.2 / Math.tan(30 * RAD), 1.6];
+  F.proofBox = (narrow) => (narrow ? [-2.4, -4.2, 5.6, 3.4] : [-6.5, -3.4, 6.5, 3.4]);
+  // how far from B the two lines meet when l2 heads h degrees (l1 is level): the drawing's "C: n units from B"
+  F.meetUnits = (h) => 3.2 / Math.sin(Math.abs(h) * RAD);
+
+  // ---------------------------------------------------------------- where two lines meet (point, heading) and (point, heading)
+  const meet = (p, hp, q, hq) => {
+    const u = [Math.cos(hp * RAD), Math.sin(hp * RAD)], v = [Math.cos(hq * RAD), Math.sin(hq * RAD)];
+    const c = u[0] * v[1] - u[1] * v[0];
+    if (Math.abs(c) < 1e-12) return null;
+    const t = ((q[0] - p[0]) * v[1] - (q[1] - p[1]) * v[0]) / c;
+    return [p[0] + t * u[0], p[1] + t * u[1]];
+  };
+  F.meet = meet;
+
+  // ---------------------------------------------------------------- the four lines y, a, c, k
+  F.FOUR = (() => {
+    const L = { y: { p: [0, 2.2], h: 4 }, a: { p: [0, -1.2], h: -3 }, c: { p: [-2.2, 0.5], h: 70 }, k: { p: [2.2, 0.5], h: 62 } };
+    const at = (u, v) => meet(L[u].p, L[u].h, L[v].p, L[v].h);
+    // each angle lies below its level line and right of its slanted line: from the slanted line's lower half round to the level line's right half
+    const ang = (lvl, sl) => ({ V: at(lvl, sl), from: L[sl].h + 180, to: L[lvl].h + 360 });
+    return { L, at, angles: { 1: ang('y', 'c'), 2: ang('a', 'c'), 3: ang('a', 'k') }, box: [-6, -3.2, 6, 3.6], narrowBox: [-4.4, -4.4, 4.4, 4.8] };
+  })();
+
+  // ---------------------------------------------------------------- the land: two lines run to the horizon
+  F.LAND = { horizon: 3, vp: [0, 3], feet: [-3, 3], bottom: -3.4, person: [0, -2.4], height: 1.3, box: [-7, -3.6, 7, 3.6], narrowBox: [-4.4, -3.6, 4.4, 3.6] };
+  // a mob whose points are kept as a base copy, so the whole drawing can be squeezed sideways (the turn-around)
+  const based = (m) => { m.base = m.pts.map((p) => p.slice()); return m; };
+  F.land = (ctx) => {
+    const Ld = F.LAND, w = ctx.narrow ? 1.8 : 2;
+    const horizon = based(Line([-7.6, Ld.horizon], [7.6, Ld.horizon], { stroke: K.white, width: w, z: 3 }));
+    // ground hatching: short level strokes in rows that crowd together toward the horizon
+    const hatch = [];
+    for (let r = 1; r <= 7; r++) {
+      const f = Math.pow(r / 7.4, 1.6), y = Ld.horizon - 6.5 * f, half = 0.08 + 0.32 * f, lineX = 3 * (Ld.horizon - y) / 6.4;
+      for (let j = -6; j <= 6; j++) {
+        const x = (j * 1.25 + (r % 2) * 0.62) * (0.25 + 1.2 * f);
+        if (Math.abs(x) > 7.3) continue;
+        if (Math.abs(Math.abs(x) - lineX) < half + 0.25) continue; // keep clear of the two lines
+        if (Math.abs(x) < 0.7 && y < -1 && y > -3.2) continue;      // and of the person
+        hatch.push(based(Line([x - half, y], [x + half, y], { stroke: K.muted, width: 1, z: 2 })));
+      }
+    }
+    const left = based(Line([-Ld.feet[1], Ld.bottom], Ld.vp, { stroke: K.white, width: ctx.narrow ? 2.2 : 2.6, z: 5 }));
+    const right = based(Line([Ld.feet[1], Ld.bottom], Ld.vp, { stroke: K.white, width: ctx.narrow ? 2.2 : 2.6, z: 5 }));
+    const person = F.person(ctx, Ld.person, Ld.height);
+    const all = [horizon, ...hatch, left, right];
+    return {
+      horizon, hatch, left, right, person, all,
+      squeeze(sx) { for (const m of all) m.pts = m.base.map((p) => [p[0] * sx, p[1]]); person.sx = sx; person.update(); },
+      mobs: [...all, ...person.mobs],
+    };
+  };
+
+  // a person, seen from behind (no face) or from the front (two eyes and a smile); feet at `at`, `h` tall
+  F.person = (ctx, at, h) => {
+    const w = ctx.narrow ? 1.6 : 2;
+    const circle = (cx, cy, r, n = 18) => Array.from({ length: n }, (_, i) => [cx + r * Math.cos(2 * Math.PI * i / n), cy + r * Math.sin(2 * Math.PI * i / n)]);
+    // local shapes, in units of the height
+    const shapes = [
+      { pts: circle(0, 0.88, 0.09), closed: true },                 // head
+      { pts: [[0, 0.79], [0, 0.42]] },                              // body
+      { pts: [[-0.17, 0.46], [0, 0.72], [0.17, 0.46]] },            // arms
+      { pts: [[-0.12, 0], [0, 0.42], [0.12, 0]] },                  // legs
+    ];
+    const face = [
+      { pts: circle(-0.032, 0.9, 0.008, 6), closed: true, dot: true },
+      { pts: circle(0.032, 0.9, 0.008, 6), closed: true, dot: true },
+      { pts: Array.from({ length: 7 }, (_, i) => { const a = (200 + 140 * i / 6) * RAD; return [0.04 * Math.cos(a), 0.86 + 0.035 * Math.sin(a)]; }) },
+    ];
+    const P = { at: at.slice(), h, sx: 1, k: 1, front: false };
+    const mk = (s, extra) => new PathMob(s.pts, Object.assign({ stroke: K.white, width: w, z: 8, closed: !!s.closed }, extra));
+    const body = shapes.map((s) => mk(s));
+    const faceM = face.map((s) => mk(s, { width: s.dot ? 2.4 : 1.4 }));
+    for (const m of faceM) m.style.opacity = 0;
+    const place = (m, s) => { m.pts = s.pts.map((p) => [P.at[0] + p[0] * P.h * P.k * P.sx, P.at[1] + p[1] * P.h * P.k]); };
+    P.update = () => { body.forEach((m, i) => place(m, shapes[i])); faceM.forEach((m, i) => place(m, face[i])); };
+    P.setFront = (f) => { P.front = f; for (const m of faceM) m.style.opacity = f ? 1 : 0; };
+    P.update();
+    P.body = body; P.face = faceM;
+    P.mobs = [...body, ...faceM];
+    return P;
+  };
+
+  // ---------------------------------------------------------------- the takeaway icons (hud px, inside box [x, y, w, h])
+  // two level lines and a lavender transversal; marks at the crossings: corresponding, alternate, same-side, or right angles
+  F.icon = (box, kind) => {
+    const [x, y, w, h] = box, y1 = y + 5, y2 = y + h - 5, cx = x + w / 2;
+    const tilt = kind === 'perp' ? 90 : 65, run = (y2 - y1) / 2 / Math.tan(tilt * RAD);
+    const P1 = [cx + run, y1], P2 = [cx - run, y2];
+    const s = { space: 'hud', width: 1.6, z: 31 };
+    const out = [
+      new PathMob([[x, y1], [x + w, y1]], Object.assign({ stroke: K.white }, s)),
+      new PathMob([[x, y2], [x + w, y2]], Object.assign({ stroke: K.white }, s)),
+      new PathMob([[P1[0] + 4 * Math.cos(tilt * RAD), y1 - 4 * Math.sin(tilt * RAD)], [P2[0] - 4 * Math.cos(tilt * RAD), y2 + 4 * Math.sin(tilt * RAD)]], Object.assign({ stroke: K.lav }, s)),
+    ];
+    // a small arc at crossing P (screen y down) from heading d0 to d1 (degrees, counterclockwise as seen)
+    const arc = (P, d0, d1, color) => new PathMob(Array.from({ length: 9 }, (_, i) => { const a = (d0 + (d1 - d0) * i / 8) * RAD; return [P[0] + 7 * Math.cos(a), P[1] - 7 * Math.sin(a)]; }), Object.assign({}, s, { stroke: color, width: 2 }));
+    const T = tilt;
+    if (kind === 'corr') out.push(arc(P1, 0, T, K.gold), arc(P2, 0, T, K.gold));
+    if (kind === 'alt') out.push(arc(P1, 180, 180 + T, K.pink), arc(P2, 0, T, K.pink));
+    if (kind === 'same') out.push(arc(P1, 180 + T, 360, K.peri), arc(P2, 0, T, K.peri));
+    if (kind === 'perp') {
+      const sq = (P) => new PathMob([[P[0] + 6, P[1]], [P[0] + 6, P[1] - 6], [P[0], P[1] - 6]], Object.assign({}, s, { stroke: K.white, width: 1.4 }));
+      out.push(sq(P1), sq(P2));
+    }
+    if (kind === 'cross') out.push(new Dot(P1, { space: 'hud', r: 2.6, z: 32 }), new Dot(P2, { space: 'hud', r: 2.6, z: 32 }));
+    return out;
+  };
+
+  // ---------------------------------------------------------------- the leaning bell tower (teaser)
+  // local units: base 1.6 wide, 5.6 tall, six stories of arches, a narrower belfry on top; it leans about its base center
+  F.tower = (ctx, at, scale) => {
+    const w = ctx.narrow ? 1.4 : 1.8;
+    const parts = [];
+    const add = (pts, o = {}) => parts.push({ pts, o });
+    const R = 0.8, H = 5.2;
+    add([[-R, 0], [-R, H], [R, H], [R, 0]]);
+    for (let k = 1; k <= 6; k++) add([[-R, k * H / 7], [R, k * H / 7]], { width: 1.2 });
+    // arches: three per story, as small half rounds over thin columns
+    for (let k = 0; k < 6; k++) {
+      const y0 = k * H / 7 + (k === 0 ? 0.1 : 0.08), top = (k + 1) * H / 7 - 0.12;
+      for (let j = -1; j <= 1; j++) {
+        const cx = j * 0.5, r = 0.17;
+        add([[cx - r, y0], [cx - r, top - r], ...Array.from({ length: 7 }, (_, i) => { const a = (180 - 180 * i / 6) * RAD; return [cx + r * Math.cos(a), top - r + r * Math.sin(a)]; }), [cx + r, y0]], { width: 1 });
+      }
+    }
+    add([[-0.55, H], [-0.55, H + 0.75], [0.55, H + 0.75], [0.55, H]]);
+    add([[-0.6, H + 0.75], [0.6, H + 0.75]], { width: 1.2 });
+    const T = { lean: 4, at: at.slice(), s: scale };
+    const mobs = parts.map((p) => {
+      const m = new PathMob(p.pts, { stroke: K.white, width: p.o.width ? p.o.width * w / 1.8 : w, z: 6 });
+      m.local = p.pts;
+      return m;
+    });
+    T.update = () => {
+      const a = -T.lean * RAD, c = Math.cos(a), s = Math.sin(a);
+      for (const m of mobs) m.pts = m.local.map(([u, v]) => [T.at[0] + T.s * (u * c - v * s), T.at[1] + T.s * (u * s + v * c)]);
+    };
+    T.update();
+    T.mobs = mobs;
+    T.top = () => { const a = -T.lean * RAD; return [T.at[0] - T.s * (H + 0.75) * Math.sin(a), T.at[1] + T.s * (H + 0.75) * Math.cos(a)]; };
+    return T;
+  };
+
+  F.Arc = Arc;
+  root.FIG = F;
+})(window);
+
+</script>
+<script>/* src/lesson.js */
+// "Proving Lines Parallel": the opening quote, then the beats, written for someone meeting the topic for the first time:
+// every line and angle is shown before it is named or asked about, one idea per beat, a reason after each reveal.
+// Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
+// beats reuse; the first real beat (horizon) resets it, so replaying the beats up to any step always rebuilds the same picture.
+// Colors: the transversal lavender, corresponding pairs gold, alternate interior pairs pink, same-side interior pairs
+// periwinkle, idle marks gray, the learner's guess yellow, the truth blue; green and red only mean right and wrong.
+// Colors in the words: the line t is lavender in every caption (written $t$); an angle named in a caption takes the color its
+// arc has on screen in that beat (tintAngles), and angles drawn white or gray stay white in the words.
+(function (root) {
+  const { Dot, Label, Text, Line, PathMob, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, Anim, Wait, TransformMatchingTex } = E;
+  const FIG = root.FIG, K = FIG.K, CH6 = root.CH6;
+  const { tc } = FIG;
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const live = (m) => m && m.scene;
+  const call = (fn) => new Anim({ runTime: 0 }, { begin: fn });
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+  }
+  async function fadeAway(ctx, mobs, runTime = 0.5) {
+    const list = [mobs].flat(Infinity).filter(live);
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+  }
+  const pad = (ctx) => (ctx.narrow ? 10 : 20);
+  const grow = (b, p) => [b[0] - p, b[1] - p, b[2] + p, b[3] + p];
+  const frameNow = (ctx, region, ins) => ctx.frameNow(region, { insets: ins || {}, pad: pad(ctx) });
+  const frame = (ctx, region, ins, runTime = 1) => ctx.frame(region, { insets: ins || {}, pad: pad(ctx), runTime });
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const hudText = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: 17, color: K.white, z: 30 }, o));
+  const tex = (s, at, o = {}) => new Label(s, Object.assign({ at, size: 18, color: K.white, z: 14 }, o));
+
+  // ---------------------------------------------------------------- the crossing figure
+  function makeCross(ctx, o = {}) {
+    const narrow = ctx.narrow;
+    const X = CH6.cross(ctx.scene, Object.assign({
+      A: FIG.A, B: FIG.B, t: FIG.T, h1: 0, h2: 0, box: FIG.box(narrow),
+      colors: { t: K.lav },
+    }, o, {
+      // on a phone all three names sit at the lines' left (lower) ends: "t" at its top end would sit on "A", and the line names at
+      // the right ends would meet the numbers at A
+      nameAt: Object.assign(narrow ? { l1: 'start', l2: 'start', t: 'start' } : {}, o.nameAt || {}),
+    }));
+    // on a phone the two crossings are close together: the angle numbers sit nearer their arcs, so each stays by its own angle
+    if (narrow) {
+      const angle0 = X.angle;
+      X.angle = (n) => { const a = angle0(n); if (!a.__gap) { a.__gap = true; a.set({ labelGap: 5 }); } return a; };
+    }
+    return X;
+  }
+  const crossRegion = (X, p = 0.15) => X.region(p);
+  // the dots at A and B ride the crossings
+  const ptDots = (X) => ['A', 'B'].map((k) => { const d = new Dot(X.st[k], { r: 4.5, z: 13 }); d.addUpdater((m) => { m.p = X.st[k]; }); return d; });
+  // parallel marks near the left end of both lines (dotted while only claimed, solid once proved)
+  const leftEnd = (L) => { const e = L.ends(); return e[0][0] <= e[1][0] ? e : [e[1], e[0]]; };
+  // The marks on l1 and l2 are the lesson's own: a 19 px chevron, so a dotted one (round 2.5 px dots, 4 px apart) still reads as
+  // an arrow at laptop and phone sizes. Each is centered on its point, `at` of the way along the line from its left end.
+  const MARK_PX = 19;
+  const pmarks = (ctx, X, dash, ids = ['l1', 'l2']) => ids.map((id) => {
+    const sc = ctx.scene, at = ctx.narrow ? 0.24 : 0.2;
+    // the proof's figure has no room left of B on a phone: there the marks sit at x = S.markX, between A's angles and C
+    const geo = () => {
+      const [p, q] = leftEnd(X.lines[id]), d = [q[0] - p[0], q[1] - p[1]], n = Math.hypot(d[0], d[1]) || 1, u = [d[0] / n, d[1] / n];
+      const k = 0.44 * MARK_PX * (sc.uiScale || 1) / sc.cam.s, f = S.markX != null ? (S.markX - p[0]) / d[0] : at;
+      return { u, tip: [p[0] + d[0] * f + k * u[0], p[1] + d[1] * f + k * u[1]] };
+    };
+    const m = W.chevron(() => geo().tip, () => geo().u, { len: MARK_PX, stroke: K.white, width: 2.5, z: 7, cap: 'round', join: 'round' });
+    m.addUpdater((mm, s2) => { const u = s2.uiScale || 1; mm.style.dash = dash ? `${0.01 * u} ${4 * u}` : null; });
+    return { mobs: [m], show: () => FadeIn(m, { runTime: 0.4 }), hide: () => FadeOut(m, { runTime: 0.4 }) };
+  });
+  // the proved marks come and go while each corollary is argued
+  // the proved marks and the "ℓ₁ ∥ ℓ₂" label come and go while each corollary is argued (its conclusion is not on screen meanwhile)
+  const marksOff = () => {
+    const l = [...(S.marks || []).flatMap((m) => m.mobs), S.parLab].filter(live);
+    S.marks = null; S.parLab = null;
+    return l.length ? FadeOut(l, { runTime: 0.4 }) : Wait(0);
+  };
+  const marksOn = (ctx) => {
+    S.marks = pmarks(ctx, S.X, false);
+    S.parLab = parLabel(ctx);
+    return AnimGroup([...S.marks.map((m) => m.show()), Write(S.parLab, { runTime: 0.6 })]);
+  };
+  // play an animation to its end at once (a figure swap that should not be seen)
+  async function instantly(ctx, anim) {
+    const was = ctx.scene.instant;
+    ctx.scene.instant = true;
+    try { await ctx.play(anim); } finally { ctx.scene.instant = was; }
+  }
+  // rows of notes at the top of the stage, centered; the figure is framed below them. Each row is laid out from its left edge,
+  // so a row rewritten in place (TransformMatchingTex) can keep the old left edge and the symbols that stay do not slide
+  const rowH = (ctx) => Math.round((ctx.narrow ? 28 : 32) * ctx.uiScale);
+  const rowsInset = (ctx, n) => n * rowH(ctx) + 6;
+  function topRow(ctx, s, i, left) {
+    const cx = ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2, size = ctx.narrow ? 17 : 19;
+    const x0 = left != null ? left : cx - W.measure(s, { tex: true, size: size * ctx.uiScale }).w / 2;
+    const m = new Label(s, { space: 'hud', at: [x0, ctx.insets.top + 4 + rowH(ctx) * (i + 0.5)], align: 'left', size, z: 30 });
+    m.left = x0;
+    return m;
+  }
+  // rewrite a top row in place: the symbols that stay keep their places, the rest fade out or fly in from `extra` rows
+  async function rewriteRow(ctx, from, s, i, o = {}) {
+    const to = topRow(ctx, s, i, from.left);
+    await ctx.play(TransformMatchingTex(from, to, { runTime: o.runTime || 1.3, extra: o.extra, key: o.key }));
+    return to;
+  }
+  // the colors of the angle names in the words, for this beat on: map { n: color }; every other angle number stays white
+  const tintAngles = (ctx, map = {}) => ctx.tint([1, 2, 3, 4, 5, 6, 7, 8].flatMap((n) => {
+    const c = map[n] || null;
+    return [[`∠${n}`, c, 'text'], [`∡${n}`, c, 'text'], [`\\angle ${n}`, c, 'tex'], [`\\measuredangle ${n}`, c, 'tex']];
+  }));
+  // a zigzag (the mark of a contradiction) from (x0, y) to (x1, y) in screen px, with teeth `amp` tall
+  function zigPts(x0, x1, y, amp, teeth) {
+    const pts = [[x0, y]];
+    for (let j = 1; j < teeth * 2; j++) pts.push([x0 + (x1 - x0) * j / (teeth * 2), y + (j % 2 ? -amp : amp)]);
+    pts.push([x1, y]);
+    return pts;
+  }
+  // one white strike through each line of the card's "Suppose: ..." words (they wrap on a phone), read from the laid-out words
+  function supposeStrikes(ctx, card) {
+    const el = card.text && card.text.el;
+    if (!el) return [];
+    const leaves = [...el.querySelectorAll('span')].filter((e) => !e.children.length && e.textContent.replace(/[\s\u200b]/g, '').length);
+    const i0 = leaves.findIndex((e) => e.textContent.trim() === 'Suppose:');
+    if (i0 < 0) return [];
+    const o = ctx.scene.svg.getBoundingClientRect(), ui = ctx.uiScale, rows = [];
+    for (const e of leaves.slice(i0)) {
+      const r = e.getBoundingClientRect();
+      if (!r.width) continue;
+      const cy = (r.top + r.bottom) / 2 - o.top;
+      let row = rows.find((w) => Math.abs(w.cy - cy) < 8 * ui);
+      if (!row) rows.push((row = { cy, x0: Infinity, x1: -Infinity }));
+      row.x0 = Math.min(row.x0, r.left - o.left); row.x1 = Math.max(row.x1, r.right - o.left);
+    }
+    return rows.map((w) => new PathMob([[w.x0 - 1 * ui, w.cy], [w.x1 + 3 * ui, w.cy]], { space: 'hud', stroke: K.white, width: 2.5, z: 34 }));
+  }
+  // the four angles of one crossing, or all eight, in muted gray with their numbers
+  const ALL = [1, 2, 3, 4, 5, 6, 7, 8];
+  const grayAll = (X, ids = ALL) => X.angles({ ids, color: K.muted, label: 'number', lag: 0 });
+  // the marks a pick left beside its arcs (the yellow ring and the check mark): faded before the next question
+  const pickExtras = (w, n) => (w ? w.mobs.slice(n) : []);
+
+  // ================================================================== horizon: the hook
+  beat('horizon', {
+    learn: 'In a B.C. comic strip, Peter stands between two straight lines (ours is a stand-in). Look ahead: far away, they seem to meet.',
+    teach: 'Two lines run off to the horizon.',
+    ask: 'What do the two lines seem to do far away?',
+    answer: 'They seem to come together and meet at the horizon.',
+  }, async (ctx) => {
+    reset();
+    ctx.say();
+    frameNow(ctx, ctx.narrow ? FIG.LAND.narrowBox : FIG.LAND.box);
+    const L = (S.land = FIG.land(ctx));
+    await ctx.play(LaggedStart([
+      AnimGroup([Create(L.horizon, { runTime: 1 }), LaggedStart(L.hatch.map((m) => Create(m, { runTime: 0.4 })), { lagRatio: 0.03 })]),
+      AnimGroup([Create(L.left, { runTime: 1.4 }), Create(L.right, { runTime: 1.4 })]),
+      FadeIn(L.person.body, { runTime: 0.8 }),
+    ], { lagRatio: 0.45 }));
+    ctx.scene.add(...L.person.face);
+  });
+
+  // ================================================================== behind: they seem to meet both ways
+  beat('behind', {
+    learn: 'Turn around, and they seem to meet behind you too. Yet these lines were laid out so that they never meet, anywhere.',
+    teach: 'They seem to meet both ways.',
+    ask: 'If the lines never meet, why do they seem to?',
+    answer: 'Far-off things look smaller, so the gap between the lines looks narrower and narrower until it seems to vanish. The meeting is only how it looks.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = S.land;
+    // the drawing turns: a quick sideways squeeze and expand; halfway round, the person faces us
+    await ctx.play(new Anim({ runTime: 1.3, rateFunc: E.rate.linear }, {
+      update: (a) => { L.squeeze(Math.max(0.03, Math.abs(Math.cos(Math.PI * a)))); L.person.setFront(a >= 0.5); },
+      finish: () => { L.squeeze(1); L.person.setFront(true); },
+    }));
+    const ring = (S.vpRing = new Dot(FIG.LAND.vp, { r: 9, style: { fill: 'none', stroke: K.muted, width: 1.5 }, z: 6 }));
+    await ctx.play(FadeIn(ring, { runTime: 0.4 }));
+    await ctx.play(Indicate(ring, { scale: 1.6, runTime: 0.8 }));
+  });
+
+  // ================================================================== above: the top view, a plane
+  beat('above', {
+    learn: 'Now look from above. The two lines lie in one flat surface, a *plane*. Each arrowhead means its line goes on forever.',
+    teach: 'From above: two lines in one plane.',
+    ask: 'What do the arrowheads on a line mean?',
+    answer: 'The line goes on forever in that direction: a line has no ends.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = S.land, X = (S.X = makeCross(ctx)), box = FIG.box(ctx.narrow);
+    const cam = frame(ctx, crossRegion(X), {}, 1.4);
+    // the two lines swing flat: the left one becomes the top line, the right one the bottom line
+    const from = [L.left.pts.map((p) => p.slice()), L.right.pts.map((p) => p.slice())];
+    const to = [[[box[0], 1.6], [box[2], 1.6]], [[box[0], -1.6], [box[2], -1.6]]];
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const P = L.person, at0 = P.at.slice();
+    const morph = new Anim({ runTime: 1.4 }, {
+      update: (a) => {
+        [L.left, L.right].forEach((m, i) => { m.pts = from[i].map((p, j) => [lerp(p[0], to[i][j][0], a), lerp(p[1], to[i][j][1], a)]); });
+        P.at = [lerp(at0[0], 0, a), lerp(at0[1], 0, a)]; P.k = lerp(1, 0.04, a); P.update();
+      },
+      finish: () => { L.left.pts = to[0]; L.right.pts = to[1]; P.at = [0, 0]; P.k = 0.04; P.update(); },
+    });
+    await ctx.play(AnimGroup([cam, morph, FadeOut([L.horizon, ...L.hatch, S.vpRing].filter(live), { runTime: 0.8 })]));
+    // the person is now a dot between the lines; the lines get their arrowheads
+    const dot = (S.walker = new Dot([0, 0], { r: 6, z: 12 }));
+    ctx.scene.remove(...P.mobs, L.left, L.right);
+    ctx.scene.add(dot, X.lines.l1.path, X.lines.l2.path);
+    const heads = [...X.lines.l1.heads, ...X.lines.l2.heads];
+    await ctx.play(FadeIn(heads, { runTime: 0.5 }));
+    await ctx.play(Indicate(heads, { scale: 1.5, runTime: 0.8 }));
+  });
+
+  // ================================================================== names: l1 and l2
+  beat('names', {
+    learn: 'Call the top line ℓ₁ and the bottom line ℓ₂. Say “ell one” and “ell two”: the small number just tells the two lines apart.',
+    teach: 'Lines ℓ₁ and ℓ₂.',
+    ask: 'How are the two lines named, and how do you say the names?',
+    answer: 'ℓ₁ (“ell one”) and ℓ₂ (“ell two”).',
+  }, async (ctx) => {
+    ctx.say();
+    const X = S.X;
+    await ctx.play(LaggedStart([Write(X.lines.l1.label, { runTime: 0.6 }), Write(X.lines.l2.label, { runTime: 0.6 })], { lagRatio: 0.5 }));
+    // the small numbers are what tell the names apart: each name pulses in turn
+    await ctx.play(LaggedStart([X.lines.l1.label, X.lines.l2.label].map((m) => Indicate(m, { scale: 1.3, runTime: 0.6 })), { lagRatio: 0.6 }));
+  });
+
+  // ================================================================== parallel-def: the definition
+  // on a laptop at the left between the lines; on a phone right of t (clear of the pick marks at angles 5 and 7, the walker's
+  // path and the ring): in the crossing figure just above l2, in the proof's figure between the lines
+  const PAR_LABEL = (ctx) => (ctx.narrow ? (S.markX != null ? [2.6, 0] : [2.8, -0.75]) : [FIG.box(false)[0] + 1.6, 0]);
+  const parLabel = (ctx) => tex('\\ell_1 \\parallel \\ell_2', PAR_LABEL(ctx), { size: ctx.narrow ? 18 : 20 });
+  beat('parallel-def', {
+    learn: 'Recall from the lesson on parallel and perpendicular lines: lines in one plane that never meet are *parallel*. We write ℓ₁ ∥ ℓ₂.',
+    teach: 'Parallel: one plane, never meet.',
+    ask: 'What does it mean for two lines to be parallel?',
+    answer: 'They lie in one plane and never meet (never intersect). In symbols: ℓ₁ ∥ ℓ₂.',
+  }, async (ctx) => {
+    ctx.say();
+    const X = S.X;
+    const card = (S.card = CH6.card(ctx, { name: 'Parallel lines', text: 'Two lines are parallel if they lie in one plane and never meet.' }));
+    await ctx.play(AnimGroup([frame(ctx, crossRegion(X), { top: card.inset().top }, 0.8), card.show()]));
+    S.parLab = parLabel(ctx);
+    await ctx.play(Write(S.parLab, { runTime: 0.8 }));
+  });
+
+  // ================================================================== claim: dotted marks
+  beat('claim', {
+    learn: 'The small arrows partway along each line (not the arrowheads at the ends) mean “parallel”. Dotted: only a claim so far.',
+    teach: 'Dotted: claimed, not checked.',
+    ask: 'Why are the parallel marks dotted?',
+    answer: 'The lines are only claimed to be parallel; nothing has shown yet that they never meet.',
+  }, async (ctx) => {
+    ctx.say();
+    // the card goes, so the lines are drawn larger while the marks are introduced
+    await ctx.play(AnimGroup([S.card.hide(), frame(ctx, crossRegion(S.X), {}, 0.8)]));
+    S.marks = pmarks(ctx, S.X, true);
+    await ctx.play(AnimGroup(S.marks.map((m) => m.show())));
+    await ctx.play(Indicate(S.marks.flatMap((m) => m.mobs), { scale: 1.4, runTime: 0.8 }));
+  });
+
+  // ================================================================== walk: can a walk prove it?
+  const WALK_SAY = {
+    no: 'No. Lines have no end. Wherever you stop, they go on, and could still meet farther on. We need a test we can check in one place.',
+    yes: 'A line has no end, so no walk finishes: the lines could meet beyond any stopping point. We need a test we can check in one place.',
+  };
+  beat('walk', {
+    learn: 'Could you prove these two lines never meet by walking beside them, checking as you go? Tap Yes or No below.',
+    teach: 'Tap Yes or No below.',
+    ask: 'Could you prove two lines never meet by walking beside them and checking as you go?',
+    answer: 'No: a line has no end, so the walk never finishes; the lines could always meet farther on.',
+  }, async (ctx) => {
+    ctx.say();
+    const X = S.X, box = FIG.box(ctx.narrow);
+    await fadeAway(ctx, S.card.mobs);
+    const w = (S.opts = options(ctx, [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }]));
+    await ctx.play(frame(ctx, crossRegion(X), { bottom: w.inset().bottom }, 0.8));
+    // the dot walks right, leaving a dotted trail; the arrowheads on the right pulse: the lines go on
+    const x1 = box[2] - (ctx.narrow ? 0.9 : 1.3);
+    const trail = (S.trail = []);
+    for (let x = 0.35; x < x1 - 0.1; x += ctx.narrow ? 0.3 : 0.4) trail.push(new Dot([x, 0], { r: 2, style: { fill: K.muted, stroke: 'none' }, z: 11 }));
+    const dot = S.walker;
+    await ctx.play(new Anim({ runTime: 2.2, rateFunc: E.rate.linear }, {
+      update: (a) => { dot.p = [x1 * a, 0]; for (const d of trail) if (d.p[0] < dot.p[0] - 0.1 && !d.scene) ctx.scene.add(d); },
+      finish: () => { dot.p = [x1, 0]; ctx.scene.add(...trail); },
+    }));
+    await ctx.play(Indicate([X.lines.l1.heads[1], X.lines.l2.heads[1], ...X.lines.l1.heads, ...X.lines.l2.heads].filter((v, i, a) => a.indexOf(v) === i), { scale: 1.6, runTime: 0.8 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'no' });
+    ctx.say(WALK_SAY[g], 'No walk can finish.');
+    await ctx.play(w.reveal('no'));
+    // a tail after the reveal: the walker stops, and the lines still go on past it
+    await ctx.play(Indicate(S.walker, { scale: 1.8, runTime: 0.7 }));
+    await ctx.play(Indicate([X.lines.l1.heads[1], X.lines.l2.heads[1]], { scale: 1.6, runTime: 0.7 }));
+  });
+
+  // ================================================================== one-place: what could be checked in one place?
+  beat('one-place', {
+    learn: 'The test must work in one place. Whether two lines meet depends on which way each runs. How could we compare that, right here?',
+    teach: 'What could we check in one place?',
+    ask: 'Whether two lines meet depends on which way each runs. What could we check in one place to compare that?',
+    answer: 'Something we can measure right here: for instance, the angles a third line makes where it crosses each of them.',
+  }, async (ctx) => {
+    ctx.say();
+    const X = S.X;
+    await ctx.play(AnimGroup([S.opts.hide(), FadeOut([S.walker, ...S.trail].filter(live), { runTime: 0.5 }), frame(ctx, crossRegion(X), {}, 0.8)]));
+    S.opts = null;
+    // one place: a dashed gray ring round the middle of the strip, holding a short piece of each line
+    const r = ctx.narrow ? 1.75 : 2.4, ring = Array.from({ length: 48 }, (_, i) => [r * Math.cos(2 * Math.PI * i / 48), r * Math.sin(2 * Math.PI * i / 48)]);
+    S.spot = new PathMob(ring, { closed: true, stroke: K.muted, width: 1.5, dash: '6 5', z: 6 });
+    await ctx.play(Create(S.spot, { runTime: 1 }));
+    // which way does each line run? its two arrowheads pulse
+    await ctx.play(Indicate([...X.lines.l1.heads, ...X.lines.l2.heads], { scale: 1.5, runTime: 0.8 }));
+    await ctx.play(Indicate(S.spot, { scale: 1.06, runTime: 0.8 }));
+  });
+
+  // ================================================================== crossing: a third line
+  beat('crossing', {
+    learn: 'One way: draw a third line, $t$, across both, at A on ℓ₁ and B on ℓ₂. The angles it makes there show which way each line runs.',
+    teach: 'A third line, $t$, crosses both.',
+    ask: 'Where does the third line t cross ℓ₁ and ℓ₂, and why draw it?',
+    answer: 'At A on ℓ₁ and at B on ℓ₂: two different points. The angles it makes there can be measured in one place, and they show which way each line runs.',
+  }, async (ctx) => {
+    ctx.say();
+    const X = S.X;
+    await ctx.play(X.lines.t.show({ runTime: 1 }));
+    S.dots = ptDots(X);
+    await ctx.play(AnimGroup([FadeIn(S.dots, { runTime: 0.4 }), X.show({ ids: ['names'] }), FadeOut([S.spot].filter(live), { runTime: 0.6 })]));
+    S.spot = null;
+  });
+
+  // ================================================================== transversal: the word
+  beat('transversal', {
+    learn: 'A line that crosses two lines of one plane at two different points is called a *transversal*. So $t$ is a transversal of ℓ₁ and ℓ₂.',
+    teach: '$t$ is a transversal.',
+    ask: 'What is a transversal?',
+    answer: 'A line that crosses two (or more) lines of one plane at different points. Here t crosses ℓ₁ at A and ℓ₂ at B.',
+  }, async (ctx) => {
+    ctx.say();
+    const X = S.X;
+    const card = (S.card = CH6.card(ctx, { name: 'Transversal', text: 'A line that crosses two lines of one plane at two different points.' }));
+    await ctx.play(AnimGroup([frame(ctx, crossRegion(X), { top: card.inset().top }, 0.8), card.show()]));
+    await ctx.play(Indicate(S.dots[0], { scale: 2, runTime: 0.6 }));
+    await ctx.play(Indicate(S.dots[1], { scale: 2, runTime: 0.6 }));
+    const y = -2.75, x = FIG.B[0] + (y - FIG.B[1]) / Math.tan(FIG.T * FIG.RAD);
+    S.tWord = Text('transversal', { at: [x + 0.3, y], align: 'left', size: ctx.narrow ? 15 : 17, color: K.lav, z: 14 });
+    await ctx.play(Write(S.tWord, { runTime: 0.8 }));
+  });
+
+  // ================================================================== four-angles: the angles at A
+  beat('four-angles', {
+    learn: 'Where $t$ crosses ℓ₁, four angles open around A. Number them 1 top left, 2 top right, 3 bottom left, 4 bottom right.',
+    teach: 'Four angles at A: ∠1 to ∠4.',
+    ask: 'How many angles are there at A, and how are they numbered?',
+    answer: 'Four: ∠1 top left, ∠2 top right, ∠3 bottom left, ∠4 bottom right.',
+  }, async (ctx) => {
+    ctx.say();
+    const X = S.X;
+    await ctx.play(AnimGroup([S.card.hide(), FadeOut([S.tWord].filter(live), { runTime: 0.5 }), frame(ctx, crossRegion(X), {}, 0.8)]));
+    S.tWord = null;
+    await ctx.play(X.angles({ ids: [1, 2, 3, 4], color: K.muted, label: 'number', lag: 0.6 }));
+  });
+
+  // ================================================================== eight-angles: the angles at B
+  beat('eight-angles', {
+    learn: 'Do the same at B: ∠5 to ∠8, in the same places. One transversal crossing two lines makes eight angles in all.',
+    teach: 'Four more at B: ∠5 to ∠8.',
+    ask: 'How many angles does one transversal make with two lines?',
+    answer: 'Eight: ∠1 to ∠4 at A and ∠5 to ∠8 at B, numbered in the same places.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.X.angles({ ids: [5, 6, 7, 8], color: K.muted, label: 'number', lag: 0.6 }));
+  });
+
+  // ================================================================== interior: inside and outside the strip
+  beat('interior', {
+    learn: 'Angles 3, 4, 5 and 6 lie between the two lines: *interior* angles. Angles 1, 2, 7 and 8 lie outside the lines.',
+    teach: 'Interior: 3, 4, 5, 6. Outside: 1, 2, 7, 8.',
+    ask: 'Which of the eight angles are interior, and which lie outside the lines?',
+    answer: 'Interior (between the lines): ∠3, ∠4, ∠5, ∠6. Outside the lines: ∠1, ∠2, ∠7, ∠8.',
+  }, async (ctx) => {
+    ctx.say();
+    const X = S.X, box = FIG.box(ctx.narrow);
+    S.strip = new PathMob([[box[0], -1.6], [box[2], -1.6], [box[2], 1.6], [box[0], 1.6]], { closed: true, stroke: 'none', width: 0, z: 1, style: { fill: K.muted, fillOpacity: 0.16 } });
+    await ctx.play(FadeIn(S.strip, { runTime: 0.6 }));
+    const sz = ctx.narrow ? 15 : 17, x = box[0] + (ctx.narrow ? 0.25 : 0.5);
+    // on a phone the words keep clear of the line names at the left ends and of the numbers 5 and 7
+    const nw = ctx.narrow, word = (s, at, align, color) => Text(s, { at, align, size: sz, color, z: 14 });
+    S.inWord = word('interior', [x, nw ? 0.75 : -0.55], 'left', K.white);
+    S.outWords = [word('outside', [x, nw ? 2.95 : 2.45], 'left', K.muted), nw ? word('outside', [box[2] - 0.25, -2.6], 'right', K.muted) : word('outside', [x, -2.45], 'left', K.muted)];
+    await ctx.play(AnimGroup([X.angles({ ids: [3, 4, 5, 6], color: K.white, label: 'number', lag: 0.15 }), Write(S.inWord, { runTime: 0.7 })]));
+    await ctx.play(AnimGroup([LaggedStart([1, 2, 7, 8].map((n) => X.angle(n).flash()), { lagRatio: 0.15 }), LaggedStart(S.outWords.map((m) => Write(m, { runTime: 0.7 })), { lagRatio: 0.3 })]));
+  });
+
+  // ================================================================== corresponding: the same spot at each crossing
+  beat('corresponding', {
+    learn: '∠2 and ∠6 sit in the same spot at their crossings: above the line, right of $t$. A pair like this is called *corresponding* angles.',
+    teach: '∠2 and ∠6: corresponding angles.',
+    ask: 'What makes ∠2 and ∠6 corresponding angles?',
+    answer: 'They are in the same position at the two crossings: above their line and to the right of t.',
+  }, async (ctx) => {
+    tintAngles(ctx, { 2: K.gold, 6: K.gold });
+    ctx.say();
+    const X = S.X;
+    await ctx.play(AnimGroup([FadeOut([S.strip, S.inWord, ...S.outWords].filter(live), { runTime: 0.5 }), grayAll(X)]));
+    await ctx.play(AnimGroup([X.color(2, K.gold), X.color(6, K.gold)]));
+    // a gold copy of angle 2 slides down t from A and settles on angle 6
+    const st = { s: 0 };
+    const V = () => [FIG.A[0] + (FIG.B[0] - FIG.A[0]) * st.s, FIG.A[1] + (FIG.B[1] - FIG.A[1]) * st.s];
+    const copy = (S.copy = AN.arc(ctx.scene, V, () => FIG.polar(V(), 1, 3), () => FIG.polar(V(), 1, FIG.T - 3), { dir: 'ccw', color: K.gold, rpx: ctx.narrow ? 26 : 30, fill: 0.25, label: '', z: 11 }));
+    await ctx.play(copy.show());
+    await ctx.play(new Anim({ runTime: 1.4 }, { update: (a) => { st.s = a; }, finish: () => { st.s = 1; } }));
+    await ctx.play(FadeOut(copy, { runTime: 0.5 }));
+  });
+
+  // ================================================================== find-corresponding: the partner of angle 3
+  const CORR_SAY = {
+    7: '∠7: below its line and left of $t$, like ∠3. All four corresponding pairs: 1 and 5, 2 and 6, 3 and 7, 4 and 8.',
+    6: '∠6 is above ℓ₂, but ∠3 is below ℓ₁. The same spot means below the line and left of $t$: that’s ∠7.',
+    5: '∠5 is above ℓ₂, but ∠3 is below ℓ₁. Below the line and left of $t$, at B, is ∠7.',
+    8: '∠8 is below its line, but right of $t$; ∠3 is left of $t$. Below and left, at B, is ∠7.',
+  };
+  beat('find-corresponding', {
+    learn: 'Every angle at A has a corresponding angle at B. Which angle at B corresponds to ∠3? Tap ∠5, ∠6, ∠7 or ∠8.',
+    teach: 'Tap ∠5, ∠6, ∠7 or ∠8 at B.',
+    ask: 'Which angle at B corresponds to ∠3?',
+    answer: '∠7: below its line and left of t, as ∠3 is. The four corresponding pairs are 1 and 5, 2 and 6, 3 and 7, 4 and 8.',
+  }, async (ctx) => {
+    tintAngles(ctx, { 3: K.gold });
+    ctx.say();
+    const X = S.X;
+    await ctx.play(AnimGroup([X.color(2, K.muted), X.color(6, K.muted), X.color(3, K.gold)]));
+    const w = (S.pickW = X.pick({ ids: [5, 6, 7, 8] }));
+    const g = await ctx.ask(w, { default: 7 });
+    ctx.say(CORR_SAY[g], 'Four corresponding pairs.');
+    await ctx.play(w.reveal(7));
+    // the other three pairs flash gold in turn; a wrong pick (5, 6 or 8) stays yellow beside the blue angle 7
+    const hue = (n, c) => (n === g ? K.guess : c);
+    for (const [p, q] of [[1, 5], [2, 6], [4, 8]]) {
+      await ctx.play(AnimGroup([X.color(p, hue(p, K.gold), { runTime: 0.3 }), X.color(q, hue(q, K.gold), { runTime: 0.3 })]));
+      await ctx.play(AnimGroup([X.angle(p).flash(), X.angle(q).flash()]));
+      await ctx.play(AnimGroup([X.color(p, hue(p, K.muted), { runTime: 0.3 }), X.color(q, hue(q, K.muted), { runTime: 0.3 })]));
+    }
+  });
+
+  // ================================================================== alternate: opposite sides, both inside
+  beat('alternate', {
+    learn: '∠3 and ∠6 are both interior, on opposite sides of $t$, at different crossings: *alternate interior* angles. They alternate sides.',
+    teach: '∠3 and ∠6: alternate interior angles.',
+    ask: 'What makes ∠3 and ∠6 alternate interior angles?',
+    answer: 'Both lie between the two lines (interior), on opposite sides of t, at different crossings.',
+  }, async (ctx) => {
+    tintAngles(ctx, { 3: K.pink, 6: K.pink });
+    ctx.say();
+    const X = S.X;
+    await ctx.play(AnimGroup([fadeAll(pickExtras(S.pickW, 4)), grayAll(X)]));
+    S.pickW = null;
+    await ctx.play(AnimGroup([X.color(3, K.pink), X.color(6, K.pink)]));
+    // a curved arrow hops across t, from angle 3 to angle 6
+    const p = X.angle(3).mid(1.9), q = X.angle(6).mid(1.9);
+    const mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], d = [q[0] - p[0], q[1] - p[1]], nrm = [d[1] * 0.35, -d[0] * 0.35];
+    const ctl = [mid[0] + nrm[0], mid[1] + nrm[1]];
+    // the curve leaves and stops short of the two angle labels, so neither number is covered
+    const pts = Array.from({ length: 21 }, (_, i) => { const s = 0.1 + 0.7 * i / 20, u = 1 - s; return [u * u * p[0] + 2 * u * s * ctl[0] + s * s * q[0], u * u * p[1] + 2 * u * s * ctl[1] + s * s * q[1]]; });
+    const tip = pts[20], prev = pts[18];
+    const arrow = new PathMob(pts, { stroke: K.pink, width: 2, z: 15 });
+    const head = W.chevron(tip, [tip[0] - prev[0], tip[1] - prev[1]], { stroke: K.pink, width: 2, z: 15 });
+    S.hop = [arrow, head];
+    await ctx.play(Create(arrow, { runTime: 0.9 }));
+    await ctx.play(FadeIn(head, { runTime: 0.3 }));
+  });
+  function fadeAll(ms) { const l = ms.filter(live); return l.length ? FadeOut(l, { runTime: 0.4 }) : Wait(0); }
+
+  // ================================================================== alternate-pair: the partner of angle 4
+  const ALT_SAY = {
+    5: '∠5: interior, and on the other side of $t$ from ∠4. The two alternate interior pairs are 3 and 6, and 4 and 5.',
+    6: '∠6 is interior, but on the same side of $t$ as ∠4, the right. Alternate means opposite sides: ∠5.',
+    7: 'That one is outside the two lines, not interior. The interior angle at B across $t$ from ∠4 is ∠5.',
+    8: 'That one is outside the two lines, not interior. The interior angle at B across $t$ from ∠4 is ∠5.',
+  };
+  beat('alternate-pair', {
+    learn: 'There’s one more pair of alternate interior angles. Which angle at B pairs with ∠4? Tap ∠5, ∠6, ∠7 or ∠8.',
+    teach: 'Tap ∠5, ∠6, ∠7 or ∠8 at B.',
+    ask: 'Which angle at B forms a pair of alternate interior angles with ∠4?',
+    answer: '∠5: interior, on the other side of t. The two alternate interior pairs are 3 and 6, and 4 and 5.',
+  }, async (ctx) => {
+    tintAngles(ctx, { 4: K.pink });
+    ctx.say();
+    const X = S.X;
+    await ctx.play(AnimGroup([fadeAll(S.hop), X.color(3, K.muted), X.color(6, K.muted), X.color(4, K.pink)]));
+    const w = (S.pickW = X.pick({ ids: [5, 6, 7, 8] }));
+    const g = await ctx.ask(w, { default: 5 });
+    ctx.say(ALT_SAY[g], 'Alternate interior: 3 and 6, 4 and 5.');
+    await ctx.play(w.reveal(5));
+    // the first pair turns pink again; a wrong pick of angle 6 keeps its yellow
+    await ctx.play(AnimGroup([X.color(3, K.pink), ...(g === 6 ? [] : [X.color(6, K.pink)])]));
+  });
+
+  // ================================================================== same-side: interior, same side of t
+  beat('same-side', {
+    learn: '∠4 and ∠6 are interior and on the same side of $t$: *interior angles on the same side of the transversal*. So are angles 3 and 5.',
+    teach: 'Same side, interior: 4 and 6, 3 and 5.',
+    ask: 'Name the two pairs of interior angles on the same side of the transversal.',
+    answer: '∠4 and ∠6 (right of t), and ∠3 and ∠5 (left of t).',
+  }, async (ctx) => {
+    tintAngles(ctx, { 3: K.peri, 4: K.peri, 5: K.peri, 6: K.peri });
+    ctx.say();
+    const X = S.X;
+    await ctx.play(AnimGroup([fadeAll(pickExtras(S.pickW, 4)), grayAll(X)]));
+    S.pickW = null;
+    await ctx.play(AnimGroup([X.color(4, K.peri), X.color(6, K.peri)]));
+    await ctx.play(AnimGroup([X.angle(4).flash(), X.angle(6).flash()]));
+    await ctx.play(AnimGroup([X.color(3, K.peri), X.color(5, K.peri)]));
+    await ctx.play(AnimGroup([X.angle(3).flash(), X.angle(5).flash()]));
+  });
+
+  // ================================================================== predict: tilt l2; where do the lines meet at 65?
+  const PREDICT = [{ id: 'near', text: 'Closer to B' }, { id: 'far', text: 'Farther to the right' }, { id: 'never', text: 'Nowhere' }];
+  const PREDICT_SAY = {
+    never: 'That’s the guess to test. Turn ℓ₂ yourself next and watch C.',
+    far: 'C does run farther right as ∡6 grows. But is there a C at all at exactly 65°? Turn ℓ₂ yourself next and see.',
+    near: 'Turning ℓ₂ toward 65° pushes C away from B, not closer. And at exactly 65°? Turn ℓ₂ yourself next and see.',
+  };
+  beat('predict', {
+    learn: 'Tilted like this, ∡6 (the measure of ∠6) is 55°, less than ∡2, and the lines meet at C. If ∡6 grows to 65°, where will they meet?',
+    teach: 'Tap Closer to B, Farther or Nowhere.',
+    ask: '∡2 = 65°. With ℓ₂ tilted so that ∡6 = 55°, the lines meet at C, 18 units from B. If ∡6 grows to 65°, where will they meet?',
+    answer: 'Nowhere: at exactly 65° the lines never meet. (C runs off to the right as ∡6 nears 65°.)',
+  }, async (ctx) => {
+    tintAngles(ctx, { 2: K.gold, 6: K.gold });
+    ctx.say();
+    const X = S.X;
+    const w = (S.opts = options(ctx, PREDICT));
+    S.predictW = w;
+    const others = [1, 3, 4, 5, 7, 8].map((n) => X.angle(n));
+    await ctx.play(AnimGroup([
+      FadeOut([...others, ...pickExtras(S.pickW, 4), ...S.marks.flatMap((m) => m.mobs), S.parLab].filter(live), { runTime: 0.6 }),
+      frame(ctx, crossRegion(X), { bottom: w.inset().bottom }, 0.8),
+    ]));
+    // ℓ₂ is about to tilt and meet ℓ₁: the dotted claim and "ℓ₁ ∥ ℓ₂" go first
+    S.marks = null; S.parLab = null;
+    // "∡2 = 65°" is wide: on a phone it keeps the usual gap from its arc, so it clears t
+    if (ctx.narrow) for (const n of [2, 6]) X.angle(n).set({ labelGap: 14 });
+    await ctx.play(X.angles({ ids: [2, 6], color: K.gold, label: 'both', lag: 0.3 }));
+    await ctx.play(X.turnTo('l2', 10, { runTime: 1.6 }));
+    S.mm = X.meetMark({ name: 'C', from: 'B' });
+    await ctx.play(S.mm.show());
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'never' });
+    S.predict = g;
+    ctx.say(PREDICT_SAY[g], 'Next: turn ℓ₂ and watch C.');
+    // a tail after the pick: the two gold angles, then the mark at C, which the next step sets moving, pulse
+    await ctx.play(AnimGroup([X.angle(2).flash(), X.angle(6).flash()]));
+    await ctx.play(Indicate(S.mm.mobs.filter(live), { scale: 1.2, runTime: 0.8 }));
+  });
+
+  // ================================================================== turn-l2: the explore
+  const TURN_DONE = {
+    never: 'As you guessed: at 64°, C is about 183 units away; at 65°, the lines never meet; past 65°, they meet again, on the left.',
+    other: 'At 64°, C is about 183 units away. At exactly 65°, the lines never meet; past 65°, they meet again, on the left.',
+  };
+  beat('turn-l2', {
+    learn: 'Drag the white handle on ℓ₂, right of B, to turn the line about B. Watch where C goes. Make ∡6 exactly 65°, equal to ∡2.',
+    teach: 'Drag the white handle on ℓ₂ to turn it.',
+    ask: 'Turn ℓ₂ so that ∡6 grows from 55° toward 65°. What happens to C? What happens at exactly 65°, and past it?',
+    answer: 'C runs off to the right (about 183 units from B at 64°); at 65° the lines never meet; past 65° they meet on the left.',
+  }, async (ctx) => {
+    ctx.say();
+    const X = S.X, st = ctx.store, w = S.opts;
+    const doneSay = () => ctx.say(S.predict === 'never' ? TURN_DONE.never : TURN_DONE.other, 'At 65°, no meeting point.');
+    const turn = (S.turn = X.turn('l2', { range: [-30, 30], snap: 1, handleAt: 6, label: 'Line ell two: drag the white handle to turn it about B' }));
+    if (ctx.rebuilding) {
+      X.setHeading('l2', 0);
+      turn.lock();
+      await ctx.play(w.reveal('never'));
+      doneSay();
+      return;
+    }
+    await ctx.play(FadeIn(turn.mobs.filter((m) => m.style.opacity !== 0 && !(m.attrs && m.attrs['data-turn'])), { runTime: 0.5 }));
+    turn.on((p) => {
+      if (p.h === 0 && !st.hit) {
+        st.hit = true;
+        // not awaited: if the learner leaves the beat mid-reveal, the cancelled play must not surface as an unhandled rejection
+        try { doneSay(); Promise.resolve(ctx.play(w.reveal('never'))).catch(() => {}); } catch (e) { /* the beat changed */ }
+      }
+      ctx.poke();
+    });
+    await ctx.explore({ done: () => !!st.hit, autoComplete: () => { X.setHeading('l2', 0); st.hit = true; doneSay(); } });
+    turn.lock();
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  });
+
+  // ================================================================== seem: seeing is not proving
+  beat('seem', {
+    learn: 'So equal corresponding angles seem to make lines parallel. But one picture isn’t a proof: a screen shows only part of a line.',
+    teach: 'Seeing isn’t proving.',
+    ask: 'Why doesn’t the picture prove that the lines never meet at 65°?',
+    answer: 'A screen shows only part of each line; a meeting point could lie beyond what we can draw. We need a proof.',
+  }, async (ctx) => {
+    ctx.say();
+    const X = S.X, box = X.region(0);
+    S.turn.lock();
+    await ctx.play(AnimGroup([S.opts.hide(), FadeOut(S.turn.mobs.filter(live), { runTime: 0.4 }), X.turnTo('l2', 0, { runTime: 0.6 }), frame(ctx, crossRegion(X), {}, 0.8)]));
+    S.opts = null;
+    const never = S.mm.mobs[5];
+    await ctx.play(Indicate(never, { scale: 1.3, runTime: 0.8 }));
+    S.qmark = Text('?', { at: [box[2] - (ctx.narrow ? 0.35 : 0.5), 0], size: ctx.narrow ? 34 : 44, color: K.muted, z: 14 });
+    await ctx.play(Write(S.qmark, { runTime: 0.6 }));
+  });
+
+  // ================================================================== how-never: how do you prove a "never"?
+  beat('how-never', {
+    learn: 'We must show the lines never meet, anywhere. You’ve proved a “never” before, with an indirect proof. What would you suppose first?',
+    teach: 'How do you prove a “never”?',
+    ask: 'How can we prove that two lines never meet, when no drawing shows all of them?',
+    answer: 'Indirectly: suppose the opposite, that they do meet somewhere, and show that this leads to a contradiction.',
+  }, async (ctx) => {
+    ctx.say();
+    const X = S.X;
+    // anywhere: the four arrowheads (the lines go on forever) pulse, then the question mark
+    await ctx.play(Indicate([...X.lines.l1.heads, ...X.lines.l2.heads], { scale: 1.6, runTime: 0.9 }));
+    await ctx.play(Indicate([S.qmark].filter(live), { scale: 1.4, runTime: 0.8 }));
+  });
+
+  // ================================================================== suppose: the indirect proof begins
+  const GIVEN = `Given: $${tc(K.gold, '\\measuredangle 2')} = ${tc(K.gold, '\\measuredangle 6')}$. Suppose: $\\ell_1$ and $\\ell_2$ are not parallel.`;
+  beat('suppose', {
+    learn: 'Keep the given, ∡2 = ∡6, and suppose the opposite of what we want: the lines are not parallel. A contradiction would prove that false.',
+    teach: 'Given ∡2 = ∡6; suppose: not parallel.',
+    ask: 'How does an indirect proof that ℓ₁ ∥ ℓ₂ begin?',
+    answer: 'By supposing the opposite, that ℓ₁ and ℓ₂ are not parallel (while ∡2 = ∡6 is given), and showing this leads to a contradiction.',
+  }, async (ctx) => {
+    ctx.say();
+    const X = S.X;
+    // the claim "ℓ₁ ∥ ℓ₂" goes while its opposite is supposed; it comes back once the contradiction proves it
+    await fadeAway(ctx, [S.qmark, ...S.mm.mobs, S.parLab]);
+    S.parLab = null;
+    const card = (S.card = CH6.card(ctx, { name: '', text: GIVEN }));
+    await ctx.play(AnimGroup([frame(ctx, crossRegion(X), { top: card.inset().top }, 0.8), card.show()]));
+  });
+
+  // ================================================================== must-meet: then they meet at C
+  beat('must-meet', {
+    learn: 'Both lines lie in one plane. If they are not parallel, they must meet somewhere: that’s what “not parallel” means.',
+    teach: 'Not parallel: then they must meet.',
+    ask: 'If ℓ₁ and ℓ₂ lie in one plane and are not parallel, what must happen?',
+    answer: 'They must meet (intersect) at some point.',
+  }, async (ctx) => {
+    ctx.say();
+    const old = S.X;
+    // the proof's figure: the same crossing, in a box that holds the supposed meeting point C; l1's name moves to its left end,
+    // away from where the turned l2 will run
+    const X = (S.X = makeCross(ctx, { box: FIG.proofBox(ctx.narrow), nameAt: { l1: 'start' } }));
+    S.markX = 2.9;
+    ctx.scene.remove(...old.mobs, ...S.dots);
+    S.dots = ptDots(X);
+    ctx.scene.add(...X.lines.l1.mobs, ...X.lines.l2.mobs, ...X.lines.t.mobs, ...S.dots);
+    await instantly(ctx, AnimGroup([X.show({ ids: ['names'] }), X.angles({ ids: [2, 6], color: K.gold, label: 'number', lag: 0 })]));
+    await ctx.play(frame(ctx, crossRegion(X), { top: S.card.inset().top }, ctx.narrow ? 0.8 : 0.01));
+    // the two lines of one plane flash, left to right
+    const box = FIG.proofBox(ctx.narrow);
+    const sweep = (y) => E.ShowPassingFlash(Line([box[0] + 0.1, y], [box[2] - 0.1, y], { stroke: K.white, width: 3 }), { color: K.white, strokeWidth: 5, runTime: 1.2 });
+    await ctx.play(AnimGroup([sweep(FIG.A[1]), sweep(FIG.B[1])]));
+  });
+
+  // ================================================================== meet-at-c: the supposed meeting point, drawn dashed
+  beat('meet-at-c', {
+    learn: 'Say they meet at a point C. It’s only supposed, so ℓ₂ is drawn dashed. Now look at the three points A, B and C: what do they make?',
+    teach: 'Say they meet at C (only supposed).',
+    ask: 'Why is ℓ₂ drawn dashed, meeting ℓ₁ at C?',
+    answer: 'The meeting point C is only supposed (the supposition of the indirect proof), so the line that reaches it is dashed.',
+  }, async (ctx) => {
+    ctx.say();
+    const X = S.X;
+    X.lines.l2.dash([7, 5]);
+    await ctx.play(X.turnTo('l2', FIG.H_SUPPOSED, { runTime: 1.4 }));
+    S.Cdot = new Dot(FIG.C, { r: 5, z: 15 });
+    const ui = ctx.uiScale;
+    // under l1, right of C: the dashed l2 arrives from the lower left and leaves to the upper right, so this corner is free
+    S.Clab = tex('C', FIG.C, { dx: 10 * ui, dy: 15 * ui, size: ctx.narrow ? 17 : 18 });
+    S.Csup = tex('\\text{(supposed)}', FIG.C, { dx: (ctx.narrow ? 6 : 14) * ui, dy: 35 * ui, size: ctx.narrow ? 14 : 15 });
+    await ctx.play(AnimGroup([FadeIn(S.Cdot, { runTime: 0.4 }), Write(S.Clab, { runTime: 0.5 }), new Succession([Wait(0.3), Write(S.Csup, { runTime: 0.6 })])]));
+  });
+
+  // ================================================================== triangle: ABC
+  beat('triangle', {
+    learn: 'They make a triangle, △ABC, and we know theorems about a triangle’s angles. ∠4 is the triangle’s own angle at A; ∠2 sits just outside it.',
+    teach: 'Triangle ABC.',
+    ask: 'Which angle at A is an angle of △ABC, and which lies outside it?',
+    answer: '∠4 is the triangle’s angle at A; ∠2 lies outside the triangle, next to it.',
+  }, async (ctx) => {
+    ctx.say();
+    const X = S.X;
+    S.tri = new PathMob([X.st.A, X.st.B, FIG.C], { closed: true, stroke: 'none', width: 0, z: 1, style: { fill: K.white, fillOpacity: 0.1 } });
+    await ctx.play(FadeIn(S.tri, { runTime: 0.8 }));
+    await ctx.play(X.angles({ ids: [4], color: K.white, label: 'number' }));
+    await ctx.play(X.angle(4).flash());
+    await ctx.play(X.angle(2).flash());
+  });
+
+  // ================================================================== exterior: a linear pair makes an exterior angle
+  beat('exterior', {
+    learn: '∠2 and ∠4 form a linear pair: along $t$ they fill a straight angle. That makes ∠2 an *exterior angle* of △ABC, at corner A.',
+    teach: '∠2 is an exterior angle of △ABC.',
+    ask: 'Why is ∠2 an exterior angle of △ABC?',
+    answer: 'It forms a linear pair with ∠4, the triangle’s angle at A: together they make a straight angle along t (side BA extended past A).',
+  }, async (ctx) => {
+    ctx.say();
+    const X = S.X;
+    const A = X.st.A;
+    // the straight angle of the pair lies along t: side BA, extended up past A; then their shared side, AC
+    const flashT = E.ShowPassingFlash(Line(X.st.B, FIG.polar(A, 1.5, X.st.t), { stroke: K.white, width: 3 }), { color: K.white, strokeWidth: 5, runTime: 1.1 });
+    await ctx.play(AnimGroup([X.angle(2).flash(), X.angle(4).flash(), flashT]));
+    await ctx.play(E.ShowPassingFlash(Line(A, FIG.C, { stroke: K.white, width: 3 }), { color: K.white, strokeWidth: 5, runTime: 0.8 }));
+  });
+
+  // ================================================================== remote: the angles far from angle 2
+  beat('remote', {
+    learn: 'The triangle’s angles at B and C are not next to ∠2: they are its *remote interior angles*. ∠6, at B, is one of them.',
+    teach: '∠6 is a remote interior angle.',
+    ask: 'Which angles of △ABC are remote interior angles for the exterior angle ∠2?',
+    answer: 'The triangle’s angles at B (that is ∠6) and at C: the two not next to ∠2.',
+  }, async (ctx) => {
+    ctx.say();
+    const X = S.X;
+    S.arcC = AN.arc(ctx.scene, FIG.C, () => X.st.B, () => X.st.A, { dir: 'short', color: K.muted, rpx: ctx.narrow ? 30 : 36, label: '', z: 12 });
+    await ctx.play(S.arcC.show());
+    await ctx.play(AnimGroup([X.angle(6).flash(), S.arcC.flash()]));
+    await ctx.play(X.angle(6).flash());
+  });
+
+  // ================================================================== bigger: the Exterior Angle Theorem
+  const BIG_SAY = {
+    two: 'Yes. The Exterior Angle Theorem: an exterior angle of a triangle is larger than either remote interior angle. So ∡2 > ∡6.',
+    same: 'Equal is what we were given, but in this triangle the Exterior Angle Theorem says the exterior ∠2 is larger than ∠6: ∡2 > ∡6.',
+    six: 'It’s the other way. By the Exterior Angle Theorem, the exterior angle ∠2 is larger than the remote interior angle ∠6.',
+  };
+  beat('bigger', {
+    learn: 'Think back to exterior angles of a triangle. In △ABC, how do ∡2 and ∡6 compare? Tap one of the three comparisons below.',
+    teach: 'Tap one of the three comparisons below.',
+    ask: 'In △ABC, ∠2 is an exterior angle and ∠6 a remote interior angle. How do ∡2 and ∡6 compare?',
+    answer: '∡2 > ∡6, by the Exterior Angle Theorem: an exterior angle is larger than either remote interior angle.',
+  }, async (ctx) => {
+    ctx.say();
+    const X = S.X;
+    const w = (S.opts = options(ctx, [{ id: 'two', text: '∡2 is larger' }, { id: 'six', text: '∡6 is larger' }, { id: 'same', text: 'They’re equal' }]));
+    await ctx.play(frame(ctx, crossRegion(X), { top: S.card.inset().top, bottom: w.inset().bottom }, 0.8));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'two' });
+    ctx.say(BIG_SAY[g], 'Exterior Angle Theorem: ∡2 > ∡6.');
+    await ctx.play(w.reveal('two'));
+    // a tail after the reveal: the exterior angle, then the remote interior angle, pulse
+    await ctx.play(X.angle(2).flash());
+    await ctx.play(X.angle(6).flash());
+  });
+
+  // ================================================================== any-tilt: the comparison does not depend on how t crosses
+  beat('any-tilt', {
+    learn: 'Does ∡2 > ∡6 depend on this one picture? Watch $t$ swing: as long as the lines meet at C, ∡2 stays the larger, whatever the tilt.',
+    teach: 'Swing $t$: still ∡2 > ∡6.',
+    ask: 'Does ∡2 > ∡6 depend on how t crosses the two lines?',
+    answer: 'No: at every tilt of t, while ℓ₁ and ℓ₂ meet at C, ∠2 is an exterior angle of △ABC and ∠6 a remote interior angle, so ∡2 > ∡6.',
+  }, async (ctx) => {
+    ctx.say();
+    const X = S.X;
+    await ctx.play(AnimGroup([S.opts.hide(), frame(ctx, crossRegion(X), { top: S.card.inset().top }, 0.8)]));
+    S.opts = null;
+    // the triangle follows A and B as t swings (C stays where the two lines meet)
+    S.tri.addUpdater((m) => { m.pts = [X.st.A, X.st.B, FIG.C]; });
+    // on a phone "∡2 = 65°" keeps the usual gap from its arc, so it clears t
+    if (ctx.narrow) for (const n of [2, 6]) X.angle(n).set({ labelGap: 14 });
+    await ctx.play(X.angles({ ids: [2, 6], color: K.gold, label: 'both', lag: 0 }));
+    // t swings flatter, then steeper, then back: the two measures change, and ∡2 stays the larger
+    await ctx.play(X.turnTo('t', 50, { runTime: 1.3 }));
+    await ctx.play(X.turnTo('t', 100, { runTime: 2 }));
+    await ctx.play(X.turnTo('t', FIG.T, { runTime: 1.3 }));
+    await ctx.play(X.angles({ ids: [2, 6], color: K.gold, label: 'number', lag: 0 }));
+    if (ctx.narrow) for (const n of [2, 6]) X.angle(n).set({ labelGap: 5 });
+  });
+
+  // ================================================================== contradiction: so the lines are parallel
+  beat('contradiction', {
+    learn: 'But ∡2 = ∡6 was given. Equal and larger can’t both hold: a contradiction. So our supposition is false, and $\\ell_1 \\parallel \\ell_2$.',
+    teach: 'Contradiction: so ℓ₁ ∥ ℓ₂.',
+    ask: 'What contradiction finishes the proof, and what does it show?',
+    answer: '∡2 = ∡6 was given, but the Exterior Angle Theorem gives ∡2 > ∡6. So the supposition was false: ℓ₁ ∥ ℓ₂.',
+  }, async (ctx) => {
+    ctx.say();
+    const X = S.X, ui = ctx.uiScale, card = S.card;
+    // the card stays; the two statements write under it, with the zigzag of a contradiction between them
+    const b = card.box(), cx = b[0] + b[2] / 2, y = b[1] + b[3] + 8 * ui + rowH(ctx) / 2, sz = ctx.narrow ? 19 : 22;
+    await ctx.play(frame(ctx, crossRegion(X), { top: card.inset().top + rowH(ctx) + 4 }, 0.8));
+    const sep = (ctx.narrow ? 62 : 78) * ui, zw = (ctx.narrow ? 16 : 21) * ui;
+    const m2 = tc(K.gold, '\\measuredangle 2'), m6 = tc(K.gold, '\\measuredangle 6');
+    const eq = new Label(`${m2} = ${m6}`, { space: 'hud', at: [cx - sep, y], size: sz, z: 30 });
+    const gt = new Label(`${m2} > ${m6}`, { space: 'hud', at: [cx + sep, y], size: sz, z: 30 });
+    const zig = new PathMob(zigPts(cx - zw, cx + zw, y, 5 * ui, 3), { space: 'hud', stroke: K.white, width: 2, z: 31 });
+    S.rows = [eq, gt, zig];
+    await ctx.play(LaggedStart([Write(eq, { runTime: 0.6 }), Write(gt, { runTime: 0.6 })], { lagRatio: 0.5 }));
+    await ctx.play(Create(zig, { runTime: 0.6 }));
+    // the supposition led to the contradiction, so it is false: strike it out on the card
+    const strikes = supposeStrikes(ctx, card);
+    S.rows.push(...strikes);
+    if (strikes.length) await ctx.play(Create(strikes, { runTime: 0.5 }));
+    // C and the triangle fade; the dashed l2 swings back to level and turns solid; the dotted parallel marks turn solid
+    await ctx.play(AnimGroup([FadeOut([S.Cdot, S.Clab, S.Csup, S.tri, S.arcC, X.angle(4)].filter(live), { runTime: 0.6 }), X.turnTo('l2', 0, { runTime: 1.2 })]));
+    X.lines.l2.dash(null);
+    S.marks = pmarks(ctx, X, false);
+    // proved: "ℓ₁ ∥ ℓ₂" writes again (on a phone right of t, clear of the Back zone at the left edge)
+    S.parLab = parLabel(ctx);
+    await ctx.play(AnimGroup([...S.marks.map((m) => m.show()), Write(S.parLab, { runTime: 0.8 })]));
+    await ctx.play(Indicate([...S.marks.flatMap((m) => m.mobs), S.parLab], { scale: 1.5, runTime: 0.8 }));
+  });
+
+  // ================================================================== theorem: the Corresponding Angles Test
+  const TESTS = {
+    corr: { name: 'Corresponding Angles Test', text: 'If a transversal makes equal corresponding angles with two lines, then those two lines are parallel.' },
+    alt: { name: 'Alternate Interior Angles Test', text: 'If a transversal makes equal alternate interior angles with two lines, then those two lines are parallel.' },
+    same: { name: 'Same-Side Interior Angles Test', text: 'If a transversal makes two interior angles on one side that add to 180°, then the two lines it crosses are parallel.' },
+    perp: { name: 'Two Perpendiculars Test', text: 'Two lines of one plane that are both perpendicular to a third line are parallel.' },
+  };
+  async function showCard(ctx, spec) {
+    const card = (S.card = CH6.card(ctx, spec));
+    await ctx.play(AnimGroup([frame(ctx, crossRegion(S.X), { top: card.inset().top }, 0.8), card.show()]));
+    await ctx.play(card.flash());
+  }
+  beat('theorem', {
+    learn: 'The proof never used 65° or these particular lines: it works however $t$ crosses any two lines. A theorem: the *Corresponding Angles Test*.',
+    teach: 'The Corresponding Angles Test.',
+    ask: 'State the Corresponding Angles Test. Why does it hold for every pair of lines, not just this one?',
+    answer: 'If a transversal makes equal corresponding angles with two lines, then those two lines are parallel. The proof used only ∡2 = ∡6 and the Exterior Angle Theorem, never the 65° or these lines.',
+  }, async (ctx) => {
+    ctx.say();
+    const X = S.X;
+    await fadeAway(ctx, [S.rows, S.card ? S.card.mobs : []]);
+    await ctx.play(frame(ctx, crossRegion(X), {}, 0.6));
+    // the given and the conclusion: the equal gold pair, then the parallel marks
+    await ctx.play(AnimGroup([X.angle(2).flash(), X.angle(6).flash()]));
+    await ctx.play(Indicate([...S.marks.flatMap((m) => m.mobs), S.parLab].filter(live), { scale: 1.3, runTime: 0.7 }));
+    await showCard(ctx, TESTS.corr);
+  });
+
+  // ================================================================== alt-test: equal alternate interior angles
+  const ALT_TEST_SAY = {
+    2: '∠2: across from ∠3, so they’re vertical angles, equal by the Vertical Angle Theorem. Then ∡2 = ∡6, corresponding, so ℓ₁ ∥ ℓ₂.',
+    1: '∠1 and ∠3 form a linear pair: they add to 180°. The angle equal to ∠3 is across from it, its vertical angle: ∠2.',
+    4: '∠4 and ∠3 form a linear pair, adding to 180°. Across from ∠3 is its vertical angle, ∠2, and that one is equal to it.',
+  };
+  beat('alt-test', {
+    learn: 'Our test needs corresponding angles. Now say the alternate interior angles are equal. Which angle at A equals ∠6 too? Tap ∠1, ∠2 or ∠4.',
+    teach: 'Tap ∠1, ∠2 or ∠4 at A.',
+    ask: 'Given ∡3 = ∡6 (alternate interior angles), which angle at A must also equal ∠6, and why?',
+    answer: '∠2: it is the vertical angle of ∠3, so ∡2 = ∡3 = ∡6. ∠2 and ∠6 are corresponding, so ℓ₁ ∥ ℓ₂ by the Corresponding Angles Test.',
+  }, async (ctx) => {
+    tintAngles(ctx, { 3: K.pink, 6: K.pink });
+    ctx.say();
+    const X = S.X;
+    // the proved marks go while this test is argued; they come back with its card
+    await ctx.play(AnimGroup([S.card.hide(), marksOff(), frame(ctx, crossRegion(X), { top: rowsInset(ctx, 2) }, 0.8), X.color(2, K.muted)]));
+    await ctx.play(AnimGroup([X.angles({ ids: [3, 6], color: K.pink, label: 'number', lag: 0.2 }), X.angles({ ids: [1, 4], color: K.muted, label: 'number', lag: 0 })]));
+    S.given = topRow(ctx, `\\text{given: }${tc(K.pink, '\\measuredangle 3 = \\measuredangle 6')}`, 0);
+    await ctx.play(Write(S.given, { runTime: 0.8 }));
+    const w = (S.pickW = X.pick({ ids: [1, 2, 4] }));
+    const g = await ctx.ask(w, { default: 2 });
+    tintAngles(ctx, Object.assign({ 2: K.truth, 3: K.pink, 6: K.pink }, g !== 2 ? { [g]: K.guess } : {}));
+    ctx.say(ALT_TEST_SAY[g], 'Vertical angles: ∡2 = ∡3, so ∡2 = ∡6.');
+    await ctx.play(w.reveal(2));
+    // vertical angles: ∡2 = ∡3; then ∡6 comes down from the given line in place of ∡3
+    S.chain = topRow(ctx, `${tc(K.truth, '\\measuredangle 2')} = ${tc(K.pink, '\\measuredangle 3')}`, 1);
+    await ctx.play(Write(S.chain, { runTime: 0.8 }));
+    S.chain = await rewriteRow(ctx, S.chain, `${tc(K.truth, '\\measuredangle 2')} = ${tc(K.pink, '\\measuredangle 6')}`, 1, { extra: [S.given], key: [['\\measuredangle 3', null]] });
+    await ctx.play(Indicate(S.chain, { scale: 1.1, runTime: 0.7 }));
+  });
+
+  // ================================================================== alt-name: the first corollary
+  beat('alt-name', {
+    learn: 'Recall: a theorem that follows easily from another is a *corollary*. This one is the Alternate Interior Angles Test.',
+    teach: 'The Alternate Interior Angles Test.',
+    ask: 'What is a corollary? State the Alternate Interior Angles Test.',
+    answer: 'A theorem that follows easily from another. If a transversal makes equal alternate interior angles with two lines, then those two lines are parallel.',
+  }, async (ctx) => {
+    tintAngles(ctx, { 3: K.pink, 6: K.pink });
+    ctx.say();
+    await ctx.play(AnimGroup([fadeAll([S.given, S.chain, ...pickExtras(S.pickW, 3)]), ...[1, 2, 4].map((n) => S.X.color(n, K.muted))]));
+    S.pickW = null;
+    await ctx.play(marksOn(ctx));
+    await showCard(ctx, TESTS.alt);
+  });
+
+  // ================================================================== same-side-test: supplementary same-side interior angles
+  const SAME_SAY = {
+    supp: '∠2 and ∠4 are a linear pair, so they add to 180° too. Supplements of one angle are equal (the Supplement Theorem): ∡2 = ∡6.',
+    vert: '∠2 and ∠6 are at different crossings, so they aren’t vertical angles. Both add to 180° with ∠4: by the Supplement Theorem they’re equal.',
+    alt: '∠2 is outside the lines, so it isn’t alternate interior with anything. Each of ∠2 and ∠6 adds to 180° with ∠4, so they’re equal.',
+  };
+  beat('same-side-test', {
+    learn: 'Now say the same-side interior pair on the right adds to 180°. Why must ∠2 then equal ∠6? Tap one of the three reasons below.',
+    teach: 'Tap one of the three reasons below.',
+    ask: 'Given ∡4 + ∡6 = 180°, why must ∡2 = ∡6?',
+    answer: '∠2 and ∠4 form a linear pair, so ∡2 + ∡4 = 180° too. ∠2 and ∠6 are both supplements of ∠4, so they are equal (the Supplement Theorem); then ℓ₁ ∥ ℓ₂ by the Corresponding Angles Test.',
+  }, async (ctx) => {
+    tintAngles(ctx, { 2: K.gold, 4: K.peri, 6: K.peri });
+    ctx.say();
+    const X = S.X;
+    const w = (S.opts = options(ctx, [{ id: 'supp', text: 'Both are supplements of ∠4' }, { id: 'vert', text: 'They are vertical angles' }, { id: 'alt', text: 'They are alternate interior angles' }]));
+    await ctx.play(AnimGroup([S.card.hide(), marksOff(), frame(ctx, crossRegion(X), { top: rowsInset(ctx, 3), bottom: w.inset().bottom }, 0.8),
+      FadeOut([1, 3, 5].map((n) => X.angle(n)).filter(live), { runTime: 0.5 })]));
+    await ctx.play(AnimGroup([X.angles({ ids: [4, 6], color: K.peri, label: 'number', lag: 0.2 })]));
+    X.angle(2).set({ label: '?' });
+    await ctx.play(X.color(2, K.gold));
+    S.given = topRow(ctx, `\\text{given: }${tc(K.peri, '\\measuredangle 4 + \\measuredangle 6 = 180^{\\circ}')}`, 0);
+    await ctx.play(Write(S.given, { runTime: 0.8 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'supp' });
+    ctx.say(SAME_SAY[g], 'Supplements of ∠4 are equal.');
+    await ctx.play(w.reveal('supp'));
+    X.angle(2).set({ label: '2' });
+    await ctx.play(AnimGroup([X.angle(2).flash(), X.angle(4).flash()]));
+    // the linear pair: ∡2 + ∡4 = 180°; the given says 180° is also ∡4 + ∡6, which comes down from the given line in its place
+    const m2 = tc(K.gold, '\\measuredangle 2'), m4 = tc(K.peri, '\\measuredangle 4'), m6 = tc(K.peri, '\\measuredangle 6');
+    S.chain = topRow(ctx, `${m2} + ${m4} = 180^{\\circ}`, 1);
+    await ctx.play(Write(S.chain, { runTime: 0.8 }));
+    S.chain = await rewriteRow(ctx, S.chain, `${m2} + ${m4} = ${m4} + ${m6}`, 1, { extra: [S.given], key: [['180^{\\circ}', null]] });
+    // then ∡4 is taken from both sides: a new row, not a morph
+    S.chain2 = topRow(ctx, `${m2} = ${m6} \\quad \\text{(take } ${m4} \\text{ from both sides)}`, 2);
+    await ctx.play(FadeIn(S.chain2, { runTime: 0.7 }));
+    await ctx.play(Indicate(S.chain2, { scale: 1.1, runTime: 0.7 }));
+  });
+
+  // ================================================================== same-side-name: the second corollary
+  beat('same-side-name', {
+    learn: 'A second corollary: if the interior angles on the same side of a transversal add to 180°, the lines are parallel.',
+    teach: 'The Same-Side Interior Angles Test.',
+    ask: 'State the Same-Side Interior Angles Test.',
+    answer: 'If a transversal makes two interior angles on one side that add to 180°, then the two lines it crosses are parallel.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), FadeOut([S.given, S.chain, S.chain2].filter(live), { runTime: 0.4 })]));
+    S.opts = null;
+    await ctx.play(marksOn(ctx));
+    await showCard(ctx, TESTS.same);
+  });
+
+  // ================================================================== two-perp: both lines perpendicular to t
+  beat('two-perp', {
+    learn: 'And if ℓ₁ and ℓ₂ are both perpendicular to $t$? Then ∡2 = 90° and ∡6 = 90°, so ∡2 = ∡6: equal corresponding angles again.',
+    teach: 'Both perpendicular to $t$: ∡2 = ∡6.',
+    ask: 'If ℓ₁ and ℓ₂ are both perpendicular to t, why is ∡2 = ∡6?',
+    answer: 'Both are right angles: ∡2 = 90° and ∡6 = 90°, so ∡2 = ∡6. They are corresponding angles.',
+  }, async (ctx) => {
+    tintAngles(ctx);
+    ctx.say();
+    const X = S.X;
+    await ctx.play(AnimGroup([S.card.hide(), marksOff(), FadeOut([4, 6].map((n) => X.angle(n)).filter(live), { runTime: 0.5 }),
+      frame(ctx, crossRegion(X), { top: rowsInset(ctx, 2) }, 0.8)]));
+    // right-angle marks are white squares: angles 2 and 6 turn white and become squares as t stands upright
+    await ctx.play(X.angles({ ids: [2, 6], color: K.white, label: '', lag: 0 }));
+    await ctx.play(X.turnTo('t', 90, { runTime: 1.6 }));
+    await ctx.play(AnimGroup([X.angle(2).flash(), X.angle(6).flash()]));
+    const r1 = topRow(ctx, '\\measuredangle 2 = 90^{\\circ}', 0);
+    S.given = topRow(ctx, '\\measuredangle 6 = 90^{\\circ}', 1, r1.left);
+    await ctx.play(LaggedStart([Write(r1, { runTime: 0.6 }), Write(S.given, { runTime: 0.6 })], { lagRatio: 0.6 }));
+    // both are 90°: the 90° of the top line gives way to ∡6 from the line below
+    S.chain = await rewriteRow(ctx, r1, '\\measuredangle 2 = \\measuredangle 6', 0, { extra: [S.given], key: [['90^{\\circ}', null]] });
+    await ctx.play(Indicate(S.chain, { scale: 1.1, runTime: 0.7 }));
+  });
+
+  // ================================================================== two-perp-name: the third corollary
+  beat('two-perp-name', {
+    learn: 'So ℓ₁ ∥ ℓ₂: a third corollary. Two lines of one plane that are both perpendicular to a third line are parallel.',
+    teach: 'The Two Perpendiculars Test.',
+    ask: 'Why are two lines that are perpendicular to a third line (in a plane) parallel?',
+    answer: 'Their corresponding angles with the third line are both right angles, so they are equal; by the Corresponding Angles Test the lines are parallel.',
+  }, async (ctx) => {
+    ctx.say();
+    await fadeAway(ctx, [S.given, S.chain], 0.4);
+    await ctx.play(marksOn(ctx));
+    await showCard(ctx, TESTS.perp);
+  });
+
+  // ================================================================== four-lines: find the transversal first
+  const FOUR = FIG.FOUR;
+  function fourFigure(ctx) {
+    const box = ctx.narrow ? FOUR.narrowBox : FOUR.box, sz = ctx.narrow ? 17 : 19;
+    const L = {};
+    for (const id of ['y', 'a', 'c', 'k']) {
+      const d = FOUR.L[id];
+      // on a phone y's name goes to its left end: its right end meets the top of k
+      L[id] = CH6.line(ctx.scene, d.p, FIG.polar(d.p, 1, d.h), { box, name: id, nameSize: sz, nameSide: id === 'c' || id === 'k' ? -1 : 1, nameAt: ctx.narrow && id === 'y' ? 'start' : 'end' });
+    }
+    const arc = (n) => {
+      const g = FOUR.angles[n];
+      return AN.arc(ctx.scene, g.V, FIG.polar(g.V, 1, g.from + 4), FIG.polar(g.V, 1, g.to - 4), { dir: 'ccw', color: K.gold, label: String(n), rpx: ctx.narrow ? 26 : 30, size: ctx.narrow ? 15 : 16, fill: 0.15, z: 12 });
+    };
+    return { L, box, arcs: { 1: arc(1), 2: arc(2), 3: arc(3) } };
+  }
+  // dim a line (and its arrowheads and name) to opacity o, or bring it back to 1
+  const dim = (Ln, o = 0.3) => {
+    let from = 1;
+    return new Anim({ runTime: 0.5 }, { begin: () => { from = Ln.path.style.opacity; }, update: (a) => { for (const m of Ln.mobs) m.style.opacity = from + (o - from) * a; } });
+  };
+  beat('four-lines', {
+    learn: 'Four new lines: y, a, c and k. They aren’t drawn exactly, so go by the angles, not by how the lines look.',
+    teach: 'Four lines: y, a, c, k (not drawn exactly).',
+    ask: 'Can you tell from this drawing which of the lines y, a, c, k are parallel?',
+    answer: 'No: the drawing isn’t exact. Only the angles can tell.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tintAngles(ctx);
+    ctx.say();
+    const F4 = (S.F4 = fourFigure(ctx));
+    frameNow(ctx, grow(F4.box, 0.1));
+    await ctx.play(LaggedStart(['y', 'a', 'c', 'k'].map((id) => F4.L[id].show({ runTime: 0.8 })), { lagRatio: 0.35 }));
+  });
+
+  // ================================================================== three-lines: the three lines that make angles 1 and 2
+  beat('three-lines', {
+    learn: 'Here are ∠1 and ∠2. If ∡1 = ∡2, which two lines are parallel? First find the three lines that make the two angles: y, c and a.',
+    teach: 'Angles 1 and 2: lines y, c and a.',
+    ask: 'Lines y and a are crossed by lines c and k. Which three lines form ∠1 and ∠2?',
+    answer: 'y, c and a: ∠1 is formed by y and c, ∠2 by a and c.',
+  }, async (ctx) => {
+    tintAngles(ctx, { 1: K.gold, 2: K.gold });
+    ctx.say();
+    const F4 = S.F4;
+    await ctx.play(LaggedStart([F4.arcs[1].show(), F4.arcs[2].show()], { lagRatio: 0.4 }));
+    await ctx.play(dim(F4.L.k, 0.3));
+    await ctx.play(LaggedStart(['y', 'c', 'a'].map((id) => Indicate(F4.L[id].label, { scale: 1.4, runTime: 0.6 })), { lagRatio: 0.5 }));
+  });
+
+  // ================================================================== four-lines-answer: c is the transversal, so y || a
+  beat('four-lines-answer', {
+    learn: 'Both angles sit on $c$, the transversal, each below its line and right of $c$: corresponding. By the Corresponding Angles Test, y ∥ a.',
+    teach: 'Transversal c: so y ∥ a.',
+    ask: 'If ∡1 = ∡2, which two lines must be parallel, and why?',
+    answer: 'y ∥ a: c is the transversal, ∠1 and ∠2 are corresponding angles, so the Corresponding Angles Test applies.',
+  }, async (ctx) => {
+    ctx.tint([['c', K.lav, 'tex']]); // c turns lavender: the transversal
+    ctx.say();
+    const F4 = S.F4;
+    await ctx.play(F4.L.c.recolor(K.lav, { runTime: 0.6 }));
+    await ctx.play(E.ShowPassingFlash(Line(...F4.L.c.ends(), { stroke: K.lav, width: 3 }), { color: K.lav, strokeWidth: 5, runTime: 1 }));
+    S.f4marks = ['y', 'a'].map((id) => CH6.parallelMarks(ctx.scene, () => leftEnd(F4.L[id])[0], () => leftEnd(F4.L[id])[1], 1, { at: 0.5 }));
+    await ctx.play(AnimGroup(S.f4marks.map((m) => m.show())));
+    S.f4lab = tex('y \\parallel a', [F4.box[0] + (ctx.narrow ? 1.0 : 1.5), 0.5], { size: ctx.narrow ? 18 : 20 });
+    await ctx.play(Write(S.f4lab, { runTime: 0.7 }));
+  });
+
+  // ================================================================== your-turn: angles 2 and 3
+  const YT = [{ id: 'ya', text: 'y ∥ a' }, { id: 'ck', text: 'c ∥ k' }, { id: 'yk', text: 'y ∥ k' }, { id: 'ac', text: 'a ∥ c' }];
+  const YT_SAY = {
+    ck: 'c ∥ k (double marks: a second parallel pair). Both angles have a side on line $a$, the transversal, so they are corresponding.',
+    ya: 'y ∥ a was the answer for ∡1 = ∡2. Now both angles sit on line $a$, so $a$ is the transversal: c ∥ k (double marks).',
+    yk: 'Line y doesn’t touch ∠2 or ∠3. Both angles sit on line $a$, the transversal, so the parallel pair is the other two: c ∥ k.',
+    ac: 'Line $a$ can’t be parallel to line c: they cross where ∠2 is. Line $a$ is the transversal; the parallel pair is c ∥ k.',
+  };
+  beat('your-turn', {
+    learn: 'Your turn. Suppose instead ∡2 = ∡3. Which two lines must be parallel? Tap one of the four pairs of lines below.',
+    teach: 'Your turn: tap a pair of lines below.',
+    ask: 'In the same figure, if ∡2 = ∡3, which two lines must be parallel?',
+    answer: 'c ∥ k. ∠2 and ∠3 both have a side on line a, so line a is the transversal and they are corresponding angles. The tempting y ∥ a was the last answer.',
+  }, async (ctx) => {
+    ctx.tint([['c', null, 'tex']]);
+    tintAngles(ctx, { 2: K.gold, 3: K.gold });
+    ctx.say();
+    const F4 = S.F4;
+    const w = (S.opts = options(ctx, YT, { markWrong: true }));
+    await ctx.play(AnimGroup([
+      FadeOut([S.f4lab, F4.arcs[1], ...S.f4marks.flatMap((m) => m.mobs)].filter(live), { runTime: 0.5 }),
+      F4.L.c.recolor(K.white, { runTime: 0.5 }), dim(F4.L.k, 1),
+      frame(ctx, grow(F4.box, 0.1), { bottom: w.inset().bottom }, 0.8),
+    ]));
+    await ctx.play(F4.arcs[3].show());
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'ck' });
+    ctx.tint([['a', K.lav, 'tex']]); // a turns lavender with the reveal: the transversal
+    ctx.say(YT_SAY[g], 'Transversal $a$: so c ∥ k.');
+    await ctx.play(w.reveal('ck'));
+    await ctx.play(AnimGroup([F4.L.a.recolor(K.lav, { runTime: 0.6 }), dim(F4.L.y, 0.3)]));
+    // c and k get their marks between y and a, clear of the arrowheads and the angle arcs
+    const midMark = (id) => { const d = FOUR.L[id]; return [FIG.polar(d.p, -0.4, d.h), FIG.polar(d.p, 0.6, d.h)]; };
+    S.f4marks = ['c', 'k'].map((id) => CH6.parallelMarks(ctx.scene, midMark(id)[0], midMark(id)[1], 2, { at: 0.4 }));
+    await ctx.play(AnimGroup(S.f4marks.map((m) => m.show())));
+  });
+
+  // ================================================================== resolve: back to the land
+  beat('resolve', {
+    learn: 'Back to the land. A line across the two with equal corresponding angles proves they never meet. They only look as if they do.',
+    teach: 'One crossing line settles it.',
+    ask: 'How can you prove the two lines across the land never meet, without following them?',
+    answer: 'Draw a line across them and measure: equal corresponding angles (65° and 65°) prove them parallel by the Corresponding Angles Test.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tintAngles(ctx);
+    ctx.tint([['a', null, 'tex']]);
+    ctx.say();
+    // the top view: a line across them, equal gold angles, solid parallel marks
+    const X = (S.X = makeCross(ctx));
+    S.markX = null;
+    frameNow(ctx, crossRegion(X));
+    await ctx.play(X.show({ ids: ['l1', 'l2'], lag: 0.2 }));
+    await ctx.play(X.lines.t.show({ runTime: 0.9 }));
+    await ctx.play(X.angles({ ids: [2, 6], color: K.gold, label: 'measure', lag: 0.4 }));
+    S.marks = pmarks(ctx, X, false);
+    await ctx.play(AnimGroup(S.marks.map((m) => m.show())));
+    await ctx.wait(0.6);
+    // the land again, seen as before: the lines still close in at the horizon, now marked parallel
+    await ctx.play(FadeOut(ctx.scene.mobs.slice(), { runTime: 0.7 }));
+    const box = ctx.narrow ? FIG.LAND.narrowBox : FIG.LAND.box;
+    frameNow(ctx, box);
+    const L = (S.land = FIG.land(ctx));
+    await ctx.play(AnimGroup([Create(L.horizon, { runTime: 0.8 }), FadeIn(L.hatch, { runTime: 0.8 }), Create(L.left, { runTime: 1 }), Create(L.right, { runTime: 1 }), FadeIn(L.person.body, { runTime: 0.8 })]));
+    const marks = [CH6.parallelMarks(ctx.scene, L.left.pts[0], L.left.pts[1], 1, { at: 0.3 }), CH6.parallelMarks(ctx.scene, L.right.pts[0], L.right.pts[1], 1, { at: 0.3 })];
+    S.landLab = tex('\\ell_1 \\parallel \\ell_2', [0, FIG.LAND.horizon + 0.45], { size: ctx.narrow ? 18 : 22 });
+    await ctx.play(AnimGroup([...marks.map((m) => m.show()), Write(S.landLab, { runTime: 0.8 })]));
+  });
+
+  // ================================================================== takeaway
+  const KEEP = [
+    { row: 'A transversal crosses two lines at two points, making 8 angles.', icon: (b) => FIG.icon(b, 'cross') },
+    { row: [['Corresponding', K.gold], [' angles equal → parallel.', K.white]], icon: (b) => FIG.icon(b, 'corr') },
+    { row: [['Alternate interior', K.pink], [' angles equal → parallel.', K.white]], icon: (b) => FIG.icon(b, 'alt') },
+    { row: [['Same-side interior', K.peri], [' angles add to 180° → parallel.', K.white]], icon: (b) => FIG.icon(b, 'same') },
+    { row: 'Two lines perpendicular to a third line (in a plane) → parallel.', icon: (b) => FIG.icon(b, 'perp') },
+  ];
+  beat('takeaway', {
+    learn: 'What to keep: no walk proves two lines parallel, but one transversal’s angles can. Any one of these four tests proves it.',
+    teach: 'Four tests for parallel lines.',
+    ask: 'Name the four ways in this lesson to prove two lines parallel.',
+    answer: 'Equal corresponding angles; equal alternate interior angles; same-side interior angles that add to 180°; two lines perpendicular to a third line in a plane.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.8);
+    ctx.say();
+    S.keep = CH6.keep(ctx, KEEP);
+    await ctx.play(S.keep.show({ lag: 0.6 }));
+  });
+
+  // ================================================================== teaser: the leaning tower
+  beat('teaser', {
+    learn: 'Next: a bell tower that has leaned for over 800 years. Through the point where it stands, how many lines stand exactly upright?',
+    teach: 'Next: Perpendicular Lines.',
+    ask: 'Through a point on a line, how many lines are perpendicular to that line?',
+    answer: 'The next lesson shows there is exactly one.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const region = [-4, -0.6, 4, 7.2];
+    frameNow(ctx, region);
+    const ground = Line([-4, 0], [4, 0], { stroke: K.white, width: 2, z: 5 });
+    const hatch = [];
+    for (let x = -3.8; x <= 3.8; x += 0.5) hatch.push(Line([x, 0], [x - 0.22, -0.26], { stroke: K.muted, width: 1, z: 2 }));
+    const T = (S.tower = FIG.tower(ctx, [0, 0], 1));
+    await ctx.play(AnimGroup([Create(ground, { runTime: 0.8 }), LaggedStart(hatch.map((m) => Create(m, { runTime: 0.3 })), { lagRatio: 0.05 })]));
+    await ctx.play(LaggedStart(T.mobs.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.02 }));
+    const base = new Dot([0, 0], { r: 5, z: 9 });
+    const q = Text('?', { at: [2.2, 1.4], size: ctx.narrow ? 28 : 34, color: K.muted, z: 9 });
+    await ctx.play(AnimGroup([FadeIn(base, { runTime: 0.4 }), Write(q, { runTime: 0.5 })]));
+    await ctx.play(new Anim({ runTime: 2.4 }, { update: (a) => { T.lean = 4 + 1.5 * a; T.update(); }, finish: () => { T.lean = 5.5; T.update(); } }));
+  });
+
+  // the line t is lavender in the words as on screen (captions write it $t$, so "don’t" keeps its t)
+  root.LESSON = { title: 'Proving Lines Parallel', beats, tint: [['t', K.lav, 'tex']] };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the lesson's crossing: ℓ₁ and ℓ₂ level,
+// the lavender transversal t heading 65° through A and B, the gold ∠2 at A sliding down t onto ∠6 at B (equal corresponding
+// angles), then the parallel marks; "∡2", "∡6" and "ℓ₁ ∥ ℓ₂" fly into the statement of the Corresponding Angles Test.
+(function () {
+  const RAD = Math.PI / 180, u = [Math.cos(65 * RAD), -Math.sin(65 * RAD)];
+  const A = [268, 100], B = [212, 220], L = 34, R = 436, r = 26;
+  const at = (P, k) => `${(P[0] + k * u[0]).toFixed(1)} ${(P[1] + k * u[1]).toFixed(1)}`;
+  // the arc of ∠2 (or ∠6) about the origin: from the line's right-hand ray round to t's upward ray
+  const arc = `M${r} 0 A${r} ${r} 0 0 0 ${(r * u[0]).toFixed(1)} ${(r * u[1]).toFixed(1)}`;
+  const wedge = `M0 0 L${r} 0 A${r} ${r} 0 0 0 ${(r * u[0]).toFixed(1)} ${(r * u[1]).toFixed(1)} Z`;
+  const heads = (y) => `M${L + 9} ${y - 6} L${L} ${y} L${L + 9} ${y + 6} M${R - 9} ${y - 6} L${R} ${y} L${R - 9} ${y + 6}`;
+  const chev = (x, y) => `M${x - 6} ${y - 7} L${x + 3} ${y} L${x - 6} ${y + 7}`;
+  const m = (n) => `<tspan data-fly-src="m${n}">∡${n}</tspan>`;
+  const corner = (P, n) => `<g transform="translate(${P[0]} ${P[1]})"><path data-a="fill${n}" d="${wedge}" fill="#F0AC5F" fill-opacity="0.22" stroke="none"/>` +
+    `<path data-a="arc${n}" pathLength="1" d="${arc}" stroke="#F0AC5F" stroke-width="3.5" stroke-linecap="round" fill="none"/></g>`;
+  window.LESSON_SUMMARY = {
+    key: `If <span data-fly="m2"><span class="c-gold">∡2</span></span> = <span data-fly="m6"><span class="c-gold">∡6</span></span>, then <span data-fly="par">ℓ<sub>1</sub> ∥ ℓ<sub>2</sub></span>`,
+    keep: [
+      'No walk along two lines can prove they never meet: lines go on forever. A <span class="c-lav">transversal</span> checks in one place, crossing both lines and making 8 angles.',
+      'If the <span class="c-gold">corresponding angles</span> are equal, like ∠2 and ∠6, the lines are parallel. The proof is indirect: if the lines met at C, ∠2 would be an exterior angle of △ABC, so ∡2 > ∡6.',
+      'Three more tests follow: equal <span class="c-pink">alternate interior</span> angles, <span class="c-peri">same-side interior</span> angles that add to 180°, or two lines both perpendicular to a third line.',
+      'Find the transversal first. If ∡2 = ∡3 and both angles sit on line <span class="c-lav">a</span>, then <span class="c-lav">a</span> is the transversal and c ∥ k.',
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<path data-a="l1" pathLength="1" d="M${L} ${A[1]} H${R}" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <path data-a="l2" pathLength="1" d="M${L} ${B[1]} H${R}" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <path data-a="heads" d="${heads(A[1])}${heads(B[1])}" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <text data-a="names" x="${R - 14}" y="${A[1] - 12}" text-anchor="end" fill="#FFFFFF">ℓ₁</text>
+        <text data-a="names" x="${R - 14}" y="${B[1] - 12}" text-anchor="end" fill="#FFFFFF">ℓ₂</text>
+        <path data-a="t" pathLength="1" d="M${at(B, -78)} L${at(A, 72)}" stroke="#C08CE8" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <path data-a="tHead" d="M${at(A, 72)} m-9.6 6.6 l9.6 -6.6 l1.2 11.6 M${at(B, -78)} m9.6 -6.6 l-9.6 6.6 l-1.2 -11.6" stroke="#C08CE8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <text data-a="tName" x="${(A[0] + 60 * u[0] - 16).toFixed(1)}" y="${(A[1] + 60 * u[1]).toFixed(1)}" text-anchor="end" fill="#C08CE8" font-style="italic">t</text>
+        <circle data-a="pts" cx="${A[0]}" cy="${A[1]}" r="5" fill="#FFFFFF"/><circle data-a="pts" cx="${B[0]}" cy="${B[1]}" r="5" fill="#FFFFFF"/>
+        <text data-a="pts" x="${A[0] - 12}" y="${A[1] - 10}" text-anchor="end" fill="#FFFFFF" font-style="italic">A</text>
+        <text data-a="pts" x="${B[0] + 4}" y="${B[1] + 24}" fill="#FFFFFF" font-style="italic">B</text>
+        ${corner(A, 2)}
+        <text data-a="lab2" x="${A[0] + 32}" y="${A[1] - 26}" fill="#F0AC5F">${m(2)} = 65°</text>
+        <g data-a="slideOn"><g data-a="slide" data-from="${A[0]} ${A[1]}" data-to="${B[0]} ${B[1]}" data-leave style="opacity:0"><path d="${wedge}" fill="#F0AC5F" fill-opacity="0.35" stroke="#F0AC5F" stroke-width="2"/></g></g>
+        ${corner(B, 6)}
+        <text data-a="lab6" x="${B[0] + 32}" y="${B[1] - 26}" fill="#F0AC5F">${m(6)} = 65°</text>
+        <path data-a="marks" d="${chev(124, A[1])}" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path data-a="marks" d="${chev(124, B[1])}" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <text data-a="par" x="104" y="${(A[1] + B[1]) / 2 + 7}" text-anchor="middle" fill="#FFFFFF"><tspan data-fly-src="par">ℓ₁ ∥ ℓ₂</tspan></text>`,
+      steps: [['l1', 'draw', 0, 600], ['l2', 'draw', 120, 600], ['heads', 'fade', 600, 250], ['names', 'fade', 650, 300],
+        ['t', 'draw', 700, 550], ['tHead', 'fade', 1150, 200], ['tName', 'fade', 1150, 300], ['pts', 'pop', 1150, 300],
+        ['arc2', 'draw', 1350, 350], ['fill2', 'fade', 1350, 350], ['lab2', 'fade', 1500, 300],
+        ['slideOn', 'fade', 1650, 80], ['slide', 'move', 1700, 700], ['arc6', 'draw', 2250, 250], ['fill6', 'fade', 2250, 300], ['lab6', 'fade', 2300, 300],
+        ['marks', 'pop', 2500, 300], ['par', 'fade', 2600, 300]],
+      end: 2900,
+    },
+    strip: [
+      { svg: '<path d="M2 9 H60 M2 33 H60"/><path d="M36 3 L26 39" stroke="#C08CE8"/><path d="M41.3 9 A7 7 0 0 0 36.2 2.3" stroke="#F0AC5F"/><path d="M34.7 33 A7 7 0 0 0 29.6 26.3" stroke="#F0AC5F"/>', value: 'equal', label: 'corresponding angles', beat: 'theorem' },
+      { svg: '<path d="M2 9 H60 M2 33 H60"/><path d="M36 3 L26 39" stroke="#C08CE8"/><path d="M27.3 9 A7 7 0 0 0 32.4 15.7" stroke="#EE8FC6"/><path d="M34.7 33 A7 7 0 0 0 29.6 26.3" stroke="#EE8FC6"/>', value: 'equal', label: 'alternate interior angles', beat: 'alt-name' },
+      { svg: '<path d="M2 9 H60 M2 33 H60"/><path d="M36 3 L26 39" stroke="#C08CE8"/><path d="M41.3 9 A7 7 0 0 1 32.4 15.7" stroke="#8C93F5"/><path d="M34.7 33 A7 7 0 0 0 29.6 26.3" stroke="#8C93F5"/>', value: 'sum 180°', label: 'same-side interior angles', beat: 'same-side-name' },
+      { svg: '<path d="M2 9 H60 M2 33 H60"/><path d="M31 3 V39" stroke="#C08CE8"/><path d="M37 9 V15 H31 M37 33 V27 H31" stroke-width="1.6"/>', value: 'both ⊥ t', label: 'perpendicular to one line', beat: 'two-perp-name' },
+    ],
+    parts: [
+      { title: 'Lines that seem to meet', beat: 'horizon', still: 'walk' },
+      { title: 'A transversal makes 8 angles', beat: 'crossing', still: 'eight-angles' },
+      { title: 'Corresponding, alternate, same-side', beat: 'corresponding', still: 'same-side' },
+      { title: 'Turn ℓ₂ until ∡6 = 65°', beat: 'predict', still: 'turn-l2' },
+      { title: 'Suppose they meet at C', beat: 'suppose', still: 'contradiction' },
+      { title: 'Three more tests', beat: 'alt-test', still: 'two-perp-name' },
+      { title: 'Find the transversal', beat: 'four-lines', still: 'four-lines-answer' },
+      { title: 'Your turn', beat: 'your-turn' },
+    ],
+    guesses: [
+      { beat: 'walk', q: 'Prove “never meet” by walking beside them?', opts: { yes: 'Yes', no: 'No' }, right: 'no' },
+      { beat: 'predict', q: 'Where they meet when ∡6 = 65°', opts: { near: 'Closer to B', far: 'Farther to the right', never: 'Nowhere' }, right: 'never', see: 'turn-l2' },
+      { beat: 'bigger', q: 'In △ABC, ∡2 compared with ∡6', opts: { two: '∡2 is larger', six: '∡6 is larger', same: 'They’re equal' }, right: 'two' },
+      { beat: 'same-side-test', q: 'Given ∡4 + ∡6 = 180°: why ∡2 = ∡6?', opts: { supp: 'Both are supplements of ∠4', vert: 'They are vertical angles', alt: 'They are alternate interior angles' }, right: 'supp' },
+      { beat: 'your-turn', q: 'Your turn: if ∡2 = ∡3, which lines are ∥?', opts: { ya: 'y ∥ a', ck: 'c ∥ k', yk: 'y ∥ k', ac: 'a ∥ c' }, right: 'ck' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"horizon":"data:image/jpeg;base64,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",
+"crossing":"data:image/jpeg;base64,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",
+"corresponding":"data:image/jpeg;base64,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",
+"predict":"data:image/jpeg;base64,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",
+"suppose":"data:image/jpeg;base64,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",
+"alt-test":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCADGAeADASIAAhEBAxEB/8QAGwABAAMBAQEBAAAAAAAAAAAAAAEEBQMCBgf/xAAWAQEBAQAAAAAAAAAAAAAAAAAAAQL/2gAMAwEAAhADEAAAAfzeJgAAAAJtlN2HF2HF2HF2HF2HF2uGat8zg06RxdhxaFY4LnE4tLgVHYcXYcXYcXYcXYcXYcVyoQACYAB68+iImAAAACevLqcTqcnfycnvyQ7ciE9TjoUPZt8sjyfSefnep9PUw+R9Rz+cg+qr4fI0r2F4NXInqcXvuVXryEiHXoVgduXXkQAAAB68+iImAAAACevG2VPXYXvNMaHOmLqkLdzIGnXqDS40xcsZY0PWaNOM0afjPGlXqi5NIaPKmNLhUFu5kDT8Z45eLA88rVQAAAAevPoiJgAAAAAAAAAAAAALdQAAAAAAAAAAAAAAevPoiJgAAAAAAAJgAAAAHQuUblHVDMAAAAAAAAAAAAAevPoiJgAAAAAAG6Uqd8ZjTGY0xmNMZjTGZOl7O3nZw6pVdytGY0xmNOTLfa/OmY0xmNMZjTGY3cIAAAAAAevPoiJgAAAAAAAAAAAAAuU7lOggBMCzWAAAAAAAAAAB68+iImAAAAAAAB053in6uezO83aQAABcp3KdBAAAAAAAAAAAAAD159ERMAAAAAAAAAAAAAFyncp0EAAAAACSAAAAAAAPXn0REwAAAAAADeMFpjMaYzGmMxpjMaYzGmPFvTy6z6u5WjMaYzGn6Mp9r88ZbTGY0xUsexmN7BAAAAAAHrz6IiYAAAAAAAAAAAAALmjnU6CAEwLFcAAAAAAAAAAHrz6IiYAAAAAAAAAAAAANTN8qCAAAAAAAAAAAAAHrz6IgAAAAAAAAAAAAAAAAAAAAAAAAAAAAHoP/xAAqEAABBAEDAwMFAAMAAAAAAAADAAECBBQREyMFElAwMTIQFSAzQCJgcP/aAAgBAQABBQLyzPovf129ylIxt4q3ireKt4q3ireKt4q3ireKt4q3ioULZ4kkcU94qmO5Ae8VbxVvFTRsuPeKpPYhDeKhDtmgSRxE3ireKt4q3ireKt4q3ireKt4q3ireKt4qEUjmf3/kb3L+706ZYiOG3WYB7AJ1c8TEjYE7lsVYWGtVdkturKGTV3mt096FqvCVYwxla1WZXDjKH0xfuf3/AJG9y/uQxuSRQzFOA5EI8XZaOoClNaOtEwpPDRQHKc3hJpaOy0dTFIZNqe3o60daOoBkRdrqY5QftdaKIpyg8XZYxNe1/potHUBynPYnu/QX7n9/5G9y/uUX7Ztfkye67kz37TXXLAl55wjeeIz3HPAvUG3vuT6xuvEv3F9I3NJGuyND7lLVuoOh3dkEL2ry6jKS+4/5Rv8AbOHUOxhXJDULnaUV5xQbqDxTXdDt1F2YdzsYtyRoF6g263Un7mv9qm7Skhfuf3/lk4pT4VwrhXCuFcK4VwrhXCuFcK4VwrhXCuFcK4VwrhXCuFcK4VwrhXCuFcK4VwrhXCuFcKi4oz/2OvWnZl5us8oyk7yl47R39McuwgH1L48JIMCbMxPRZnlKIY1bcJ0ZTtDYNvxlCmCxHGAsYCxgLGAsYCxgLGAsYCxgLGAsYCgIQ5UKte0WAK8C2R1zWsYCxgLGAsYCauBnapXuV8YCxgLGAsYCxgLGAsYCv0wV4+LrfP8AJn0c9gtmfk63z8hAciKMXlLbluOzxl+db5+QEZoVn243YGiK4bb2vzrfPzdb5+brfP1nbTxtN4seBaMp2hsG56YHhGxY7ZQ/v6fUrWI49ZY9ZY9ZY9ZY9ZY9ZY9ZY9ZY9ZY9ZY9ZY9ZdMpUilhXrxnYhVNax6yx6yx6yx6yYFdnxq1uvj1lj1lj1lj1lj1lj1lj1l1CpWrx8XW+YLIw1vxZ9HNYLYn5Ot8/N0mE7y07v+Lf/xAAUEQEAAAAAAAAAAAAAAAAAAACA/9oACAEDAQE/AUN//8QAGREAAwEBAQAAAAAAAAAAAAAAEUBBUCFg/9oACAECAQE/AfUB6bkej03I8eDO/8QAQBAAAQICBgUICAUDBQAAAAAAAgABAxESITE0QpIiM0GR0RATMlBRYXKxBBQjMEBScYEgQ2LB8AXh8VNgY3Ch/9oACAEBAAY/AutqvgT0yt7VrC3rWFvWsLetYW9awt61hb1rC3rWFvWsLetYW9awt6nDc3bxKgZkzt3rWFvXOFToynOa1hb1rC3rWFvTHSKi7O86XZatYW9ARETMdbV2rWFvVKHTdvEnAyJibvWsLetYW9awt61hb1rC3rWFvWsLetYW9awt61hb1rC3rWFvQaZW9vw5+J/eUjfRok29pIGiw5mwuzvLsrHh9FREdJ2GWjKi+3eoI0Zw+bEImjXUqAtDcyij+XayMCEaYuUj5upq6mlv3phMBlRrZg2052/RUZ02ZokvZylOUkdfs3k4eybR0pyQOU6Azqofrn5KEMhcBGRezrnPgork70SAxGrtUHRGTNpM4Vs8u1Qhhu+hOpxltf3geJvhz8T8khl93kqJNX3PNMDWlZyvKqTTm/KRSqHkos1dicZVsrORwJq2XOSq5LOR5YbZqxSfsZ1Y/I5M1TNNN9JqVTSZit7f8/gsQgzVk8kMPaUpfflDxN8OfifkZ+xHoNpO7/Sf8ZQycOg87VKhs+buZv2RjR6TztsRjRlT7+9MNHZK3udv3VGjRrnajkNMKU2dyU+b2zlOq1nRlJ3py29ifQm8pTpKM9CfO/qsRi7dIqVq6Hfb9P8AypdG1mZ9Ludv3UIR0nZq2ey2a0nJmkeK2bLoytsf+dqnze2fS72dM/N9lVKqr/C1Xy4uyXBHOZUnn0v52ozeHOk1G3ukgaT6LS6X6pppBVVVS+vFc5Qwi3S7JcEzUKm/V9eKOYTcynOaovVpTnNRJDTF6Uncu1O7w5zJn6X04JpQ7HbbbKXBTZpcgeJvh3LTrWNY1jWNY1jWNY1jWNY1jWNY1jWNY1jWNY1jWNY1jWNY1jWNY1jWNY1jWNY1jTFp1f7kJg2NPrwxs0SeX2Tk9bv1fU3uxLseaiP+gvLrAodhGTT+iJmrZn90zNW7qiczHmnJ9mFCPqsWt5a7+yjQxsA3FurTKJGamNkLa6vsPKXBX2HlLgr7DylwV9h5S4K+w8pcFfYeUuCvsPKXBX2HlLgr7DylwV9h5S4K+w8pcFMfToTP4C4Iue/qAaEJxaTSq+6Z/XYdT/IXBRYremQ2YzcugXBX2HlLgr7DylwV9h5S4K+w8pcFP16HkLgijRosOHL88BcWL7S8lfYeQuCvsPKXBX2HlLgr7DylwV9h5S4K+w8pcFfYeUuCAocZqb2wtrdWH4C8vxzVKKbk+zu60PwF5dYvRacmmpMqEtJOz2t7g/AXl1jFh4jlWtB2obE8Tuqf7KHRlTe2XuD8BeXXh+AvLrw/AXl7+vq13MaQ0Cm05TqQj6mdby139lGhjYBuLb/eAUToM83TRpzMyfb1ATxY3tGshfMr4OQlfByEr4OQlfByEr4OQlfByEr4OQlfByEr4OQlfByEr4OQlfByEonOenN0H2UfNMfrbOwv/pkosVvS2ZjNy6Dq+DkJXwchK+DkJXwchKbemjkJPGjxQh/84g4sX22/ZX0chK+DkJXwchK+DkJXwchK+DkJXwchIXhRvaPbC+Xqw/AXkhanpaT7bXqb8U1Tim5v39aH4C8uvDaIVB6L1/ZPRaTbP+l//8QAKBAAAQMCBQMEAwAAAAAAAAAAAQARITHwQEFRYfEwccGBkaGxECBQ/9oACAEBAAE/If6xCcmKJJOS5/QdOggwBAH8lzJcyXMlzJcyXMlzJcyXMlzJcyRwIiRkoHOeiKaih71zJQstVsGhXMlzJcyQOsSzR3N1zJDC2S5TsuZImMG8woHOeToonWIXmS5kuZLmS5kuZLmS5kuZLmS5kuZIMEwI/JVOkOnR7q+a9Q/KFHDyXyUA2Fw5z3kjEMSYwE3zdcIFYH6raKyHY7shsNh2syxq7OUwvO0oXArAB0MJVGwTlKs4VAQBYGS6M1UGWmqBoO6w4dT0FpyCDB7kaZUKwE6xBq7kEx3IAwjJREoLlQSZZmaaJnGIWpMTAuNiOpfNVV79IdOj3V81/FTysAfKZW7DM2SGLvIdHcjALiRKIHcGEfYAOCMAFQgzROGR0QMUD6zROZ2LIGnCOyWnRGQTjFEwgkCKxRMVBC7WClTaEgbyCR9KB2LLeey2CorADHEzOQPK3BQWGsCYIcKEmIRROchjFVVUpuHaNZKGlBegXZSTBCjgIY30RAWZ5aM0xOSJCoKIqlqoWQB4kqnBrEaJRDFvxfNVV79IdOj3V81/EZu4FkxwzPn2OxBeiG0yeYsAw0EUTTcIMSIOcGdJRFREDuj6KjwF5w4E+kUQ8UzhuoGmrVZoL5FXeK7o1yIRA9X9OylgDEnnuynp8owxaJnIEOwmiEgZZB6kj7+EA+ctSdz+9fhH4B90oJdvRoVbS+a4OQH4ECJPMBiA0bTQgjjwDCza13UaP0icmBQfKLPMw0ncEPSupPyRkY5zu7iqnkwFXIgQQMtSAACjU2raoIwxvJaEfXwVEj9nM1LIXTFoQQhlPoybMIucYgUWyCqATUk8yd0mBAAHc0BGh8E35Iw5g/YQ2IyVmZIfcOiwnZiDs5/umScKOROGJAWzRwFgGxlIGNihj6O/4vmqq9+kOmCxdH0xxOSthWwrYVsK2FbCthWwrYVsK2FbCthWwrYVsK2FbCthWwrYVsK2FbCthWwrYVsK2FbCthWwrYVsK2FbCHpzgckS5fpD+4Ma0EH5fXqiGLHHDGAOWFU7MgDNwNFRcOTrjhgQ4cLBy2XTh12mKpklnux4wJnFil9XuiM26AF3cdIYbhgNVPTCRMuTjZM8WnMV2ovJVgWxowAuLKiN12PsJ6j58+fPnz58+fPoZQQ7qiEqQrWNkFE5PAz6qA9igXQCX/U+fPnwEASJSJrwqa0JACfd0HT58+fPnxuLLid12HsZ64xtj1/uwA0TIdMzqHUDQCgHbDjG2PXjxgiWbTYICrFOgLyLABDTYjHoWPXjxgpMDJHgPCealIGKI7pmBSxLHU+RuEyL+u/QsevHjG2PXjxjbHr65CYCDvgBjTKBMMB+aZZNOcjkUyVYM6gxSQQDMICyYGBm7VHrgBgAHRRgQdz59hKsrwrK8KyvCsrwrK8KyvCsrwrK8KyvCsrwrK8KyvCCIIFI6gxPYhMeVxkHshMZQL4cvorK8KyvCsrwrK8IGAESOJRFoglNCYYvcrC8KyvCsrwrK8KyvCsrwrK8IB01YEnc+XYz1xjbHrQOwA4AcBdj9iCColZTdGgaAZDDjG2PXjxjaTkjzDgR3RGZxMCXYY4f3B/cC//aAAwDAQACAAMAAAAQAAAAAAMMMMMIIEMIMIMMMMMMAAAQAUAAAAAAAIAIAEEQoQwAgMEEAIAAAAAUAAAAAIQQAwgwAAggwQgQQAggEAAAAUAAAAAAAAAAAAAAPAAAAAAAAAAAAAAUAAAAAAAAAAAAAWAAAAAAAAAAAAAAAUAAAAAAAAgAAAAUlIAAIAAAAAAAAAAUAAAAAAAAAAAAAADAAAgAAAAAAAAAAUAAAAAAAAQUIAAADAAAAAAAAAAAAAAUAAAAAAAAAAAAAADAAAAAAAAAAAAAAUAAAAAAAAMMMMMMJsMIAMMMAAAAAAAUAAAAAAAAAAAAAADAAAgAAAAAAAAAAUAAAAAAAAAAAAAAzAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAc//xAAbEQACAQUAAAAAAAAAAAAAAABAQREBITFQYP/aAAgBAwEBPxDqIZ1cHI5HI5HI5HTaNd//xAAbEQEBAAMAAwAAAAAAAAAAAAABQBEhMQBQYP/aAAgBAgEBPxD6hQZtPF0uXQXPFzxc8XLoueLnIeuf/8QAJxABAQABAwIFBQEBAAAAAAAAAREAITFRQZEQMGHB8EBQcaGxIIH/2gAIAQEAAT8QfLjxkeHI8OR4cjw5HhyPDkeHI8OR4cjw5HhyPDkeHI8OR4cjw5HhyPDkeHI8OR4cjw5HhyPDkeHI8OR4cjw5HhyPDkeHI8OR4cjw5HhyPDkeP9B2FsjHHLk3Vq+Jv4Hyv3zBDxgMArTPhXvnwr3z4V758K98+Fe+fCvfPhXvnwr3z4V758K98+Fe+LWQINXUhZqeDA0MNLogGijRH/ufCvfAYuiQN+iwei6OfCvfPhXvnwr3y0amAQ9VUjTdulz4V75ZpU6AkkeiJrnwr3xwrFlsl1GgCuxcpHg0x/IzPhXvnwr3z4V758K98+Fe+fCvfPhXvnwr3z4V758K98+Fe+fCvfBDxotEjTP33yTfwPlfqv7nzHLzJY9uj/peRXgyRfsRgJyu46AzY6gsaGOpSh+NowsV6La7tCZk0RySEdMZ68oLy10szTCc8N1Ak4xo1McoNCon0Bdb1jd8fzXLWAB1UEanRTBLEzlsGa6OqTXhZdS7bLabZWNJrpZh2UTTGKwIFpSJrQFLxqRdAzcWcZYCIgCjFUSWomjSJ8CeiB9BZk6J5nzHDP3X98k38D5X6r+58xy8L6Mtd8IOpgajuhFEipKIkwt9IGH/AKfxk8xErAAlTrqCdHTBEIi02u2brBtcgKvKgfnBhDFVN5xiJUgdx14zpxTWasg3deMTSkYs0uKrUl0Ewp0Fd3AZoILrZmlekKH8uMSUQgqTfJfN24m9E3PXGuYvumoE3iLXbBjrjBml4wdg7ZBb8ZaTWU26nTC3oQEwtX1F4NemPRAsEKP4euFppK4i1Dqjtg4EQTUF2P8AudUW1NvziDkyOjDY9BtigTKig9GbPo4bGIzGKb6041uzmpWoIovR64EUSGihg9EWamIQENw7c5LhY8KQK6FcEG/TtQN7C03xGW4x8PmOGfuv75Jv4Hyv1X9z5jl4GzHXUsbLgjQdZdNi9EvJ6LirVm1ERodOmrdwOamsRiYSNByuaj9wlwEFOmvSboOW3IkNQYJxhtK73IRHXqNKM1RPIDpj3edEJbdxpd2zJpcHBxhdvGUbTo13uNIkrqadE3YflmthpDowgBI2MBHNWOlrTWIDrIuKY0lUADrNVCKUxd+l0QDpUQqkNNc0mxOtgK0FFF6667RSLRUiSI0iuimaEPnhYiJ6BtXTHRznQMWAIhs5Zj51o0cctyadWsKdcLy1EAMoE10PVGdLkiQ+AEsG6PVV0y+NSGXV6O86I4wYrrUE171dh3EPpkSIwWINRTW1Km+vpkpdsvQQaKpJuPpgUJdtBWgCcHot0xE0uaNCKKrI/lymBATRU0JDfOnfGaCmtCF0CWOoG76RpWI3Q6wK0A3YCaYzCgxb1DaUI1VurYHKbJIKOlW03+mEUicIBXUjYkiu9xChgq3pq31a+HzHDP3X98k38D5Ung3KwToDlbk5dmZy7Mzl2ZnLszOXZmcuzM5dmZy7Mzl2ZnLszOXZmcuzM5dmZy7Mzl2ZnLszOXZmcuzM5dmZy7Mzl2ZnLszOXZmcuzM5dmZy7Mzl2ZnLszOXZmcuzM5dmZy7Mzl2ZnLszOXZmcuzNYI0Q2Nyzyb5Jv4H70b+B+srxMrgoaD1WhiICJoj0+tN/A/VoQKmAdcUe2EQkfyVxbazt0tX6038D9AawdIWOXg8skkYBixu+O2pvKrd5+uN/A/QP2VHQm0dFWq6QYesEhAsab6eU6UY26WBgkUotcAUdDQUdts6/cClQvfiJtw6li+sPrDfwPnkxBiJnQRDXRVOnmL169evXr169ev4JiUEjLoY774HaALVJUyBWav/ADFfpY1Qr+cvXI0GBk2P+V69evQlYHZTKMtJyeud9PIca6T/ANtevXr168mIlRM6kB00QXr5xv4Hz7PpJCHEsAA05HRwACYQcZz0QDyLfON/A/etBv4H6EhSyaAG6rgA3aLMGSO1pV2/uXCAVsTR2+zaDfwP0JqHRADY9MqivBMoSFqSR6F135y2kjIZqesrpd8EWx5dEC6dTpprOn2bQb+B+9aDfwP2vQnKtwRPPN/A/WPnPoNgIZ+Y51mwFKhe/N+dxtIV5h5h8FEsGz8MmbjFEIbPSdDqC+eb+B8+50ZjTheWkqdPN+fPnz58+fPnz58PoqGgJQQYbDX/AIYNjDhID+hk14F44Gbtf8/Pnz4x0xNpNTC1SjxMwK5nkON2Kf7nz58+fPkzozGnCcNIF6+cb+B+tkOUYlAQB1gFbd2a/wCpG1BQSno6OaFAotOIaegAfTG/gfvWg38D9ZrcJRosF6GnMTrjPGWopoL10+tN/A/ejfwP3o38H//Z",
+"four-lines":"data:image/jpeg;base64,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",
+"your-turn":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCADGAeADASIAAhEBAxEB/8QAGwABAAMBAQEBAAAAAAAAAAAAAAECBAMFBgf/xAAYAQEBAQEBAAAAAAAAAAAAAAAAAQIDBP/aAAwDAQACEAMQAAAB/N4mAAAAAAAAAAAAAAAAAAAAAAAAAACYABatiImAAAAAAAAAAAADV6HHzCAAAAAPo/nvQPNdOYLFXTmAAAAAALVsREwAAAAAAAAAAADSa81sxzdRydRydRydZOLr1NXm+lgNuFQ6OQ7WzgAAAAABatiImAAAAAADvHEdXIdZ4jrPEdXIdfU8b1DzqAAAAA9XD2MQAAAAAAAAAFq2IiYAAAAAAAAAAAN2b1/DAAAAB6RfyteQAAAAAAAAAAWrYiJgAAAAAAAAAAdOfpHsfKzAAAAA+w+boZgAAAAAAAAAALVsREwAAAAAAG+tuJsJja6GdekPU8/WYAAAADcd/K7cQAAAA6cwAAAAABatiImAAAAAAAACb8xpvjV9Bm2cOfSMDHrOxjazsYxrnGNnq4Jl5V9DxZdVcs6z2526GZsGNrk48d1rfPGYAAAAAtWxETAAAAAAAAAA05vUM2QO3HpzgKAHpmrh5UZunNp4FRqAAAAAAAAAALVsREwAAAAAAAAAPUjiYgAAAT6WrxSgAAAAAAAAAAAAFq2IiYAAAAAAAAAADTBnaLGV9fj54+f2+n6GXxjXTtvO0WMrTBnaJMwAAAAAAAAAFq2IiYAAAAAAAAAANGrlQ2YZ6nqYPd8fyx34eufM6uXP1PQ82eq8N2ahozT0MQAAAAAAAAAFq2IgAAAAAAAAAAOlgVD17GcoDyJNaVBYFQ5gAAAAAAAAAWD/xAAqEAABBAEDBAAGAwEAAAAAAAADAAECBBMSFFAFESMwEBUgJDEzITJAYP/aAAgBAQABBQLlmfsvz/zdaMZ2eqTBO16+lvXFx9Lxrs7+uMXlK27QU4SHP4R/mU2Zn4k3ipDO4xeqt4BR7arZ90THNYprG6xoo2hxFcOexZm9izjmsU1jdaFpiu0F4141qgtbIeopLZ/Jlmsk13fgRicixrQy0xXaC8a7wWqC1ssiyyQCTHU1y9Yft6vCfj12/GP1BFI5rRYkLx1MbEtFI5jeqH29Lj8BKvS/VSolulsmzH44enJ1e4xY+oFyNHpvH0WZju7yf01QsY1gznPx8vD071E+2pcPVrbh3rfztSLaGW1OsBmWiTfAcHIS7Np2fTUFGZTFkc3pkOUP934X5+hiTZbgy3Z1TsFZsrp3i1XPFZRLWBd6y+2WmusYFiGi18VbaSW1L32hltTssBWWmTfSQsi8NtytR27wVg+V/rpDi5JSlOYG0O7vKS79kxZstyZbs63ZVuZrcJjx1WzjPLg6ws9mybNZUINNvrnMdWGarFGPM3H1/FU+ESSjH6qjMNO7ydA05ZdtXG2/HD0Mzye27D5Hp8wwuWzRPZ9HTj1wQm7PPmIQck9toDymkbD8K8K0jlGxs6y3VBbqghlrXpvEcV4V4VpHKOkbQ8K8K0jcfGT/AFPAcVAYp2BLq39tI4mHiePSf3FUoDiUeJ0L8T/pIYoz0j7w/VxmjUFxu6xKI9Mb9Vzr5dJfLpLp9RwTmPUzjd3xKI9MXhqFiWJaNIeMYk4tlIspE5JuzdWsMvm9lfN7K+bWHWWbLKRZSJyTdmJOLZSLKROScm/zf//EAB8RAQABAwQDAAAAAAAAAAAAAAEAAhFAEiAhUCJhcP/aAAgBAwEBPwH53aW6EGLsIls2899wK8xas2k8SVHDm6SaTA//xAAhEQACAgEDBQEAAAAAAAAAAAAAAQIRIQNAQRITMVCxcP/aAAgBAgEBPwH876WUynv7Y558kW+SyyxsUrMGDBjcuNixj3HcR3N7HWhG03y/pLWg6SfK+71xi/KOmK42H//EAD8QAAECAgUHCQYFBAMAAAAAAAEAAgMREiExMpEiMDNBUFFxBEJhcoGSocHREBMjguHwFDRDUrEgQGKyU2Ci/9oACAEBAAY/AtrVf9cY1wc4EykNaB5OGtaG0ZN6Ks4Y/KIQcA4Nm6zDZ8XlH/E3J6xqH30KrNhoEyU3kzDNsK073az97lReJEe0KrZUGDrf8V3l99KcwazOYMs2/lRtGTD62/s9EKVipNYW9CunBXVqxVbm4oSdPo3bIZC/ccE+IGmRNQ3DUrpVitbir7VfGCvnBc5WOxVzxVwJrGMbScZCpCFCI93CyRVbvKvK8cVbsEnUFa3FX2q/4K8cFzldOKueKuNV1uC1YKNHLjM/Db22+H8q8c26Pz35EPzP3v2hB5P+xtJ3WP0lm2w22uUoeiYKLOGz207jcp3AJ8R1rjPNl/6kfJb0N1nyx2g6M5tH8QaDeFvpm6LGmiLztyLgJMFTRuGz20gSJ2C1NgCU4Zk/j9k4ZujRDYkQUmzr1+fltAxnXYIp+njJTNpzUnGTG5TzuCdEIlOwbhu2g0c6O6l8o+s8M22F+pGy39XUPPDZB+I1stWsqqJD74VVA/OFcnwK0L8Fon91VtPsaxtrjIIhlxmQ3gM0XRNFDFJ/onRHWuM81lCWw6nuxWmf3lpXYqLHc7RtqqF42K7DPyBOiuhw50qLclfl4fj6r8u3scVoT31cij5h6L9UYLSRB8n1Wn/8KrlDMCm8nEWGHOy4leA+96qfDPzrm98K5PgVoX4LRP7qraf6crY0JjIbnUviOl4eH8qcdwhN6bcEA0UYbKmjMGNEE4cLKI3nUEXuM3OMyvfvuQ6+J1BEm0+2p7sVpn95aVytB4tCuwz8gVcKF3UJwYY4T9UCyFR3u1u2IyHZSNZ3J8QVAmroGr2OypSE8w3kr2F0sp8jLK+nqqoUR3WchOQaLGiwbPjR9Z+E3tt8P59pAMgbf63cpdZCu9LtXqiTWT7BSoy6UZWbOg8n/Y2k7rH7GZkKyU3kzbIV7pdr9Noj8RoiCHVdCdEY0tB32nMxnR50qjDoiuaJaKI3bZDW2lOiR5s1NGsnarS6lXuXPXPTqNKYE602nBvTutG+S0Du6FoHd0I5BJYBfAsnLzQnSr3Lnrnp1GlMCdaaXUpncueuenFtKrfs2H2qAWzpOlMFOEVwaJb5J/VUHgf9ioYhmkJWzUdsRwGVk+Ki9Qf7BM4eZUKgDXWQdSjtiODZkSUTqqHw81B924OJvVqMXHKFgnJROzZsPKAttVcRuKvtxTzSaclQj7yG2o3j/kV+Yg94r8xB7xUR3vIbskXT/kEw0mirXxKmYjSeKvtxUQ0mnJ1KHlNFWvir7cVfbiomUDZZs2QcR2rSOxWkdipF7j2qqQ4E+q+rvVfV3qq5HiT6qp5HatI7FaR2KkXuPapB7h2rSOxWkdipFxPb/b//xAAqEAEAAQIDBwQDAQEAAAAAAAABEQAhMUFxMEBRYYGRoRCxwfDR4fEgUP/aAAgBAQABPyH/AKyKVDSqlZf8H/cN7u7xOFZE5XoJJEFhT5APXaRZOHkrwzRddOdOO5m92V4H0FrtDAFi9tmjJUAZtOESQM7+WlHWcR6iA5tRPbje/vIbHtLQ2ESujBI0vs/3RYv0PLRSgs7xwoxxgsCy8Kkrcwa2rjp1NF1JYynq1bY3pjmLC8Gb2oSSJFgWHYKG/HWg1SuIHTUc+7XH6SqPM0/etT6BUjO6PxX9NeD5/wA1IuAHFQyiUoL/AJXxFcwaWqSstinruRt48QxWalOF01Fj5q456Koc/T966vYqHN1/WuB3qoMPN+alkPTXBRoKiEDr4nY0VxXrSrizsr3tLyv1sfpuxtxVIw0qsuLsrZs+RfEHTZxnyRLgc3lROYhTwZ6rL13Y3kczWnS+0dax4u+uz4Pk+xXd3DeRU4COMbnqnlswuKUdjn/KKIocO4G7m8ZFdKwtKKcRQlszlxuGzHxeWqbCeVj0zTvBvBAStzmmDuo5aUlXPZA1GQ5OP41SgQGwcCsdBbeDeOBZDsnfZiwLQ8j5W8htxOwcy8BTTtZtINSYtD89cPpDSf5NOMDVU4I6noPUmLm0t0mdsnrj12XkSUHyYOtIPjEYHLZRcstubcVCMJSqVZX1FMGKwYaKg8O6oHP1lRwEinwjJq9Kmx1n4qsoYFs2l+O9S49GFOL9jxpfL0/WpPkVL8+kqkw1gpNgzVVP7o/ipM6JkZcLIZ15KlY0IU2l6cPy1w3oGnFd3Tig1VOEGp/gUZKSLLTgRjtzdyR4W842Pup7mI9MVFH4uZea83YQCDI+yvganVAnFaJMZ+s+lOFKSvoLApWBDRUDh3VA5mrNcXXD4riar8dc77fap5dMbpQSDMzqO2N2WbhBwGb0Jrg/jwLDtHo5JdpGOweK3s4eXRbWmMT4CHgpUZVsdDeTdrqweridkepN+BGf+4zjHBz8H1lTlqJVz9O9WdEGxkxG8G7cOvmF7EOmxMkogDOiHjNIzcXT2b4bq/8APAt+1N5GbpTi/rYvxHjCGbi4RPtUnlZEzBrvhvoXS8BMUYKUx/4zPfjdySZnkr62r62oshyRVimZiwAWbT1ddMs/SLELUKxxXBGKfFfW1fW1FkOSKJIRnBxivravramCZjk3Y3fw/dUEBKyF4840HtmOJBWDX+PTYmgkm5NszKgrNKG0px5GHj0x+9oLgJOUMPd0She6BbS3zyK8j7lef91JohYShpcBm9zG/OLWrw/duxu7Pao50kKkIJVTa2cwWHmVFMUYQexUP1PFfRPikkVCEXt1nIFlRzPQqp1s5AsuZUsxDFzVOtOsT2qOe7G7xB3AhX93X93S4A5KrAU17H2pzipziowIEMwkoCgLgIr+7r+7pcAclVEEcBV/d1/d1EHcGW7Ff//aAAwDAQACAAMAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAQAUAAAAAAAAAAAAAEAAAAAUgAIAAAAAAUAAAAAAAAAAAAEEMMMIM8EwgAAAAAAUAAAAAAAswggwgwAAAAEAAAAAAAAAAUAAAAAAAAAAAAQAAAAAIAAAAAAAAAAUAAAAAAAAAAAUoAAAAAAAAAAAAAAAAUAAAAAAAOHBAMAAAAEIAAAAKAAAAAAUAAAAAAAwASBgizTzJxzjHfgAAAAAAUAAAAAAAAAAQghAAApmAAAAAAAAAAAUAAAAAAAAAAIAAAAsAAAAAAAAAAAAAUAAAAAAAAAAAAAJmAAAAAAAAAAAAAAUAAAAAAAAAAAUAP5dAIgAAAAAAAAAAUAAAAAAAAAAAAcgAAcgAAAAAAAAAAAc//xAAhEQEAAgIBAwUAAAAAAAAAAAABABEhQLEgYXExQVBRcP/aAAgBAwEBPxD87tVy31Kd+2ILhXRLly+0AwAMxMTExE971Gq6BhRG3J+YCKeveELrB33UfAcRDxPENwAo5Yph5dD/xAAnEQEAAgEDAgQHAAAAAAAAAAABABFRITFAYXEQILHwMEFQcJGh4f/aAAgBAgEBPxD7d6FzpTpfFSt+DaTrRykU7i/sJ2SmPWCfKEkraXh7/HgrL9f2VlEEu+IXbfkBW+spoH1jXQFpTbDTEWFIKG2WubvAdXKH6g5MOapYL2IMsN9jgf/EACkQAQABAwEIAwEBAQEBAAAAAAERACExQRAwQFFhcYGRscHwodEgUOH/2gAIAQEAAT8Qf/WDsLCMNOXJlWV2mdh/9ozsPFGnWBL2lYKBbwSg0zK4hJa+bhlYEszvJpJgYDAXAcyAAJDUJxibcEZ2HitDlU7/AJA1nUhUoTAa7sNSzpUYA6rR0jWyQrmpIF5DrT/Y0qMSCY6JtEVIAhQ2KxLDN28eoN8Z2HirasqfS6djRkH6FZkEzdYtfdwjQ6TlsDuz0oBEApyZXjrFAPGDiReQSkBlbzFqMB/Kuf4T5VC+jf3RRsZuEl7QNO3erFPUj9g3pnYeJi4T89foBfFRSzJ2R4BPFYLzMqIuexfLUf8AW+tpLC8n4KA+UfopyPyNRQHP6DVrSd4VISye4/AVBh910j985ZTBmaVYC+pJwc9OgaVy/CfCnIfyr+mSdooiMJSqy3Xemdh3wkUSwk7Ey/HOklJtJk/i04B7K+Cgflj5Ctd2B90tM+D/AErRdsHxSLC918RRjPvL5p/sB80B/Af1QKAb8Z0OxPCv6qNrKnczuv6ssEtdgLzTwozsO+MuC4jCUjRUlXXdWcs1EWRj18kt3AAKEgcqaAFXkNRgCMhmbzml6rhTOw8QWsnZ6o/JB1FJTMa4lKh0vu7psOZFjwUOhwwzsPEKXjzGi2gAcw0JuwaE0D3S6sCguxTo3nZjx3ouuqrrwxnYeH5WkoM4SILzh7U5TGCfBskluwbbty5ShyUwGxALMsFPDGdh4cWgawhHmJ2mkNsISpZXdZyhUDlnVsOYNaUwBhABdAB24czsPD2ey1+8ifZF4bvSAc4V37rzl0cQZ2HfFzJrKfLW91cPmgYNJmL0K9nK80/DstZnwp8FESf0P1X91UpEYSHrV79oZQD+tT8+AyIx8g963R8syJiUAHmw+WlHWXAIkwDQCANAN0RnMJjJZOib4zsO+csiRGEedOWRKrKu1eUXRiv4qr7oeAnI/wBaCiFyT5VMJwoWW9dYrv8Ad1o4FDIDkrCYNGtFN6flag2J2Xyqyvf326GX7D6CkCzP3yV89P8AFAHoL8LSz8K5OpvAF1XU4KQ9TCoRasAFXzFARGIRSPKKP5A+i0ZPhN8FHSX0P1T/ALNKhGG20HYRkauirRHJUsxmVXzvjOw8M1PZLNEiL2DXEhK6M6M2T3g5tIwcXAFlWrXXsYDcCpPwiMepnqNKdyw+USvtorINdaC481QXkFqdMTNVZXY1LnRiv4br7oOAnL/70JEb8r0qfsfWk2c50k34H8hSSMBSFzJAuUGo4RSciUH2813pnYeFEMR5Bu/QF4phDDDaF6JHilXNPeAEkgLnSWA6p/2CoBK1ECGH46EZSKWXNT0nfm+++yo/DSG7mOZ1WV1eIM7DwohkESNFS7N4dob7hFh19v8A2RKgHJItahCukdaQiR6VLKrz2FoUcYhJBjSYXPzFAQBKUJNom8d+HM7DwttFiYiyE9fLrcgbANKmwBzq+lE5I17UgDpPXizOw8JGoP6mJRAXmzFL+O2eFXTFXFgQGJdwUkAhlDARkS6ihiKdeutc1hWe/Fmdh4qKijjmuElwS2p7kVlGzZxrPBfjTOw8M4E2iAAY1qeT2rPJ7VdUhFwYQi3epEThwUgqlcvNfgfuvwP3UyPgsMtUmqelK08RgBEL0nk9qzye1VVIRcGEIt3pDUeIALV2qeT2rPJ7VcCbRIIsacKZ2Hhv2OepzRUMxkskIiHItT2U25BEWRhZ7TmrP2X2L78qhkbLATGSL48uK/x4WQJueUMXKo41JSA0qzBMQvJJrQZ0WagtgTcJTpbUEbAFa412jAJZBLOOY1IugQsJIMMlypF5V+xy8KZ2HhmsDBCC39KFDpFIFgLYKUSu81f5T2qlKX0VG8zTF6SFa9CJBTlRVVVW9GAvl4uTCLW50mMtIH1U8XIlpsQXilmV11l/lNiLSF9FLBmKEH00EyGnV/lLKrr1f5TXBghFLenCmdh4aCPsyh6Gv0H3X6D7rODJIfE0AhaUBq5YAvtevTwWBIwyKKGEG9XouoIJZwNfoPuv0H3WdmSQ+JoaB4EDwNfoPuv0H3UkfZlD0vCmdj//2Q=="};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "Proving Lines Parallel": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'The definition of parallel lines (in one plane, never meeting) cannot be checked directly, because lines never end. The angles one transversal makes can be checked in one place: equal corresponding angles force two lines to be parallel (proved indirectly with the Exterior Angle Theorem), and three quick corollaries give three more tests.',
+      time: 'About 15–18 minutes in teaching mode, with a minute for each prediction. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'Why the definition of parallel is hard to use', beats: ['horizon', 'behind', 'above', 'names', 'parallel-def', 'claim', 'walk'],
+        how: 'Two lines across flat land seem to meet ahead and behind (our stand-in for a B.C. comic strip in which Peter sees parallel lines meet wherever he looks; the caption names the strip). Seen from above they are two lines in one plane with arrowheads (they go on forever), named ℓ₁ and ℓ₂, and called parallel with dotted marks (claimed, not checked). The class decides whether a walk beside them could prove they never meet: no walk can finish.' },
+      { name: 'Transversal', beats: ['one-place', 'crossing', 'transversal'],
+        how: 'The class is asked what could be checked in one place to compare which way the two lines run. The answer is drawn: a third line t across ℓ₁ and ℓ₂ at A and B, whose angles there can be measured. It is named a transversal: a line that crosses two lines of one plane at two different points.' },
+      { name: 'The eight angles; interior and outside', beats: ['four-angles', 'eight-angles', 'interior'],
+        how: 'The four angles at A are numbered in reading order (1 top left, 2 top right, 3 bottom left, 4 bottom right), then ∠5 to ∠8 the same way at B. The strip between the lines is shaded: 3, 4, 5, 6 are interior, 1, 2, 7, 8 lie outside the lines. (The word exterior is kept for the triangle\'s exterior angle later in the proof, so it is not used for these.)' },
+      { name: 'Corresponding, alternate interior and same-side interior angles', beats: ['corresponding', 'find-corresponding', 'alternate', 'alternate-pair', 'same-side'],
+        how: 'A gold copy of ∠2 slides down t onto ∠6 (the same spot at each crossing: corresponding). The class finds the partner of ∠3 (∠7). ∠3 and ∠6 are alternate interior (inside, opposite sides of t); the class finds the partner of ∠4 (∠5). ∠4 with ∠6 and ∠3 with ∠5 are interior angles on the same side of the transversal.' },
+      { name: 'Equal corresponding angles make parallel lines (the Corresponding Angles Test)', beats: ['predict', 'turn-l2', 'seem', 'how-never', 'suppose', 'must-meet', 'meet-at-c', 'triangle', 'exterior', 'remote', 'bigger', 'any-tilt', 'contradiction', 'theorem'],
+        how: 'With ∡2 = 65° and ℓ₂ tilted so that ∡6 = 55°, the lines meet 18 units from B. The class predicts where they meet when ∡6 reaches 65°, then turns ℓ₂: the meeting point runs off (about 183 units at 64°) and is gone at 65°. Seeing is not proving, and a “never” cannot be seen, so the class is asked how to prove one: suppose the opposite. If the lines met at C, the three points A, B, C would make a triangle; △ABC has ∠2 as an exterior angle and ∠6 as a remote interior angle, so ∡2 > ∡6 by the Exterior Angle Theorem. In that supposed picture the transversal then swings through other tilts, and ∡2 stays larger than ∡6 at every tilt, so the argument never depended on 65°. That contradicts the given ∡2 = ∡6.' },
+      { name: 'The three corollaries', beats: ['alt-test', 'alt-name', 'same-side-test', 'same-side-name', 'two-perp', 'two-perp-name'],
+        how: 'The only test so far needs equal corresponding angles, so each corollary is reduced to ∡2 = ∡6 in one step, and the line at the top of the screen is rewritten in place: ∡2 = ∡3 becomes ∡2 = ∡6 (∠2 is the vertical angle of ∠3, Vertical Angle Theorem); ∡2 + ∡4 = 180° becomes ∡2 + ∡4 = ∡4 + ∡6 (the given puts ∡4 + ∡6 in place of 180°), and then ∡2 = ∡6 follows by taking ∡4 from both sides (the Supplement Theorem); ∡2 = 90° becomes ∡2 = ∡6 (two right angles). The word corollary, from the lesson on isosceles triangles, is recalled on the way.' },
+      { name: 'Find the transversal first', beats: ['four-lines', 'three-lines', 'four-lines-answer', 'your-turn'],
+        how: 'In a figure of four lines y, a, c, k (not drawn exactly, so only the angles count), the three lines that form the two equal angles are found first; the line both angles share is the transversal, and the other two lines are the parallel pair: ∡1 = ∡2 gives y ∥ a, ∡2 = ∡3 gives c ∥ k.' },
+    ],
+    examples: [
+      { name: 'The two lines across the land (hook and resolve)', beats: ['horizon', 'behind', 'above', 'walk', 'resolve'],
+        onScreen: 'Two straight lines run across flat land to the horizon, with a person standing between them; ahead and behind they seem to meet. From above they are two lines in one plane.',
+        predict: 'Whether walking beside the lines could prove that they never meet.',
+        reveal: 'No; one line across them with equal corresponding angles (65° and 65°) proves it.' },
+      { name: 'ℓ₁, ℓ₂ and t, with ∡2 = 65°', beats: ['four-angles', 'find-corresponding', 'alternate-pair', 'predict', 'turn-l2'],
+        onScreen: 'The transversal t at 65° across ℓ₁ and ℓ₂; the eight numbered angles; then ℓ₂ turning about B.',
+        predict: 'The angle corresponding to ∠3; the alternate interior partner of ∠4; where the lines meet when ∡6 grows from 55° to 65°.',
+        reveal: '∠7; ∠5; nowhere: 55° meets 18 units from B, 64° about 183 units away, 65° never.' },
+      { name: 'The indirect proof', beats: ['suppose', 'must-meet', 'meet-at-c', 'triangle', 'exterior', 'remote', 'bigger', 'any-tilt', 'contradiction'],
+        onScreen: 'A card with the given and the supposition; ℓ₂ dashed, meeting ℓ₁ at a supposed point C; the faint triangle ABC.',
+        predict: 'How ∡2 and ∡6 compare in △ABC.',
+        reveal: '∡2 > ∡6 by the Exterior Angle Theorem, which contradicts ∡2 = ∡6.' },
+      { name: 'The four lines y, a, c, k', beats: ['four-lines', 'three-lines', 'four-lines-answer', 'your-turn'],
+        onScreen: 'Two nearly level lines y and a crossed by two slanted lines c and k, not drawn exactly; ∠1 at y and c, ∠2 at a and c, ∠3 at a and k.',
+        predict: 'With ∡2 = ∡3, which two lines must be parallel.',
+        reveal: 'c ∥ k (a is the transversal); y ∥ a, the earlier answer, is the tempting wrong pick.' },
+    ],
+    mistakes: [
+      { wrong: 'Believing a drawing that looks parallel.',
+        say: 'Lines go on forever; a meeting point can lie beyond the page. Only a test with angles proves it.' },
+      { wrong: 'Calling a line through the crossing point of two lines a transversal.',
+        say: 'A transversal crosses the lines at two different points; a line through the point where two lines cross meets them at one point only.' },
+      { wrong: 'Mixing up corresponding and alternate interior angles.',
+        say: 'Corresponding: the same spot at each crossing (like ∠2 and ∠6). Alternate interior: both between the lines, on opposite sides of t (like ∠3 and ∠6).' },
+      { wrong: 'Expecting same-side interior angles to be equal.',
+        say: 'Same-side interior angles of parallel lines add to 180°; they are equal only when both are right angles.' },
+      { wrong: 'Naming the parallel pair before finding the transversal (the tempting y ∥ a).',
+        say: 'First find the line both angles lie on: that is the transversal; the other two lines are the parallel pair.' },
+      { wrong: 'Thinking the tests need the lines to be drawn parallel first.',
+        say: 'The tests start from angles only; the conclusion is that the lines are parallel.' },
+    ],
+    screens: {
+      'horizon': 'Ground hatching and a horizon draw on; two lines run from the bottom of the picture to one point on the horizon; a stick figure stands between them, seen from behind (our stand-in for Peter in the B.C. comic strip, which the caption names; no likeness is drawn).',
+      'behind': 'The drawing squeezes sideways and opens again (turning around); the person now faces us; a gray ring pulses where the lines seem to meet.',
+      'above': 'The two lines swing flat into two level lines, each with an arrowhead at both ends; the horizon and hatching fade; the person shrinks to a dot between the lines; the arrowheads pulse.',
+      'names': 'The names ℓ₁ (top) and ℓ₂ (bottom) write at the lines\' ends.',
+      'parallel-def': 'A card at the top: "Parallel lines: two lines are parallel if they lie in one plane and never meet." "ℓ₁ ∥ ℓ₂" writes between the lines (on a laptop at the left; on a phone at the right, just above ℓ₂).',
+      'claim': 'The card goes and the lines are drawn larger; large dotted arrow marks appear on both lines and pulse.',
+      'walk': 'The card goes. The dot walks to the right, leaving a dotted gray trail; the arrowheads pulse. Two boxes: Yes, No.',
+      'one-place': 'The boxes, dot and trail fade; a dashed gray ring is drawn round the middle of the strip, holding a short piece of each line (smaller on a phone, clear of the marks and the label); the arrowheads pulse, then the ring.',
+      'crossing': 'A lavender line t draws across both lines through the ring; dots and names A (on ℓ₁) and B (on ℓ₂) write; the ring fades.',
+      'transversal': 'A card: "Transversal: a line that crosses two lines of one plane at two different points." A and B pulse; the word "transversal" writes beside t.',
+      'four-angles': 'The card and the word fade (the dotted marks stay on the lines). At A four gray arcs draw one at a time, numbered 1 to 4.',
+      'eight-angles': 'Four more gray arcs at B, numbered 5 to 8.',
+      'interior': 'The strip between the lines shades gray; arcs 3, 4, 5, 6 turn white with the word "interior"; arcs 1, 2, 7, 8 pulse with the word "outside" above and below.',
+      'corresponding': '∠2 and ∠6 turn gold; a gold copy of ∠2 slides down t from A and settles on ∠6.',
+      'find-corresponding': '∠3 is gold; the four angles at B can be tapped. After the tap ∠7 turns blue, then the other corresponding pairs flash gold in turn; a wrong pick stays yellow.',
+      'alternate': '∠3 and ∠6 turn pink; a curved pink arrow hops across t from ∠3 to ∠6.',
+      'alternate-pair': '∠4 is pink; the angles at B can be tapped. After the tap ∠5 turns blue and ∠3, ∠6 turn pink again (a wrong pick of ∠6 stays yellow).',
+      'same-side': '∠4 and ∠6 turn periwinkle and pulse, then ∠3 and ∠5.',
+      'predict': 'The dotted marks and the ℓ₁ ∥ ℓ₂ label fade. Only ∠2 and ∠6 stay, gold, labeled with their measures: ∡2 = 65° and, at first, ∡6 = 65°. ℓ₂ tilts about B until ∡6 = 55°; an arrow at the right edge reads "C: 18 units from B". Three boxes: Closer to B, Farther to the right, Nowhere.',
+      'turn-l2': 'A white handle on ℓ₂, right of B. Dragging it turns ℓ₂; ∡6 and the arrow to C update live; at 65° the words "never meet" appear. Then "Nowhere" is framed in blue.',
+      'seem': 'The boxes and handle fade; ℓ₂ is level; "never meet" pulses; a gray question mark writes at the right edge.',
+      'how-never': 'The four arrowheads pulse (the lines go on forever), then the question mark.',
+      'suppose': '"ℓ₁ ∥ ℓ₂" and the "never meet" words fade; a card at the top: "Given: ∡2 = ∡6 (in gold). Suppose: ℓ₁ and ℓ₂ are not parallel."',
+      'must-meet': 'The same figure (ℓ₁\'s name now at its left end); white flashes run along ℓ₁ and ℓ₂. ∠2 and ∠6 keep their gold marks.',
+      'meet-at-c': 'ℓ₂ turns dashed and tilts to meet ℓ₁ at a point C, labeled "C (supposed)" just below and right of it.',
+      'triangle': 'The triangle ABC fills faintly; the triangle\'s angle at A, ∠4, draws white and pulses; then ∠2 pulses.',
+      'exterior': 'A white flash runs along t from B up through A and past it while ∠2 and ∠4 pulse together: a linear pair; then a short flash runs along their shared side, AC.',
+      'remote': 'A gray arc marks the triangle\'s angle at C; it pulses with ∠6.',
+      'bigger': 'Three boxes: ∡2 is larger, ∡6 is larger, They\'re equal. After the tap the right box is framed in blue.',
+      'any-tilt': 'The boxes go. ∠2 and ∠6 show their measures (∡2 = 65°, ∡6 = 35°) while t swings to 50°, then 100°, then back to 65°, with the faint triangle following A and B and C fixed: ∡2 stays the larger all the way (it is always 30° more, the angle at C).',
+      'contradiction': 'Under the card "∡2 = ∡6" and "∡2 > ∡6" (gold symbols) write with a white zigzag (a contradiction) between them, and a white stroke strikes out the card\'s "Suppose: ℓ₁ and ℓ₂ are not parallel." C and the triangle fade; ℓ₂ swings back to level and turns solid; solid parallel marks appear and "ℓ₁ ∥ ℓ₂" writes again.',
+      'theorem': 'The two rows and the card go. ∠2 and ∠6 pulse, then the parallel marks and "ℓ₁ ∥ ℓ₂". Then a card: "Corresponding Angles Test: if a transversal makes equal corresponding angles with two lines, then those two lines are parallel."',
+      'alt-test': 'The card, the parallel marks and "ℓ₁ ∥ ℓ₂" go (this test is not proved yet); ∠3 and ∠6 pink, ∠1, ∠2, ∠4 gray; "given: ∡3 = ∡6" at the top. After the tap ∠2 turns blue; "∡2 = ∡3" writes under the given, then ∡3 fades and ∡6 flies down from the given line: "∡2 = ∡6".',
+      'alt-name': 'The two rows, the check and the yellow ring at ∠2 fade, and ∠2 (with a wrong yellow pick) turns gray again; the solid parallel marks and "ℓ₁ ∥ ℓ₂" return; a card: "Alternate Interior Angles Test" and its statement.',
+      'same-side-test': 'The parallel marks and "ℓ₁ ∥ ℓ₂" go; ∠4 and ∠6 periwinkle, ∠2 gold with a question mark; "given: ∡4 + ∡6 = 180°" at the top. Three boxes of reasons. After the tap ∠2 and ∠4 pulse; "∡2 + ∡4 = 180°" writes under the given, then 180° fades and "∡4 + ∡6" flies down from the given line in its place: "∡2 + ∡4 = ∡4 + ∡6". A third row fades in: "∡2 = ∡6 (take ∡4 from both sides)".',
+      'same-side-name': 'The solid parallel marks and "ℓ₁ ∥ ℓ₂" return; a card: "Same-Side Interior Angles Test" and its statement.',
+      'two-perp': 'The parallel marks and "ℓ₁ ∥ ℓ₂" go; ∠2 and ∠6 turn white and t turns until it stands at 90° to both lines, so they become white right-angle squares. "∡2 = 90°" and "∡6 = 90°" write at the top; the first 90° fades and ∡6 flies up from the second line: "∡2 = ∡6".',
+      'two-perp-name': 'The rows fade; the solid parallel marks and "ℓ₁ ∥ ℓ₂" return; a card: "Two Perpendiculars Test" and its statement.',
+      'four-lines': 'A new figure: lines y and a, then c and k, draw on (not drawn exactly: y and a, and c and k, visibly spread apart).',
+      'three-lines': 'Gold ∠1 (at y and c) and ∠2 (at a and c) draw on; k dims; the names y, c, a pulse.',
+      'four-lines-answer': 'c turns lavender and flashes; y and a get parallel marks; "y ∥ a" writes.',
+      'your-turn': 'The marks and ∠1 fade; ∠3 appears gold at a and k. Four boxes: y ∥ a, c ∥ k, y ∥ k, a ∥ c. After the tap a turns lavender (and lavender in the words), y dims, and c and k get double parallel marks (a second parallel pair).',
+      'resolve': 'The top view again: t across ℓ₁ and ℓ₂, ∠2 and ∠6 gold at 65° each, solid parallel marks. Then the land returns: the lines still close in at the horizon, with parallel marks and "ℓ₁ ∥ ℓ₂".',
+      'takeaway': 'Five numbered rows write on, each with a small icon: a transversal makes 8 angles; corresponding equal; alternate interior equal; same-side interior add to 180°; two lines perpendicular to a third.',
+      'teaser': 'Ground and a tall round bell tower of six stories of arches draw on; a dot at its foot and a question mark beside the tower; the tower tips a little further.',
+    },
+    background: [
+      'The drawing from "meet-at-c" to "any-tilt" cannot be accurate, since it pictures a supposition that turns out impossible: it shows ∠6 smaller than ∠2 although ∡2 = ∡6 was given. This is normal in indirect proofs. The proof shown covers lines meeting on the side where ∠2 is exterior; if they met on the other side, ∠6 itself is an exterior angle of the triangle (its linear-pair partner ∠5 is the triangle\'s angle at B) and ∠3, the vertical angle of ∠2, is a remote interior angle, so ∡6 > ∡3 = ∡2, the same contradiction (not shown to students).',
+      'Extra problems: in △WRL with A on side WR, B on RL and E on WL, if ∡ABE = ∡BEL then AB ∥ WL (alternate interior angles, transversal BE); if ∠W and ∠WEB are supplementary then WR ∥ EB (same-side interior angles, transversal WE); if ∡R = ∡EBL then RW ∥ BE (corresponding angles, transversal RL). Remind students that segments are parallel when the lines containing them are.',
+      'The folding chair: two legs of different lengths, joined at their midpoints M, cross like an X. BM = MF and CM = ME with vertical angles at M give △BMC ≅ △FME (SAS), so ∡MBC = ∡MFE: alternate interior angles of the seat BC and the floor EF with transversal BF. The seat is parallel to the floor whatever the legs\' lengths.',
+      'The swing of t in "any-tilt" stays inside the supposed picture (ℓ₂ meeting ℓ₁ at C) and shows ∡2 > ∡6 at every tilt: the difference is always the angle at C, 30° here. So it illustrates the test\'s own direction (lines that meet never make equal corresponding angles), not its converse (that parallel lines make equal corresponding angles), which needs the Parallel Postulate and comes later in the chapter.',
+      'Numbers used on screen: ∡2 = 65° throughout; with ℓ₂ turned by h degrees the lines meet 3.2 / sin h units from B (18 units at 10°, about 183 at 1°); the supposed meeting point of the proof uses a 30° turn. The figure coordinates are the lesson\'s own.',
+      'The opening quote is Lobachevsky, one of the founders of non-Euclidean geometry: the "imperfection" he meant was the theory of parallels. Everything proved in this lesson holds without any special assumption about parallels; that assumption arrives in the lesson on the Parallel Postulate.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

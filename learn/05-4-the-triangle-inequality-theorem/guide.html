@@ -1,0 +1,1559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-FzV0IinfmECOxWYhaVeUBO4BrpRL0oIfhYHZW3cfbms=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-C2XHpbMOh1eMcOPxo4lAlw/ySxygx9o4AnGXS/3JyPo=' 'sha256-zmlo5v9mJN6TIiA/JVBA0Gej41Tl+kBZHLVlBEhVcz4=' 'sha256-3UeF6lqsdU44qAt7ghAWzTSvFCiP/ToJ2GIVOWYVrRI=' 'sha256-lY81+3L+4h9guyKOsyWU6sukS3ZXyh5kkTQugorADNg=' 'sha256-aZDfDc0PIT6BsnaVJ9IfoCyRFekUCq1iBXk6BwM5SEw=' 'sha256-BA2l5OfRQVe/fbmEk/5c3ZRN3VGNrL96IPVh8Ih7YaQ='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: The Triangle Inequality Theorem</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"The Epicureans oppose the present theorem, asserting that it is manifest even to an ass.","who":"Proclus (412–485)","source":"Commentary on the First Book of Euclid's Elements, on Proposition I.20 (trans. Thomas Taylor, 1792)","attributed":false,"ask":"A frog jumps 4 feet and then 6 feet. Why is landing 12 feet away impossible, and what would the donkey do instead?","answer":"Two jumps cover at most 4 + 6 = 10 feet, and the straight path is shortest. The hungry donkey walks the one straight side, not two; Proclus says seeing that is not the same as proving it."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script>/* src/trip.js */
+// The numbers of "The Triangle Inequality Theorem" and the small bits of geometry the beats rely on.
+// Pure: loads in the page (window.TRIP) and in Node (require) for the unit tests.
+(function (root) {
+  const TR = {};
+  const RAD = Math.PI / 180;
+  TR.dist = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
+  const heading = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]) / RAD;
+  TR.heading = heading;
+  // the angle at v between the rays toward a and toward b, in degrees (0..180)
+  TR.angleAt = (v, a, b) => { let d = Math.abs(heading(v, a) - heading(v, b)) % 360; if (d > 180) d = 360 - d; return d; };
+  TR.along = (p, q, len) => { const d = TR.dist(p, q); return [p[0] + (q[0] - p[0]) * len / d, p[1] + (q[1] - p[1]) * len / d]; };
+  // the point `len` beyond `at` on the ray from `from` through `at`
+  TR.beyond = (from, at, len) => { const d = TR.dist(from, at); return [at[0] + (at[0] - from[0]) * len / d, at[1] + (at[1] - from[1]) * len / d]; };
+  // a length as the readouts show it: one decimal, a trailing .0 dropped
+  TR.fmt = (v) => { const r = Math.round(v * 10) / 10; return Number.isInteger(r) ? String(r) : r.toFixed(1); };
+
+  // ---------------------------------------------------------------- the frog's two jumps, seen from above (1 unit = 1 ft)
+  // Start S; the first jump (4 ft) goes straight along +x to J; the second (6 ft) leaves J at heading `deg`
+  // (0 = straight on, 180 = straight back) and ends at F. d is the distance from S to F.
+  TR.S = [0, 0];
+  TR.J = [4, 0];
+  TR.JUMP1 = 4;
+  TR.JUMP2 = 6;
+  TR.F = (deg) => [TR.J[0] + TR.JUMP2 * Math.cos(deg * RAD), TR.J[1] + TR.JUMP2 * Math.sin(deg * RAD)];
+  TR.d = (deg) => TR.dist(TR.S, TR.F(deg));
+  // the heading that lands the frog exactly `d` ft from the start (law of cosines: d² = 4² + 6² + 2·4·6·cos θ)
+  TR.headingFor = (d) => Math.acos((d * d - TR.JUMP1 ** 2 - TR.JUMP2 ** 2) / (2 * TR.JUMP1 * TR.JUMP2)) / RAD;
+  // d as the readouts show it, for a second jump turned `deg` from straight on: one decimal, except that a small turn,
+  // which lands within 0.05 ft of 10, shows two decimals truncated (9.99), so only straight on ever reads 10
+  TR.fmtD = (deg) => {
+    const d = TR.d(deg), s = TR.fmt(d);
+    return Math.abs(deg) > 0.5 && s === '10' ? (Math.floor(d * 100) / 100).toFixed(2) : s;
+  };
+  TR.straightOn = (deg) => Math.abs(deg) <= 0.5;
+  TR.FIRST = 40;                    // the first picture of the second jump
+  TR.EIGHT = TR.headingFor(8);      // 75.52°: lands 8 ft away
+  TR.MAX = TR.JUMP1 + TR.JUMP2;     // straight on: 10 ft
+  TR.TURN_MAX = 150;                // the explore turns the second jump at most this far
+  TR.TOP = [-3, -0.4, 12.8, 6.3];   // the world box of the top view (labels get screen room of their own)
+
+  // ---------------------------------------------------------------- the proof figure: △ABC, D on ray AB beyond B with BD = BC
+  const P = { A: [-4, 0], C: [4, 0], B: [-1.2, 2.8] };
+  P.BC = TR.dist(P.B, P.C);
+  P.D = TR.beyond(P.A, P.B, P.BC);
+  TR.PROOF = P;
+  TR.proofNumbers = () => ({
+    AB: TR.dist(P.A, P.B), BC: P.BC, BD: TR.dist(P.B, P.D), AC: TR.dist(P.A, P.C), AD: TR.dist(P.A, P.D),
+    a3: TR.angleAt(P.C, P.A, P.B), a1: TR.angleAt(P.C, P.B, P.D), a2: TR.angleAt(P.D, P.B, P.C), ACD: TR.angleAt(P.C, P.A, P.D),
+  });
+  // the same steps at the other two corners: lay CB along AC beyond C (AC + CB > AB), and AC along BA beyond A (BA + AC > BC)
+  TR.CORNERS = {
+    C: { at: 'C', from: 'A', other: 'B', D: TR.beyond(P.A, P.C, P.BC) },
+    A: { at: 'A', from: 'B', other: 'C', D: TR.beyond(P.B, P.A, TR.dist(P.A, P.C)) },
+  };
+
+  // ---------------------------------------------------------------- three lengths that make no triangle (1 unit = 1 cm)
+  TR.KEN = { P: [-4, 0], Q: [4, 0], base: 8, rP: 2, rQ: 5, names: { P: 'K', Q: 'E', X: 'N' } };
+  // the quick test: add the two shortest and compare with the longest
+  TR.test = (a, b, c) => { const s = [a, b, c].sort((x, y) => x - y); return { short: s[0] + s[1], long: s[2], ok: s[0] + s[1] > s[2] }; };
+
+  // ---------------------------------------------------------------- triangle RUM from the previous lesson: 50°, 30°, 100°
+  TR.RUM = { R: [-3, 0], U: [3, 0], M: [-1.04, 2.33] };
+
+  root.TRIP = TR;
+  if (typeof module !== 'undefined' && module.exports) module.exports = TR;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* src/figures.js */
+// Line art for "The Triangle Inequality Theorem": the frog contest seen from the side (plain ground, a start mark, a tape
+// measure, a frog that crouches and leaps), the frog seen from above, and the teaser's two lines. Everything is stroke-only and
+// new; shapes that move read their position from a small state object every frame, so a beat can move them with a plain Anim.
+// Colors, one per quantity for the whole lesson: gold the first jump (4 ft) and side AB; pink the second jump (6 ft), side BC
+// and BD = BC; periwinkle ∡ACD; teal the distance d and side AC; lavender ∡1 = ∡2. Line art white, construction gray.
+(function (root) {
+  const { PathMob, Line, Label, Create, Write, AnimGroup, LaggedStart } = E;
+  const K = {
+    text: '#ffffff', muted: '#888888', gold: '#f0ac5f', pink: '#ee8fc6', peri: '#8c93f5', teal: '#5cd0b3', lav: '#c08ce8',
+    guess: '#ffff00', truth: '#58c4dd',
+  };
+  const F = { K };
+  F.tc = (color, s) => `\\textcolor{${color}}{${s}}`;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  F.lerp = lerp;
+  const oval = (cx, cy, rx, ry, n = 36) => Array.from({ length: n + 1 }, (_, i) => { const t = Math.PI * 2 * i / n; return [cx + rx * Math.cos(t), cy + ry * Math.sin(t)]; });
+  const RAD = Math.PI / 180;
+
+  // ---------------------------------------------------------------- the contest from the side (1 unit = 1 ft, the ground at y = 0)
+  // a phone frames only the first 6 ft (the leap goes 0 to 4), so the frog and the numbers are big enough to read
+  F.SIDE = { box: [-1.8, -1.5, 11.6, 3.4], tape: [0, 10], ground: [-1.6, 11.4], narrow: { box: [-1.4, -1.5, 6.6, 3.4], tape: [0, 6], ground: [-1.3, 6.5] } };
+  F.side = (ctx) => (ctx.narrow ? Object.assign({}, F.SIDE, F.SIDE.narrow) : F.SIDE);
+  // the ground: one plain line
+  F.ground = (ctx) => { const [x0, x1] = F.side(ctx).ground; return Line([x0, 0], [x1, 0], { stroke: K.text, width: 2, z: 6 }); };
+  // a tape measure laid on the ground, seen edge-on: a thin band with a tick every foot and a number every two
+  F.tape = (ctx) => {
+    const [x0, x1] = F.side(ctx).tape, y0 = -0.5, y1 = -0.12;
+    const band = new PathMob([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], { closed: true, stroke: K.muted, width: 1.3, z: 5 });
+    const ticks = [];
+    for (let x = x0; x <= x1 + 1e-9; x += 1) ticks.push(Line([x, y1], [x, y1 - (x % 2 === 0 ? 0.2 : 0.12)], { stroke: K.muted, width: 1.1, z: 5 }));
+    const nums = [];
+    for (let x = x0 + 2; x <= x1 + 1e-9; x += 2) nums.push(new Label(`${x}`, { at: [x, (y0 + y1) / 2 - 0.42], size: ctx.narrow ? 11 : 13, color: K.muted, z: 6 }));
+    const start = Line([0, 0], [0, 0.42], { stroke: K.text, width: 3, z: 7, cap: 'butt' });
+    return { band, ticks, nums, start, mobs: [band, ...ticks, ...nums, start] };
+  };
+  F.drawTape = (t) => AnimGroup([Create(t.band, { runTime: 0.8 }), LaggedStart(t.ticks.map((m) => Create(m, { runTime: 0.2 })), { lagRatio: 0.15 }), LaggedStart(t.nums.map((m) => Write(m, { runTime: 0.4 })), { lagRatio: 0.3 }), Create(t.start, { runTime: 0.5 })]);
+
+  // the frog from the side, its feet at the origin, facing +x; `pose` 0 crouched, 1 stretched out in flight
+  const SIDE_FROG = [
+    { pts: [[-0.55, 0.1], [-0.48, 0.42], [-0.12, 0.62], [0.3, 0.6], [0.55, 0.47], [0.66, 0.3], [0.52, 0.16], [0.12, 0.07]], closed: true, fill: true }, // body and head
+    { pts: oval(0.36, 0.63, 0.08, 0.08, 14), closed: true, fill: true },                                                     // eye
+    { pts: [[0.64, 0.29], [0.46, 0.27]] },                                                                                   // mouth
+    { pts: [[-0.38, 0.26], [-0.16, 0.07], [-0.56, 0.02], [-0.26, 0]], stretch: [[-0.38, 0.26], [-0.76, 0.14], [-1.1, 0.04], [-1.36, 0]] }, // hind leg
+    { pts: [[0.34, 0.15], [0.4, 0], [0.54, 0]], stretch: [[0.34, 0.15], [0.56, 0.06], [0.74, 0.02]] },                       // front leg
+  ];
+  F.sideFrog = (ctx, st) => SIDE_FROG.map((pa) => {
+    const place = (p) => { const c = Math.cos(st.rot * RAD), s = Math.sin(st.rot * RAD), k = st.k || 1; return [st.x + k * (p[0] * c - p[1] * s), st.y + k * (p[0] * s + p[1] * c)]; };
+    const shape = () => (pa.stretch ? pa.pts.map((p, i) => [lerp(p[0], pa.stretch[i][0], st.pose), lerp(p[1], pa.stretch[i][1], st.pose)]) : pa.pts);
+    const m = new PathMob(shape().map(place), { closed: !!pa.closed, stroke: K.text, width: ctx.narrow ? 1.6 : 2, z: 12, join: 'round', style: pa.fill ? { fill: '#000000', fillOpacity: 1 } : {} });
+    m.addUpdater(() => { m.pts = shape().map(place); });
+    return m;
+  });
+  // the leap's path: a parabola from p to q, `h` high
+  F.leapAt = (p, q, h, t) => [lerp(p[0], q[0], t), lerp(p[1], q[1], t) + 4 * h * t * (1 - t)];
+  F.leapPath = (p, q, h, o = {}) => new PathMob(Array.from({ length: 33 }, (_, i) => F.leapAt(p, q, h, i / 32)), Object.assign({ stroke: K.text, width: 1.6, dash: '3 6', z: 8 }, o));
+
+  // ---------------------------------------------------------------- the frog from above, its nose along +x (heading deg), centered on st.p
+  F.frogParts = () => [
+    oval(0, 0, 0.55, 0.42, 30),                                                     // body
+    oval(0.62, 0, 0.3, 0.26, 20),                                                   // head
+    oval(0.72, 0.2, 0.09, 0.09, 12), oval(0.72, -0.2, 0.09, 0.09, 12),              // eyes
+    [[-0.3, 0.36], [-0.75, 0.62], [-0.45, 0.78], [-0.95, 0.85]],                    // back legs
+    [[-0.3, -0.36], [-0.75, -0.62], [-0.45, -0.78], [-0.95, -0.85]],
+    [[0.3, 0.32], [0.5, 0.58], [0.7, 0.6]], [[0.3, -0.32], [0.5, -0.58], [0.7, -0.6]], // front legs
+  ];
+  F.topFrog = (ctx, st) => F.frogParts().map((pts, i) => {
+    const place = (p) => { const a = st.deg * RAD, k = st.k; return [st.p[0] + k * (p[0] * Math.cos(a) - p[1] * Math.sin(a)), st.p[1] + k * (p[0] * Math.sin(a) + p[1] * Math.cos(a))]; };
+    const m = new PathMob(pts.map(place), { closed: i < 4, stroke: K.text, width: ctx.narrow ? 1.3 : 1.6, z: 16, join: 'round', style: i < 2 ? { fill: '#000000', fillOpacity: 1 } : {} });
+    m.addUpdater(() => { m.pts = pts.map(place); });
+    return m;
+  });
+
+  // ---------------------------------------------------------------- the teaser: two straight lines across flat land, seen from between them
+  F.TEASER = { box: [-5, -0.4, 5, 5.2], vp: [0, 4.4] };
+  F.farLines = () => {
+    const vp = F.TEASER.vp;
+    // each line from the bottom of the picture toward the point where they seem to meet, stopping a little short of it
+    const line = (x) => Line([x, 0], [lerp(x, vp[0], 0.94), lerp(0, vp[1], 0.94)], { stroke: K.text, width: 2, z: 8 });
+    const lines = [line(-3.2), line(3.2)];
+    const horizon = Line([-5, vp[1]], [5, vp[1]], { stroke: K.muted, width: 1.2, z: 4 });
+    return { lines, horizon, mobs: [horizon, ...lines] };
+  };
+
+  root.FIG = F;
+})(window);
+
+</script>
+<script>/* src/lesson.js */
+// "The Triangle Inequality Theorem": the opening quote, then the beats, written for someone meeting the topic for the first
+// time: every jump, side and arc is on screen before it is named or asked about, one idea per beat, a reason after each reveal.
+// Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
+// beats reuse; the first real beat (frogs) resets it, so replaying the beats up to any step always rebuilds the same picture.
+// Colors, one per quantity: gold the first jump (4 ft) and side AB; pink the second jump (6 ft), side BC and BD = BC;
+// periwinkle ∡ACD; teal the distance d and side AC; lavender ∡1 = ∡2. The learner's guess yellow, the truth blue;
+// green and red only mean right and wrong. The captions use the same colors (LESSON.tint).
+(function (root) {
+  const { Dot, Label, Text, Line, PathMob, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Indicate, ShowPassingFlash, Anim, TransformMatchingTex } = E;
+  const FIG = root.FIG, K = FIG.K, TR = root.TRIP, PF = TR.PROOF;
+  const { tc, lerp } = FIG;
+  // Colors in the words: each jump, side and angle a caption names takes the color it has on screen (matched as whole tokens).
+  // Points (S, J, F, A, B, C, D), the segment AD (gold and pink end to end) and the white sides of triangle KEN stay white.
+  const both = (name, color) => [[`\\angle ${name}`, color], [`\\measuredangle ${name}`, color]];
+  const TINT = [
+    ['4 ft', K.gold, 'text'], ['6 ft', K.pink, 'text'], ['d', K.teal],
+    ['AB', K.gold], ['BA', K.gold], ['BC', K.pink], ['CB', K.pink], ['BD', K.pink], ['AC', K.teal], ['CA', K.teal],
+    ...both('ACD', K.peri), ...both('1', K.lav), ...both('2', K.lav),
+  ];
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const hasKid = (m) => m && m.scene;
+  const live = (...ms) => ms.flat(Infinity).filter(hasKid);
+  const merge = (...is) => E.mergeInsets(...is.map((x) => x || {}));
+  const T = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: 16, color: K.text, z: 30 }, o));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const stageW = (ctx) => ctx.size.w - ctx.insets.left - ctx.insets.right - 16;
+  const centerX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
+  const midY = (ctx) => (ctx.insets.top + ctx.size.h - ctx.insets.bottom) / 2;
+  const say = (ctx, learn, teach) => { try { ctx.say(learn, teach); } catch (e) { /* the beat changed */ } };
+  // a dot swells and settles (Indicate scales labels, not dots)
+  const pulse = (dot, k = 2, runTime = 0.8) => { let r0 = dot.r; return new Anim({ runTime }, { begin: () => { r0 = dot.r; }, update: (a) => { dot.r = r0 * (1 + (k - 1) * Math.sin(Math.PI * a)); }, finish: () => { dot.r = r0; } }); };
+
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+  }
+  async function fadeAway(ctx, mobs, runTime = 0.6) {
+    const list = live(mobs);
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+  }
+
+  // The camera region for a picture whose extent is x0..x1, y0..y1 in world units plus `topPx`/`botPx` screen pixels of
+  // labels, so the labels always have room whatever the zoom. `ins` are extra insets (an options band, rows of text).
+  function fitBox(ctx, o) {
+    const i = ctx.insets, ui = ctx.uiScale, pad = ctx.narrow ? 10 : 20, ex = o.ins || {};
+    const bw = ctx.size.w - i.left - i.right - 2 * pad - (ex.left || 0) - (ex.right || 0);
+    const bh = ctx.size.h - i.top - i.bottom - 2 * pad - (ex.top || 0) - (ex.bottom || 0);
+    const tp = (o.topPx || 0) * ui, bp = (o.botPx || 0) * ui;
+    let s = Math.max(4, Math.min(bw / (o.x1 - o.x0), (bh - tp - bp) / Math.max(1e-6, o.y1 - o.y0)));
+    if (o.maxS) s = Math.min(s, o.maxS * ui);
+    return [o.x0, o.y0 - bp / s, o.x1, o.y1 + tp / s];
+  }
+  const camOpts = (ctx, o, extra) => Object.assign({ insets: o.ins, pad: ctx.narrow ? 10 : 20 }, extra);
+  const camNow = (ctx, o) => ctx.frameNow(fitBox(ctx, o), camOpts(ctx, o));
+  const cam = (ctx, o, extra) => ctx.frame(fitBox(ctx, o), camOpts(ctx, o, extra));
+  const lineH = (ctx) => Math.round((ctx.narrow ? 30 : 36) * ctx.uiScale);
+  // a KaTeX line at the top of the stage, in row k, shrunk to fit the stage's width
+  function topLine(ctx, k, tex, o = {}) {
+    const ui = ctx.uiScale;
+    let s = o.size || (ctx.narrow ? 17 : 21);
+    const wd = W.measure(tex, { tex: true, size: s * ui }).w, max = o.width || stageW(ctx);
+    if (wd > max) s = s * max / wd;
+    const m = new Label(tex, { space: 'hud', at: o.at || [centerX(ctx), ctx.insets.top + 6 + (k + 0.5) * lineH(ctx)], size: s, color: o.color || K.text, z: 30 });
+    m.rowW = Math.min(wd, max);
+    return m;
+  }
+  // a line's left edge in px (a centered line, or one placed by its left edge)
+  const leftOf = (ctx, m) => (m.align === 'left' ? m.at[0] : m.at[0] - (m.rowW ?? W.measure(m.content, { tex: true, size: m.size * ctx.uiScale }).w) / 2);
+  // rewrite a line in place with a moving equation: the new line starts at the old one's left edge, in the old one's size, so
+  // the symbols both share stay put and only the ones that change move (fade out, fade in, or fly in from an `extra` line)
+  async function morph(ctx, from, tex, o = {}) {
+    const to = new Label(tex, { space: 'hud', at: [leftOf(ctx, from), from.at[1]], align: 'left', size: from.size, color: o.color || K.text, z: 30 });
+    to.rowW = W.measure(tex, { tex: true, size: from.size * ctx.uiScale }).w;
+    await ctx.play(TransformMatchingTex(from, to, { runTime: o.runTime || 1.3, extra: o.extra, key: o.key }));
+    return to;
+  }
+  const topIns = (ctx, rows) => ({ top: rows * lineH(ctx) + 10 });
+
+  // ---- KaTeX bits
+  const mA = (s) => `\\measuredangle ${s}`;
+  const gd = (s) => tc(K.gold, s), pk = (s) => tc(K.pink, s), pr = (s) => tc(K.peri, s), tl = (s) => tc(K.teal, s), lv = (s) => tc(K.lav, s), bl = (s) => tc(K.truth, s), gr = (s) => tc(K.muted, s);
+  const nm = (s) => `\\mathrm{${s}}`;
+  const ft = (v) => `${v}\\text{ ft}`;
+
+  // ---- flashes
+  const pathFlash = (pts, color = K.text, closed = false) => ShowPassingFlash(new PathMob(closed ? [...pts, pts[0]] : pts, { stroke: color, width: 3 }), { color, strokeWidth: 6, runTime: 1.1, width: 0.4 });
+  const triFlash = (pts, color = K.text) => pathFlash(pts, color, true);
+  // a corner: a flash along a short stretch of each of its two sides, through the corner
+  const cornerFlash = (V, P, Q, color = K.text, len = 1.6) => pathFlash([TR.along(V, P, len), V, TR.along(V, Q, len)], color);
+
+  // ---- a statement in a gray frame, centered at st.cy (hud px)
+  function stmtBox(ctx, text, cy, o = {}) {
+    const ui = ctx.uiScale, pad = (ctx.narrow ? 10 : 14) * ui;
+    const size = o.size || (ctx.narrow ? 16 : 20), width = Math.min(stageW(ctx) - 2 * pad, (o.maxW || 640) * ui);
+    const h = W.measure(text, { size: size * ui, width }).h;
+    const st = { cy };
+    const txt = T(text, () => [centerX(ctx), st.cy], { size, width, color: o.color || K.text });
+    const frame = new PathMob([[0, 0], [0, 0]], { space: 'hud', closed: true, stroke: o.frameColor || K.muted, width: 1.5, z: 29, join: 'miter' });
+    frame.addUpdater((m) => {
+      const x0 = centerX(ctx) - width / 2 - pad, x1 = centerX(ctx) + width / 2 + pad, y0 = st.cy - h / 2 - pad, y1 = st.cy + h / 2 + pad;
+      m.pts = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    });
+    const B = { txt, frame, st, h: h + 2 * pad, w: width + 2 * pad, mobs: [txt, frame] };
+    B.show = () => AnimGroup([Create(frame, { runTime: 0.8 }), Write(txt, { runTime: 1.8 })]);
+    return B;
+  }
+
+  // a name beside a moving point: `deg` (a number or a function) is the world heading it sits along, `gap` px away
+  function nameBy(ctx, tex, P, deg, o = {}) {
+    const ui = ctx.uiScale, size = o.size || (ctx.narrow ? 16 : 19);
+    const m = new Label(tex, { at: P, size, color: o.color || K.text, z: 20 });
+    const half = W.measure(tex, { tex: true, size: size * ui });
+    m.addUpdater(() => {
+      const h = (typeof deg === 'function' ? deg() : deg) * Math.PI / 180, ux = Math.cos(h), uy = Math.sin(h);
+      const gap = typeof o.gap === 'function' ? o.gap() : (o.gap ?? 10);
+      const off = gap * ui + Math.abs(ux) * half.w / 2 + Math.abs(uy) * half.h / 2;
+      m.dx = ux * off; m.dy = -uy * off;
+    });
+    return m;
+  }
+
+  // ================================================================== the contest, from the side
+  const sideSpec = (ctx) => { const b = FIG.side(ctx).box; return { x0: b[0], x1: b[2], y0: b[1], y1: b[3], topPx: 8, botPx: 8, maxS: 80 }; };
+
+  // ================================================================== frogs: the hook
+  beat('frogs', {
+    learn: 'Every spring, Angels Camp, California, holds the Calaveras frog jump. Hundreds of frogs enter, and the longest jump wins.',
+    teach: 'A frog-jumping contest.',
+    ask: 'What is the contest about?',
+    answer: 'Which frog jumps the farthest from the start mark.',
+  }, async (ctx) => {
+    reset();
+    ctx.say();
+    camNow(ctx, sideSpec(ctx));
+    const ground = FIG.ground(ctx), tape = FIG.tape(ctx);
+    await ctx.play(Create(ground, { runTime: 0.9 }));
+    await ctx.play(FIG.drawTape(tape));
+    const st = { x: 0, y: 0, rot: 0, pose: 0, k: ctx.narrow ? 1.75 : 1 }; // a bigger frog on a phone
+    const frog = FIG.sideFrog(ctx, st);
+    await ctx.play(LaggedStart(frog.map((m) => Create(m, { runTime: 0.7 })), { lagRatio: 0.15 }));
+    const from = [0, 0], to = [4, 0], h = 2.2;
+    const path = FIG.leapPath(from, to, h);
+    await ctx.wait(0.3);
+    const leap = new Anim({ runTime: 1.6 }, {
+      update: (a) => {
+        const p = FIG.leapAt(from, to, h, a), q = FIG.leapAt(from, to, h, Math.min(1, a + 0.01)), r = FIG.leapAt(from, to, h, Math.max(0, a - 0.01));
+        st.x = p[0]; st.y = p[1]; st.rot = Math.atan2(q[1] - r[1], q[0] - r[0]) * 180 / Math.PI * 0.6; st.pose = Math.sin(Math.PI * Math.min(1, a * 1.15));
+      },
+      finish: () => { st.x = to[0]; st.y = 0; st.rot = 0; st.pose = 0; },
+    });
+    await ctx.play(AnimGroup([Create(path, { runTime: 1.6 }), leap]));
+  });
+
+  // ================================================================== the top view: S, J, F, the jumps and d
+  // the readout and the statement under discussion share the top row on a wide stage; a phone stacks them
+  const topRows = (ctx) => (ctx.narrow ? 2 : 1);
+  const topAt = (ctx, k) => {
+    const y = ctx.insets.top + 6 + ((ctx.narrow ? k : 0) + 0.5) * lineH(ctx);
+    return ctx.narrow ? [centerX(ctx), y] : [centerX(ctx) + (k ? 120 : -150) * ctx.uiScale, y];
+  };
+  // the jumps alone (x up to 10) are framed until the tape comes in, so the triangle sits in the middle (and fills a phone's
+  // width); while a phone turns the jump by hand, the view leaves out the ring at 12 so the figure and its handle are bigger
+  const TOP_NARROW = [-1.2, TR.TOP[1], 10.2, TR.TOP[3]];
+  const TOP_TURN = [-2.2, TR.TOP[1], 10.8, TR.TOP[3]];
+  const topSpec = (ctx, ins) => {
+    const tp = S.top, wide = !!(tp && tp.wide);
+    const b = !wide ? TOP_NARROW : ctx.narrow && tp.turning ? TOP_TURN : TR.TOP;
+    // with the tape in, the room below holds d's dashed line and its name when the jump goes straight on
+    return { x0: b[0], x1: b[2], y0: b[1], y1: b[3], topPx: 22, botPx: wide ? 52 : 30, ins: merge(topIns(ctx, topRows(ctx)), ins), maxS: 80 };
+  };
+  function buildTop(ctx, deg) {
+    const n = ctx.narrow, ui = ctx.uiScale;
+    const fan = AN.fan(ctx.scene, { at: TR.J, rays: [{ id: 'j2', deg, len: TR.JUMP2, arrow: false }] });
+    const Ff = () => fan.ray('j2').tip();
+    const dNow = () => TR.dist(TR.S, Ff());
+    const degNow = () => fan.ray('j2').deg();
+    // wide: the camera takes in the tape; onF: 1 while the frog sits on F (F's name then moves out to its side, clear of it)
+    const tp = { fan, Ff, dNow, degNow, read: 'live', wide: false, onF: 0 };
+    tp.frogSt = { p: TR.S.slice(), deg: 0, k: n ? 1 : 0.75 };
+    const lz = n ? 15 : 17;
+    // 4 ft sits under SJ, clear of the dashed d and of the second jump however it turns (the tape's numbers start at 8)
+    tp.SJ = CH5.seg(ctx.scene, TR.S, TR.J, { color: K.gold, width: 3, label: ft(4), labelColor: K.gold, side: -1, labelAt: 0.5, size: lz, z: 11 });
+    tp.JF = CH5.seg(ctx.scene, TR.J, Ff, { color: K.pink, width: 3, label: ft(6), labelColor: K.pink, side: 'auto', away: () => TR.S, size: lz, z: 11 });
+    // d's dashed line: straight on it would lie under both jumps, so within about 1° of straight on it drops below the tape's
+    // numbers (smoothly, from 2°) and its name goes under it, centered: d then visibly runs from S to F under both jumps
+    tp.drop = () => Math.min(1, Math.max(0, 2 - Math.abs(degNow())));
+    const below = () => tp.drop() * 36 * ui / ctx.scene.cam.s;
+    const dS = () => [TR.S[0], TR.S[1] - below()], dF = () => { const f = Ff(); return [f[0], f[1] - below()]; };
+    tp.SF = CH5.seg(ctx.scene, dS, dF, { color: K.teal, width: 2.5, dash: '8 6', label: 'd', labelColor: K.teal, side: 'auto', away: () => (tp.drop() > 0.5 ? [Ff()[0] / 2, 100] : TR.J), size: lz + 1, z: 9 });
+    // short teal end bars mark where the dropped line starts and stops, under S and under F
+    tp.ends = [dS, dF].map((P) => {
+      const m = new PathMob([P(), P()], { stroke: K.teal, width: 2, z: 9, cap: 'butt' });
+      m.addUpdater((mm, sc) => { const q = P(), k = 6 * ui / sc.cam.s; mm.pts = [[q[0], q[1] - k], [q[0], q[1] + k]]; mm.style.strokeOpacity = tp.drop(); });
+      return m;
+    });
+    const dot = (P) => { const m = new Dot(typeof P === 'function' ? P() : P, { r: 4.5, style: { fill: K.text, stroke: 'none' }, z: 14 }); if (typeof P === 'function') m.addUpdater(() => { m.p = P(); }); return m; };
+    tp.dots = { S: dot(TR.S), J: dot(TR.J), F: dot(Ff) };
+    tp.names = {
+      S: nameBy(ctx, nm('S'), TR.S, 135),
+      J: nameBy(ctx, nm('J'), TR.J, -90),
+      F: nameBy(ctx, nm('F'), Ff, () => fan.ray('j2').deg() + lerp(40, 90, tp.onF), { gap: () => lerp(20, (0.9 * tp.frogSt.k * ctx.scene.cam.s + 4) / ui, tp.onF) }),
+    };
+    // the readout: d live in teal, or "d = ?" in gray while a guess is open
+    tp.readout = topLine(ctx, 0, 'd = 88.8\\text{ ft}', { color: K.teal, at: topAt(ctx, 0) });
+    tp.readout.addUpdater(() => {
+      if (tp.read === 'ask') { tp.readout.setContent('d = \\text{?}'); tp.readout.color = K.muted; }
+      else { tp.readout.setContent(`d = ${ft(TR.fmtD(degNow()))}`); tp.readout.color = K.teal; }
+    });
+    // the frog itself, seen from above (its state comes first: F's name reads its size)
+    tp.frog = FIG.topFrog(ctx, tp.frogSt);
+    // the tape along the line of the first jump, from the start S: ticks every foot
+    tp.tape = Line([-0.6, 0], [12.6, 0], { stroke: K.text, width: 1.5, z: 7 });
+    tp.ticks = [];
+    for (let x = 0; x <= 12; x += 1) {
+      const t = new PathMob([[x, 0], [x, 0]], { stroke: K.muted, width: 1.2, z: 7, cap: 'butt' });
+      t.addUpdater((m, sc) => { const k = (x % 2 === 0 ? 8 : 5) * ui / sc.cam.s; m.pts = [[x, 0], [x, -k]]; });
+      tp.ticks.push(t);
+    }
+    // numbers at the distances the lesson asks about: 8, 10 (straight on) and 12
+    tp.num = {};
+    tp.nums = [8, 10, 12].map((x) => (tp.num[x] = new Label(`${x}`, { at: [x, 0], dy: 20 * ui, size: n ? 12 : 14, color: K.muted, z: 8 })));
+    tp.twelve = new Dot([12, 0], { r: 9, style: { fill: 'none', stroke: K.muted, width: 1.5, dash: '3 3' }, z: 8 });
+    tp.stmt = null;
+    return tp;
+  }
+  const tapeMobs = (tp) => [tp.tape, ...tp.ticks];
+  const showTape = (tp) => AnimGroup([Create(tp.tape, { runTime: 0.9 }), LaggedStart(tp.ticks.map((m) => Create(m, { runTime: 0.2 })), { lagRatio: 0.12 }), LaggedStart(tp.nums.map((m) => Write(m, { runTime: 0.4 })), { lagRatio: 0.3 }), FadeIn(tp.twelve, { runTime: 0.6 })]);
+  const turnTo = (deg, runTime = 1.8) => S.top.fan.turn('j2', deg, { runTime });
+  // the whole top view at once, for the beats that come back to it
+  async function topAgain(ctx, deg) {
+    const tp = (S.top = buildTop(ctx, deg));
+    tp.wide = true; tp.onF = 1;
+    camNow(ctx, topSpec(ctx));
+    Object.assign(tp.frogSt, { p: TR.F(deg), deg });
+    await ctx.play(AnimGroup([showTape(tp), tp.SJ.show(), tp.JF.show(), tp.SF.show(), ...tp.ends.map((m) => FadeIn(m, { runTime: 0.3 })), ...Object.values(tp.dots).map((m) => FadeIn(m, { runTime: 0.5 })), ...Object.values(tp.names).map((m) => Write(m, { runTime: 0.6 })), Write(tp.readout, { runTime: 0.6 })]));
+    await ctx.play(LaggedStart(tp.frog.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.1 }));
+    return tp;
+  }
+  // a statement in the second row at the top of the top view
+  async function topStmt(ctx, tex, o = {}) {
+    const tp = S.top;
+    if (tp.stmt) { await fadeAway(ctx, [tp.stmt], 0.4); }
+    tp.stmt = topLine(ctx, 1, tex, Object.assign({ at: topAt(ctx, 1), width: ctx.narrow ? stageW(ctx) : 300 * ctx.uiScale }, o));
+    await ctx.play(Write(tp.stmt, { runTime: 0.9 }));
+  }
+  // the frog hops from its spot to p, turning to face the way it goes
+  function hop(st, p, runTime = 1.1) {
+    let from = st.p.slice();
+    const deg = Math.atan2(p[1] - st.p[1], p[0] - st.p[0]) * 180 / Math.PI;
+    return new Anim({ runTime }, {
+      begin: () => { from = st.p.slice(); st.deg = deg; },
+      update: (a) => { st.deg = deg; st.p = [lerp(from[0], p[0], a), lerp(from[1], p[1], a)]; },
+      finish: () => { st.deg = deg; st.p = p.slice(); },
+    });
+  }
+
+  // ================================================================== two-jumps
+  beat('two-jumps', {
+    learn: 'Now from above: the frog starts at S, jumps 4 ft to J, turns, then jumps 6 ft to F. Its distance from S is called d: here, $9.4$ ft.',
+    teach: 'Jumps of 4 ft and 6 ft; d is the distance SF.',
+    ask: 'What is d?',
+    answer: 'The straight-line distance from the start S to where the frog lands, F: 9.4 ft here.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.8);
+    ctx.say();
+    const tp = (S.top = buildTop(ctx, TR.FIRST));
+    camNow(ctx, topSpec(ctx));
+    await ctx.play(AnimGroup([FadeIn(tp.dots.S, { runTime: 0.4 }), Write(tp.names.S, { runTime: 0.5 })]));
+    await ctx.play(LaggedStart(tp.frog.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.1 }));
+    await ctx.play(AnimGroup([hop(tp.frogSt, TR.J), tp.SJ.show({ runTime: 1.1 })]));
+    await ctx.play(AnimGroup([FadeIn(tp.dots.J, { runTime: 0.4 }), Write(tp.names.J, { runTime: 0.5 })]));
+    await ctx.play(AnimGroup([hop(tp.frogSt, TR.F(TR.FIRST), 1.3), tp.JF.show({ runTime: 1.3 })]));
+    tp.onF = 1;
+    await ctx.play(AnimGroup([FadeIn(tp.dots.F, { runTime: 0.4 }), Write(tp.names.F, { runTime: 0.5 })]));
+    await ctx.play(AnimGroup([tp.SF.show({ runTime: 1 }), ...tp.ends.map((m) => FadeIn(m, { runTime: 0.3 })), Write(tp.readout, { runTime: 0.8 })]));
+  });
+
+  // ================================================================== eight
+  const YES_NO = [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }];
+  beat('eight', {
+    learn: 'Same lengths, 4 ft then 6 ft, but the frog may turn any amount. Could it land exactly 8 ft from S? Tap Yes or No below.',
+    teach: 'Tap Yes or No below.',
+    ask: 'Can jumps of 4 ft and 6 ft, turning any amount, end exactly 8 ft from the start?',
+    answer: 'Yes: turn the second jump farther (about 76° from straight on) and the frog lands exactly 8 ft from S.',
+  }, async (ctx) => {
+    ctx.say();
+    const tp = S.top;
+    // the frog goes; F's name slides back in beside F
+    await ctx.play(AnimGroup([FadeOut(live(tp.frog), { runTime: 0.5 }), new Anim({ runTime: 0.5 }, { update: (a) => { tp.onF = 1 - a; }, finish: () => { tp.onF = 0; } })]));
+    tp.read = 'ask';
+    const w = (S.opts = options(ctx, YES_NO));
+    await ctx.play(cam(ctx, topSpec(ctx, { bottom: w.inset().bottom }), { runTime: 0.8 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'yes' });
+    const SAY = {
+      yes: 'Yes. Turn the second jump farther to the left and the frog lands closer to S. At this turn it lands exactly 8 ft away.',
+      no: 'It can. Turn the second jump farther to the left and the frog lands closer to S. At this turn it lands exactly 8 ft away.',
+    };
+    ctx.say(SAY[g], 'Yes: 8 ft away.');
+    await ctx.play(w.reveal('yes'));
+    tp.read = 'live';
+    await ctx.play(turnTo(TR.EIGHT, 2));
+    await ctx.play(AnimGroup([tp.SF.flash(), Indicate(tp.readout, { scale: 1.2 })]));
+  });
+
+  // ================================================================== twelve
+  beat('twelve', {
+    learn: 'Could it land 12 ft from S, with jumps of 4 ft and 6 ft, turning any way? Tap Yes or No below.',
+    teach: 'Tap Yes or No below.',
+    ask: 'Can the frog land 12 ft away?',
+    answer: 'No: even jumping straight on, the frog gets only 4 + 6 = 10 ft away.',
+  }, async (ctx) => {
+    // from here on the 4 and the 6 of a sum take their jumps' colors (going to a beat replays the ones before, so this follows)
+    ctx.tint([['4', K.gold, 'tex'], ['6', K.pink, 'tex']]);
+    ctx.say();
+    const tp = S.top;
+    await ctx.play(S.opts.hide());
+    const w = (S.opts = options(ctx, YES_NO));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'no' });
+    const SAY = {
+      no: 'No. Even jumping straight on, it gets only $4 + 6 = 10$ ft away.',
+      yes: 'No: 12 ft is too far. Even jumping straight on, it gets only $4 + 6 = 10$ ft away.',
+    };
+    ctx.say(SAY[g], 'No: 10 ft at most.');
+    await ctx.play(w.reveal('no'));
+    // on a phone the camera widens as the jump goes straight on, making room for the tape
+    tp.wide = true;
+    await ctx.play(AnimGroup([turnTo(0, 1.8), cam(ctx, topSpec(ctx, { bottom: w.inset().bottom }), { runTime: 1.8 })]));
+    await ctx.play(showTape(tp));
+    await ctx.play(AnimGroup([Indicate(tp.readout, { scale: 1.2 }), Indicate(tp.num[10], { scale: 1.6 })]));
+    await ctx.play(AnimGroup([pulse(tp.twelve, 1.6), Indicate(tp.num[12], { scale: 1.6 })]));
+  });
+
+  // ================================================================== no-turn: straight on, the jumps lie on one line
+  beat('no-turn', {
+    learn: 'Look at the straight-on jump: the two jumps lie end to end on one line, so $d = 4 + 6 = 10$ ft. S, J and F make no triangle.',
+    teach: 'Straight on: $d = 4 + 6 = 10$ ft, no triangle.',
+    ask: 'Where does the frog land if it does not change direction, and why?',
+    answer: '10 ft from S: the two jumps lie end to end on one line, so d = 4 + 6. S, J and F are on one line, so they make no triangle.',
+  }, async (ctx) => {
+    ctx.say();
+    const tp = S.top;
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, topSpec(ctx), { runTime: 0.8 })]));
+    S.opts = null;
+    await ctx.play(pathFlash([TR.S, TR.J, tp.Ff()]));
+    await ctx.play(LaggedStart(['S', 'J', 'F'].map((k) => pulse(tp.dots[k])), { lagRatio: 0.3 }));
+    // d, dropped under the tape, runs from S to F: under both jumps at once
+    await ctx.play(AnimGroup([tp.SF.flash(), tp.SJ.flash(), tp.JF.flash()]));
+    await topStmt(ctx, `${tl('d')} = ${gd('4')} + ${pk('6')}`);
+    // the two lengths add up: 4 + 6 becomes 10, while "d =" stays put
+    tp.stmt = await morph(ctx, tp.stmt, `${tl('d')} = 10`, { runTime: 1.2 });
+    await ctx.play(AnimGroup([Indicate(tp.stmt, { scale: 1.2 }), Indicate(tp.num[10], { scale: 1.6 })]));
+  });
+
+  // ================================================================== swing-jump: explore every turn
+  const counterIns = (ctx) => ({ bottom: Math.round(30 * ctx.uiScale) });
+  const counterAt = (ctx) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 16 * ctx.uiScale];
+  // the comparison under the readout, live: "9.4 < 4 + 6", or "10 = 4 + 6" straight on
+  const cmpTex = (deg) => `${tl(TR.fmtD(deg))} ${TR.straightOn(deg) ? '=' : '<'} ${gd('4')} + ${pk('6')}`;
+  const WIDE = 95; // a turn of at least this many degrees counts as far back, past straight up (90°)
+  beat('swing-jump', {
+    learn: 'Drag the white dot at the end of the 6 ft jump. Try straight on, then swing it far back, past straight up. Can d go past 10 ft?',
+    teach: 'Drag the white dot on the 6 ft jump.',
+    ask: 'Can any turn of the second jump land the frog more than 10 ft from S?',
+    answer: 'No. Straight on gives exactly 10 ft, and every turn, small or wide, lands the frog closer than 10 ft.',
+  }, async (ctx) => {
+    ctx.say();
+    const tp = S.top;
+    await ctx.play(turnTo(TR.EIGHT, 1.2));
+    // the line under the readout follows the jump: its value of d against 4 + 6
+    await fadeAway(ctx, [tp.stmt], 0.4);
+    tp.stmt = topLine(ctx, 1, cmpTex(tp.degNow()), { at: topAt(ctx, 1), width: ctx.narrow ? stageW(ctx) : 300 * ctx.uiScale });
+    tp.cmpLive = true;
+    tp.stmt.addUpdater((m) => { if (tp.cmpLive) m.setContent(cmpTex(tp.degNow())); });
+    const count = (k) => `directions tried: ${k} of 2`;
+    S.counter = T(count(0), counterAt(ctx), { size: ctx.narrow ? 15 : 17, color: K.muted });
+    tp.turning = true;
+    // a phone's closer view leaves the ring and the number at 12 at the stage's edge: they step aside while the jump turns
+    const off12 = ctx.narrow ? [FadeOut([tp.twelve, tp.num[12]], { runTime: 0.4 })] : [];
+    await ctx.play(AnimGroup([cam(ctx, topSpec(ctx, counterIns(ctx)), { runTime: 0.6 }), ...off12, FadeIn(S.counter, { runTime: 0.6 }), Write(tp.stmt, { runTime: 0.7 })]));
+    // the handle: a white dot on the tip of the second jump
+    S.tip = new Dot(tp.Ff(), { r: 7, style: { fill: K.text, stroke: 'none' }, z: 15 });
+    S.tip.addUpdater((m) => { m.p = tp.Ff(); });
+    await ctx.play(FadeIn(S.tip, { runTime: 0.4 }));
+    // the jump turns at most 150°, so the frog, F's name and the readouts stay on the stage
+    const w = (S.drag = tp.fan.drag('j2', { range: [0, TR.TURN_MAX], snap: 1, label: 'The end of the 6 foot jump: drag it to turn the jump around J' }));
+    const seen = new Set();
+    let told = false;
+    w.on((v) => {
+      if (TR.straightOn(v.deg)) seen.add('on'); // the same test as the live line's "10 = 4 + 6"
+      if (v.deg >= WIDE) seen.add('wide');
+      S.counter.setContent(count(seen.size));
+      if (!told && seen.size >= 2) {
+        told = true;
+        say(ctx, 'Straight on, $d = 4 + 6 = 10$ ft exactly. Every turn, small or wide, lands the frog closer than 10 ft.', 'Any turn: d < 10 ft.');
+      }
+      ctx.scene.requestRender();
+      ctx.poke();
+    });
+    if (ctx.rebuilding) { tp.fan.set('j2', 120); w.lock(); return; }
+    await ctx.explore({ done: () => seen.size >= 2, progress: () => seen.size });
+    w.lock();
+    // one press does it all: leaving the explore moves straight on to the next beat
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  });
+
+  // ================================================================== turned
+  beat('turned', {
+    learn: 'Whenever the frog turns, S, J and F make a triangle, and its side d is shorter than the other two together: $d < 4 + 6$.',
+    teach: 'A turn makes a triangle: $d < 4 + 6$.',
+    ask: 'Why is d < 10 whenever the frog turns?',
+    answer: 'S, J and F make a triangle, and its side d (from S to F) is shorter than the other two sides together, 4 ft and 6 ft.',
+  }, async (ctx) => {
+    ctx.say();
+    const tp = S.top;
+    await fadeAway(ctx, [S.drag && S.drag.mobs, S.tip, S.counter], 0.5);
+    S.drag = S.tip = S.counter = null;
+    tp.turning = false;
+    const on12 = ctx.narrow ? [FadeIn(tp.twelve, { runTime: 0.5 }), FadeIn(tp.num[12], { runTime: 0.5 })] : [];
+    await ctx.play(AnimGroup([cam(ctx, topSpec(ctx), { runTime: 0.6 }), turnTo(TR.EIGHT, 1.4), ...on12]));
+    await ctx.play(LaggedStart(['S', 'J', 'F'].map((k) => pulse(tp.dots[k])), { lagRatio: 0.4 }));
+    await ctx.play(triFlash([TR.S, TR.J, tp.Ff()]));
+    // the 8 was one turn among many: it becomes d, for every turn
+    tp.cmpLive = false;
+    tp.stmt.setContent(cmpTex(tp.degNow()));
+    tp.stmt = await morph(ctx, tp.stmt, `${tl('d')} < ${gd('4')} + ${pk('6')}`, { key: [['8', 'd']], runTime: 1.2 });
+    await ctx.play(AnimGroup([Indicate(tp.stmt, { scale: 1.15 }), tp.SF.flash()]));
+  });
+
+  // ================================================================== detour
+  beat('detour', {
+    learn: 'Going by J is a detour: a straight path is shorter than any bent one. The opening quote calls this obvious even to an ass, a donkey.',
+    teach: 'The straight path is shorter.',
+    ask: 'Why is SF shorter than SJ + JF?',
+    answer: 'SF is the straight path from S to F; going through J bends the path, which makes it longer.',
+  }, async (ctx) => {
+    ctx.say();
+    const tp = S.top, F = tp.Ff(), d = TR.dist(TR.S, F), L = TR.JUMP1 + TR.JUMP2;
+    const along = (s) => (s <= TR.JUMP1 ? [s, 0] : TR.along(TR.J, F, s - TR.JUMP1));
+    const white = new Dot(TR.S, { r: 6, style: { fill: K.text, stroke: 'none' }, z: 18 });
+    const teal = new Dot(TR.S, { r: 6, style: { fill: K.teal, stroke: 'none' }, z: 19 });
+    S.racers = [white, teal];
+    await ctx.play(AnimGroup([FadeIn(white, { runTime: 0.4 }), FadeIn(teal, { runTime: 0.4 })]));
+    const race = new Anim({ runTime: 3, rateFunc: (t) => t }, {
+      update: (a) => { const s = a * L; white.p = along(s); teal.p = TR.along(TR.S, F, Math.min(s, d)); },
+      finish: () => { white.p = F.slice(); teal.p = F.slice(); },
+    });
+    await ctx.play(race);
+    await ctx.play(AnimGroup([tp.SF.flash()]));
+    await fadeAway(ctx, S.racers, 0.5);
+    S.racers = null;
+  });
+
+  // ================================================================== theorem
+  const THM = 'Triangle Inequality Theorem: in any triangle, the lengths of any two sides add up to more than the length of the third side.';
+  beat('theorem', {
+    learn: 'This is the *Triangle Inequality Theorem*: in every triangle, any two sides together are longer than the third side.',
+    teach: 'The Triangle Inequality Theorem.',
+    ask: 'State the Triangle Inequality Theorem.',
+    answer: 'In any triangle, the lengths of any two sides add up to more than the length of the third side.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    S.thm = stmtBox(ctx, THM, midY(ctx));
+    await ctx.play(S.thm.show());
+    await ctx.play(Indicate(S.thm.txt, { scale: 1.04, runTime: 0.8 }));
+  });
+
+  // ================================================================== the proof figure
+  // the notes: a column beside the figure on a wide stage, a grid of two columns above it on a narrow one
+  function notesFrame(ctx) {
+    const ui = ctx.uiScale;
+    if (ctx.narrow) {
+      const lh = Math.round(28 * ui), top = ctx.insets.top + 4, colW = stageW(ctx) / 2, x0 = centerX(ctx) - stageW(ctx) / 2;
+      // the goal spans the stage in the first row; the steps fill two columns under it
+      const at = (k) => (k === 0 ? [centerX(ctx), top + 0.5 * lh] : [x0 + (((k - 1) % 2) + 0.5) * colW, top + (1 + Math.floor((k - 1) / 2) + 0.5) * lh]);
+      return { ins: { top: 4 * lh + 8 }, at, width0: stageW(ctx) - 8, align: 'center', width: colW - 8, size: 15, lh, x0, colW, top };
+    }
+    const lh = Math.round(34 * ui);
+    const colW = Math.round(Math.min(330 * ui, 0.36 * stageW(ctx)));
+    const x = ctx.size.w - ctx.insets.right - colW;
+    const top = ctx.insets.top + 10 * ui;
+    return { ins: { right: colW }, at: (k) => [x, top + (k + 0.5) * lh], align: 'left', width: colW - 12 * ui, size: 18, lh, top };
+  }
+  function note(ctx, k, tex, o = {}) {
+    const f = S.nf, ui = ctx.uiScale, maxW = o.width || (k === 0 && f.width0) || f.width;
+    let size = o.size || f.size;
+    const w = W.measure(tex, { tex: true, size: size * ui }).w;
+    if (w > maxW) size = size * maxW / w;
+    const at = o.at || f.at(k);
+    const m = new Label(tex, { space: 'hud', at, align: o.align || f.align, size, color: o.color || K.text, z: 30 });
+    m.rowW = Math.min(w, maxW);
+    S.notes[k] = m;
+    return m;
+  }
+  // rewrite note row k in place with a moving equation (a phone's centered row keeps its old left edge, so it does not slide)
+  async function rewrite(ctx, k, tex, o = {}) {
+    const m = await morph(ctx, S.notes[k], tex, o);
+    S.notes[k] = m;
+    return m;
+  }
+  const LOW = { x0: -4.7, x1: 4.7, y0: -0.2, y1: 3.2 };
+  const FULL = { x0: -4.7, x1: 4.7, y0: -0.2, y1: 7.2 };
+  const proofSpec = (ctx, box, ins) => Object.assign({}, box, { topPx: 26, botPx: 28, ins: merge(S.nf.ins, ins), maxS: 80 });
+  const arcR = (ctx, k) => (ctx.narrow ? [22, 46] : [28, 60])[k];
+  const lsz = (ctx) => (ctx.narrow ? 14 : 17);
+  const SUM = `${gd(nm('AB'))} + ${pk(nm('BC'))} > ${tl(nm('AC'))}`;
+  // B may be a function (the proof figure changes shape before the proof starts); everything after reads it at PF.B
+  function proofTri(ctx, B = PF.B) {
+    const n = ctx.narrow;
+    return CH5.tri(ctx.scene, [{ id: 'A', p: PF.A }, { id: 'B', p: B }, { id: 'C', p: PF.C }], {
+      size: n ? 16 : 19, nameGap: 12, sides: { AB: { color: K.gold }, BC: { color: K.pink }, CA: { color: K.teal } },
+    });
+  }
+  // the shapes the triangle passes through: nearly flat on AC, then leaning the other way, then back (all inside LOW)
+  const SHAPES = [[2.7, 0.55], [-3.1, 1.5], PF.B];
+
+  // ================================================================== proof-figure: any triangle, changing shape
+  beat('proof-figure', {
+    learn: 'Here is a triangle ABC. However it changes shape, AB + BC stays above AC. To be sure for every triangle, we prove it.',
+    teach: 'Prove: AB + BC > AC.',
+    ask: 'What do we prove, and why prove it when every shape we try works?',
+    answer: 'AB + BC > AC in any triangle ABC. Shapes we try, like the frog’s, only show a pattern; a proof shows it for every triangle.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    S.nf = notesFrame(ctx);
+    S.notes = [];
+    camNow(ctx, proofSpec(ctx, LOW));
+    const st = { p: PF.B.slice() };
+    const t = (S.tri = proofTri(ctx, () => st.p));
+    S.pf = {};
+    await ctx.play(t.show());
+    // the two sums, live, while B moves
+    const len = (P, Q) => TR.fmt(TR.dist(P, Q));
+    const sumTex = () => `${gd(nm('AB'))} + ${pk(nm('BC'))} = ${TR.fmt(TR.dist(PF.A, st.p) + TR.dist(st.p, PF.C))}`;
+    const acTex = () => `${tl(nm('AC'))} = ${len(PF.A, PF.C)}`;
+    const reads = [note(ctx, 1, sumTex()), note(ctx, 2, acTex())];
+    reads[0].addUpdater((m) => m.setContent(sumTex()));
+    S.notes = [];
+    await ctx.play(LaggedStart(reads.map((m) => Write(m, { runTime: 0.6 })), { lagRatio: 0.4 }));
+    for (const q of SHAPES) {
+      let from = st.p.slice();
+      await ctx.play(new Anim({ runTime: 1.5 }, { begin: () => { from = st.p.slice(); }, update: (a) => { st.p = [lerp(from[0], q[0], a), lerp(from[1], q[1], a)]; }, finish: () => { st.p = q.slice(); } }));
+    }
+    await fadeAway(ctx, reads, 0.4);
+    await ctx.play(AnimGroup([t.seg('A', 'B').flash(), t.seg('B', 'C').flash()]));
+    await ctx.play(t.seg('C', 'A').flash());
+    await ctx.play(Write(note(ctx, 0, `\\text{Prove: }${SUM}`), { runTime: 1 }));
+  });
+
+  // ================================================================== bent: what we need, and why last lesson's theorem falls short
+  beat('bent', {
+    learn: 'Last lesson’s Unequal Angles Theorem compares two sides of one triangle. But AB + BC is not one side: its path bends at B.',
+    teach: 'AB + BC is not one side: it bends at B.',
+    ask: 'Why can’t the Unequal Angles Theorem compare AB + BC with AC straight away?',
+    answer: 'It compares two sides of one triangle by the angles they face. AB + BC is two sides joined at B, a bent path, not one side.',
+  }, async (ctx) => {
+    ctx.say();
+    // the bent path from A by way of B to C, then the straight side AC
+    await ctx.play(pathFlash([PF.A, PF.B, PF.C]));
+    await ctx.play(Indicate(S.notes[0], { scale: 1.08 }));
+    await ctx.play(S.tri.seg('C', 'A').flash());
+  });
+
+  // ================================================================== straighten: the idea, as a question
+  beat('straighten', {
+    learn: 'When the frog went straight on, its two jumps lay end to end and d was exactly 4 + 6. Could AB and BC lie end to end too?',
+    teach: 'Can AB and BC lie in line?',
+    ask: 'How could the two sides AB and BC be laid end to end on one straight line?',
+    answer: 'Keep line AB going past B and lay a length BC along it: the frog’s straight-on jump, in the triangle.',
+  }, async (ctx) => {
+    ctx.say();
+    const t = S.tri;
+    await ctx.play(t.seg('A', 'B').flash());
+    await ctx.play(t.seg('B', 'C').flash());
+    // a pause to think
+    await ctx.wait(1.2);
+  });
+
+  // ================================================================== swing
+  beat('swing', {
+    learn: 'Extend line AB past B. Swing BC around B onto it, like a compass: it lands at D, with BD = BC (Ruler Postulate).',
+    teach: 'Swing BC onto line AB.',
+    ask: 'How is D chosen, and why there?',
+    answer: 'On ray AB beyond B, with BD = BC (the Ruler Postulate places it), so that AB and a copy of BC lie end to end on one line.',
+  }, async (ctx) => {
+    ctx.say();
+    const t = S.tri, len = ctx.narrow ? 10 : 12;
+    await ctx.play(cam(ctx, proofSpec(ctx, FULL), { runTime: 1 }));
+    S.pf.ext = t.extend('B', 'A', PF.BC + 1.1);
+    await ctx.play(S.pf.ext.show({ runTime: 0.9 }));
+    S.pf.comp = CH5.compass(ctx.scene, PF.B, PF.BC, { from: PF.C, to: PF.D, keepArm: false });
+    await ctx.play(S.pf.comp.swing({ runTime: 2.2 }));
+    S.pf.D = t.point('D', PF.D, { nameDeg: 165 });
+    await ctx.play(S.pf.D.show());
+    S.pf.BD = t.seg('B', 'D', { color: K.pink, width: 2.5 });
+    await ctx.play(S.pf.BD.show({ runTime: 0.8 }));
+    S.pf.tk = [CH5.ticks(ctx.scene, PF.B, PF.C, 1, { len }), CH5.ticks(ctx.scene, PF.B, PF.D, 1, { len })];
+    await ctx.play(LaggedStart(S.pf.tk.map((k) => k.show()), { lagRatio: 0.5 }));
+    await ctx.play(Write(note(ctx, 1, `${pk(nm('BD'))} = ${pk(nm('BC'))}`), { runTime: 0.8 }));
+  });
+
+  // ================================================================== straight-path
+  beat('straight-path', {
+    learn: 'B is between A and D, so the two pieces add up to AD (Betweenness of Points Theorem). Then BD may be replaced by its equal, BC.',
+    teach: 'Substitution: $\\mathrm{AD} = \\mathrm{AB} + \\mathrm{BC}$.',
+    ask: 'Why does AD = AB + BC?',
+    answer: 'B is between A and D, so AD = AB + BD (Betweenness of Points Theorem), and BD = BC, so BC can take BD’s place (substitution).',
+  }, async (ctx) => {
+    ctx.say();
+    const t = S.tri;
+    await ctx.play(AnimGroup([t.seg('A', 'B').flash(), S.pf.BD.flash()]));
+    await ctx.play(Write(note(ctx, 2, `\\mathrm{AD} = ${gd(nm('AB'))} + ${pk(nm('BD'))}`), { runTime: 0.8 }));
+    await ctx.play(Indicate(S.notes[1], { scale: 1.12 }));
+    // substitution: BD fades out of the sum and BC flies down from "BD = BC"
+    await rewrite(ctx, 2, `\\mathrm{AD} = ${gd(nm('AB'))} + ${pk(nm('BC'))}`, { extra: [S.notes[1]], key: [[nm('BD'), null], [null, nm('BC')]] });
+    await ctx.play(pathFlash([PF.A, PF.D]));
+    await ctx.play(t.seg('C', 'A').flash());
+  });
+
+  // ================================================================== join: why draw CD
+  beat('join', {
+    learn: 'Now join C to D. In triangle ACD, AD faces the angle at C and AC faces the angle at D: we must compare those two angles.',
+    teach: 'Join CD: compare the angles at C and at D.',
+    ask: 'Why join C to D, and which two angles must we then compare?',
+    answer: 'To make triangle ACD, with AD and AC two of its sides. The Unequal Angles Theorem compares them by the angles they face: the angle at C (facing AD) and the angle at D (facing AC).',
+  }, async (ctx) => {
+    ctx.say();
+    const t = S.tri;
+    await ctx.play(S.pf.comp.hide());
+    S.pf.CD = t.seg('C', 'D', { color: K.text, width: 2 });
+    await ctx.play(S.pf.CD.show({ runTime: 0.9 }));
+    await ctx.play(triFlash([PF.A, PF.C, PF.D]));
+    // each side and the corner it faces: AD and the corner at C, then AC and the corner at D (the two angles to compare)
+    // (the corners flash in the colors their angles take later: periwinkle ∠ACD, lavender ∠2 at D)
+    await ctx.play(AnimGroup([pathFlash([PF.A, PF.D]), cornerFlash(PF.C, PF.A, PF.D, K.peri), Indicate(t._vertex('C').nameMob, { scale: 1.5 })]));
+    await ctx.play(AnimGroup([t.seg('C', 'A').flash(), cornerFlash(PF.D, PF.A, PF.C, K.lav), Indicate(t._vertex('D').nameMob, { scale: 1.5 })]));
+  });
+
+  // ================================================================== isosceles
+  beat('isosceles', {
+    learn: 'Triangle BCD has two equal sides, so it is isosceles: the angles facing them are equal, $\\measuredangle 1 = \\measuredangle 2$ (Isosceles Triangle Theorem).',
+    teach: '$\\measuredangle 1 = \\measuredangle 2$: Isosceles Triangle Theorem.',
+    ask: 'Why is ∡1 = ∡2?',
+    answer: '△BCD is isosceles (BD = BC), so the angles opposite its equal sides are equal (Isosceles Triangle Theorem).',
+  }, async (ctx) => {
+    ctx.say();
+    const t = S.tri;
+    await ctx.play(triFlash([PF.B, PF.C, PF.D]));
+    await ctx.play(AnimGroup(S.pf.tk.map((k) => Indicate(k.mob, { scale: 1.6, runTime: 0.8 }))));
+    S.pf.a1 = t.markAt('C', 'B', 'D', { color: K.lav, rpx: arcR(ctx, 0), fill: 0.16, width: 2.5, label: '1', size: lsz(ctx), labelGap: 6, right: false });
+    S.pf.a2 = t.markAt('D', 'B', 'C', { color: K.lav, rpx: arcR(ctx, 0), fill: 0.16, width: 2.5, label: '2', size: lsz(ctx), labelGap: 6, right: false });
+    await ctx.play(LaggedStart([S.pf.a1.show(), S.pf.a2.show()], { lagRatio: 0.5 }));
+    await ctx.play(AnimGroup([S.pf.a1.flash(), S.pf.a2.flash()]));
+    await ctx.play(Write(note(ctx, 3, `${lv(mA('1'))} = ${lv(mA('2'))}`), { runTime: 0.8 }));
+  });
+
+  // ================================================================== part
+  beat('part', {
+    learn: 'The ray from C through B cuts the wide angle at C into $\\angle 3$ and $\\angle 1$ (Betweenness of Rays Theorem). Whole beats part: $\\measuredangle ACD > \\measuredangle 1$.',
+    teach: '$\\measuredangle ACD > \\measuredangle 1$: whole greater than its part.',
+    ask: 'Why is ∡ACD > ∡1?',
+    answer: '∡ACD = ∡3 + ∡1 (Betweenness of Rays Theorem) and ∡3 > 0, so the whole is greater than its part: ∡ACD > ∡1.',
+  }, async (ctx) => {
+    ctx.say();
+    const t = S.tri;
+    S.pf.a3 = t.markAt('C', 'A', 'B', { color: K.text, rpx: arcR(ctx, 0), fill: 0.12, width: 2.5, label: '3', size: lsz(ctx), labelGap: 6, right: false });
+    S.pf.acd = t.markAt('C', 'A', 'D', { color: K.peri, rpx: arcR(ctx, 1), fill: 0.1, width: 2.5, right: false });
+    await ctx.play(S.pf.a3.show());
+    await ctx.play(S.pf.acd.show());
+    await ctx.play(AnimGroup([S.pf.acd.flash(), S.pf.a1.flash(), S.pf.a3.flash()]));
+    await ctx.play(Write(note(ctx, 4, `${pr(mA('ACD'))} = ${mA('3')} + ${lv(mA('1'))}`), { runTime: 0.9 }));
+    await ctx.play(S.pf.a3.flash());
+    // the whole beats its part: "= ∡3 +" drops out and the = becomes >, while ∡ACD and ∡1 stay put
+    await rewrite(ctx, 4, `${pr(mA('ACD'))} > ${lv(mA('1'))}`, { key: [[mA('3'), null]] });
+  });
+
+  // ================================================================== swap
+  beat('swap', {
+    learn: 'By substitution, $\\measuredangle 2$ takes the place of its equal, $\\measuredangle 1$. So in triangle ACD, the angle at C beats the angle at D.',
+    teach: 'Substitution: $\\measuredangle ACD > \\measuredangle 2$.',
+    ask: 'Which two angles of △ACD do we now compare?',
+    answer: '∡ACD > ∡2: its angle at C is larger than its angle at D (∠2 = ∠ADC).',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([Indicate(S.notes[3], { scale: 1.1 }), Indicate(S.notes[4], { scale: 1.1 })]));
+    // ∡1 fades out of "∡ACD > ∡1" and the 2 of "∡1 = ∡2" flies down into its place
+    await rewrite(ctx, 4, `${pr(mA('ACD'))} > ${lv(mA('2'))}`, { extra: [S.notes[3]], key: [['1', null], [null, '2']] });
+    await ctx.play(triFlash([PF.A, PF.C, PF.D]));
+    await ctx.play(AnimGroup([S.pf.acd.flash(), S.pf.a2.flash()]));
+  });
+
+  // ================================================================== which-side
+  const SIDE_ITEMS = [
+    { id: 'ad', text: 'AD' },
+    { id: 'ac', text: 'AC' },
+    { id: 'cant', text: 'Can’t tell' },
+  ];
+  beat('which-side', {
+    learn: 'In triangle ACD, $\\measuredangle ACD > \\measuredangle 2$. Which side must be longer, AD or AC? Tap one of the three boxes below.',
+    teach: 'Tap AD, AC or Can’t tell below.',
+    ask: 'Why is AD > AC?',
+    answer: 'In △ACD, ∡ACD > ∡2, and the longer side is opposite the larger angle (Unequal Angles Theorem).',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, SIDE_ITEMS));
+    await ctx.play(cam(ctx, proofSpec(ctx, FULL, { bottom: w.inset().bottom }), { runTime: 0.8 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'ad' });
+    const SAY = {
+      ad: 'Yes. AD faces the larger angle, $\\angle ACD$, and the Unequal Angles Theorem puts the longer side opposite the larger angle.',
+      ac: 'AC faces the smaller angle, $\\angle 2$. The Unequal Angles Theorem puts the longer side opposite the larger angle: AD > AC.',
+      cant: 'We can tell: $\\measuredangle ACD > \\measuredangle 2$, and the Unequal Angles Theorem puts the longer side opposite the larger angle: AD > AC.',
+    };
+    ctx.say(SAY[g], 'Unequal Angles Theorem: AD > AC.');
+    await ctx.play(w.reveal('ad'));
+    await ctx.play(AnimGroup([pathFlash([PF.A, PF.D]), S.pf.acd.flash()]));
+    await ctx.play(AnimGroup([S.tri.seg('C', 'A').flash(), S.pf.a2.flash()]));
+    await ctx.play(Write(note(ctx, 5, bl(`\\mathrm{AD} > \\mathrm{AC}`)), { runTime: 0.8 }));
+    await ctx.play(Indicate(S.notes[5], { scale: 1.15 }));
+  });
+
+  // ================================================================== done
+  beat('done', {
+    learn: 'Substitution: AD is the same length as the two sides together, so they may take its place. AB + BC > AC: two sides beat the third.',
+    teach: 'Substitution: $\\mathrm{AB} + \\mathrm{BC} > \\mathrm{AC}$.',
+    ask: 'How does the proof end?',
+    answer: 'AD > AC and AD = AB + BC, so AB + BC > AC (substitution).',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, proofSpec(ctx, FULL), { runTime: 0.8 })]));
+    S.opts = null;
+    await ctx.play(AnimGroup([Indicate(S.notes[2], { scale: 1.1 }), Indicate(S.notes[5], { scale: 1.1 })]));
+    // the D of "AD > AC" fades out, the A stays, and "B + BC" flies down from "AD = AB + BC" to finish AB + BC
+    await rewrite(ctx, 5, SUM, { extra: [S.notes[2]], key: [['D', null]] });
+    // the last line reads exactly as the goal at the top
+    await ctx.play(AnimGroup([Indicate(S.notes[0], { scale: 1.06 }), Indicate(S.notes[5], { scale: 1.12 })]));
+    await ctx.play(AnimGroup([S.tri.seg('A', 'B').flash(), S.pf.BD.flash()]));
+    await ctx.play(S.tri.seg('C', 'A').flash());
+  });
+
+  // ================================================================== proof-table
+  const PROOF_ROWS = () => [
+    { id: 's1', s: `${pk(nm('BD'))} = ${pk(nm('BC'))}`, r: 'D placed on ray AB by the Ruler Postulate' },
+    { id: 's2', s: `${lv(mA('1'))} = ${lv(mA('2'))}`, r: 'Isosceles Triangle Theorem (BD = BC)' },
+    { id: 's3', s: `${pr(mA('ACD'))} > ${lv(mA('1'))}`, r: 'Betweenness of Rays Theorem; whole greater than its part' },
+    { id: 's4', s: `${pr(mA('ACD'))} > ${lv(mA('2'))}`, r: 'Substitution (steps 2 and 3)' },
+    { id: 's5', s: `\\mathrm{AD} > ${tl(nm('AC'))}`, r: 'Unequal Angles Theorem, in △ACD' },
+    { id: 's6', s: `\\mathrm{AD} = ${gd(nm('AB'))} + ${pk(nm('BD'))}`, r: 'Betweenness of Points Theorem' },
+    { id: 's7', s: SUM, r: 'Substitution (steps 1, 5 and 6)' },
+  ];
+  const GIVEN = 'Given: △ABC. Prove: AB + BC > AC.';
+  beat('proof-table', {
+    learn: 'The whole proof: lay BC along AB, use the isosceles triangle BCD, compare two angles of ACD, then turn back to the sides.',
+    teach: 'The proof, step by step.',
+    ask: 'Give the steps of the proof and a reason for each.',
+    answer: '1 BD = BC (Ruler Postulate). 2 ∡1 = ∡2 (Isosceles Triangle Theorem). 3 ∡ACD > ∡1 (Betweenness of Rays Theorem; whole greater than its part). 4 ∡ACD > ∡2 (substitution). 5 AD > AC (Unequal Angles Theorem). 6 AD = AB + BD (Betweenness of Points Theorem). 7 AB + BC > AC (substitution).',
+  }, async (ctx) => {
+    ctx.say();
+    const ui = ctx.uiScale, n = ctx.narrow;
+    // a phone has no room beside the table: the figure goes and the table takes the stage
+    if (n) await wipe(ctx, 0.5); else await fadeAway(ctx, S.notes, 0.5);
+    S.notes = [];
+    const gsize = n ? 14 : 16, gw = n ? stageW(ctx) : Math.round(0.56 * ctx.size.w);
+    const gh = W.measure(GIVEN, { size: gsize * ui, width: gw }).h;
+    const gx = n ? centerX(ctx) : ctx.insets.left + 8 * ui + gw / 2;
+    S.given = T(GIVEN, [gx, ctx.insets.top + 4 + gh / 2], { size: gsize, width: gw, color: K.muted });
+    const keep = ctx.scene.baseInsets;
+    ctx.scene.baseInsets = Object.assign({}, keep, { top: keep.top + Math.ceil(gh + 10 * ui) });
+    const p = (S.proof = W.proof(ctx.scene, PROOF_ROWS(), n ? { place: 'top', size: 16 } : { place: 'left', width: Math.round(0.56 * ctx.size.w), size: 15 }));
+    ctx.scene.baseInsets = keep;
+    if (n) {
+      await ctx.play(Write(S.given, { runTime: 1 }));
+    } else {
+      const ins = { left: p.inset().left };
+      await ctx.play(AnimGroup([cam(ctx, Object.assign({}, FULL, { topPx: 26, botPx: 28, ins, maxS: 80 }), { runTime: 1 }), Write(S.given, { runTime: 1 })]));
+    }
+    await ctx.play(p.show({ from: 's1', upTo: 's7' }));
+  });
+
+  // ================================================================== the other two pairs
+  const PAIRS = [
+    { proved: true, tex: SUM, grey: SUM },
+    { tex: `${tl(nm('AC'))} + ${pk(nm('CB'))} > ${gd(nm('AB'))}`, grey: gr(`\\mathrm{AC} + \\mathrm{CB} > \\mathrm{AB}`) },
+    { tex: `${gd(nm('BA'))} + ${tl(nm('AC'))} > ${pk(nm('BC'))}`, grey: gr(`\\mathrm{BA} + \\mathrm{AC} > \\mathrm{BC}`) },
+  ];
+  // three lines: in the column beside the figure on a wide stage, stacked over it on a narrow one
+  function pairsFrame(ctx) {
+    const f = notesFrame(ctx);
+    if (!ctx.narrow) return { ins: f.ins, at: (k) => f.at(k + 1), align: 'left', width: f.width, size: 19 };
+    const lh = lineH(ctx), top = ctx.insets.top + 4;
+    return { ins: { top: 3 * lh + 8 }, at: (k) => [centerX(ctx), top + (k + 0.5) * lh], align: 'center', width: stageW(ctx), size: 17 };
+  }
+  const pairSpec = (ctx, box, ins) => Object.assign({}, box, { topPx: 26, botPx: 28, ins: merge(S.pairs.f.ins, ins), maxS: 80 });
+  const CORNER_BOX = { C: { x0: -4.7, x1: 10.7, y0: -0.4, y1: 3.2 }, A: { x0: -10.5, x1: 4.7, y0: -6.7, y1: 3.2 } };
+
+  // ================================================================== confess
+  beat('confess', {
+    learn: 'I have to confess: the theorem says any two sides, but we proved it for only one pair. Two more inequalities are still waiting.',
+    teach: 'Two more pairs to go.',
+    ask: 'Which inequalities did the proof not cover?',
+    answer: 'AC + CB > AB and BA + AC > BC.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const f = pairsFrame(ctx);
+    S.pairs = { f, rows: [] };
+    camNow(ctx, pairSpec(ctx, LOW));
+    S.tri = proofTri(ctx);
+    await ctx.play(S.tri.show());
+    S.pairs.rows = PAIRS.map((pp, k) => new Label(pp.proved ? pp.tex : pp.grey, { space: 'hud', at: f.at(k), align: f.align, size: f.size, color: K.text, z: 30 }));
+    await ctx.play(Write(S.pairs.rows[0], { runTime: 0.8 }));
+    await ctx.play(LaggedStart(S.pairs.rows.slice(1).map((m) => Write(m, { runTime: 0.8 })), { lagRatio: 0.6 }));
+    await ctx.play(LaggedStart(S.pairs.rows.slice(1).map((m) => Indicate(m, { scale: 1.1 })), { lagRatio: 0.4 }));
+  });
+
+  // the same steps at another corner: lay one side along the other beyond the corner, join, and the inequality follows
+  async function corner(ctx, key, k) {
+    const c = TR.CORNERS[key], at = PF[c.at], from = PF[c.from], other = PF[c.other];
+    const len = TR.dist(at, other), color = key === 'C' ? K.pink : K.teal;
+    await ctx.play(cam(ctx, pairSpec(ctx, CORNER_BOX[key]), { runTime: 1 }));
+    const ext = CH5.seg(ctx.scene, at, TR.beyond(from, at, len + 1), { color: K.text, dash: '6 5', z: 8 });
+    await ctx.play(ext.show({ runTime: 0.6 }));
+    const comp = CH5.compass(ctx.scene, at, len, { from: other, to: c.D, keepArm: false });
+    await ctx.play(comp.swing({ runTime: 1.4 }));
+    const dot = new Dot(c.D, { r: 4, style: { fill: K.text, stroke: 'none' }, z: 12 });
+    const lay = CH5.seg(ctx.scene, at, c.D, { color, width: 2.5, z: 11 });
+    const join = CH5.seg(ctx.scene, other, c.D, { color: K.text, z: 10 });
+    await ctx.play(AnimGroup([FadeIn(dot, { runTime: 0.3 }), lay.show({ runTime: 0.6 }), join.show({ runTime: 0.8 })]));
+    const row = S.pairs.rows[k];
+    row.setContent(PAIRS[k].tex);
+    await ctx.play(Indicate(row, { scale: 1.15 }));
+    await fadeAway(ctx, [ext.mobs, comp.mobs, dot, lay.mobs, join.mobs], 0.5);
+  }
+
+  // ================================================================== other-two
+  beat('other-two', {
+    learn: 'We laid BC along AB at corner B, but nothing needed B. The same steps at corner C, then at corner A, prove the other two.',
+    teach: 'The same steps at C, then at A.',
+    ask: 'How are the other two inequalities proved?',
+    answer: 'The same way, with the corners renamed: lay CB along AC beyond C for AC + CB > AB, and AC along BA beyond A for BA + AC > BC.',
+  }, async (ctx) => {
+    ctx.say();
+    await corner(ctx, 'C', 1);
+    await corner(ctx, 'A', 2);
+    await ctx.play(cam(ctx, pairSpec(ctx, LOW), { runTime: 1 }));
+  });
+
+  // ================================================================== three lengths
+  const BUILD_LINES = (ctx) => (ctx.narrow ? 3 : 2);
+  const buildSpec = (ctx, B, rows, ins) => { const r = B.region(0.2), hw = ctx.narrow ? 5.6 : 4.8; return { x0: Math.min(r[0], -hw), x1: Math.max(r[2], hw), y0: Math.min(r[1], -0.4), y1: r[3], topPx: 10, botPx: 34, ins: merge(topIns(ctx, rows), ins), maxS: 70 }; };
+  const mkBuild = (ctx, d) => CH5.build(ctx.scene, d.P, d.Q, d.rP, d.rQ, { names: d.names, unit: 'cm', size: ctx.narrow ? 16 : 19 });
+  const cm = (v) => `${v}\\text{ cm}`;
+  // the problem line: "△KEN: KE = 8 cm, KN = 2 cm, EN = 5 cm", two rows on a phone (the name above the lengths)
+  function problem(ctx, name, parts) {
+    const lens = parts.map(([s, v]) => `${nm(s)} = ${cm(v)}`).join(',\\ ');
+    const texs = ctx.narrow ? [`\\triangle ${nm(name)}`, lens] : [`\\triangle ${nm(name)}:\\ ${lens}`];
+    return texs.map((x, k) => topLine(ctx, k, x));
+  }
+  async function showBase(ctx, B) {
+    const tri = B.tri;
+    if (tri) await ctx.play(AnimGroup([B.base().show(), Write(tri._vertex(B.names.P).nameMob, { runTime: 0.6 }), Write(tri._vertex(B.names.Q).nameMob, { runTime: 0.6 })]));
+    else {
+      // CH5.build keeps the end names of a flat or failed build to itself; they follow the base's own mobs in B.mobs
+      const base = B.base(), k = base.mobs.length, names = B.mobs.slice(k, k + 2);
+      await ctx.play(AnimGroup([base.show(), ...names.map((m) => Write(m, { runTime: 0.6 }))]));
+    }
+  }
+
+  // ================================================================== your-turn
+  const KEN_ITEMS = [{ id: 'yes', text: 'Yes: 8 + 2 > 5' }, { id: 'no', text: 'No triangle' }];
+  beat('your-turn', {
+    learn: 'Your turn: triangle KEN would have KE = 8 cm, KN = 2 cm and EN = 5 cm. Can it be built? Tap one of the two boxes below.',
+    teach: 'Tap “Yes” or “No triangle” below.',
+    ask: 'Can △KEN be built? Why or why not?',
+    answer: 'No: KN + EN = 2 + 5 = 7 < 8 = KE, so the two short sides cannot reach across the long one.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const B = (S.ken = mkBuild(ctx, TR.KEN));
+    B.names = TR.KEN.names;
+    S.lines = problem(ctx, 'KEN', [['KE', 8], ['KN', 2], ['EN', 5]]);
+    const w = (S.opts = options(ctx, KEN_ITEMS, { markWrong: true }));
+    camNow(ctx, buildSpec(ctx, B, BUILD_LINES(ctx), { bottom: w.inset().bottom }));
+    await ctx.play(LaggedStart(S.lines.map((m) => Write(m, { runTime: 1 })), { lagRatio: 0.5 }));
+    await showBase(ctx, B);
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'no' });
+    const SAY = {
+      no: 'Right. 2 + 5 = 7, less than 8: the two short sides can’t reach across the long one. One failing pair is enough.',
+      yes: '8 + 2 > 5 is true, but every pair must pass. 2 + 5 = 7 is less than 8, so the short sides can’t reach: no triangle.',
+    };
+    ctx.say(SAY[g], 'No: 2 + 5 < 8.');
+    await ctx.play(w.reveal('no'));
+    // a tail after the reveal: the problem line pulses once more
+    await ctx.play(Indicate(S.lines[S.lines.length - 1], { scale: 1.1, runTime: 0.9 }));
+  });
+
+  // ================================================================== your-turn-why
+  beat('your-turn-why', {
+    learn: 'N must be 2 cm from K and 5 cm from E, so it lies on a 2 cm arc around K and a 5 cm arc around E. Those arcs miss by 1 cm.',
+    teach: 'The arcs miss by 1 cm.',
+    ask: 'What do the arcs show for △KEN?',
+    answer: 'The 2 cm arc around K and the 5 cm arc around E never meet: there is a 1 cm gap, so N cannot be placed.',
+  }, async (ctx) => {
+    ctx.say();
+    const B = S.ken;
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, buildSpec(ctx, B, BUILD_LINES(ctx)), { runTime: 0.8 })]));
+    S.opts = null;
+    const [a1, a2] = B.arcs();
+    await ctx.play(Create(a1, { runTime: 0.9 }));
+    await ctx.play(Create(a2, { runTime: 0.9 }));
+    await ctx.play(B.finish());
+    S.res = topLine(ctx, BUILD_LINES(ctx) - 1, `2 + 5 ${bl('<')} 8`);
+    await ctx.play(Write(S.res, { runTime: 0.8 }));
+  });
+
+  // ================================================================== quick-test
+  const PAIR_CHECKS = [['8 + 2 > 5', false], ['8 + 5 > 2', false], ['2 + 5 < 8', true]];
+  beat('quick-test', {
+    learn: 'Quick test: do the two shortest beat the longest? Pairs with the longest always win: it alone is at least as long as the third.',
+    teach: 'Test: the two shortest against the longest.',
+    ask: 'What is a quick test for three lengths, and why does it work?',
+    answer: 'Add the two shortest; the sum must be greater than the longest. Any pair holding the longest side wins anyway: the longest alone is at least as long as the third.',
+  }, async (ctx) => {
+    ctx.say();
+    const row = BUILD_LINES(ctx) - 1, ui = ctx.uiScale;
+    await fadeAway(ctx, [S.res], 0.4);
+    const size = ctx.narrow ? 15 : 19, gap = (ctx.narrow ? 18 : 40) * ui;
+    const ws = PAIR_CHECKS.map(([x]) => W.measure(x, { tex: true, size: size * ui }).w);
+    const total = ws.reduce((a, b) => a + b, 0) + 2 * gap;
+    let x = centerX(ctx) - total / 2;
+    const y = ctx.insets.top + 6 + (row + 0.5) * lineH(ctx);
+    S.checks = PAIR_CHECKS.map(([tex, key], k) => {
+      const m = new Label(key ? tex : gr(tex), { space: 'hud', at: [x + ws[k] / 2, y], size, color: K.text, z: 30 });
+      x += ws[k] + gap;
+      return m;
+    });
+    await ctx.play(LaggedStart(S.checks.map((m) => Write(m, { runTime: 0.7 })), { lagRatio: 0.6 }));
+    await ctx.play(AnimGroup([Indicate(S.checks[2], { scale: 1.25 }), Indicate(S.ken.gapLabel, { scale: 1.3 })]));
+  });
+
+  // ================================================================== angles
+  const RUM = TR.RUM;
+  // a phone frames the triangle wider, so the names R and U clear the arrows at the sides of the stage
+  const rumSpec = (ctx, ins) => { const hw = ctx.narrow ? 3.9 : 3.5; return { x0: -hw, x1: hw, y0: -0.1, y1: 2.45, topPx: 30, botPx: 30, ins: merge(topIns(ctx, 2), ins), maxS: 90 }; };
+  beat('angles', {
+    learn: 'Does the same rule hold for angles? Are any two angles of a triangle, together, greater than the third? Tap Yes or No below.',
+    teach: 'Tap Yes or No below.',
+    ask: 'Are any two angles of a triangle together greater than the third?',
+    answer: 'No; in △RUM, 50° + 30° = 80°, less than 100°.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const n = ctx.narrow, lz = n ? 14 : 16, r = n ? 24 : 32;
+    S.q = topLine(ctx, 0, '\\text{two angles together} > \\text{the third?}', { color: K.muted });
+    const w = (S.opts = options(ctx, YES_NO));
+    camNow(ctx, rumSpec(ctx, { bottom: w.inset().bottom }));
+    const t = (S.rt = CH5.tri(ctx.scene, [{ id: 'R', p: RUM.R }, { id: 'U', p: RUM.U }, { id: 'M', p: RUM.M }], { size: n ? 16 : 19, nameGap: 12 }));
+    const vals = { R: '50', U: '30', M: '100' };
+    S.ra = {};
+    // on a phone the triangle is small: the 50° at R and the 100° at M sit close to their corners, so they don't run together
+    const rpx = { R: n ? r - 6 : r, U: r, M: n ? r - 8 : r - 4 }, gap = { R: n ? 2 : 6, U: 6, M: n ? 3 : 6 };
+    for (const v of ['R', 'U', 'M']) S.ra[v] = t.mark(v, { color: K.muted, rpx: rpx[v], fill: 0.12, width: 2.5, label: '', size: lz, labelGap: gap[v], right: false });
+    await ctx.play(t.show());
+    await ctx.play(LaggedStart(['R', 'U', 'M'].map((v) => S.ra[v].show()), { lagRatio: 0.3 }));
+    await ctx.play(Write(S.q, { runTime: 0.8 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'no' });
+    const SAY = {
+      no: 'Right. Triangle RUM has angles of 50°, 30° and 100°, and 50° + 30° = 80°, less than 100°. The theorem is about sides, not angles.',
+      yes: 'Not for angles. Triangle RUM has 50° + 30° = 80°, less than its 100° angle. The theorem is about sides only.',
+    };
+    ctx.say(SAY[g], 'No: the rule is about sides only.');
+    await ctx.play(w.reveal('no'));
+    for (const v of ['R', 'U', 'M']) S.ra[v].set({ color: K.text, label: `${vals[v]}^{\\circ}`, labelColor: K.text });
+    await ctx.play(LaggedStart(['R', 'U', 'M'].map((v) => S.ra[v].flash()), { lagRatio: 0.3 }));
+    S.res = topLine(ctx, 1, bl('50^{\\circ} + 30^{\\circ} = 80^{\\circ} < 100^{\\circ}'));
+    await ctx.play(Write(S.res, { runTime: 0.9 }));
+  });
+
+  // ================================================================== resolve
+  beat('resolve', {
+    learn: 'Back to the frog: when it turns, S, J and F make a triangle, so $d < 4 + 6$: 8 ft fits, 12 ft never, and 10 ft only straight on.',
+    teach: 'Back to the frog: 8 ft yes, 12 ft never.',
+    ask: 'Why can’t the frog land 12 ft away, while 8 ft is possible?',
+    answer: 'By the theorem, d < 4 + 6 = 10 whenever it turns, and d = 10 if it doesn’t, so 12 ft is out of reach; 8 ft is less than 10, and one turn gives it.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const tp = await topAgain(ctx, TR.EIGHT);
+    await ctx.play(triFlash([TR.S, TR.J, tp.Ff()]));
+    await topStmt(ctx, `${tl('d')} < ${gd('4')} + ${pk('6')}`);
+    // the two jumps add up: 4 + 6 becomes 10, while "d <" stays put
+    tp.stmt = await morph(ctx, tp.stmt, `${tl('d')} < 10`, { runTime: 1.2 });
+    await ctx.play(AnimGroup([Indicate(tp.num[8], { scale: 1.6 }), Indicate(tp.readout, { scale: 1.15 })]));
+    await ctx.play(AnimGroup([pulse(tp.twelve, 1.6), Indicate(tp.num[12], { scale: 1.6 })]));
+    await ctx.play(Indicate(tp.num[10], { scale: 1.6 }));
+  });
+
+  // ================================================================== takeaway
+  const KEEP = [
+    'Triangle Inequality Theorem: in any triangle, any two sides together are longer than the third side.',
+    'A straight path between two points is shorter than any path that bends on the way.',
+    'Three lengths make a triangle only if the two shortest add up to more than the longest.',
+    'If two add up to exactly the third, as when the frog jumps straight on, the points lie flat on one line.',
+    'The rule is about sides; it fails for angles.',
+  ];
+  beat('takeaway', {
+    learn: 'Keep this: any two sides of a triangle beat the third. To test three lengths, check that the two shortest beat the longest.',
+    teach: 'What to keep from this lesson.',
+    ask: 'When can three lengths be the sides of a triangle?',
+    answer: 'When the two shortest add up to more than the longest.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.8);
+    ctx.say();
+    const i = ctx.insets, n = ctx.narrow, ui = ctx.uiScale;
+    const avail = ctx.size.w - i.left - i.right, width = n ? avail - 16 * ui : Math.min(avail - 80 * ui, 720 * ui);
+    const left = n ? i.left + 8 * ui : i.left + (avail - width) / 2;
+    const numW = (n ? 24 : 34) * ui;
+    const availH = ctx.size.h - i.top - i.bottom - 16 * ui;
+    let size = n ? 15 : 18, hs, gap, total;
+    for (;;) {
+      hs = KEEP.map((s) => W.measure(s, { size: size * ui, width: width - numW }).h || size * ui * 1.25);
+      gap = (n ? 10 : 12) * ui;
+      total = hs.reduce((a, b) => a + b, 0) + gap * (KEEP.length - 1);
+      if (total <= availH || size <= 12) break;
+      size -= 0.5;
+    }
+    let y = Math.max(i.top + 8 * ui, (i.top + ctx.size.h - i.bottom) / 2 - total / 2);
+    const rows = KEEP.map((s, k) => {
+      const r = [
+        T(`${k + 1}`, [left, y], { align: 'left', valign: 'top', size: size + 1, color: K.muted }),
+        Text(s, { space: 'hud', at: [left + numW, y], align: 'left', valign: 'top', width: width - numW, size, color: K.text, z: 30 }),
+      ];
+      y += hs[k] + gap;
+      return r;
+    });
+    S.keep = rows.flat();
+    await ctx.play(LaggedStart(rows.map((r) => AnimGroup([FadeIn(r[0], { runTime: 0.4 }), Write(r[1], { runTime: 0.9 })])), { lagRatio: 0.55 }));
+  });
+
+  // ================================================================== teaser
+  beat('teaser', {
+    learn: 'Next: two straight lines that never meet can still look, far ahead, as if they touch. How could anyone prove two lines never meet?',
+    teach: 'Next: Proving Lines Parallel.',
+    ask: 'Why is it hard to prove that two lines never meet?',
+    answer: 'Open; lines go on forever, so no one can check every point. The next lesson looks at the angles a third line makes with them instead.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const b = FIG.TEASER.box;
+    camNow(ctx, { x0: b[0], x1: b[2], y0: b[1], y1: b[3], topPx: 10, botPx: 10, maxS: 70 });
+    const r = FIG.farLines();
+    await ctx.play(Create(r.horizon, { runTime: 0.8 }));
+    await ctx.play(AnimGroup(r.lines.map((m) => Create(m, { runTime: 1.6 }))));
+    const q = new Label('?', { at: FIG.TEASER.vp, dy: -26 * ctx.uiScale, size: ctx.narrow ? 22 : 26, color: K.muted, z: 20 });
+    await ctx.play(Write(q, { runTime: 0.6 }));
+  });
+
+  root.LESSON = { title: 'The Triangle Inequality Theorem', beats, tint: TINT };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the proof figure, as the lesson draws
+// it: the straight side AC (teal), then the bent path A to B to C, gold AB and pink BC. BC swings around B like a compass
+// onto line AB and lands at D, so the bent path becomes the straight AD = AB + BC; the side CD closes triangle ACD, where
+// AD > AC. "AB", "BC" and "AC" fly into the inequality.
+(function () {
+  const GOLD = '#F0AC5F', PINK = '#EE8FC6', TEAL = '#5CD0B3', GRAY = '#888888', WHITE = '#FFFFFF';
+  const sd = (s, c) => `<span class="c-${c}">${s}</span>`;
+  // trip.js PROOF in pixels: 36 px to a unit, A at (-4, 0), C at (4, 0), B at (-1.2, 2.8), D on ray AB beyond B with BD = BC
+  const s = 36, X = (x) => 235 + x * s, Y = (y) => 268 - y * s;
+  const A = [X(-4), Y(0)], C = [X(4), Y(0)], B = [X(-1.2), Y(2.8)];
+  const BC = Math.hypot(C[0] - B[0], C[1] - B[1]), AB = Math.hypot(B[0] - A[0], B[1] - A[1]);
+  const D = [B[0] + (B[0] - A[0]) * BC / AB, B[1] + (B[1] - A[1]) * BC / AB];
+  const f = (n) => Math.round(n * 10) / 10;
+  const pt = (p) => `${f(p[0])} ${f(p[1])}`;
+  const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  // a small tick across segment pq at its middle (the equal-length marks on BC and BD)
+  const tick = (p, q, k = 7) => { const m = mid(p, q), L = Math.hypot(q[0] - p[0], q[1] - p[1]), nx = -(q[1] - p[1]) / L, ny = (q[0] - p[0]) / L; return `M${pt([m[0] - nx * k, m[1] - ny * k])} L${pt([m[0] + nx * k, m[1] + ny * k])}`; };
+  const grid = [];
+  for (let x = 15; x <= 455; x += 20) grid.push(`M${x} 6 V294`);
+  for (let y = 8; y <= 288; y += 20) grid.push(`M15 ${y} H455`);
+  const seg = (name, p, q, color, w) => `<path data-a="${name}" pathLength="1" d="M${pt(p)} L${pt(q)}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
+  const name = (n, p, dx, dy, anchor = 'middle') => `<text data-a="names" x="${f(p[0] + dx)}" y="${f(p[1] + dy)}" text-anchor="${anchor}" fill="${WHITE}" font-size="17">${n}</text>`;
+  window.LESSON_SUMMARY = {
+    key: `<span data-fly="ab">${sd('AB', 'gold')}</span> + <span data-fly="bc">${sd('BC', 'pink')}</span> &gt; <span data-fly="ac">${sd('AC', 'teal')}</span>`,
+    keep: [
+      `Triangle Inequality Theorem: in every triangle, any two sides together are longer than the third. A straight path is shorter than any bent one.`,
+      `The frog’s jumps of ${sd('4 ft', 'gold')} and ${sd('6 ft', 'pink')} land a distance ${sd('d', 'teal')} away with ${sd('d', 'teal')} &lt; 10 whenever it turns: 8 ft is possible, 12 ft never, and exactly 10 ft only straight on, when S, J and F make no triangle.`,
+      `The proof swings ${sd('BC', 'pink')} around B onto line AB, to D. Then AD = ${sd('AB', 'gold')} + ${sd('BC', 'pink')}, the isosceles triangle BCD gives ${sd('∡1', 'lav')} = ${sd('∡2', 'lav')}, so ${sd('∡ACD', 'peri')} &gt; ${sd('∡2', 'lav')}, and AD, facing the larger angle, is longer than ${sd('AC', 'teal')}.`,
+      `To test three lengths, check that the two shortest beat the longest: 8, 2 and 5 cm make no triangle, since 2 + 5 &lt; 8. The rule is about sides only: angles of 50°, 30° and 100° break it.`,
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<path data-a="grid" d="${grid.join('')}" stroke="#161616" stroke-width="1" fill="none"/>
+        ${seg('ac', A, C, TEAL, 3.5)}${seg('ab', A, B, GOLD, 3.5)}${seg('bc', B, C, PINK, 3.5)}
+        <path data-a="arc" pathLength="1" d="M${pt(C)} A${f(BC)} ${f(BC)} 0 0 0 ${pt(D)}" stroke="${GRAY}" stroke-width="1.5" fill="none"/>
+        ${seg('bd', B, D, PINK, 3.5)}${seg('cd', C, D, WHITE, 2)}
+        <path data-a="ticks" d="${tick(B, C)} ${tick(B, D)}" stroke="${WHITE}" stroke-width="2" fill="none"/>
+        <circle data-a="pts" cx="${f(A[0])}" cy="${f(A[1])}" r="4.5" fill="${WHITE}"/><circle data-a="pts" cx="${f(B[0])}" cy="${f(B[1])}" r="4.5" fill="${WHITE}"/><circle data-a="pts" cx="${f(C[0])}" cy="${f(C[1])}" r="4.5" fill="${WHITE}"/>
+        <circle data-a="dpt" cx="${f(D[0])}" cy="${f(D[1])}" r="4.5" fill="${WHITE}"/>
+        ${name('A', A, -16, 6)}${name('B', B, -16, -6)}${name('C', C, 16, 6)}
+        <text data-a="dname" x="${f(D[0] - 16)}" y="${f(D[1] + 6)}" text-anchor="middle" fill="${WHITE}" font-size="17">D</text>
+        <text data-a="acL" x="235" y="292" text-anchor="middle" fill="${TEAL}" font-size="17"><tspan data-fly-src="ac">AC</tspan></text>
+        <text data-a="abL" x="${f(mid(A, B)[0] - 12)}" y="${f(mid(A, B)[1] - 8)}" text-anchor="end" fill="${GOLD}" font-size="17"><tspan data-fly-src="ab">AB</tspan></text>
+        <text data-a="bcL" x="${f(mid(B, C)[0] - 4)}" y="${f(mid(B, C)[1] + 26)}" text-anchor="middle" fill="${PINK}" font-size="17"><tspan data-fly-src="bc">BC</tspan></text>
+        <text data-a="bdL" x="${f(mid(B, D)[0] - 14)}" y="${f(mid(B, D)[1] - 10)}" text-anchor="end" fill="${PINK}" font-size="16">BD = BC</text>
+        <text data-a="adL" x="20" y="34" fill="${WHITE}" font-size="16">AD = <tspan fill="${GOLD}">AB</tspan> + <tspan fill="${PINK}">BC</tspan></text>
+        <text data-a="gtL" x="20" y="60" fill="${WHITE}" font-size="16">AD &gt; <tspan fill="${TEAL}">AC</tspan></text>`,
+      steps: [['grid', 'fade', 0, 450], ['ac', 'draw', 120, 500], ['acL', 'fade', 450, 300],
+        ['ab', 'draw', 600, 380], ['bc', 'draw', 950, 420], ['pts', 'pop', 600, 300], ['names', 'fade', 700, 350], ['abL', 'fade', 900, 300], ['bcL', 'fade', 1250, 300],
+        ['arc', 'draw', 1500, 650], ['bd', 'draw', 1500, 650], ['dpt', 'pop', 2100, 280], ['dname', 'fade', 2100, 280], ['ticks', 'fade', 2150, 300], ['bdL', 'fade', 2200, 300],
+        ['adL', 'fade', 2300, 350], ['cd', 'draw', 2400, 350], ['gtL', 'fade', 2600, 350]],
+      end: 2950,
+    },
+    parts: [
+      { title: 'Two jumps of 4 ft and 6 ft', beat: 'frogs', still: 'two-jumps' },
+      { title: '8 ft away? 12 ft away?', beat: 'eight', still: 'twelve' },
+      { title: 'Two sides beat the third', beat: 'no-turn', still: 'turned' },
+      { title: 'Swing BC onto line AB', beat: 'proof-figure', still: 'swing' },
+      { title: 'From angles back to sides', beat: 'join', still: 'done' },
+      { title: 'All three pairs', beat: 'confess', still: 'other-two' },
+      { title: 'Your turn: triangle KEN', beat: 'your-turn', still: 'your-turn-why' },
+      { title: 'Sides, not angles', beat: 'angles' },
+    ],
+    guesses: [
+      { beat: 'eight', q: 'Can the frog land exactly 8 ft away?', opts: { yes: 'Yes', no: 'No' }, right: 'yes' },
+      { beat: 'twelve', q: 'Can the frog land 12 ft away?', opts: { yes: 'Yes', no: 'No' }, right: 'no' },
+      { beat: 'which-side', q: 'In △ACD, which side is longer?', opts: { ad: 'AD', ac: 'AC', cant: 'Can’t tell' }, right: 'ad' },
+      { beat: 'your-turn', q: 'Your turn: can △KEN be built?', opts: { yes: 'Yes: 8 + 2 > 5', no: 'No triangle' }, right: 'no', see: 'your-turn-why' },
+      { beat: 'angles', q: 'Do two angles always beat the third?', opts: { yes: 'Yes', no: 'No' }, right: 'no' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"frogs":"data:image/jpeg;base64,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",
+"eight":"data:image/jpeg;base64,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",
+"no-turn":"data:image/jpeg;base64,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",
+"proof-figure":"data:image/jpeg;base64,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",
+"join":"data:image/jpeg;base64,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",
+"confess":"data:image/jpeg;base64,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",
+"your-turn":"data:image/jpeg;base64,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",
+"angles":"data:image/jpeg;base64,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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "The Triangle Inequality Theorem": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'Any two sides of a triangle together are longer than the third: a straight path beats a bent one. A frog that jumps 4 ft and then 6 ft can land 8 ft from its start, but never 12 ft: straight on it lands exactly 10 ft away, and any turn lands it closer. The theorem is proved for one pair of sides by laying one side along the line of another, then using an isosceles triangle and the Unequal Angles Theorem; the same steps at the other corners prove the other two pairs. So three lengths make a triangle only when the two shortest add up to more than the longest.',
+      time: 'About 15–18 minutes in teaching mode, with a minute for each prediction. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'How far two jumps can take you', beats: ['two-jumps', 'eight', 'twelve', 'no-turn', 'swing-jump'],
+        how: 'Seen from above, the frog jumps 4 ft from S to J, then 6 ft from J to F; d = SF. With the second jump turned 40° from straight on, d = 9.4 ft; turned about 76°, d = 8 ft exactly. Straight on, the two jumps lie end to end on one line: d = 4 + 6 = 10 ft, and S, J, F make no triangle. Straight on, d’s dashed line drops below the tape so it visibly runs from S to F under both jumps. The class turns the second jump (straight on, then far back past straight up) and watches d and a live comparison of d’s value with 4 + 6 (for example “9.4 < 4 + 6”, and “10 = 4 + 6” straight on), which turns into “d < 4 + 6” in the turned beat: no turn takes d past 10.' },
+      { name: 'The triangle inside the trip; straight beats bent', beats: ['turned', 'detour'],
+        how: 'Whenever the frog turns, S, J and F are the corners of a triangle, and its side d (SF) is shorter than the other two, SJ + JF: d < 4 + 6. Two dots race from S to F, one along the jumps and one straight; at the same speed the straight one arrives first. The caption ties this to the opening quote (“obvious even to an ass”), without the donkey story below.' },
+      { name: 'The theorem and its proof', beats: ['theorem', 'proof-figure', 'bent', 'straighten', 'swing', 'straight-path', 'join', 'isosceles', 'part', 'swap', 'which-side', 'done', 'proof-table'],
+        how: 'In △ABC, to prove AB + BC > AC. The Unequal Angles Theorem compares two sides of one triangle, but AB + BC bends at B, so the class first asks how to lay AB and BC end to end (as the frog did going straight on). Choose D on ray AB beyond B with BD = BC (Ruler Postulate), so AD = AB + BD = AB + BC (Betweenness of Points Theorem, then substitution). Join CD, so AD and AC are sides of △ACD: AD faces the angle at C and AC the angle at D, so those two angles must be compared. △BCD is isosceles, so ∡1 = ∡2. ∡ACD = ∡3 + ∡1 (Betweenness of Rays Theorem) > ∡1 (whole greater than its part), so ∡ACD > ∡2 (substitution). The longer side faces the larger angle (Unequal Angles Theorem): AD > AC. Substitute: AB + BC > AC.' },
+      { name: 'The other two pairs', beats: ['confess', 'other-two'],
+        how: 'The lesson admits it proved only one of the three inequalities. The proof laid BC along AB at corner B, but nothing in it needed B, so the same steps at corner C (lay CB along AC beyond C) prove AC + CB > AB, and at corner A (lay AC along BA beyond A) prove BA + AC > BC.' },
+      { name: 'Testing three lengths', beats: ['your-turn', 'your-turn-why', 'quick-test'],
+        how: 'KEN (KE 8, KN 2, EN 5 cm): N would have to lie on a 2 cm arc around K and a 5 cm arc around E, and those arcs miss by 1 cm, since 2 + 5 < 8. One pair passing (8 + 2 > 5) is not enough. Quick test: do the two shortest beat the longest? A pair holding the longest side always wins, because the longest alone is at least as long as the third, so only the two shortest can fail.' },
+      { name: 'Not for angles', beats: ['angles'],
+        how: 'Triangle RUM from the previous lesson has angles 50°, 30° and 100°: 50° + 30° = 80° < 100°. The theorem is about sides only.' },
+    ],
+    examples: [
+      { name: 'The frog’s two jumps (hook and resolve)', beats: ['frogs', 'two-jumps', 'eight', 'twelve', 'no-turn', 'swing-jump', 'resolve'],
+        onScreen: 'A frog on plain ground beside a tape measure, leaping; then from above, S, J and F with the 4 ft jump in gold, the 6 ft jump in pink and the distance d dashed in teal, with a live readout and a live comparison of d’s value with 4 + 6 (for example “9.4 < 4 + 6”, and “10 = 4 + 6” straight on), which turns into “d < 4 + 6” in the turned beat; a tape along the first jump with 8, 10 and 12 marked; straight on, d’s dashed line drops under the tape’s numbers, with end bars under S and F.',
+        predict: 'Whether the frog can land exactly 8 ft from the start, and whether it can land 12 ft away.',
+        reveal: '8 ft, yes (second jump turned about 76° from straight on). 12 ft, no: straight on it lands exactly 4 + 6 = 10 ft away, and by the theorem d < 4 + 6 = 10 whenever it turns.' },
+      { name: 'Triangle ABC with D on AB extended', beats: ['proof-figure', 'bent', 'straighten', 'swing', 'straight-path', 'join', 'isosceles', 'part', 'swap', 'which-side', 'done', 'proof-table'],
+        onScreen: 'AB gold (3.96), BC pink (5.91), AC teal (8); first B moves through other shapes with AB + BC and AC read out live; then D beyond B with BD = BC; ∡1 = ∡2 ≈ 53° (lavender), ∡3 ≈ 28°, ∡ACD ≈ 82° (periwinkle); AD ≈ 9.87. Each rewritten line moves its symbols: BD gives way to BC, “= ∡3 +” drops out, ∡2 replaces ∡1, AB + BC replaces AD.',
+        predict: 'Which side of △ACD must be longer, AD or AC.',
+        reveal: 'AD, opposite the larger angle ∠ACD; with AD = AB + BC that gives AB + BC > AC.' },
+      { name: 'Triangle KEN (your turn)', beats: ['your-turn', 'your-turn-why', 'quick-test'],
+        onScreen: 'The base KE drawn to length with its two names, the problem line at the top; then a gray 2 cm arc around K and a 5 cm arc around E with a brace over the 1 cm gap.',
+        predict: 'Whether KEN (8, 2, 5 cm) can be drawn.',
+        reveal: 'No: the arcs miss by 1 cm, since 2 + 5 < 8.' },
+      { name: 'Triangle RUM’s angles', beats: ['angles'],
+        onScreen: 'Triangle RUM with gray arcs and the question “two angles together > the third?”.',
+        predict: 'Whether any two angles of a triangle together beat the third.',
+        reveal: 'No: 50° + 30° = 80° < 100°.' },
+    ],
+    mistakes: [
+      { wrong: 'Checking only one pair (8 + 2 > 5 for KEN) and concluding the triangle exists.', say: 'Every pair must pass. The quick way: add the two shortest and compare with the longest; 2 + 5 = 7 < 8.' },
+      { wrong: 'Thinking the third side can equal the sum of the other two in a real triangle.', say: 'Only when the three points are on one line, as when the frog jumps straight on (d = 4 + 6 = 10); then there is no triangle.' },
+      { wrong: 'Applying the rule to angles.', say: 'In RUM, 50° + 30° < 100°. The theorem is about sides only.' },
+      { wrong: 'Thinking the proof covers only AB + BC > AC.', say: 'The steps never depend on which corner is which; done at C and at A they give the other two inequalities.' },
+      { wrong: 'Trying to use the Unequal Angles Theorem on AB + BC and AC directly.', say: 'That theorem compares two sides of one triangle. AB + BC bends at B; the proof first lays the two sides end to end as AD.' },
+    ],
+    screens: {
+      'frogs': 'A plain ground line draws on; a tape measure along it with numbers 2 to 10 (2 to 6 on a phone, which frames only the first feet and draws the frog larger) and a white start mark; a frog outline seen from the side crouches at the start, then leaps along a dotted arc and lands.',
+      'two-jumps': 'From above, the jumps framed in the middle of the stage: a dot S; a small frog hops 4 ft to J (a gold segment labeled 4 ft), then 6 ft to F (pink, 6 ft); a teal dashed line SF labeled d draws, and the readout “d = 9.4 ft” writes at the top.',
+      'eight': 'The frog fades; the readout turns gray, “d = ?”; boxes Yes and No. After the tap the second jump turns farther to the left until the readout reads 8 ft; SF flashes.',
+      'twelve': 'Boxes Yes and No. After the tap the second jump swings straight on (d = 10 ft) while the view widens; d’s dashed line drops under the jumps, with short teal end bars under S and F and its name d centered below; a tape draws along the first jump with ticks every foot, numbers 8, 10 and 12, and a gray dashed ring at 12.',
+      'no-turn': 'The boxes go; a flash runs S → J → F along one line and the three dots pulse; d (under the tape) flashes with the two jumps; “d = 4 + 6” writes beside the readout (under it on a phone), and 4 + 6 turns into 10 while “d =” stays put; 10 on the tape pulses.',
+      'swing-jump': 'The jump returns to the 8 ft position; the line beside the readout becomes a live comparison (“8 < 4 + 6”); a white dot at the jump’s tip; a gray counter “directions tried: n of 2” above the subtitle (on a phone the ring and the number at 12 fade and the view closes in, so the figure is larger). Dragging turns the jump around J (up to 150°) and the readout and comparison follow; straight on it reads “10 = 4 + 6”. The counter takes straight on (exactly 0°) and a turn past 95°, beyond straight up.',
+      'turned': 'The handle and counter go (on a phone the ring and number at 12 return); the jump settles at 8 ft; S, J and F pulse in turn; the triangle SJF flashes; in the comparison the 8 turns into d: “d < 4 + 6”.',
+      'detour': 'A white dot runs S → J → F along the jumps while a teal dot runs straight from S to F at the same speed and arrives first.',
+      'theorem': 'The stage clears; the Triangle Inequality Theorem writes in a gray frame in the middle.',
+      'proof-figure': 'Triangle ABC draws on with AB gold, BC pink and AC teal; “AB + BC = 9.9” and “AC = 8” write beside it, and B glides through two other shapes (nearly flat, then leaning left) and back while the sum updates; the readouts go; AB and BC flash, then AC; “Prove: AB + BC > AC” writes beside the figure (above it on a phone).',
+      'bent': 'A flash runs along the bent path A → B → C; the goal pulses; AC flashes.',
+      'straighten': 'AB flashes, then BC; a short pause for the question.',
+      'swing': 'The view widens; AB extends past B as a dashed line; a compass arm at B swings the length BC up onto it, leaving a gray dashed trail; D appears; BD turns pink; one tick on BC and one on BD; “BD = BC” writes.',
+      'straight-path': 'AB and BD flash end to end; “AD = AB + BD” writes; “BD = BC” pulses, BD fades out of the new line and BC flies down into its place: “AD = AB + BC”; AD flashes, then AC.',
+      'join': 'The compass goes; CD draws on; triangle ACD flashes; AD flashes with a periwinkle flash at the corner C and C’s name pulsing, then AC with a lavender flash at the corner D and D’s name pulsing.',
+      'isosceles': 'Triangle BCD flashes and its two ticks pulse; lavender arcs 1 (at C) and 2 (at D) draw and pulse; “∡1 = ∡2” writes.',
+      'part': 'A white arc 3 (∠ACB) and a wider periwinkle arc ∠ACD draw at C and pulse with arc 1; “∡ACD = ∡3 + ∡1” writes, then “= ∡3 +” drops out and the line reads “∡ACD > ∡1”.',
+      'swap': '“∡1 = ∡2” and “∡ACD > ∡1” pulse; ∡1 fades and the 2 flies down from the line above: “∡ACD > ∡2”; triangle ACD flashes; the periwinkle arc and arc 2 pulse.',
+      'which-side': 'Three boxes: AD, AC, Can’t tell. After the tap AD flashes with ∠ACD, then AC with ∠2; “AD > AC” writes in blue and pulses.',
+      'done': 'The boxes go; “AD = AB + BC” and “AD > AC” pulse; in “AD > AC” the D fades and “B + BC” flies down from the line above: “AB + BC > AC”; it pulses with the goal at the top; AB and BD flash end to end, then AC.',
+      'proof-table': 'The notes fade; the given line and a seven-row proof write on beside the figure (on a phone the figure goes and the table takes the stage).',
+      'confess': 'The stage clears; triangle ABC again; “AB + BC > AC” writes beside it, then “AC + CB > AB” and “BA + AC > BC” in gray, which pulse.',
+      'other-two': 'The view widens to the right: AC extends past C, a compass lays CB along it, B joins the new point, and “AC + CB > AB” takes its colors. Then the same at A, down and to the left, for “BA + AC > BC”. The view returns to the triangle.',
+      'your-turn': 'The stage clears; “△KEN: KE = 8 cm, KN = 2 cm, EN = 5 cm” writes at the top (two rows on a phone) and the base KE draws; boxes “Yes: 8 + 2 > 5” and “No triangle”. After the tap a check or a cross, and “No triangle” is framed blue.',
+      'your-turn-why': 'The boxes go; a 2 cm arc around K and a 5 cm arc around E draw on and fall short of each other; a gray brace marks the 1 cm gap; “2 + 5 < 8” writes with the < in blue.',
+      'quick-test': '“8 + 2 > 5” and “8 + 5 > 2” write in gray and “2 + 5 < 8” in white; the last one and the gap label pulse.',
+      'angles': 'The stage clears; triangle RUM with gray arcs at its corners; “two angles together > the third?” in gray; boxes Yes and No. After the tap the arcs turn white with 50°, 30° and 100°, and “50° + 30° = 80° < 100°” writes in blue.',
+      'resolve': 'The top view returns with the jump at 8 ft, the tape and the frog at F; triangle SJF flashes; “d < 4 + 6” writes, then 4 + 6 turns into 10; 8 and the readout pulse, then the ring and number at 12, then 10.',
+      'takeaway': 'Five numbered lines write on: the theorem, straight beats bent, the test for three lengths, the flat case, and the rule fails for angles.',
+      'teaser': 'Two straight lines run from the bottom of the stage toward a gray horizon, closer and closer together; they seem to meet there, under a gray “?”.',
+    },
+    background: [
+      'The Calaveras County Fair and Jumping Frog Jubilee in Angels Camp, California, grew out of Mark Twain’s 1865 story “The Celebrated Jumping Frog of Calaveras County” and has been held since 1928. The lesson’s top-view numbers: S (0, 0), J (4, 0); the second jump at 40° from straight on lands at F (8.60, 3.86), d = 9.42 ft; at 75.52° it lands at (5.5, 5.81), d = 8 ft exactly (d² = 4² + 6² + 2·4·6·cos θ).',
+      'The proof is Euclid’s (Elements I.20). The opening quote is from Proclus: the Epicureans mocked the theorem as obvious even to a donkey, which walks straight to its food rather than along two sides of a triangle; the detour beat is that intuition, and the proof is what turns it into a theorem. Proof figure: A (−4, 0), C (4, 0), B (−1.2, 2.8), D (2.98, 6.98).',
+      'The other pairs also bound the third side from below: for any triangle, |a − b| < c < a + b. For the frog, 4 + d > 6, so d > 2 (2 ft only straight back). The lesson stays with the upper bound, as its opening question does; this is for students who ask how close to the start the frog can land.',
+      'Follow-up puzzle: a village is 3, 4 and 5 km from three towns. A driver goes round the three towns along the roads between them and claims 25 km in all. Impossible: each road between two towns is shorter than the two distances through the village (less than 3 + 4, 4 + 5 and 5 + 3 km), so the trip is shorter than 7 + 9 + 8 = 24 km (taking the roads as straight).',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

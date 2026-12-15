@@ -1,0 +1,1524 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-yB6q0v0FPc9/y5rPmg7AdMRGLKu1cZoh3OF1DBhES0M=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-3wR7SI4Qz/SIyj3Atb+6rZ5E/pmor+Oq+GRVaOzYVrY=' 'sha256-PxFYMdJAea2EmZ5coRMfiTAUGf4JeE6L5HCI+W8xDKg=' 'sha256-j7JjXrWB2VcG0YH137NpB5ztyN0lpHqwBECvsiuf088=' 'sha256-YdLKXm20Tf74DcWn/R8a+5JBXBkx4v/YnYGV/njqFXo=' 'sha256-u6p5iDHSEZOO/kvCcNDKX/zZTCdBEXdaVI3M3hvcnh8='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: Regular Polygons</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"In a given circle to inscribe an equilateral and equiangular hexagon.","who":"Euclid (fl. c. 300 BCE)","source":"Elements, Book IV, Proposition 15 (Heath translation)","attributed":false,"ask":"What two properties must the hexagon have to count as regular, and why does Euclid name both?","answer":"All sides equal and all angles equal. Equal sides alone allow a squashed rhombus-like shape; equal angles alone allow a rectangle, so a regular polygon needs both."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script>/* src/figures.js */
+// Line art and numbers for "Regular Polygons": three snowflakes (our own drawings, standing in for photographs), the
+// flake's hexagon, an equilateral triangle, a rhombus, a rectangle and a square, the family of regular polygons with 3 to
+// 10 sides, the regular pentagon ABCDE of the proof, the your-turn rectangle in its circle and the teaser's turtle walk.
+// Everything here is plain data and pure maths, so it also loads in Node for the tests; the drawings are new, stroke-only
+// line art. Colors, one per quantity for the whole lesson: polygons, sides, circles, points and ticks white; radii gold;
+// the apothem teal; central angles lavender; construction and ghost outlines gray.
+(function (root) {
+  const K = {
+    white: '#ffffff', muted: '#888888', gold: '#f0ac5f', teal: '#5cd0b3', lav: '#c08ce8', pink: '#ee8fc6',
+    guess: '#ffff00', truth: '#58c4dd',
+  };
+  const F = { K };
+  const RAD = Math.PI / 180;
+  const r3 = (v) => { const r = Math.round(v * 1000) / 1000; return Object.is(r, -0) ? 0 : r; };
+  F.r3 = r3;
+  F.dist = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
+  F.mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  F.add = (p, v) => [p[0] + v[0], p[1] + v[1]];
+  F.polar = (c, r, deg) => [c[0] + r * Math.cos(deg * RAD), c[1] + r * Math.sin(deg * RAD)];
+  F.shift = (pts, v) => pts.map((p) => [r3(p[0] + v[0]), r3(p[1] + v[1])]);
+  // the center of the circle through three points
+  F.circumcenter = (a, b, c) => {
+    const d = 2 * (a[0] * (b[1] - c[1]) + b[0] * (c[1] - a[1]) + c[0] * (a[1] - b[1]));
+    const s = (p) => p[0] * p[0] + p[1] * p[1];
+    return [(s(a) * (b[1] - c[1]) + s(b) * (c[1] - a[1]) + s(c) * (a[1] - b[1])) / d,
+      (s(a) * (c[0] - b[0]) + s(b) * (a[0] - c[0]) + s(c) * (b[0] - a[0])) / d];
+  };
+  // interior angle at v between the directions to p and q, in degrees
+  F.angleAt = (v, p, q) => {
+    const a = Math.atan2(p[1] - v[1], p[0] - v[0]), b = Math.atan2(q[1] - v[1], q[0] - v[0]);
+    let d = Math.abs(a - b) / RAD;
+    return d > 180 ? 360 - d : d;
+  };
+  // the corners of a regular polygon: n corners on a circle of radius r about c, the first at heading rot
+  F.ngon = (c, r, n, rot = 90) => Array.from({ length: n }, (_, i) => F.polar(c, r, rot + 360 * i / n).map(r3));
+
+  // ---------------------------------------------------------------- the snowflakes (hook)
+  // Three six-armed flakes, arm tips 3 from the center at 90° + 60°k. Each has a small center hexagon of radius 0.5 and six
+  // arms from its corners to the tips, with side branches of three designs: two short pairs (left), one long pair near the
+  // tip (middle), small hexagonal plates on the arms (right).
+  const TIP = 3;
+  F.flake = (design, c) => {
+    const paths = [];
+    paths.push({ part: 'core', pts: F.ngon(c, 0.5, 6), closed: true });
+    for (let k = 0; k < 6; k++) {
+      const a = 90 + 60 * k;
+      paths.push({ part: 'arm', pts: [F.polar(c, 0.5, a), F.polar(c, TIP, a)] });
+      const pair = (at, len, spread) => {
+        const p = F.polar(c, at, a);
+        paths.push({ part: 'branch', pts: [F.polar(p, len, a + spread), p, F.polar(p, len, a - spread)] });
+      };
+      if (design === 'twig') { pair(1.3, 0.55, 45); pair(2.1, 0.5, 45); }
+      else if (design === 'fern') { pair(2.0, 0.85, 50); pair(1.2, 0.3, 60); }
+      else if (design === 'plate') {
+        const p = F.polar(c, 1.6, a);
+        paths.push({ part: 'branch', pts: F.ngon(p, 0.36, 6, a), closed: true });
+        pair(2.45, 0.35, 60);
+      }
+    }
+    return paths;
+  };
+  F.FLAKES = {
+    designs: ['twig', 'fern', 'plate'],
+    wide: { centers: [[-7, 0], [0, 0], [7, 0]], box: [-10.5, -4.3, 10.5, 3.6], note: [0, -3.75] },
+    narrow: { centers: [[0, 7], [0, 0], [0, -7]], box: [-3.6, -11.8, 3.6, 10.2], note: [0, -11.0] },
+    note: 'Our drawings, after photographs by a farmer-meteorologist in Vermont',
+  };
+  // the middle flake alone, and the hexagon through its tips: side 3, angles 120°, center (0, 0)
+  F.HEX = {
+    box: [-5, -4.4, 5, 4.4],
+    tips: F.ngon([0, 0], TIP, 6),
+    side: 3, angle: 120, center: [0, 0], r: TIP,
+  };
+
+  // ---------------------------------------------------------------- the triangle and the quadrilaterals
+  F.TRI = { box: [-4, -2.6, 4, 2.6], pts: [[-2, -1.6], [2, -1.6], [0, r3(-1.6 + 2 * Math.sqrt(3))]], side: 4, angle: 60 };
+  // rhombus: sides 3, angles 60° and 120°; rectangle 4 by 2; the square between them, side 1.6
+  const RHOMBUS = [[-5.8, -1.3], [-2.8, -1.3], [-1.3, 1.298], [-4.3, 1.298]];
+  const SQUARE0 = [[-5.8, -1.3], [-2.8, -1.3], [-2.8, 1.7], [-5.8, 1.7]];   // the "?" outline: four sides of 3, shown before the rhombus
+  const RECT = [[1.5, -1], [5.5, -1], [5.5, 1], [1.5, 1]];
+  const SQ = [[-0.7, -0.8], [0.9, -0.8], [0.9, 0.8], [-0.7, 0.8]];
+  F.QUAD = {
+    wide: { rhombus: RHOMBUS, square0: SQUARE0, rect: RECT, square: SQ, box: [-6.5, -2.4, 6.5, 2.4], rhBox: [-6.4, -2, -0.7, 2.4] },
+    narrow: {
+      rhombus: F.shift(RHOMBUS, [4.05, 3.2]), square0: F.shift(SQUARE0, [4.05, 3.2]), rect: F.shift(RECT, [-3.5, -3]),
+      square: F.shift(SQ, [0, -0.3]), box: [-3, -4.9, 3, 5.4], rhBox: [-2.4, 1.2, 3.4, 5.6],
+    },
+    angles: [60, 120],
+  };
+
+  // ---------------------------------------------------------------- the family with 3 to 10 sides
+  F.FAMILY = {
+    ns: [3, 4, 5, 6, 7, 8, 9, 10], r: 1.15, nameDy: -1.5,
+    wide: { centers: [[-4.8, 1.8], [-1.6, 1.8], [1.6, 1.8], [4.8, 1.8], [-4.8, -1.9], [-1.6, -1.9], [1.6, -1.9], [4.8, -1.9]], box: [-6.4, -3.75, 6.4, 3.1] },
+    narrow: { centers: [[-1.6, 6.3], [1.6, 6.3], [-1.6, 2.1], [1.6, 2.1], [-1.6, -2.1], [1.6, -2.1], [-1.6, -6.3], [1.6, -6.3]], box: [-3.3, -8.1, 3.3, 7.6] },
+  };
+  F.MORPH = { box: [-4.4, -4.6, 4.4, 4.1], c: [0, 0], r: 3.5, nameAt: [0, -4.15] };
+
+  // ---------------------------------------------------------------- the proof pentagon ABCDE
+  // O (0, 0), r = 3.2; B at 90°, A at 162°, E at 234°, D at 306°, C at 18°: CH14.verts order (from 90°, counterclockwise)
+  // is B, A, E, D, C. ∠1 = ∠OBC, ∠2 = ∠OCB, ∠3 = ∠OBA, ∠4 = ∠OCD. The apothem OG goes to side DE, G its midpoint.
+  const PR = 3.2;
+  const P = {};
+  [['B', 90], ['A', 162], ['E', 234], ['D', 306], ['C', 18]].forEach(([nm, a]) => { P[nm] = F.polar([0, 0], PR, a).map(r3); });
+  P.O = [0, 0];
+  P.G = F.mid(P.D, P.E).map(r3);
+  F.PENT = {
+    r: PR, P, names: ['B', 'A', 'E', 'D', 'C'], order: ['A', 'B', 'C', 'D', 'E'],
+    box: [-4.4, -3.6, 4.4, 4.05],
+    corner: 108, central: 72, apothem: r3(PR * Math.cos(36 * RAD)),
+  };
+
+  // ---------------------------------------------------------------- your turn: the 4-by-2 rectangle in its circle
+  F.YT = { box: [-3.4, -2.7, 3.4, 2.7], rect: [[-2, -1], [2, -1], [2, 1], [-2, 1]], r: Math.sqrt(5), w: 4, h: 2 };
+
+  // ---------------------------------------------------------------- teaser: a turtle walks two sides of a pentagon
+  F.TEASER = { box: [-5, -4.4, 5, 4.3], at: [-2.25, 3.097], heading: 0, cm: 10, turn: 72 };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = F;
+  else root.FIG = F;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* src/lesson.js */
+// "Regular Polygons": the opening quote, then the beats, written for someone meeting the topic for the first time: every
+// figure is on screen before it is named or asked about, one idea per beat, and a reason after each reveal.
+// Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
+// beats reuse; the first real beat (flakes) resets it, and every new picture starts from a cleared stage, so replaying the
+// beats up to any step rebuilds the same picture. HELD keeps the snowflake guess, which is judged at the end.
+// Colors (figures.js): polygons, sides, circles, points and ticks white; radii gold; the apothem teal; central angles
+// lavender; construction and ghost outlines gray. The learner's guess is yellow and the truth blue; green and red only mean
+// right and wrong. Captions take the colors of what they name (tint), never more than three tinted symbols in a caption.
+(function (root) {
+  const { Label, Text, PathMob, Dot, Arc, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, Transform, Wait } = E;
+  const FIG = root.FIG, K = FIG.K;
+  const { FLAKES, HEX, TRI, QUAD, FAMILY, MORPH, PENT, YT, TEASER } = FIG;
+  const P = PENT.P;
+  const S = {};
+  let HELD = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const live = (m) => m && m.scene;
+  const flat = (ms) => [ms].flat(Infinity).filter(live);
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+    ctx.scene.clear();
+    reset();
+  }
+  const fadeAll = (ms, runTime = 0.5) => { const l = [...new Set(flat(ms))]; return l.length ? FadeOut(l, { runTime }) : Wait(0); };
+  const pad = (ctx) => (ctx.narrow ? 10 : 20);
+  const frameNow = (ctx, region, i) => ctx.frameNow(region, { insets: i || {}, pad: pad(ctx) });
+  const frame = (ctx, region, i, runTime = 0.8) => ctx.frame(region, { insets: i || {}, pad: pad(ctx), runTime });
+  const merge = (...ins) => { const o = {}; for (const i of ins) for (const k in (i || {})) o[k] = (o[k] || 0) + i[k]; return o; };
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const since = (ctx, before) => ctx.scene.mobs.filter((m) => !before.has(m));
+  const pt = (x) => (typeof x === 'function' ? x() : x);
+  const nm = (ctx) => (ctx.narrow ? 15 : 19);
+  const small = (ctx) => (ctx.narrow ? 12 : 15);
+  const lw = (ctx) => (ctx.narrow ? 1.6 : 2);
+  const seg = (p, q, o = {}) => {
+    const m = new PathMob([pt(p), pt(q)], Object.assign({ stroke: K.white, width: 2, z: 7, cap: 'round' }, o));
+    if (typeof p === 'function' || typeof q === 'function') m.addUpdater((mm) => { mm.pts = [pt(p), pt(q)]; });
+    return m;
+  };
+  const dashed = (p, q, o = {}) => seg(p, q, Object.assign({ stroke: K.muted, width: 1.5, dash: '6 5', cap: 'butt', z: 3 }, o));
+  const poly = (pts, o = {}) => new PathMob(pts, Object.assign({ closed: true, stroke: K.white, width: 2, z: 6, join: 'miter' }, o));
+  const fill = (pts, color = K.muted, op = 0.22) => new PathMob(pts, { closed: true, stroke: 'none', width: 0, z: 1, style: { fill: color, fillOpacity: op } });
+  const label = (ctx, s, at, color = K.white, o = {}) => new Label(s, Object.assign({ at, size: o.size || nm(ctx), color, z: 16 }, o));
+  const words = (ctx, s, at, color = K.muted, o = {}) => Text(s, Object.assign({ at, size: o.size || small(ctx), color, z: 16 }, o));
+  const say = (ctx, learn, teach) => { try { ctx.say(learn, teach); } catch (e) { /* the beat changed */ } };
+  async function leave(ctx) {
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+  // a few words in the hud, left-aligned at the top left of the free stage (row k)
+  const tagAt = (ctx, k = 0) => [ctx.insets.left + (ctx.narrow ? 16 : 14) * ctx.uiScale, ctx.insets.top + (16 + 22 * k) * ctx.uiScale];
+  const tagIns = (ctx, rows = 1) => ({ top: Math.ceil((10 + 22 * rows) * ctx.uiScale) });
+  const tag = (ctx, s, color = K.muted, k = 0) => Text(s, { space: 'hud', at: tagAt(ctx, k), align: 'left', size: ctx.narrow ? 14 : 16, color, z: 30 });
+  // a point: a dot with its white name, heading nameDeg from it
+  const point = (ctx, p, name, nameDeg = 225, o = {}) => {
+    const dot = new Dot(pt(p), { r: o.r || 4.5, style: { fill: o.color || K.white, stroke: 'none' }, z: o.z || 20 });
+    const off = (o.gap || 15) * ctx.uiScale, a = nameDeg * Math.PI / 180;
+    const lab = name ? label(ctx, CH8.nameTex(name), p, K.white, { dx: Math.cos(a) * off, dy: -Math.sin(a) * off, z: 21 }) : null;
+    return { dot, lab, mobs: [dot, ...(lab ? [lab] : [])], show: (rt = 0.5) => AnimGroup([FadeIn(dot, { runTime: rt }), ...(lab ? [Write(lab, { runTime: rt })] : [])]) };
+  };
+  const arcMobs = (a) => (a ? [a, a.parts && a.parts.wedge, a.parts && a.parts.label].filter(Boolean) : []);
+  // an angle mark at v from the direction of p to the direction of q (the short way), white unless told
+  const mark = (ctx, v, p, q, o = {}) => AN.arc(ctx.scene, v, p, q, Object.assign({ rpx: ctx.narrow ? 20 : 26, color: K.white, width: 1.8, label: '', size: ctx.narrow ? 13 : 16, labelGap: ctx.narrow ? 9 : 12, z: 12 }, o));
+  const ticks = (ctx, p, q, n = 1, o = {}) => CH5.ticks(ctx.scene, p, q, n, Object.assign({ len: ctx.narrow ? 9 : 11, z: 14 }, o));
+  const truthBox = (b) => new PathMob([[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]], { closed: true, stroke: K.truth, width: 2.5, z: 15, join: 'miter' });
+  const deg = (d) => `${d}^{\\circ}`;
+  const rm = (s) => `\\mathrm{${s}}`;
+  // move a point's name to heading a (degrees), keeping its distance
+  const nameTo = (ctx, p, a, gap = 21) => { if (!p || !p.lab) return; const off = gap * ctx.uiScale, r = a * Math.PI / 180; p.lab.dx = Math.cos(r) * off; p.lab.dy = -Math.sin(r) * off; };
+  // the ring of five central-angle marks: small enough for O's name to sit outside it
+  const cRpx = (ctx) => (ctx.narrow ? 18 : 22);
+  const nameOf = (n) => CH14.name(n) || `regular ${n}-gon`;
+
+  // ---------------------------------------------------------------- caption colors
+  let TINTED = new Set();
+  function tints(ctx, list) {
+    const keep = new Set(list.map(([p]) => p));
+    const rm = [...TINTED].filter((p) => !keep.has(p)).map((p) => [p, null]);
+    TINTED = keep;
+    ctx.tint([...rm, ...list]);
+  }
+
+  // ================================================================== the snowflakes
+  const FL = (ctx) => (ctx.narrow ? FLAKES.narrow : FLAKES.wide);
+  const flakeMobs = (ctx, design, c, o = {}) => FIG.flake(design, c).map((p) => {
+    const m = new PathMob(p.pts, { closed: !!p.closed, stroke: K.white, width: p.part === 'branch' ? lw(ctx) * 0.8 : lw(ctx), z: 4, join: 'round' });
+    m.part = p.part;
+    if (o.opacity != null) m.set({ opacity: o.opacity });
+    return m;
+  });
+  const drawFlake = (ms, rt = 1) => Succession([
+    LaggedStart(ms.filter((m) => m.part !== 'branch').map((m) => Create(m, { runTime: 0.5 * rt })), { lagRatio: 0.12 }),
+    LaggedStart(ms.filter((m) => m.part === 'branch').map((m) => Create(m, { runTime: 0.35 * rt })), { lagRatio: 0.05 }),
+  ]);
+  // the hexagon through the middle flake's tips
+  // the hexagon's frame: on a phone a tighter box, so the figure is not tiny
+  const hexBox = (ctx) => (ctx.narrow ? [-4.1, -4.25, 4.1, 3.9] : HEX.box);
+  const hexSides = (ctx) => HEX.tips.map((p, i) => seg(p, HEX.tips[(i + 1) % 6], { width: 2.5, z: 8 }));
+
+  beat('flakes', {
+    learn: 'A Vermont farmer photographed snowflakes through a microscope for many winters. No two look alike, yet they share a shape.',
+    teach: 'Snowflakes from a farmer’s photographs.',
+    ask: 'What do these snowflakes have in common?',
+    answer: 'Each has six arms. Joining the tips of the arms gives a six-sided figure whose sides are all equal and whose angles are all equal.',
+  }, async (ctx) => {
+    reset();
+    HELD = {};
+    TINTED = new Set();
+    ctx.say();
+    const L = FL(ctx);
+    frameNow(ctx, L.box);
+    S.flakes = FLAKES.designs.map((d, i) => flakeMobs(ctx, d, L.centers[i]));
+    S.note = words(ctx, FLAKES.note, L.note, K.muted, { width: ctx.narrow ? 240 : null, size: ctx.narrow ? 12 : 14 });
+    await ctx.play(LaggedStart(S.flakes.map((ms) => drawFlake(ms)), { lagRatio: 0.45 }));
+    await ctx.play(Write(S.note, { runTime: 0.8 }));
+  });
+
+  beat('hexagon', {
+    learn: 'Join the six tips of a flake in order and you get a *hexagon*, a polygon with six sides. Every flake we drew makes one.',
+    teach: 'Join the tips: a hexagon.',
+    ask: 'What figure do the tips of a flake make?',
+    answer: 'A hexagon: a polygon with six sides and six corners.',
+  }, async (ctx) => {
+    ctx.say();
+    const side = [...S.flakes[0], ...S.flakes[2], S.note];
+    await ctx.play(AnimGroup([fadeAll(side, 0.5), frame(ctx, hexBox(ctx), {}, 1)]));
+    S.flake = S.flakes[1];
+    S.flakes = null; S.note = null;
+    S.hex = hexSides(ctx);
+    await ctx.play(LaggedStart(S.hex.map((m) => Create(m, { runTime: 0.4 })), { lagRatio: 0.9 }));
+    S.hexWord = words(ctx, 'hexagon', [0, -3.75], K.white, { size: ctx.narrow ? 14 : 17 });
+    await ctx.play(Write(S.hexWord, { runTime: 0.6 }));
+  });
+
+  // ================================================================== the held guess: one circle through the six tips?
+  const CQ_ITEMS = [{ id: 'all', text: 'Yes, one circle through all six' }, { id: 'some', text: 'One circle can catch only some' }, { id: 'none', text: 'No circle fits it at all' }];
+  beat('circle-q', {
+    learn: 'Could one circle pass through all six tips of this flake? Tap a box below. Your guess is kept, and we come back to it at the end.',
+    teach: 'Tap a box under the flake: one circle?',
+    ask: 'Could a single circle pass through all six tips of the flake?',
+    answer: 'Yes. The flake’s hexagon is regular, and the lesson proves that one circle passes through all the corners of any regular polygon (answered at the end).',
+  }, async (ctx) => {
+    ctx.say();
+    S.q = words(ctx, '?', [3.55, 2.55], K.muted, { size: ctx.narrow ? 22 : 28 }); // outside the hexagon, clear of the flake's arms
+    await ctx.play(AnimGroup([fadeAll([S.hexWord], 0.4), FadeIn(S.q, { runTime: 0.5 })]));
+    S.hexWord = null;
+    const before = new Set(ctx.scene.mobs);
+    const w = options(ctx, CQ_ITEMS, { layout: ctx.narrow ? 'column' : 'auto' });
+    await ctx.play(frame(ctx, hexBox(ctx), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'all' });
+    HELD.circle = g;
+    say(ctx, 'Your guess is saved. To answer it, we first look closely at what makes this hexagon special.', 'Guess saved; we come back to it at the end.');
+    S.opts = since(ctx, before);
+    // the question mark stays as the open question; a slow pulse marks it as held
+    await ctx.play(Succession([Indicate(S.q, { scale: 1.7, runTime: 1.2 }), Wait(0.8)]));
+  });
+
+  // ================================================================== equal sides, equal angles
+  const SA_SAY = {
+    both: 'Both. The ticks show six equal sides of 3, and the arcs show six equal angles of 120°.',
+    sides: 'The sides are equal, and so are the angles: each one measures 120°. Look at the arcs at the corners.',
+    angles: 'The angles are equal, each 120°, and so are the sides: each one measures 3. Look at the ticks on the sides.',
+  };
+  beat('sides-angles', {
+    learn: 'Look at the hexagon’s six sides and six angles. What do they have in common? Tap a box below.',
+    teach: 'Tap the box naming what is equal.',
+    ask: 'What do the six sides and the six angles of the flake’s hexagon have in common?',
+    answer: 'Both: the six sides are equal (each 3) and the six angles are equal (each 120°).',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([fadeAll([...S.opts, S.q], 0.4), ...S.flake.map((m) => Transform(m, { stroke: K.muted, opacity: 0.45 }, { runTime: 0.6 }))]));
+    S.opts = null; S.q = null;
+    const before = new Set(ctx.scene.mobs);
+    const w = options(ctx, [{ id: 'sides', text: 'The six sides are equal' }, { id: 'angles', text: 'The six angles are equal' }, { id: 'both', text: 'Sides equal and angles equal' }],
+      { layout: ctx.narrow ? 'column' : 'auto' });
+    await ctx.play(frame(ctx, hexBox(ctx), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'both' });
+    say(ctx, SA_SAY[g] || SA_SAY.both, 'Equal sides, equal angles.');
+    await ctx.play(w.reveal('both'));
+    S.opts = since(ctx, before);
+    const T = HEX.tips;
+    S.hexTicks = T.map((p, i) => ticks(ctx, p, T[(i + 1) % 6], 1));
+    S.hexLens = [0, 3].map((i) => {
+      const m = FIG.mid(T[i], T[(i + 1) % 6]), d = Math.hypot(m[0], m[1]), off = ctx.narrow ? 0.55 : 0.45;
+      return label(ctx, '3', [m[0] * (1 + off / d), m[1] * (1 + off / d)], K.white, { size: ctx.narrow ? 14 : 17 });
+    });
+    S.hexArcs = T.map((p, i) => mark(ctx, p, T[(i + 5) % 6], T[(i + 1) % 6], { label: deg(120) }));
+    await ctx.play(LaggedStart(S.hexTicks.map((t) => t.show()), { lagRatio: 0.2 }));
+    await ctx.play(AnimGroup(S.hexLens.map((l) => Write(l, { runTime: 0.5 }))));
+    await ctx.play(LaggedStart(S.hexArcs.map((a) => a.show({ runTime: 0.5 })), { lagRatio: 0.2 }));
+  });
+
+  // ================================================================== convex
+  beat('convex', {
+    learn: 'It is also *convex*, as in the lesson on polygons: stretch any side into a line, and the whole hexagon stays on one side of it.',
+    teach: 'Convex: no side’s line cuts it.',
+    ask: 'Is the flake’s hexagon convex, and how can we tell?',
+    answer: 'Yes. The line through any one of its sides leaves the whole hexagon on one side of it: no side’s line cuts through it.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([fadeAll(S.opts, 0.4), frame(ctx, hexBox(ctx), {}, 0.6)]));
+    S.opts = null;
+    const T = HEX.tips;
+    for (const i of [0, 2, 4]) {
+      const a = T[i], b = T[(i + 1) % 6], d = [b[0] - a[0], b[1] - a[1]], L = Math.hypot(d[0], d[1]), u = [d[0] / L, d[1] / L];
+      const ln = dashed([a[0] - u[0] * 4, a[1] - u[1] * 4], [b[0] + u[0] * 4, b[1] + u[1] * 4], { z: 2 });
+      await ctx.play(Create(ln, { runTime: 0.6 }));
+      await ctx.play(Indicate(S.hex, { scale: 1.03, runTime: 0.5 }));
+      await ctx.play(FadeOut(ln, { runTime: 0.3 }));
+    }
+  });
+
+  // ================================================================== the definition
+  beat('regular', {
+    learn: 'Polygons like this are called *regular*: convex, equilateral (all sides equal) and equiangular (all angles equal).',
+    teach: 'Regular: convex, equal sides, equal angles.',
+    ask: 'What is a regular polygon?',
+    answer: 'It is convex, with all its sides equal (equilateral) and all its angles equal (equiangular). The flake’s hexagon is one.',
+  }, async (ctx) => {
+    ctx.say();
+    const card = (S.card = CH8.card(ctx.scene, { title: 'Regular polygon', text: 'A *regular polygon* is convex, and it is equilateral and equiangular: all its sides equal, all its angles equal.' }));
+    await ctx.play(frame(ctx, hexBox(ctx), card.inset(), 0.8));
+    await ctx.play(card.show());
+  });
+
+  // ================================================================== triangles: one brings the other
+  beat('triangles', {
+    learn: 'In a triangle, equal sides bring equal angles, and back (Isosceles Triangle Theorem). A triangle is always convex: equilateral is regular.',
+    teach: 'Equilateral triangles are regular.',
+    ask: 'Is every equilateral triangle regular?',
+    answer: 'Yes. By the corollaries of the Isosceles Triangle Theorem, an equilateral triangle is also equiangular (each angle 60°), and a triangle is always convex.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    frameNow(ctx, TRI.box);
+    const T = TRI.pts;
+    S.tri = poly(T, { width: lw(ctx) });
+    S.triTicks = T.map((p, i) => ticks(ctx, p, T[(i + 1) % 3], 1));
+    S.triArcs = T.map((p, i) => mark(ctx, p, T[(i + 2) % 3], T[(i + 1) % 3], { label: deg(60) }));
+    await ctx.play(Create(S.tri, { runTime: 1 }));
+    await ctx.play(LaggedStart(S.triTicks.map((t) => t.show()), { lagRatio: 0.3 }));
+    await ctx.play(LaggedStart(S.triArcs.map((a) => a.show({ runTime: 0.5 })), { lagRatio: 0.3 }));
+  });
+
+  // ================================================================== four sides: the rhombus
+  const QL = (ctx) => (ctx.narrow ? QUAD.narrow : QUAD.wide);
+  const FQ_SAY = {
+    no: 'Right. This rhombus has four sides of 3, but two angles of 60° and two of 120°. Equilateral, not equiangular.',
+    yes: 'This rhombus has four sides of 3, yet its angles are 60° and 120°. Equal sides did not force equal angles.',
+  };
+  beat('four-q', {
+    learn: 'Now four sides. If a quadrilateral’s four sides are equal, must its four angles be equal too? Tap a box below.',
+    teach: 'Tap Yes or No: equal angles too?',
+    ask: 'If a quadrilateral has four equal sides, must its four angles be equal too?',
+    answer: 'No. A rhombus with sides of 3 can have two angles of 60° and two of 120°: equilateral but not equiangular.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    const L = QL(ctx);
+    frameNow(ctx, L.rhBox);
+    // a gray dashed outline with four equal sides stands for "any quadrilateral with four equal sides"
+    const Q0 = L.square0;
+    S.quad = poly(Q0, { stroke: K.muted, width: 1.8, dash: '7 5' });
+    S.qTicks = Q0.map((p, i) => ticks(ctx, p, Q0[(i + 1) % 4], 1, { color: K.muted }));
+    const c = FIG.mid(Q0[0], Q0[2]);
+    S.qMark = words(ctx, '?', c, K.muted, { size: ctx.narrow ? 22 : 28 });
+    await ctx.play(Create(S.quad, { runTime: 1 }));
+    await ctx.play(AnimGroup([...S.qTicks.map((t) => t.show()), FadeIn(S.qMark, { runTime: 0.4 })]));
+    const before = new Set(ctx.scene.mobs);
+    const w = options(ctx, [{ id: 'yes', text: 'Yes, the angles must be equal' }, { id: 'no', text: 'No, the angles can differ' }]);
+    await ctx.play(frame(ctx, L.rhBox, { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'no' });
+    say(ctx, FQ_SAY[g] || FQ_SAY.no, 'A rhombus: equal sides, unequal angles.');
+    await ctx.play(w.reveal('no'));
+    S.opts = since(ctx, before);
+    // the "?" outline goes; a still rhombus with four sides of 3 is drawn in its place
+    await ctx.play(fadeAll([S.quad, ...S.qTicks.flatMap((t) => t.mobs), S.qMark], 0.4));
+    S.qMark = null;
+    const R = L.rhombus;
+    S.quad = poly(R, { width: lw(ctx) });
+    S.qTicks = R.map((p, i) => ticks(ctx, p, R[(i + 1) % 4], 1));
+    await ctx.play(Create(S.quad, { runTime: 0.9 }));
+    await ctx.play(AnimGroup(S.qTicks.map((t) => t.show())));
+    // the 120° corners are only 1.5 apart across the short diagonal: their labels sit close in, near their own corners
+    S.qArcs = R.map((p, i) => mark(ctx, p, R[(i + 3) % 4], R[(i + 1) % 4], i % 2 ? { label: deg(120), rpx: ctx.narrow ? 13 : 17, labelGap: ctx.narrow ? 4 : 6 } : { label: deg(60) }));
+    S.qLens = [0, 2].map((i) => {
+      const m = FIG.mid(R[i], R[(i + 1) % 4]), ctr = FIG.mid(R[0], R[2]), d = FIG.dist(m, ctr), off = 0.45;
+      return label(ctx, '3', [m[0] + (m[0] - ctr[0]) * off / d, m[1] + (m[1] - ctr[1]) * off / d], K.white, { size: ctx.narrow ? 14 : 17 });
+    });
+    await ctx.play(AnimGroup([...S.qArcs.map((a) => a.show({ runTime: 0.5 })), ...S.qLens.map((l) => Write(l, { runTime: 0.5 }))]));
+  });
+
+  beat('rectangle', {
+    learn: 'And back: this rectangle’s four angles are equal, but its sides are 4 and 2. Equal sides and equal angles together make a square.',
+    teach: 'Rectangle: no. Square: regular.',
+    ask: 'Must an equiangular quadrilateral be regular? Which quadrilaterals are regular?',
+    answer: 'No: a 4-by-2 rectangle has four right angles but unequal sides. Only a square is both equilateral and equiangular, so the regular quadrilaterals are the squares.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = QL(ctx);
+    await ctx.play(AnimGroup([fadeAll(S.opts, 0.4), frame(ctx, L.box, {}, 0.9)]));
+    S.opts = null;
+    const Rc = L.rect;
+    S.rect = poly(Rc, { width: lw(ctx) });
+    S.rArcs = Rc.map((p, i) => mark(ctx, p, Rc[(i + 3) % 4], Rc[(i + 1) % 4], { rpx: ctx.narrow ? 11 : 13, width: 1.5 }));
+    const below = FIG.mid(Rc[0], Rc[1]), right = FIG.mid(Rc[1], Rc[2]);
+    S.rLens = [label(ctx, '4', [below[0], below[1] - 0.4], K.white, { size: ctx.narrow ? 14 : 17 }), label(ctx, '2', [right[0] + 0.35, right[1]], K.white, { size: ctx.narrow ? 14 : 17 })];
+    await ctx.play(Create(S.rect, { runTime: 0.9 }));
+    await ctx.play(AnimGroup([...S.rArcs.map((a) => a.show({ runTime: 0.4 })), ...S.rLens.map((l) => Write(l, { runTime: 0.5 }))]));
+    const Sq = L.square;
+    S.sq = poly(Sq, { width: lw(ctx) });
+    S.sqTicks = Sq.map((p, i) => ticks(ctx, p, Sq[(i + 1) % 4], 1, { len: ctx.narrow ? 7 : 9 }));
+    S.sqArcs = Sq.map((p, i) => mark(ctx, p, Sq[(i + 3) % 4], Sq[(i + 1) % 4], { rpx: ctx.narrow ? 8 : 10, width: 1.5 }));
+    S.sqWord = words(ctx, 'regular', [FIG.mid(Sq[0], Sq[1])[0], Sq[0][1] - 0.45], K.white, { size: ctx.narrow ? 13 : 16 });
+    await ctx.play(Create(S.sq, { runTime: 0.7 }));
+    await ctx.play(AnimGroup([...S.sqTicks.map((t) => t.show()), ...S.sqArcs.map((a) => a.show({ runTime: 0.4 })), Write(S.sqWord, { runTime: 0.5 })]));
+  });
+
+  // ================================================================== the family with 3 to 10 sides
+  const FAM = (ctx) => (ctx.narrow ? FAMILY.narrow : FAMILY.wide);
+  beat('family', {
+    learn: 'Regular polygons with 3 to 10 sides. New names: a *heptagon* has 7 sides, an *octagon* 8, a *nonagon* 9 and a *decagon* 10.',
+    teach: 'Regular polygons with 3 to 10 sides.',
+    ask: 'What are regular polygons with 7, 8, 9 and 10 sides called?',
+    answer: 'A regular heptagon (7 sides), a regular octagon (8), a regular nonagon (9) and a regular decagon (10). With 3 and 4 sides they are the equilateral triangle and the square.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const L = FAM(ctx);
+    frameNow(ctx, L.box);
+    S.fam = FAMILY.ns.map((n, i) => {
+      const c = L.centers[i];
+      const ng = CH14.ngon(ctx.scene, { c, r: FAMILY.r, n, width: lw(ctx), z: 4 });
+      const lab = words(ctx, CH14.name(n), [c[0], c[1] + FAMILY.nameDy], K.white, { size: ctx.narrow ? 11 : 14 });
+      return { ng, lab };
+    });
+    await ctx.play(LaggedStart(S.fam.map((f) => AnimGroup([f.ng.show({ runTime: 0.7 }), Write(f.lab, { runTime: 0.5 })])), { lagRatio: 0.35 }));
+  });
+
+  // ================================================================== more sides: toward a circle
+  const MS_DONE = 'More and more like a circle. That is no accident: as we prove next, one circle passes through all the corners of any regular polygon.';
+  const MS_DONE_T = 'It comes closer and closer to a circle.';
+  const MS_STOPS = [3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 20, 24];
+  beat('more-sides', {
+    learn: 'Slide the white dot to give the polygon more sides. As the number of sides grows, what does it start to look like?',
+    teach: 'Slide the white dot along the scale below.',
+    ask: 'As a regular polygon gets more and more sides, what does it start to look like?',
+    answer: 'A circle. This is no accident: one circle passes through all the corners of every regular polygon, as the lesson proves next.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeAll(S.fam.slice(1).flatMap((f) => [...f.ng.mobs, f.lab]).concat([S.fam[0].lab]), 0.5));
+    const tri0 = S.fam[0].ng;
+    S.fam = null;
+    const st = ctx.store;
+    const sl = (S.slider = CH14.slider(ctx.scene, { id: 'n', values: MS_STOPS, start: 3, label: 'Slide to choose the number of sides n' }));
+    const ng = (S.ng = CH14.ngon(ctx.scene, { c: MORPH.c, r: MORPH.r, n: 3, width: lw(ctx), z: 4 }));
+    S.nName = words(ctx, nameOf(3), MORPH.nameAt, K.white, { size: ctx.narrow ? 14 : 17 });
+    S.count = tag(ctx, 'goal: reach 24 sides', K.muted, 0);
+    const ins = merge(sl.inset(), tagIns(ctx, 1));
+    await ctx.play(AnimGroup([FadeOut(tri0.mobs, { runTime: 0.6 }), frame(ctx, MORPH.box, ins, 0.9)]));
+    await ctx.play(ng.show({ runTime: 0.8 }));
+    await ctx.play(AnimGroup([sl.show(), Write(S.nName, { runTime: 0.5 }), Write(S.count, { runTime: 0.5 })]));
+    if (ctx.rebuilding) {
+      const v = st.n || 24;
+      ng.setN(v); sl.setDraft(v); sl.lock();
+      S.nName.setContent(nameOf(v)); S.count.setContent('24 sides reached');
+      say(ctx, MS_DONE, MS_DONE_T);
+      return;
+    }
+    let reached = false;
+    sl.on(({ value }) => {
+      st.n = value;
+      ctx.scene.play(ng.toN(value));
+      S.nName.setContent(nameOf(value));
+      if (value === 24 && !reached) { reached = true; S.count.setContent('24 sides reached'); say(ctx, MS_DONE, MS_DONE_T); }
+      ctx.poke();
+    });
+    await ctx.explore({ done: () => reached });
+    sl.lock();
+    await leave(ctx);
+  });
+
+  // ================================================================== the proof: one circle through the corners
+  // the pentagon ABCDE, its corner dots, and the point O at its center
+  function proofPent(ctx) {
+    const ng = CH14.ngon(ctx.scene, { c: [0, 0], r: PENT.r, n: 5, names: PENT.names, size: nm(ctx), nameGap: ctx.narrow ? 10 : 13, width: lw(ctx), z: 4 });
+    const dots = PENT.order.map((n) => new Dot(P[n], { r: 4, style: { fill: K.white, stroke: 'none' }, z: 18 }));
+    return { ng, dots };
+  }
+  const corner = (n) => S.pent.dots[PENT.order.indexOf(n)];
+  const PB = PENT.box;
+  const pb = (ctx) => (ctx.narrow ? [-3.85, -3.45, 3.85, 3.9] : PB); // on a phone, a tighter box: a bigger pentagon
+  beat('need', {
+    learn: 'Take a regular pentagon ABCDE. We want to prove it is *cyclic*, as in the lesson on concyclic points: one circle passes through all its corners.',
+    teach: 'Goal: one circle through every corner.',
+    ask: 'What does it mean to prove the regular pentagon is cyclic?',
+    answer: 'To show that one circle passes through all five of its corners.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    const ng = S.ng;
+    await ctx.play(AnimGroup([fadeAll([...S.slider.mobs, S.nName, S.count], 0.5), frame(ctx, pb(ctx), {}, 0.8)]));
+    S.slider = null; S.nName = null; S.count = null;
+    await ctx.play(ng.toN(5, { runTime: 0.8 }));
+    await ctx.play(ng.toR(PENT.r, { runTime: 0.6 }));
+    S.pent = proofPent(ctx);
+    await ctx.play(S.pent.ng.show({ runTime: 0 }));
+    ctx.scene.remove(...ng.mobs);
+    S.ng = null;
+    await ctx.play(AnimGroup([FadeIn(S.pent.dots, { runTime: 0.4 }), ...S.pent.ng.parts('name').map((m) => Write(m, { runTime: 0.5 }))]));
+  });
+
+  const ID_SAY = {
+    od: 'Yes. A circle is every point one radius from its center, so if OD = OA, then D is on the circle.',
+    right: 'A right angle at D would not put D on the circle. What does: D exactly one radius from O, that is, OD = OA.',
+    look: 'A drawing can be off by a hair. What settles it: a circle is every point one radius from O, so we need OD = OA.',
+  };
+  beat('idea', {
+    learn: 'Any three corners lie on a circle (the Circumcircle Theorem): here A, B and C, center O. How could we show that D does too?',
+    teach: 'Tap a plan for putting D on the circle.',
+    ask: 'The circle through A, B and C has center O. How could we show that D lies on it too?',
+    answer: 'Show that OD equals the radius OA: a circle is the set of points one radius from its center, so OD = OA puts D on the circle.',
+  }, async (ctx) => {
+    ctx.say();
+    S.circle = new Arc([0, 0], PENT.r, 162, 522, { n: 180, stroke: K.white, width: 1.5, z: 2 });
+    S.O = point(ctx, P.O, 'O', 342, { gap: 21 });
+    await ctx.play(Create(S.circle, { runTime: 1.2 }));
+    await ctx.play(S.O.show());
+    await ctx.play(Indicate([corner('D'), corner('E')], { scale: 2.4, runTime: 0.9 }));
+    // the segments the boxes name, drawn faint first: OA (a radius) and OD
+    S.rad = { A: dashed(P.O, P.A, { width: 2, z: 8 }) };
+    S.od = dashed(P.O, P.D, { width: 2, z: 8 });
+    await ctx.play(AnimGroup([Create(S.rad.A, { runTime: 0.6 }), Create(S.od, { runTime: 0.6 })]));
+    const before = new Set(ctx.scene.mobs);
+    const w = options(ctx, [{ id: 'od', text: 'Show that OD equals the radius OA' }, { id: 'right', text: 'Show that ∠ODC is a right angle' },
+      { id: 'look', text: 'Trust how it looks in the drawing' }], { layout: ctx.narrow ? 'column' : 'auto' });
+    await ctx.play(frame(ctx, pb(ctx), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'od' });
+    say(ctx, ID_SAY[g] || ID_SAY.od, 'Prove OD = OA.');
+    await ctx.play(w.reveal('od'));
+    S.opts = since(ctx, before);
+    const m = FIG.mid(P.O, P.D);
+    S.odQ = words(ctx, '?', [m[0] + 0.35, m[1] + 0.2], K.muted, { size: ctx.narrow ? 16 : 20 });
+    // OA is a radius: it turns gold and solid; OD keeps its dash and gets a "?"
+    await ctx.play(Transform(S.rad.A, { stroke: K.gold, width: 2.5 }, { runTime: 0.6 }));
+    S.rad.A.set({ dash: null });
+    await ctx.play(FadeIn(S.odQ, { runTime: 0.4 }));
+  });
+
+  // the equations beside the figure (right on a wide stage, on top on a narrow one)
+  const eqsAt = (ctx) => CH8.eqs(ctx.scene, { place: ctx.narrow ? 'top' : 'right', width: ctx.narrow ? 260 : 300, size: ctx.narrow ? 15 : 19 });
+  const pentFrame = (ctx, rt = 0.6) => frame(ctx, pb(ctx), S.eq ? S.eq.inset() : {}, rt);
+  // the sliding n-gon has no names or circle, so on a phone its box hugs it: the central-angle label stays inside
+  const ngBox = (ctx) => { const e = PENT.r + 0.35; return ctx.narrow ? [-e, -e, e, e] : PB; };
+
+  // why two triangles: OD and OA are sides of △OCD and △OBA
+  beat('two-triangles', {
+    learn: 'OD is a side of △OCD, and OA is a side of △OBA. If we can prove those two triangles congruent, then OD = OA.',
+    teach: 'Congruent triangles give OD = OA.',
+    ask: 'How could two triangles help us show that OD = OA?',
+    answer: 'OD is a side of △OCD and OA the matching side of △OBA. If the two triangles are congruent, their corresponding sides are equal, so OD = OA.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeAll(S.opts, 0.4));
+    S.opts = null;
+    S.fOBA = fill([P.O, P.B, P.A], K.muted, 0.16);
+    S.fOCD = fill([P.O, P.C, P.D], K.muted, 0.16);
+    await ctx.play(pentFrame(ctx, 0.6));
+    await ctx.play(FadeIn(S.fOCD, { runTime: 0.5 }));
+    await ctx.play(Indicate(S.od, { scale: 1.06, runTime: 0.6 }));
+    await ctx.play(FadeIn(S.fOBA, { runTime: 0.5 }));
+    await ctx.play(Indicate(S.rad.A, { scale: 1.06, runTime: 0.6 }));
+  });
+
+  beat('circle-abc', {
+    learn: 'Start with what we know. Draw the radii to B and C. Every radius of one circle has the same length, so these three are equal.',
+    teach: 'Radii, so OA = OB = OC.',
+    ask: 'Why are OA, OB and OC equal?',
+    answer: 'They are radii of the circle through A, B and C, and every radius of a circle has the same length.',
+  }, async (ctx) => {
+    tints(ctx, [['radii', K.gold, 'text'], ['radius', K.gold, 'text']]);
+    ctx.say();
+    S.rad.B = seg(P.O, P.B, { stroke: K.gold, width: 2.5, z: 8 });
+    S.rad.C = seg(P.O, P.C, { stroke: K.gold, width: 2.5, z: 8 });
+    const q = (S.eq = eqsAt(ctx));
+    q.add('r', `${rm('OA')} = ${rm('OB')} = ${rm('OC')}`);
+    await ctx.play(pentFrame(ctx, 0.7));
+    await ctx.play(LaggedStart([Create(S.rad.B, { runTime: 0.6 }), Create(S.rad.C, { runTime: 0.6 })], { lagRatio: 0.5 }));
+    await ctx.play(Indicate([S.rad.A, S.rad.B, S.rad.C], { scale: 1.05, runTime: 0.7 }));
+    await ctx.play(q.show(['r']));
+  });
+
+  beat('isosceles', {
+    learn: 'Now the angles at B and C. In △OBC, OB = OC, so the angles opposite them are equal: ∡1 = ∡2, by the Isosceles Triangle Theorem.',
+    teach: 'OB = OC, so ∡1 = ∡2.',
+    ask: 'Why is ∡1 = ∡2?',
+    answer: 'In △OBC the sides OB and OC are equal radii, and by the Isosceles Triangle Theorem the angles opposite them, ∠1 at B and ∠2 at C, are equal.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    await ctx.play(fadeAll([S.fOBA, S.fOCD], 0.4));
+    S.fOBA = S.fOCD = null;
+    S.fOBC = fill([P.O, P.B, P.C]);
+    S.a1 = mark(ctx, P.B, P.O, P.C, { label: '1' });
+    S.a2 = mark(ctx, P.C, P.B, P.O, { label: '2' });
+    S.eq.add('eq12', '\\measuredangle 1 = \\measuredangle 2');
+    await ctx.play(pentFrame(ctx, 0.5));
+    await ctx.play(FadeIn(S.fOBC, { runTime: 0.6 }));
+    await ctx.play(AnimGroup([S.a1.show({ runTime: 0.5 }), S.a2.show({ runTime: 0.5 })]));
+    await ctx.play(S.eq.show(['eq12']));
+  });
+
+  beat('subtract', {
+    learn: 'A regular pentagon is equiangular, so ∡ABC = ∡BCD. Take the equal angles ∡1 and ∡2 away from both sides.',
+    teach: 'Subtract ∡1 and ∡2 from equal angles.',
+    ask: 'Why is ∡ABC − ∡1 = ∡BCD − ∡2?',
+    answer: '∡ABC = ∡BCD because a regular polygon is equiangular, and ∡1 = ∡2; subtracting equals from equals leaves equals (the subtraction property of equality).',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(FadeOut(S.fOBC, { runTime: 0.4 }));
+    S.fOBC = null;
+    S.wB = mark(ctx, P.B, P.A, P.C, { rpx: ctx.narrow ? 42 : 56, width: 1.5 });
+    S.wC = mark(ctx, P.C, P.B, P.D, { rpx: ctx.narrow ? 42 : 56, width: 1.5 });
+    S.eq.add('big', `\\measuredangle ${rm('ABC')} = \\measuredangle ${rm('BCD')}`);
+    await ctx.play(pentFrame(ctx, 0.5));
+    await ctx.play(AnimGroup([S.wB.show({ runTime: 0.6 }), S.wC.show({ runTime: 0.6 })]));
+    await ctx.play(S.eq.show(['big']));
+    await ctx.wait(0.3);
+    await ctx.play(S.eq.morph('big', `\\measuredangle ${rm('ABC')} - \\measuredangle 1 = \\measuredangle ${rm('BCD')} - \\measuredangle 2`, { extra: ['eq12'], runTime: 1.3 }));
+  });
+
+  beat('three-four', {
+    learn: 'What is left at B is ∡3, between OB and BA; what is left at C is ∡4, between OC and CD. So ∡3 = ∡4.',
+    teach: 'What is left is equal: ∡3 = ∡4.',
+    ask: 'What is left of ∠ABC after ∠1 is taken away, and of ∠BCD after ∠2?',
+    answer: 'At B, ∠3 = ∠OBA is left; at C, ∠4 = ∠OCD. Since the differences are equal, ∡3 = ∡4.',
+  }, async (ctx) => {
+    ctx.say();
+    S.a3 = mark(ctx, P.B, P.A, P.O, { label: '3' });
+    S.a3b = mark(ctx, P.B, P.A, P.O, { rpx: (ctx.narrow ? 20 : 26) + 5 });
+    S.a4 = mark(ctx, P.C, P.O, P.D, { label: '4' });
+    S.a4b = mark(ctx, P.C, P.O, P.D, { rpx: (ctx.narrow ? 20 : 26) + 5 });
+    await ctx.play(AnimGroup([fadeAll([...arcMobs(S.wB), ...arcMobs(S.wC)], 0.5), S.eq.morph('big', '\\measuredangle 3 = \\measuredangle 4', { runTime: 1.2 })]));
+    S.wB = null; S.wC = null;
+    await ctx.play(AnimGroup([S.a3.show({ runTime: 0.5 }), S.a3b.show({ runTime: 0.5 }), S.a4.show({ runTime: 0.5 }), S.a4b.show({ runTime: 0.5 })]));
+    await ctx.play(Indicate([...arcMobs(S.a3), S.a3b, ...arcMobs(S.a4), S.a4b], { scale: 1.2, runTime: 0.8 }));
+  });
+
+  const SAS_SAY = {
+    sas: 'Yes: OB = OC, ∡3 = ∡4 and BA = CD, two sides and the angle between them. So △OBA ≅ △OCD by S.A.S.',
+    sss: 'S.S.S. needs OD = OA, which is what we want to prove. We do have two sides and the angle between them: S.A.S.',
+    none: 'We have enough: OB = OC, ∡3 = ∡4 and BA = CD, two sides and the angle between them. So △OBA ≅ △OCD by S.A.S.',
+  };
+  beat('sas', {
+    learn: 'And AB = CD, since a regular pentagon is equilateral. What can we now prove about △OBA and △OCD? Tap a box below.',
+    teach: 'Tap the box that says what the marks prove.',
+    ask: 'With OB = OC, ∡3 = ∡4 and AB = CD, what can we prove about △OBA and △OCD?',
+    answer: '△OBA ≅ △OCD by S.A.S.: two sides (OB and BA, OC and CD) and the angle between them (∠3, ∠4) are equal. S.S.S. would need OA = OD, which is what we are trying to prove.',
+  }, async (ctx) => {
+    ctx.say();
+    S.fOBA = fill([P.O, P.B, P.A]);
+    S.fOCD = fill([P.O, P.C, P.D]);
+    S.tAB = ticks(ctx, P.A, P.B, 1);
+    S.tCD = ticks(ctx, P.C, P.D, 1);
+    await ctx.play(AnimGroup([FadeIn([S.fOBA, S.fOCD], { runTime: 0.6 }), S.tAB.show(), S.tCD.show()]));
+    const before = new Set(ctx.scene.mobs);
+    const w = options(ctx, [{ id: 'sas', text: '△OBA ≅ △OCD, by S.A.S.' }, { id: 'sss', text: '△OBA ≅ △OCD, by S.S.S.' }, { id: 'none', text: 'Nothing yet' }],
+      { layout: ctx.narrow ? 'column' : 'auto' });
+    await ctx.play(frame(ctx, pb(ctx), merge(S.eq.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'sas' });
+    say(ctx, SAS_SAY[g] || SAS_SAY.sas, '△OBA ≅ △OCD by S.A.S.');
+    await ctx.play(w.reveal('sas'));
+    S.opts = since(ctx, before);
+    await ctx.play(Indicate([S.rad.B, S.rad.C], { scale: 1.06, runTime: 0.6 }));
+    await ctx.play(Indicate([...arcMobs(S.a3), S.a3b, ...arcMobs(S.a4), S.a4b], { scale: 1.2, runTime: 0.6 }));
+    await ctx.play(Indicate([...S.tAB.mobs, ...S.tCD.mobs], { scale: 1.5, runTime: 0.6 }));
+    S.eq.add('cong', `\\triangle ${rm('OBA')} \\cong \\triangle ${rm('OCD')}`);
+    await ctx.play(S.eq.show(['cong']));
+  });
+
+  beat('od', {
+    learn: 'Corresponding sides of congruent triangles are equal, so OD = OA. D is one radius from O, so D is on the circle.',
+    teach: 'OD = OA: D is on the circle.',
+    ask: 'Why does D lie on the circle?',
+    answer: 'OD and OA are corresponding sides of the congruent triangles OCD and OBA, so OD = OA, one radius; a circle is every point one radius from its center, so D is on it.',
+  }, async (ctx) => {
+    tints(ctx, [['OD', K.gold]]);
+    ctx.say();
+    S.eq.add('od', `${rm('OD')} = ${rm('OA')}`);
+    await ctx.play(AnimGroup([fadeAll(S.opts, 0.4), pentFrame(ctx, 0.6)]));
+    S.opts = null;
+    await ctx.play(Indicate([S.rad.A, S.od], { scale: 1.06, runTime: 0.7 }));
+    await ctx.play(AnimGroup([FadeOut(S.odQ, { runTime: 0.3 }), Transform(S.od, { stroke: K.gold, width: 2.5 }, { runTime: 0.6 })]));
+    S.od.set({ dash: null });
+    S.odQ = null;
+    S.rad.D = S.od; S.od = null;
+    await ctx.play(AnimGroup([Indicate(corner('D'), { scale: 2.4, runTime: 0.8 }), S.eq.show(['od'])]));
+  });
+
+  beat('e-too', {
+    learn: 'The same steps with △ODE and △OCB show that OE = OB, so E is on the circle too. One circle passes through all five corners.',
+    teach: 'The same steps put E on the circle.',
+    ask: 'How do we know E is on the circle too?',
+    answer: 'The same steps with △ODE and △OCB (OD = OC, the angles between OD and DE and between OC and CB are equal, DE = CB) give △ODE ≅ △OCB, so OE = OB and E is one radius from O.',
+  }, async (ctx) => {
+    tints(ctx, [['OD', K.gold], ['OE', K.gold]]);
+    ctx.say();
+    const old = [S.fOBA, S.fOCD, ...S.tAB.mobs, ...S.tCD.mobs, ...arcMobs(S.a1), ...arcMobs(S.a2), ...arcMobs(S.a3), S.a3b, ...arcMobs(S.a4), S.a4b];
+    S.fOBA = S.fOCD = S.tAB = S.tCD = S.a1 = S.a2 = S.a3 = S.a3b = S.a4 = S.a4b = null;
+    await ctx.play(AnimGroup([fadeAll(old, 0.5), fadeAll(S.eq.mobs, 0.5)]));
+    S.eq = null;
+    await ctx.play(frame(ctx, pb(ctx), {}, 0.6));
+    S.fODE = fill([P.O, P.D, P.E]);
+    S.fOCB = fill([P.O, P.C, P.B]);
+    await ctx.play(FadeIn(S.fODE, { runTime: 0.5 }));
+    await ctx.play(FadeIn(S.fOCB, { runTime: 0.5 }));
+    S.rad.E = seg(P.O, P.E, { stroke: K.gold, width: 2.5, z: 8 });
+    await ctx.play(Create(S.rad.E, { runTime: 0.6 }));
+    await ctx.play(AnimGroup([Indicate(corner('E'), { scale: 2.4, runTime: 0.8 }), fadeAll([S.fODE, S.fOCB], 0.8)]));
+    S.fODE = S.fOCB = null;
+    await ctx.play(Indicate(S.pent.dots, { scale: 1.8, runTime: 0.8 }));
+  });
+
+  // ================================================================== the theorem, for every regular polygon
+  beat('theorem', {
+    learn: 'No step used the number five, so the proof works for every regular polygon. This is the Regular Polygon Circle Theorem.',
+    teach: 'The Regular Polygon Circle Theorem.',
+    ask: 'Why does the proof for the pentagon prove the theorem for every regular polygon?',
+    answer: 'No step depended on the number of sides: each new corner is put on the circle by the same congruent triangles. So every regular polygon is cyclic.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    const card = (S.card = CH8.card(ctx.scene, { title: 'Regular Polygon Circle Theorem', text: 'Every regular polygon is cyclic: one circle passes through all of its corners.' }));
+    await ctx.play(AnimGroup([fadeAll(Object.values(S.rad), 0.5), frame(ctx, pb(ctx), card.inset(), 0.8)]));
+    S.rad = null;
+    await ctx.play(card.show());
+    // the pentagon and its circle are handed to a polygon that morphs through other numbers of sides, its corners always on the circle
+    const demo = (S.demo = CH14.ngon(ctx.scene, { c: [0, 0], r: PENT.r, n: 5, width: lw(ctx), circle: { color: K.white }, z: 4 }));
+    await ctx.play(demo.show({ runTime: 0 }));
+    const hidden = [...S.pent.ng.mobs, ...S.pent.dots, S.circle];
+    ctx.scene.remove(...hidden.filter(live));
+    for (const n of [6, 8, 3, 10, 5]) {
+      await ctx.play(demo.toN(n, { runTime: 0.9 }));
+      await ctx.wait(0.35);
+    }
+    S.pent = proofPent(ctx);
+    S.circle = new Arc([0, 0], PENT.r, 162, 522, { n: 180, stroke: K.white, width: 1.5, z: 2 });
+    ctx.scene.remove(...demo.mobs.filter(live));
+    S.demo = null;
+    await ctx.play(AnimGroup([S.pent.ng.show({ runTime: 0 }), Create(S.circle, { runTime: 0 })]));
+    await ctx.play(AnimGroup([FadeIn(S.pent.dots, { runTime: 0.4 }), ...S.pent.ng.parts('name').map((m) => Write(m, { runTime: 0.5 }))]));
+  });
+
+  // ================================================================== its parts: center, radius, apothem, central angle
+  beat('center-radius', {
+    learn: 'That circle’s center is also called the *center* of the regular polygon. A *radius* of the polygon joins its center to a corner.',
+    teach: 'Center and radius of a regular polygon.',
+    ask: 'What are the center and a radius of a regular polygon?',
+    answer: 'The center is the center of the circle through its corners; a radius is a segment from the center to a corner (and its length is also called the radius).',
+  }, async (ctx) => {
+    tints(ctx, [['radius', K.gold, 'text']]); // the word, like the gold segment and its gold label
+    ctx.say();
+    await ctx.play(AnimGroup([fadeAll(S.card.mobs, 0.5), frame(ctx, pb(ctx), {}, 0.7)]));
+    S.card = null;
+    nameTo(ctx, S.O, 0); // right of O: the radius OB goes up and the apothem will go down
+    S.cWord = words(ctx, 'center', [-1.05, -0.05], K.white, { size: ctx.narrow ? 13 : 16 });
+    await ctx.play(AnimGroup([Indicate(S.O.dot, { scale: 2.2, runTime: 0.8 }), Write(S.cWord, { runTime: 0.6 })]));
+    S.rOB = seg(P.O, P.B, { stroke: K.gold, width: 2.5, z: 8 });
+    S.rWord = words(ctx, 'radius', [0.75, 1.75], K.gold, { size: ctx.narrow ? 13 : 16 });
+    await ctx.play(Create(S.rOB, { runTime: 0.7 }));
+    await ctx.play(AnimGroup([Indicate(S.rOB, { scale: 1.06, runTime: 0.7 }), Write(S.rWord, { runTime: 0.6 })]));
+  });
+
+  beat('apothem', {
+    learn: 'An *apothem* (say AP-uh-thum) of a regular polygon is a segment from its center perpendicular to a side, like OG here.',
+    teach: 'Apothem: from O, perpendicular to DE.',
+    ask: 'What is an apothem of a regular polygon?',
+    answer: 'A segment from the center perpendicular to one of the sides, like OG to side DE.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    S.og = seg(P.O, P.G, { stroke: K.teal, width: 2.5, z: 8 });
+    S.ogMark = mark(ctx, P.G, P.O, P.D, { rpx: ctx.narrow ? 9 : 11, width: 1.5 });
+    S.G = point(ctx, P.G, 'G', 150, { gap: ctx.narrow ? 16 : 18, r: 4 }); // inside the pentagon, left of OG, clear of DE and the circle
+    S.aWord = words(ctx, 'apothem', ctx.narrow ? [-1.3, -0.9] : [-1.0, -1.35], K.teal, { size: ctx.narrow ? 13 : 16 });
+    await ctx.play(Create(S.og, { runTime: 0.8 }));
+    await ctx.play(AnimGroup([S.ogMark.show({ runTime: 0.4 }), S.G.show()]));
+    await ctx.play(Write(S.aWord, { runTime: 0.6 }));
+  });
+
+  const AQ_SAY = {
+    mid: 'At the midpoint. DE is a chord of the circle, and by the Perpendicular Chord Theorem a perpendicular from the center bisects a chord.',
+    near: 'It meets DE exactly halfway. DE is a chord of the circle, and the Perpendicular Chord Theorem says OG cuts it in half.',
+    depends: 'It is always the midpoint: every side is a chord of the circle, and a perpendicular from the center bisects a chord.',
+  };
+  beat('apothem-q', {
+    learn: 'Where does the apothem OG meet the side DE? Tap a box below.',
+    teach: 'Tap where OG meets DE, below.',
+    ask: 'Where does the apothem OG meet the side DE?',
+    answer: 'At the midpoint of DE. DE is a chord of the circle, and by the Perpendicular Chord Theorem a line from the center perpendicular to a chord bisects it.',
+  }, async (ctx) => {
+    ctx.say();
+    S.dg = seg(P.D, P.G, { stroke: K.muted, width: 2.5, z: 7 });
+    S.ge = seg(P.G, P.E, { stroke: K.muted, width: 2.5, z: 7 });
+    await ctx.play(AnimGroup([Create(S.dg, { runTime: 0.5 }), Create(S.ge, { runTime: 0.5 }), Indicate(S.G.dot, { scale: 2.2, runTime: 0.8 })]));
+    const before = new Set(ctx.scene.mobs);
+    const w = options(ctx, [{ id: 'mid', text: 'At the midpoint of DE' }, { id: 'near', text: 'Nearer to D than to E' }, { id: 'depends', text: 'It depends on the polygon' }],
+      { layout: ctx.narrow ? 'column' : 'auto' });
+    await ctx.play(frame(ctx, pb(ctx), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'mid' });
+    say(ctx, AQ_SAY[g] || AQ_SAY.mid, 'The apothem bisects its side.');
+    await ctx.play(w.reveal('mid'));
+    S.opts = since(ctx, before);
+    S.dgT = ticks(ctx, P.D, P.G, 1);
+    S.geT = ticks(ctx, P.G, P.E, 1);
+    await ctx.play(AnimGroup([S.dgT.show(), S.geT.show(), Transform([S.dg, S.ge], { stroke: K.white }, { runTime: 0.5 })]));
+    await ctx.play(Indicate([S.dg, S.ge], { scale: 1.05, runTime: 0.7 }));
+  });
+
+  beat('central', {
+    learn: 'In a regular polygon, a *central angle* is the angle between the radii to two corners in a row, like ∠DOE.',
+    teach: 'Central angle: ∠DOE, between radii.',
+    ask: 'In a regular polygon, what is a central angle?',
+    answer: 'The angle at the center between the radii to two corners in a row, such as ∠DOE.',
+  }, async (ctx) => {
+    ctx.say();
+    const old = [...S.opts, S.og, ...arcMobs(S.ogMark), ...S.G.mobs, S.aWord, S.dg, S.ge, ...S.dgT.mobs, ...S.geT.mobs, S.cWord, S.rWord, S.rOB];
+    S.opts = S.og = S.ogMark = S.G = S.aWord = S.dg = S.ge = S.dgT = S.geT = S.cWord = S.rWord = S.rOB = null;
+    await ctx.play(AnimGroup([fadeAll(old, 0.5), frame(ctx, pb(ctx), {}, 0.7)]));
+    nameTo(ctx, S.O, 342, 28); // outside the central-angle mark, between the radii OC and OD
+    S.rad = {};
+    for (const n of ['D', 'E']) S.rad[n] = seg(P.O, P[n], { stroke: K.gold, width: 2.5, z: 8 });
+    await ctx.play(AnimGroup([Create(S.rad.D, { runTime: 0.6 }), Create(S.rad.E, { runTime: 0.6 })]));
+    S.cDOE = mark(ctx, P.O, P.D, P.E, { color: K.lav, width: 2.5, rpx: ctx.narrow ? 26 : 34, fill: 0.2 });
+    // the words just under the arc, between the radii, two short lines so they stay clear of OD, OE and DE
+    S.cWord = words(ctx, 'central angle', [0, ctx.narrow ? -1.75 : -1.2], K.lav, { size: ctx.narrow ? 13 : 15, width: ctx.narrow ? 52 : 60 });
+    await ctx.play(S.cDOE.show({ runTime: 0.6 }));
+    await ctx.play(Write(S.cWord, { runTime: 0.6 }));
+  });
+
+  const RING = ['A', 'B', 'C', 'D', 'E'];
+  beat('central-equal', {
+    learn: 'The five triangles around O are congruent by S.S.S.: each has two radii and one side of the pentagon. So all five central angles are equal.',
+    teach: 'Congruent triangles, so equal angles.',
+    ask: 'Why are the five central angles of a regular pentagon equal?',
+    answer: 'Each of the five triangles around O has two sides that are radii and a third side that is a side of the pentagon; all these are equal, so the triangles are congruent by S.S.S., and their angles at O are equal.',
+  }, async (ctx) => {
+    tints(ctx, [['radii', K.gold, 'text']]);
+    ctx.say();
+    for (const n of ['A', 'B', 'C']) S.rad[n] = seg(P.O, P[n], { stroke: K.gold, width: 2.5, z: 8 });
+    await ctx.play(LaggedStart(['A', 'B', 'C'].map((n) => Create(S.rad[n], { runTime: 0.5 })), { lagRatio: 0.4 }));
+    // all five central angles, counterclockwise from D, in one smaller size: D to E, E to A, A to B, B to C, C to D
+    // O is named by now: its name steps aside so the ring of marks, and the 360° turn after it, stay clear
+    const old = [...arcMobs(S.cDOE), ...(S.O.lab ? [S.O.lab] : [])];
+    S.cDOE = mark(ctx, P.O, P.D, P.E, { color: K.lav, width: 2.5, rpx: cRpx(ctx) });
+    S.cMarks = [['E', 'A'], ['A', 'B'], ['B', 'C'], ['C', 'D']].map(([p, q]) => mark(ctx, P.O, P[p], P[q], { color: K.lav, width: 2.5, rpx: cRpx(ctx) }));
+    await ctx.play(AnimGroup([fadeAll(old, 0.4), S.cDOE.show({ runTime: 0.4 })]));
+    await ctx.play(LaggedStart(S.cMarks.map((m) => m.show({ runTime: 0.4 })), { lagRatio: 0.3 }));
+    S.slices = RING.map((n, i) => fill([P.O, P[n], P[RING[(i + 1) % 5]]], K.white, 0.18));
+    for (const f of S.slices) { await ctx.play(FadeIn(f, { runTime: 0.3 })); await ctx.play(FadeOut(f, { runTime: 0.3 })); }
+    S.slices = null;
+  });
+
+  const CN_SAY = {
+    a72: '72°. The five equal central angles fill the whole turn around O, and 360° ÷ 5 = 72°.',
+    a108: '108° is the pentagon’s angle at a corner, not at its center. Five equal angles fill the 360° around O: 72° each.',
+    a60: '60° fits a hexagon, whose six central angles share 360°. A pentagon has five: 360° ÷ 5 = 72°.',
+  };
+  beat('central-q', {
+    learn: 'How large is each central angle of a regular pentagon? Tap a box below.',
+    teach: 'Tap the size of each central angle.',
+    ask: 'How large is each central angle of a regular pentagon?',
+    answer: '72°: the five equal central angles fill the 360° around the center, and 360° ÷ 5 = 72°.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    await ctx.play(FadeOut(S.cWord, { runTime: 0.4 }));
+    S.cWord = words(ctx, '?°', [0, -1.25], K.muted, { size: ctx.narrow ? 14 : 17 });
+    await ctx.play(FadeIn(S.cWord, { runTime: 0.4 }));
+    const before = new Set(ctx.scene.mobs);
+    const w = options(ctx, [{ id: 'a72', text: '72°' }, { id: 'a108', text: '108°' }, { id: 'a60', text: '60°' }], { layout: 'row' });
+    await ctx.play(frame(ctx, pb(ctx), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'a72' });
+    say(ctx, CN_SAY[g] || CN_SAY.a72, '360° ÷ 5 = 72°.');
+    await ctx.play(w.reveal('a72'));
+    S.opts = since(ctx, before);
+    await ctx.play(FadeOut(S.cWord, { runTime: 0.3 }));
+    S.cWord = null;
+    // the five arcs join into one full turn around O, then each gets its share
+    S.turn = new Arc([0, 0], 0.62, -54, 306, { n: 120, stroke: K.lav, width: 2.5, z: 11 });
+    S.turnLab = label(ctx, deg(360), [0, 0.95], K.lav, { size: ctx.narrow ? 13 : 16 });
+    await ctx.play(AnimGroup([Create(S.turn, { runTime: 1 }), Write(S.turnLab, { runTime: 0.6 })]));
+    await ctx.wait(0.4);
+    await ctx.play(fadeAll([S.turn, S.turnLab], 0.4));
+    S.turn = S.turnLab = null;
+    const mids = ['D', 'E', 'A', 'B', 'C'].map((n, i) => { const a = 306 + 72 * i + 36; return FIG.polar([0, 0], ctx.narrow ? 1.75 : 1.4, a); });
+    S.c72 = mids.map((p) => label(ctx, deg(72), p, K.lav, { size: ctx.narrow ? 12 : 15 }));
+    await ctx.play(LaggedStart(S.c72.map((l) => Write(l, { runTime: 0.4 })), { lagRatio: 0.3 }));
+  });
+
+  const CNN_DONE = 'More sides, smaller central angles: the n equal central angles always share the 360° around the center.';
+  const CNN_DONE_T = 'The n central angles share 360°.';
+  beat('central-n', {
+    learn: 'Slide the white dot to change the number of sides n. Watch the central angles: what happens to them as n grows?',
+    teach: 'Slide the dot; watch the central angles.',
+    ask: 'What happens to the central angles of a regular polygon as its number of sides grows?',
+    answer: 'They get smaller: n equal central angles always share the 360° around the center, so each one measures 360° ÷ n.',
+  }, async (ctx) => {
+    ctx.say();
+    const old = [...S.opts, ...S.c72, ...Object.values(S.rad), ...arcMobs(S.cDOE), ...S.cMarks.flatMap(arcMobs), ...S.pent.ng.mobs, ...S.pent.dots, ...S.O.mobs, S.circle];
+    const ng = (S.ng = CH14.ngon(ctx.scene, { c: [0, 0], r: PENT.r, n: 5, width: lw(ctx), radii: 'all', central: [0], center: true, z: 4,
+      centralLabel: (n) => `${CH14.fmt(360 / n, Number.isInteger(360 / n) ? 0 : 1)}^{\\circ}` }));
+    await ctx.play(ng.show({ runTime: 0 }));
+    ctx.scene.remove(...old.filter(live));
+    S.opts = S.c72 = S.rad = S.cDOE = S.cMarks = S.pent = S.O = S.circle = null;
+    const st = ctx.store;
+    st.seen = st.seen || [];
+    const sl = (S.slider = CH14.slider(ctx.scene, { id: 'n', values: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12], start: 5, label: 'Slide to choose the number of sides n' }));
+    const count = () => Math.min(3, st.seen.length);
+    S.read = CH7.readout(ctx.scene, [
+      { id: 'n', label: '\\text{sides } n', value: () => ng.n(), dp: 0 },
+      { id: 'c', label: '\\text{central angle}', value: () => ng.central(), unit: '°', dp: 1, color: K.lav },
+      { id: 'k', text: () => `stops: ${count()} of 3`, color: K.muted },
+    ]);
+    await ctx.play(frame(ctx, ngBox(ctx), merge(sl.inset(), S.read.inset()), 0.8));
+    await ctx.play(AnimGroup([sl.show(), S.read.show()]));
+    if (ctx.rebuilding) {
+      const v = st.n || 10;
+      ng.setN(v); sl.setDraft(v); sl.lock();
+      st.seen = [4, 6, 10];
+      say(ctx, CNN_DONE, CNN_DONE_T);
+      return;
+    }
+    sl.on(({ value }) => {
+      st.n = value;
+      ctx.scene.play(ng.toN(value));
+      if (value !== 5 && !st.seen.includes(value)) st.seen.push(value);
+      if (count() >= 3) say(ctx, CNN_DONE, CNN_DONE_T);
+      ctx.poke();
+    });
+    await ctx.explore({ done: () => count() >= 3 });
+    sl.lock();
+    await leave(ctx);
+  });
+
+  beat('central-rule', {
+    learn: 'So a regular polygon with n sides has central angles of $\\tfrac{360^\\circ}{n}$ each. For the pentagon, n = 5 gives 72°.',
+    teach: 'Each central angle measures $\\tfrac{360^\\circ}{n}$.',
+    ask: 'How large is each central angle of a regular polygon with n sides?',
+    answer: '360°/n: the n equal central angles share the 360° around the center. For n = 5 that is 72°; for n = 6, 60°.',
+  }, async (ctx) => {
+    ctx.say();
+    const ng = S.ng;
+    await ctx.play(fadeAll([...S.slider.mobs, ...S.read.mobs], 0.5));
+    S.slider = null; S.read = null;
+    const q = (S.eq = eqsAt(ctx));
+    q.add('rule', `\\text{central angle} = \\textcolor{${K.lav}}{\\dfrac{360^\\circ}{5}} = \\textcolor{${K.lav}}{72^\\circ}`);
+    await ctx.play(AnimGroup([ng.toN(5, { runTime: 0.8 }), frame(ctx, ngBox(ctx), q.inset(), 0.8)]));
+    await ctx.play(q.show(['rule']));
+    await ctx.wait(0.4);
+    await ctx.play(q.morph('rule', `\\text{central angle} = \\textcolor{${K.lav}}{\\dfrac{360^\\circ}{n}}`, { runTime: 1.2 }));
+  });
+
+  // ================================================================== your turn: cyclic, so regular?
+  const YT_SAY = {
+    false: 'False. This rectangle is cyclic, since one circle passes through its four corners, but its sides are 4 and 2: it is not regular.',
+    true: 'It sounds like our theorem, but it runs the other way. This rectangle is cyclic, yet its sides are 4 and 2, so it is not regular.',
+  };
+  beat('your-turn', {
+    learn: 'Your turn. We proved that every regular polygon is cyclic. Is the statement in the frame above true or false? Tap True or False below.',
+    teach: 'Your turn: tap True or False below.',
+    ask: 'True or false: every cyclic polygon is regular.',
+    answer: 'False. A 4-by-2 rectangle is cyclic (one circle passes through its four corners), but it is not regular, since its sides are not all equal.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    const card = (S.card = CH8.card(ctx.scene, { text: 'Every cyclic polygon is regular.', place: 'top', width: ctx.narrow ? undefined : 420 }));
+    await ctx.play(card.show());
+    const before = new Set(ctx.scene.mobs);
+    const w = options(ctx, [{ id: 'true', text: 'True' }, { id: 'false', text: 'False' }], { markWrong: true, layout: 'row' });
+    frameNow(ctx, YT.box, merge(card.inset(), { bottom: w.inset().bottom }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'false' });
+    say(ctx, YT_SAY[g] || YT_SAY.false, 'False: a rectangle is cyclic.');
+    await ctx.play(w.reveal('false'));
+    S.opts = since(ctx, before);
+    S.ytRect = poly(YT.rect, { width: lw(ctx) });
+    S.ytCircle = new Arc([0, 0], YT.r, 0, 360, { n: 160, stroke: K.white, width: 1.5, z: 2 });
+    S.ytDots = YT.rect.map((p) => new Dot(p, { r: 4, style: { fill: K.white, stroke: 'none' }, z: 9 }));
+    await ctx.play(Create(S.ytRect, { runTime: 0.8 }));
+    await ctx.play(AnimGroup([Create(S.ytCircle, { runTime: 1 }), FadeIn(S.ytDots, { runTime: 0.4 })]));
+    S.ytLens = [label(ctx, '4', [0, -1.38], K.white, { size: ctx.narrow ? 14 : 17 }), label(ctx, '2', [1.7, 0], K.white, { size: ctx.narrow ? 14 : 17 })] // inside, beside its side: the circle passes just outside x = 2;
+    await ctx.play(AnimGroup(S.ytLens.map((l) => Write(l, { runTime: 0.5 }))));
+  });
+
+  beat('your-turn-why', {
+    learn: 'The converse is false. Each diagonal is √(4² + 2²) = √20; they bisect each other, so where they cross is √5 from every corner.',
+    teach: 'The converse is false.',
+    ask: 'Why does one circle pass through the corners of the rectangle, and what does that show?',
+    answer: 'Each diagonal is √(4² + 2²) = √20 (Pythagorean Theorem). A rectangle’s diagonals bisect each other, so their crossing point is ½√20 = √5 from all four corners. So a polygon can be cyclic without being regular: the converse of the theorem is false.',
+  }, async (ctx) => {
+    tints(ctx, [['√5', K.gold, 'text']]);
+    ctx.say();
+    const q = (S.eq = eqsAt(ctx));
+    const g5 = `\\textcolor{${K.gold}}{\\sqrt{5}}`;
+    q.add('d', '\\text{diagonal} = \\sqrt{4^2 + 2^2} = \\sqrt{20}');
+    q.add('h', '\\text{half} = \\tfrac{1}{2}\\,\\text{diagonal}');
+    await ctx.play(AnimGroup([fadeAll([...S.opts, ...S.card.mobs], 0.5), frame(ctx, YT.box, q.inset(), 0.7)]));
+    S.opts = null; S.card = null;
+    const R = YT.rect;
+    S.diag = [dashed(R[0], R[2], { z: 4 }), dashed(R[1], R[3], { z: 4 })];
+    await ctx.play(LaggedStart(S.diag.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.5 }));
+    await ctx.play(AnimGroup([Indicate(S.ytLens, { scale: 1.4, runTime: 0.8 }), q.show(['d'])]));
+    S.ctr = new Dot([0, 0], { r: 4, style: { fill: K.white, stroke: 'none' }, z: 9 });
+    S.half = seg([0, 0], R[2], { stroke: K.gold, width: 2.5, z: 6 });
+    S.halfLab = label(ctx, '\\sqrt{5}', [0.85, 0.85], K.gold, { size: ctx.narrow ? 14 : 17 });
+    await ctx.play(AnimGroup([FadeIn(S.ctr, { runTime: 0.3 }), q.show(['h'])]));
+    // the diagonal's length flies down from the line above into the half
+    await ctx.play(q.morph('h', `\\text{half} = \\tfrac{1}{2}\\sqrt{20} = ${g5}`, { extra: ['d'], key: [['\\text{diagonal}', null]], runTime: 1.3 }));
+    await ctx.play(AnimGroup([Create(S.half, { runTime: 0.6 }), Write(S.halfLab, { runTime: 0.5 })]));
+  });
+
+  // ================================================================== resolve: the snowflake
+  const RS_YES = 'You said yes, and it is so. The flake’s hexagon is regular, so by the Regular Polygon Circle Theorem one circle passes through all six tips.';
+  const RS_NO = 'One circle does pass through all six tips. The flake’s hexagon is regular, so the Regular Polygon Circle Theorem applies to it.';
+  beat('resolve', {
+    learn: RS_NO,
+    teach: 'One circle passes through all six tips.',
+    ask: 'Does one circle pass through all six tips of the snowflake?',
+    answer: 'Yes. The flake’s hexagon is regular (convex, equal sides, equal angles), so by the Regular Polygon Circle Theorem it is cyclic.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    const g = HELD.circle || 'all';
+    say(ctx, g === 'all' ? RS_YES : RS_NO, 'One circle passes through all six tips.');
+    frameNow(ctx, hexBox(ctx));
+    S.flake = flakeMobs(ctx, 'fern', [0, 0], { opacity: 0.45 });
+    for (const m of S.flake) m.set({ stroke: K.muted });
+    S.hex = hexSides(ctx);
+    await ctx.play(AnimGroup([drawFlake(S.flake, 0.8), LaggedStart(S.hex.map((m) => Create(m, { runTime: 0.3 })), { lagRatio: 0.6 })]));
+    const w = options(ctx, CQ_ITEMS, { layout: ctx.narrow ? 'column' : 'auto' });
+    await ctx.play(frame(ctx, hexBox(ctx), { bottom: w.inset().bottom }, 0.6));
+    w.setDraft(g);
+    await ctx.play(w.show());
+    w.lock();
+    await ctx.play(w.reveal('all'));
+    S.hexCircle = new Arc([0, 0], HEX.r, 90, 450, { n: 180, stroke: K.truth, width: 2.5, z: 3 });
+    await ctx.play(Create(S.hexCircle, { runTime: 1.4 }));
+  });
+
+  beat('resolve-side', {
+    learn: 'Draw the six radii. Each central angle is 360° ÷ 6 = 60°, and each triangle around the center has two equal sides, both radii.',
+    teach: '60° at the center, and two equal radii.',
+    ask: 'What can we say about the triangles around the center of the flake’s hexagon?',
+    answer: 'Each has a 60° angle at the center (360° ÷ 6) and two sides that are radii, so it is isosceles with a 60° angle between its equal sides.',
+  }, async (ctx) => {
+    tints(ctx, [['radii', K.gold, 'text']]);
+    ctx.say();
+    // the boxes, the blue frame and the mark go; the stage keeps the flake, its hexagon and the circle
+    const keep = new Set([...S.flake, ...S.hex, S.hexCircle]);
+    await ctx.play(AnimGroup([fadeAll(ctx.scene.mobs.filter((m) => !keep.has(m)), 0.4), frame(ctx, [-3.6, -3.45, 3.6, 3.45], {}, 0.8)]));
+    S.opts = null;
+    const T = HEX.tips;
+    S.hexR = T.map((p) => seg([0, 0], p, { stroke: K.gold, width: 2.5, z: 8 }));
+    await ctx.play(LaggedStart(S.hexR.map((m) => Create(m, { runTime: 0.4 })), { lagRatio: 0.3 }));
+    S.hex60 = T.map((p, i) => mark(ctx, [0, 0], p, T[(i + 1) % 6], { color: K.lav, width: 2.5, rpx: ctx.narrow ? 18 : 22 }));
+    S.hex60l = T.map((p, i) => label(ctx, deg(60), FIG.polar([0, 0], ctx.narrow ? 1.25 : 1.05, 120 + 60 * i), K.lav, { size: ctx.narrow ? 11 : 14 }));
+    await ctx.play(LaggedStart(S.hex60.map((m) => m.show({ runTime: 0.4 })), { lagRatio: 0.2 }));
+    await ctx.play(LaggedStart(S.hex60l.map((l) => Write(l, { runTime: 0.3 })), { lagRatio: 0.2 }));
+  });
+
+  beat('side-radius', {
+    learn: 'This triangle’s base angles face equal radii, so they are equal: (180° − 60°) ÷ 2 = 60°. Equiangular, so equilateral: side = radius.',
+    teach: 'A regular hexagon’s side equals its radius.',
+    ask: 'How does the side of a regular hexagon compare with its radius?',
+    answer: 'They are equal. Each triangle around the center has a 60° angle between two radii, so its other two angles share 120° equally: 60° each. An equiangular triangle is equilateral, so the hexagon’s side equals the radius, 3.',
+  }, async (ctx) => {
+    tints(ctx, [['radii', K.gold, 'text'], ['radius', K.gold, 'text']]);
+    ctx.say();
+    const T = HEX.tips;
+    S.slice = fill([[0, 0], T[0], T[1]], K.white, 0.2);
+    await ctx.play(FadeIn(S.slice, { runTime: 0.5 }));
+    const base = { rpx: ctx.narrow ? 14 : 18, label: deg(60), size: ctx.narrow ? 11 : 13, labelGap: ctx.narrow ? 6 : 8 };
+    S.sArcs = [mark(ctx, T[0], [0, 0], T[1], base), mark(ctx, T[1], T[0], [0, 0], base)];
+    await ctx.play(AnimGroup(S.sArcs.map((a) => a.show({ runTime: 0.4 }))));
+    S.sTicks = [ticks(ctx, [0, 0], T[0], 1), ticks(ctx, [0, 0], T[1], 1), ticks(ctx, T[0], T[1], 1)];
+    await ctx.play(AnimGroup(S.sTicks.map((t) => t.show())));
+    await ctx.play(Indicate([S.hexR[0], S.hexR[1], S.hex[0]], { scale: 1.06, runTime: 0.9 }));
+  });
+
+  // ================================================================== takeaway
+  const KEEP = [
+    'A *regular polygon* is convex, equilateral and equiangular.',
+    '*Regular Polygon Circle Theorem*: every regular polygon is cyclic. One circle passes through all its corners.',
+    'Measured from its center: a radius to a corner, an apothem perpendicular to a side, and central angles of $\\tfrac{360^\\circ}{n}$.',
+  ];
+  beat('takeaway', {
+    learn: 'Keep these: what makes a polygon regular, why one circle passes through its corners, and the parts measured from its center.',
+    teach: 'Takeaway: regular, cyclic, and its parts.',
+    ask: 'What are the things to keep from this lesson?',
+    answer: 'A regular polygon is convex, equilateral and equiangular. Every regular polygon is cyclic (the Regular Polygon Circle Theorem). Its center, radius, apothem and central angle are measured from the center, and each central angle measures 360°/n.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    S.keep = CH8.list(ctx.scene, KEEP, { numbered: true, width: ctx.narrow ? (ctx.size.w - 112) / ctx.uiScale : undefined }); // on a phone, clear of the edge zones
+    await ctx.play(S.keep.show({ lag: 0.6 }));
+  });
+
+  // ================================================================== teaser: the robot turtle
+  beat('teaser', {
+    learn: 'Next: a robot turtle walks a regular pentagon whose corners lie on a circle of radius 10 cm. How far does it walk?',
+    teach: 'Next: the perimeter of a regular polygon.',
+    ask: 'How could we find how far the turtle walks around a regular pentagon?',
+    answer: 'That distance is the pentagon’s perimeter. The next lesson finds the perimeter of any regular polygon from its number of sides and its radius.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    frameNow(ctx, TEASER.box);
+    const tu = (S.turtle = CH14.turtle(ctx.scene, { at: TEASER.at, heading: TEASER.heading }));
+    await ctx.play(tu.show());
+    await ctx.play(tu.run([['fd', TEASER.cm], ['rt', TEASER.turn]], { repeat: 2 }));
+  });
+
+  root.LESSON = {
+    title: 'Regular Polygons', beats,
+    tint: [['OA', K.gold], ['OB', K.gold], ['OC', K.gold], ['apothem', K.teal, 'text'], ['OG', K.teal], ['central angle', K.lav, 'text'], ['central angles', K.lav, 'text'], ['\\tfrac{360^\\circ}{n}', K.lav]],
+  };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the proof's regular pentagon ABCDE:
+// the pentagon (white), the one circle through its five corners (the theorem), then the parts measured from its center O:
+// a radius (gold), the apothem OG to side DE (teal) and the central angle ∠BOC of 72° (lavender); "central angle" flies
+// into the formula.
+(function () {
+  const C = [175, 150], R = 125;
+  const at = (deg, r = R) => [+(C[0] + r * Math.cos(deg * Math.PI / 180)).toFixed(1), +(C[1] - r * Math.sin(deg * Math.PI / 180)).toFixed(1)];
+  const P = { B: at(90), A: at(162), E: at(234), D: at(306), C: at(18) };
+  const G = [C[0], +((P.D[1] + P.E[1]) / 2).toFixed(1)];
+  const arc0 = at(90, 30), arc1 = at(18, 30), lab72 = at(54, 52);
+  const name = (t, x, y, anchor) => `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="#FFFFFF" font-size="15">${t}</text>`;
+  window.LESSON_SUMMARY = {
+    key: 'Every regular polygon is cyclic, and each <span data-fly="cang"><span class="c-lav">central angle</span></span> = <span class="s-frac"><span class="c-lav">360°</span><span><i>n</i></span></span>',
+    keep: [
+      'A polygon is regular when it is convex, equilateral (all sides equal) and equiangular (all angles equal). A rhombus has equal sides and a rectangle has equal angles, but only the square has both.',
+      'Every regular polygon is cyclic: one circle passes through all its corners. Congruent triangles (S.A.S.) put D, then E, on the circle through A, B and C, and no step used the number five.',
+      'Measured from the center: a <span class="c-gold">radius</span> goes to a corner, the <span class="c-teal">apothem</span> meets a side at a right angle at its midpoint, and each <span class="c-lav">central angle</span> is 360° ÷ <i>n</i>, so 72° in a pentagon.',
+      'The converse is false: a 4-by-2 rectangle is cyclic, since its corners are all √5 from where its diagonals cross, but it is not regular.',
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<path data-a="pent" pathLength="1" d="M${P.B} L${P.C} L${P.D} L${P.E} L${P.A} Z" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+        <path data-a="circ" pathLength="1" d="M${C[0]} ${C[1] - R} A${R} ${R} 0 1 1 ${C[0]} ${C[1] + R} A${R} ${R} 0 1 1 ${C[0]} ${C[1] - R}" stroke="#FFFFFF" stroke-width="1.5" fill="none"/>
+        <path data-a="rad" pathLength="1" d="M${C} L${P.B}" stroke="#F0AC5F" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <path data-a="rad" pathLength="1" d="M${C} L${P.C}" stroke="#F0AC5F" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <path data-a="apo" pathLength="1" d="M${C} L${G}" stroke="#5CD0B3" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <path data-a="sq" d="M${G[0]} ${G[1] - 10} H${G[0] + 10} V${G[1]}" stroke="#5CD0B3" stroke-width="1.5" fill="none"/>
+        <path data-a="cang" pathLength="1" d="M${arc0} A30 30 0 0 1 ${arc1}" stroke="#C08CE8" stroke-width="2.5" fill="none"/>
+        ${Object.values(P).map((p) => `<circle data-a="dots" cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#FFFFFF"/>`).join('')}
+        <circle data-a="O" cx="${C[0]}" cy="${C[1]}" r="4.5" fill="#FFFFFF"/>
+        <circle data-a="G" cx="${G[0]}" cy="${G[1]}" r="3.5" fill="#FFFFFF"/>
+        <g data-a="names">${name('B', P.B[0], P.B[1] - 9, 'middle')}${name('C', P.C[0] + 12, P.C[1] + 2, 'start')}${name('D', P.D[0] + 9, P.D[1] + 18, 'start')}${name('E', P.E[0] - 9, P.E[1] + 18, 'end')}${name('A', P.A[0] - 12, P.A[1] + 2, 'end')}</g>
+        <text data-a="O" x="${C[0] + 10}" y="${C[1] + 18}" fill="#FFFFFF" font-size="15">O</text>
+        <text data-a="G" x="${G[0] - 8}" y="${G[1] - 8}" text-anchor="end" fill="#FFFFFF" font-size="14">G</text>
+        <text data-a="radL" x="${C[0] - 8}" y="82" text-anchor="end" fill="#F0AC5F" font-size="15">radius</text>
+        <text data-a="apoL" x="${C[0] - 10}" y="206" text-anchor="end" fill="#5CD0B3" font-size="15">apothem</text>
+        <text data-a="cangL" x="${lab72[0]}" y="${lab72[1] + 5}" text-anchor="middle" fill="#C08CE8" font-size="14">72°</text>
+        <text data-a="rule" x="392" y="132" text-anchor="middle" fill="#C08CE8" font-size="17"><tspan data-fly-src="cang">central angle</tspan></text>
+        <text data-a="rule" x="392" y="160" text-anchor="middle" fill="#C08CE8" font-size="16">360° ÷ 5 = 72°</text>
+        <text data-a="cyc" x="392" y="236" text-anchor="middle" fill="#888888" font-size="14">one circle,</text>
+        <text data-a="cyc" x="392" y="256" text-anchor="middle" fill="#888888" font-size="14">all five corners</text>`,
+      steps: [['pent', 'draw', 0, 650], ['dots', 'pop', 500, 300], ['names', 'fade', 650, 300], ['circ', 'draw', 850, 650], ['cyc', 'fade', 1300, 300],
+        ['O', 'pop', 1450, 250], ['rad', 'draw', 1550, 350], ['radL', 'fade', 1800, 250], ['apo', 'draw', 1900, 300], ['sq', 'fade', 2150, 200],
+        ['G', 'pop', 2150, 200], ['apoL', 'fade', 2200, 250], ['cang', 'draw', 2300, 300], ['cangL', 'fade', 2450, 250], ['rule', 'fade', 2550, 350]],
+      end: 2950,
+    },
+    parts: [
+      { title: 'Six tips of a snowflake', beat: 'flakes', still: 'hexagon' },
+      { title: 'What makes a polygon regular', beat: 'sides-angles', still: 'regular' },
+      { title: 'Equal sides are not enough', beat: 'four-q', still: 'rectangle' },
+      { title: 'Heptagon to decagon', beat: 'family' },
+      { title: 'Every regular polygon is cyclic', beat: 'need', still: 'theorem' },
+      { title: 'Radius, apothem, central angle', beat: 'center-radius', still: 'central-rule' },
+      { title: 'Your turn: cyclic, not regular', beat: 'your-turn', still: 'your-turn-why' },
+      { title: 'Back to the snowflake', beat: 'resolve', still: 'resolve-side' },
+    ],
+    guesses: [
+      { beat: 'circle-q', q: 'One circle through the flake’s six tips?', opts: { all: 'Yes, one circle through all six', some: 'One circle can catch only some', none: 'No circle fits it at all' }, right: 'all', see: 'resolve' },
+      { beat: 'sides-angles', q: 'What the hexagon’s sides and angles share', opts: { sides: 'The six sides are equal', angles: 'The six angles are equal', both: 'Sides equal and angles equal' }, right: 'both' },
+      { beat: 'four-q', q: 'Four equal sides: equal angles too?', opts: { yes: 'Yes, the angles must be equal', no: 'No, the angles can differ' }, right: 'no' },
+      { beat: 'idea', q: 'How to show D is on the circle', opts: { od: 'Show that OD equals the radius OA', right: 'Show that ∠ODC is a right angle', look: 'Trust how it looks in the drawing' }, right: 'od' },
+      { beat: 'sas', q: 'What we can prove about △OBA and △OCD', opts: { sas: '△OBA ≅ △OCD, by S.A.S.', sss: '△OBA ≅ △OCD, by S.S.S.', none: 'Nothing yet' }, right: 'sas' },
+      { beat: 'apothem-q', q: 'Where the apothem OG meets DE', opts: { mid: 'At the midpoint of DE', near: 'Nearer to D than to E', depends: 'It depends on the polygon' }, right: 'mid' },
+      { beat: 'central-q', q: 'Each central angle of a regular pentagon', opts: { a72: '72°', a108: '108°', a60: '60°' }, right: 'a72' },
+      { beat: 'your-turn', q: 'Your turn: every cyclic polygon is regular?', opts: { true: 'True', false: 'False' }, right: 'false', see: 'your-turn-why' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"flakes":"data:image/jpeg;base64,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",
+"sides-angles":"data:image/jpeg;base64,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",
+"four-q":"data:image/jpeg;base64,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",
+"family":"data:image/jpeg;base64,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",
+"need":"data:image/jpeg;base64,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",
+"center-radius":"data:image/jpeg;base64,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",
+"your-turn":"data:image/jpeg;base64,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",
+"resolve":"data:image/jpeg;base64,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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "Regular Polygons": the summary content lives here; the script table is read from window.LESSON, so
+// it cannot drift from the lesson.
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'Equal sides and equal angles together make a convex polygon regular, and a regular polygon always fits a circle exactly. The snowflake’s hexagon has six sides of 3 and six angles of 120°. For triangles one property brings the other, but a rhombus has equal sides without equal angles and a rectangle equal angles without equal sides; only the square is a regular quadrilateral. As a regular polygon gets more sides it comes closer and closer to a circle, because one circle passes through all its corners: the Regular Polygon Circle Theorem, proved for a pentagon with S.A.S. That circle gives the polygon its center and radius; the apothem drops from the center perpendicular to a side and bisects it; the n central angles share 360°, so each measures 360°/n. The converse fails: a 4-by-2 rectangle is cyclic but not regular.',
+      time: 'About 22–25 minutes in teaching mode, with a minute for each prediction. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'Regular polygon', beats: ['flakes', 'hexagon', 'sides-angles', 'convex', 'regular'],
+        how: 'Three snowflake drawings; joining the six tips of one gives a hexagon with six sides of 3 (ticks) and six angles of 120° (arcs). It is convex: the line through any side leaves the whole hexagon on one side. A regular polygon is convex, equilateral and equiangular (shown on a card).' },
+      { name: 'Equilateral and equiangular go together only for triangles', beats: ['triangles', 'four-q', 'rectangle'],
+        how: 'An equilateral triangle (side 4) is equiangular too, by the corollaries of the Isosceles Triangle Theorem, so it is regular. A gray dashed outline with four equal sides asks the question; a rhombus with sides 3 and angles 60° and 120° answers it: equilateral, not equiangular. A 4-by-2 rectangle has four right angles: equiangular, not equilateral. Only the square is both.' },
+      { name: 'Names, and more sides', beats: ['family', 'more-sides'],
+        how: 'The regular polygons with 3 to 10 sides, named: equilateral triangle, square, regular pentagon, hexagon, heptagon (7), octagon (8), nonagon (9), decagon (10). A slider takes one regular polygon from 3 to 24 sides; it comes closer and closer to a circle.' },
+      { name: 'The Regular Polygon Circle Theorem', beats: ['need', 'idea', 'two-triangles', 'circle-abc', 'isosceles', 'subtract', 'three-four', 'sas', 'od', 'e-too', 'theorem'],
+        how: 'Goal: one circle through all five corners of a regular pentagon ABCDE. Some circle passes through any three corners (Circumcircle Theorem). Draw the circle through A, B, C with center O; to put D on it, show OD = OA. OD and OA are sides of △OCD and △OBA, so the aim is to prove those triangles congruent. OB = OC gives ∡1 = ∡2 (Isosceles Triangle Theorem); ∡ABC = ∡BCD (equiangular), so subtracting gives ∡3 = ∡4; AB = CD (equilateral); so △OBA ≅ △OCD by S.A.S. and OD = OA. The same steps with △ODE and △OCB put E on the circle. No step used the number five, and a polygon morphing through 6, 8, 3 and 10 sides keeps every corner on its circle.' },
+      { name: 'Center, radius, apothem', beats: ['center-radius', 'apothem', 'apothem-q'],
+        how: 'A regular polygon’s center is where the circle through its corners has its center; a radius joins it to a corner; an apothem is the perpendicular from the center to a side (OG to DE). DE is a chord of the circle, so by the Perpendicular Chord Theorem the apothem meets it at its midpoint.' },
+      { name: 'Central angles', beats: ['central', 'central-equal', 'central-q', 'central-n', 'central-rule'],
+        how: 'A central angle lies between the radii to two consecutive corners (∠DOE). The five triangles around O are congruent by S.S.S., so the five central angles are equal and share 360°: 72° each. A slider changes n from 3 to 12 with a live readout of the central angle; the equation 360°/5 = 72° becomes 360°/n.' },
+      { name: 'The converse is false; the snowflake answered', beats: ['your-turn', 'your-turn-why', 'resolve', 'resolve-side', 'side-radius', 'takeaway'],
+        how: '“Every cyclic polygon is regular” is false: a 4-by-2 rectangle’s equal diagonals bisect each other, so their crossing point is √5 from every corner, yet its sides are 4 and 2. The snowflake’s hexagon is regular, so one circle passes through its six tips. Its central angles are 60°, so each triangle around the center is equilateral and the side of a regular hexagon equals its radius.' },
+    ],
+    examples: [
+      { name: 'The snowflake’s hexagon (hook and resolve)', beats: ['flakes', 'hexagon', 'circle-q', 'sides-angles', 'resolve', 'resolve-side', 'side-radius'],
+        onScreen: 'Three line-art flakes with arm tips 3 from their centers at 90° + 60°k (centers (−7, 0), (0, 0), (7, 0); on a phone (0, 7), (0, 0), (0, −7)), with a gray note naming the photographer. The middle flake’s hexagon: tips (0, 3), (2.598, 1.5), (2.598, −1.5), (0, −3), (−2.598, −1.5), (−2.598, 1.5); sides 3, angles 120°.',
+        predict: 'Could one circle pass through all six tips? (the guess is held to the end)',
+        reveal: 'Yes: the hexagon is regular, so it is cyclic. Its central angles are 60°, so its side equals its radius, 3.' },
+      { name: 'Triangle, rhombus, rectangle, square', beats: ['triangles', 'four-q', 'rectangle'],
+        onScreen: 'Equilateral triangle with side 4, corners (−2, −1.6), (2, −1.6), (0, 1.864), angles 60°. Rhombus (−5.8, −1.3), (−2.8, −1.3), (−1.3, 1.298), (−4.3, 1.298): sides 3, angles 60° and 120°. Rectangle 4 by 2 at (1.5, −1) to (5.5, 1). A square of side 1.6 between them.',
+        predict: 'Must four equal sides give four equal angles?',
+        reveal: 'No: the rhombus. And four equal angles do not give equal sides: the rectangle.' },
+      { name: 'The family with 3 to 10 sides', beats: ['family', 'more-sides'],
+        onScreen: 'Eight regular polygons of radius 1.15 in two rows of four (two columns on a phone), each named. Then one polygon of radius 3.5 whose number of sides follows a slider with stops 3–10, 12, 16, 20, 24.',
+        predict: 'What does the polygon start to look like as n grows?',
+        reveal: 'A circle.' },
+      { name: 'Regular pentagon ABCDE (the proof)', beats: ['need', 'idea', 'two-triangles', 'circle-abc', 'isosceles', 'subtract', 'three-four', 'sas', 'od', 'e-too', 'theorem'],
+        onScreen: 'O (0, 0), radius 3.2: A (−3.043, 0.989), B (0, 3.2), C (3.043, 0.989), D (1.881, −2.589), E (−1.881, −2.589); corner angles 108°. ∠1 = ∠OBC, ∠2 = ∠OCB (single arcs), ∠3 = ∠OBA, ∠4 = ∠OCD (double arcs). The equations at the right (on top on a phone): OA = OB = OC; ∡1 = ∡2; ∡ABC = ∡BCD → ∡ABC − ∡1 = ∡BCD − ∡2 → ∡3 = ∡4; △OBA ≅ △OCD; OD = OA. Beside it, a rhombus with sides 3 and the gray circle through three of its corners, which misses the fourth.',
+        predict: 'How could we show D is on the circle? Which congruence do the marks prove?',
+        reveal: 'Show OD = OA; △OBA ≅ △OCD by S.A.S.' },
+      { name: 'Apothem OG and the central angles', beats: ['apothem', 'apothem-q', 'central', 'central-equal', 'central-q', 'central-n', 'central-rule'],
+        onScreen: 'OG from O to G (0, −2.589), the midpoint of DE, teal, with a right-angle mark; length 2.589. Lavender arcs for the five central angles of 72°. The slider: n from 3 to 12, the readout shows n and 360°/n to one decimal place.',
+        predict: 'Where does OG meet DE? How large is each central angle?',
+        reveal: 'At the midpoint of DE; 72° (360° ÷ 5), and 360°/n in general.' },
+      { name: 'Your turn: the rectangle in its circle', beats: ['your-turn', 'your-turn-why'],
+        onScreen: 'The statement “Every cyclic polygon is regular.” in a box; after the pick, the rectangle with corners (±2, ±1) and the circle of radius √5 ≈ 2.236 about (0, 0); its dashed diagonals and a gold half-diagonal labeled √5.',
+        predict: 'True or false?',
+        reveal: 'False. The tempting wrong answer “True” mistakes the converse for the theorem.' },
+    ],
+    mistakes: [
+      { wrong: 'Thinking equal sides are enough to make a polygon regular.',
+        say: 'Only for triangles. A rhombus has four equal sides but angles of 60° and 120°; the angles must be equal too.' },
+      { wrong: 'Thinking a rectangle is regular because all its angles are right angles.',
+        say: 'A 4-by-2 rectangle is equiangular but not equilateral. Among quadrilaterals only the square is regular.' },
+      { wrong: 'Proving △OBA ≅ △OCD by S.S.S.',
+        say: 'S.S.S. needs OD = OA, the very fact being proved. Use the two sides OB, BA and the angle ∠3 between them, against OC, CD and ∠4: S.A.S.' },
+      { wrong: 'Trusting the drawing that D lies on the circle.',
+        say: 'A drawing can be off by a hair. D is on the circle exactly when OD equals the radius OA, and that is what the proof shows.' },
+      { wrong: 'Confusing a pentagon’s angle at a corner (108°) with its central angle (72°).',
+        say: 'The central angle sits at the center, between radii to two corners in a row; five of them fill 360°, so each is 72°.' },
+      { wrong: 'Thinking an apothem may meet its side off-center.',
+        say: 'Every side is a chord of the circle, and a perpendicular from the center bisects a chord (Perpendicular Chord Theorem).' },
+      { wrong: 'Believing the converse: “cyclic, so regular”.',
+        say: 'A rectangle that is not a square is cyclic but not regular. A converse of a true statement can be false.' },
+    ],
+    screens: {
+      flakes: 'Three white line-art snowflakes draw on one after another, arms first, then branches; a gray note under them says they are our drawings after the photographs of a farmer-meteorologist in Vermont.',
+      hexagon: 'The side flakes fade and the view closes in on the middle one; six white segments join its tips in turn, and the word “hexagon” writes under it.',
+      'circle-q': 'A gray “?” at the top right, outside the flake; three boxes. After the pick the yellow box stays and nothing is revealed: the guess is saved for the end.',
+      'sides-angles': 'The flake’s arms turn gray; three boxes. After the pick: one tick on each side, “3” on two sides, an arc labeled 120° at each corner; “Sides equal and angles equal” framed blue.',
+      convex: 'The boxes fade; three sides in turn stretch into gray dashed lines across the frame, with the whole hexagon on one side of each.',
+      regular: 'A card at the right (below on a phone): “Regular polygon: A regular polygon is convex, and it is equilateral and equiangular: all its sides equal, all its angles equal.”',
+      triangles: 'A new picture: an equilateral triangle with one tick on each side and an arc labeled 60° at each corner.',
+      'four-q': 'A new picture: a gray dashed square with four equal ticks and a “?”; two boxes. After the pick the gray outline fades and a still white rhombus draws: a tick on each side, “3” on two sides, angles 60°, 120°, 60°, 120°.',
+      rectangle: 'The view widens: a 4-by-2 rectangle with right-angle marks and lengths 4 and 2 draws to the right; a small square with ticks and right angles, labeled “regular”, between them.',
+      family: 'A new picture: the eight regular polygons with 3 to 10 sides draw one after another, each named underneath.',
+      'more-sides': 'All but the triangle fade; a large polygon of radius 3.5, its name under it, “goal: reach 24 sides” at the top left and a slider with stops 3 to 24 below. Each stop morphs the polygon; at 24 the counter says “24 sides reached”.',
+      need: 'The slider fades; the polygon morphs to a pentagon and shrinks a little; its corners get dots and the names A, B, C, D, E.',
+      idea: 'A white circle through A, B and C draws and its center O appears; D and E pulse; OA and OD draw gray and dashed; three boxes. After the pick OA turns solid gold and a “?” appears beside OD.',
+      'two-triangles': 'The boxes fade; △OCD shades light gray and OD pulses; △OBA shades and OA pulses.',
+      'circle-abc': 'OB and OC draw gold; the three radii pulse; the equation “OA = OB = OC” writes at the right (on top on a phone).',
+      isosceles: 'The two shaded triangles fade; △OBC fills light gray; arcs 1 at B and 2 at C; “∡1 = ∡2” writes in the stack.',
+      subtract: 'Larger arcs mark the whole angles at B and C; “∡ABC = ∡BCD” writes, then morphs into “∡ABC − ∡1 = ∡BCD − ∡2”, with ∡1 and ∡2 flying in from the line above.',
+      'three-four': 'The large arcs fade; the line morphs into “∡3 = ∡4”; double arcs 3 (between OB and BA) and 4 (between OC and CD) draw and flash.',
+      sas: '△OBA and △OCD fill gray; one tick on AB and on CD; three boxes. After the pick: OB and OC, then the arcs 3 and 4, then the ticks flash; “△OBA ≅ △OCD” writes.',
+      od: 'OA and OD flash; the “?” leaves and OD turns gold; D pulses; “OD = OA” writes.',
+      'e-too': 'The marks and equations fade; △ODE and △OCB fill gray in turn; OE draws gold; E pulses; all five corners pulse on the circle.',
+      theorem: 'A card at the right (below on a phone): “Regular Polygon Circle Theorem: Every regular polygon is cyclic: one circle passes through all of its corners.” The pentagon morphs to 6, 8, 3 and 10 sides and back to 5, its corners always on the circle.',
+      'center-radius': 'The card fades; O pulses with the word “center”; OB draws gold with the word “radius”.',
+      apothem: 'The teal segment OG drops to the middle of DE with a right-angle mark and the point G; the word “apothem” in teal.',
+      'apothem-q': 'DG and GE turn gray and G pulses; three boxes. After the pick DG and GE get one tick each and flash white.',
+      central: 'The apothem and labels fade; radii OD and OE draw gold; a lavender arc with a light lavender wedge marks ∠DOE, with the words “central angle” just under it.',
+      'central-equal': 'Radii OA, OB, OC draw; O’s name fades; smaller lavender arcs mark all five central angles; the five triangles around O light up one after another.',
+      'central-q': 'A gray “?°” replaces the words; three boxes (72°, 108°, 60°). After the pick a lavender circle around O labeled 360° draws and fades; each central angle is labeled 72°.',
+      'central-n': 'A polygon with gold radii and one lavender central angle with its measure; a readout at the top right (top on a phone) with n, the central angle and “stops: 0 of 3”; a slider with stops 3 to 12. Each stop morphs the polygon.',
+      'central-rule': 'The slider and readout fade; the polygon morphs back to 5 sides; “central angle = 360°/5 = 72°” writes and morphs into “central angle = 360°/n”.',
+      'your-turn': 'A new picture: the statement in a box at the top; True and False boxes (a red cross on a wrong pick). After the pick a 4-by-2 rectangle with its corners and the circle through them, lengths 4 and 2.',
+      'your-turn-why': 'The boxes fade; the two diagonals draw gray and dashed; the lengths 4 and 2 flash and “diagonal = √(4² + 2²) = √20” writes at the right (on top on a phone); the crossing dot; “half = ½ diagonal” morphs into “half = ½√20 = √5”, √20 flying down from the line above; a gold half-diagonal labeled √5.',
+      resolve: 'A new picture: the flake and its hexagon; the three boxes of the first guess with the learner’s pick in yellow, the right box framed blue and a check on a right pick; the blue circle through the six tips draws.',
+      'resolve-side': 'The boxes fade; six gold radii draw from the center to the tips; lavender arcs labeled 60° at the center.',
+      'side-radius': 'One triangle around the center fills; arcs labeled 60° mark its two base angles; ticks on its three sides; its sides flash together.',
+      takeaway: 'The stage clears; three numbered rows: what regular means; the Regular Polygon Circle Theorem; the radius, apothem and central angles of 360°/n.',
+      teaser: 'A new picture: a line-art robot turtle draws on, walks a pink segment, turns 72° (a lavender mark), and walks another. The caption asks how far it walks around a regular pentagon whose corners lie on a circle of radius 10 cm.',
+    },
+    background: [
+      'The photographs were taken by a farmer-meteorologist in Vermont, who spent many winters photographing thousands of snowflakes through a microscope. The lesson draws its own flakes in place of the photographs, and a note on screen says so.',
+      'Snowflakes are six-sided because ice crystals are built on a hexagonal lattice. Real flakes are close to regular, not exactly.',
+      'Not every regular polygon can be constructed with straightedge and compass: Gauss showed in 1796 that the 17-gon can be, and Wantzel proved in 1837 that the heptagon cannot.',
+      'Follow-ups: construct a regular hexagon by stepping the radius around a circle six times (its side equals its radius); inscribe a square in a circle, then an octagon; prove that the segment from the center to a corner bisects that corner’s angle; find a central angle of a regular decagon (36°).',
+      'Numbers used on screen: see the examples above. Radii are gold, the apothem teal, central angles lavender.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+# Netlify and Cloudflare Pages. Written by lessons/home/tools/build-site.mjs: edit that, not this.
+# See dist/SECURITY-HEADERS.md.
+
+/*
+  Strict-Transport-Security: max-age=63072000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: same-origin
+  Permissions-Policy: browsing-topics=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(), gamepad=(), geolocation=(), hid=(), identity-credentials-get=(), idle-detection=(), local-fonts=(), magnetometer=(), microphone=(), midi=(), otp-credentials=(), payment=(), picture-in-picture=(), publickey-credentials-create=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), storage-access=(), usb=(), window-management=(), xr-spatial-tracking=(), accelerometer=(self), gyroscope=(self), clipboard-write=(self)
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  X-Frame-Options: DENY
+
+/
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'sha256-z2dkQKIxpsHBvSrbLZPQ4rx5fMJmf8x6GBvxxm5D/i8=' 'sha256-mRjtRuNfUKAcJqA6w0UXAanjDU2YbvbwXvU5YRzpRj8='; style-src-attr 'unsafe-inline'; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Cache-Control: public, max-age=0, must-revalidate
+
+/index.html
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'sha256-z2dkQKIxpsHBvSrbLZPQ4rx5fMJmf8x6GBvxxm5D/i8=' 'sha256-mRjtRuNfUKAcJqA6w0UXAanjDU2YbvbwXvU5YRzpRj8='; style-src-attr 'unsafe-inline'; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Cache-Control: public, max-age=0, must-revalidate
+
+/play/
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-n3w4eBia9TQHF3L4wazmLYVgoQOqBVfut5rhZlyjmoo=' 'sha256-ojSkcC5SGV3OUVwyFI/72G6pzINxyBAoQjqjP1YKiec='; style-src 'unsafe-inline'; style-src-elem 'sha256-MgTsTdmBpqSMUdjg/b9ZoAxz6qj2kIi3dOkdnaSMZu4=' 'sha256-6wKfsfnvxukg2ULw6iRjCii5jz090LVZT/cZfpiYDyo='; style-src-attr 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Cache-Control: public, max-age=0, must-revalidate
+
+/play/index.html
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-n3w4eBia9TQHF3L4wazmLYVgoQOqBVfut5rhZlyjmoo=' 'sha256-ojSkcC5SGV3OUVwyFI/72G6pzINxyBAoQjqjP1YKiec='; style-src 'unsafe-inline'; style-src-elem 'sha256-MgTsTdmBpqSMUdjg/b9ZoAxz6qj2kIi3dOkdnaSMZu4=' 'sha256-6wKfsfnvxukg2ULw6iRjCii5jz090LVZT/cZfpiYDyo='; style-src-attr 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Cache-Control: public, max-age=0, must-revalidate
+
+/play/privacy.html
+  Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Cache-Control: public, max-age=0, must-revalidate
+
+/play/privacy
+  Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Cache-Control: public, max-age=0, must-revalidate
+
+/play/security.html
+  Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Cache-Control: public, max-age=0, must-revalidate
+
+/play/security
+  Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Cache-Control: public, max-age=0, must-revalidate
+
+/play/terms.html
+  Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Cache-Control: public, max-age=0, must-revalidate
+
+/play/terms
+  Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Cache-Control: public, max-age=0, must-revalidate
+
+/learn/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'unsafe-inline'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Cache-Control: public, max-age=0, must-revalidate
+
+/play/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/play/music/*
+  Cache-Control: public, max-age=86400
+
+/fonts/*
+  Cache-Control: public, max-age=604800
+
+/site.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/course.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/thumbs.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/core/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/layouts/*
+  Cache-Control: public, max-age=0, must-revalidate

@@ -1,0 +1,1530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-uY+TYzv/mS/im3b91iO5gwG+fo8/wVEdzWxDCZcEWT0=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-kueDi/tjims0J/5qDwbD2oIP/0XBJ/4KgeLx0skBsKM=' 'sha256-Ggha3isA9n+lYgXmNnxOsEVM6bLZa/YWmMcTMoVp/NE=' 'sha256-5OnY952Lu3hWr69LvSTOpOx/86zJ3VWKUTnNYu1Q3B0=' 'sha256-7MPj0/a9flqGP8PPLnnhrdX/BTE8kXonGxCihngmlu4=' 'sha256-aJ4gd8Aw8a8zh3fgjZGOMz9R/XEkuAG7RzgvfkPZzrI='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: The Centroid of a Triangle</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"The centre of gravity of any triangle is at the intersection of the lines drawn from any two angles to the middle points of the opposite sides respectively.","who":"Archimedes (c. 287–212 BCE)","source":"On the Equilibrium of Planes, Book I, Proposition 14 (T. L. Heath translation, 1897)","attributed":false,"ask":"If you cut a triangle from cardboard, where would you put your finger to balance it?","answer":"At the point where the medians cross, the centroid, which lies one third of the way up each median from its side."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script src="../../core/shared/e7346e25fddbdb80.js"></script>
+<script src="../../core/shared/4c6f067fc6744a59.js"></script>
+<script>/* src/figures.js */
+// "The Centroid of a Triangle": colors, the world coordinates every beat shares, the pure geometry the beats and the
+// tests use, and a stack of equation lines beside the figure whose symbols can fly in from labels. World units, y up.
+(function (root) {
+  const F = {};
+  const K = F.K = {
+    white: '#FFFFFF', muted: '#888888', guess: '#FFFF00', truth: '#58C4DD',
+    pink: '#EE8FC6',     // medians and the centroid's dot
+    violet: '#8C93F5',   // altitudes (their lines dashed beyond the segments) and the orthocenter's dot
+    lav: '#C08CE8',      // the circumcenter's dot and the sides' perpendicular bisectors
+    gold: '#F0AC5F',     // the incenter's dot and the angle bisectors
+    teal: '#5CD0B3',     // live readouts
+  };
+  F.mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  F.dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  F.lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  F.add = (p, q) => [p[0] + q[0], p[1] + q[1]];
+  F.heading = (from, to) => Math.atan2(to[1] - from[1], to[0] - from[0]) * 180 / Math.PI;
+  F.rm = (s) => `\\mathrm{${s}}`;
+  // where line pq meets line rs (null when parallel)
+  F.meet = (p, q, r, s) => {
+    const u = [q[0] - p[0], q[1] - p[1]], w = [s[0] - r[0], s[1] - r[1]], den = u[0] * w[1] - u[1] * w[0];
+    if (Math.abs(den) < 1e-12) return null;
+    const t = ((r[0] - p[0]) * w[1] - (r[1] - p[1]) * w[0]) / den;
+    return [p[0] + t * u[0], p[1] + t * u[1]];
+  };
+  // the foot of the perpendicular from p to line ab
+  F.foot = (p, a, b) => {
+    const d = [b[0] - a[0], b[1] - a[1]], t = ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / (d[0] * d[0] + d[1] * d[1]);
+    return [a[0] + t * d[0], a[1] + t * d[1]];
+  };
+  F.centroid = (A, B, C) => [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3];
+  F.circumcenter = (A, B, C) => {
+    const d = 2 * (A[0] * (B[1] - C[1]) + B[0] * (C[1] - A[1]) + C[0] * (A[1] - B[1]));
+    if (Math.abs(d) < 1e-12) return null;
+    const a2 = A[0] * A[0] + A[1] * A[1], b2 = B[0] * B[0] + B[1] * B[1], c2 = C[0] * C[0] + C[1] * C[1];
+    return [(a2 * (B[1] - C[1]) + b2 * (C[1] - A[1]) + c2 * (A[1] - B[1])) / d, (a2 * (C[0] - B[0]) + b2 * (A[0] - C[0]) + c2 * (B[0] - A[0])) / d];
+  };
+  F.incenter = (A, B, C) => {
+    const a = F.dist(B, C), b = F.dist(C, A), c = F.dist(A, B), s = a + b + c;
+    return [(a * A[0] + b * B[0] + c * C[0]) / s, (a * A[1] + b * B[1] + c * C[1]) / s];
+  };
+  // where the lines of the altitudes meet: A + B + C − 2 · circumcenter
+  F.orthocenter = (A, B, C) => {
+    const O = F.circumcenter(A, B, C);
+    return O ? [A[0] + B[0] + C[0] - 2 * O[0], A[1] + B[1] + C[1] - 2 * O[1]] : null;
+  };
+  // the interior angles in degrees, in the order A, B, C
+  F.angles = (A, B, C) => {
+    const ang = (v, p, q) => {
+      const a = [p[0] - v[0], p[1] - v[1]], b = [q[0] - v[0], q[1] - v[1]];
+      return Math.acos(Math.max(-1, Math.min(1, (a[0] * b[0] + a[1] * b[1]) / (Math.hypot(...a) * Math.hypot(...b))))) * 180 / Math.PI;
+    };
+    return [ang(A, B, C), ang(B, C, A), ang(C, A, B)];
+  };
+  // the third corner of the equilateral triangle on pq, to the left of p → q
+  F.apex = (p, q) => {
+    const m = F.mid(p, q), d = [q[0] - p[0], q[1] - p[1]], h = Math.sqrt(3) / 2;
+    return [m[0] - d[1] * h, m[1] + d[0] * h];
+  };
+
+  // ------------------------------------------------------------ the world
+  // the stick resting on a small support at its midpoint M
+  const STICK = { L: [-4, 0], R: [4, 0], M: [0, 0], T: 0.24, BOX: [-5, -2, 5, 2] };
+  // the triangular board: scalene and acute (angles 36.3°, 77.2°, 66.6°)
+  const A = [-4, -2], B = [3, -2], C = [2, 2.4];
+  const BOARD = { A, B, C, BOX: [-5, -2.8, 4, 3.4] };
+  BOARD.X = F.mid(A, B);                          // (−0.5, −2): the midpoint of AB
+  BOARD.Y = F.mid(B, C);                          // (2.5, 0.2): of BC
+  BOARD.Z = F.mid(C, A);                          // (−1, 0.2): of CA
+  BOARD.CEN = F.centroid(A, B, C);                // (0.333, −0.533)
+  BOARD.CIRC = F.circumcenter(A, B, C);           // (−0.5, −0.482)
+  BOARD.INC = F.incenter(A, B, C);                // (0.964, −0.375)
+  BOARD.D = F.foot(A, B, C);                      // (2.656, −0.487): the foot of the altitude from A
+  BOARD.E = F.foot(B, C, A);                      // (0.552, 1.338): from B
+  BOARD.F = F.foot(C, A, B);                      // (2, −2): from C
+  BOARD.O = F.orthocenter(A, B, C);               // (2, −0.636)
+  BOARD.TOL = 0.4;                                // the held tap counts within this distance of the centroid
+  // the big triangle: through each corner, the line parallel to the side across
+  const BIG = { G: [A[0] + B[0] - C[0], A[1] + B[1] - C[1]], H: [B[0] + C[0] - A[0], B[1] + C[1] - A[1]], I: [A[0] + C[0] - B[0], A[1] + C[1] - B[1]] };
+  BIG.BOX = [-6, -7.2, 10, 3.2];                  // G (−3, −6.4), H (9, 2.4), I (−5, 2.4)
+  // the drag figures: A and B fixed, C the handle
+  const DRAG = {
+    START: C.slice(), RIGHT: [3, 1.5], OBTUSE: [3.8, 1.6],
+    BOX: [-5, -2.8, 5, 4.0],                      // the centroid drag
+    OBOX: [-5, -4.6, 5, 4.0],                     // the orthocenter drag: room for O below AB
+    C_BOX: [-4.6, 0.6, 4.6, 3.6],                 // where C may go
+  };
+  // the equilateral drag
+  const EQ = { APEX: F.apex(A, B), BOX: [-5, -2.8, 4, 4.6], C_BOX: [-3.8, 0.6, 3.6, 4.4], SNAP: 0.15 };
+  EQ.CENTER = F.centroid(A, B, EQ.APEX);          // (−0.5, 0.021): all four centers
+  // the your turn: right △PQR, the right angle at Q
+  const YT = { P: [-3, 2.4], Q: [-3, -2], R: [3.4, -2], BOX: [-4.4, -2.8, 4.4, 3.2] };
+  YT.M = F.mid(YT.P, YT.R);                       // (0.2, 0.2): the circumcenter
+  // four small copies of the board, one family each
+  const GRID = { DX: 9, DY: 7.2, ORDER: ['perpBisector', 'angleBisector', 'median', 'altitude'] };
+  GRID.at = (i) => [(i % 2) * GRID.DX, -Math.floor(i / 2) * GRID.DY];
+  GRID.BOX = [-4.6, -2 - GRID.DY - 1.6, 3.6 + GRID.DX, 2.9];
+  GRID.NARROW = [-4.4, -2 - 3 * GRID.DY - 1.6, 3.4, 2.9];
+  // the teaser: Euclid's first construction, the equilateral triangle on a segment
+  const TEASE = { P: [-1.6, -1.2], Q: [1.6, -1.2], BOX: [-3.6, -2.4, 3.6, 2.6] };
+  F.W = { STICK, BOARD, BIG, DRAG, EQ, YT, GRID, TEASE };
+
+  // the rest of the file draws, so it needs the browser engine
+  if (typeof window === 'undefined' || !root.E) { if (typeof module !== 'undefined') module.exports = F; return; }
+  const { Label, Write } = E;
+
+  // ------------------------------------------------------------ equation lines beside the figure
+  // A stack of `slots` KaTeX lines: on a wide stage at the right of the figure, on a narrow one under it. Each line is a
+  // HUD Label, set smaller when it would not fit the width; morph() runs TransformMatchingTex from a line to its new
+  // text in place, and `extra` may hold any labels whose glyphs fly in as copies.
+  F.eqs = (ctx, o = {}) => {
+    const ui = ctx.uiScale, narrow = ctx.narrow, i = ctx.insets, slots = o.slots || 3;
+    const size = narrow ? (o.narrowSize || 15) : (o.size || 19), rowH = size * ui * (o.rowFactor || 2.6);
+    const width = narrow ? ctx.size.w - 40 : (o.width || 300) * ui;
+    const x0 = narrow ? 20 : ctx.size.w - i.right - width - 10 * ui;
+    const H = slots * rowH;
+    const y0 = narrow ? ctx.size.h - i.bottom - H - 8 * ui : (i.top + ctx.size.h - i.bottom) / 2 - H / 2;
+    const rows = {};
+    const at = (k) => [narrow ? ctx.size.w / 2 : x0, y0 + rowH * (k + 0.5)];
+    const fit = (tex) => {
+      const w = W.measure(tex, { tex: true, size: size * ui }).w;
+      return w > width ? Math.max(size * 0.6, size * width / w) : size;
+    };
+    const mk = (tex, k, color) => new Label(tex, { space: 'hud', at: at(k), size: fit(tex), color: color || K.white, align: narrow ? 'center' : 'left', z: 60 });
+    const Q = {};
+    Q.add = (id, tex, k, color) => { const lab = mk(tex, k, color); rows[id] = { lab, k, color }; return lab; };
+    Q.write = (id, tex, k, color) => Write(Q.add(id, tex, k, color), { runTime: 0.9 });
+    Q.line = (id) => rows[id] && rows[id].lab;
+    Q.morph = (id, tex, mo = {}) => {
+      const r = rows[id], from = r.lab, to = mk(tex, mo.slot ?? r.k, r.color);
+      r.lab = to; if (mo.slot !== undefined) r.k = mo.slot;
+      return E.TransformMatchingTex(from, to, { extra: mo.extra || [], key: mo.key || [], runTime: mo.runTime ?? 1.2 });
+    };
+    Q.drop = (id) => { const r = rows[id]; delete rows[id]; return r ? r.lab : null; };
+    Object.defineProperty(Q, 'mobs', { get: () => Object.values(rows).map((r) => r.lab) });
+    Q.inset = () => (narrow ? { bottom: Math.ceil(H + 16 * ui) } : { right: Math.ceil(width + 24 * ui) });
+    return Q;
+  };
+
+  root.FIG = F;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* src/lesson.js */
+// "The Centroid of a Triangle": the opening quote, then the beats, written for someone meeting the topic for the first
+// time: every figure and mark is on screen before it is named or asked about, one idea per beat, a reason after each
+// reveal, and before each proof trick (using Ceva's Theorem for the medians, the bigger triangle for the altitudes) a
+// beat on what we need and a beat that poses the idea. Every beat carries its own guide {learn, teach, ask, answer}; the
+// teacher's guide is built from them. S holds what later beats reuse; the first real beat (stick) resets it, so
+// replaying the beats up to any step always rebuilds the same picture.
+// Colors, one per quantity: pink the medians and the centroid's dot; violet (periwinkle) the altitudes, their lines and
+// the orthocenter's dot; lavender the circumcenter and the sides' perpendicular bisectors; gold the incenter and the
+// angle bisectors; teal live readouts and equal distances. Triangles, points, names and marks white; the stick, the
+// board's fill and the supports gray. The learner's guess yellow, the truth blue; green and red only mean right and wrong.
+(function (root) {
+  const { Dot, Label, PathMob, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Indicate, ShowPassingFlash, Transform, Succession } = E;
+  const FIG = root.FIG, K = FIG.K, WD = FIG.W;
+  const { mid, dist, lerp, rm, heading } = FIG;
+  const RAD = Math.PI / 180;
+  const S = {};
+  const beats = [];
+  // Every beat lasts at least MIN_BEAT seconds of animation time: on a phone, a tap on Continue that comes too soon
+  // after the one that started the beat reads as a double tap and is ignored.
+  const MIN_BEAT = 1.5;
+  // letter fractions in captions are set upright, like the point names and the equation lines
+  const up = (s) => (typeof s === 'string' ? s.replace(/\\tfrac\{([A-Za-z']+)\}\{([A-Za-z']+)\}/g, (_, a, b) => `\\tfrac{\\mathrm{${a}}}{\\mathrm{${b}}}`) : s);
+  const beat = (id, guide, run) => beats.push({ id, guide: Object.assign({}, guide, { learn: up(guide.learn) }), run: async (ctx) => {
+    const t0 = performance.now();
+    await run(ctx);
+    if (ctx.rebuilding) return;
+    const spent = (performance.now() - t0) / 1000 / (ctx.scene.timeScale || 1);
+    if (spent < MIN_BEAT) await ctx.wait(MIN_BEAT - spent);
+  } });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const live = (...ms) => ms.flat(Infinity).filter((m) => m && m.scene);
+  const merge = (...is) => is.reduce((a, b) => E.mergeInsets(a, b || {}), {});
+  const at0 = (p) => (typeof p === 'function' ? p() : p);
+  const fn = (p) => (typeof p === 'function' ? p : () => p);
+  const lw = (ctx) => (ctx.narrow ? 1.8 : 2);
+  const say = (ctx, learn, teach) => { try { ctx.say(up(learn), teach); } catch (e) { /* the beat changed */ } };
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+    ctx.scene.clear();
+  }
+  const fadeAnim = (mobs, runTime = 0.6) => { const list = live(mobs); return list.length ? FadeOut(list, { runTime }) : null; };
+  const group = (anims) => AnimGroup(anims.filter(Boolean));
+  const kill = (...ms) => { const l = live(ms); if (l.length) l[0].scene.remove(...l); };
+  const segFlash = (p, q, color = K.white, runTime = 0.8) => ShowPassingFlash(new PathMob([at0(p), at0(q)], { stroke: color, width: 3 }), { color, strokeWidth: 6, runTime, width: 0.4 });
+  const camOpts = (ctx, ins, extra) => Object.assign({ insets: ins || {}, pad: ctx.narrow ? 10 : 20 }, extra);
+  const cam = (ctx, box, ins, runTime = 0.8) => ctx.frame(box, camOpts(ctx, ins, { runTime }));
+  const camNow = (ctx, box, ins) => ctx.frameNow(box, camOpts(ctx, ins));
+  // leave an explore: once Continue resolves it, move straight on to the next beat
+  async function leave(ctx) {
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+  // a named point: a dot and its name, pushed `dir` (a heading, or a function returning one) away from the point
+  function ptMob(ctx, p, name, o = {}) {
+    const P = fn(p), ui = ctx.uiScale, size = o.size || (ctx.narrow ? 17 : 19);
+    const dot = new Dot(P(), { r: o.r ?? 4.5, style: { fill: o.color || K.white, stroke: 'none' }, z: o.z ?? 16 });
+    dot.addUpdater((m) => { m.p = P(); });
+    let lab = null;
+    if (name) {
+      lab = new Label(name.replace(/^([A-Za-z]+)('*)$/, (_, a, q) => `\\mathrm{${a}}${q}`), { at: P, size, color: o.nameColor || K.white, z: 17 });
+      lab.addUpdater(() => {
+        const d = at0(o.dir ?? 90) * RAD, off = (11 + 0.42 * size + (o.off || 0)) * ui;
+        lab.dx = Math.cos(d) * off; lab.dy = -Math.sin(d) * off;
+      });
+    }
+    const mobs = [dot, lab].filter(Boolean);
+    return {
+      dot, lab, mobs, p: P,
+      show: (rt = 0.5) => AnimGroup([FadeIn(dot, { runTime: rt * 0.8 }), lab && Write(lab, { runTime: rt })].filter(Boolean)),
+      flash: () => Indicate(mobs, { scale: 1.5, runTime: 0.8 }),
+    };
+  }
+  function segMob(p, q, color = K.white, width = 2, z = 9, dash = null) {
+    const m = new PathMob([at0(p), at0(q)], { stroke: color, width, z, dash, cap: 'round' });
+    m.addUpdater(() => { m.pts = [at0(p), at0(q)]; });
+    return m;
+  }
+  function shade(pts, opacity = 0.16, color = K.white, z = 2) {
+    const m = new PathMob(pts.map(at0), { closed: true, stroke: 'none', width: 0, z, style: { fill: color, fillOpacity: opacity } });
+    m.addUpdater(() => { m.pts = pts.map(at0); });
+    return m;
+  }
+  const rightMark = (ctx, v, p, q, color = K.white) => AN.arc(ctx.scene, v, p, q, { right: true, rpx: ctx.narrow ? 10 : 12, color, width: 1.8, label: '', z: 13 });
+  const amark = (ctx, v, p, q, n = 1) => Array.from({ length: n }, (_, i) => AN.arc(ctx.scene, v, p, q, { rpx: (ctx.narrow ? 26 : 32) + 5 * i, color: K.white, width: 1.8, label: '', z: 13, right: false }));
+  const ticks = (ctx, p, q, n = 1, at = 0.5) => CH5.ticks(ctx.scene, p, q, n, { color: K.white, len: 10, at, z: 14 });
+  const words = (ctx, s, at, color = K.muted, o = {}) => E.Text(s, Object.assign({ at, size: ctx.narrow ? 13 : 15, color, z: 18 }, o));
+  const qmark = (ctx, at, color = K.muted) => new Label('?', { at, size: ctx.narrow ? 16 : 19, color, z: 18 });
+  // words beside point p, gap px away along heading deg (or a function returning one), aligned so they grow away from p
+  function tag(ctx, s, p, deg, color, o = {}) {
+    const t = words(ctx, s, fn(p), color, o);
+    t.addUpdater(() => {
+      const d = at0(deg) * RAD, c = Math.cos(d), sn = Math.sin(d), g = (o.gap ?? 14) * ctx.uiScale;
+      t.dx = c * g; t.dy = -sn * g;
+      t.align = c > 0.35 ? 'left' : c < -0.35 ? 'right' : 'center';
+      t.valign = sn > 0.35 ? 'bottom' : sn < -0.35 ? 'top' : 'middle';
+    });
+    return t;
+  }
+  // the line through p and q, clipped to a box
+  const clipped = (p, q, box) => G.clipLine(p, q, box) || [p, q];
+
+  // ---- cards (our wording)
+  const MEDIANS_CARD = { title: 'Medians Theorem', text: 'The three medians of a triangle are concurrent, at its centroid.' };
+  const ALT_CARD = { title: 'Altitudes Theorem', text: 'The lines containing a triangle’s three altitudes are concurrent, at its orthocenter.' };
+  function showCard(ctx, spec) {
+    const C = CH8.card(ctx.scene, Object.assign({ place: ctx.narrow ? 'bottom' : 'right' }, spec));
+    S.card = C;
+    return C;
+  }
+  const hideCard = () => { const c = S.card; S.card = null; return c ? c.hide() : null; };
+
+  // ---- tints: one color per family of lines, in the words too
+  const TINT = [['median', K.pink, 'text'], ['medians', K.pink, 'text'], ['centroid', K.pink, 'text'],
+    ['altitude', K.violet, 'text'], ['altitudes', K.violet, 'text'], ['orthocenter', K.violet, 'text']];
+  const CENTER_TINT = [['circumcenter', K.lav, 'text'], ['incenter', K.gold, 'text']];
+
+  // ================================================================== the hook: a stick, then a board
+  const ST = WD.STICK;
+  beat('stick', {
+    learn: 'Where should you hold up a wooden stick so that it balances? If it’s equally thick all along, the answer is clear: right at its midpoint, M.',
+    teach: 'Look at where the stick rests.',
+    ask: 'Where must a stick of even thickness be held up so that it balances?',
+    answer: 'At its midpoint: the two halves are alike, so neither side is heavier.',
+  }, async (ctx) => {
+    reset();
+    await wipe(ctx, 0.3);
+    ctx.say();
+    camNow(ctx, ST.BOX);
+    const h = ST.T / 2;
+    S.bar = new PathMob([[ST.L[0], -h], [ST.R[0], -h], [ST.R[0], h], [ST.L[0], h]], { closed: true, stroke: K.muted, width: 1.5, z: 8, style: { fill: K.muted, fillOpacity: 0.55 } });
+    S.wedge = new PathMob([[-0.45, -1.05], [0.45, -1.05], [0, -h]], { closed: true, stroke: K.muted, width: 1.8, z: 7, style: { fill: K.muted, fillOpacity: 0.2 } });
+    S.M = ptMob(ctx, ST.M, 'M', { dir: 90, off: 4 });
+    await ctx.play(Create(S.bar, { runTime: 1 }));
+    await ctx.play(Create(S.wedge, { runTime: 0.7 }));
+    await ctx.play(S.M.show(0.6));
+  });
+
+  beat('segment-cg', {
+    learn: 'That balance point is the stick’s *center of gravity*. A segment weighs nothing, but we call its midpoint its center of gravity too.',
+    teach: 'Read the label at M.',
+    ask: 'What is a center of gravity, and where is a segment’s?',
+    answer: 'The point where an object can be held up and balance. A stick of even thickness balances at its midpoint, so we say a segment’s center of gravity is its midpoint, though a segment has no weight.',
+  }, async (ctx) => {
+    ctx.say();
+    S.seg = segMob(ST.L, ST.R, K.white, lw(ctx), 10);
+    S.ends = [ST.L, ST.R].map((p) => new Dot(p, { r: 4, style: { fill: K.white, stroke: 'none' }, z: 16 }));
+    await ctx.play(AnimGroup([fadeAnim([S.bar, S.wedge], 0.8), Create(S.seg, { runTime: 0.9 }), ...S.ends.map((d) => FadeIn(d, { runTime: 0.6 }))]));
+    kill(S.bar, S.wedge); S.bar = null; S.wedge = null;
+    S.cg = words(ctx, 'center of gravity', [0, -0.75], K.white);
+    await ctx.play(Write(S.cg, { runTime: 0.8 }));
+    await ctx.play(S.M.flash());
+  });
+
+  // ---- the board: its outline, fill and corner names
+  const BD = WD.BOARD;
+  const PTS = { A: BD.A, B: BD.B, C: BD.C };
+  const bBox = (ctx) => (ctx.narrow ? [-4.8, -2.7, 3.8, 3.2] : BD.BOX);
+  const away = (p) => heading(BD.CEN, p);
+  function boardFig(ctx, fill = true) {
+    S.fill = fill ? shade([BD.A, BD.B, BD.C], 0.3, K.muted, 2) : null;
+    S.sides = [segMob(BD.A, BD.B, K.white, lw(ctx)), segMob(BD.B, BD.C, K.white, lw(ctx)), segMob(BD.C, BD.A, K.white, lw(ctx))];
+    S.cor = { A: ptMob(ctx, BD.A, 'A', { dir: away(BD.A) }), B: ptMob(ctx, BD.B, 'B', { dir: away(BD.B) }), C: ptMob(ctx, BD.C, 'C', { dir: 90 }) };
+  }
+  const boardShow = () => Succession([
+    AnimGroup([LaggedStart(S.sides.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.3 }), ...Object.values(S.cor).map((c) => c.show())]),
+    S.fill && FadeIn(S.fill, { runTime: 0.6 }),
+  ].filter(Boolean));
+  const boardMobs = () => [S.fill, S.sides, S.cor && Object.values(S.cor).map((c) => c.mobs)];
+  // is p on the board △ABC (edges included)? and the nearest point a little inside it
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const onBoard = (p) => { const s = [cross(BD.A, BD.B, p), cross(BD.B, BD.C, p), cross(BD.C, BD.A, p)]; return s.every((x) => x >= -1e-9) || s.every((x) => x <= 1e-9); };
+  function intoBoard(p) {
+    let best = null, bd = Infinity;
+    for (const [a, b] of [[BD.A, BD.B], [BD.B, BD.C], [BD.C, BD.A]]) {
+      const d = [b[0] - a[0], b[1] - a[1]], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / (d[0] * d[0] + d[1] * d[1])));
+      const q = [a[0] + t * d[0], a[1] + t * d[1]], e = dist(p, q);
+      if (e < bd) { bd = e; best = q; }
+    }
+    const q = lerp(best, BD.CEN, 0.12 / Math.max(0.12, dist(best, BD.CEN)));
+    return [Math.round(q[0] * 1000) / 1000, Math.round(q[1] * 1000) / 1000];
+  }
+
+  beat('board', {
+    learn: 'Now cut a board of even thickness into a triangle whose three sides are all different. Where would it balance on a single point?',
+    teach: 'Look at the triangular board.',
+    ask: 'Where would a triangular board of even thickness, with three different sides, balance on a single point?',
+    answer: 'That is the question of the lesson; it is answered later: at the point where the triangle’s three medians meet, its centroid.',
+  }, async (ctx) => {
+    ctx.say();
+    const old = [S.seg, S.ends, S.cg, S.M && S.M.mobs];
+    await ctx.play(fadeAnim(old, 0.6));
+    kill(old); S.seg = null; S.ends = null; S.cg = null; S.M = null;
+    await ctx.play(cam(ctx, bBox(ctx), {}, 0.6));
+    boardFig(ctx);
+    await ctx.play(boardShow());
+  });
+
+  beat('board-guess', {
+    learn: 'Tap the spot on the board where you think it would balance. We’ll find the true spot later in the lesson.',
+    teach: 'Tap one spot on the gray board.',
+    ask: 'Where do you think the triangular board balances?',
+    answer: 'Held until later in the lesson: at the centroid, the point where the three medians meet, about (0.33, −0.53) here.',
+  }, async (ctx) => {
+    ctx.say();
+    const g = (S.pg = CH8.pointGuess(ctx.scene, { id: 'board', bounds: [BD.A[0], BD.A[1], BD.B[0], BD.C[1]], label: 'Tap the board where you think it balances' }));
+    // the guess must sit on the board: a tap outside △ABC moves to the nearest point just inside it
+    let fixing = false;
+    g.onDraft((p) => {
+      if (fixing || onBoard(p)) return;
+      fixing = true;
+      try { g.setDraft(intoBoard(p)); } finally { fixing = false; }
+    });
+    S.boardPick = await ctx.ask(g, { default: BD.CEN });
+    g.lock();
+    say(ctx, 'Saved. Your yellow dot stays on the board. First, let’s test the two centers we already know.', 'Your guess is saved for later.');
+    await ctx.wait(1.2);
+  });
+
+  // ================================================================== not the circumcenter, not the incenter
+  // a center found earlier: its family drawn thin, its dot, its name and the gray words "not here"
+  // On a phone the board is small, so the two words keep their learning-mode size in teaching mode too (12 px, `gap` px out),
+  // and `nudge` px slides them sideways.
+  async function notHere(ctx, kind, color, at, name, deg, gap, nudge = 0) {
+    const fam = CH13.family(ctx.scene, PTS, kind, { color, width: 1.6, marks: false, box: bBox(ctx), meet: { color, r: 6 } });
+    await ctx.play(fam.show({ lag: 0.3, runTime: 0.7 }));
+    await ctx.play(fam.showMeet());
+    const ui = ctx.uiScale, so = ctx.narrow ? { size: 12 / ui, gap: gap / ui } : { gap };
+    const nm = tag(ctx, name, at, deg, color, so);
+    const no = tag(ctx, 'not here', at, deg, K.muted, Object.assign({ dy: 0 }, so));
+    nm.addUpdater(() => { nm.dx += nudge; });
+    no.addUpdater(() => { no.dx += nudge; no.dy += ctx.narrow ? 13 : 19 * ctx.uiScale; });
+    await ctx.play(Write(nm, { runTime: 0.6 }));
+    await ctx.play(Write(no, { runTime: 0.5 }));
+    await ctx.play(AnimGroup(['A', 'B', 'C'].map((k) => fam.line(k).hide())));
+    return { fam, labs: [nm, no] };
+  }
+  beat('not-circum', {
+    learn: 'Is it the circumcenter? A real board won’t balance there, and for some triangles that point even lies outside the board.',
+    teach: 'Look at the circumcenter.',
+    ask: 'Does a triangular board balance at its circumcenter?',
+    answer: 'No. Tried with a real board, it does not balance there; and for some triangles the circumcenter lies outside the triangle, where no board is at all.',
+  }, async (ctx) => {
+    ctx.tint(CENTER_TINT);
+    ctx.say();
+    // on a phone, smaller and just below, a little left: clear of the sides and of a guess's crosshair at the centroid
+    S.circ = await notHere(ctx, 'perpBisector', K.lav, BD.CIRC, 'circumcenter', ctx.narrow ? 252 : 270, ctx.narrow ? 18 : 10, ctx.narrow ? -7 : 0);
+  });
+
+  beat('not-in', {
+    learn: 'Is it the incenter? A real board won’t balance there either. A third set of lines decides where it balances.',
+    teach: 'Look at the incenter.',
+    ask: 'Does a triangular board balance at its incenter?',
+    answer: 'No. Tried with a real board, it does not balance at the incenter either; a third set of lines decides the balance point.',
+  }, async (ctx) => {
+    ctx.say();
+    S.inc = await notHere(ctx, 'angleBisector', K.gold, BD.INC, 'incenter', ctx.narrow ? -58 : 40, ctx.narrow ? 14 : 10, ctx.narrow ? -5 : 0); // on a phone, below and right, inside BC
+  });
+
+  // ================================================================== the medians
+  const ME = { A: ['Y', BD.Y, -20], B: ['Z', BD.Z, 150], C: ['X', BD.X, -90] };
+  beat('median-word', {
+    learn: 'A cevian from a corner to the midpoint of the side across from it is called a *median*. Here AY is the median from A.',
+    teach: 'Watch the median from A draw.',
+    ask: 'What is a median of a triangle?',
+    answer: 'A cevian from a corner to the midpoint of the side across from it. Here Y is the midpoint of BC, and AY is the median from A.',
+  }, async (ctx) => {
+    ctx.say();
+    const gone = [S.circ && S.circ.fam.mobs, S.circ && S.circ.labs, S.inc && S.inc.fam.mobs, S.inc && S.inc.labs];
+    await ctx.play(fadeAnim(gone, 0.6));
+    kill(gone); S.circ = null; S.inc = null;
+    S.med = CH13.family(ctx.scene, PTS, 'median', { color: K.pink, width: lw(ctx) + 0.4, marks: true, meet: { color: K.pink, r: 6 } });
+    S.mids = {};
+    for (const k of ['A', 'B', 'C']) { const [n, p, d] = ME[k]; S.mids[n] = ptMob(ctx, p, n, { dir: d, r: 4 }); }
+    await ctx.play(S.mids.Y.show(0.6));
+    await ctx.play(S.med.show({ ids: ['A'], runTime: 1 }));
+  });
+
+  beat('three-medians', {
+    learn: 'Z and X are the midpoints of CA and AB, so BZ and CX are medians too. Every triangle has three medians, one from each corner.',
+    teach: 'Watch the other two medians draw.',
+    ask: 'How many medians does a triangle have?',
+    answer: 'Three, one from each corner: here AY, BZ and CX, ending at the midpoints Y, Z and X of the opposite sides.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.mids.Z.show(0.6), S.mids.X.show(0.6)]));
+    await ctx.play(S.med.show({ ids: ['B', 'C'], runTime: 0.9, lag: 0.6 }));
+  });
+
+  const MEET_ITEMS = [{ id: 'always', text: 'Yes, always' }, { id: 'some', text: 'Only in some triangles' }, { id: 'never', text: 'Never exactly' }];
+  const MEET_SAY = {
+    always: 'Right, always. A theorem about three cevians proves it in one line.',
+    other: 'They always meet, in every triangle. A theorem about three cevians proves it in one line.',
+  };
+  beat('concurrent-guess', {
+    learn: 'In this triangle, the three medians seem to cross at one point. Do the three medians of every triangle meet at one point?',
+    teach: 'Tap one of the three answer boxes below.',
+    ask: 'Do the three medians of every triangle meet at one point?',
+    answer: 'Yes, always: in every triangle the three medians pass through one point. A theorem about three cevians (Ceva’s Theorem) proves it in one line.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.meetW = options(ctx, MEET_ITEMS));
+    await ctx.play(group([cam(ctx, bBox(ctx), w.inset(), 0.7), w.show()]));
+    const g = await ctx.ask(w, { default: 'always' });
+    say(ctx, g === 'always' ? MEET_SAY.always : MEET_SAY.other, 'Watch the proof over the next steps.');
+    await ctx.play(w.reveal('always'));
+    await ctx.wait(1.2);
+  });
+
+  // ---- the proof by Ceva's Theorem
+  const fr = (a, b) => `\\dfrac{${rm(a)}}{${rm(b)}}`;
+  const PRODUCT = `${fr('AX', 'XB')}\\cdot${fr('BY', 'YC')}\\cdot${fr('CZ', 'ZA')}`;
+  const eqsOpts = () => ({ slots: 2, width: 280, size: 21, narrowSize: 17 });
+  beat('ceva-idea', {
+    learn: 'Each median is a cevian, so Ceva’s Theorem applies: they meet exactly when ${\\tfrac{AX}{XB}\\cdot\\tfrac{BY}{YC}\\cdot\\tfrac{CZ}{ZA} = 1}$. What is each ratio here?',
+    teach: 'Read the product of the three ratios.',
+    ask: 'Which theorem can decide whether the three medians meet, and what does it need?',
+    answer: 'Ceva’s Theorem, because each median is a cevian: the three meet exactly when AX/XB · BY/YC · CZ/ZA = 1. So we need the three ratios.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = S.meetW; S.meetW = null;
+    const Q = (S.eqs = FIG.eqs(ctx, eqsOpts()));
+    await ctx.play(group([w && w.hide(), cam(ctx, bBox(ctx), Q.inset(), 0.7)]));
+    await ctx.play(Q.write('p', PRODUCT, 0));
+    await ctx.wait(1.5); // a moment to think before the next step answers it
+  });
+
+  beat('ceva-do', {
+    learn: 'X, Y and Z are midpoints, so AX = XB, BY = YC and CZ = ZA: each ratio is 1. The product is ${1\\cdot 1\\cdot 1 = 1}$, so the medians meet.',
+    teach: 'Watch each ratio become 1.',
+    ask: 'Why is the product of the three ratios 1 for the medians?',
+    answer: 'X, Y and Z are midpoints, so each side is cut into two equal pieces and each ratio is 1; the product is 1 · 1 · 1 = 1, so by Ceva’s Theorem the three medians meet.',
+  }, async (ctx) => {
+    ctx.say();
+    const pairs = [[BD.A, BD.X, BD.B], [BD.B, BD.Y, BD.C], [BD.C, BD.Z, BD.A]];
+    for (const [p, m, q] of pairs) {
+      await ctx.play(LaggedStart([segFlash(p, m, K.white, 0.5), segFlash(m, q, K.white, 0.5)], { lagRatio: 0.6 }));
+    }
+    await ctx.play(S.eqs.morph('p', '1\\cdot 1\\cdot 1 = 1', { runTime: 1.3 }));
+  });
+
+  beat('centroid-word', {
+    learn: 'The point where the three medians of a triangle meet is called its *centroid*. Here it’s the pink dot.',
+    teach: 'Read the label by the pink dot.',
+    ask: 'What is the centroid of a triangle?',
+    answer: 'The point where its three medians meet (the pink dot).',
+  }, async (ctx) => {
+    ctx.say();
+    const Q = S.eqs; S.eqs = null;
+    await ctx.play(group([Q && fadeAnim(Q.mobs, 0.5), cam(ctx, bBox(ctx), {}, 0.7)]));
+    if (Q) kill(Q.mobs);
+    await ctx.play(S.med.showMeet());
+    // on a phone, under the median from A, at its learning-mode size in teaching mode too (the board is small)
+    S.cenLab = tag(ctx, 'centroid', BD.CEN, ctx.narrow ? 218 : 172, K.pink, ctx.narrow ? { gap: 24 / ctx.uiScale, size: 13 / ctx.uiScale } : { gap: 24 });
+    await ctx.play(Write(S.cenLab, { runTime: 0.7 }));
+    await ctx.play(Indicate(S.med.mobs.filter((m) => m instanceof Dot), { scale: 1.8, runTime: 0.8 }));
+  });
+
+  beat('medians-card', {
+    learn: 'That’s the Medians Theorem: the three medians of any triangle are concurrent, at its centroid.',
+    teach: 'Read the theorem card.',
+    ask: 'What does the Medians Theorem say?',
+    answer: 'The three medians of a triangle are concurrent: they all pass through one point, the centroid.',
+  }, async (ctx) => {
+    ctx.say();
+    const C = showCard(ctx, MEDIANS_CARD);
+    await ctx.play(group([cam(ctx, bBox(ctx), C.inset(), 0.7), C.show()]));
+  });
+
+  const BOARD_SAY = {
+    right: 'Right on it: your yellow dot is on the centroid, where the board rests level on its support.',
+    wrong: 'Your yellow dot is off. The board rests level on a support at the blue dot, the centroid.',
+  };
+  beat('board-resolved', {
+    learn: 'Archimedes, the ancient Greek scientist, showed that the centroid is the board’s center of gravity. It balances right there.',
+    teach: 'Compare your yellow dot with the blue one.',
+    ask: 'Where does the triangular board balance? (The tap from the start is judged here.)',
+    answer: 'At its centroid, where the three medians meet, here about (0.33, −0.53): Archimedes showed that a board of even thickness balances at its centroid. Not the circumcenter, not the incenter. A tap within 0.4 of it counts as right.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(group([hideCard(), cam(ctx, bBox(ctx), {}, 0.7)]));
+    // the support: a gray disc under the board at the centroid, wider than the guess's dot so its rim shows
+    S.support = new Dot(BD.CEN, { r: ctx.narrow ? 17 : 20, style: { fill: K.muted, fillOpacity: 0.45, stroke: K.muted, width: 2 }, z: 1 });
+    await ctx.play(AnimGroup([Indicate(S.fill, { scale: 1.02, runTime: 0.7 }), FadeIn(S.support, { runTime: 0.7 })]));
+    const g = S.pg;
+    if (g) {
+      if (!g.draft) g.setDraft(S.boardPick || BD.CEN);
+      g.lock();
+      await ctx.play(g.reveal(BD.CEN, { tol: BD.TOL }));
+      say(ctx, g.judged() === 'right' ? BOARD_SAY.right : BOARD_SAY.wrong, 'Compare your yellow dot with the blue one.');
+    }
+    await ctx.wait(0.8);
+  });
+
+  // ================================================================== drag the board's corner C
+  const DR = WD.DRAG;
+  const KIND_WORD = { acute: 'acute', right: 'right', obtuse: 'obtuse' };
+  const inBox = (p, b, pad = 0) => p && p[0] >= b[0] + pad && p[0] <= b[2] - pad && p[1] >= b[1] + pad && p[1] <= b[3] - pad;
+  // the drag triangle and one family of its lines, following C
+  function dragFig(ctx, kind) {
+    const altitude = kind === 'altitude';
+    const T = (S.dtri = CH13.tri(ctx.scene, { A: BD.A, B: BD.B, C: DR.START }, {
+      handles: ['C'], bounds: DR.C_BOX, minAngle: 18, snap: { right: 4 }, poly: { width: lw(ctx) },
+      valid: altitude ? (m) => inBox(FIG.orthocenter(m.A, m.B, m.C), DR.OBOX, 0.3) : undefined,
+    }));
+    const color = altitude ? K.violet : K.pink;
+    S.dfam = CH13.family(ctx.scene, T, kind, { color, width: lw(ctx) + 0.4, marks: true, box: DR.OBOX, meet: { name: altitude ? 'O' : '', color, r: 6, nameDir: altitude ? oNameDir(ctx, T) : 45 } });
+    return T;
+  }
+  // where O's name goes as the triangle changes: the heading at O farthest from every altitude line through it, keeping a
+  // wider berth from a right-angle square at a foot close by and from a corner's name when O sits at that corner
+  function oNameDir(ctx, T) {
+    let last = 105;
+    const ang = (a, b) => { const d = Math.abs((((a - b) % 360) + 360) % 360); return Math.min(d, 360 - d); };
+    return () => {
+      const A = T.pt('A'), B = T.pt('B'), C = T.pt('C'), O = FIG.orthocenter(A, B, C);
+      if (!O) return last;
+      const px = ctx.scene.cam.s / ctx.uiScale, obs = [], g = FIG.centroid(A, B, C);
+      for (const [v, p, q] of [[A, B, C], [B, C, A], [C, A, B]]) {
+        const f = FIG.foot(v, p, q);
+        if (dist(O, v) * px > 2) obs.push([heading(O, v), 0]);
+        if (dist(O, f) * px > 2) obs.push([heading(O, f), dist(O, f) * px < 40 ? 30 : 0]);
+        if (dist(O, v) * px < 40) obs.push([heading(g, v), 40]);
+      }
+      const score = (t) => Math.min(...obs.map(([h, m]) => ang(t, h) - m));
+      let best = last, bs = -Infinity;
+      for (let t = 0; t < 360; t += 5) { const sc = score(t); if (sc > bs) { bs = sc; best = t; } }
+      if (bs > score(last) + 8) last = best; // a small gain is not worth a jump
+      return last;
+    };
+  }
+  const dBox = (ctx, kind) => (kind === 'altitude' ? DR.OBOX : DR.BOX);
+  function readRows(ctx, T, st) {
+    const ang = (k) => () => T.angles()[k];
+    return [
+      { id: 'kind', text: () => `kind: ${KIND_WORD[T.kind()] || T.kind()}`, color: K.white },
+      { id: 'A', label: '\\measuredangle A', value: ang('A'), unit: '°', dp: 0 },
+      { id: 'B', label: '\\measuredangle B', value: ang('B'), unit: '°', dp: 0 },
+      { id: 'C', label: '\\measuredangle C', value: ang('C'), unit: '°', dp: 0 },
+      { id: 'shapes', text: () => `shapes: ${st.kinds.length} of 3`, color: K.muted },
+    ];
+  }
+  // the explore shared by both drags: acute is where it starts; right and obtuse are left to find
+  async function dragExplore(ctx, kind, doneSay, doneTeach) {
+    const st = ctx.store;
+    if (!st.kinds) st.kinds = ['acute'];
+    await wipe(ctx, 0.6);
+    for (const k of ['pg', 'fill', 'sides', 'cor', 'med', 'mids', 'cenLab', 'support', 'alt', 'feet', 'Ocor', 'Olab', 'card', 'yt', 'ytW']) S[k] = null;
+    const T = dragFig(ctx, kind);
+    camNow(ctx, dBox(ctx, kind));
+    const R = (S.read = CH7.readout(ctx.scene, readRows(ctx, T, st)));
+    if (st.tri) T.setDraft(st.tri);
+    await ctx.play(group([cam(ctx, dBox(ctx, kind), R.inset(), 0.5), T.show(), R.show()]));
+    await ctx.play(AnimGroup([S.dfam.show({ lag: 0.2, runTime: 0.6 }), S.dfam.showMeet()]));
+    if (st.kinds.length >= 3) say(ctx, doneSay, doneTeach);
+    if (ctx.rebuilding) { T.lock(); return; }
+    T.unlock();
+    T.on((e) => {
+      if (e.restored) return;
+      st.tri = T.draft;
+      if (e.released) {
+        const k = T.kind();
+        if (!st.kinds.includes(k)) {
+          st.kinds.push(k);
+          if (st.kinds.length === 3) say(ctx, doneSay, doneTeach);
+        }
+      }
+      ctx.poke(); ctx.scene.requestRender();
+    });
+    await ctx.explore({ done: () => st.kinds.length >= 3 });
+    T.lock();
+    await leave(ctx);
+  }
+  beat('drag-centroid', {
+    learn: 'It’s acute now. Drag the white dot C to make the triangle right, then obtuse, and watch where the centroid goes.',
+    teach: 'Drag the white dot C: right, then obtuse.',
+    ask: 'As the triangle changes from acute to right to obtuse, where does the centroid go?',
+    answer: 'It stays inside the triangle every time: each median runs from a corner into the triangle, to a point of the opposite side, so where they meet is inside.',
+  }, async (ctx) => {
+    ctx.say();
+    await dragExplore(ctx, 'median', 'The centroid stays inside every time: each median runs from a corner into the triangle, so they meet inside it.', 'The centroid is always inside.');
+  });
+
+  // ================================================================== the altitudes
+  // E's name inside △ABC (off the big triangle's line IH), F's down-left (clear of the extended line CF)
+  const FEET = { D: [BD.D, -15], E: [BD.E, -20], F: [BD.F, -125] };
+  beat('alt-recall', {
+    learn: 'An *altitude* runs from a corner to the line of the side across, meeting it at a right angle. Every triangle has three.',
+    teach: 'Watch the three altitudes draw.',
+    ask: 'What is an altitude of a triangle, and how many does a triangle have?',
+    answer: 'A segment from a corner (vertex) to the line through the opposite side, meeting it at a right angle. There are three: here AD, BE and CF, landing at D, E and F.',
+  }, async (ctx) => {
+    ctx.say();
+    const R = S.read; S.read = null;
+    await ctx.play(group([R && R.hide(), fadeAnim([S.dtri && S.dtri.mobs, S.dfam && S.dfam.mobs], 0.6)]));
+    kill(S.dtri && S.dtri.mobs, S.dfam && S.dfam.mobs, R && R.mobs);
+    S.dtri = null; S.dfam = null;
+    camNow(ctx, bBox(ctx));
+    boardFig(ctx, false);
+    await ctx.play(boardShow());
+    S.alt = CH13.family(ctx.scene, PTS, 'altitude', { color: K.violet, width: lw(ctx) + 0.4, marks: true, meet: { color: K.violet, r: 6 } });
+    S.feet = {};
+    for (const [k, n] of [['A', 'D'], ['B', 'E'], ['C', 'F']]) {
+      S.feet[n] = ptMob(ctx, FEET[n][0], n, { dir: FEET[n][1], r: 4 });
+      await ctx.play(AnimGroup([S.alt.show({ ids: [k], runTime: 0.8 }), S.feet[n].show(0.7)]));
+    }
+  });
+
+  const ALT_ITEMS = [{ id: 'always', text: 'Yes, always' }, { id: 'acute', text: 'Only if the triangle is acute' }, { id: 'never', text: 'No' }];
+  const ALT_SAY = {
+    always: 'Right. The lines always meet, though in some triangles you must extend them past the sides. Next: why.',
+    other: 'The lines always meet. In some triangles you must extend them past the sides to see it. Next: why.',
+  };
+  beat('alt-guess', {
+    learn: 'The three violet altitudes here seem to meet. Do the lines containing the three altitudes of every triangle meet at one point?',
+    teach: 'Tap one of the three answer boxes below.',
+    ask: 'Do the lines containing the three altitudes of every triangle meet at one point?',
+    answer: 'Yes, always, though in some triangles the lines must be extended past the sides to reach their meeting point.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.altW = options(ctx, ALT_ITEMS));
+    await ctx.play(group([cam(ctx, bBox(ctx), w.inset(), 0.7), w.show()]));
+    const g = await ctx.ask(w, { default: 'always' });
+    say(ctx, g === 'always' ? ALT_SAY.always : ALT_SAY.other, 'Read why over the next steps.');
+    await ctx.play(w.reveal('always'));
+    await ctx.wait(1.2);
+  });
+
+  beat('alt-need', {
+    learn: 'Ceva’s Theorem needs the ratios of the six pieces that D, E and F, where the altitudes land, cut from the sides. Nothing tells us those.',
+    teach: 'Look at where D, E and F land.',
+    ask: 'Why is Ceva’s Theorem not handy for the altitudes?',
+    answer: 'It needs the ratios of the six pieces that D, E and F (where the altitudes land) cut from the sides, and nothing we know tells us those ratios. We need a different way in.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = S.altW; S.altW = null;
+    await ctx.play(group([w && w.hide(), cam(ctx, bBox(ctx), {}, 0.7)]));
+    await ctx.play(AnimGroup(Object.values(S.feet).map((f) => f.flash())));
+    const pieces = [[BD.A, BD.F], [BD.F, BD.B], [BD.B, BD.D], [BD.D, BD.C], [BD.C, BD.E], [BD.E, BD.A]];
+    const off = ctx.narrow ? 0.42 : 0.36;
+    S.qs = pieces.map(([p, q]) => {
+      const m = mid(p, q), d = heading(BD.CEN, m) * RAD;
+      return qmark(ctx, [m[0] + Math.cos(d) * off, m[1] + Math.sin(d) * off]);
+    });
+    await ctx.play(LaggedStart(S.qs.map((m) => FadeIn(m, { runTime: 0.4 })), { lagRatio: 0.4 }));
+  });
+
+  const IDEA_ITEMS = [{ id: 'pb', text: 'Perpendicular bisectors of sides' }, { id: 'ab', text: 'Angle bisectors' }, { id: 'md', text: 'Medians' }];
+  const IDEA_SAY = {
+    pb: 'Right: they’re perpendicular to the sides and always meet. Could the altitudes be some triangle’s perpendicular bisectors?',
+    other: 'Those aren’t perpendicular to the sides. Perpendicular bisectors are. Could the altitudes be some triangle’s perpendicular bisectors?',
+  };
+  beat('alt-idea', {
+    learn: 'Each altitude is perpendicular to a side. Which lines that we know always meet are also perpendicular to sides?',
+    teach: 'Tap one of the three answer boxes below.',
+    ask: 'Which lines that always meet are also perpendicular to the sides of a triangle?',
+    answer: 'The perpendicular bisectors of the sides (they meet at the circumcenter). So the idea is to find a bigger triangle whose sides’ perpendicular bisectors are exactly the altitudes.',
+  }, async (ctx) => {
+    ctx.say();
+    const qs = S.qs; S.qs = null;
+    await ctx.play(fadeAnim(qs, 0.4));
+    kill(qs);
+    const w = (S.ideaW = options(ctx, IDEA_ITEMS));
+    await ctx.play(group([cam(ctx, bBox(ctx), w.inset(), 0.7), w.show()]));
+    const g = await ctx.ask(w, { default: 'pb' });
+    say(ctx, g === 'pb' ? IDEA_SAY.pb : IDEA_SAY.other, 'Continue to test that idea.');
+    await ctx.play(w.reveal('pb'));
+    await ctx.wait(1.2);
+  });
+
+  // ---- △ABC's own perpendicular bisectors won't do: AC's misses B
+  beat('alt-misses', {
+    learn: 'But they aren’t △ABC’s own perpendicular bisectors: BE is perpendicular to AC but misses its midpoint. We need a new triangle.',
+    teach: 'Look at the lavender line beside BE.',
+    ask: 'Why aren’t the altitudes simply △ABC’s own perpendicular bisectors?',
+    answer: 'AC’s perpendicular bisector (lavender) and the altitude BE are both perpendicular to AC, so they are parallel, but BE runs through B and meets AC at E, not at the midpoint of AC. So we need a new triangle whose sides have their midpoints at A, B and C.',
+  }, async (ctx) => {
+    ctx.tint([['AD', K.violet, 'text'], ['BE', K.violet, 'text'], ['CF', K.violet, 'text']]);
+    ctx.say();
+    const w = S.ideaW; S.ideaW = null;
+    await ctx.play(group([w && w.hide(), cam(ctx, bBox(ctx), {}, 0.7)]));
+    const Mac = BD.Z, d = [BD.C[0] - BD.A[0], BD.C[1] - BD.A[1]];
+    const [s0, s1] = clipped(Mac, [Mac[0] - d[1], Mac[1] + d[0]], ctx.narrow ? [-4.6, -2.5, 3.6, 3] : [-4.8, -2.6, 3.8, 3.2]);
+    S.pbAC = {
+      line: segMob(s0, s1, K.lav, 1.6, 7),
+      mid: new Dot(Mac, { r: 4, style: { fill: K.white, stroke: 'none' }, z: 16 }),
+      tk: [ticks(ctx, BD.A, Mac, 1, 0.75), ticks(ctx, Mac, BD.C, 1, 0.25)], // near the midpoint, clear of E
+      sq: rightMark(ctx, Mac, BD.C, s1, K.lav),
+    };
+    await ctx.play(AnimGroup([FadeIn(S.pbAC.mid, { runTime: 0.5 }), ...S.pbAC.tk.map((t) => t.show())]));
+    await ctx.play(AnimGroup([Create(S.pbAC.line, { runTime: 0.9 }), S.pbAC.sq.show()]));
+    await ctx.play(S.alt.flash(['B']));
+    await ctx.play(AnimGroup([S.feet.E.flash(), Indicate(S.pbAC.mid, { scale: 1.8, runTime: 0.8 })]));
+  });
+  const pbACMobs = () => S.pbAC && [S.pbAC.line, S.pbAC.mid, S.pbAC.tk.map((t) => t.mobs), S.pbAC.sq];
+
+  // ---- the bigger triangle GHI
+  const BG = WD.BIG;
+  // on a phone the big figure is small: the feet D and F (names and right-angle squares) step aside until all-three
+  const footSquare = (f) => S.alt.mobs.filter((m) => m instanceof PathMob && m.pts && m.pts.length === 3 && /^#fff(fff)?$/i.test(String(m.style.stroke || ''))
+    && dist(m.pts[0], f) < 0.8).sort((a, b) => dist(a.pts[0], f) - dist(b.pts[0], f))[0];
+  const asideDF = () => ['D', 'F'].flatMap((n) => [S.feet[n].lab, footSquare(FEET[n][0])]).filter(Boolean);
+  const xt = (p, q, s = 0.8) => { const d = dist(p, q), u = [(q[0] - p[0]) / d, (q[1] - p[1]) / d]; return [[p[0] - u[0] * s, p[1] - u[1] * s], [q[0] + u[0] * s, q[1] + u[1] * s]]; };
+  const bigBox = (ctx) => (ctx.narrow ? [-5.8, -7, 9.8, 3] : BG.BOX);
+  beat('big-triangle', {
+    learn: 'Each altitude passes through its corner, so make each corner the middle of a new side: through it, a parallel to the side across.',
+    teach: 'Watch the three parallel lines draw.',
+    ask: 'How is the bigger triangle GHI made, and why that way?',
+    answer: 'Through each corner of △ABC draw the line parallel to the opposite side (through A parallel to BC, through B parallel to CA, through C parallel to AB). Each altitude already passes through its corner, which is to become the midpoint of a new side; and each altitude is perpendicular to a side, so it is perpendicular to the parallel line too, which is what a perpendicular bisector needs.',
+  }, async (ctx) => {
+    ctx.say();
+    const pb = pbACMobs(); S.pbAC = null;
+    S.aside = ctx.narrow ? asideDF() : [];
+    await ctx.play(group([fadeAnim(pb, 0.5), fadeAnim(S.aside, 0.5), cam(ctx, bigBox(ctx), {}, 1)]));
+    kill(pb);
+    const lines = [[BG.G, BG.I, BD.B, BD.C, 1], [BG.H, BG.G, BD.C, BD.A, 2], [BG.I, BG.H, BD.A, BD.B, 3]];
+    S.big = { lines: [], par: [] };
+    for (const [p, q, a, b, n] of lines) {
+      const [s, e] = xt(p, q);
+      const L = segMob(s, e, K.white, lw(ctx), 6);
+      S.big.lines.push(L);
+      const pa = CH7.par(ctx.scene, a, b, n, { at: 0.5, color: K.white, len: 8 }), pb = CH7.par(ctx.scene, p, q, n, { at: 0.3, color: K.white, len: 8 });
+      S.big.par.push(pa, pb);
+      await ctx.play(Create(L, { runTime: 0.8 }));
+      await ctx.play(AnimGroup([pa.show(), pb.show()]));
+    }
+    S.big.pts = { G: ptMob(ctx, BG.G, 'G', { dir: 160 }), H: ptMob(ctx, BG.H, 'H', { dir: 108 }), I: ptMob(ctx, BG.I, 'I', { dir: 141 }) };
+    await ctx.play(AnimGroup(Object.values(S.big.pts).map((p) => p.show())));
+  });
+
+  beat('parallelograms', {
+    learn: 'In GBCA both pairs of opposite sides are parallel, as we drew them, so it’s a parallelogram. So is BHCA.',
+    teach: 'Watch the two parallelograms shade.',
+    ask: 'Why are GBCA and BHCA parallelograms?',
+    answer: 'Each has both pairs of opposite sides parallel: GB ∥ AC and GA ∥ BC in GBCA, BH ∥ CA and HC ∥ AB in BHCA, because the new lines were drawn parallel to the sides. That is what a parallelogram is.',
+  }, async (ctx) => {
+    ctx.say();
+    S.sh1 = shade([BG.G, BD.B, BD.C, BD.A], 0.2);
+    await ctx.play(FadeIn(S.sh1, { runTime: 0.6 }));
+    await ctx.play(LaggedStart([segFlash(BG.G, BD.B), segFlash(BD.A, BD.C), segFlash(BG.G, BD.A), segFlash(BD.B, BD.C)], { lagRatio: 0.5 }));
+    S.sh2 = shade([BD.B, BG.H, BD.C, BD.A], 0.12);
+    await ctx.play(FadeIn(S.sh2, { runTime: 0.6 }));
+    await ctx.play(LaggedStart([segFlash(BD.B, BG.H), segFlash(BD.C, BD.A), segFlash(BG.H, BD.C), segFlash(BD.A, BD.B)], { lagRatio: 0.5 }));
+    // on a phone the arrow marks crowd the small △ABC: they did their job, so they go
+    if (ctx.narrow) { await ctx.play(AnimGroup(S.big.par.map((p) => p.hide()))); S.big.parGone = true; }
+  });
+
+  beat('midpoint-b', {
+    learn: 'By the Parallelogram Sides Property, GB = AC and BH = AC. So GB = BH, and B is the midpoint of GH.',
+    teach: 'Watch the two equal sides become one.',
+    ask: 'Why is B the midpoint of GH?',
+    answer: 'By the Parallelogram Sides Property, GB = AC in GBCA and BH = AC in BHCA. So GB = BH, and B, which lies on GH, is its midpoint.',
+  }, async (ctx) => {
+    ctx.say();
+    const Q = (S.eqs = FIG.eqs(ctx, { slots: 2, width: 220, size: 21, narrowSize: 17 }));
+    await ctx.play(cam(ctx, bigBox(ctx), Q.inset(), 0.7));
+    await ctx.play(Q.write('a', `${rm('GB')} = ${rm('AC')}`, 0));
+    await ctx.play(Q.write('b', `${rm('BH')} = ${rm('AC')}`, 1));
+    S.tk = [ticks(ctx, BG.G, BD.B, 1), ticks(ctx, BD.B, BG.H, 1)];
+    const b = Q.drop('b');
+    await ctx.play(AnimGroup([Q.morph('a', `${rm('GB')} = ${rm('BH')}`, { extra: [b], runTime: 1.3 }), FadeOut(b, { runTime: 0.7 })]));
+    kill(b);
+    await ctx.play(AnimGroup([...S.tk.map((t) => t.show()), Indicate(S.big.lines[1], { scale: 1.02, runTime: 0.8 })]));
+  });
+
+  // the line of an altitude, drawn through the big triangle
+  const altLine = (ctx, p, q) => { const [s, e] = clipped(p, q, BG.BOX); return segMob(s, e, K.violet, ctx.narrow ? 1.6 : 1.8, 4); };
+  beat('perp', {
+    learn: 'BE ⊥ AC and GH ∥ AC, so BE ⊥ GH (Perpendicular to Parallels Property). B is GH’s midpoint, so BE is GH’s perpendicular bisector.',
+    teach: 'Watch the right angle copy to GH.',
+    ask: 'Why is line BE the perpendicular bisector of GH?',
+    answer: 'BE ⊥ AC (it is an altitude) and GH ∥ AC, so by the Perpendicular to Parallels Property BE ⊥ GH. It passes through B, the midpoint of GH, so it is GH’s perpendicular bisector.',
+  }, async (ctx) => {
+    ctx.say();
+    const Q = S.eqs; S.eqs = null;
+    await ctx.play(group([Q && fadeAnim(Q.mobs, 0.5), fadeAnim([S.sh1, S.sh2], 0.5), cam(ctx, bigBox(ctx), {}, 0.7)]));
+    if (Q) kill(Q.mobs);
+    kill(S.sh1, S.sh2); S.sh1 = null; S.sh2 = null;
+    S.altLines = { B: altLine(ctx, BD.B, BD.E) };
+    await ctx.play(Create(S.altLines.B, { runTime: 0.9 }));
+    S.rB = rightMark(ctx, BD.B, BG.H, BD.E);
+    await ctx.play(S.rB.show());
+    await ctx.play(S.rB.flash());
+  });
+
+  beat('all-three', {
+    learn: 'Likewise, lines CF and AD are the perpendicular bisectors of HI and GI. So all three meet (Perpendicular Bisectors Corollary).',
+    teach: 'Watch the three violet lines meet.',
+    ask: 'Why do the lines of the three altitudes meet?',
+    answer: 'In the same way, C is the midpoint of HI and A of GI, and CF ⊥ HI, AD ⊥ GI. So the three altitude lines are the perpendicular bisectors of △GHI’s sides, which meet at one point (Perpendicular Bisectors Corollary).',
+  }, async (ctx) => {
+    ctx.say();
+    // the arrows on the big lines sit where the new ticks go; they did their job
+    const bigPar = S.big.parGone ? [] : S.big.par.filter((_, i) => i % 2 === 1);
+    if (bigPar.length) await ctx.play(AnimGroup(bigPar.map((p) => p.hide())));
+    S.tk.push(ticks(ctx, BG.H, BD.C, 2), ticks(ctx, BD.C, BG.I, 2), ticks(ctx, BG.I, BD.A, 3), ticks(ctx, BD.A, BG.G, 3));
+    S.altLines.C = altLine(ctx, BD.C, BD.F);
+    S.altLines.A = altLine(ctx, BD.A, BD.D);
+    S.rC = rightMark(ctx, BD.C, BG.H, BD.F);
+    S.rA = rightMark(ctx, BD.A, BG.I, BD.D);
+    await ctx.play(AnimGroup([Create(S.altLines.C, { runTime: 0.8 }), S.tk[2].show(), S.tk[3].show(), S.rC.show()]));
+    await ctx.play(AnimGroup([Create(S.altLines.A, { runTime: 0.8 }), S.tk[4].show(), S.tk[5].show(), S.rA.show()]));
+    // the feet D and F come back now that CF and AD are named
+    const back = S.aside || []; S.aside = null;
+    await ctx.play(group([back.length && FadeIn(back, { runTime: 0.5 }), S.alt.showMeet()]));
+    await ctx.play(Indicate(S.alt.mobs.filter((m) => m instanceof Dot), { scale: 2, runTime: 0.8 }));
+  });
+
+  beat('orthocenter', {
+    learn: 'Their meeting point, O, is the triangle’s *orthocenter*, named for the altitudes, which stand at right angles to the sides.',
+    teach: 'Read the label at O.',
+    ask: 'What is the orthocenter of a triangle?',
+    answer: 'The point where the lines containing its three altitudes meet; here it is named O. (“Ortho-” means upright, at right angles, like the altitudes.)',
+  }, async (ctx) => {
+    ctx.say();
+    const gone = [S.big && S.big.lines, S.big && S.big.par.map((p) => p.mobs), S.big && Object.values(S.big.pts).map((p) => p.mobs), S.tk && S.tk.map((t) => t.mobs),
+      S.altLines && Object.values(S.altLines), S.rA, S.rB, S.rC];
+    await ctx.play(group([fadeAnim(gone, 0.6), cam(ctx, bBox(ctx), {}, 1)]));
+    kill(gone);
+    for (const k of ['big', 'tk', 'altLines', 'rA', 'rB', 'rC']) S[k] = null;
+    S.Ocor = ptMob(ctx, BD.O, 'O', { dir: 108, off: 8, r: 0, size: ctx.narrow ? 16 : 18 }); // straight up, between CF and BE, clear of D's square
+    S.Olab = tag(ctx, 'orthocenter', BD.O, 160, K.violet, { gap: 16 });
+    await ctx.play(Write(S.Ocor.lab, { runTime: 0.5 }));
+    await ctx.play(Write(S.Olab, { runTime: 0.7 }));
+  });
+
+  beat('alt-card', {
+    learn: 'That’s the Altitudes Theorem: the lines containing a triangle’s three altitudes are concurrent, in every triangle, at its orthocenter.',
+    teach: 'Read the theorem card.',
+    ask: 'What does the Altitudes Theorem say?',
+    answer: 'The lines containing the three altitudes of any triangle are concurrent: they all pass through one point, the orthocenter.',
+  }, async (ctx) => {
+    ctx.say();
+    const C = showCard(ctx, ALT_CARD);
+    await ctx.play(group([cam(ctx, bBox(ctx), C.inset(), 0.7), C.show()]));
+  });
+
+  // ================================================================== your turn: right △PQR
+  const YT = WD.YT;
+  const ytBox = (ctx) => (ctx.narrow ? [-4.2, -2.7, 4.2, 3.1] : YT.BOX);
+  const YT_ITEMS = [{ id: 'q', text: 'At Q, the right-angle corner' }, { id: 'mid', text: 'At the midpoint of PR' }, { id: 'inside', text: 'Inside, near the middle' }, { id: 'out', text: 'Outside the triangle' }];
+  const YT_SAY = {
+    q: 'Right: at Q. The next step shows why.',
+    mid: 'That’s the circumcenter: for a right triangle, the midpoint of the longest side. The orthocenter is a different point.',
+    other: 'Look at the legs PQ and RQ: each is perpendicular to the other, so each one is an altitude. See the next step.',
+  };
+  beat('your-turn', {
+    learn: 'Your turn. △PQR has a right angle at Q. Where is its orthocenter?',
+    teach: 'Tap one of the four answer boxes below.',
+    ask: '△PQR has a right angle at Q. Where is its orthocenter?',
+    answer: 'At Q, the right-angle corner: each leg is perpendicular to the other, so each leg is an altitude, and both pass through Q. The tempting midpoint of PR is the circumcenter, not the orthocenter.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.6);
+    for (const k of ['fill', 'sides', 'cor', 'alt', 'feet', 'Ocor', 'Olab', 'card', 'pg']) S[k] = null;
+    camNow(ctx, ytBox(ctx));
+    const yg = FIG.centroid(YT.P, YT.Q, YT.R);
+    S.yt = {
+      sides: [segMob(YT.P, YT.Q, K.white, lw(ctx)), segMob(YT.Q, YT.R, K.white, lw(ctx)), segMob(YT.R, YT.P, K.white, lw(ctx))],
+      pts: { P: ptMob(ctx, YT.P, 'P', { dir: heading(yg, YT.P) }), Q: ptMob(ctx, YT.Q, 'Q', { dir: heading(yg, YT.Q) }), R: ptMob(ctx, YT.R, 'R', { dir: heading(yg, YT.R) }) },
+      right: rightMark(ctx, YT.Q, YT.R, YT.P),
+    };
+    await ctx.play(AnimGroup([LaggedStart(S.yt.sides.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.3 }), ...Object.values(S.yt.pts).map((p) => p.show())]));
+    await ctx.play(S.yt.right.show());
+    const w = (S.ytW = options(ctx, YT_ITEMS, { markWrong: true }));
+    await ctx.play(group([cam(ctx, ytBox(ctx), w.inset(), 0.7), w.show()]));
+    const g = await ctx.ask(w, { default: 'q' });
+    say(ctx, YT_SAY[g] || YT_SAY.other, g === 'q' ? 'The orthocenter is at Q.' : 'Compare your pick with the blue answer.');
+    await ctx.play(w.reveal('q'));
+    await ctx.wait(1.2);
+  });
+
+  beat('your-turn-why', {
+    learn: 'Leg PQ is perpendicular to line QR, so it’s the altitude from P; leg RQ is the altitude from R. Both pass through Q, so the orthocenter is Q.',
+    teach: 'Watch the two legs act as altitudes.',
+    ask: 'Why is the orthocenter of right △PQR at Q?',
+    answer: 'PQ ⊥ QR, so PQ is the altitude from P; RQ ⊥ PQ, so RQ is the altitude from R. Both altitudes pass through Q, so the lines of all three altitudes meet there; the third, from Q to PR, passes through Q too.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = S.ytW; S.ytW = null;
+    await ctx.play(group([w && w.hide(), cam(ctx, ytBox(ctx), {}, 0.7)]));
+    const wv = ctx.narrow ? 3 : 3.5;
+    S.yt.legs = [segMob(YT.P, YT.Q, K.violet, wv, 11), segMob(YT.R, YT.Q, K.violet, wv, 11)];
+    await ctx.play(Create(S.yt.legs[0], { runTime: 0.8 }));
+    await ctx.play(Create(S.yt.legs[1], { runTime: 0.8 }));
+    const f = FIG.foot(YT.Q, YT.P, YT.R);
+    S.yt.third = segMob(YT.Q, f, K.violet, lw(ctx) + 0.4, 11);
+    S.yt.r3 = rightMark(ctx, f, YT.R, YT.Q);
+    await ctx.play(AnimGroup([Create(S.yt.third, { runTime: 0.8 }), S.yt.r3.show()]));
+    S.yt.O = new Dot(YT.Q, { r: 7, style: { fill: K.violet, stroke: 'none' }, z: 18 });
+    await ctx.play(FadeIn(S.yt.O, { runTime: 0.5 }));
+    await ctx.play(Indicate(S.yt.O, { scale: 1.8, runTime: 0.8 }));
+  });
+
+  beat('your-turn-trap', {
+    learn: 'The midpoint of PR is tempting, but it’s the circumcenter, equally far from P, Q and R. The altitudes meet at Q instead.',
+    teach: 'Look at the circumcenter on PR.',
+    ask: 'Why is the midpoint of PR not the orthocenter of right △PQR?',
+    answer: 'The midpoint of the hypotenuse PR is the circumcenter: it is equally far from all three corners (the circle through P, Q and R has PR as a diameter). That answers a different question; the altitudes meet at Q.',
+  }, async (ctx) => {
+    ctx.say();
+    const dash = `${6 * ctx.uiScale} ${5 * ctx.uiScale}`;
+    // the three distances, teal dashes drawn over the sides (MP and MR lie on PR), each with one equal-length tick
+    S.yt.radii = [YT.P, YT.Q, YT.R].map((p) => segMob(YT.M, p, K.teal, 2, 12, dash));
+    S.yt.M = new Dot(YT.M, { r: 6, style: { fill: K.lav, stroke: 'none' }, z: 18 });
+    S.yt.Mlab = tag(ctx, 'circumcenter', YT.M, 60, K.lav, { gap: 12 });
+    await ctx.play(AnimGroup([FadeIn(S.yt.M, { runTime: 0.5 }), Write(S.yt.Mlab, { runTime: 0.6 })]));
+    await ctx.play(LaggedStart(S.yt.radii.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.4 }));
+    S.yt.tk = [YT.P, YT.Q, YT.R].map((p) => ticks(ctx, YT.M, p, 1));
+    await ctx.play(AnimGroup(S.yt.tk.map((t) => t.show())));
+    await ctx.play(Indicate(S.yt.O, { scale: 1.6, runTime: 0.8 }));
+  });
+
+  beat('drag-ortho', {
+    learn: 'It’s acute now. Drag the white dot C to make it right, then obtuse, and watch the orthocenter O.',
+    teach: 'Drag the white dot C: right, then obtuse.',
+    ask: 'As the triangle changes from acute to right to obtuse, where does the orthocenter go?',
+    answer: 'Acute: O is inside. Right: O is at the right-angle corner. Obtuse: O is outside, and the altitudes and a side must be extended to find it.',
+  }, async (ctx) => {
+    ctx.say();
+    await dragExplore(ctx, 'altitude', 'Acute: O is inside. Right: O is at the right-angle corner. Obtuse: O is outside; extend the altitudes to find it.', 'O can be inside, at a corner or outside.');
+  });
+
+  // ================================================================== the equilateral triangle
+  const EQ = WD.EQ;
+  const eqBox = (ctx) => (ctx.narrow ? [-4.8, -2.7, 3.8, 4.5] : EQ.BOX);
+  // the four centers, largest dot underneath, so that when they land together they show as rings
+  const FOUR = [['perpBisector', K.lav, 10, 'circumcenter'], ['angleBisector', K.gold, 7.5, 'incenter'], ['median', K.pink, 5, 'centroid'], ['altitude', K.violet, 3, 'orthocenter']];
+  const eqDone = (T) => dist(T.pt('C'), EQ.APEX) < 1e-6;
+  beat('equilateral', {
+    learn: 'Now watch all four centers at once. Drag the white dot C until the triangle is equilateral, with all three sides equal.',
+    teach: 'Drag the white dot C to the top.',
+    ask: 'What happens to the four centers when the triangle becomes equilateral?',
+    answer: 'They slide together and land on one single point: in an equilateral triangle the circumcenter, incenter, centroid and orthocenter are the same point.',
+  }, async (ctx) => {
+    ctx.say();
+    const st = ctx.store;
+    const R0 = S.read; S.read = null;
+    await wipe(ctx, 0.6);
+    for (const k of ['yt', 'dtri', 'dfam']) S[k] = null;
+    if (R0) kill(R0.mobs);
+    const T = (S.dtri = CH13.tri(ctx.scene, { A: BD.A, B: BD.B, C: DR.START }, {
+      handles: ['C'], bounds: EQ.C_BOX, minAngle: 18, snap: { equilateral: EQ.SNAP }, poly: { width: lw(ctx) },
+      valid: (m) => inBox(FIG.orthocenter(m.A, m.B, m.C), EQ.BOX, 0.2) && inBox(FIG.circumcenter(m.A, m.B, m.C), EQ.BOX, 0.2),
+    }));
+    S.four = FOUR.map(([kind, color, r], i) => CH13.family(ctx.scene, T, kind, { color, marks: false, meet: { color, r, z: 20 + i } }));
+    const len = (a, b) => () => dist(T.pt(a), T.pt(b));
+    const rows = [
+      ...FOUR.map(([, color, , name]) => ({ id: name, text: () => `● ${name}`, color })),
+      { id: 'AB', label: rm('AB'), value: len('A', 'B'), dp: 2, color: K.teal },
+      { id: 'BC', label: rm('BC'), value: len('B', 'C'), dp: 2, color: K.teal },
+      { id: 'CA', label: rm('CA'), value: len('C', 'A'), dp: 2, color: K.teal },
+    ];
+    const R = (S.read = CH7.readout(ctx.scene, rows));
+    if (st.tri) T.setDraft(st.tri);
+    camNow(ctx, eqBox(ctx), R.inset());
+    await ctx.play(AnimGroup([T.show(), R.show()]));
+    await ctx.play(LaggedStart(S.four.map((f) => f.showMeet()), { lagRatio: 0.4 }));
+    const DONE = 'At the equilateral shape the four centers land on one single point.';
+    if (st.eq) say(ctx, DONE, 'The four centers are one point.');
+    if (ctx.rebuilding) { T.lock(); return; }
+    T.unlock();
+    T.on((e) => {
+      if (e.restored) return;
+      st.tri = T.draft;
+      if (e.released && !st.eq && eqDone(T)) { st.eq = true; say(ctx, DONE, 'The four centers are one point.'); }
+      ctx.poke(); ctx.scene.requestRender();
+    });
+    await ctx.explore({ done: () => !!st.eq });
+    T.lock();
+    await leave(ctx);
+  });
+
+  const EX = mid(BD.A, BD.B); // X, the midpoint of AB
+  beat('equilateral-why', {
+    learn: 'X is AB’s midpoint. C and X are each equally far from A and B, so CX is AB’s perpendicular bisector (Equidistant Points Theorem).',
+    teach: 'Watch CX meet AB at a right angle.',
+    ask: 'In equilateral △ABC with X the midpoint of AB, why is CX a perpendicular bisector, an altitude and a median?',
+    answer: 'CA = CB and XA = XB, so C and X are both equidistant from A and B; by the Equidistant Points Theorem line CX is the perpendicular bisector of AB. So CX is perpendicular to AB through C (an altitude) and goes to the midpoint of AB (a median).',
+  }, async (ctx) => {
+    ctx.say();
+    const T = S.dtri, R = S.read; S.read = null;
+    await ctx.play(group([R && R.hide(), AnimGroup(S.four.map((f) => f.hideMeet())), cam(ctx, eqBox(ctx), {}, 0.7)]));
+    if (dist(T.pt('C'), EQ.APEX) > 1e-6) await ctx.play(T.morphTo({ C: EQ.APEX }, { runTime: 0.8 }));
+    S.X = ptMob(ctx, EX, 'X', { dir: -90, r: 4 });
+    S.eqTk = [ticks(ctx, BD.A, EQ.APEX, 2), ticks(ctx, BD.B, EQ.APEX, 2)];
+    await ctx.play(AnimGroup([S.X.show(0.6), ...S.eqTk.map((t) => t.show())]));
+    S.eqTk.push(ticks(ctx, BD.A, EX, 1), ticks(ctx, EX, BD.B, 1));
+    await ctx.play(AnimGroup([S.eqTk[2].show(), S.eqTk[3].show()]));
+    S.CX = segMob(EQ.APEX, EX, K.white, lw(ctx) + 0.6, 11);
+    await ctx.play(Create(S.CX, { runTime: 0.9 }));
+    S.rX = rightMark(ctx, EX, BD.B, EQ.APEX);
+    await ctx.play(S.rX.show());
+    await ctx.play(S.rX.flash());
+  });
+
+  beat('equilateral-roles', {
+    learn: 'So CX is also the altitude from C, since it’s perpendicular to AB, and the median from C, since X is the midpoint of AB.',
+    teach: 'Watch CX act as altitude and median.',
+    ask: 'Why is CX also an altitude and a median of the equilateral triangle?',
+    answer: 'As the perpendicular bisector of AB through C, it is perpendicular to AB (so it is the altitude from C) and it ends at X, the midpoint of AB (so it is the median from C).',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.rX.flash(), segFlash(EQ.APEX, EX, K.violet, 0.9)]));
+    await ctx.play(AnimGroup([...S.eqTk.slice(2).map((t) => Indicate(t.mobs, { scale: 1.4, runTime: 0.8 })), segFlash(EQ.APEX, EX, K.pink, 0.9)]));
+  });
+
+  beat('equilateral-angle', {
+    learn: 'And △ACX ≅ △BCX by S.S.S., so CX bisects $\\angle C$ too. The same holds from A and from B, so the four centers are one point.',
+    teach: 'Watch the two halves of angle C.',
+    ask: 'Why does CX bisect ∠C, and why does that make the four centers one point?',
+    answer: '△ACX ≅ △BCX by S.S.S. (CA = CB, XA = XB, CX shared), so ∠ACX = ∠BCX. The same holds from every corner, so each perpendicular bisector is also an angle bisector, a median and an altitude: the four sets of lines are the same three lines, and they meet at one point.',
+  }, async (ctx) => {
+    ctx.say();
+    S.eqSh = [shade([BD.A, EQ.APEX, EX], 0.2), shade([BD.B, EQ.APEX, EX], 0.1)];
+    await ctx.play(LaggedStart(S.eqSh.map((m) => FadeIn(m, { runTime: 0.6 })), { lagRatio: 0.5 }));
+    S.eqArcs = [...amark(ctx, EQ.APEX, BD.A, EX, 1), ...amark(ctx, EQ.APEX, EX, BD.B, 1)];
+    await ctx.play(AnimGroup(S.eqArcs.map((a) => a.show())));
+    await ctx.play(AnimGroup(S.eqArcs.map((a) => a.flash())));
+    await ctx.play(LaggedStart(S.four.map((f) => f.showMeet()), { lagRatio: 0.3 }));
+  });
+
+  // ================================================================== four kinds of lines, four centers
+  const GR = WD.GRID;
+  const NOTES = { perpBisector: 'equally far from the corners', angleBisector: 'equally far from the sides', median: 'the balance point', altitude: 'where the altitudes meet' };
+  beat('four-centers', {
+    learn: 'Four kinds of lines, four centers. The gray note under each says what makes that center special.',
+    teach: 'Read the four small triangles.',
+    ask: 'Which four centers of a triangle has this chapter met, and what is each one?',
+    answer: 'The circumcenter (perpendicular bisectors; equally far from the corners), the incenter (angle bisectors; equally far from the sides), the centroid (medians; the balance point) and the orthocenter (where the lines of the altitudes meet).',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.6);
+    for (const k of ['dtri', 'four', 'X', 'eqTk', 'CX', 'rX', 'eqSh', 'eqArcs']) S[k] = null;
+    const narrow = ctx.narrow;
+    const at = (i) => (narrow ? [0, -i * GR.DY] : GR.at(i));
+    camNow(ctx, narrow ? GR.NARROW : GR.BOX);
+    S.grid = [];
+    for (let i = 0; i < 4; i++) {
+      const o = at(i), sh = (p) => [p[0] + o[0], p[1] + o[1]];
+      const P = { A: sh(BD.A), B: sh(BD.B), C: sh(BD.C) };
+      const kind = GR.ORDER[i], [, color, , name] = FOUR.find((f) => f[0] === kind);
+      const sides = [segMob(P.A, P.B, K.white, 1.6), segMob(P.B, P.C, K.white, 1.6), segMob(P.C, P.A, K.white, 1.6)];
+      const fam = CH13.family(ctx.scene, P, kind, { color, width: 1.6, marks: false, reach: 'segment', meet: { color, r: 5 } });
+      const nm = words(ctx, name, [o[0] - 0.5, o[1] - 2.55], color, { size: narrow ? 14 : 17 });
+      const note = words(ctx, NOTES[kind], [o[0] - 0.5, o[1] - 3.25], K.muted, { size: narrow ? 12 : 14 });
+      S.grid.push({ sides, fam, nm, note });
+      await ctx.play(LaggedStart(sides.map((m) => Create(m, { runTime: 0.3 })), { lagRatio: 0.3 }));
+      await ctx.play(AnimGroup([fam.show({ lag: 0.15, runTime: 0.5 }), fam.showMeet()]));
+      await ctx.play(AnimGroup([Write(nm, { runTime: 0.5 }), Write(note, { runTime: 0.5 })]));
+    }
+  });
+
+  // ================================================================== takeaway and teaser
+  const KEEP = [
+    'A median joins a corner to the midpoint of the side across from it.',
+    'The medians always meet, at the centroid: the balance point, always inside.',
+    'The lines of the altitudes always meet, at the orthocenter: inside, at a corner, or outside.',
+    'In an equilateral triangle all four centers are one point.',
+  ];
+  beat('takeaway', {
+    learn: 'Keep these four. Each center answers its own question; in an equilateral triangle all four agree.',
+    teach: 'Read the four points to keep.',
+    ask: 'What are the four things to keep from this lesson?',
+    answer: 'A median joins a corner to the midpoint of the side across from it; the medians always meet at the centroid, the balance point, which is always inside; the lines of the altitudes always meet at the orthocenter, which can be inside, at a corner or outside; in an equilateral triangle all four centers are one point.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.7);
+    S.grid = null;
+    S.keep = CH8.list(ctx.scene, KEEP, { numbered: true, width: ctx.narrow ? (ctx.size.w - 112) / ctx.uiScale : undefined }); // on a phone, clear of the edge zones
+    await ctx.play(S.keep.show({ lag: 0.6 }));
+  });
+
+  const TZ = WD.TEASE;
+  beat('teaser', {
+    learn: 'Many of these lines can be drawn with only a straightedge and compass. Next: Euclid’s first construction, and how to plan your own.',
+    teach: 'Next: planning constructions.',
+    ask: 'What comes next?',
+    answer: 'Constructions with straightedge and compass alone: Euclid’s first one, the equilateral triangle, and how to plan a construction of your own.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.6);
+    S.keep = null;
+    camNow(ctx, TZ.BOX);
+    const T = (S.build = CH13.construct(ctx.scene, { color: K.muted }));
+    const base = T.line(TZ.P, TZ.Q, { segment: true, color: K.muted });
+    await ctx.play(base.anim);
+    const eq = T.equilateral(TZ.P, TZ.Q, { side: 1, color: K.muted });
+    await ctx.play(eq.anim);
+  });
+
+  root.LESSON = { title: 'The Centroid of a Triangle', beats, tint: TINT };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the triangular board from the lesson
+// (A, B, C at (−4, −2), (3, −2), (2, 2.4), 50 px to a unit): its sides, the midpoints X, Y, Z with their tick marks, the
+// three pink medians, Ceva's product 1 · 1 · 1 = 1, then the centroid on its gray support; "centroid" flies into the key.
+// The strip is the lesson's four centers, each in its own color, drawn on the same board.
+(function () {
+  const W = { A: [-4, -2], B: [3, -2], C: [2, 2.4] };
+  const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  const f = (n) => Math.round(n * 10) / 10;
+  const P = (p) => `${f(p[0])} ${f(p[1])}`;
+  // the hero's frame: world → viewBox
+  const H = (p) => [50 + (p[0] + 4) * 50, 262 - (p[1] + 2) * 50];
+  const A = H(W.A), B = H(W.B), C = H(W.C);
+  const X = mid(A, B), Y = mid(B, C), Z = mid(C, A), G = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3];
+  // n tick marks across segment pq at its middle
+  const ticks = (p, q, n) => {
+    const m = mid(p, q), L = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], v = [-u[1], u[0]];
+    let d = '';
+    for (let i = 0; i < n; i++) {
+      const o = (i - (n - 1) / 2) * 5, c = [m[0] + u[0] * o, m[1] + u[1] * o];
+      d += `M${P([c[0] - v[0] * 6, c[1] - v[1] * 6])} L${P([c[0] + v[0] * 6, c[1] + v[1] * 6])}`;
+    }
+    return d;
+  };
+  const tk = ticks(A, X, 3) + ticks(X, B, 3) + ticks(B, Y, 1) + ticks(Y, C, 1) + ticks(C, Z, 2) + ticks(Z, A, 2);
+  const grid = [];
+  for (let x = 10; x <= 460; x += 25) grid.push(`M${x} 10 V290`);
+  for (let y = 12; y <= 287; y += 25) grid.push(`M10 ${y} H460`);
+  const seg = (p, q, extra) => `<path ${extra} pathLength="1" d="M${P(p)} L${P(q)}" stroke-linecap="round" fill="none"/>`;
+  const dot = (p, name) => `<circle data-a="${name}" cx="${f(p[0])}" cy="${f(p[1])}" r="4.5" fill="#FFFFFF"/>`;
+
+  // the strip: the same board, small, with one family of lines and its center
+  const S = (p) => [4 + (p[0] + 4) * 7.4, 38 - (p[1] + 2) * 7.4];
+  const a = S(W.A), b = S(W.B), c = S(W.C);
+  const len = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const foot = (p, u, w) => { const d = [w[0] - u[0], w[1] - u[1]], t = ((p[0] - u[0]) * d[0] + (p[1] - u[1]) * d[1]) / (d[0] * d[0] + d[1] * d[1]); return [u[0] + t * d[0], u[1] + t * d[1]]; };
+  const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const circ = (() => { const D = 2 * (a[0] * (b[1] - c[1]) + b[0] * (c[1] - a[1]) + c[0] * (a[1] - b[1])), s = (p) => p[0] * p[0] + p[1] * p[1];
+    return [(s(a) * (b[1] - c[1]) + s(b) * (c[1] - a[1]) + s(c) * (a[1] - b[1])) / D, (s(a) * (c[0] - b[0]) + s(b) * (a[0] - c[0]) + s(c) * (b[0] - a[0])) / D]; })();
+  const la = len(b, c), lb = len(c, a), lc = len(a, b);
+  const inc = [(la * a[0] + lb * b[0] + lc * c[0]) / (la + lb + lc), (la * a[1] + lb * b[1] + lc * c[1]) / (la + lb + lc)];
+  const cen = [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3];
+  const orth = [a[0] + b[0] + c[0] - 2 * circ[0], a[1] + b[1] + c[1] - 2 * circ[1]];
+  const tri = `<path d="M${P(a)} L${P(b)} L${P(c)} Z" stroke-width="1.5" stroke-linejoin="round"/>`;
+  const kind = (color, lines, at) => `${tri}<path d="${lines.map(([p, q]) => `M${P(p)} L${P(q)}`).join('')}" stroke="${color}" stroke-width="1.5"/><circle cx="${f(at[0])}" cy="${f(at[1])}" r="2.6" fill="${color}" stroke="none"/>`;
+
+  window.LESSON_SUMMARY = {
+    key: 'The three <span class="c-pink">medians</span> of every triangle meet at one point, its <span data-fly="centroid"><span class="c-pink">centroid</span></span>: the balance point.',
+    keep: [
+      'A <span class="c-pink">median</span> joins a corner to the midpoint of the side across. With X, Y, Z the midpoints, each ratio AX/XB, BY/YC, CZ/ZA is 1, so Ceva’s Theorem gives 1 · 1 · 1 = 1: the three medians meet.',
+      'A triangular board of even thickness balances on its <span class="c-pink">centroid</span>, not on the <span class="c-lav">circumcenter</span> or the <span class="c-gold">incenter</span>. The centroid is always inside the triangle.',
+      'The lines of the three <span class="c-peri">altitudes</span> always meet too, at the <span class="c-peri">orthocenter</span>: they are the perpendicular bisectors of a bigger triangle drawn through the corners. It can be inside, at the right-angle corner, or outside.',
+      'In an equilateral triangle the four centers are one point: each line from a corner is a perpendicular bisector, an angle bisector, a median and an altitude at once.',
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<path data-a="grid" d="${grid.join('')}" stroke="#161616" stroke-width="1" fill="none"/>
+        <path data-a="board" d="M${P(A)} L${P(B)} L${P(C)} Z" fill="#2a2a2a" stroke="none"/>
+        <path data-a="sides" pathLength="1" d="M${P(A)} L${P(B)} L${P(C)} Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" fill="none"/>
+        ${dot(A, 'corners')}${dot(B, 'corners')}${dot(C, 'corners')}
+        <text data-a="names" x="${f(A[0] - 18)}" y="${f(A[1] + 6)}" fill="#FFFFFF">A</text>
+        <text data-a="names" x="${f(B[0] + 8)}" y="${f(B[1] + 6)}" fill="#FFFFFF">B</text>
+        <text data-a="names" x="${f(C[0] - 6)}" y="${f(C[1] - 12)}" fill="#FFFFFF">C</text>
+        <path data-a="ticks" d="${tk}" stroke="#FFFFFF" stroke-width="1.5" fill="none"/>
+        ${dot(X, 'mids')}${dot(Y, 'mids')}${dot(Z, 'mids')}
+        <text data-a="midN" x="${f(X[0] - 6)}" y="${f(X[1] + 24)}" fill="#FFFFFF">X</text>
+        <text data-a="midN" x="${f(Y[0] + 10)}" y="${f(Y[1] + 6)}" fill="#FFFFFF">Y</text>
+        <text data-a="midN" x="${f(Z[0] - 20)}" y="${f(Z[1] - 4)}" fill="#FFFFFF">Z</text>
+        ${seg(A, Y, 'data-a="mA" stroke="#EE8FC6" stroke-width="2.5"')}
+        ${seg(B, Z, 'data-a="mB" stroke="#EE8FC6" stroke-width="2.5"')}
+        ${seg(C, X, 'data-a="mC" stroke="#EE8FC6" stroke-width="2.5"')}
+        <text data-a="ceva" x="110" y="72" text-anchor="middle" fill="#FFFFFF">1 · 1 · 1 = 1</text>
+        <circle data-a="support" cx="${f(G[0])}" cy="${f(G[1])}" r="17" fill="#888888" fill-opacity="0.45" stroke="#888888" stroke-width="2"/>
+        <circle data-a="cen" cx="${f(G[0])}" cy="${f(G[1])}" r="6.5" fill="#EE8FC6"/>
+        <text data-a="cenL" x="${f(G[0] - 24)}" y="${f(G[1] + 4)}" text-anchor="end" fill="#EE8FC6" font-size="17"><tspan data-fly-src="centroid">centroid</tspan></text>`,
+      steps: [['grid', 'fade', 0, 450], ['board', 'fade', 100, 500], ['sides', 'draw', 150, 650], ['corners', 'pop', 300, 300], ['names', 'fade', 500, 300],
+        ['mids', 'pop', 850, 300], ['ticks', 'fade', 900, 300], ['midN', 'fade', 950, 300],
+        ['mA', 'draw', 1200, 420], ['mB', 'draw', 1450, 420], ['mC', 'draw', 1700, 420], ['ceva', 'fade', 1900, 350],
+        ['support', 'fade', 2200, 350], ['cen', 'pop', 2250, 350], ['cenL', 'fade', 2450, 350]],
+      end: 2850,
+    },
+    strip: [
+      { svg: kind('#C08CE8', [[mid(a, b), circ], [mid(b, c), circ], [mid(c, a), circ]], circ), value: '<span class="c-lav">circumcenter</span>', label: 'perpendicular bisectors', beat: 'not-circum' },
+      { svg: kind('#F0AC5F', [[a, lerp(b, c, lc / (lc + lb))], [b, lerp(c, a, la / (la + lc))], [c, lerp(a, b, lb / (lb + la))]], inc), value: '<span class="c-gold">incenter</span>', label: 'angle bisectors', beat: 'not-in' },
+      { svg: kind('#EE8FC6', [[a, mid(b, c)], [b, mid(c, a)], [c, mid(a, b)]], cen), value: '<span class="c-pink">centroid</span>', label: 'medians: the balance point', beat: 'centroid-word' },
+      { svg: kind('#8C93F5', [[a, foot(a, b, c)], [b, foot(b, c, a)], [c, foot(c, a, b)]], orth), value: '<span class="c-peri">orthocenter</span>', label: 'altitudes', beat: 'orthocenter' },
+    ],
+    parts: [
+      { title: 'Where does a board balance?', beat: 'stick', still: 'board' },
+      { title: 'Medians', beat: 'median-word', still: 'three-medians' },
+      { title: 'Ceva proves they meet', beat: 'concurrent-guess', still: 'ceva-do' },
+      { title: 'The centroid is the balance point', beat: 'centroid-word', still: 'board-resolved' },
+      { title: 'Do the altitudes meet?', beat: 'alt-recall', still: 'alt-need' },
+      { title: 'A bigger triangle', beat: 'alt-misses', still: 'all-three' },
+      { title: 'Your turn: a right triangle', beat: 'your-turn', still: 'your-turn-why' },
+      { title: 'Four centers in one', beat: 'equilateral', still: 'four-centers' },
+    ],
+    guesses: [
+      { beat: 'concurrent-guess', q: 'Do the medians always meet?', opts: { always: 'Yes, always', some: 'Only in some triangles', never: 'Never exactly' }, right: 'always', see: 'ceva-do' },
+      { beat: 'alt-guess', q: 'Do the altitudes’ lines always meet?', opts: { always: 'Yes, always', acute: 'Only if the triangle is acute', never: 'No' }, right: 'always', see: 'all-three' },
+      { beat: 'alt-idea', q: 'Which lines meet and are ⊥ to the sides?', opts: { pb: 'Perpendicular bisectors of sides', ab: 'Angle bisectors', md: 'Medians' }, right: 'pb' },
+      { beat: 'your-turn', q: 'Your turn: orthocenter of right △PQR', opts: { q: 'At Q, the right-angle corner', mid: 'At the midpoint of PR', inside: 'Inside, near the middle', out: 'Outside the triangle' }, right: 'q', see: 'your-turn-why' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"stick":"data:image/jpeg;base64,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",
+"median-word":"data:image/jpeg;base64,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",
+"concurrent-guess":"data:image/jpeg;base64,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",
+"centroid-word":"data:image/jpeg;base64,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",
+"alt-recall":"data:image/jpeg;base64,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",
+"alt-misses":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCADGAeADASIAAhEBAxEB/8QAGwABAAIDAQEAAAAAAAAAAAAAAAQFAQIDBgf/xAAXAQEBAQEAAAAAAAAAAAAAAAAAAQID/9oADAMBAAIQAxAAAAH5vjOAAAAAAAbGoAAADOAAZMNtQAAAAAAAAAADOAAba7GMZwAAAAAAT+nS7PGrIVqyFashWvQRCNDspepRLJm1tni3KOF6umK1ZCtWQrVrLPPrIVqyFbaa9zly9N54qwAAAAANtdjGM4AAAAAAFlW7GMWFeAAAOnMSY1taWVfGPgt6G7pAJQAABbHDaNHAAAAAAAG2uxjGcAAAAAAAFnWXtEAACSRrGZUFpJ84slaSY1WlJc1UcxKANzSRZYs0qpI12jYJSKOnMlAAAAAba7GMZwAAAAAAAeh89JyRQCyI9rWQzfQAO0yv9F1kLab1y8p39D5rKRiLKN7KLVEqKSgAAAAAAAANtdjGM4AAAAAAAFnWWxU9JXU3rZG+pAT8HDvw4E/EETNI1qdOMa40oecqbzvPhH5gAAAAAAAAAADbXYxjOAAAAAAdDnv30ssL7y3QvYNHpVprWs2xVw9XDoBYq4WNr5n0NaWNVXp6by03gQhKAAAAAAAAAAA212MYzgAAAAAAAAsq2zrAAAATiPaw4tZ49eQmwtk1SoqhAAAAAAAAAADbXYxjOAAAAAAAAC8o/QUBgADr0sDWBy0HXl1py68gI768pmpDZxmgAAAAAAAAANtdjGM4AAAAAAAAOsmDZlYbGtj3rSRBAB15dacuvICAJkPp11IwzQAAAAAAAAG2uxjGcAAAAAAAAEuTj0J5aVHhAAADry605deQEAJEcdOcyHYEoAAAAAAADbXYxjOAAAAAAAACftXDtx6cwAAB15ZOnLOAAABMh72aCUAAAAAAABtrsYwAAAAAAAAAAAAAAAAAAAAAAAAAAAADYP/EAC0QAAICAQEHBAICAgMAAAAAAAIDAQQAEQUSEyAwM1AQFCIjMUAhNBUkJTJg/9oACAEBAAEFAvLROmfn9SRmOjMTHLESUkMhPi6qgaTfns7oL+0PxPrQYK7FotW9SgwVtvsFrWVZSn9wDqrymGzD2dpSzSjmlHNKOaUc0o5VDZskQ0d/SlhRTcOlHNKOaUco1aRu2hTpKfpRzSjmlHNKOaUcEaO/aDZsFpRzSjmlHNKOaUcUiq9jZ2TTSXsyL92hP+5P8T0AOVm0IjPznBXViHnYt7WYbbHTTW3wba1X++JSB3xiL3R2embNhiIpXmrkMR/YtfOr0fznBXUxzzefgbXzrdBVb64uLMUWVk97eLKP7A/PopQbz4y6mfmYQ2Y4QxmqBzj6YbDZP7qUS/ZXMlDLBtrr2cxrTezPxLfvWj+xXn/l2ASmcogRyOziXLnKIN9UZ7hmTMlPgdmWZGOVFc3yvaA0gIyOfVTZUzhQFpcPjaG1ZMr+Chh5wNM+gcFmpEftYfZZZLwtdvBs2VcG16hWEAfZJ0csDJTQrNk7AJrHdZRLZzIiAIyP0RXN8lYBA+Iu/IsBZNP6qeGwmn6AlrM9rI5u1hzjrHJtvmETPum/7JL+eziYZxgVhWD7JOjxO6TtnKqmeHYgQGo8o9usc1qhnupHDe1nLUp2GG0pG3XGHsms6H/VSwzJp+IECPFbPM0bIikNezeo2Ge5Rhe0Kd2lm7SzdpYCdlbthezYjdpZu0s3aWVy2ebrYbP95sqK6bN0oKw1JJLw4SEZxojCe0sXaYqKJQN4xkD6VizvGaAQb7BvmlYhTLLZYzxl/wDt9FSjcazVVa6dX+nfX4x/zpdBNbfBtnUFd5ve9BKQJoxMeLrJmxs7mBZtngrqY55vPFd5ve9VHuSwOGfitk2ZW6f5LkSg3lFgKUkW+forvN73Iv7Q/E+JUcqddXC7vqqrHDdalg8iu83vcpfcvxVv5BgiRluKpY1puZyq7ze9ygcrNoR4ldY2D/22Yisb8KyCB51d5ve5lHEYYSs/DqtCK9l1USt9kndFXeb3ucPuDw6HLQFewX+QcvhP6Cu83vdBn2h4hjCazoROkzOs9ASkJ/8AIf/EABYRAAMAAAAAAAAAAAAAAAAAAAFwgP/aAAgBAwEBPwFDGAP/xAAiEQACAQMDBQEAAAAAAAAAAAAAAREhMUACEBIDICJQUUH/2gAIAQIBAT8B9VfZZrFcd8xOCIY79kEIoTjdNPVQ1aYdShJLxuLIX08Tl8JbdTV5Y1NuT7UfpGYhiY1GWrj2VaZauPe9cpXHuqDzl6n/xABCEAABAgIECQkFBwMFAAAAAAABAgMAEQQSITETIjIzQVFhcdEQIDBCUFKBksEjcpGh0hRAQ1OCk7Fi4fAkYKKy8f/aAAgBAQAGPwLtaz7qJiU7uhtF/NkBMmJKBB29mOV54rZUJHVDC+4ot+o9ehwRv6h9ObbZWFUK7piVetVs+fSuFSpAtqF8p2Q2UqmA2kXzlZFZ1VRZyW9Pjq++mo9SUzEjJA4xSkLceKhj3W2avjGcpHkHGM5SPIOMZykeQcYzlI8g4xnKR5BxjOUjyDjBwjjujKSB1htgycflPuDjGcpHkHGCvCP1k5WILdt8ZykeQcYzlI8g4xnKR5BxhDri3kshV6kgTOq+HVhb4SHKkqmn4xnKR5BxjOUjyDjGcpHkHGM5SPIOMZykeQcYE3H5T7g4wMG47pyUg9Y7YzlI8g4xnKR5BxjOUjyDjGcpHkHGM5SPIOMVG1UhR9wcYbNHcUukXFYFaW22yCpTtIJOkoHH78lBucm38bOiChAWjIV8tnJWpOM5oZ+rhDZWdIAAuG6ErK1FK0zlO7Qf46TCuKwbI62vYNcYFhODZ+at/YAULxbDhGSo1x429FgDY2rKV3dsfZKKoKfP4yvTjAJUFVrZiG/eET/LeUn428ejrUkVnNDP1cIrLOwDQOwqM7/TUPh/aXQ4Z9WDa0a1boNHUjBUY920g69sN4NrGZzczarYYGKZi8qMyYb94RTmv1jwPAnoZIF1pJuEVaNjOaXvp48k6hA1myMZ1PhbGSte+yMRCE+E/wCYx1E/flyUmba6wE7dtnw59VtMzMCCHhhXeqmWKNp4RXcVWPLh05Qzg9Yb94RVNy1lB8bIUhYkpJkRzpJBO6K1LP2dG29W6MGlVRkdRAv3nTGK1P3jGKQj3RKJkz7Cco8q2ESZCsZTlP05xlIJTlKNyYU1RUBQVlOLFp3aompRO/mVhbrGsQ0pFra1AphblHQVKQo6LoUVmcwCPhyWIMtcY7qE+M/4jrr+UVWmEzN1lYx7ZWGe/LniJ3690BTprECU5djNud1QMON91RHMDtJJQg5KRlL/AM1wEABDSclCbhzpATMVHUlKMoTvnFIbcdPtZKACbRbFFWy0pSxiEqOr/wBheDbSxUZS5WGsys+cYyirfyGUkpTlLVcILdFnbYp05R3ah2S07+Y2D4iz05AhCSpRuAjqvP8AxQjiflBWtRUo3k8uI2pW4R7RxtverhFq1ue6JRiUdH6saJV6o1JshsztrCHE/ioJl/UNUPI/LUF+h9IkpRO88gdpJKUnJQMpfAbYCZBDSclCbh2U3VBUptwpkNtvoYUVeyQixSlaP7wWaKClJsKusv8AzVE8GQNarI9pSEfpxosQ45vMo9m223+mf8xjuKV481txDKiitfC1AyIWYKkDPJLak6laPnAZwSsIerKOq9SPihHEwVrUVKN5PZOKkndDq1GpUE5HTrilJepCpyrSRMWCKxD2wKTMD/lGLSHm/cZSPWJqpFIJ2tj6ozz/AO0PqjPP/tD6ozz/AO0PqhFd5YNTG/yd+yEVHna0saqgH1jPP/tD6ozz/wC0PqjPP/tD6ooqFuvBKDeUDXvh2o8/Vrflg+sCkB95DSTjKUgAbr4+y0FaQwUk1+9pInqgBUsYVhLV2RjgncZRiNIHzi1ZlqgBMrJ6NcNzyVGqdxsgpN4MujaQldaxFY1pi4QpylTmTNLQvO/VArSCU5KRcmJKtvq2ykSJQAUVagq7fHs0rFzoDnxHRVG0zMJDUnXp2uaE7uMLJtxjyz/EQPiOzaM5qm2f59ehwrisGyOsdOwa4wTKcG181b4Rvhe/lCk2ERhUZJ0aj2Y8mskVVBYmfA2eI58kJKjKdkTpIru6GdXvcIrLOwDQORG+F7+ZJVqFWERK8aDr7LUzb7UEZUrZQTKXNkgXWkm4b4/0prOj8Yj/AKwVazPlRvhe/m4I39Q+kS7KQ4L0mcOpF1azdzA9SFYNrR3l7owbacEyOoPXXzUb4Xv51frpytu3suju95uR3izhyBKQVE3AR7Sq8/3Oqnfr3RXcVWUecjfC9/OChAWjIV8tnZIIkKxqpmZTMEaWXP5H9oMpJQnKWq4QW6JMTsU6cpXAdAjfC9/PKF5Cr9m2Kp7IbQ63hA0qY27If+3KwYdTNKLiQLZwEyCGk5KE3DoUb4Xv6DB9cZHDsitg672gqyU+ENvOKKsbGJhbZ6hl0KN8L39DhRldfj2SVrM1G89DMaImehs3f7R//8QAKhABAAEBBgYCAwEBAQAAAAAAAREAITFBUWFxIDBAkaGxgfAQwdHhUPH/2gAIAQEAAT8h/wCsilQ0qpWXgOgDSQTIvOTCyEJJxOEy5EAY0tKsBHWnPKCiwxaJrVjW3+3JMk4vJg/o+6RQSEw4FV8+aMf180s29lwLTB35oo7ZFI2DvQgrJFIWioH4bBLM8je15xziJJuptKWQZMqkwAIkEIECjmnjzx48ePHsFF3UC7JPxNFvQRH4eexyGZH0ngjx45wwEZwhCX4pFDLA3JYUScUePHjx23IJmnYKL+gF+SPiOKPHjx45hVtyzNbprWaHgTECA5Nv7qSHpUVasSxdzToCnoNPi+yUFBIS/k30Jnc1sStWNAVAStBQYoMRuw8tquJxBAzcMChpIKSIuvlcx7ZaFkyyMX1okzETOu8drjoDoGFhQOtehVJh75U6MTXff3VgJhdRJMX48tqfjfaPc199nW/t7WHk5UFAErQTMYMRuw8tqts4IBA5BgcEc06HUS95/wBckaEY6J0zjvdV9JIGEubj8ZRQTBa96meJG1CmEo+VjGRX32dWGJ5uTh9dkpA5rgUklw0IjZh5bUrI2rXZQF3aw/0m/wCeawCNQexNS73Ju8qkCJdLdzToT3EiIpFhLecY69rBhLB5agQ6yoDDM2fLhTxC4uBkZH4FBGExojhhBn/fvevvs6IvGy0/2pQswMHikBchNRxjnNo/u6hDUSTpZpEvjaK91O+oqKwDS9KnCWaz0J0JbYngQQWEXwKbXLhxUsuC1frV4+2LHINi/WpunNTwEgBcl2INSWVA73OpTQXptDlh0q1KHWNjKJL4mPj8FS/Qs71DtIlprP8AB/dQUpQJI/P8o4NM+DvaPnKi0w2As6U6HK9naai+4jabOAmwT4Vkavia/YARGrq8U0WQE1Oa3CgXIU4UWgktW4XL3ohOrouDDDSywCG8Lxm+UbU9LWqfwqXyRB6v6vqFEiAjR/8AU45dOdFnuefk+fwa0MAla239H2a01oZRK/nvoUeMUj2lWLbRPd/lYeatX88VGjyWPircGKnWre26/le4w0q/1oez/agAOXCP4K80+Bex8TQB/ZEaur1B0VxgQSwYeaF4KoeB5Zui+hwvK82Ro+ZrsAR7tYAaFX881jB0j2J915nEneVXSGTY4YHmWSyxpkSgTC2iEAdYhMNEFLUYovLam6hY/R4t6e0MolepOgQhHITQ5HE+oQW1OCjLlkWHGizMXLsgFREEZelnW7DI4GrVqWyBMC7JveT4q1VrIHzZdJeDVq1QNtIQzLBRRJNJEA7o9VCbE2907diai0SJZFuIQts3phECisV1RzkFycoeaKT80DGjGDtSSkJiNsIZzsr/AHGMe6F+FLc5ZQYcUAF2DM71a8AlFtfk+XzVjwIHBZBREwRI6kMrfVTKpxWVGbF/zqjohRksSiJ0APiXzPKHov8AYzXApFoEQm2wt7q+M6RopkXf8vdD37nrbqjo82PbmHjx5K2ukRTLIxfWgXPZM67x2uK8D7ryPv8AL0SJGhoQsPhfzqToznGra45j4ONyYKF6C+g2cAfJh5bVbZwQCByDA/HgfdeR98AqCDZZ709pktC4Z9QdGCZBII2kTFt8Y07ASZgw4X9kEtA5rAoYYwumgbjVtdKZIBaAQfnwPuvI++FknF5MH9H3SKIhLzpzo7kFn4ZrETnetPDwSAPknY/u6iJESJe5rF9I4fA+68j74rcbqzk+renOku7dNq/qfg7MoBKtXo6jO7xdmeVLn4h4vA+68j74r6EzxouytWPTDo4tqxLRHcpJj+X+3nSKvAiN9/V9WRQgI0D1X55cjwPuvI++P7oywbU4hsxLkz6U6OSSBzAGJXapuI/N4IL8LM7aj3IC/o6tvJ8D7ryPvkWN6rP7u/3pTo1htOMDPM72b0RkJmSo2Pikvor+GOT4H3XkffIFGSxoDXS5r/XvfpDpZJtlMeSh2CpKR7xZeS8XEitTpD/uFf/aAAwDAQACAAMAAAAQAAAAAAAAAAAAIAEIAAAAAAAAAAAQAUAAAAAAEYMMMIZMOOMMEMMYsIAAAAAUAAAAAAAUIAAACTFBAAAAMIAIAAAAAUAAAAAAAAoAAAMn/JAAATr7zCAAAAAUAAAAAAAAQAE4gAwWXXDgAAAAAAAAAUAAAAAAAAAApHbTzUoQAAAAAAAAAAAUAAAAAAGPFRgwQwwx5AAAAAAAAAAAAUAAAAAAAAQgAAAEsoHAAAAAAAAAAAAUAAAAAAAAAsAAAQUoAxAAAAAAAAAAAUAAAAAAAAAkEQgAUoAAhAAAAAAAAAAUAAAAAAAAAEwAAAUoAASLAAAAAAAAAUAAAAAAAAAAgAAAWqAAAjAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAc//xAAeEQACAgIDAQEAAAAAAAAAAAAAARFAECEgMVBBYP/aAAgBAwEBPxDyuvAYrjPguE42RWaNico2QRWlEmyCBarbxC8V3VeWera4L8P/AP/EACURAAICAQIFBQEAAAAAAAAAAAERADEhQPAQQVFhoSBQcZGx0f/aAAgBAgEBPxD2qnccLQll6sFFiIciVS7WOZqYMu4gOoDMRZ34jChH5YhJOTpSAWGOOrdTHvEFCE2HpuuF84/Yq/pteYwoPe+cYUA33gENMhPMfmlAcQWYSOQi6K+Mfkb9FhCSGEODGssJYxGDUYWroljwweGroljxOHVz/uqoljxJmIAGRWpBRcJZfoJYNe0//8QAKhABAAEDAgUFAQADAQEAAAAAAREAITFBURAwQGFxIIGRofCxwdHhUPH/2gAIAQEAAT8Qf/WDsLCMNOXJlWV4meB55I6eQvJJuSJPZ5OPyRIkwnb0gIIHKnAGrTQgRYiLYeaC4FpEyJzjPA86ITKGNDIyNBIJVdkn2fHyRBhVCJcp+DaG7ThlQohHZ9Ev03BVJFt8CkuCak8OcQ3QgoSzqsWjmxNGcgACDdR4zTT2ZAAIoXGfNCBcmkcltY9hF+aZ4Hm5qkroSxSO8NIOVqHapLcj1LkAgIsmIn18KFChQoDbDgm4QVm+W0hcKKIYJYibQ5HDgbVPbpC3bY8h1fRQoUN6XRDAgmJgwZTNRu/mGLgkkgp85fTQoUKFAolghiJvLgUNkeCbBJGLYbyN19VChQoUDSEwBAyiAapAoqAIGy1ECwWFy8UTh04FlVktZqsrKQxzDPA89vYZmyfCPalDKgORM8lQyfAkGyJqJImzRgW6lZSyO5NnUR3oy5EAEq1bxwtUsIXPZfrvAyh2R+C2DY85pCwHimAsG235ig14M8DeyWNQUwVkb4GBxlcEaBN3nGeB5/biaQZH5KwYrYiRe0fblBsxgtEwnAja6TZrUt4hEbYJBwwyZTDqAEIUrm9gR1uXEda/J20kpnfKflYcsiACVdqKijkt3CVzrC/V1jgWTjcHsGx/fQoBRhw78wzwPP1qUwKYb8OS1ltchmU+xcDVWylSIAn0lDcRFINkCmZtje2qwYEsAAbMzWbhCWQFhgAI071+TtrHBQyeZ+GOSGVICH5fYN3+09sVSreNc91+m9Mi6Vbq17YEfUFdhuH6BQQIFr9oH3WJG4/oB8USLkSmGxtzDPA9AESGcZZQhMFQHe0+t3mBEiOZ0kCjXQpkKJc2JEg8lBn0FgAwBYNAANODhlSBhHcoQggJF1gGys7eCvydtDQRQXlF+p+1LQ8bCDCPq70fK+qaKVgmZmTfzs3cM48AwG/u6wNAtW9o/wCkwf2kSpafaifuliflS+XoDPA9ArmGRQBWSpE4Y1acrBJmDB6UmKEmjXvaBKwC1BAACPIICOYEqm6YI1OQJYbSvobKxz6t2Sf70oytIMEZ7xZ9nCUZUOZ4COENxXJU0IwKRjupSlsCbHAPvsZ81vurJ3lHwBPuoygOh/lP5Sw50yzAEhfFEAAsXyeEDwGpvS7bOBeoMAQTBsQYDpDPA9BmWGDUBT3JKAIzXuFL3IfRbumuDRD/ADNlFlqsg0JTd9Zl7EHqJv2FJ9igxxWDcUr3BG0R4Ksz0XuBkmBzNjRjg7AoBAszIizGkADJK8zFSrrBE3E1ByNXX3wWQIlHYdx0ErQaKlxBjhDU2GDKLOlM8D0BmrdXuKB92V9+E1VhEdirP8pn8D4PxmqMIju8cLe5Q8uCttuRffK+P75CrTUZ/wA4UoY7fCLaCVltSTThrWoTHkSPdcd0jQpywg/W59nx1HD6ACCCBduFsu6wNEPwHhRd4rINOU3fWZfFunM8D0KWnIuCjBf/ACad+TuAzGOwI+BKRVbOQaiP5m5Xry3+fOhWpf8A7EBRpI2n42KmBCYEPyPiKnx5q0eDB6VxJy7QzD2ik1KdCholFW0SzqjdZsybVLSNKnCRjaLzprUK/tlvbQN8X4z1PGRur1Bngef3LuV9UX/igQEuiWQYXmmHmiAtkCsiWIfcXOGLBJKIlSVZVytK7L/1/wDVUm7ZTfL6BgwYDDAiaYQgeojCyRs/kEiF0VCQugBnGPQYMGF52mKplUJQYH2orVKpgssJpM3R/mhiCm1XIEVZBBmxep/1NLFYsogYJJSpU2hNglm8Jhsg9SZ4HmlLQIkT3UbeKZRs6/sp9V+3gcIPqpjjEgczM7LzGlWTnZ0L9TqCcz2SH7OWnqJDZ8CCIzb3TN6kpRQipF1f9QDRBaj6lC7t1yq0oEioEEwGEQe4tLtMfVzjdNyOwAsdSZ4HoSaKJEyNft6kFZD25TsEKCADKLBqqBT59hIkhPYPDFGgkIVWV1cvG/y86R8hzvdq6kzwPRRFkbP24OSXAnEgXZvZLGopyqo3wMBiWoI0Cbv7eyv093FGowNGiVxz874uey2R6gzwPRN0xSnAAEucligTSIw2T1MUMlMCVGsF7UDJDYvYlfdC7V1jyQhROD2DY4ft7K/T3eiOahZdA7G5/paXIkM8cDz9MmnTmeB6IIJ2zWhVINhF6MgLXUScEqwd30n3YANfbYN3wS2o3TJvC18FNocBRc9ghCswGhfj+3sr9Pd6RhhVCBcp/wDhDdp8TkQhHZ6YzwPRfex+A/lA4Bgsf6c9BJCrEQMi5NFwO7arzW3vm/dbGALen9vZX6e71apGNTGeeD2Or0xngejMd7uFL7XvwAaZolgAutY7eAH9hgdjDU3pHowdMMAFgMAQBj1ft7K/T3epSwfAkDZE1EkTZoULdisp5HcmzqI79KZ4Horub7CEyZi44JL3pTC3PaM+wNGvPIZ3HcdBK0Gg0mIM8I6mxlq0ev8Ab2V+nu9aUhgIkqPkS9xTWpvjBElRIHUSE89IZ4HojIueVMOjZuEhJe0W99NXIUQAcIDCaIaViPd3uurK3i3J/b2V+nu5DIXGqZOX3Xe6TsRGGydGZ4Hogd2ZSAIO7mMETCwyc5ZNdXNyU+Ut26n+HJ/b2V+nu5ANEGRGEoCQUDIusE2VnbwdGZ4HpEBW6JW7HJfaETZGSn2lybqy8mWOERIhCI5OjM8D/wC0Z4P/2Q==",
+"your-turn":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCADGAeADASIAAhEBAxEB/8QAGwABAAMBAQEBAAAAAAAAAAAAAAECBQQDBgf/xAAXAQEBAQEAAAAAAAAAAAAAAAAAAQID/9oADAMBAAIQAxAAAAH83iYAAAAAAAAAAAAAAAAAAAAAAAAAAJgAFq2IiYAAAAAAAADXyAAAAAAAAAAAAAAAAAAABatiImAAAAAAAAD13/m9mzGaudL5gAAAAAAAAAAAAAAAAAWrYiJgAAAAAAAAaeZp7mZo5zF7eLo7TKWqAAAAAAAAAAAAAAAALVsREwAAAAAAAANPM09zMGKBp8/J0nM18gAAAAAAAAAAAAAAAWrYiJgAAAAAAAAaeZp7mYMUB6+WhqdXnkperl7OmMoAAAAAAAAAAAAAC1bERMAAAAAAAADTzNPczBij2Ojj9+bUDNWqNbh5+44WlmgAAAAAAAAAAAC1bERMAAAAAAAADTzNPczBitCOHUgZoAAHppZI9vHQGeAAAAAAAAAABatiImAAAAAAAABp5mnuZnR4d0eHOZoAAAAD28RrZvnpGa7uEAAAAAAAAAWrYiJgAAAAAAAAaeZ9JuZef7eMBmgAAAAAAdHdki1dPwOMAAAAAAAC1bERMAAAAAAAAGn9H8/k9JpM1GkzRpM0aTNGkzRpM0aTNGkzRpM0aTNGl24A+kzM+cWoAAAAAAFq2IiYAAAAAAAAAAAAAAAAAAAAAAAAAAAAFq2IgAAAAAAAAAAAAAAAAAAAAAAAAAAAAFg//8QAJxAAAgICAQMDBAMAAAAAAAAAAgMBBAATUBARNAUgMBQkQHASIzH/2gAIAQEAAQUC5aJ7Z/v6Pr10nW5vYeq56RNX0/mzaaa/ZNvDAlnzNjxMCzBA6tKx5ix4nRLzQWpVvJGRLlrHieyLAuh1ckxytjxPamwaJ+mGyHKWPE9q1y1n1i15vXax9c0TyVjxPaX26eiLJJgqwuHkbHiexAwAkUmXUSkS2qt45DEHx9jxOqly1j2QZe5NqVgdWCDjrHidWf0K+AGEo+6beNUaWcZY8TomNK5nvPxKtdgbV7BxdjxMSrabm7T+RTTSfZNvDAlHxNjxIjvLp0h84WYIHVpWHEWPEX9ur8FLzQWpVvCGRLhoqG+o1ktZ+GNkXC6sSY4Sakrl/qdWE762b62b62b62b62b62b62b62b62b62b62b62b62b62b62b62b62b62b62b62b62Vr9dDHMq3vWrShXHBfW/zT+PEyMyRTH7E//EABYRAAMAAAAAAAAAAAAAAAAAABFggP/aAAgBAwEBPwGNQo//xAAgEQEAAQQCAgMAAAAAAAAAAAABAAISMUAQEVFgAyFB/9oACAECAQE/AfRQ73qcO9Th3qcPIRe9qnDy+NunDxg3KcMPLH73KcMX8N2n5GkQl7L2XsvZey9l7L2XsvZe+jf/xAA4EAABAQIKBwcEAgMAAAAAAAABAgADBBESEyExNFBRoyAyQXFysdEQIiNCUmHBFDBAUzNwQ4Hw/9oACAEBAAY/Ar2o/pAPHiijvySY6qL8m5XcjjiZzCkvZ0LFIAqvyCLdqkmSebd2S4fenyq6MULSUqFYN9QXhPPsDqEpLxAqPmT/ANg04hQeOvWPnC+YLwnn2xoO8bC3geG9/UTQeHoxChERsN7wXhPPRCIVGcHg1h1YKoW7VUtNRvaC8J56Rk0pOsk1FpyCgg7XZ+Mb1gvCeekEJ2sEJcpWl1S7JopxaKFUL/cK/wDeLCVSlWqoUhV5wXhPPSkf5Hmt7DDtKYgt2rWQqosVwQlW0ujrJ63lBeE89Ev1iMJ1RiWKlGMnQCkkgjaG8eJ09/aBQeIfLSVjcdhvCC8J56EmrE4BgE0O00JGnNrSHrn0H4wYvYMqcQKx5k7+t3wXhPPQmRrq1+n2QtCilQqIbvSXD71eRXRpDxMlV2wXhPPt+oVXUge+LRn7c0+TOusNqdxadcqnXWO1O8XZBeE8+ykxJFKjgGoESRQkYD7st2qSpu7JcPvT5FdGKFpKVCsG6oLwnm0Qb6dNdaz74fgB1CUl4gVHzJ3dGnEKD116x84XTBeE82njrq/j6/hSkHeNhbwPDe/qJoPD0YhQiI2G54MuSZpCFFRG9pVWAwH4gRCgVYPBrDqwVGFu1VLTUblVGQVOolLR7MJCZw+mqJrHmFrHmFrHmFrHmFrHmFrHmFrHmFrHmFrHmFrHmFrHmFrHmFrHmFrHmFrHmFrHmFrHmFrHmFrHmFrHmFrHmFrJ4Z10y44xuZ3MuJDlZCSmqNnRSIpaY/au43gWnxFgCWnbv/IjBiLREk/2L//EACgQAQABAgUDBAMBAQAAAAAAAAERAGEhMUBBUVBx8CCBobEQkdEwwf/aAAgBAQABPyHqyKVDSqlZfQdcOuGjl5jiwGKYjHpJo95exzzRCwnepMzxt0g0j4BxzvwuV8yTHbd9nDtT8BgEJ0Y0nnef4PgUH8buXfFS0Ng2Xgbu/RTSed5/nAvkhCR4TcrMQfP9hP29lpsjoQhOhmk87z9J9QkfOeNnG9Tx5LfwbOPQjSed5+qaBgRydylksYVLOeP6Z96RGHB6AaTzvP1Z2G5yL0PYbMl7knGO1TJVchn2ftn3qHBiFwrOvNJ53n6svyp+P7s32/K55Mr1m5jUOQPpLjcx5NcaTzvP0hkVC+cGbSUFSrv6EwtIkJWTkcv0E+nuNYCckgyPI7msNJ53n6DQQZpluNCmh7Dnu+uSYMuy8rd2+abgKXP1tyzDtqzSed5+jtqXxx/d+3+LUllEJXPnYR3Tfcw7UuSGz93NSaTzvP8AIQEylb/8D7pESVxV/wA4HjKYvbXbKpHnIIsbXfLUGk87z/GEweqYzB/9SD0hufVyufO5jsu+zh2p6QwCE0xpPO86QglcAKCUmULf/gfegPgUH87cuw7VLMWDZeBu8x0ppPO8672gcc/zftosCuSEJHhNysxB8/2E/b2WkyOhCE0ZpOXgiQJgvTpAMgy2DSQZgj53xs+zRR5Fv4NnHRGjCybgMG/uU4BlDGBEz7NWVFlRZUWVFlRZUWVFlRZUWVFlRZUWVFlRZUWVFlRZUWVFlRZUG5koSB3mDTJhzHcYMqzq4xO8YTjtoDRohnKokj/gy41B1wZIw0KCDMLoDrh1w64V/9oADAMBAAIAAwAAABAAAAAAAAAAAAAAAAAAAAAAAAAAABABQAAAAAAAAAgAAAAAAAAAAAAAAAAAABQAAAAAAAACcgAAAAAAAAAAAAAAAAABQAAAAAAAAAFCQAAAAAAAAAAAAAAAABQAAAAAAAAAEADQYAAAAAAAAAAAAAABQAAAAAAAAAEAAUCgAAAAAAAAAAAAABQAAAAAAAAAEAYkACQgAAAAAAAAAAABQAAAAAAAAAEAsAAABAgAAAAAAAAAABQAAAAAAAAAFWIAAAAAAAAAAAAAAAABQAAAAAAAAAakAAAAAAAAAgAAAAAAABQAAAAAAAABDHHHHHHHHHHEwAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAABz//EAB0RAAIDAAIDAAAAAAAAAAAAAAABETFAEGAhQVH/2gAIAQMBAT8Q6LO52tztbna5et2uV91u1xex2h7X6FtaPyQQQQQQQQQQR0b/xAAlEQEAAAUDBAIDAAAAAAAAAAABABFhkdFAocEQITFRYLEgceH/2gAIAQIBAT8Q+CyC+sy12x5NdseT8ETVbHk6k93wQim6rY8nQFZEM8PBq9jydLz9f36/es2PJBKBCVN1hmFOSCfQa2Uh3igWMRQLGIoFjEUCxiKBYxFAsYigWMRQLGIoFjEUCxiFO0ixj4N//8QAJhABAAEDBQACAQUBAAAAAAAAAREhMUEAEEBRYVCBMCBxkdHwsf/aAAgBAQABPxB+WDsKyMOnLkurK7l9j80X2PzRfY8KVNAUFS5KaQNdN/hy+x4UxpcXhj7RTVJhLkwIFmVShWO/hy+x4ZC+cCMiGiZERzqPJR3N7XOyeGg1Kq4ZHo/Cl9jxdEigXgPTf8DpVdAYzlY7JXxuwpX4QvseNoT2m0zd9E6TVlVioXqv6z9DTBYKEFxGo/BF9jyNFOn1ieCUQ9kMC2hk8hjlx2GSB1n4EvseToAQ08FT38aJcR1TYh8QYPbAuH+WkQIMI3Hnl9jydB2E1yBKqcACr0aRCBJGiTKMCW0AQkTuoij52+Kf4ah259Mh39KJZB5xfY8nRV0iplIfFo8Id7pcqRqYj0OGB3jQZJlRDLCIeiBYvzS+x5GiAkDaXwTND6DOmGKelSyr+geSnCSyJUdXn2Rfgo+M/Y0al4sM2PRux5ZfY8fRGfbbkSvgf1nUrNWuSqvSr6xYP1sJgjQ6pX1uyCmoh3vA+P8AgMqcovseNoBUAldMehA18/ov+wfhTXaGR4mrVdsJ5XeieSp1Hu1co2CUTCSOOQX2PG0NgChJjuj1H2Bh0mB6hKrdfx0n9bwb1E8qlZM6pI6Vhtqh6wlYcccvseLomJkQpCu+tgMqGouJBmQrHrdXKr+U/wBido3Q0TIyOdXp7YT2udk8NBqebwyPR4pfY8TQlB4BKrYNFRCFJjsHMqepcHAnHO8B9f8AAJV0IgGFDEyvi3wivEL7HiaCAESJfH6bfuOiqysrwU8uxhm76J0mrO7oL1UfWfoaRLBQguI1HhF9jw2S8BUEwLKgp/OHUb9luRA+B/eeIECisRwSiHskwW00zIY+KtQyQOs8EvseEIlKDKMosUiTE5h0hoiIWWQUhAib8bHHHHHHHHHHHHHHHHHHHHFrkQTxsjIXJs5NL4IENLErCqW6nLp54VWk+KIQRyMUj85fY8KbepEgkTmjJYr6eQ7P5WD9k07OgSgt2O385fY/NF9j80X2PzRfZ//Z",
+"equilateral":"data:image/jpeg;base64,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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "The Centroid of a Triangle": the summary content lives here; the script table is read from
+// window.LESSON, so it cannot drift from the lesson.
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'A median of a triangle joins a corner to the midpoint of the side across from it. The three medians of every triangle meet at one point, the centroid (Medians Theorem, proved in one line by Ceva’s Theorem: each ratio is 1), and Archimedes showed that a triangular board of even thickness balances there. The lines containing the three altitudes meet too, at the orthocenter (Altitudes Theorem, proved by drawing a bigger triangle whose sides’ perpendicular bisectors are the altitudes). The lesson opens with a stick balanced at its midpoint and a held tap on a triangular board, tests the circumcenter and the incenter (neither balances the board), and ends with the orthocenter of a right triangle, the equilateral triangle where all four centers coincide, and the four centers side by side.',
+      time: 'About 15 minutes in teaching mode, with a minute for each prediction and for each drag. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'Center of gravity: a stick, then a board', beats: ['stick', 'segment-cg', 'board', 'board-guess', 'not-circum', 'not-in'],
+        how: 'A stick of even thickness rests level on a support under its midpoint M, its center of gravity; so we agree to call a segment’s midpoint its center of gravity, even though a segment weighs nothing. A triangular board with three different sides: the class taps where it would balance (held). Tried with a real board, it balances at neither the circumcenter (which can even lie outside a board) nor the incenter.' },
+      { name: 'Median, centroid; the Medians Theorem by Ceva’s Theorem', beats: ['median-word', 'three-medians', 'concurrent-guess', 'ceva-idea', 'ceva-do', 'centroid-word', 'medians-card'],
+        how: 'A median is a cevian from a corner to the midpoint of the side across from it (AY, then BZ and CX). Do the three medians of every triangle meet? Each median is a cevian, so Ceva’s Theorem decides: X, Y, Z are midpoints, each ratio AX/XB, BY/YC, CZ/ZA is 1, and 1 · 1 · 1 = 1. Their meeting point is the centroid.' },
+      { name: 'The centroid is the balance point', beats: ['board-resolved', 'drag-centroid'],
+        how: 'Archimedes showed the centroid is the board’s center of gravity, so the held tap is judged against it and the board rests level on a support there. Dragging C through acute, right and obtuse shows the centroid always stays inside.' },
+      { name: 'Altitudes; the Altitudes Theorem by the bigger triangle', beats: ['alt-recall', 'alt-guess', 'alt-need', 'alt-idea', 'alt-misses', 'big-triangle', 'parallelograms', 'midpoint-b', 'perp', 'all-three', 'orthocenter', 'alt-card'],
+        how: 'An altitude is recalled (from a corner to the line of the opposite side, meeting it at a right angle). Do their lines always meet? Ceva’s Theorem needs the ratios of the pieces that D, E and F cut from the sides, and nothing tells us those; but perpendicular bisectors of sides always meet and are perpendicular to sides. They are not △ABC’s own (BE is parallel to AC’s perpendicular bisector but misses the midpoint of AC), so we need a new triangle with A, B, C as the midpoints of its sides. Lines through each corner parallel to the opposite side make △GHI; GBCA and BHCA are parallelograms, so GB = AC = BH (Parallelogram Sides Property) and B is the midpoint of GH; BE ⊥ GH (Perpendicular to Parallels Property). So the altitude lines are the perpendicular bisectors of △GHI’s sides and meet (Perpendicular Bisectors Corollary), at the orthocenter.' },
+      { name: 'Where the orthocenter lies', beats: ['your-turn', 'your-turn-why', 'your-turn-trap', 'drag-ortho'],
+        how: 'Your turn: in right △PQR the orthocenter is at the right-angle corner Q, because each leg is the altitude from the other acute corner. The tempting midpoint of the hypotenuse is the circumcenter. Then the drag: inside for acute, at the corner for right, outside for obtuse.' },
+      { name: 'The equilateral triangle: four centers in one', beats: ['equilateral', 'equilateral-why', 'equilateral-roles', 'equilateral-angle'],
+        how: 'Dragging C to the equilateral shape brings the four centers together. Why: C and X (the midpoint of AB) are each equidistant from A and B, so CX is the perpendicular bisector of AB (Equidistant Points Theorem), hence also an altitude and a median; △ACX ≅ △BCX (S.S.S.), so it bisects ∠C too.' },
+      { name: 'Four kinds of lines, four centers', beats: ['four-centers'],
+        how: 'Four small copies of the board, one family each: perpendicular bisectors and the circumcenter, angle bisectors and the incenter, medians and the centroid, altitudes and the orthocenter.' },
+      { name: 'What to keep, and what comes next', beats: ['takeaway', 'teaser'],
+        how: 'Four rows to keep; then Euclid’s first construction (the equilateral triangle) replays in gray, pointing to the next lesson on planning constructions.' },
+    ],
+    examples: [
+      { name: 'The stick', beats: ['stick', 'segment-cg'],
+        onScreen: 'A gray bar from (−4, 0) to (4, 0), 0.24 thick, resting on a small gray wedge whose tip touches its underside at the midpoint M (0, 0); then a white segment with the words “center of gravity” under M.',
+        predict: 'Where a stick of even thickness balances.',
+        reveal: 'At its midpoint, its center of gravity.' },
+      { name: 'The triangular board △ABC', beats: ['board', 'board-guess', 'not-circum', 'not-in', 'median-word', 'three-medians', 'concurrent-guess', 'ceva-idea', 'ceva-do', 'centroid-word', 'medians-card', 'board-resolved', 'alt-recall', 'alt-guess', 'alt-need', 'alt-idea', 'alt-misses', 'orthocenter', 'alt-card'],
+        onScreen: 'A (−4, −2), B (3, −2), C (2, 2.4): angles about 36.3°, 77.2° and 66.6° (scalene, acute), filled gray. Midpoints X (−0.5, −2), Y (2.5, 0.2), Z (−1, 0.2). Centroid (0.333, −0.533); circumcenter (−0.5, −0.482); incenter (0.964, −0.375). Altitude feet D (2.656, −0.487) on BC, E (0.552, 1.338) on CA, F (2, −2) on AB; orthocenter O (2, −0.636).',
+        predict: 'Where the board balances (held; a tap within 0.4 of the centroid counts); whether the medians, then the altitude lines, of every triangle meet.',
+        reveal: 'At the centroid. Both families always meet.' },
+      { name: 'The bigger triangle △GHI', beats: ['big-triangle', 'parallelograms', 'midpoint-b', 'perp', 'all-three'],
+        onScreen: 'G (−3, −6.4), H (9, 2.4), I (−5, 2.4): the line GI through A parallel to BC, GH through B parallel to CA, HI through C parallel to AB, each pair marked with matching arrowheads (1, 2, 3). A, B and C are the midpoints of GI, GH and HI.',
+        predict: 'Which known lines that always meet are perpendicular to sides (perpendicular bisectors).',
+        reveal: 'The altitude lines of △ABC are the perpendicular bisectors of △GHI’s sides, so they meet.' },
+      { name: 'The drags', beats: ['drag-centroid', 'drag-ortho'],
+        onScreen: 'A and B fixed, C a white handle starting at (2, 2.4); C stays in the box from (−4.6, 0.6) to (4.6, 3.6), every angle at least 18°, and in the second drag the orthocenter stays on screen. Near 90° C snaps to a right angle: C (3, 1.5) is right at B (centroid (0.667, −0.833), orthocenter B); C (3.8, 1.6) is obtuse at B, 102.5° (centroid (0.933, −0.8), orthocenter (3.8, −3.733), outside). A readout shows the kind and the three angles.',
+        predict: 'Where the centroid, then the orthocenter, goes as the triangle turns right and obtuse.',
+        reveal: 'The centroid is always inside; the orthocenter is inside, at the right-angle corner, or outside.' },
+      { name: 'Your turn: right △PQR', beats: ['your-turn', 'your-turn-why', 'your-turn-trap'],
+        onScreen: 'P (−3, 2.4), Q (−3, −2), R (3.4, −2), a right-angle square at Q; the midpoint of PR is (0.2, 0.2).',
+        predict: 'Where the orthocenter is: at Q, at the midpoint of PR (the tempting wrong answer), inside near the middle, or outside.',
+        reveal: 'At Q: the legs PQ and RQ are altitudes and both pass through Q. The midpoint of PR is the circumcenter.' },
+      { name: 'The equilateral triangle', beats: ['equilateral', 'equilateral-why', 'equilateral-roles', 'equilateral-angle'],
+        onScreen: 'A (−4, −2), B (3, −2) fixed; C dragged from (2, 2.4) snaps within 0.15 to (−0.5, 4.062). The four centers (lavender, gold, pink and violet dots of shrinking size) land together on (−0.5, 0.021). X (−0.5, −2) is the midpoint of AB.',
+        predict: 'What happens to the four centers.',
+        reveal: 'They become one point, because CX is a perpendicular bisector, an altitude, a median and an angle bisector at once.' },
+    ],
+    mistakes: [
+      { wrong: 'Confusing a median with an altitude or an angle bisector.',
+        say: 'A median ends at the midpoint of the opposite side; an altitude meets that side’s line at a right angle; an angle bisector splits the corner’s angle. Only in special triangles do they coincide.' },
+      { wrong: 'Thinking the altitudes always lie inside the triangle.',
+        say: 'In an obtuse triangle two altitudes fall outside, and their lines and the sides must be extended to find the orthocenter.' },
+      { wrong: 'Placing a right triangle’s orthocenter at the midpoint of the hypotenuse (the tempting answer in the your turn).',
+        say: 'That point is the circumcenter, equally far from the three corners. The orthocenter is the right-angle corner, where the two legs, which are altitudes, meet.' },
+      { wrong: 'Believing any “center” balances the board.',
+        say: 'Only the centroid does. The circumcenter can even lie outside the triangle, and the incenter is usually somewhere else.' },
+    ],
+    screens: {
+      stick: 'A gray stick draws on, then a small gray wedge under its middle; the stick rests on it, level; a white dot M marks the middle.',
+      'segment-cg': 'The stick and wedge fade as a white segment with dotted ends draws in their place; the words “center of gravity” write under M, and M pulses.',
+      board: 'The segment fades; the camera moves; a white triangle ABC draws on and fills gray: the board.',
+      'board-guess': 'The board waits for a tap; the learner’s tap leaves a yellow dot with a small yellow crosshair, which stays on the board for the next several steps. A tap off the board moves to the nearest spot just inside it.',
+      'not-circum': 'Thin lavender perpendicular bisectors of the sides draw and a lavender dot lands where they meet, labeled “circumcenter”, with gray “not here” under it (below the dot, a little to the left on a phone); the lines fade, the dot stays.',
+      'not-in': 'Thin gold angle bisectors draw and a gold dot lands where they meet, labeled “incenter”, with “not here” (up and to the right, or below and to the right on a phone); the lines fade, the dot stays.',
+      'median-word': 'The two centers fade; Y marks the midpoint of BC with one tick on each half; the pink median AY draws from A.',
+      'three-medians': 'Z and X mark the midpoints of CA (two ticks) and AB (three ticks); the pink medians BZ and CX draw.',
+      'concurrent-guess': 'Three answer boxes under the board. After the tap the blue frame marks “Yes, always”.',
+      'ceva-idea': 'The product AX/XB · BY/YC · CZ/ZA writes beside the board (under it on a phone) and waits.',
+      'ceva-do': 'The two halves of each side flash in turn; the product morphs into 1 · 1 · 1 = 1.',
+      'centroid-word': 'The product fades; a pink dot lands where the medians meet, labeled “centroid” in pink (to its left, or under the median from A on a phone), and pulses.',
+      'medians-card': 'A card “Medians Theorem” beside the board (under it on a phone).',
+      'board-resolved': 'The card goes; a gray disc (the support), wider than the guess’s dot so its rim shows, appears under the board at the centroid; the blue answer dot draws on the centroid next to the yellow guess, with a check mark if within 0.4, else a dashed gray line between them.',
+      'drag-centroid': 'The stage clears; the triangle returns with a white handle at C, its pink medians with tick marks and the pink centroid; a readout shows the kind, ∡A, ∡B, ∡C and “shapes: 1 of 3”. Everything follows the drag.',
+      'alt-recall': 'The board’s triangle (no fill); the violet altitudes draw one at a time, from A to D on BC, from B to E on CA, from C to F on AB, each with a right-angle square; E is named inside the triangle, F below and to the left.',
+      'alt-guess': 'Three answer boxes under the triangle. After the tap the blue frame marks “Yes, always”.',
+      'alt-need': 'The feet D, E, F pulse; gray question marks appear beside the six pieces of the sides.',
+      'alt-idea': 'The question marks fade; three answer boxes. After the tap the blue frame marks “Perpendicular bisectors of sides”.',
+      'alt-misses': 'The boxes go; the midpoint of AC appears with one tick on each half, and the thin lavender perpendicular bisector of AC draws through it with its right-angle square; the violet altitude BE pulses beside it (parallel, but through B), then E and the midpoint pulse.',
+      'big-triangle': 'The lavender line and its marks fade (on a phone, so do the names and right-angle squares of D and F); the camera pulls back; through A, B and C white lines parallel to BC, CA and AB draw one at a time, each with matching arrowheads; they meet at G, H, I.',
+      parallelograms: 'GBCA shades and its two pairs of parallel sides flash; then BHCA, more lightly, the same. On a phone all the arrow marks then fade.',
+      'midpoint-b': 'GB = AC and BH = AC write beside the figure; they merge into GB = BH (BH flies up, the two AC fade); a tick lands on GB and on BH.',
+      perp: 'The shading and the equations fade; the violet line of BE draws across △GHI; a right-angle square appears at B on GH and pulses.',
+      'all-three': 'The arrow marks on the big lines fade first; the violet lines of CF and AD draw with their right-angle squares at C and A and their ticks; the violet dot O lands where the three lines meet (on a phone the names and squares of D and F return with it).',
+      orthocenter: 'The big triangle fades and the camera returns to △ABC; the name O writes just above the violet dot (between CF and BE) and the violet word “orthocenter” to its left.',
+      'alt-card': 'A card “Altitudes Theorem” beside the triangle (under it on a phone).',
+      'your-turn': 'The stage clears; right △PQR with its right-angle square at Q; four answer boxes. After the tap the blue frame marks “At Q, the right-angle corner”; a red cross marks a wrong pick.',
+      'your-turn-why': 'The legs PQ and RQ turn violet one after the other; the third altitude from Q to PR draws with its right-angle square; a violet dot lands at Q.',
+      'your-turn-trap': 'A lavender dot labeled “circumcenter” at the midpoint M of PR; teal dashed segments MP, MR (drawn over PR) and MQ, each with one white tick to show they are equal; the violet dot at Q pulses.',
+      'drag-ortho': 'The board’s triangle with the handle at C, the violet altitudes (dashed where extended, with the sides dashed out to feet beyond them) and the violet dot O, whose name moves into the widest gap between the altitude lines; the same readout.',
+      equilateral: 'The triangle with the handle at C; four dots (lavender, gold, pink, violet, from largest to smallest) at the four centers; a readout names them and shows AB, BC, CA. At the equilateral snap the dots stack into one.',
+      'equilateral-why': 'The center dots and the readout fade; X marks the midpoint of AB; ticks on CA and CB (two) and on AX and XB (one); CX draws and a right-angle square appears at X and pulses.',
+      'equilateral-roles': 'The right-angle square at X flashes as CX flashes violet (an altitude); the ticks on AX and XB pulse as CX flashes pink (a median).',
+      'equilateral-angle': '△ACX and △BCX shade; equal arcs mark the two halves of ∠C; the four center dots return, stacked on CX.',
+      'four-centers': 'Four small copies of the board in a 2 × 2 grid (one column on a phone), each drawing one family and its center, with the center’s name in its color and a gray note.',
+      takeaway: 'The stage clears; four numbered rows to keep.',
+      teaser: 'A gray segment, then a compass swings two arcs from its ends and the straightedge draws the two sides of an equilateral triangle, all in gray.',
+    },
+    background: [
+      'The centroid cuts each median in the ratio 2 : 1, measured from the corner. One proof: on medians AE and BD meeting at F, the midpoints G of AF and H of BF together with D and E form a parallelogram (DE and GH are both parallel to AB and half as long), whose diagonals bisect each other, so GF = FE and DF = FH.',
+      'The circumcenter, centroid and orthocenter of any triangle lie on one line, the Euler line, with the centroid a third of the way from the circumcenter to the orthocenter. In the board’s triangle: (−0.5, −0.482), (0.333, −0.533) and (2, −0.636).',
+      'Archimedes (about 287–212 B.C.) found the centers of gravity of many shapes in On the Equilibrium of Planes; the opening quote is from it.',
+      'The balance point of a quadrilateral board of even thickness was found only in the last century: trisect each side, draw the four lines through neighboring trisection points near each corner, and they form a parallelogram whose center is the balance point.',
+      'Follow-ups not used in the lesson: locating the centroid and the orthocenter of traced triangles with straightedge and compass; matching four drawings of concurrent lines to their names; the 2 : 1 proof above.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

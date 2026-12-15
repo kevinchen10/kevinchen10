@@ -1,0 +1,1827 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8z/mR148cafwnMplJlcp0D43CXJceb+3jsXfHxyGxw8=' 'sha256-cTH6jMshbYFEVWvuhvFzfuwa0eHqBmq+nbLM//wjI/Q=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-cFnK6XlOBebGVQrlhm0aR5ksWJxVMlrRL1kEGhnAHwA=' 'sha256-3QQkoGEJGGnFLkV2pAPgeH75s+QrTYxnt3poBOKEb8Q=' 'sha256-hFFQnAvoSwCuYogWTorseUvrqxESu5UyvPQq2K3vI8Y=' 'sha256-tP3fV435MkwMUiZCc1QFrARImZop5bChlWWQkFc7fSE=' 'sha256-V8fVtuNv2KdKOpRFViwCVhW/X8KmDubeRXek85Nf548='; style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'sha256-S0nRW077BIh3Rv1ElxhpOIjdqUtm9vVnsUL7v3iB+Hc='; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>Properties of Inequality</title>
+<link rel="stylesheet" href="../../core/shared/6126bf3eeff8a5b9.css">
+<script>try{var m=new URLSearchParams(location.search).get('mode');if(m==='teach'||m==='learn')document.documentElement.setAttribute('data-skip-chooser','')}catch(e){}</script>
+<style id="quantl-home-css">
+#quantl-home{position:absolute;top:10px;right:calc(var(--zone) + 8px);z-index:21;width:68px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0;
+  font-family:var(--text-serif);font-size:15px;letter-spacing:.02em;color:var(--muted);text-decoration:none;-webkit-tap-highlight-color:transparent}
+#quantl-home:hover{color:var(--text)}
+#quantl-home:focus-visible{outline:2px solid var(--text);outline-offset:0}
+#mode-label{right:calc(var(--zone) + 8px + 68px)}
+@media (max-width: 699px){#quantl-home{right:calc(var(--zone) + 4px)}#mode-label{right:calc(var(--zone) + 4px + 68px)}}
+</style>
+<link rel="stylesheet" href="../../turn.css">
+</head>
+<body>
+<div id="app" data-next-href="../05-2-the-exterior-angle-theorem/" data-next-title="The Exterior Angle Theorem">
+  <a id="quantl-home" href="../../#/learn/geometry/5" aria-label="QuantL: back to the lessons">QuantL</a>
+  <main class="stage-wrap" id="stage-wrap">
+    <svg id="stage" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Lesson stage">
+      <g id="world"></g>
+      <g id="hud"></g>
+    </svg>
+    <div id="labels"></div>
+    <p id="direction" aria-live="polite"></p>
+    <p id="caption" aria-live="polite"></p>
+  </main>
+  <button id="back" class="zone" inert type="button" aria-label="Back" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 L7 12 L15 20"/></svg></button>
+  <button id="next" class="zone" inert type="button" aria-label="Continue" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 L17 12 L9 20"/></svg><span class="check"></span></button>
+  <div id="progress" aria-hidden="true"><i></i></div>
+  <button id="mode-label" type="button" hidden inert></button>
+  <section id="chooser" aria-label="Choose a mode">
+    <div class="chooser-in">
+      <h1>Properties of Inequality</h1>
+      <div class="choices">
+        <button type="button" class="k" data-mode="teach"><span class="kl"><b>Teach</b><span>project it and click through with your class</span></span></button>
+        <button type="button" class="k" data-mode="learn"><span class="kl"><b>Learn</b><span>work through it on your own</span></span></button>
+      </div>
+      <a id="guide-link" href="guide.html">Teacher's guide</a>
+    </div>
+  </section>
+</div>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"The whole is greater than the part.","who":"Euclid (fl. 300 BC)","source":"Elements, Book I, Common Notion 5 (trans. T. L. Heath, 1908)","attributed":false,"ask":"How does Euclid’s line apply to numbers?","answer":"If b > 0, then a + b > a: the whole beats its part. The lesson ends with exactly this rule."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/b48274d8e9a84bc5.js"></script>
+<script src="../../core/shared/3c4adf7df4c25dd1.js"></script>
+<script>/* src/order.js */
+// The numbers of "Properties of Inequality" and the little bit of order arithmetic the beats rely on.
+// Pure: loads in the page (window.ORD) and in Node (require) for the unit tests.
+(function (root) {
+  const ORD = {};
+  // the five customers along the bar, left to right (world units, feet on the floor): the little man (fourth) stands just
+  // left of a taller man, c; a is the man on the little man's left
+  ORD.HEIGHTS = [6.6, 6.0, 5.4, 3.9, 4.8];
+  ORD.IDS = ['k1', 'k2', 'k3', 'k4', 'k5'];
+  ORD.LITTLE = 3;
+  // where they stand: a wide stage keeps the bartender's whole bar, a phone squeezes the row and the bar together so the
+  // narrow stage can draw them larger
+  ORD.xs = (narrow) => (narrow ? [-4, -2, 0, 2, 4] : [-8, -4.5, -1, 2.5, 6]);
+  ORD.bartender = (narrow) => (narrow ? -6.1 : -11.4);
+  ORD.counter = (narrow) => (narrow ? [-7.3, 5.1] : [-13, 10]);
+  ORD.box = (narrow) => (narrow ? [-7.7, 0, 5.6, 7.4] : [-13.4, 0, 10.4, 7.4]);
+
+  // strictly decreasing, left to right: the order the bartender wants
+  ORD.descending = (hs) => hs.every((h, i) => i === 0 || hs[i - 1] > h);
+  // the places where the row goes up instead of down: i where hs[i] < hs[i + 1]
+  ORD.rises = (hs) => hs.slice(0, -1).map((h, i) => (h < hs[i + 1] ? i : -1)).filter((i) => i >= 0);
+  // which index ends up where after the fix: the two men of the only rise trade places (slot[i] = who stands in place i)
+  ORD.fixedSlots = (hs) => {
+    const ids = hs.map((_, i) => i), r = ORD.rises(hs);
+    if (r.length === 1) { const k = r[0]; [ids[k], ids[k + 1]] = [ids[k + 1], ids[k]]; }
+    return ids;
+  };
+  ORD.fixed = (hs) => ORD.fixedSlots(hs).map((i) => hs[i]);
+
+  // three men a, b, c: the two pictures with a > b and c > b, and the staircase with a > b and b > c
+  ORD.TWO_TALLER = [{ a: 5.6, b: 3.6, c: 4.8 }, { a: 4.8, b: 3.6, c: 5.6 }];
+  ORD.CHAIN = { a: 5.6, b: 4.6, c: 3.6 };
+  // the staircase keeps changing in the confession, always a > b > c
+  ORD.CHAIN_MOVES = [{ a: 6.3, b: 4.0, c: 2.4 }, { a: 4.9, b: 4.3, c: 3.2 }, { a: 6.0, b: 3.1, c: 2.9 }, { a: 5.6, b: 4.6, c: 3.6 }];
+
+  // bars: a and b, the blocks c and d (world units)
+  ORD.BARS = { a: 5, b: 3.4, c: 1.4, d: 0.8 };
+
+  // "whole greater than its part": from whole = p + q, each part that the OTHER part, being positive, lets the whole beat
+  ORD.wholePart = (whole, p, q) => {
+    if (Math.abs(p + q - whole) > 1e-9) throw new Error('not a sum');
+    const out = [];
+    if (q > 0) out.push({ beats: p, because: q });
+    if (p > 0) out.push({ beats: q, because: p });
+    return out;
+  };
+  ORD.EXAMPLE = { whole: 12, p: 3, q: 9 };
+  // the multiplication example: x > 4, both sides times 2
+  ORD.TIMES = { lo: 4, k: 2 };
+  ORD.YOUR_TURN = { whole: 7, p: -4, q: 11 };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = ORD;
+  else root.ORD = ORD;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* src/figures.js */
+// Line art for "Properties of Inequality": the bar and its customers, three-men pictures, number bars and blocks,
+// and the two watchers of the teaser. Everything is stroke-only and new; shapes read their position from a small
+// state object every frame, so a beat can move or stretch them with a plain Anim.
+// Colors by letter, for the whole lesson: a gold, b pink, c periwinkle, d lavender. Line art white, muted grey.
+(function (root) {
+  const { PathMob, Dot, Label, Line, Create, Write, FadeIn, AnimGroup, LaggedStart, Anim } = E;
+  const K = {
+    text: '#ffffff', muted: '#888888', a: '#f0ac5f', b: '#ee8fc6', c: '#8c93f5', d: '#c08ce8',
+    guess: '#ffff00', truth: '#58c4dd',
+  };
+  const F = { K };
+  const tc = (color, s) => `\\textcolor{${color}}{${s}}`;
+  F.tc = tc;
+  F.A = (s = 'a') => tc(K.a, s);
+  F.B = (s = 'b') => tc(K.b, s);
+  F.C = (s = 'c') => tc(K.c, s);
+  F.D = (s = 'd') => tc(K.d, s);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  F.lerp = lerp;
+
+  // ---------------------------------------------------------------- a standing man: one closed outline, head and body together
+  const HR = 0.55;
+  F.personPts = (x, y0, h) => {
+    const hc = y0 + h - HR, sh = y0 + h - 2 * HR - 0.15, nh = 0.17;
+    const a0 = Math.atan2(-Math.sqrt(HR * HR - nh * nh), -nh) * 180 / Math.PI + 360;   // bottom-left of the head
+    const a1 = Math.atan2(-Math.sqrt(HR * HR - nh * nh), nh) * 180 / Math.PI;          // bottom-right
+    const head = [];
+    for (let i = 0; i <= 24; i++) { const d = (a0 + (a1 - a0) * i / 24) * Math.PI / 180; head.push([x + HR * Math.cos(d), hc + HR * Math.sin(d)]); }
+    const crotch = y0 + 0.42 * (sh - y0);
+    return [
+      [x - 0.62, y0], [x - 0.72, sh - 0.55], [x - 0.62, sh - 0.1], [x - 0.42, sh], [x - nh, sh + 0.03],
+      ...head,
+      [x + nh, sh + 0.03], [x + 0.42, sh], [x + 0.62, sh - 0.1], [x + 0.72, sh - 0.55], [x + 0.62, y0],
+      [x + 0.1, y0], [x, crotch], [x - 0.1, y0],
+    ];
+  };
+  // st = { x, y0, h } (live). opts: { id (data-cust on the hit box), color, dash, fill (black, hides what is behind) }
+  F.person = (ctx, st, o = {}) => {
+    const w = ctx.narrow ? 1.7 : 2;
+    const body = new PathMob(F.personPts(st.x, st.y0 || 0, st.h), {
+      closed: true, stroke: o.color || K.text, width: w, z: o.z ?? 8, dash: o.dash || null,
+      style: o.dash ? {} : { fill: '#000000', fillOpacity: 1 },
+    });
+    body.addUpdater((m) => { m.pts = F.personPts(st.x, st.y0 || 0, st.h); });
+    const p = { st, body, mobs: [body] };
+    if (o.id) {
+      const hit = new PathMob([[0, 0], [1, 0], [1, 1], [0, 1]], { closed: true, stroke: 'none', width: 0, z: 30, style: { fill: '#000000', fillOpacity: 0 }, attrs: { 'data-cust': o.id } });
+      hit.addUpdater((m) => { const x = st.x, y = st.y0 || 0; m.pts = [[x - 0.95, y], [x + 0.95, y], [x + 0.95, y + st.h + 0.1], [x - 0.95, y + st.h + 0.1]]; });
+      p.hit = hit;
+    }
+    p.head = () => [st.x, (st.y0 || 0) + st.h - HR];
+    p.top = () => [st.x, (st.y0 || 0) + st.h];
+    return p;
+  };
+  // a gray dashed outline of a man whose height is not known, a "?" in his head
+  F.ghost = (ctx, st) => {
+    const p = F.person(ctx, st, { color: K.muted, dash: '6 5', z: 7 });
+    const q = new Label('?', { at: () => p.head(), size: ctx.narrow ? 16 : 19, color: K.muted, z: 20 });
+    p.q = q; p.mobs.push(q);
+    return p;
+  };
+  // a man's letter under his feet, in its color
+  F.footLetter = (ctx, st, letter, color) => new Label(`\\mathit{${letter}}`, { at: () => [st.x, st.y0 || 0], dy: (ctx.narrow ? 16 : 19) * ctx.uiScale, size: ctx.narrow ? 19 : 22, color, z: 20 });
+
+  // a height mark: a vertical line with end caps beside the man (dx world units to his right), his letter on top
+  F.hmark = (ctx, st, letter, color, dx = 1.1) => {
+    const cap = ctx.narrow ? 0.16 : 0.24, w = ctx.narrow ? 2 : 2.4;
+    const x = () => st.x + dx, y = () => st.y0 || 0;
+    const stem = new PathMob([[0, 0], [0, 1]], { stroke: color, width: w, z: 12 });
+    stem.addUpdater((m) => { m.pts = [[x(), y()], [x(), y() + st.h]]; });
+    const c0 = new PathMob([[0, 0], [0, 1]], { stroke: color, width: w, z: 12 });
+    c0.addUpdater((m) => { m.pts = [[x() - cap, y()], [x() + cap, y()]]; });
+    const c1 = new PathMob([[0, 0], [0, 1]], { stroke: color, width: w, z: 12 });
+    c1.addUpdater((m) => { m.pts = [[x() - cap, y() + st.h], [x() + cap, y() + st.h]]; });
+    const lab = new Label(`\\mathit{${letter}}`, { at: () => [x(), y() + st.h], dy: -15 * ctx.uiScale, size: ctx.narrow ? 18 : 21, color, z: 20 });
+    const show = () => LaggedStart([AnimGroup([Create(c0, { runTime: 0.2 }), Create(stem, { runTime: 0.8 })]), Create(c1, { runTime: 0.2 }), Write(lab, { runTime: 0.4 })], { lagRatio: 0.8 });
+    return { stem, lab, mobs: [stem, c0, c1, lab], show };
+  };
+
+  // ---------------------------------------------------------------- the bar
+  F.barScene = (ctx) => {
+    const n = ctx.narrow, ui = ctx.uiScale, [c0, c1] = ORD.counter(n), bx = ORD.bartender(n), [X0, , X1] = ORD.box(n);
+    const g = { stroke: K.muted, width: n ? 1.4 : 1.6 };
+    const floor = Line([X0 + 0.1, 0], [X1 - 0.1, 0], Object.assign({ z: 3 }, g));
+    const top = Line([c0 - 0.3, 4.2], [c1 + 0.3, 4.2], Object.assign({ z: 3 }, g, { width: n ? 2.2 : 2.6 }));
+    const panel = new PathMob([[c0, 4.2], [c0, 0], [c1, 0], [c1, 4.2]], Object.assign({ z: 2, join: 'miter' }, g));
+    const rail = Line([c0, 0.9], [c1, 0.9], Object.assign({ z: 2 }, g, { width: 1 }));
+    // the bartender, behind the counter: head, shoulders, a bow tie
+    const w = n ? 1.7 : 2;
+    const head = new PathMob(Array.from({ length: 28 }, (_, i) => [bx + HR * Math.cos(2 * Math.PI * i / 28), 6.1 + HR * Math.sin(2 * Math.PI * i / 28)]), { closed: true, stroke: K.text, width: w, z: 5 });
+    const body = new PathMob([[bx - 1.0, 4.2], [bx - 0.95, 5.0], [bx - 0.6, 5.32], [bx - 0.17, 5.4], [bx - 0.17, 5.56]], { stroke: K.text, width: w, z: 5 });
+    const body2 = new PathMob([[bx + 1.0, 4.2], [bx + 0.95, 5.0], [bx + 0.6, 5.32], [bx + 0.17, 5.4], [bx + 0.17, 5.56]], { stroke: K.text, width: w, z: 5 });
+    const tie = new PathMob([[bx, 5.18], [bx - 0.34, 5.36], [bx - 0.34, 5.0], [bx, 5.18], [bx + 0.34, 5.36], [bx + 0.34, 5.0]], { closed: true, stroke: K.text, width: w * 0.8, z: 5, join: 'miter' });
+    const hair = new PathMob([[bx - 0.42, 6.42], [bx - 0.12, 6.52], [bx + 0.1, 6.48], [bx + 0.44, 6.38]], { stroke: K.text, width: w * 0.8, z: 5 });
+    const bartender = [head, hair, body, body2, tie];
+    void ui;
+    return { floor, counter: [top, panel, rail], bartender, mobs: [floor, top, panel, rail, ...bartender] };
+  };
+  F.drawBar = (scene) => LaggedStart([
+    AnimGroup([Create(scene.floor, { runTime: 1 }), LaggedStart(scene.counter.map((m) => Create(m, { runTime: 1 })), { lagRatio: 0.2 })]),
+    LaggedStart(scene.bartender.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.2 }),
+  ], { lagRatio: 0.5 });
+
+  // the five customers; slot i stands at xs[i]
+  F.customers = (ctx) => {
+    const xs = ORD.xs(ctx.narrow);
+    return ORD.HEIGHTS.map((h, i) => F.person(ctx, { x: xs[i], y0: 0, h }, { id: ORD.IDS[i] }));
+  };
+
+  // ---------------------------------------------------------------- bars and blocks
+  // st = { x, y0, h, w }: an outlined rectangle with a light fill in its color; label (KaTeX) on top, or none
+  F.bar = (ctx, st, color, label, o = {}) => {
+    const r = new PathMob([[0, 0], [1, 0], [1, 1], [0, 1]], { closed: true, stroke: color, width: ctx.narrow ? 2 : 2.4, z: o.z ?? 8, join: 'miter', dash: o.dash || null,
+      style: { fill: color, fillOpacity: o.fill ?? 0.25 } });
+    r.addUpdater((m) => { const x0 = st.x - st.w / 2, x1 = st.x + st.w / 2, y0 = st.y0 || 0, y1 = y0 + Math.max(0, st.h); m.pts = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; });
+    const b = { st, rect: r, mobs: [r] };
+    if (label) {
+      const side = o.side || 'top';
+      const at = side === 'top' ? () => [st.x, (st.y0 || 0) + st.h] : side === 'right' ? () => [st.x + st.w / 2, (st.y0 || 0) + st.h / 2] : side === 'left' ? () => [st.x - st.w / 2, (st.y0 || 0) + st.h / 2] : () => [st.x, (st.y0 || 0) + st.h / 2];
+      const ui = ctx.uiScale;
+      b.lab = new Label(label, { at, dy: side === 'top' ? -15 * ui : 0, dx: side === 'right' ? 16 * ui : side === 'left' ? -16 * ui : 0, align: side === 'right' ? 'left' : side === 'left' ? 'right' : 'center',
+        size: o.size ?? (ctx.narrow ? 18 : 21), color: o.labelColor || color, z: 20 });
+      b.mobs.push(b.lab);
+    }
+    b.show = (runTime = 0.8) => AnimGroup([Create(r, { runTime }), b.lab ? Write(b.lab, { runTime: 0.5 }) : null]);
+    b.top = () => (st.y0 || 0) + st.h;
+    return b;
+  };
+  // animate any numeric fields of a state object
+  F.tweenSt = (st, to, o = {}) => {
+    let from = null;
+    return new Anim(Object.assign({ runTime: 1 }, o), {
+      begin: () => { from = {}; for (const k in to) from[k] = st[k]; },
+      update: (a) => { for (const k in to) st[k] = lerp(from[k], to[k], a); },
+      finish: () => { for (const k in to) st[k] = to[k]; },
+    });
+  };
+  // a dashed white level line at height y() between x0() and x1()
+  F.level = (ctx, x0, x1, y, o = {}) => {
+    const m = new PathMob([[0, 0], [1, 0]], { stroke: o.color || K.text, width: ctx.narrow ? 1.4 : 1.6, dash: '6 5', z: o.z ?? 11 });
+    m.addUpdater((mm) => { mm.pts = [[x0(), y()], [x1(), y()]]; });
+    return m;
+  };
+  // a white bracket from y0() to y1() at x(): the gap between two tops
+  F.gapMark = (ctx, x, y0, y1, o = {}) => {
+    const cap = 0.18, w = ctx.narrow ? 2 : 2.4, color = o.color || K.text;
+    const mk = (fn) => { const m = new PathMob([[0, 0], [1, 0]], { stroke: color, width: w, z: 13 }); m.addUpdater((mm) => { mm.pts = fn(); }); return m; };
+    const stem = mk(() => [[x(), y0()], [x(), y1()]]);
+    const a = mk(() => [[x() - cap, y0()], [x() + cap, y0()]]);
+    const b = mk(() => [[x() - cap, y1()], [x() + cap, y1()]]);
+    return { stem, mobs: [stem, a, b], show: () => AnimGroup([Create(stem, { runTime: 0.6 }), Create(a, { runTime: 0.3 }), Create(b, { runTime: 0.3 })]) };
+  };
+
+  // ---------------------------------------------------------------- the teaser: two watchers and a flying saucer
+  F.watcher = (ctx, x, s = 0.5) => {
+    const pts = F.personPts(0, 0, 3.6).map((p) => [x + p[0] * s, p[1] * s]);
+    return new PathMob(pts, { closed: true, stroke: K.text, width: ctx.narrow ? 1.5 : 1.8, z: 8 });
+  };
+  F.saucerPts = (cx, cy) => {
+    const pts = [];
+    for (let i = 0; i <= 32; i++) { const t = Math.PI * 2 * i / 32; pts.push([cx + 1.3 * Math.cos(t), cy + 0.32 * Math.sin(t)]); }
+    return pts;
+  };
+  F.domePts = (cx, cy) => {
+    const pts = [];
+    for (let i = 0; i <= 16; i++) { const t = Math.PI * i / 16; pts.push([cx + 0.62 * Math.cos(t), cy + 0.2 + 0.5 * Math.sin(t)]); }
+    return pts;
+  };
+
+  root.FIG = F;
+})(window);
+
+</script>
+<script>/* src/lesson.js */
+// "Properties of Inequality": the opening quote, then 34 beats, written for someone meeting the topic for the first time:
+// every object is on screen before it is named or asked about, one idea per beat, a reason after each reveal.
+// Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
+// beats reuse; the first real beat (bar) resets it, so replaying the beats up to any step always rebuilds the same picture.
+// Colors by letter, for the whole lesson: a gold, b pink, c periwinkle, d lavender; the learner's guess yellow, the truth
+// blue; green and red only mean right and wrong. The captions use the same colors (LESSON.tint): a letter a, b, c or d
+// written $a$ takes its color, and so does each angle named by its arcs; points and rays are white on screen and in words.
+(function (root) {
+  const { Label, Text, Line, PathMob, Create, Write, FadeIn, FadeOut, Transform, TransformMatchingTex, LaggedStart, AnimGroup, Indicate, ShowPassingFlash, Anim } = E;
+  const FIG = root.FIG, K = FIG.K, ORD = root.ORD;
+  const { tc, A, B, C, D } = FIG;
+  const lerp = FIG.lerp;
+  const TINT = [
+    ['a', K.a, 'tex'], ['b', K.b, 'tex'], ['c', K.c, 'tex'], ['d', K.d, 'tex'],
+    ['\\angle APB', K.a], ['\\measuredangle APB', K.a], ['\\angle BPC', K.b], ['\\measuredangle BPC', K.b],
+    ['\\angle APC', K.c], ['\\measuredangle APC', K.c],
+  ];
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const hasKid = (m) => m && m.scene;
+  const live = (...ms) => ms.flat(Infinity).filter(hasKid);
+  const merge = (...is) => E.mergeInsets(...is.map((x) => x || {}));
+  const T = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: 16, color: K.text, z: 30 }, o));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const stageW = (ctx) => ctx.size.w - ctx.insets.left - ctx.insets.right - 16;
+  const centerX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
+
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+  }
+  async function fadeAway(ctx, mobs, runTime = 0.6) {
+    const list = live(mobs);
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+  }
+
+  // The camera region for a picture whose extent is x0..x1, y0..y1 in world units plus `topPx`/`botPx` screen pixels of
+  // labels, so the labels always have room whatever the zoom. `ins` are extra insets (an options band, rows of text).
+  function fitBox(ctx, o) {
+    const i = ctx.insets, ui = ctx.uiScale, pad = ctx.narrow ? 10 : 20, ex = o.ins || {};
+    const bw = ctx.size.w - i.left - i.right - 2 * pad - (ex.left || 0) - (ex.right || 0);
+    const bh = ctx.size.h - i.top - i.bottom - 2 * pad - (ex.top || 0) - (ex.bottom || 0);
+    const tp = (o.topPx || 0) * ui, bp = (o.botPx || 0) * ui;
+    let s = Math.max(4, Math.min(bw / (o.x1 - o.x0), (bh - tp - bp) / Math.max(1e-6, o.y1 - o.y0)));
+    if (o.maxS) s = Math.min(s, o.maxS * ui);
+    return [o.x0, o.y0 - bp / s, o.x1, o.y1 + tp / s];
+  }
+  const camOpts = (ctx, o, extra) => Object.assign({ insets: o.ins, pad: ctx.narrow ? 10 : 20 }, extra);
+  const camNow = (ctx, o) => ctx.frameNow(fitBox(ctx, o), camOpts(ctx, o));
+  const cam = (ctx, o, extra) => ctx.frame(fitBox(ctx, o), camOpts(ctx, o, extra));
+
+  // ---- rows of text at the top of the stage. lines: [[item, ...], ...]; item { tex | text, color, size, key }.
+  // A line that is too wide for the stage puts each of its items on a line of its own; an item marked `split` (an
+  // "If ..., then ..." rule) breaks after its comma; an item still too wide shrinks. A split item's two lines share its key.
+  const lineH = (ctx) => Math.round((ctx.narrow ? 30 : 36) * ctx.uiScale);
+  function rowsPlan(ctx, lines, o = {}) {
+    const ui = ctx.uiScale, base = o.size || (ctx.narrow ? 18 : 23), gap = 30 * ui, maxW = stageW(ctx);
+    const phys = [];
+    const SPLIT = ',\\text{ then }';
+    // one item on a line of its own: a split item that is too wide breaks after its comma, anything else too wide shrinks
+    const alone = (it) => {
+      const size = it.size || base;
+      if (it.split && it.tex && it.tex.includes(SPLIT) && W.measure(it.tex, { tex: true, size: size * ui }).w > maxW) {
+        const k = it.tex.indexOf(SPLIT);
+        for (const part of [it.tex.slice(0, k + 1), '\\text{then }' + it.tex.slice(k + SPLIT.length)]) {
+          let w = W.measure(part, { tex: true, size: size * ui }).w, sz = size;
+          if (w > maxW) { sz = size * maxW / w; w = maxW; }
+          phys.push({ items: [{ it: Object.assign({}, it, { tex: part }), w, size: sz }], total: w });
+        }
+        return;
+      }
+      let w = W.measure(it.tex || it.text, { tex: !!it.tex, size: size * ui }).w, sz = size;
+      if (w > maxW) { sz = size * maxW / w; w = maxW; }
+      phys.push({ items: [{ it, w, size: sz }], total: w });
+    };
+    for (const line of lines) {
+      if (line.length === 1) { alone(line[0]); continue; }
+      const ms = line.map((it) => {
+        let size = it.size || base;
+        let w = W.measure(it.tex || it.text, { tex: !!it.tex, size: size * ui }).w;
+        if (w > maxW) { size = size * maxW / w; w = maxW; }
+        return { it, w, size };
+      });
+      const total = ms.reduce((s, m) => s + m.w, 0) + gap * (ms.length - 1);
+      if (total <= maxW) phys.push({ items: ms, total });
+      else for (const it of line) alone(it);
+    }
+    return { phys, gap, height: phys.length * lineH(ctx) + 8 };
+  }
+  const rowsTop = (ctx) => ctx.insets.top + 4;
+  function rowsMake(ctx, plan, yTop = rowsTop(ctx)) {
+    const lh = lineH(ctx), cx = centerX(ctx), out = [];
+    plan.phys.forEach((pl, k) => {
+      let x = cx - pl.total / 2;
+      const y = yTop + (k + 0.5) * lh;
+      for (const m of pl.items) {
+        const at = [x + m.w / 2, y];
+        x += m.w + plan.gap;
+        const op = { space: 'hud', at, size: m.size, color: m.it.color || K.text, z: 30 };
+        const mob = m.it.tex ? new Label(m.it.tex, op) : Text(m.it.text, op);
+        mob.key = m.it.key; mob.w = m.w;
+        out.push(mob);
+      }
+    });
+    out.by = (key) => { const f = out.filter((m) => m.key === key); return f.length > 1 ? f : f[0]; };
+    return out;
+  }
+  // ---- a line of words with $math$ in it, like a caption: each word a span, each $...$ run KaTeX that never breaks
+  function richFill(el, s) {
+    el.innerHTML = '';
+    for (const part of String(s).split(/(\$[^$]+\$)/)) {
+      if (!part) continue;
+      if (part[0] === '$' && part.length > 1 && part[part.length - 1] === '$') {
+        const sp = document.createElement('span');
+        sp.style.whiteSpace = 'nowrap';
+        try { katex.render(part.slice(1, -1), sp, { throwOnError: false, output: 'html' }); } catch (e) { sp.textContent = part; }
+        el.appendChild(sp);
+      } else {
+        for (const wd of part.split(/(\s+)/)) { if (!wd) continue; const sp = document.createElement('span'); sp.textContent = wd; el.appendChild(sp); }
+      }
+    }
+  }
+  function Rich(s, o) {
+    const m = Text(s, o);
+    m.render = function (el) { el = el || this.el; richFill(el, this.content); this.leaves = null; };
+    return m;
+  }
+  function richMeasure(s, sizePx, width) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;left:0;top:0;visibility:hidden;line-height:1.25;font-size:${sizePx}px;width:${width}px;white-space:normal;text-align:left;`;
+    richFill(el, s);
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const r = el.getBoundingClientRect();
+    el.remove();
+    return { w: Math.ceil(r.width), h: Math.ceil(r.height) };
+  }
+  const writeRows = (ms, lag = 0.5) => LaggedStart(ms.map((m) => Write(m, { runTime: 0.9 })), { lagRatio: lag });
+
+  // ================================================================== the bar picture
+  const BAR_Y1 = 7.3;
+  const barSpec = (ctx, ins, o = {}) => { const [x0, y0, x1] = ORD.box(ctx.narrow); return Object.assign({ x0, x1, y0, y1: BAR_Y1, topPx: 6, botPx: 6, ins }, o); };
+  const hookRowsH = (ctx) => lineH(ctx) + 8;
+  function buildBar(ctx) {
+    const scene = FIG.barScene(ctx);
+    const men = FIG.customers(ctx);
+    S.bar = scene; S.men = men;
+    return { scene, men };
+  }
+  const drawMen = (men, runTime = 0.9) => LaggedStart(men.map((p) => Create(p.body, { runTime })), { lagRatio: 0.35 });
+
+  // ================================================================== 2. bar: the hook
+  beat('bar', {
+    learn: 'In a New Yorker cartoon, a bartender likes everything in order, even his customers: tallest at the left, each one shorter to the right.',
+    teach: 'A bartender who likes order.',
+    ask: 'What order does the bartender want?',
+    answer: 'Tallest on the left, each man shorter than the one to his left.',
+  }, async (ctx) => {
+    reset();
+    ctx.say();
+    camNow(ctx, barSpec(ctx, { top: hookRowsH(ctx) }));
+    const { scene, men } = buildBar(ctx);
+    await ctx.play(FIG.drawBar(scene));
+    await ctx.play(drawMen(men));
+  });
+
+  // ================================================================== 3. out-of-place: the guess
+  const OOP_SAY = {
+    k4: 'Yes, the little man. He is shorter than the man on his right, so the row goes up there instead of down.',
+    k5: 'Close: the order breaks between him and the little man. The little man is the shortest of all, so he is the one who belongs at the right end.',
+    k3: 'He is taller than both men on his right, so he is in order. The little man breaks it: he is shorter than the man on his right.',
+    k1: 'That man is taller than everyone to his right, so he is in order. The little man breaks it: he is shorter than the man on his right.',
+  };
+  OOP_SAY.k2 = OOP_SAY.k1;
+  const LM = ORD.LITTLE; // the little man's place in the row; c stands on his right, a on his left
+  beat('out-of-place', {
+    learn: 'But one man stands in the wrong place. Tap the customer who breaks the tallest-to-shortest order.',
+    teach: 'Tap the customer who is in the wrong place.',
+    ask: 'Which customer is out of place, and why?',
+    answer: 'The little man (fourth from the left): he is shorter than the man on his right.',
+  }, async (ctx) => {
+    ctx.say();
+    const men = S.men;
+    await ctx.play(LaggedStart(men.map((p) => Indicate(p.body, { scale: 1.06, runTime: 0.5 })), { lagRatio: 0.5 }));
+    const w = W.choice(ctx.scene, men.map((p, i) => ({ id: ORD.IDS[i], mob: p.body, hit: p.hit, label: `customer ${i + 1} from the left` })));
+    S.oopChoice = w;
+    const g = (S.oopPick = await ctx.ask(w, { default: 'k4' }));
+    ctx.say(OOP_SAY[g], 'The little man is out of place.');
+    // dashed lines from head to head: each one slopes down, except the one from the little man to his neighbor
+    const dl = (S.slopes = men.slice(0, -1).map((p, i) => Line(p.head(), men[i + 1].head(), { stroke: K.text, width: 1.4, dash: '5 5', z: 14 })));
+    await ctx.play(LaggedStart(dl.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.5 }));
+    await ctx.play(ShowPassingFlash(dl[LM], { color: K.text, strokeWidth: ctx.narrow ? 4 : 5, runTime: 0.9 }));
+    const lm = men[LM].st;
+    S.oopFrame = new PathMob([[lm.x - 0.95, -0.15], [lm.x + 0.95, -0.15], [lm.x + 0.95, lm.h + 0.2], [lm.x - 0.95, lm.h + 0.2]], { closed: true, stroke: K.truth, width: 2.5, z: 15, join: 'miter' });
+    await ctx.play(Create(S.oopFrame, { runTime: 0.8 }));
+    if (g === ORD.IDS[LM]) {
+      S.oopMark = W.mark([lm.x + 0.95, lm.h + 0.2], true, { dx: 14 * ctx.uiScale, dy: -12 * ctx.uiScale });
+      await ctx.play(FadeIn(S.oopMark, { runTime: 0.4 }));
+    }
+  });
+
+  // ================================================================== 4. heights: a, b, c
+  beat('heights', {
+    learn: 'Call the heights of the little man and his two neighbors $a$, $b$ and $c$, left to right. Each letter stands for a number, like $x$ in an equation.',
+    teach: 'Their heights: $a$, $b$ and $c$.',
+    ask: 'What do $a$, $b$ and $c$ stand for?',
+    answer: 'The heights of the man on the little man\'s left ($a$), the little man ($b$), and the man on his right ($c$).',
+  }, async (ctx) => {
+    ctx.say();
+    const men = S.men;
+    const dx = ctx.narrow ? 1.18 : 1.15;
+    // the question is settled: the tapped customer's yellow outline goes back to white as the slopes and the frame fade
+    const width = ctx.narrow ? 1.7 : 2;
+    const back = men.slice(2).filter((p) => p.body.style.stroke !== K.text).map((p) => Transform(p.body, { stroke: K.text, width }, { runTime: 0.5 }));
+    const live0 = live(S.slopes, S.oopFrame, S.oopMark);
+    await ctx.play(AnimGroup([live0.length ? FadeOut(live0, { runTime: 0.5 }) : null, ...back]));
+    if (ctx.narrow) {
+      // on a phone the view zooms in on the three at the right: the first two customers would be cut at the edge, or
+      // crowd the marks, so they fade out instead of staying half on screen
+      await fadeAway(ctx, [men[0].body, men[1].body], 0.5);
+      await ctx.play(cam(ctx, barSpec(ctx, { top: hookRowsH(ctx) }, { x0: -1.4, x1: 6.2 }), { runTime: 1 }));
+    } else {
+      await ctx.play(AnimGroup([0, 1].map((i) => Transform(men[i].body, { stroke: K.muted, width }, { runTime: 0.7 }))));
+    }
+    S.marks = [['a', K.a], ['b', K.b], ['c', K.c]].map(([l, col], i) => FIG.hmark(ctx, men[LM - 1 + i].st, l, col, dx));
+    await ctx.play(LaggedStart(S.marks.map((m) => m.show()), { lagRatio: 0.6 }));
+  });
+
+  // ---- the row of three statements above the bar: a > b, b < c, and c > b (built from three pieces so it can turn around)
+  function hookRow(ctx) {
+    const items = [{ tex: `${A()}>${B()}`, key: 'ab' }, { tex: `${B()}<${C()}`, key: 'bc' }, { tex: `${C()}>${B()}`, key: 'cb' }];
+    const plan = rowsPlan(ctx, [items]);
+    // just above the picture, not at the far top of a tall phone screen
+    const yPic = ctx.scene.cam.toScreen([0, BAR_Y1])[1];
+    return rowsMake(ctx, plan, Math.max(rowsTop(ctx), yPic - plan.height));
+  }
+
+  // ================================================================== 5. greater
+  beat('greater', {
+    learn: '$a$ is greater than $b$. We write $a > b$: the symbol opens wide toward the bigger number and points at the smaller one.',
+    teach: '$a > b$: $a$ is greater than $b$.',
+    ask: 'How do you read $a > b$?',
+    answer: '$a$ is greater than $b$.',
+  }, async (ctx) => {
+    ctx.say();
+    const row = (S.hookRow = hookRow(ctx));
+    await ctx.play(Write(row.by('ab'), { runTime: 0.9 }));
+    await ctx.play(AnimGroup([Indicate(row.by('ab'), { scale: 1.25, runTime: 0.8 }), Indicate(S.marks[0].lab, { scale: 1.4, runTime: 0.8 }), Indicate(S.marks[1].lab, { scale: 1.4, runTime: 0.8 })]));
+  });
+
+  // ================================================================== 6. less
+  beat('less', {
+    learn: '$b$ is less than $c$, written $b < c$. It is the same symbol turned around, and it still points at the smaller number, $b$.',
+    teach: '$b < c$: $b$ is less than $c$.',
+    ask: 'How do you read $b < c$? Which number does the symbol point at?',
+    answer: '$b$ is less than $c$; it points at $b$, the smaller.',
+  }, async (ctx) => {
+    ctx.say();
+    const row = S.hookRow;
+    await ctx.play(Write(row.by('bc'), { runTime: 0.9 }));
+    await ctx.play(AnimGroup([Indicate(row.by('bc'), { scale: 1.25, runTime: 0.8 }), Indicate(S.marks[1].lab, { scale: 1.4, runTime: 0.8 })]));
+  });
+
+  // ================================================================== 7. both-ways: b < c is c > b
+  beat('both-ways', {
+    learn: '$b < c$ and $c > b$ say the same thing. $c > b$ names the taller man first: the order the bartender wants them to stand in.',
+    teach: '$b < c$ is the same as $c > b$.',
+    ask: 'Write $b < c$ another way.',
+    answer: '$c > b$.',
+  }, async (ctx) => {
+    ctx.say();
+    const row = S.hookRow, from = row.by('bc'), to = row.by('cb');
+    // a copy of "b < c" turns end for end into "c > b": b and c trade places as the symbol flips
+    const copy = new Label(`${B()}<${C()}`, { space: 'hud', at: from.at.slice(), size: from.size, z: 31 });
+    ctx.scene.add(copy);
+    await ctx.play(TransformMatchingTex(copy, to, { key: [['<', '>']], runTime: 1.4 }));
+    // the swap the bartender wants: c to the left of b
+    const a3 = S.men[LM], a4 = S.men[LM + 1];
+    const p0 = [a3.st.x, a3.st.h + 0.45], p1 = [a4.st.x, a4.st.h + 0.45], apex = Math.max(p0[1], p1[1]) + 1.1;
+    const pts = Array.from({ length: 21 }, (_, i) => { const t = i / 20; return [lerp(p0[0], p1[0], t), lerp(p0[1], p1[1], t) + 4 * (apex - (p0[1] + p1[1]) / 2) * t * (1 - t)]; });
+    const curve = new PathMob(pts, { stroke: K.text, width: 2, z: 16 });
+    const h0 = W.chevron(p0, [p0[0] - pts[1][0], p0[1] - pts[1][1]], { stroke: K.text, width: 2, z: 16, len: 10 });
+    const h1 = W.chevron(p1, [p1[0] - pts[19][0], p1[1] - pts[19][1]], { stroke: K.text, width: 2, z: 16, len: 10 });
+    S.swap = [curve, h0, h1];
+    await ctx.play(Create(curve, { runTime: 0.9 }));
+    await ctx.play(AnimGroup([Create(h0, { runTime: 0.3 }), Create(h1, { runTime: 0.3 })]));
+  });
+
+  // ================================================================== 8. inequality: the word
+  beat('inequality', {
+    learn: 'Statements built with $>$ or $<$ are called *inequalities*. Equations follow the properties of equality; inequalities have rules of their own.',
+    teach: 'Inequalities use $>$ or $<$.',
+    ask: 'What is an inequality?',
+    answer: 'A statement that one number is greater than (or less than) another, written with $>$ or $<$.',
+  }, async (ctx) => {
+    ctx.say();
+    const row = S.hookRow, keep = new Set(row);
+    await ctx.play(FadeOut(ctx.scene.mobs.filter((m) => !keep.has(m)), { runTime: 0.8 }));
+    const ui = ctx.uiScale, cy = (ctx.insets.top + ctx.size.h - ctx.insets.bottom) / 2, gap = 52 * ui, cx = centerX(ctx);
+    await ctx.play(AnimGroup(row.map((m, i) => Transform(m, { at: [cx, cy + (i - 0.5) * gap], size: ctx.narrow ? 23 : 28 }, { runTime: 1.2 }))));
+    S.word = T('inequalities', [cx, cy - 1.6 * gap], { size: ctx.narrow ? 22 : 27 });
+    await ctx.play(Write(S.word, { runTime: 1 }));
+  });
+
+  // ================================================================== three men: pictures of a, b, c
+  // group: three men side by side around (cx, cy), feet on y = cy; `solid` says which are drawn, the rest are gray ghosts
+  const GX = 2.5;
+  function group(ctx, cx, cy, hs, solid = { a: true, b: true, c: true }, ghostH = {}) {
+    const g = { men: {}, ghosts: {}, letters: [], mobs: [] };
+    ['a', 'b', 'c'].forEach((k, i) => {
+      const st = { x: cx + (i - 1) * GX, y0: cy, h: hs[k] };
+      if (solid[k]) g.men[k] = FIG.person(ctx, st, { color: K.text });
+      else g.ghosts[k] = FIG.ghost(ctx, Object.assign({}, st, { h: ghostH[k] ?? hs[k] }));
+      const lt = FIG.footLetter(ctx, st, k, K[k]);
+      g.letters.push(lt);
+      (g.men[k] || g.ghosts[k]).letter = lt;
+      (g.men[k] || g.ghosts[k]).st0 = st;
+    });
+    g.all = () => [...Object.values(g.men).flatMap((p) => p.mobs), ...Object.values(g.ghosts).flatMap((p) => p.mobs), ...g.letters];
+    g.st = (k) => (g.men[k] || g.ghosts[k]).st;
+    return g;
+  }
+  const showGroup = (g) => LaggedStart([
+    ...Object.values(g.men).map((p) => Create(p.body, { runTime: 0.8 })),
+    ...Object.values(g.ghosts).map((p) => AnimGroup([Create(p.body, { runTime: 0.8 }), Write(p.q, { runTime: 0.4 })])),
+    LaggedStart(g.letters.map((m) => Write(m, { runTime: 0.4 })), { lagRatio: 0.3 }),
+  ], { lagRatio: 0.3 });
+  // move every man and ghost of a group by (dx, dy)
+  const moveGroup = (g, dx, dy, runTime = 1.2) => {
+    const sts = [...Object.values(g.men), ...Object.values(g.ghosts)].map((p) => p.st);
+    const from = sts.map((s) => [s.x, s.y0]);
+    return new Anim({ runTime }, {
+      update: (a) => sts.forEach((s, i) => { s.x = from[i][0] + dx * a; s.y0 = from[i][1] + dy * a; }),
+      finish: () => sts.forEach((s, i) => { s.x = from[i][0] + dx; s.y0 = from[i][1] + dy; }),
+    });
+  };
+  // ghosts become solid men of the same place and the given heights
+  async function fillIn(ctx, g, hs) {
+    const made = [];
+    for (const k of Object.keys(g.ghosts)) {
+      const gh = g.ghosts[k];
+      const p = FIG.person(ctx, { x: gh.st.x, y0: gh.st.y0, h: hs[k] }, { color: K.text });
+      g.men[k] = p; made.push(p);
+      gh.letter.at = () => [p.st.x, p.st.y0];
+    }
+    const old = Object.values(g.ghosts).flatMap((p) => p.mobs);
+    g.ghosts = {};
+    await ctx.play(AnimGroup([FadeOut(old.filter(hasKid), { runTime: 0.6 }), ...made.map((p) => Create(p.body, { runTime: 0.9 }))]));
+  }
+  const ONE = { x0: -3.8, x1: 3.8, y0: 0, y1: 6.0, topPx: 8, botPx: 34 };
+
+  // ================================================================== 9. two-taller: a > b and c > b
+  const AC_ITEMS = [{ id: 'gt', text: 'a>c', tex: true }, { id: 'lt', text: 'a<c', tex: true }, { id: 'cant', text: 'Can’t tell' }];
+  const TT_SAY = {
+    cant: 'Right. Both pictures fit $a > b$ and $c > b$, yet in one $a$ is taller and in the other $c$ is. The facts don’t decide.',
+    gt: 'It can be, as in the picture marked $a > c$. But the other picture fits the facts too, and there $c$ is taller.',
+    lt: 'It can be, as in the picture marked $a < c$. But the other picture fits the facts too, and there $a$ is taller.',
+  };
+  beat('two-taller', {
+    learn: 'Three new men: the dashed $a$ and $c$ are unknown heights. If $a > b$ and $c > b$, what follows? Tap $a > c$, $a < c$ or Can’t tell below.',
+    teach: 'Tap $a > c$, $a < c$ or Can’t tell below.',
+    ask: 'If $a > b$ and $c > b$, what can you conclude about $a$ and $c$?',
+    answer: 'Nothing: either can be the taller.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const w = (S.opts = options(ctx, AC_ITEMS));
+    const plan = rowsPlan(ctx, [[{ tex: `${A()}>${B()}` }, { tex: `${C()}>${B()}` }]]);
+    S.ttIns = { top: plan.height, bottom: w.inset().bottom };
+    camNow(ctx, Object.assign({}, ONE, { ins: S.ttIns }));
+    const [L] = ORD.TWO_TALLER;
+    const g = (S.g1 = group(ctx, 0, 0, L, { b: true }, { a: 5.0, c: 5.0 }));
+    const rows = (S.rows = rowsMake(ctx, plan));
+    await ctx.play(showGroup(g));
+    await ctx.play(writeRows(rows));
+    await ctx.play(w.show());
+    const pick = await ctx.ask(w, { default: 'cant' });
+    ctx.say(TT_SAY[pick], 'Two pictures, both with $a > b$ and $c > b$.');
+    await ctx.play(w.reveal('cant'));
+    // the picture splits in two: on a laptop side by side, on a phone one above the other
+    const n = ctx.narrow, d = n ? [0, -9.2] : [5.6, 0];
+    const both = n ? { x0: -3.8, x1: 3.8, y0: -9.2, y1: 6.0, topPx: 8, botPx: 58 } : { x0: -9.4, x1: 9.4, y0: 0, y1: 6.0, topPx: 8, botPx: 58 };
+    await ctx.play(AnimGroup([cam(ctx, Object.assign({}, both, { ins: S.ttIns }), { runTime: 1.2 }), moveGroup(g, -d[0], 0)]));
+    await fillIn(ctx, g, L);
+    const [, R] = ORD.TWO_TALLER;
+    const g2 = (S.g2 = group(ctx, d[0], d[1], R));
+    await ctx.play(showGroup(g2));
+    const ui = ctx.uiScale, dy = 50 * ui;
+    S.ttTruth = [
+      new Label('a>c', { at: [-d[0], 0], dy, size: n ? 19 : 22, color: K.truth, z: 22 }),
+      new Label('a<c', { at: [d[0], d[1]], dy, size: n ? 19 : 22, color: K.truth, z: 22 }),
+    ];
+    await ctx.play(LaggedStart(S.ttTruth.map((m) => Write(m, { runTime: 0.6 })), { lagRatio: 0.6 }));
+  });
+
+  // ================================================================== 10. chain: a > b and b > c
+  const CH_SAY = {
+    gt: 'Yes. $a$ is taller than $b$, and $b$ is taller than $c$, so $a$ is taller than $c$. $b$ stands between them and links the two.',
+    cant: 'This time $b$ stands between them: $a$ is taller than $b$, which is taller than $c$. So $a$ must be taller than $c$: $a > c$.',
+    lt: '$c$ is the shortest here: $b$ is taller than $c$, and $a$ is taller than $b$. So $a > c$.',
+  };
+  beat('chain', {
+    learn: 'A different pair of facts: $a > b$ and $b > c$. What follows about $a$ and $c$ this time? Tap $a > c$, $a < c$ or Can’t tell below.',
+    teach: 'Tap $a > c$, $a < c$ or Can’t tell below.',
+    ask: 'If $a > b$ and $b > c$, what can you conclude?',
+    answer: '$a > c$.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const w = (S.opts = options(ctx, AC_ITEMS));
+    // two lines of text above: the facts now, the name of the property in the next steps
+    const plan = rowsPlan(ctx, [[{ tex: `${A()}>${B()}` }, { tex: `${B()}>${C()}` }]]);
+    const top2 = rowsPlan(ctx, [[{ text: 'transitive property', key: 'name' }, { text: 'a postulate', key: 'post', color: K.muted }], [{ tex: '\\text{If }a>b\\text{ and }b>c,\\text{ then }a>c.' }]]);
+    S.chIns = { top: Math.max(plan.height, top2.height), bottom: w.inset().bottom };
+    const spec = (S.chSpec = Object.assign({}, ONE, { y1: 6.4, botPx: 60, ins: S.chIns }));
+    camNow(ctx, spec);
+    const g = (S.g1 = group(ctx, 0, 0, ORD.CHAIN, { b: true }, {}));
+    const rows = (S.rows = rowsMake(ctx, plan));
+    await ctx.play(showGroup(g));
+    await ctx.play(writeRows(rows));
+    await ctx.play(w.show());
+    const pick = await ctx.ask(w, { default: 'gt' });
+    ctx.say(CH_SAY[pick], '$a > b$ and $b > c$ give $a > c$.');
+    await ctx.play(w.reveal('gt'));
+    await fillIn(ctx, g, ORD.CHAIN);
+    const bs = g.st('b');
+    S.chLevel = FIG.level(ctx, () => g.st('a').x - 0.9, () => g.st('c').x + 0.9, () => bs.h);
+    await ctx.play(Create(S.chLevel, { runTime: 0.8 }));
+    S.chTruth = new Label('\\mathit{a}>\\mathit{c}', { at: [0, 0], dy: 54 * ctx.uiScale, size: ctx.narrow ? 19 : 22, color: K.truth, z: 22 });
+    await ctx.play(Write(S.chTruth, { runTime: 0.6 }));
+  });
+
+  // ================================================================== 11. transitive: the name
+  beat('transitive', {
+    learn: 'This is the *transitive property* of inequality. Like the transitive property of equality, it lets $b$ carry the comparison from $a$ to $c$.',
+    teach: 'The transitive property.',
+    ask: 'State the transitive property of inequality.',
+    answer: 'If $a > b$ and $b > c$, then $a > c$.',
+  }, async (ctx) => {
+    ctx.say();
+    const plan = rowsPlan(ctx, [[{ text: 'transitive property', key: 'name' }, { text: 'a postulate', key: 'post', color: K.muted }],
+      [{ tex: `\\text{If }${A()}>${B()}\\text{ and }${B()}>${C()},\\text{ then }${A()}>${C()}.`, key: 'stmt', split: true }]]);
+    if (S.opts) await ctx.play(S.opts.hide());
+    S.opts = null;
+    await fadeAway(ctx, S.rows, 0.5);
+    const spec = Object.assign({}, S.chSpec, { ins: { top: plan.height } });
+    await ctx.play(cam(ctx, spec, { runTime: 1 }));
+    S.chSpec = spec;
+    const rows = (S.rows = rowsMake(ctx, plan));
+    await ctx.play(Write(rows.by('name'), { runTime: 0.8 }));
+    await ctx.play(Write(rows.by('stmt'), { runTime: 1.2 }));
+  });
+
+  // ================================================================== 12. confess: a picture is not a proof
+  beat('confess', {
+    learn: 'I have to confess: these pictures only suggest $a > c$; they can’t try every case. So we agree to it as a *postulate*, a rule we start from.',
+    teach: 'A postulate: agreed, not proved.',
+    ask: 'Did the pictures prove the transitive property?',
+    answer: 'No; they only suggest it. It is taken as a postulate of algebra, as are the other properties in this lesson.',
+  }, async (ctx) => {
+    ctx.say();
+    const g = S.g1;
+    for (const m of ORD.CHAIN_MOVES) {
+      await ctx.play(AnimGroup(['a', 'b', 'c'].map((k) => FIG.tweenSt(g.st(k), { h: m[k] }, { runTime: 0.9 }))));
+      await ctx.play(Indicate(S.chTruth, { scale: 1.35, runTime: 0.5 }));
+    }
+    await ctx.play(Write(S.rows.by('post'), { runTime: 0.8 }));
+  });
+
+  // ================================================================== the bars
+  const BX = { a: -1.6, b: 1.6 }, BW = 1.4, SIDE = 3.9;
+  const barsSpec = (ctx, ins, o = {}) => Object.assign({ x0: -4.8, x1: 4.8, y0: 0, y1: 6.6, topPx: 26, botPx: 10, ins, maxS: 85 }, o);
+  // on a phone, beats with only the two bars (no blocks beside them) frame a narrower strip, so the bars draw larger
+  const NARROW_X = 3.4;
+  const slim = (ctx, o = {}) => (ctx.narrow ? Object.assign({ x0: -NARROW_X, x1: NARROW_X }, o) : o);
+  // a and b bars, the floor, the dashed level line at the lower top and the gap bracket between the two tops.
+  // o: { la, lb (the bars' labels), va, vb (their heights for the gap), fx (the floor's half-length) }
+  function buildBars(ctx, o = {}) {
+    const fl = (S.floorSt = { x: o.fx ?? 4.8 });
+    const floor = new PathMob([[-1, 0], [1, 0]], { stroke: K.muted, width: ctx.narrow ? 1.4 : 1.6, z: 3 });
+    floor.addUpdater((m) => { m.pts = [[-fl.x, 0], [fl.x, 0]]; });
+    const a = FIG.bar(ctx, { x: BX.a, y0: 0, h: 0, w: BW }, K.a, o.la || A());
+    const b = FIG.bar(ctx, { x: BX.b, y0: 0, h: 0, w: BW }, K.b, o.lb || B());
+    const gap = (S.gapSt = { lo: o.vb ?? ORD.BARS.b, hi: o.va ?? ORD.BARS.a, x0: -2.3, x1: 2.3 });
+    const level = FIG.level(ctx, () => gap.x0, () => gap.x1, () => gap.lo);
+    const mark = FIG.gapMark(ctx, () => -0.5, () => gap.lo, () => gap.hi);
+    S.bars = { floor, a, b, level, mark };
+    return S.bars;
+  }
+  // a bar's letter moves inside it (a little below the middle, clear of the level line), so a block or a copy can sit on top
+  const inside = (bar) => { bar.lab.at = () => [bar.st.x, (bar.st.y0 || 0) + bar.st.h * 0.4]; bar.lab.dy = 0; };
+  const grow = (bar, h, runTime = 1) => FIG.tweenSt(bar.st, { h }, { runTime });
+  const gapTo = (lo, hi, runTime = 1) => FIG.tweenSt(S.gapSt, { lo, hi }, { runTime });
+  // the bars pictured with rows of text above: plan the rows, move the camera, then make the rows
+  async function barsRows(ctx, lines, o = {}) {
+    const plan = rowsPlan(ctx, lines);
+    const ins = { top: plan.height, bottom: o.bottom || 0 };
+    S.barsIns = ins;
+    const spec = barsSpec(ctx, ins, o.spec);
+    S.barsSpecNow = spec;
+    if (o.now) camNow(ctx, spec); else await ctx.play(AnimGroup([cam(ctx, spec, { runTime: 0.9 }), ...(o.with || [])]));
+    return rowsMake(ctx, plan);
+  }
+
+  // ================================================================== 13. bars
+  beat('bars', {
+    learn: 'The next rules work for any numbers. As with equations, draw each number as a bar that tall. Here $a > b$.',
+    teach: 'Numbers as bars: $a > b$.',
+    ask: 'In the bar picture, what shows that $a > b$?',
+    answer: 'The top of bar $a$ is above the top of bar $b$; the gap between them is how much greater $a$ is.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const rows = (S.rows = await barsRows(ctx, [[{ tex: `${A()}>${B()}` }]], { now: true }));
+    const bs = buildBars(ctx);
+    await ctx.play(Create(bs.floor, { runTime: 0.6 }));
+    ctx.scene.add(bs.a.rect, bs.b.rect);
+    await ctx.play(AnimGroup([grow(bs.a, ORD.BARS.a, 1.2), grow(bs.b, ORD.BARS.b, 1.2)]));
+    await ctx.play(AnimGroup([Write(bs.a.lab, { runTime: 0.5 }), Write(bs.b.lab, { runTime: 0.5 })]));
+    await ctx.play(Create(bs.level, { runTime: 0.7 }));
+    await ctx.play(bs.mark.show());
+    await ctx.play(Write(rows[0], { runTime: 0.8 }));
+  });
+
+  // ================================================================== 14. three possibilities
+  beat('three', {
+    learn: 'Watch bar $a$ sink below $b$, come level, then rise above it. Exactly one of $a < b$, $a = b$, $a > b$ is true: the *three possibilities property*.',
+    teach: 'The three possibilities property.',
+    ask: 'State the three possibilities property.',
+    answer: 'For any two numbers $a$ and $b$, either $a > b$, $a = b$ or $a < b$ (exactly one).',
+  }, async (ctx) => {
+    ctx.say();
+    await fadeAway(ctx, S.rows, 0.4);
+    const rows = (S.rows = await barsRows(ctx, [[{ text: 'three possibilities property', key: 'name' }],
+      [{ tex: `${A()}<${B()}`, key: 'lt' }, { tex: `${A()}=${B()}`, key: 'eq' }, { tex: `${A()}>${B()}`, key: 'gt' }]]));
+    const three = [rows.by('lt'), rows.by('eq'), rows.by('gt')];
+    for (const m of three) m.style.opacity = 0.3;
+    await ctx.play(LaggedStart(three.map((m) => Write(m, { runTime: 0.6 })), { lagRatio: 0.4 }));
+    const a = S.bars.a, bH = ORD.BARS.b;
+    const light = () => { const h = a.st.h, k = h < bH - 0.04 ? 0 : h > bH + 0.04 ? 2 : 1; three.forEach((m, i) => { m.style.opacity = i === k ? 1 : 0.3; }); };
+    const slide = (to, runTime) => {
+      let from = 0;
+      return new Anim({ runTime }, { begin: () => { from = a.st.h; }, update: (t) => { a.st.h = lerp(from, to, t); S.gapSt.hi = a.st.h; light(); }, finish: () => { a.st.h = to; S.gapSt.hi = to; light(); } });
+    };
+    await ctx.play(slide(2.0, 1.6));
+    await ctx.wait(0.4);
+    await ctx.play(slide(bH, 1.0));
+    await ctx.wait(0.4);
+    await ctx.play(slide(ORD.BARS.a, 1.0));
+    await ctx.play(Write(rows.by('name'), { runTime: 0.9 }));
+  });
+
+  // ================================================================== 15. substitution
+  beat('substitution', {
+    learn: 'If $b = c$, they are one number, so $c$ can take the place of $b$ in any inequality: $a > b$ becomes $a > c$. This is the *substitution property*.',
+    teach: 'Substitution: $a > b$, $b = c$ give $a > c$.',
+    ask: 'State the substitution property.',
+    answer: 'If two numbers are equal, either can be put in place of the other in any inequality.',
+  }, async (ctx) => {
+    ctx.say();
+    await fadeAway(ctx, S.rows, 0.4);
+    const rows = (S.rows = await barsRows(ctx, [[{ tex: `${A()}>${B()}`, key: 'ab' }, { tex: `${B()}=${C()}`, key: 'bc' }, { tex: `${A()}>${C()}`, key: 'ac' }], [{ text: 'substitution property', key: 'name' }]]));
+    await ctx.play(Write(rows.by('ab'), { runTime: 0.6 }));
+    const c = (S.bars.c = FIG.bar(ctx, { x: 3.7, y0: 0, h: 0, w: 1.1 }, K.c, C()));
+    ctx.scene.add(c.rect);
+    await ctx.play(grow(c, ORD.BARS.b, 1));
+    await ctx.play(Write(c.lab, { runTime: 0.4 }));
+    await ctx.play(FIG.tweenSt(S.gapSt, { x1: 4.4 }, { runTime: 0.6 }));
+    await ctx.play(Write(rows.by('bc'), { runTime: 0.6 }));
+    // c slides into b's place
+    await ctx.play(FadeOut(S.bars.b.mobs.filter(hasKid), { runTime: 0.5 }));
+    await ctx.play(AnimGroup([FIG.tweenSt(c.st, { x: BX.b, w: BW }, { runTime: 1.1 }), FIG.tweenSt(S.gapSt, { x1: 2.3 }, { runTime: 1.1 })]));
+    // a copy of "a > b" becomes "a > c": b fades where it was and c comes over from "b = c"
+    const ab = rows.by('ab'), copy = new Label(`${A()}>${B()}`, { space: 'hud', at: ab.at.slice(), size: ab.size, z: 31 });
+    ctx.scene.add(copy);
+    await ctx.play(TransformMatchingTex(copy, rows.by('ac'), { extra: [rows.by('bc')], runTime: 1.3 }));
+    await ctx.play(Write(rows.by('name'), { runTime: 0.8 }));
+  });
+
+  // ================================================================== 16. add: the same block on each bar
+  const ADD_ITEMS = [{ id: 'ac', text: `${A()}+${C()}`, tex: true }, { id: 'bc', text: `${B()}+${C()}`, tex: true }, { id: 'same', text: 'Same height' }];
+  const ADD_SAY = {
+    ac: '$a + c$. Both grew by the same $c$, so the gap between the tops is exactly what it was: $a + c > b + c$.',
+    same: 'Both grew by $c$, but $a$ was ahead before, and it stays ahead by the same gap: $a + c > b + c$.',
+    bc: 'Both grew by the same $c$, so $a$ keeps its lead over $b$, by the same gap as before: $a + c > b + c$.',
+  };
+  beat('add', {
+    learn: 'Stack the same block, $c$, on top of each bar. Which stack is taller then? Tap $a + c$, $b + c$ or Same height below.',
+    teach: 'Tap $a + c$, $b + c$ or Same height below.',
+    ask: 'If $a > b$, how do $a + c$ and $b + c$ compare?',
+    answer: '$a + c > b + c$.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, ADD_ITEMS));
+    await fadeAway(ctx, [S.rows, S.bars.c.mobs], 0.5);
+    const rows = (S.rows = await barsRows(ctx, [[{ tex: `${A()}>${B()}`, key: 'ab' }, { tex: `${A()}+${C()}>${B()}+${C()}`, key: 'sum' }]], { bottom: w.inset().bottom }));
+    await ctx.play(AnimGroup([FadeIn(S.bars.b.mobs, { runTime: 0.6 }), Write(rows.by('ab'), { runTime: 0.6 })]));
+    const c = ORD.BARS.c;
+    S.blocks = [FIG.bar(ctx, { x: -SIDE, y0: 0, h: c, w: BW }, K.c, C(), { side: 'mid' }), FIG.bar(ctx, { x: SIDE, y0: 0, h: c, w: BW }, K.c, C(), { side: 'mid' })];
+    await ctx.play(LaggedStart(S.blocks.map((b) => b.show(0.7)), { lagRatio: 0.4 }));
+    await ctx.play(w.show());
+    const pick = await ctx.ask(w, { default: 'ac' });
+    ctx.say(ADD_SAY[pick], '$a > b$ gives $a + c > b + c$.');
+    await ctx.play(w.reveal('ac'));
+    const [ba, bb] = S.blocks;
+    // the letters a and b slip inside their bars, so the blocks can sit on top
+    const labs = [S.bars.a.lab, S.bars.b.lab], tops = labs.map((l) => l.point()[1] + l.dy);
+    inside(S.bars.a); inside(S.bars.b);
+    labs.forEach((l, i) => { l.dy = tops[i] - l.point()[1]; });
+    await ctx.play(AnimGroup(labs.map((l) => Transform(l, { dy: 0 }, { runTime: 0.6 }))));
+    await ctx.play(AnimGroup([
+      FIG.tweenSt(ba.st, { x: BX.a, y0: ORD.BARS.a }, { runTime: 1.2 }),
+      FIG.tweenSt(bb.st, { x: BX.b, y0: ORD.BARS.b }, { runTime: 1.2 }),
+      gapTo(ORD.BARS.b + c, ORD.BARS.a + c, 1.2),
+    ]));
+    await ctx.play(ShowPassingFlash(S.bars.mark.stem, { color: K.text, strokeWidth: 6, runTime: 0.8 }));
+    // a copy of "a > b" grows into "a + c > b + c", each c flying up from its block (left block first, as they land)
+    const ab = rows.by('ab'), copy = new Label(`${A()}>${B()}`, { space: 'hud', at: ab.at.slice(), size: ab.size, z: 31 });
+    ctx.scene.add(copy);
+    await ctx.play(TransformMatchingTex(copy, rows.by('sum'), { extra: [ba.lab, bb.lab], runTime: 1.4 }));
+    // any block will do: c shrinks and grows on both bars at once, and the gap between the tops keeps its length
+    const cTo = (h, runTime) => {
+      let from = 0;
+      const set = (v) => { ba.st.h = bb.st.h = v; S.gapSt.lo = ORD.BARS.b + v; S.gapSt.hi = ORD.BARS.a + v; };
+      return new Anim({ runTime }, { begin: () => { from = ba.st.h; }, update: (t) => set(lerp(from, h, t)), finish: () => set(h) });
+    };
+    for (const [h, t] of [[0.5, 1.1], [1.6, 1.3], [c, 0.8]]) await ctx.play(cTo(h, t));
+    await ctx.play(ShowPassingFlash(S.bars.mark.stem, { color: K.text, strokeWidth: 6, runTime: 0.8 }));
+  });
+
+  // ================================================================== 17. add-two: a taller block on the taller bar
+  beat('add-two', {
+    learn: 'Now the taller bar gets the taller block: $c > d$. Bar $a$ was ahead and gains more, so it stays ahead. These are the *addition properties*.',
+    teach: 'The addition properties.',
+    ask: 'State the two addition properties.',
+    answer: 'If $a > b$, then $a + c > b + c$. If $a > b$ and $c > d$, then $a + c > b + d$.',
+  }, async (ctx) => {
+    ctx.say();
+    if (S.opts) await ctx.play(S.opts.hide());
+    S.opts = null;
+    await fadeAway(ctx, S.rows, 0.4);
+    const rows = (S.rows = await barsRows(ctx, [
+      ctx.narrow
+        ? [{ tex: `\\text{If }${A()}>${B()},\\text{ then }${A()}+${C()}>${B()}+${C()}.`, key: 's1' }]
+        : [{ tex: `\\text{If }${A()}>${B()},\\text{ then }${A()}+${C()}>${B()}+${C()}.`, key: 's1' }, { tex: `\\text{If }${A()}>${B()}\\text{ and }${C()}>${D()},\\text{ then }${A()}+${C()}>${B()}+${D()}.`, key: 's2' }],
+      ...(ctx.narrow ? [[{ tex: `\\text{If }${A()}>${B()}\\text{ and }${C()}>${D()},`, key: 's2' }], [{ tex: `\\text{then }${A()}+${C()}>${B()}+${D()}.`, key: 's2b' }]] : []),
+      [{ text: 'addition properties', key: 'name' }],
+    ], { spec: { botPx: 40 } }));
+    const [ba, bb] = S.blocks, c = ORD.BARS.c, d = ORD.BARS.d;
+    // the blocks lift off; the right one is swapped for a shorter block, d
+    await ctx.play(AnimGroup([
+      FIG.tweenSt(ba.st, { x: -SIDE, y0: 0 }, { runTime: 1 }), FIG.tweenSt(bb.st, { x: SIDE, y0: 0 }, { runTime: 1 }),
+      gapTo(ORD.BARS.b, ORD.BARS.a, 1),
+    ]));
+    await ctx.play(Write(rows.by('s1'), { runTime: 1 }));
+    const bd = (S.blockD = FIG.bar(ctx, { x: SIDE, y0: 0, h: d, w: BW }, K.d, D(), { side: 'mid' }));
+    await ctx.play(AnimGroup([FadeOut(bb.mobs.filter(hasKid), { runTime: 0.5 }), bd.show(0.7)]));
+    S.blocks = [ba, bd];
+    S.cd = new Label(`${C()}>${D()}`, { at: [0, 0], dy: 24 * ctx.uiScale, size: ctx.narrow ? 18 : 21, z: 22 });
+    await ctx.play(Write(S.cd, { runTime: 0.6 }));
+    await ctx.play(AnimGroup([
+      FIG.tweenSt(ba.st, { x: BX.a, y0: ORD.BARS.a }, { runTime: 1.2 }),
+      FIG.tweenSt(bd.st, { x: BX.b, y0: ORD.BARS.b }, { runTime: 1.2 }),
+      gapTo(ORD.BARS.b + d, ORD.BARS.a + c, 1.2),
+    ]));
+    await ctx.play(LaggedStart(rows.filter((m) => m.key === 's2' || m.key === 's2b').map((m) => Write(m, { runTime: 1 })), { lagRatio: 0.6 }));
+    await ctx.play(Write(rows.by('name'), { runTime: 0.8 }));
+  });
+
+  // ================================================================== 18. subtract
+  beat('subtract', {
+    learn: 'Now cut the same piece, $c$, off the top of each bar. The gap stays the same, so $a - c > b - c$. This is the *subtraction property*.',
+    teach: 'Subtraction: $a - c > b - c$.',
+    ask: 'State the subtraction property.',
+    answer: 'If $a > b$, then $a - c > b - c$.',
+  }, async (ctx) => {
+    ctx.say();
+    await fadeAway(ctx, [S.rows, S.blocks.map((b) => b.mobs), S.cd], 0.5);
+    S.blocks = null;
+    await ctx.play(gapTo(ORD.BARS.b, ORD.BARS.a, 0.6));
+    // no blocks beside the bars any more: on a phone the floor shortens as the view closes in on the two bars
+    const rows = (S.rows = await barsRows(ctx, [
+      [{ tex: `${A()}>${B()}`, key: 'ab' }, { tex: `${A()}-${C()}>${B()}-${C()}`, key: 'diff' }],
+      [{ tex: `\\text{If }${A()}>${B()},\\text{ then }${A()}-${C()}>${B()}-${C()}.`, key: 'stmt', split: true }],
+      [{ text: 'subtraction property', key: 'name' }],
+    ], { spec: slim(ctx), with: ctx.narrow ? [FIG.tweenSt(S.floorSt, { x: NARROW_X }, { runTime: 0.9 })] : [] }));
+    await ctx.play(Write(rows.by('ab'), { runTime: 0.6 }));
+    const c = ORD.BARS.c, { a, b } = S.bars;
+    const band = (bar, side) => FIG.bar(ctx, { x: bar.st.x, y0: bar.st.h - c, h: c, w: BW + 0.3 }, K.c, C(), { side, fill: 0.18, dash: '6 4', z: 9 });
+    const bands = (S.bands = [band(a, 'left'), band(b, 'right')]);
+    await ctx.play(LaggedStart(bands.map((x) => x.show(0.7)), { lagRatio: 0.4 }));
+    await ctx.wait(0.3);
+    // both bars lose their piece c, and a copy of "a > b" becomes "a − c > b − c", each c flying up from its piece
+    const ab = rows.by('ab'), copy = new Label(`${A()}>${B()}`, { space: 'hud', at: ab.at.slice(), size: ab.size, z: 31 });
+    ctx.scene.add(copy);
+    await ctx.play(AnimGroup([
+      grow(a, ORD.BARS.a - c, 1.3), grow(b, ORD.BARS.b - c, 1.3), gapTo(ORD.BARS.b - c, ORD.BARS.a - c, 1.3),
+      TransformMatchingTex(copy, rows.by('diff'), { extra: bands.map((x) => x.lab), runTime: 1.3 }),
+    ]));
+    await ctx.play(FadeOut(bands.flatMap((x) => x.mobs), { runTime: 0.6 }));
+    await ctx.play(ShowPassingFlash(S.bars.mark.stem, { color: K.text, strokeWidth: 6, runTime: 0.8 }));
+    await ctx.play(LaggedStart(rows.filter((m) => m.key === 'stmt').map((m) => Write(m, { runTime: 1 })), { lagRatio: 0.6 }));
+    await ctx.play(Write(rows.by('name'), { runTime: 0.8 }));
+  });
+
+  // ================================================================== 19. times-two: x > 4, both sides doubled
+  const T2 = { x: 3.6, four: 2.6 }; // the bars x and 4 (world units); doubled they stand 7.2 and 5.2
+  const T2_ITEMS = [{ id: 'gt', text: '2x>8', tex: true }, { id: 'lt', text: '2x<8', tex: true }, { id: 'cant', text: 'Can’t tell' }];
+  const T2_SAY = {
+    gt: 'Yes. $x$ is more than $4$, so two of $x$ make more than two 4s, which make $8$: $2{x} > 8$.',
+    lt: 'Doubling can’t turn the order around. $x$ is more than $4$, so two of $x$ make more than two 4s, which make $8$: $2{x} > 8$.',
+    cant: 'We can tell, whatever $x$ is. It is more than $4$, so two of $x$ make more than two 4s, which make $8$: $2{x} > 8$.',
+  };
+  beat('times-two', {
+    learn: 'Now a number: bar $x$ is taller than bar $4$, so $x > 4$. What follows about $2{x}$, twice $x$? Tap $2{x} > 8$, $2{x} < 8$ or Can’t tell below.',
+    teach: 'Tap $2{x} > 8$, $2{x} < 8$ or Can’t tell below.',
+    ask: 'If $x > 4$, how does $2x$ compare with 8?',
+    answer: '$2x > 8$: doubling both sides keeps the order.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    // x and 4 play the parts of a and b: x the taller bar (gold), 4 the shorter (pink), and 8 is two 4s
+    ctx.tint([['x', K.a, 'tex'], ['4', K.b, 'tex'], ['8', K.b, 'tex']]);
+    ctx.say();
+    const w = (S.opts = options(ctx, T2_ITEMS));
+    const rows = (S.rows = await barsRows(ctx, [[{ tex: `${A('x')}>${B('4')}`, key: 'x4' }, { tex: '\\times 2', key: 'times', color: K.muted }], [{ tex: `2${A('x')}>${B('8')}`, key: 'res' }]],
+      { now: true, bottom: w.inset().bottom, spec: slim(ctx, { y1: 2 * T2.x + 0.4 }) }));
+    const bs = buildBars(ctx, { la: A('x'), lb: B('4'), va: T2.x, vb: T2.four, fx: ctx.narrow ? NARROW_X : 4.8 });
+    await ctx.play(Create(bs.floor, { runTime: 0.6 }));
+    ctx.scene.add(bs.a.rect, bs.b.rect);
+    await ctx.play(AnimGroup([grow(bs.a, T2.x, 1.1), grow(bs.b, T2.four, 1.1)]));
+    await ctx.play(AnimGroup([Write(bs.a.lab, { runTime: 0.5 }), Write(bs.b.lab, { runTime: 0.5 }), Create(bs.level, { runTime: 0.6 }), bs.mark.show()]));
+    await ctx.play(Write(rows.by('x4'), { runTime: 0.7 }));
+    await ctx.play(w.show());
+    const pick = await ctx.ask(w, { default: 'gt' });
+    ctx.say(T2_SAY[pick], '$x > 4$ gives $2{x} > 8$.');
+    await ctx.play(w.reveal('gt'));
+    // twice x: a copy of each bar slides up onto itself; the gap doubles, and the old gap stays behind in gray
+    const { a, b } = bs;
+    inside(a); inside(b);
+    const ca = FIG.bar(ctx, { x: BX.a, y0: 0, h: T2.x, w: BW }, K.a, A('x'), { side: 'mid' });
+    const cb = FIG.bar(ctx, { x: BX.b, y0: 0, h: T2.four, w: BW }, K.b, B('4'), { side: 'mid' });
+    S.copies = [ca, cb];
+    const old = FIG.gapMark(ctx, () => -0.5, () => T2.four, () => T2.x, { color: K.muted });
+    ctx.scene.add(...old.mobs);
+    await ctx.play(AnimGroup([FadeIn(ca.mobs, { runTime: 0.4 }), FadeIn(cb.mobs, { runTime: 0.4 })]));
+    await ctx.play(AnimGroup([
+      FIG.tweenSt(ca.st, { y0: T2.x }, { runTime: 1.3 }), FIG.tweenSt(cb.st, { y0: T2.four }, { runTime: 1.3 }),
+      gapTo(2 * T2.four, 2 * T2.x, 1.3),
+    ]));
+    // both sides times 2: a copy of "x > 4" becomes "2x > 8", the 2 coming over from "× 2" and the 4 turning into 8
+    await ctx.play(Write(rows.by('times'), { runTime: 0.6 }));
+    const x4 = rows.by('x4'), copy = new Label(`${A('x')}>${B('4')}`, { space: 'hud', at: x4.at.slice(), size: x4.size, z: 31 });
+    ctx.scene.add(copy);
+    await ctx.play(TransformMatchingTex(copy, rows.by('res'), { extra: [rows.by('times')], key: [['4', '8']], runTime: 1.3 }));
+    await ctx.play(Indicate(rows.by('res'), { scale: 1.2, runTime: 0.8 }));
+  });
+
+  // ================================================================== 20. multiply: any positive multiplier, live
+  const MUL = { a: 2.2, b: 1.5, top: 3 }; // the bars at c = 1; c runs up to 3
+  const MUL_RUN = [[2, 1.2], [3, 1.1], [0.5, 1.6], [1.5, 1.1]]; // c and how long it takes to get there: never down to 0
+  const cText = (v) => (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1));
+  beat('multiply', {
+    learn: 'Back to letters. Multiply both bars by the same positive number $c$; ${a}{c}$ means $a$ times $c$. As $c$ changes, ${a}{c}$ stays ahead of ${b}{c}$.',
+    teach: 'Multiply both bars by a positive $c$.',
+    ask: 'If $a > b$ and $c$ is positive, how do $ac$ and $bc$ compare? What happens to the gap?',
+    answer: '$ac > bc$ for every positive $c$; the gap is multiplied by $c$ too, so it shrinks when $c$ is below 1 but never closes.',
+  }, async (ctx) => {
+    if (S.opts) await ctx.play(S.opts.hide());
+    S.opts = null;
+    await wipe(ctx);
+    ctx.tint([['x', null], ['4', null], ['8', null]]);
+    ctx.say();
+    const n = ctx.narrow, ui = ctx.uiScale;
+    const rows = (S.rows = await barsRows(ctx, [[{ tex: `${A()}>${B()}`, key: 'ab' }, { tex: `${A()}${C()}>${B()}${C()}`, key: 'prod' }]],
+      { now: true, spec: slim(ctx, { y1: MUL.a * MUL.top + 0.3, botPx: 46 }) }));
+    const bs = buildBars(ctx, { va: MUL.a, vb: MUL.b, fx: n ? NARROW_X : 4.8 });
+    await ctx.play(Create(bs.floor, { runTime: 0.6 }));
+    ctx.scene.add(bs.a.rect, bs.b.rect);
+    await ctx.play(AnimGroup([grow(bs.a, MUL.a, 1), grow(bs.b, MUL.b, 1)]));
+    await ctx.play(AnimGroup([Write(bs.a.lab, { runTime: 0.4 }), Write(bs.b.lab, { runTime: 0.4 }), Create(bs.level, { runTime: 0.6 }), bs.mark.show()]));
+    await ctx.play(Write(rows.by('ab'), { runTime: 0.6 }));
+    // the multiplier, under the floor; the bars become a times c and b times c (c = 1 leaves them as they are)
+    const cv = (S.cVal = new Label(`${C()}=1`, { at: [0, 0], dy: 28 * ui, size: n ? 19 : 22, z: 22 }));
+    await ctx.play(Write(cv, { runTime: 0.6 }));
+    const relabel = (bar, tex) => new Label(tex, { at: bar.lab.at, dy: bar.lab.dy, size: bar.lab.size, z: 20 });
+    const la = relabel(bs.a, `${A()}${C()}`), lb = relabel(bs.b, `${B()}${C()}`);
+    await ctx.play(AnimGroup([FadeOut([bs.a.lab, bs.b.lab], { runTime: 0.5 }), FadeIn([la, lb], { runTime: 0.5 })]));
+    bs.a.lab = la; bs.b.lab = lb;
+    // a copy of "a > b" becomes "ac > bc", each c coming over from its bar's new label
+    const ab = rows.by('ab'), copy = new Label(`${A()}>${B()}`, { space: 'hud', at: ab.at.slice(), size: ab.size, z: 31 });
+    ctx.scene.add(copy);
+    await ctx.play(TransformMatchingTex(copy, rows.by('prod'), { extra: [la, lb], runTime: 1.3 }));
+    // c changes: 2, 3, then a half, then 1.5. Both bars and the gap between them stretch or shrink together
+    const st = (S.cSt = { v: 1 });
+    const set = (v) => {
+      st.v = v;
+      bs.a.st.h = MUL.a * v; bs.b.st.h = MUL.b * v;
+      S.gapSt.lo = MUL.b * v; S.gapSt.hi = MUL.a * v;
+      cv.setContent(`${C()}=${cText(v)}`);
+    };
+    const cTo = (to, runTime) => {
+      let from = 1;
+      return new Anim({ runTime }, { begin: () => { from = st.v; }, update: (t) => set(lerp(from, to, t)), finish: () => set(to) });
+    };
+    for (const [v, t] of MUL_RUN) {
+      await ctx.play(cTo(v, t));
+      await ctx.play(ShowPassingFlash(bs.mark.stem, { color: K.text, strokeWidth: 6, runTime: 0.6 }));
+    }
+  });
+
+  // ================================================================== 21. multiply-rule: the statement
+  beat('multiply-rule', {
+    learn: 'So if $a > b$ and $c > 0$, then ${a}{c} > {b}{c}$: the *multiplication property*. It is stated only for a positive $c$.',
+    teach: 'Multiplication: ${a}{c} > {b}{c}$, when $c > 0$.',
+    ask: 'State the multiplication property. What does $ac$ mean?',
+    answer: 'If $a > b$ and $c > 0$, then $ac > bc$; $ac$ means $a$ times $c$. It is stated only for a positive $c$.',
+  }, async (ctx) => {
+    ctx.say();
+    await fadeAway(ctx, S.rows, 0.4);
+    const rows = (S.rows = await barsRows(ctx, [[{ tex: `\\text{If }${A()}>${B()}\\text{ and }\\underline{${C()}>0},\\text{ then }${A()}${C()}>${B()}${C()}.`, key: 'stmt', split: true }], [{ text: 'multiplication property', key: 'name' }]],
+      { spec: slim(ctx, { y1: MUL.a * MUL.top + 0.3, botPx: 46 }) }));
+    await ctx.play(LaggedStart(rows.filter((m) => m.key === 'stmt').map((m) => Write(m, { runTime: 1.1 })), { lagRatio: 0.6 }));
+    await ctx.play(Indicate(S.cVal, { scale: 1.3, runTime: 0.7 }));
+    await ctx.play(Write(rows.by('name'), { runTime: 0.8 }));
+  });
+
+  // ================================================================== 22. divide: halve both bars
+  beat('divide', {
+    learn: 'Dividing works the same way, again only by a positive $c$. Halve both bars: half of $a$ still beats half of $b$. This is the *division property*.',
+    teach: 'Division: $a/c > b/c$, when $c > 0$.',
+    ask: 'State the division property.',
+    answer: 'If $a > b$ and $c > 0$, then $a/c > b/c$.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const rows = (S.rows = await barsRows(ctx, [[{ tex: `\\text{If }${A()}>${B()}\\text{ and }${C()}>0,\\text{ then }${A()}/${C()}>${B()}/${C()}.`, key: 'stmt', split: true }], [{ text: 'division property', key: 'name' }]], { now: true, spec: slim(ctx) }));
+    const bs = buildBars(ctx, { fx: ctx.narrow ? NARROW_X : 4.8 }), va = ORD.BARS.a, vb = ORD.BARS.b;
+    ctx.scene.add(bs.floor, bs.a.rect, bs.b.rect);
+    await ctx.play(AnimGroup([grow(bs.a, va, 1), grow(bs.b, vb, 1)]));
+    await ctx.play(AnimGroup([Write(bs.a.lab, { runTime: 0.4 }), Write(bs.b.lab, { runTime: 0.4 }), Create(bs.level, { runTime: 0.6 }), bs.mark.show()]));
+    // a dashed line across the middle of each bar, then the top halves fade away
+    const halfLine = (x, y) => Line([x - BW / 2 - 0.2, y], [x + BW / 2 + 0.2, y], { stroke: K.text, width: 1.6, dash: '5 4', z: 12 });
+    const cuts = (S.cuts = [halfLine(BX.a, va / 2), halfLine(BX.b, vb / 2)]);
+    await ctx.play(LaggedStart(cuts.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.4 }));
+    const tops = [FIG.bar(ctx, { x: BX.a, y0: va / 2, h: va / 2, w: BW }, K.a, '', { fill: 0.25 }), FIG.bar(ctx, { x: BX.b, y0: vb / 2, h: vb / 2, w: BW }, K.b, '', { fill: 0.25 })];
+    ctx.scene.add(...tops.flatMap((t) => t.mobs));
+    await ctx.play(AnimGroup([
+      FadeOut([...tops.flatMap((t) => t.mobs), ...cuts], { runTime: 1.1, shift: [0, 0] }),
+      grow(bs.a, va / 2, 1.1), grow(bs.b, vb / 2, 1.1), gapTo(vb / 2, va / 2, 1.1),
+    ]));
+    await ctx.play(ShowPassingFlash(bs.mark.stem, { color: K.text, strokeWidth: 6, runTime: 0.8 }));
+    await ctx.play(LaggedStart(rows.filter((m) => m.key === 'stmt').map((m) => Write(m, { runTime: 1.1 })), { lagRatio: 0.6 }));
+    await ctx.play(Write(rows.by('name'), { runTime: 0.8 }));
+  });
+
+  // ================================================================== 23. less-too: the rules with <
+  const PAIRS = [
+    [`\\text{If }${A()}>${B()}\\text{ and }${B()}>${C()},\\text{ then }${A()}>${C()}.`, `\\text{If }${A()}<${B()}\\text{ and }${B()}<${C()},\\text{ then }${A()}<${C()}.`],
+    [`\\text{If }${A()}>${B()},\\text{ then }${A()}+${C()}>${B()}+${C()}.`, `\\text{If }${A()}<${B()},\\text{ then }${A()}+${C()}<${B()}+${C()}.`],
+    [`\\text{If }${A()}>${B()}\\text{ and }${C()}>${D()},\\text{ then }${A()}+${C()}>${B()}+${D()}.`, `\\text{If }${A()}<${B()}\\text{ and }${C()}<${D()},\\text{ then }${A()}+${C()}<${B()}+${D()}.`],
+    [`\\text{If }${A()}>${B()},\\text{ then }${A()}-${C()}>${B()}-${C()}.`, `\\text{If }${A()}<${B()},\\text{ then }${A()}-${C()}<${B()}-${C()}.`],
+  ];
+  beat('less-too', {
+    learn: 'The transitive, addition and subtraction properties work with $<$ too: read each $<$ from the right, as $a < b$ says $b > a$.',
+    teach: 'They work with $<$ too.',
+    ask: 'Does the transitive property work with $<$? Why?',
+    answer: 'Yes: if $a < b$ and $b < c$, then $a < c$. Read from the right it says: if $c > b$ and $b > a$, then $c > a$.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    // each > rule beside its < rule when the pairs fit side by side (the font steps down a little to make them fit); on a
+    // phone each < rule goes under its > rule, a long one broken after its comma
+    const lines = PAIRS.map(([g, l], i) => [{ tex: g, key: `g${i}`, split: true }, { tex: l, key: `l${i}`, split: true }]);
+    let size = ctx.narrow ? 16 : 22, plan = rowsPlan(ctx, lines, { size });
+    while (!ctx.narrow && plan.phys.length !== PAIRS.length && size > 17) { size -= 1; plan = rowsPlan(ctx, lines, { size }); }
+    const lh = Math.round(lineH(ctx) * 1.25);
+    // above the rules, one line that shows how to read a < from the right: "a < b" turns around into "b > a"
+    const demo = rowsPlan(ctx, [[{ tex: `${A()}<${B()}`, key: 'lt' }, { text: 'says', key: 'says', color: K.muted }, { tex: `${B()}>${A()}`, key: 'gt' }]], { size: ctx.narrow ? 18 : 22 });
+    const y0 = Math.max(rowsTop(ctx), (ctx.insets.top + ctx.size.h - ctx.insets.bottom) / 2 - (plan.phys.length + 1) * lh / 2);
+    const yTop = y0 + lh;
+    S.demo = rowsMake(ctx, demo, y0);
+    const rows = (S.rows = rowsMake(ctx, plan, yTop));
+    // spread the lines a little, and when each > rule sits beside its < rule, line them up in two left-aligned columns
+    rows.forEach((m) => { m.at = [m.at[0], yTop + (m.at[1] - yTop) * 1.25]; });
+    const n = PAIRS.length, ks = [...Array(n).keys()];
+    if (plan.phys.length === n) {
+      const g = ks.map((i) => rows.by(`g${i}`)), l = ks.map((i) => rows.by(`l${i}`));
+      const wg = Math.max(...g.map((m) => m.w)), wl = Math.max(...l.map((m) => m.w)), x0 = centerX(ctx) - (wg + plan.gap + wl) / 2;
+      g.forEach((m) => { m.at = [x0 + m.w / 2, m.at[1]]; });
+      l.forEach((m) => { m.at = [x0 + wg + plan.gap + m.w / 2, m.at[1]]; });
+    }
+    // a rule broken over two lines is two mobs with one key
+    const all = (k) => rows.filter((m) => m.key === k);
+    const write = (k) => LaggedStart(all(k).map((m) => Write(m, { runTime: 0.9 })), { lagRatio: 0.6 });
+    for (const i of ks) await ctx.play(write(`g${i}`));
+    // a copy of "a < b" turns end for end into "b > a": the letters trade places as the symbol flips
+    const lt = S.demo.by('lt');
+    await ctx.play(Write(lt, { runTime: 0.6 }));
+    const copy = new Label(`${A()}<${B()}`, { space: 'hud', at: lt.at.slice(), size: lt.size, z: 31 });
+    ctx.scene.add(copy);
+    await ctx.play(AnimGroup([FadeIn(S.demo.by('says'), { runTime: 0.6 }), TransformMatchingTex(copy, S.demo.by('gt'), { key: [['<', '>']], runTime: 1.3 })]));
+    for (const i of ks) {
+      await ctx.play(write(`l${i}`));
+      await ctx.play(AnimGroup([...all(`g${i}`), ...all(`l${i}`)].map((m) => Indicate(m, { scale: 1.06, runTime: 0.6 }))));
+    }
+  });
+
+  // ================================================================== the angles
+  const FAN = { A: 10, B: 60, C: 125, len: 4 };
+  // on a phone the box runs further right, so the label A stays clear of the Continue arrow at the stage's edge
+  const fanBox = (ctx) => ({ x0: -3.0, x1: ctx && ctx.narrow ? 5.4 : 4.6, y0: -0.5, y1: 4.0 });
+  function buildFan(ctx) {
+    const fan = AN.fan(ctx.scene, { at: [0, 0], name: '\\mathit{P}', nameDeg: -90, len: FAN.len, rays: [
+      { id: 'A', deg: FAN.A, name: '\\mathit{A}', at: FAN.len + 0.45, dot: false, width: 2 },
+      { id: 'B', deg: FAN.B, name: '\\mathit{B}', at: FAN.len + 0.45, dot: false, width: 2 },
+      { id: 'C', deg: FAN.C, name: '\\mathit{C}', at: FAN.len + 0.45, dot: false, width: 2 },
+    ] });
+    const n = ctx.narrow;
+    const apb = fan.arc('A', 'B', { color: K.a, rpx: n ? 34 : 44, fill: 0.18, label: '' });
+    const bpc = fan.arc('B', 'C', { color: K.b, rpx: n ? 34 : 44, fill: 0.18, label: '' });
+    const apc = fan.arc('A', 'C', { color: K.c, rpx: n ? 52 : 68, fill: 0, label: '', width: 2.5 });
+    S.fan = { fan, apb, bpc, apc, mobs: [...fan.mobs, apb, bpc, apc] };
+    return S.fan;
+  }
+  const mA = (s, color) => tc(color, `\\measuredangle ${s}`);
+  const SPLIT = `${mA('APC', K.c)}=${mA('APB', K.a)}+${mA('BPC', K.b)}`;
+
+  // the rows above the rays: the theorem's equation, the measures (live while ray PB turns), and what follows
+  const NUMS = (p, q) => `${C(`${p + q}^\\circ`)}=${A(`${p}^\\circ`)}+${B(`${q}^\\circ`)}`;
+  const RES = `${mA('APC', K.c)}>${mA('APB', K.a)}`;
+  const angPlan = (ctx) => rowsPlan(ctx, [[{ tex: SPLIT, key: 'eq' }], [{ tex: NUMS(FAN.B - FAN.A, FAN.C - FAN.B), key: 'nums' }],
+    [{ tex: tc(K.truth, '\\measuredangle BPC>0'), key: 'pos' }, { tex: RES, key: 'res' }]]);
+  const fanSpec = (ctx, ins) => Object.assign(fanBox(ctx), { topPx: 14, botPx: 22, ins, maxS: 70 });
+
+  // ================================================================== 24. angles
+  beat('angles', {
+    learn: 'Now angles. Three rays from $P$, with ray $PB$ between $PA$ and $PC$. The whole angle, $\\angle APC$, is made of two parts: $\\angle APB$ and $\\angle BPC$.',
+    teach: '$\\angle APC$, split by ray $PB$.',
+    ask: 'Which angle is the whole, and which are its parts?',
+    answer: '$\\angle APC$ is the whole; $\\angle APB$ and $\\angle BPC$ are its parts.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const plan = angPlan(ctx);
+    S.angIns = { top: plan.height };
+    camNow(ctx, fanSpec(ctx, S.angIns));
+    S.rows = rowsMake(ctx, plan);
+    const f = buildFan(ctx);
+    await ctx.play(f.fan.show({ lag: 0.3 }));
+    await ctx.play(LaggedStart([f.apb.show(), f.bpc.show(), f.apc.show()], { lagRatio: 0.5 }));
+  });
+
+  // ================================================================== need: a look is not a reason
+  beat('need', {
+    learn: '$\\angle APC$ looks bigger than $\\angle APB$, but a look is not a reason. Which earlier result ties a whole angle to its parts?',
+    teach: 'What ties $\\angle APC$ to its parts?',
+    ask: 'Why isn’t "it looks bigger" enough? Which earlier result connects a whole angle with its parts?',
+    answer: 'Looks can mislead, so we need a reason. The Betweenness of Rays Theorem: the two parts add up to the whole.',
+  }, async (ctx) => {
+    ctx.say();
+    const f = S.fan, res = S.rows.by('res');
+    await ctx.play(f.apc.flash());
+    await ctx.play(f.apb.flash());
+    // the claim, still with a question mark: it is what we want a reason for
+    S.angQ = new Label(`${RES}\\;\\textcolor{${K.muted}}{?}`, { space: 'hud', at: res.at.slice(), size: res.size, z: 30 });
+    await ctx.play(Write(S.angQ, { runTime: 0.9 }));
+    await ctx.wait(1.2);
+  });
+
+  // ================================================================== 25. split: the Betweenness of Rays Theorem
+  beat('split', {
+    learn: 'The Betweenness of Rays Theorem says the parts add up to the whole: $\\measuredangle APC = \\measuredangle APB + \\measuredangle BPC$. The measures above agree.',
+    teach: '$\\measuredangle APC = \\measuredangle APB + \\measuredangle BPC$.',
+    ask: 'What equation does the Betweenness of Rays Theorem give here?',
+    answer: '$\\measuredangle APC = \\measuredangle APB + \\measuredangle BPC$; here $115^\\circ = 50^\\circ + 65^\\circ$.',
+  }, async (ctx) => {
+    ctx.say();
+    const rows = S.rows;
+    await ctx.play(Write(rows.by('eq'), { runTime: 1.2 }));
+    const f = S.fan;
+    for (const arc of [f.apc, f.apb, f.bpc]) await ctx.play(arc.flash());
+    await ctx.play(Write(rows.by('nums'), { runTime: 0.9 }));
+  });
+
+  // ================================================================== 26. which-part
+  const WP_ITEMS = [{ id: 'bpc', text: '\\measuredangle BPC>0', tex: true }, { id: 'apb', text: '\\measuredangle APB>0', tex: true }, { id: 'small', text: '\\measuredangle APC<180^\\circ', tex: true }];
+  const WHICH_SAY = {
+    bpc: 'Yes. The whole is $\\measuredangle APB$ plus a piece, $\\measuredangle BPC$, above 0: an angle’s two rays always open some amount, so it measures more than $0^\\circ$.',
+    apb: 'True, but that proves $\\measuredangle APC > \\measuredangle BPC$. To beat $\\measuredangle APB$, the other part, $\\measuredangle BPC$, must be more than 0.',
+    small: 'True, but it doesn’t help. $\\measuredangle APC$ is $\\measuredangle APB$ plus $\\measuredangle BPC$, and $\\measuredangle BPC > 0$, so $\\measuredangle APC > \\measuredangle APB$.',
+  };
+  beat('which-part', {
+    learn: 'So why must $\\measuredangle APC$ be greater than $\\measuredangle APB$? Tap the fact below that settles it: $\\measuredangle BPC > 0$, $\\measuredangle APB > 0$ or $\\measuredangle APC < 180^\\circ$.',
+    teach: 'Tap the fact below that settles it.',
+    ask: 'Why is $\\measuredangle APC > \\measuredangle APB$?',
+    answer: '$\\measuredangle APC = \\measuredangle APB + \\measuredangle BPC$ and $\\measuredangle BPC > 0$.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, WP_ITEMS));
+    await ctx.play(cam(ctx, fanSpec(ctx, Object.assign({}, S.angIns, { bottom: w.inset().bottom })), { runTime: 0.8 }));
+    await ctx.play(w.show());
+    const pick = await ctx.ask(w, { default: 'bpc' });
+    ctx.say(WHICH_SAY[pick], '$\\measuredangle BPC > 0$, so $\\measuredangle APC > \\measuredangle APB$.');
+    await ctx.play(w.reveal('bpc'));
+    const rows = S.rows;
+    await ctx.play(AnimGroup([S.fan.bpc.flash(), Write(rows.by('pos'), { runTime: 0.9 })]));
+    // drop the piece that is more than 0: a copy of the equation loses "+ ∡BPC" and its = turns into >
+    await fadeAway(ctx, [S.angQ], 0.4);
+    S.angQ = null;
+    const eq = rows.by('eq'), copy = new Label(SPLIT, { space: 'hud', at: eq.at.slice(), size: eq.size, z: 31 });
+    ctx.scene.add(copy);
+    await ctx.play(TransformMatchingTex(copy, rows.by('res'), { key: [['=', '>']], runTime: 1.4 }));
+    await ctx.play(Indicate(rows.by('res'), { scale: 1.2, runTime: 0.8 }));
+  });
+
+  // ================================================================== sweep: turn ray PB, the whole still wins
+  const SWEEP = { range: [FAN.A + 12, FAN.C - 12], near: 18, need: 2 }; // 12° short of each side keeps the labels apart
+  beat('sweep', {
+    learn: 'Turn ray $PB$ yourself: drag the gray circle at its tip close to $PA$, then close to $PC$. Watch the measures above.',
+    teach: 'Drag ray $PB$ close to $PA$, then close to $PC$.',
+    ask: 'Wherever ray PB points between PA and PC, which is bigger, ∡APC or ∡APB? Why?',
+    answer: '∡APC, always: ∡BPC stays above 0°, however small, so the whole beats the part. In the same way ∡APB > 0 gives ∡APC > ∡BPC.',
+  }, async (ctx) => {
+    ctx.say();
+    if (S.opts) await ctx.play(S.opts.hide());
+    S.opts = null;
+    const ui = ctx.uiScale, f = S.fan, nums = S.rows.by('nums');
+    await ctx.play(cam(ctx, fanSpec(ctx, Object.assign({}, S.angIns, { bottom: Math.round(30 * ui) })), { runTime: 0.7 }));
+    const seen = new Set();
+    const count = () => `places tried: ${seen.size} of ${SWEEP.need}`;
+    S.counter = T(count(), [centerX(ctx), ctx.size.h - ctx.insets.bottom - 16 * ui], { size: ctx.narrow ? 15 : 17, color: K.muted });
+    const w = (S.drag = f.fan.drag('B', { range: SWEEP.range, label: 'Ray PB: drag its tip to turn it between PA and PC' }));
+    let told = false;
+    w.on(() => {
+      // the parts are rounded so that they always add up to the whole, 115°
+      const p = Math.round(f.fan.angle('A', 'B')), q = (FAN.C - FAN.A) - p;
+      nums.setContent(NUMS(p, q));
+      if (p <= SWEEP.near) seen.add('A');
+      if (q <= SWEEP.near) seen.add('C');
+      S.counter.setContent(count());
+      if (!told && seen.size >= SWEEP.need) {
+        told = true;
+        ctx.say('Wherever $PB$ is, $\\measuredangle BPC > 0$, so $\\measuredangle APC > \\measuredangle APB$. In the same way, $\\measuredangle APB > 0$ gives $\\measuredangle APC > \\measuredangle BPC$.', 'Wherever $PB$ is, the whole wins.');
+      }
+      ctx.scene.requestRender();
+      ctx.poke();
+    });
+    if (ctx.rebuilding) { ctx.scene.add(S.counter); w.lock(); return; }
+    await ctx.play(AnimGroup([FadeIn(S.counter, { runTime: 0.6 }), Indicate(w.mobs[1], { scale: 1.6, runTime: 0.8 })]));
+    await ctx.explore({ done: () => seen.size >= SWEEP.need, progress: () => seen.size });
+    w.lock();
+    // one press does it all: leaving the explore moves straight on to the next beat
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  });
+
+  // ================================================================== 27. whole-part: the property
+  const WP_BAR = { a: 2.0, b: 1.5 };
+  beat('whole-part', {
+    learn: 'This is the *whole greater than its part* property: if $c = a + b$ and $b > 0$, then $c > a$. The whole is $a$ plus a piece more than 0.',
+    teach: 'Whole greater than its part.',
+    ask: 'State the whole greater than its part property.',
+    answer: 'If $c = a + b$ and $b > 0$, then $c > a$.',
+  }, async (ctx) => {
+    ctx.say();
+    if (S.opts) await ctx.play(S.opts.hide());
+    S.opts = null;
+    await fadeAway(ctx, [S.rows, S.drag && S.drag.mobs, S.counter], 0.5);
+    S.drag = S.counter = null;
+    const plan = rowsPlan(ctx, [[{ text: 'whole greater than its part', key: 'name' }], [{ tex: `\\text{If }${C()}=${A()}+${B()}\\text{ and }${B()}>0,\\text{ then }${C()}>${A()}.`, key: 'stmt', split: true }]]);
+    const n = ctx.narrow, bx = n ? 1.2 : 7.0, by = n ? -5.2 : 0;
+    const box = n ? { x0: -3.0, x1: 5.4, y0: -5.4, y1: 4.0 } : { x0: -3.0, x1: 8.6, y0: -0.5, y1: 4.0 };
+    await ctx.play(cam(ctx, Object.assign(box, { topPx: 14, botPx: 22, ins: { top: plan.height }, maxS: 70 }), { runTime: 1 }));
+    const rows = (S.rows = rowsMake(ctx, plan));
+    await ctx.play(Write(rows.by('name'), { runTime: 0.9 }));
+    await ctx.play(Write(rows.by('stmt'), { runTime: 1.2 }));
+    // a bar c built of a piece a with a piece b on top
+    const pa = FIG.bar(ctx, { x: bx, y0: by, h: WP_BAR.a, w: 1.2 }, K.a, A(), { side: 'mid' });
+    const pb = FIG.bar(ctx, { x: bx, y0: by + WP_BAR.a, h: WP_BAR.b, w: 1.2 }, K.b, B(), { side: 'mid' });
+    const whole = FIG.bar(ctx, { x: bx, y0: by, h: WP_BAR.a + WP_BAR.b, w: 1.2 }, K.c, C(), { side: 'left', fill: 0 });
+    whole.rect.style.width = 3; whole.rect.z = 10;
+    S.wpBar = [pa, pb, whole];
+    await ctx.play(LaggedStart([pa.show(0.6), pb.show(0.6), whole.show(0.8)], { lagRatio: 0.6 }));
+    await ctx.play(AnimGroup([Indicate(pb.lab, { scale: 1.5 }), ShowPassingFlash(pb.rect, { color: K.b, strokeWidth: 6, runTime: 0.9 })]));
+  });
+
+  // ================================================================== 32. example: 12 = 3 + 9
+  const U = 0.4; // world units per 1 in the number bars
+  const numSpec = (ins) => ({ x0: -2.6, x1: 2.8, y0: 0, y1: 12 * U, topPx: 12, botPx: 12, ins, maxS: 80 });
+  function wholeBar(ctx, whole, p, q, o = {}) {
+    // the whole (periwinkle outline) made of the first part p (gold) with the second part q (pink) on top
+    const x = 0;
+    const pa = FIG.bar(ctx, { x, y0: 0, h: p * U, w: 1.2 }, K.a, A(String(p)), { side: 'right' });
+    const pb = FIG.bar(ctx, { x, y0: p * U, h: q * U, w: 1.2 }, K.b, B(String(q)), { side: 'right' });
+    const wh = FIG.bar(ctx, { x, y0: 0, h: whole * U, w: 1.2 }, K.c, C(String(whole)), { side: 'left', fill: 0 });
+    wh.rect.style.width = 3; wh.rect.z = 10;
+    void o;
+    return [pa, pb, wh];
+  }
+  beat('example', {
+    learn: 'Try it on numbers: $12 = 3 + 9$. Both parts are more than 0, so $12$ beats each: $12 > 3$ because $9 > 0$, and $12 > 9$ because $3 > 0$.',
+    teach: '$12 = 3 + 9$ gives two inequalities.',
+    ask: 'Which inequalities follow from $12 = 3 + 9$?',
+    answer: '$12 > 3$ (because $9 > 0$) and $12 > 9$ (because $3 > 0$).',
+  }, async (ctx) => {
+    await wipe(ctx);
+    // the numbers take their pieces' colors in the words: 12 the whole, 3 and 9 the parts
+    ctx.tint([['12', K.c, 'tex'], ['3', K.a, 'tex'], ['9', K.b, 'tex']]);
+    ctx.say();
+    const plan = rowsPlan(ctx, [[{ tex: `${C('12')}=${A('3')}+${B('9')}`, key: 'eq' }], [{ tex: `${C('12')}>${A('3')},\\text{ because }${B('9')}>0`, key: 'r1' }, { tex: `${C('12')}>${B('9')},\\text{ because }${A('3')}>0`, key: 'r2' }]]);
+    camNow(ctx, numSpec({ top: plan.height }));
+    const rows = (S.rows = rowsMake(ctx, plan));
+    await ctx.play(Write(rows.by('eq'), { runTime: 0.8 }));
+    const [pa, pb, wh] = (S.numBar = wholeBar(ctx, 12, 3, 9));
+    await ctx.play(LaggedStart([pa.show(0.6), pb.show(0.6), wh.show(0.8)], { lagRatio: 0.6 }));
+    // a copy of the equation drops its "+ 9" and its = turns into >: the 9 moves over to become the reason
+    const eq = rows.by('eq'), copy = new Label(`${C('12')}=${A('3')}+${B('9')}`, { space: 'hud', at: eq.at.slice(), size: eq.size, z: 31 });
+    ctx.scene.add(copy);
+    await ctx.play(AnimGroup([ShowPassingFlash(pb.rect, { color: K.b, strokeWidth: 6, runTime: 0.8 }), TransformMatchingTex(copy, rows.by('r1'), { key: [['=', '>']], runTime: 1.4 })]));
+    await ctx.play(AnimGroup([ShowPassingFlash(pa.rect, { color: K.a, strokeWidth: 6, runTime: 0.8 }), Write(rows.by('r2'), { runTime: 0.9 })]));
+  });
+
+  // ================================================================== 33. your turn: 7 = -4 + 11
+  const YT_ITEMS = [{ id: 'neg', text: '7 > −4 only' }, { id: 'eleven', text: '7 > 11 only' }, { id: 'both', text: 'Both' }];
+  const YT_SAY = {
+    neg: 'Right. $11 > 0$, so $7 > -4$. But $-4$ is not more than 0, so the rule says nothing about $7$ and $11$; in fact $7 < 11$.',
+    both: 'Not both: $7 > 11$ is false! The rule needs the other part above 0, and $-4$ isn’t. Adding $-4$ to $11$ makes it smaller: $7$.',
+    eleven: '$7 > 11$ is false. The rule needs the other part above 0: $11 > 0$ gives $7 > -4$, but $-4 < 0$ gives nothing about 11.',
+  };
+  const ytPlan = (ctx) => rowsPlan(ctx, [[{ tex: `${C('7')}=${A('-4')}+${B('11')}`, key: 'eq' }], [{ tex: `${tc(K.truth, '11>0')},\\text{ so }${tc(K.truth, '7>-4')}`, key: 'res' }], [{ tex: `${B('11')}+(${A('-4')})=${C('7')}<${B('11')}`, key: 'why' }]]);
+  beat('your-turn', {
+    learn: 'Your turn: $7 = -4 + 11$. What does the whole greater than its part property give? Tap $7 > -4$ only, $7 > 11$ only or Both.',
+    teach: 'Tap $7 > -4$ only, $7 > 11$ only or Both.',
+    ask: 'Which inequality follows from $7 = -4 + 11$, and why not the other?',
+    answer: '$7 > -4$, because $11 > 0$. Not $7 > 11$: that would need $-4 > 0$.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.tint([['12', null], ['3', null], ['9', null], ['7', K.c, 'tex'], ['-4', K.a, 'tex'], ['11', K.b, 'tex']]);
+    ctx.say();
+    const w = (S.opts = options(ctx, YT_ITEMS, { markWrong: true }));
+    const plan = ytPlan(ctx);
+    S.ytTop = plan.height;
+    const free0 = ctx.insets.top, free1 = ctx.size.h - ctx.insets.bottom - w.inset().bottom;
+    const yMid = Math.max(rowsTop(ctx), (free0 + free1) / 2 - plan.height / 2);
+    S.ytShift = rowsTop(ctx) - yMid;
+    const rows = (S.rows = rowsMake(ctx, plan, yMid));
+    camNow(ctx, numSpec({ top: plan.height, bottom: w.inset().bottom }));
+    await ctx.play(Write(rows.by('eq'), { runTime: 0.9 }));
+    await ctx.play(w.show());
+    const pick = await ctx.ask(w, { default: 'neg' });
+    ctx.say(YT_SAY[pick], 'Only $7 > -4$.');
+    await ctx.play(w.reveal('neg'));
+    await ctx.play(Write(rows.by('res'), { runTime: 0.9 }));
+  });
+
+  // ================================================================== 34. your-turn-why: adding -4 goes down
+  beat('your-turn-why', {
+    learn: 'Start at $11$ and add $-4$, which means go down 4, to $7$, below $11$. A part below 0 pulls the sum down: the whole, $7$, is less than its part $11$.',
+    teach: '$11 + (-4) = 7$, less than 11.',
+    ask: 'Why is the "whole" 7 smaller than its "part" 11?',
+    answer: 'The other part, $-4$, is negative, so adding it makes the sum smaller.',
+  }, async (ctx) => {
+    ctx.say();
+    if (S.opts) await ctx.play(S.opts.hide());
+    S.opts = null;
+    // the rows rise to the top, making room for the picture
+    const up = S.rows.filter(hasKid), dy = S.ytShift || 0;
+    for (const m of S.rows) if (!hasKid(m)) m.at = [m.at[0], m.at[1] + dy];
+    await ctx.play(AnimGroup([cam(ctx, numSpec({ top: S.ytTop }), { runTime: 0.8 }), ...up.map((m) => Transform(m, { at: [m.at[0], m.at[1] + dy] }, { runTime: 0.8 }))]));
+    const ui = ctx.uiScale, n = ctx.narrow;
+    // a vertical scale from 0 to 12
+    const ax = -1.3;
+    const axis = Line([ax, 0], [ax, 12 * U + 0.2], { stroke: K.muted, width: 1.5, z: 4 });
+    const ticks = Array.from({ length: 13 }, (_, i) => Line([ax - 0.12, i * U], [ax + 0.12, i * U], { stroke: K.muted, width: 1.2, z: 4 }));
+    const num = (v, color) => new Label(String(v), { at: [ax, v * U], dx: -16 * ui, size: n ? 14 : 16, color, z: 20, align: 'right' });
+    const nums = [num(0, K.muted), num(11, K.b)];
+    S.scale = [axis, ...ticks, ...nums];
+    await ctx.play(AnimGroup([Create(axis, { runTime: 0.8 }), LaggedStart(ticks.map((t) => Create(t, { runTime: 0.2 })), { lagRatio: 0.3 })]));
+    const bar = FIG.bar(ctx, { x: 0, y0: 0, h: 0, w: 1.1 }, K.b, '');
+    ctx.scene.add(bar.rect);
+    await ctx.play(AnimGroup([grow(bar, 11 * U, 1.1), Write(nums[0], { runTime: 0.3 })]));
+    await ctx.play(Write(nums[1], { runTime: 0.4 }));
+    // -4 runs down from the top of 11 and stops at 7
+    const st = { t: 0 }, x = 0.95;
+    const arrow = new PathMob([[x, 11 * U], [x, 11 * U]], { stroke: K.a, width: 3, z: 14 });
+    arrow.addUpdater((m) => { m.pts = [[x, 11 * U], [x, (11 - 4 * st.t) * U]]; });
+    const head = W.chevron(() => [x, (11 - 4 * st.t) * U], [0, -1], { stroke: K.a, width: 3, z: 14, len: 11 });
+    const lab = new Label(A('-4'), { at: [x, 9 * U], dx: 22 * ui, size: n ? 17 : 19, z: 20, align: 'left' });
+    ctx.scene.add(arrow, head);
+    await ctx.play(new Anim({ runTime: 1.4 }, { update: (a) => { st.t = a; }, finish: () => { st.t = 1; } }));
+    await ctx.play(Write(lab, { runTime: 0.4 }));
+    const mark = Line([ax - 0.25, 7 * U], [0.7, 7 * U], { stroke: K.c, width: 3, z: 15 });
+    const seven = num(7, K.c);
+    S.ytWhy = [bar.rect, arrow, head, lab, mark, seven];
+    await ctx.play(AnimGroup([Create(mark, { runTime: 0.6 }), Write(seven, { runTime: 0.5 })]));
+    await ctx.play(Write(S.rows.by('why'), { runTime: 1 }));
+  });
+
+  // ================================================================== 35. resolve: back at the bar
+  beat('resolve', {
+    learn: 'Back at the bar, the little man and $c$ trade places. Now they stand as $c > b$ reads: the taller fellow on the left, as the bartender wants.',
+    teach: 'Back to the bar: $c > b$, the taller on the left.',
+    ask: 'What does the bartender want the little man and his right-hand neighbor to do, and why?',
+    answer: 'Trade places, so that they stand as c > b reads: the taller man, c, on the left. Then every man is taller than the man on his right.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.tint([['7', null], ['-4', null], ['11', null]]);
+    ctx.say();
+    // the whole bar again, the bartender included; the letters under the feet need room below the floor
+    const n = ctx.narrow;
+    camNow(ctx, barSpec(ctx, {}, { y1: 8.0, botPx: 34 }));
+    const { scene, men } = buildBar(ctx);
+    await ctx.play(AnimGroup([FIG.drawBar(scene), drawMen(men, 0.7)]));
+    const lb = FIG.footLetter(ctx, men[LM].st, 'b', K.b), lc = FIG.footLetter(ctx, men[LM + 1].st, 'c', K.c);
+    S.resLetters = [lb, lc];
+    await ctx.play(AnimGroup([Write(lb, { runTime: 0.5 }), Write(lc, { runTime: 0.5 })]));
+    // the little man and c trade places: c steps left, the little man steps right
+    const xs = ORD.xs(n), slots = ORD.fixedSlots(ORD.HEIGHTS);
+    men[LM].body.z = 9;
+    await ctx.play(AnimGroup(slots.map((who, place) => FIG.tweenSt(men[who].st, { x: xs[place] }, { runTime: 1.8 }))));
+    // "c > b" above the pair, in the order they now stand
+    const y = Math.max(ORD.HEIGHTS[LM], ORD.HEIGHTS[LM + 1]) + 0.9;
+    S.cb = new Label(`${C()}>${B()}`, { at: [(xs[LM] + xs[LM + 1]) / 2, y], size: n ? 21 : 25, z: 22 });
+    await ctx.play(Write(S.cb, { runTime: 0.8 }));
+    // the head-to-head lines of the guess again: now every one slopes down
+    const order = slots.map((who) => men[who]);
+    S.slopes = order.slice(0, -1).map((p, i) => Line(p.head(), order[i + 1].head(), { stroke: K.text, width: 1.4, dash: '5 5', z: 14 }));
+    await ctx.play(LaggedStart(S.slopes.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.5 }));
+    await ctx.play(Indicate(S.cb, { scale: 1.3, runTime: 0.8 }));
+  });
+
+  // ================================================================== 36. takeaway
+  const KEEP = [
+    'Three possibilities: exactly one of $a < b$, $a = b$, $a > b$ is true.',
+    'Transitive: if $a > b$ and $b > c$, then $a > c$.',
+    'Substitution: an equal number can take another’s place.',
+    'Adding or subtracting the same number keeps the order, and so does adding the bigger number to the bigger side.',
+    'Multiplying or dividing by a positive number keeps the order.',
+    'Whole greater than its part: if $c = a + b$ and $b > 0$, then $c > a$.',
+    'Transitive, addition and subtraction work with $<$ too: read each $<$ from the right.',
+  ];
+  beat('takeaway', {
+    learn: 'Each rule turns a true inequality into another true one, given a positive multiplier or divisor and the other part above 0.',
+    teach: 'What to keep from this lesson.',
+    ask: 'List the properties of inequality from this lesson.',
+    answer: 'Three possibilities; transitive; substitution; addition and subtraction; multiplication and division by a positive number; whole greater than its part (the other part must be above 0); transitive, addition and subtraction with $<$ as well.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.8);
+    ctx.say();
+    const i = ctx.insets, n = ctx.narrow, ui = ctx.uiScale;
+    const avail = ctx.size.w - i.left - i.right, width = n ? avail - 16 * ui : Math.min(avail - 80 * ui, 720 * ui);
+    const left = n ? i.left + 8 * ui : i.left + (avail - width) / 2;
+    const numW = (n ? 24 : 34) * ui;
+    const availH = ctx.size.h - i.top - i.bottom - 16 * ui;
+    // the list shrinks until it fits the stage; each line is words with $math$ in it, and the math never breaks
+    const keep = KEEP;
+    let size = n ? 15 : 18, hs, gap, total;
+    for (;;) {
+      hs = keep.map((s) => richMeasure(s, size * ui, width - numW).h || size * ui * 1.25);
+      gap = (n ? 8 : 10) * ui;
+      total = hs.reduce((a, b) => a + b, 0) + gap * (KEEP.length - 1);
+      if (total <= availH || size <= 12) break;
+      size -= 0.5;
+    }
+    let y = Math.max(i.top + 8 * ui, (i.top + ctx.size.h - i.bottom) / 2 - total / 2);
+    const rows = keep.map((s, k) => {
+      const r = [
+        T(`${k + 1}`, [left, y], { align: 'left', valign: 'top', size: size + 1, color: K.muted }),
+        Rich(s, { space: 'hud', at: [left + numW, y], align: 'left', valign: 'top', width: width - numW, size, color: K.text, z: 30 }),
+      ];
+      y += hs[k] + gap;
+      return r;
+    });
+    S.keep = rows.flat();
+    await ctx.play(LaggedStart(rows.map((r) => AnimGroup([FadeIn(r[0], { runTime: 0.4 }), Write(r[1], { runTime: 0.9 })])), { lagRatio: 0.55 }));
+  });
+
+  // ================================================================== 37. teaser
+  beat('teaser', {
+    learn: 'Next: a strange object flies over two watchers, each following it with a line of sight. Whose line makes the bigger angle with the ground?',
+    teach: 'Next: The Exterior Angle Theorem.',
+    ask: 'Which watcher\'s line of sight might make the bigger angle with the ground?',
+    answer: 'Open; the next lesson shows it is always the watcher nearer the object, on the right (B there): an exterior angle of a triangle.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const n = ctx.narrow;
+    const box = n ? { x0: -6.5, x1: 6.5, y0: -0.6, y1: 6.4 } : { x0: -11, x1: 11, y0: -0.6, y1: 6.4 };
+    camNow(ctx, Object.assign({}, box, { topPx: 6, botPx: 6 }));
+    // the ground, two small watchers
+    const ground = Line([box.x0, 0], [box.x1, 0], { stroke: K.text, width: 2, z: 5 });
+    const hatch = [];
+    for (let x = box.x0 + 0.3; x < box.x1; x += 0.8) hatch.push(Line([x, 0], [x - 0.3, -0.35], { stroke: K.muted, width: 1, z: 2 }));
+    const wA = FIG.watcher(ctx, -3), wB = FIG.watcher(ctx, 3);
+    await ctx.play(AnimGroup([Create(ground, { runTime: 1 }), LaggedStart(hatch.map((h) => Create(h, { runTime: 0.3 })), { lagRatio: 0.05 })]));
+    await ctx.play(LaggedStart([Create(wA, { runTime: 0.7 }), Create(wB, { runTime: 0.7 })], { lagRatio: 0.5 }));
+    // the saucer glides over from left to right and out of sight
+    const st = { x: box.x0 - 2 };
+    const disc = new PathMob(FIG.saucerPts(st.x, 5), { closed: true, stroke: K.text, width: 2, z: 10, style: { fill: '#000000', fillOpacity: 1 } });
+    disc.addUpdater((m) => { m.pts = FIG.saucerPts(st.x, 5); });
+    const dome = new PathMob(FIG.domePts(st.x, 5), { stroke: K.text, width: 2, z: 11 });
+    dome.addUpdater((m) => { m.pts = FIG.domePts(st.x, 5); });
+    ctx.scene.add(disc, dome);
+    const stop = n ? 4.4 : 7;
+    await ctx.play(new Anim({ runTime: 3.2 }, { update: (a) => { st.x = lerp(box.x0 - 2, stop, a); }, finish: () => { st.x = stop; } }));
+    // each watcher follows it with a line of sight
+    const sight = [-3, 3].map((x) => Line([x, 1.5], [stop, 5], { stroke: K.muted, width: 1.6, dash: '6 5', z: 6 }));
+    await ctx.play(LaggedStart(sight.map((m) => Create(m, { runTime: 0.9 })), { lagRatio: 0.5 }));
+  });
+
+  root.LESSON = { title: 'Properties of Inequality', beats, tint: TINT };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the addition property as the lesson
+// draws it: bar a (gold) taller than bar b (pink), the gap between their tops marked; the same block c (periwinkle) drops
+// onto each bar and the gap rises with them, the same length; "a > b" and "a + c > b + c" fly into the statement.
+(function () {
+  const a = '<span class="c-gold"><i>a</i></span>', b = '<span class="c-pink"><i>b</i></span>', c = '<span class="c-peri"><i>c</i></span>', d = '<span class="c-lav"><i>d</i></span>';
+  const GOLD = '#F0AC5F', PINK = '#EE8FC6', PERI = '#8C93F5', WHITE = '#FFFFFF', GRAY = '#888888';
+  const ta = `<tspan fill="${GOLD}" font-style="italic">a</tspan>`, tb = `<tspan fill="${PINK}" font-style="italic">b</tspan>`, tcc = `<tspan fill="${PERI}" font-style="italic">c</tspan>`;
+  // bars on the floor y = 270: a is 150 tall (x 140..200), b is 100 tall (x 270..330); each block c is 50 tall
+  const FL = 270, AX = 140, BXL = 270, W = 60, AH = 150, BH = 100, CH = 50;
+  const rect = (x, y, w, h) => `M${x} ${y + h} V${y} H${x + w} V${y + h}`;
+  const box = (x, y, w, h) => `M${x} ${y} H${x + w} V${y + h} H${x} Z`;
+  // the gap, drawn where it ends up (tops at 70 and 120) and carried there from 50 lower
+  const gTop = FL - AH - CH, gBot = FL - BH - CH;
+  window.LESSON_SUMMARY = {
+    key: `If <span data-fly="ab">${a} &gt; ${b}</span>, then <span data-fly="sum">${a} + ${c} &gt; ${b} + ${c}</span>`,
+    keep: [
+      `Transitive: if ${a}&nbsp;&gt;&nbsp;${b} and ${b}&nbsp;&gt;&nbsp;${c}, then ${a}&nbsp;&gt;&nbsp;${c}, because ${b} links the two. Knowing only ${a}&nbsp;&gt;&nbsp;${b} and ${c}&nbsp;&gt;&nbsp;${b} tells you nothing about ${a} and ${c}.`,
+      `Adding or subtracting the same ${c} on both sides keeps the order: the gap between the bars stays the same. A bigger block on the bigger bar keeps it too: if ${a}&nbsp;&gt;&nbsp;${b} and ${c}&nbsp;&gt;&nbsp;${d}, then ${a}&nbsp;+&nbsp;${c}&nbsp;&gt;&nbsp;${b}&nbsp;+&nbsp;${d}.`,
+      `Multiplying or dividing both sides keeps the order only when ${c} is positive. From <i>x</i>&nbsp;&gt;&nbsp;4, doubling gives 2<i>x</i>&nbsp;&gt;&nbsp;8.`,
+      `The whole is greater than its part when the other part is above 0, so ∡APC&nbsp;&gt;&nbsp;∡APB. But 7&nbsp;=&nbsp;−4&nbsp;+&nbsp;11 gives only 7&nbsp;&gt;&nbsp;−4: the part −4 is below 0.`,
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<path data-a="floor" pathLength="1" d="M90 ${FL} H380" stroke="${GRAY}" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path data-a="fills" d="${box(AX, FL - AH, W, AH)}" fill="${GOLD}" fill-opacity="0.2" stroke="none"/>
+        <path data-a="fills" d="${box(BXL, FL - BH, W, BH)}" fill="${PINK}" fill-opacity="0.2" stroke="none"/>
+        <path data-a="barA" pathLength="1" d="${rect(AX, FL - AH, W, AH)}" stroke="${GOLD}" stroke-width="3" fill="none"/>
+        <path data-a="barB" pathLength="1" d="${rect(BXL, FL - BH, W, BH)}" stroke="${PINK}" stroke-width="3" fill="none"/>
+        <text data-a="letters" x="${AX + W / 2}" y="${FL - AH / 2 + 7}" text-anchor="middle" fill="${GOLD}" font-style="italic">a</text>
+        <text data-a="letters" x="${BXL + W / 2}" y="${FL - BH / 2 + 7}" text-anchor="middle" fill="${PINK}" font-style="italic">b</text>
+        <text data-a="abL" x="235" y="295" text-anchor="middle" fill="${WHITE}"><tspan data-fly-src="ab">${ta} &gt; ${tb}</tspan></text>
+        <g data-a="gap"><g data-a="gapUp" data-from="0 ${CH}" data-to="0 0">
+          <path d="M${AX + W} ${gBot} H${BXL}" stroke="${WHITE}" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
+          <path d="M209 ${gTop} H221 M215 ${gTop} V${gBot} M209 ${gBot} H221" stroke="${WHITE}" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          <text x="226" y="${(gTop + gBot) / 2 + 5}" fill="${WHITE}" font-size="15">gap</text>
+        </g></g>
+        <g data-a="blocks"><g data-a="drop" data-from="0 -64" data-to="0 0">
+          <path d="${box(AX, FL - AH - CH, W, CH)}" fill="${PERI}" fill-opacity="0.22" stroke="${PERI}" stroke-width="3"/>
+          <path d="${box(BXL, FL - BH - CH, W, CH)}" fill="${PERI}" fill-opacity="0.22" stroke="${PERI}" stroke-width="3"/>
+          <text x="${AX + W / 2}" y="${FL - AH - CH / 2 + 7}" text-anchor="middle" fill="${PERI}" font-style="italic">c</text>
+          <text x="${BXL + W / 2}" y="${FL - BH - CH / 2 + 7}" text-anchor="middle" fill="${PERI}" font-style="italic">c</text>
+        </g></g>
+        <text data-a="sumL" x="335" y="52" text-anchor="middle" fill="${WHITE}"><tspan data-fly-src="sum">${ta} + ${tcc} &gt; ${tb} + ${tcc}</tspan></text>`,
+      steps: [['floor', 'draw', 0, 450], ['barA', 'draw', 150, 650], ['barB', 'draw', 350, 600], ['fills', 'fade', 650, 400], ['letters', 'fade', 750, 300],
+        ['gap', 'fade', 1000, 300], ['abL', 'fade', 1050, 350], ['blocks', 'fade', 1450, 200], ['drop', 'move', 1450, 700], ['gapUp', 'move', 1450, 700],
+        ['sumL', 'fade', 2150, 400]],
+      end: 2600,
+    },
+    strip: [
+      { svg: `<path d="M4 40 H58 M12 40 V20 H24 V40 M36 40 V28 H48 V40"/><path d="M12 20 V10 H24 V20 M36 28 V18 H48 V28" stroke="${PERI}"/>`, value: '+ <i>c</i>', label: 'keeps the order', beat: 'add' },
+      { svg: `<path d="M4 40 H58 M12 40 V20 H24 V40 M36 40 V28 H48 V40"/><path d="M12 20 V10 H24 V20 M36 28 V18 H48 V28" stroke="${PERI}" stroke-dasharray="3 3"/>`, value: '− <i>c</i>', label: 'keeps the order', beat: 'subtract' },
+      { svg: `<path d="M4 40 H58 M12 40 V6 H24 V40 M36 40 V18 H48 V40"/><path d="M12 23 H24 M36 29 H48" stroke="${GRAY}" stroke-dasharray="3 3"/>`, value: '× <i>c</i>', label: 'only if <i>c</i> &gt; 0', beat: 'multiply-rule' },
+      { svg: `<path d="M4 40 H58 M12 40 V24 H24 V40 M36 40 V32 H48 V40"/><path d="M12 24 V8 H24 V24 M36 32 V24 H48 V32" stroke="${GRAY}" stroke-dasharray="3 3"/>`, value: '÷ <i>c</i>', label: 'only if <i>c</i> &gt; 0', beat: 'divide' },
+    ],
+    parts: [
+      { title: 'The bartender’s row', beat: 'bar', still: 'out-of-place' },
+      { title: 'Greater than, less than', beat: 'heights', still: 'both-ways' },
+      { title: 'The transitive property', beat: 'two-taller', still: 'transitive' },
+      { title: 'Exactly one of <, =, >', beat: 'bars', still: 'three' },
+      { title: 'Add or subtract the same', beat: 'add', still: 'add-two' },
+      { title: 'Multiply or divide by a positive', beat: 'times-two', still: 'multiply-rule' },
+      { title: 'The whole beats its part', beat: 'angles', still: 'whole-part' },
+      { title: 'Your turn: 7 = −4 + 11', beat: 'your-turn', still: 'your-turn-why' },
+    ],
+    guesses: [
+      { beat: 'out-of-place', q: 'Which customer is out of place?', opts: { k1: 'Customer 1 from the left', k2: 'Customer 2 from the left', k3: 'Customer 3 from the left', k4: 'Customer 4 (the little man)', k5: 'Customer 5 from the left' }, right: 'k4' },
+      { beat: 'two-taller', q: 'a > b and c > b: a vs. c', opts: { gt: 'a > c', lt: 'a < c', cant: 'Can’t tell' }, right: 'cant' },
+      { beat: 'chain', q: 'a > b and b > c: a vs. c', opts: { gt: 'a > c', lt: 'a < c', cant: 'Can’t tell' }, right: 'gt' },
+      { beat: 'add', q: 'Same block c on each bar: taller stack', opts: { ac: 'a + c', bc: 'b + c', same: 'Same height' }, right: 'ac' },
+      { beat: 'times-two', q: 'x > 4: how does 2x compare with 8?', opts: { gt: '2x > 8', lt: '2x < 8', cant: 'Can’t tell' }, right: 'gt' },
+      { beat: 'which-part', q: 'Why is ∡APC > ∡APB?', opts: { bpc: '∡BPC > 0', apb: '∡APB > 0', small: '∡APC < 180°' }, right: 'bpc' },
+      { beat: 'your-turn', q: 'Your turn: what 7 = −4 + 11 gives', opts: { neg: '7 > −4 only', eleven: '7 > 11 only', both: 'Both' }, right: 'neg', see: 'your-turn-why' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"bar":"data:image/jpeg;base64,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",
+"heights":"data:image/jpeg;base64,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",
+"two-taller":"data:image/jpeg;base64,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",
+"bars":"data:image/jpeg;base64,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",
+"add":"data:image/jpeg;base64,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",
+"times-two":"data:image/jpeg;base64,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",
+"angles":"data:image/jpeg;base64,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",
+"your-turn":"data:image/jpeg;base64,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"};
+
+</script>
+<script src="../../core/shared/3195b1a35c8a8d83.js"></script>
+<script src="../../turn.js" data-turn="lesson" defer></script>
+</body>
+</html>

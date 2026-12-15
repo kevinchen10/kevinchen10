@@ -1,0 +1,1399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8z/mR148cafwnMplJlcp0D43CXJceb+3jsXfHxyGxw8=' 'sha256-BKx/f761B/z+vkuoU4RLrSWyEVOP/vAO2s5Fl1H8II0=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-TM+nosHhRf8VdM8pDq3kYoF4VHS7Dnrng5g862kjU/I=' 'sha256-XohCqTnrsXLy2nnlCxb4nZQ6iOnyGoX19ADjHBqf5q0=' 'sha256-MAgwZoQn91hLbTIty+PnixKy2MrWUxHTMJnep0EtnU0=' 'sha256-useXVktRow0B1Sod3BmumX0ds+ZSWWfZJ8NOKyDvT1U='; style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'sha256-S0nRW077BIh3Rv1ElxhpOIjdqUtm9vVnsUL7v3iB+Hc='; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>Sectors and Arcs</title>
+<link rel="stylesheet" href="../../core/shared/6126bf3eeff8a5b9.css">
+<script>try{var m=new URLSearchParams(location.search).get('mode');if(m==='teach'||m==='learn')document.documentElement.setAttribute('data-skip-chooser','')}catch(e){}</script>
+<style id="quantl-home-css">
+#quantl-home{position:absolute;top:10px;right:calc(var(--zone) + 8px);z-index:21;width:68px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0;
+  font-family:var(--text-serif);font-size:15px;letter-spacing:.02em;color:var(--muted);text-decoration:none;-webkit-tap-highlight-color:transparent}
+#quantl-home:hover{color:var(--text)}
+#quantl-home:focus-visible{outline:2px solid var(--text);outline-offset:0}
+#mode-label{right:calc(var(--zone) + 8px + 68px)}
+@media (max-width: 699px){#quantl-home{right:calc(var(--zone) + 4px)}#mode-label{right:calc(var(--zone) + 4px + 68px)}}
+</style>
+<link rel="stylesheet" href="../../turn.css">
+</head>
+<body>
+<div id="app" data-next-href="../15-1-lines-and-planes-in-space/" data-next-title="Lines and Planes in Space">
+  <a id="quantl-home" href="../../#/learn/geometry/14" aria-label="QuantL: back to the lessons">QuantL</a>
+  <main class="stage-wrap" id="stage-wrap">
+    <svg id="stage" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Lesson stage">
+      <g id="world"></g>
+      <g id="hud"></g>
+    </svg>
+    <div id="labels"></div>
+    <p id="direction" aria-live="polite"></p>
+    <p id="caption" aria-live="polite"></p>
+  </main>
+  <button id="back" class="zone" inert type="button" aria-label="Back" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 L7 12 L15 20"/></svg></button>
+  <button id="next" class="zone" inert type="button" aria-label="Continue" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 L17 12 L9 20"/></svg><span class="check"></span></button>
+  <div id="progress" aria-hidden="true"><i></i></div>
+  <button id="mode-label" type="button" hidden inert></button>
+  <section id="chooser" aria-label="Choose a mode">
+    <div class="chooser-in">
+      <h1>Sectors and Arcs</h1>
+      <div class="choices">
+        <button type="button" class="k" data-mode="teach"><span class="kl"><b>Teach</b><span>project it and click through with your class</span></span></button>
+        <button type="button" class="k" data-mode="learn"><span class="kl"><b>Learn</b><span>work through it on your own</span></span></button>
+      </div>
+      <a id="guide-link" href="guide.html">Teacher's guide</a>
+    </div>
+  </section>
+</div>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"In equal circles angles have the same ratio as the circumferences on which they stand, whether they stand at the centres or at the circumferences.","who":"Euclid (fl. c. 300 BCE)","source":"Elements, Book VI, Proposition 33 (Heath translation)","attributed":false,"ask":"If a central angle is 90°, what fraction of the circle’s circumference is its arc, and of its area is its sector?","answer":"One quarter of each, because 90° is 90/360 of the full turn. The arc and the sector both scale with the angle."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/b48274d8e9a84bc5.js"></script>
+<script src="../../core/shared/3c4adf7df4c25dd1.js"></script>
+<script>/* src/figures.js */
+// Line art and numbers for "Sectors and Arcs": the pizza and its slice, the live sector and the live arc, the number line of
+// the crust guess, the bulldog tied to the shed, and the line above a plane of the teaser. Everything here is plain data and
+// pure maths, so it also loads in Node for the tests; the drawings are new, stroke-only line art.
+// Colors, one per quantity for the whole lesson: the pizza, the crust ring, the shed, the dog, points and π white; a radius r
+// and the rope gold; a central angle and an arc's measure m lavender; a length around (the crust, the circumference c, an
+// arc's length ℓ) pink; an area α and a sector's region violet (periwinkle). Notes and counters gray.
+(function (root) {
+  const K = {
+    white: '#ffffff', muted: '#888888', gold: '#f0ac5f', lav: '#c08ce8', pink: '#ee8fc6', peri: '#8c93f5',
+    guess: '#ffff00', truth: '#58c4dd',
+  };
+  const F = { K };
+  const RAD = Math.PI / 180;
+  F.RAD = RAD;
+
+  // ---------------------------------------------------------------- the lesson's numbers
+  // a sector whose arc measures m° (radius r) has area (m/360)πr²; its arc has length (m/360)·2πr
+  F.sectorArea = (m, r) => (m / 360) * Math.PI * r * r;
+  F.arcLength = (m, r) => (m / 360) * 2 * Math.PI * r;
+  // the same, as a multiple of π (the coefficient the lesson writes in front of π)
+  F.sectorPi = (m, r) => (m / 360) * r * r;
+  F.arcPi = (m, r) => (m / 360) * 2 * r;
+  // a number to dp places, as a string, trailing zeros dropped ("168.75", "24", "75.4")
+  F.num = (x, dp = 2) => { const v = Math.round(x * 10 ** dp) / 10 ** dp; return String(Object.is(v, -0) ? 0 : v); };
+  F.fix = (x, dp) => (Math.round(x * 10 ** dp) / 10 ** dp).toFixed(dp);
+
+  // ---------------------------------------------------------------- the pizza
+  // radius 12 inches, drawn 3.6 world units (0.3 units per inch); the crust ring at 3.3; the slice runs from A at 60° to B
+  // at 120° and lifts 0.5 straight up (along its middle, 90°) when it is cut out
+  F.PIZZA = {
+    inches: 12, R: 3.6, crust: 3.3, a0: 60, a1: 120, pull: 0.5,
+    box: [-5, -4.6, 5, 4.6], boxNarrow: [-4.4, -4.4, 4.4, 4.8],
+  };
+  F.PIZZA.scale = F.PIZZA.R / F.PIZZA.inches;
+  F.PIZZA.m = F.PIZZA.a1 - F.PIZZA.a0;                                      // 60°
+  F.PIZZA.areaPi = F.PIZZA.inches ** 2;                                      // 144 (π in²)
+  F.PIZZA.slicePi = F.sectorPi(F.PIZZA.m, F.PIZZA.inches);                   // 24
+  F.PIZZA.restPi = F.sectorPi(360 - F.PIZZA.m, F.PIZZA.inches);              // 120
+  F.PIZZA.circPi = 2 * F.PIZZA.inches;                                       // 24 (π in)
+  F.PIZZA.crustPi = F.arcPi(F.PIZZA.m, F.PIZZA.inches);                      // 4
+  F.PIZZA.sliceArea = F.sectorArea(F.PIZZA.m, F.PIZZA.inches);               // ≈ 75.4
+  F.PIZZA.crustLen = F.arcLength(F.PIZZA.m, F.PIZZA.inches);                 // ≈ 12.57
+
+  // ---------------------------------------------------------------- the crust guess: a number line of inches under the pizza
+  F.CRUST = {
+    span: [0, 80], truth: F.PIZZA.crustLen, tol: 2, near: 5, tempting: 60,
+    line: { y: -4.75, at: -4, unit: 0.1 }, boxLine: [-5, -6.2, 5, 4.6],
+  };
+  F.CRUST.x = (v) => [F.CRUST.line.at + F.CRUST.line.unit * v, F.CRUST.line.y];
+
+  // ---------------------------------------------------------------- the live sector and the live arc
+  // edge OA stays at 60°; B goes around, so the arc measures m from 10° to 350° in steps of 5°.
+  // The live arc's radius runs from 4 to 12 inches in steps of 0.5 (A slides along its 60° radius).
+  F.LIVE = { a0: 60, mMin: 10, mMax: 350, snap: 5, rMin: 4, rMax: 12, rSnap: 0.5 };
+  // the gray counter sits well under the circle, so B's name never lands on it when B is near the bottom; the box reaches it
+  F.LIVE.countY = -F.PIZZA.R - 1.4;
+  F.LIVE.box = [-5, -5.4, 5, 4.6];
+  F.LIVE.boxNarrow = [-4.4, -5.4, 4.4, 4.8];
+  // the arc measure for a pointer at heading h (degrees), kept off the closed wedge around A and continuous with prev:
+  // a heading in that wedge sticks to the end the slice was nearer
+  F.LIVE.mFrom = (h, prev) => {
+    const L = F.LIVE;
+    let m = (((h - L.a0) % 360) + 360) % 360;
+    m = Math.round(m / L.snap) * L.snap;
+    if (m < L.mMin || m > L.mMax) m = prev > 180 ? L.mMax : L.mMin;
+    return m;
+  };
+  F.LIVE.rFrom = (d) => {
+    const L = F.LIVE, inches = d / F.PIZZA.scale;
+    return Math.min(L.rMax, Math.max(L.rMin, Math.round(inches / L.rSnap) * L.rSnap));
+  };
+
+  // ---------------------------------------------------------------- the bulldog and the shed (1 foot = 1 unit)
+  // the shed fills x 0…12, y 0…10; the rope (15 ft) is tied at its corner T = (0, 0); the dog rests at the rope's end, 225°
+  F.DOG = { shed: [12, 10], rope: 15, T: [0, 0], rest: 225, box: [-16.5, -16.5, 16.5, 16.5], near: [-14, -14, 14, 12] };
+  // what the dog can reach: three sectors (center, radius, from, to); their arcs measure 270°, 90° and 90°
+  F.DOG.parts = [
+    { id: 'big', c: [0, 0], r: 15, d0: 90, d1: 360 },
+    { id: 'long', c: [12, 0], r: 3, d0: 0, d1: 90 },
+    { id: 'wide', c: [0, 10], r: 5, d0: 0, d1: 90 },
+  ];
+  F.DOG.parts.forEach((p) => { p.m = p.d1 - p.d0; p.pi = F.sectorPi(p.m, p.r); });
+  F.DOG.totalPi = F.DOG.parts.reduce((s, p) => s + p.pi, 0);              // 177.25
+  F.DOG.total = F.DOG.totalPi * Math.PI;                                    // ≈ 556.8
+  F.DOG.answer = Math.round(F.DOG.total);                                   // 557
+  F.DOG.bigOnly = Math.round(F.DOG.parts[0].pi * Math.PI);                  // 530, the tempting three quarters
+  F.DOG.whole = Math.round(Math.PI * F.DOG.rope ** 2);                      // 707, the whole circle
+
+  // ---------------------------------------------------------------- the teaser: a line above a plane
+  F.TEASER = {
+    plane: [[-4, -2.6], [2.6, -2.6], [4.2, -0.6], [-2.4, -0.6]],
+    line: [[-4, 1.6], [4, 2.2]],
+    box: [-5, -3.6, 5, 3.6], note: [0, -2.95],
+    note_text: 'Our sketch stands in for a detail of M. C. Escher’s print “Ascending and Descending”',
+  };
+
+  // ---------------------------------------------------------------- helpers
+  // points on a circle, counterclockwise from deg0 to deg1
+  F.arcPts = (c, r, deg0, deg1, k = 96) => Array.from({ length: k + 1 }, (_, i) => {
+    const a = (deg0 + (deg1 - deg0) * i / k) * RAD;
+    return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)];
+  });
+  F.polar = (c, r, deg) => [c[0] + r * Math.cos(deg * RAD), c[1] + r * Math.sin(deg * RAD)];
+  // a sector as a closed outline: the center, then the arc
+  F.sectorPts = (c, r, deg0, deg1, k) => [c, ...F.arcPts(c, r, deg0, deg1, k || Math.max(8, Math.ceil(Math.abs(deg1 - deg0) / 3)))];
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = F;
+  else root.FIG = F;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* src/lesson.js */
+// "Sectors and Arcs": the opening quote, then the beats, written for someone meeting the topic for the first time: every
+// figure is on screen before it is named or asked about, one idea per beat, and a reason after each reveal.
+// Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
+// beats reuse; the first real beat (pizza) resets it, and every new picture starts from a cleared stage, so replaying the
+// beats up to any step rebuilds the same picture. The explores keep what the learner did in ctx.store.
+// Colors (figures.js): the pizza, the shed, the dog, points and π white; a radius r and the rope gold; a central angle and an
+// arc's measure m lavender; the crust, the circumference c and an arc's length ℓ pink; an area α and a sector violet. The
+// learner's guess is yellow and the truth blue; green and red only mean right and wrong. Captions take the colors of what
+// they name (tint), never more than three tinted symbols.
+(function (root) {
+  const { Label, Text, PathMob, Dot, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, Wait, TransformMatchingTex } = E;
+  const FIG = root.FIG, K = FIG.K;
+  const { PIZZA: P, CRUST, LIVE, DOG, TEASER } = FIG;
+  const O = [0, 0];
+  const pbox = (ctx) => (ctx.narrow ? P.boxNarrow : P.box);
+  // the live figures reach lower: their counter sits under the circle, clear of B's name at the bottom
+  const lbox = (ctx) => (ctx.narrow ? LIVE.boxNarrow : LIVE.box);
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const live = (m) => m && m.scene;
+  const flat = (ms) => [ms].flat(Infinity).filter(live);
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+    ctx.scene.clear();
+    reset();
+  }
+  const fadeAll = (ms, runTime = 0.5) => { const l = [...new Set(flat(ms))]; return l.length ? FadeOut(l, { runTime }) : Wait(0); };
+  const pad = (ctx) => (ctx.narrow ? 10 : 20);
+  const frameNow = (ctx, region, i) => ctx.frameNow(region, { insets: i || {}, pad: pad(ctx) });
+  const frame = (ctx, region, i, runTime = 0.8) => ctx.frame(region, { insets: i || {}, pad: pad(ctx), runTime });
+  const merge = (...ins) => { const o = {}; for (const i of ins) for (const k in (i || {})) o[k] = (o[k] || 0) + i[k]; return o; };
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const since = (ctx, before) => ctx.scene.mobs.filter((m) => !before.has(m));
+  const small = (ctx) => (ctx.narrow ? 12 : 15);
+  const lw = (ctx) => (ctx.narrow ? 1.6 : 2);
+  const seg = (p, q, o = {}) => new PathMob([p, q], Object.assign({ stroke: K.white, width: 2, z: 7, cap: 'round' }, o));
+  const poly = (pts, o = {}) => new PathMob(pts, Object.assign({ closed: true, stroke: K.white, width: 2, z: 6, join: 'miter' }, o));
+  const open = (pts, o = {}) => new PathMob(pts, Object.assign({ stroke: K.white, width: 2, z: 6, join: 'round', cap: 'round' }, o));
+  const label = (ctx, s, at, color = K.white, o = {}) => new Label(s, Object.assign({ at, size: o.size || (ctx.narrow ? 15 : 18), color, z: 16 }, o));
+  const words = (ctx, s, at, color = K.muted, o = {}) => Text(s, Object.assign({ at, size: o.size || small(ctx), color, z: 16 }, o));
+  const say = (ctx, learn, teach) => { try { ctx.say(learn, teach); } catch (e) { /* the beat changed */ } };
+  const tc = (color, tex) => `\\textcolor{${color}}{${tex}}`;
+  const fill = (pts, o = {}) => poly(pts, Object.assign({ stroke: 'none', width: 0, fill: K.peri, fillOpacity: 0.35, z: 3 }, o));
+  const circle = (c, r, o = {}) => poly(FIG.arcPts(c, r, 0, 360, 128).slice(0, -1), Object.assign({ join: 'round', z: 5 }, o));
+  // tweens a number held in obj[key]; the end value is set exactly by finish (instant replays land there too)
+  const tween = (obj, key, to, runTime = 0.8, rateFunc) => {
+    let from;
+    return new E.Anim(Object.assign({ runTime }, rateFunc ? { rateFunc } : {}), {
+      begin: () => { from = obj[key]; }, update: (a) => { obj[key] = from + (to - from) * a; }, finish: () => { obj[key] = to; },
+    });
+  };
+  // an instant step inside a Succession
+  const step = (fn) => new E.Anim({ runTime: 0.01 }, { begin: fn, finish: fn });
+  // after an explore, Continue moves on to the next beat
+  async function leave(ctx) {
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+
+  // ---------------------------------------------------------------- caption colors (on top of LESSON.tint)
+  let TINTED = new Set();
+  function tints(ctx, list) {
+    const keep = new Set(list.map(([p]) => p));
+    const off = [...TINTED].filter((p) => !keep.has(p)).map((p) => [p, null]);
+    TINTED = keep;
+    ctx.tint([...off, ...list]);
+  }
+
+  // ---------------------------------------------------------------- equations, cards
+  // the equation stack: beside the figure on a wide stage, on top on a narrow one
+  const eqsAt = (ctx, o = {}) => CH8.eqs(ctx.scene, {
+    place: ctx.narrow ? 'top' : (o.place || 'right'),
+    width: ctx.narrow ? Math.min(330, (ctx.size.w - 100) / ctx.uiScale) : (o.width || 300), size: ctx.narrow ? 16 : 19,
+  });
+  // a card: left of the figure on a wide stage (the equations are on the right), at the bottom on a narrow one
+  const cardAt = (ctx, title, text, o = {}) => CH8.card(ctx.scene, {
+    title, text, place: ctx.narrow ? 'bottom' : (o.place || 'left'), width: ctx.narrow ? undefined : (o.width || 280),
+  });
+  // morph a line of the stack, with symbols that may fly in from other lines (ids) or from figure labels
+  function morphX(q, id, tex, o = {}) {
+    const from = q.line(id);
+    q.morph(id, tex);
+    const to = q.line(id);
+    const extra = [...(o.ids || []).map((i) => q.line(i)), ...(o.labels || [])];
+    return TransformMatchingTex(from, to, { extra, key: o.key || [], runTime: o.runTime ?? 1.2 });
+  }
+  const G12 = tc(K.gold, '12');
+  const SIXTH = '\\tfrac{1}{6}';
+  const SHARE = '\\tfrac{60}{360}';
+
+  // ---------------------------------------------------------- a draggable white dot (the live sector and the live arc)
+  // at() is where the dot is; move(p) takes the pointer's world point; nudge(s) steps it by s for the arrow keys.
+  function handle(ctx, { at, move, nudge, label: aria, id }) {
+    const sc = ctx.scene, w = W.base();
+    const ring = new Dot(at(), { r: 14, style: { fill: 'none', stroke: K.white, width: 1.5, opacity: 0 }, z: 41 });
+    const dot = new Dot(at(), { r: 8, style: { fill: K.white, stroke: 'none' }, z: 42 });
+    const hit = new Dot(at(), { r: 26, style: { fill: '#000000', fillOpacity: 0, stroke: 'none' }, hit: 'all', z: 43,
+      attrs: { tabindex: 0, role: 'slider', 'aria-label': aria, 'data-handle': id } });
+    for (const m of [ring, dot, hit]) m.addUpdater((mm) => { mm.p = at(); });
+    w.mobs = [ring, dot, hit];
+    sc.add(...w.mobs);
+    const changed = () => { w.draft = true; sc.requestRender(); w.emit(); };
+    W.draggable(hit.el, { move: (e) => { if (w.locked) return; move(sc.cam.toWorld(W.local(sc, e))); changed(); } });
+    hit.el.addEventListener('keydown', (e) => {
+      if (w.locked) return;
+      let s = 0;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') s = 1; else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') s = -1; else return;
+      e.preventDefault(); e.stopPropagation();
+      nudge(s * (e.shiftKey ? 5 : 1));
+      changed();
+    });
+    hit.el.addEventListener('focus', () => ring.set({ opacity: 1 }));
+    hit.el.addEventListener('blur', () => ring.set({ opacity: 0 }));
+    w.lock = () => { w.locked = true; hit.set({ hit: false }); hit.el.setAttribute('tabindex', -1); ring.set({ opacity: 0 }); };
+    w.show = () => FadeIn([dot], { runTime: 0.4 });
+    return w;
+  }
+
+  // ================================================================== the pizza
+  // The whole pizza (rim and crust ring) until it is cut; then two pieces, the slice (A at 60° to B at 120°) and the rest.
+  // st.off lifts the slice straight up; everything on the slice (its radii, its angle mark, A and B) rides with it.
+  function pizzaFig(ctx) {
+    const st = (S.pst = { off: 0 });
+    const k = ctx.uiScale, w = lw(ctx);
+    const up = (p) => [p[0], p[1] + st.off];
+    const ride = (m, pts) => { m.addUpdater((mm) => { mm.pts = pts.map(up); }); return m; };
+    const f = { st };
+    f.rim = circle(O, P.R, { width: w, z: 5 });
+    f.ring = circle(O, P.crust, { width: 1.3, z: 5 });
+    const sPts = FIG.sectorPts(O, P.R, P.a0, P.a1), rPts = FIG.sectorPts(O, P.R, P.a1, P.a0 + 360);
+    const sRing = FIG.arcPts(O, P.crust, P.a0, P.a1, 24), rRing = FIG.arcPts(O, P.crust, P.a1, P.a0 + 360, 120);
+    f.sliceOut = ride(poly(sPts, { width: w, z: 6, join: 'round' }), sPts);
+    f.sliceRing = ride(open(sRing, { width: 1.3, z: 6 }), sRing);
+    f.restOut = poly(rPts, { width: w, z: 6, join: 'round' });
+    f.restRing = open(rRing, { width: 1.3, z: 6 });
+    const A = FIG.polar(O, P.R, P.a0), B = FIG.polar(O, P.R, P.a1);
+    f.oa = ride(seg(O, A, { stroke: K.gold, width: 2.5, z: 8 }), [O, A]);
+    f.ob = ride(seg(O, B, { stroke: K.gold, width: 2.5, z: 8 }), [O, B]);
+    const angPts = FIG.arcPts(O, 0.7, P.a0, P.a1, 24);
+    f.ang = ride(open(angPts, { stroke: K.lav, width: 2.5, z: 8 }), angPts);
+    f.angLab = label(ctx, '60^\\circ', () => up(FIG.polar(O, 1.75, 90)), K.lav, { size: ctx.narrow ? 14 : 16 });
+    // the radius of the hook, along 0°, inside the rest of the pizza
+    f.rad = seg(O, [P.R, 0], { stroke: K.gold, width: 2.5, z: 9 });
+    f.radLab = label(ctx, '12\\text{ in}', [2.45, 0], K.gold, { size: ctx.narrow ? 14 : 17, dy: -13 * k });
+    f.center = new Dot(O, { r: 4, style: { fill: K.white, stroke: 'none' }, z: 10 });
+    f.nameO = label(ctx, 'O', O, K.white, { size: ctx.narrow ? 16 : 19, dx: -13 * k, dy: 14 * k });
+    f.nameA = label(ctx, 'A', () => up(FIG.polar(O, P.R + 0.42, P.a0)), K.white, { size: ctx.narrow ? 16 : 19 });
+    f.nameB = label(ctx, 'B', () => up(FIG.polar(O, P.R + 0.42, P.a1)), K.white, { size: ctx.narrow ? 16 : 19 });
+    f.names = [f.nameO, f.nameA, f.nameB];
+    // areas, violet; the slice's arc as a measure (lavender) and as a length (pink); the whole crust pink
+    f.sliceFill = ride(fill(sPts), sPts);
+    f.restFill = fill(rPts);
+    const arcAB = FIG.arcPts(O, P.R, P.a0, P.a1, 32);
+    // the measure's arc runs just inside the rim, so the pink crust on the rim stays visible beside it
+    const arcIn = FIG.arcPts(O, P.R - 0.14, P.a0, P.a1, 32);
+    f.arcM = ride(open(arcIn, { stroke: K.lav, width: 3.5, z: 9 }), arcIn);
+    f.mLab = label(ctx, 'm\\overgroup{AB} = 60^\\circ', () => up([0, P.R + 0.78]), K.lav, { size: ctx.narrow ? 15 : 18 });
+    f.crust = ride(open(arcAB, { stroke: K.pink, width: 4.5, z: 9 }), arcAB);
+    f.rimPink = circle(O, P.R, { stroke: K.pink, width: 4, z: 8 });
+    const major = FIG.arcPts(O, P.R, P.a1, P.a0 + 360, 120);
+    f.arcRest = open(major, { stroke: K.lav, width: 4.5, z: 9 });
+    // wide enough that O's name sits inside it and the lifted slice's own 60° mark stays apart from it
+    f.angRest = open(FIG.arcPts(O, 1.4, P.a1, P.a0 + 360, 96), { stroke: K.lav, width: 2.5, z: 8 });
+    f.restLab = label(ctx, '300^\\circ', FIG.polar(O, 2.15, 300), K.lav, { size: ctx.narrow ? 14 : 16 });
+    // the whole pizza becomes its two pieces at once (no visible change), so the slice can move
+    f.cut = () => step(() => {
+      const sc = ctx.scene;
+      for (const m of [f.rim, f.ring]) if (m.scene) sc.remove(m);
+      for (const m of [f.restOut, f.restRing, f.sliceOut, f.sliceRing]) if (!m.scene) sc.add(m);
+    });
+    f.lift = (to = P.pull, rt = 0.9) => tween(st, 'off', to, rt);
+    return f;
+  }
+  // a new picture of the pizza, already cut, with its radii, angle mark and names (rest, crust and resolve start here)
+  function cutPizza(ctx) {
+    const f = (S.pz = pizzaFig(ctx));
+    return Succession([
+      AnimGroup([Create(f.restOut, { runTime: 1 }), Create(f.sliceOut, { runTime: 1 }), Create(f.restRing, { runTime: 1 }), Create(f.sliceRing, { runTime: 1 })]),
+      AnimGroup([Create(f.oa, { runTime: 0.4 }), Create(f.ob, { runTime: 0.4 }), Create(f.ang, { runTime: 0.4 }), Write(f.angLab, { runTime: 0.4 }),
+        Create(f.rad, { runTime: 0.4 }), Write(f.radLab, { runTime: 0.4 }), FadeIn(f.center, { runTime: 0.3 }), Write(f.names, { runTime: 0.5 })]),
+    ]);
+  }
+
+  beat('pizza', {
+    learn: 'Here is a large round pizza. Its radius, from the center to the edge of the crust, is 12 inches.',
+    teach: 'A round pizza with a radius of 12 inches.',
+    ask: 'What do we know about the pizza?',
+    answer: 'It is round, so its edge is a circle, and its radius, from the center to the edge, is 12 inches.',
+  }, async (ctx) => {
+    reset();
+    TINTED = new Set();
+    tints(ctx, [['12 inches', K.gold, 'text']]);
+    ctx.say();
+    frameNow(ctx, pbox(ctx));
+    const f = (S.pz = pizzaFig(ctx));
+    await ctx.play(Create(f.rim, { runTime: 1.2 }));
+    await ctx.play(Create(f.ring, { runTime: 0.9 }));
+    await ctx.play(AnimGroup([FadeIn(f.center, { runTime: 0.3 }), Create(f.rad, { runTime: 0.6 })]));
+    await ctx.play(Write(f.radLab, { runTime: 0.5 }));
+  });
+
+  beat('slice', {
+    learn: 'A slice is cut out. The angle at its tip sits at the pizza’s center, so it is a central angle, and it measures 60°.',
+    teach: 'One slice, with a central angle of 60°.',
+    ask: 'What is the angle at the tip of the slice?',
+    answer: 'A central angle of 60°: its vertex is the center of the pizza, and its sides are the two cuts, which are radii.',
+  }, async (ctx) => {
+    tints(ctx, [['60°', K.lav, 'text']]);
+    ctx.say();
+    const f = S.pz;
+    // the two cuts are radii, gold like the radius of the hook
+    await ctx.play(LaggedStart([Create(f.oa, { runTime: 0.6 }), Create(f.ob, { runTime: 0.6 })], { lagRatio: 0.5 }));
+    await ctx.play(f.cut());
+    await ctx.play(AnimGroup([Create(f.ang, { runTime: 0.6 }), Write(f.angLab, { runTime: 0.6 })]));
+    await ctx.play(f.lift());
+  });
+
+  // six slices like it fill the pizza: five copies turn into place around the center, each with its 60°
+  function copies(ctx) {
+    const k = [1, 2, 3, 4, 5];
+    return k.map((i) => {
+      const a = P.a0 + 60 * i, b = P.a1 + 60 * i;
+      return {
+        out: poly(FIG.sectorPts(O, P.R, a, b), { width: lw(ctx), z: 7, join: 'round' }),
+        ang: open(FIG.arcPts(O, 0.7, a, b, 24), { stroke: K.lav, width: 2.5, z: 8 }),
+        lab: label(ctx, '60^\\circ', FIG.polar(O, 1.75, (a + b) / 2), K.lav, { size: ctx.narrow ? 14 : 16 }),
+      };
+    });
+  }
+  const SLICE_SAY = {
+    sixth: 'Yes, $\\tfrac{1}{6}$. Six slices like it fill the pizza, since ${6 \\cdot 60^\\circ = 360^\\circ}$: the slice takes 60 of the 360 degrees around the center.',
+    sixtieth: '60 is the slice’s angle, but the pizza has 360°, not 60 equal parts. Six slices like it fill the pizza, so the slice is $\\tfrac{1}{6}$.',
+    third: 'Three such slices make only 180°, half the pizza. It takes six of them to fill all 360°, so the slice is $\\tfrac{1}{6}$.',
+  };
+  beat('slice-q', {
+    learn: 'How does the slice compare in size with the whole pizza? Tap a box below.',
+    teach: 'Tap the box with the slice’s share.',
+    ask: 'What part of the whole pizza is a slice whose central angle is 60°?',
+    answer: 'One sixth: six such slices fill the pizza, since 6 · 60° = 360°. The slice takes 60 of the 360 degrees around the center.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    const f = S.pz;
+    const before = new Set(ctx.scene.mobs);
+    const w = options(ctx, [{ id: 'sixtieth', text: '\\tfrac{1}{60}\\text{ of the pizza}', tex: true },
+      { id: 'sixth', text: '\\tfrac{1}{6}\\text{ of the pizza}', tex: true }, { id: 'third', text: '\\tfrac{1}{3}\\text{ of the pizza}', tex: true }], {});
+    await ctx.play(frame(ctx, pbox(ctx), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(AnimGroup([w.show(), Indicate([f.sliceOut], { scale: 1.05, runTime: 1 })]));
+    const g = await ctx.ask(w, { default: 'sixth' });
+    say(ctx, SLICE_SAY[g] || SLICE_SAY.sixth, '60° of 360°: one sixth.');
+    await ctx.play(w.reveal('sixth'));
+    S.opts = since(ctx, before);
+    // the slice goes back in, and five more like it fill the pizza
+    await ctx.play(f.lift(0, 0.7));
+    const c = (S.copies = copies(ctx));
+    await ctx.play(LaggedStart(c.map((x) => AnimGroup([Create(x.out, { runTime: 0.5 }), Create(x.ang, { runTime: 0.5 }), Write(x.lab, { runTime: 0.5 })])), { lagRatio: 0.6 }));
+    const q = (S.eq = eqsAt(ctx));
+    q.add('six', `6 \\cdot 60^\\circ = 360^\\circ`, { color: K.muted });
+    await ctx.play(frame(ctx, pbox(ctx), merge(q.inset(), { bottom: w.inset().bottom }), 0.5));
+    await ctx.play(q.show(['six']));
+    await ctx.wait(1);
+  });
+
+  beat('sector', {
+    learn: 'A piece like the slice is a *sector*: the region cut off by one arc of a circle, here arc AB, and the radii to its two ends, OA and OB.',
+    teach: 'Sector: one arc and the radii to its ends.',
+    ask: 'What is a sector of a circle?',
+    answer: 'The region cut off by one arc of a circle and the radii to that arc’s two ends: the slice is cut off by the arc AB and the radii OA and OB.',
+  }, async (ctx) => {
+    tints(ctx, [['sector', K.peri, 'text']]);
+    ctx.say();
+    const f = S.pz;
+    await ctx.play(fadeAll([...S.opts, ...S.copies.flatMap((x) => [x.out, x.ang, x.lab])], 0.5));
+    S.opts = S.copies = null;
+    const card = (S.card = cardAt(ctx, 'Sector', 'A *sector* is the region cut off by one arc of a circle and the radii to that arc’s two ends.'));
+    await ctx.play(frame(ctx, pbox(ctx), merge(S.eq.inset(), card.inset()), 0.6));
+    await ctx.play(AnimGroup([FadeIn(f.sliceFill, { runTime: 0.8 }), Write(f.names, { runTime: 0.6 })]));
+    await ctx.play(card.show());
+  });
+
+  beat('arc-m', {
+    learn: 'The slice’s arc AB measures 60° too: an arc’s degree measure is the measure of its central angle. We write $m\\overgroup{AB} = 60^\\circ$.',
+    teach: 'The arc’s measure: $m\\overgroup{AB} = 60^\\circ$.',
+    ask: 'What is the degree measure of the slice’s arc AB, and why?',
+    answer: '60°: an arc’s degree measure is the measure of its central angle, here ∠AOB = 60°. We write m⌒AB = 60°.',
+  }, async (ctx) => {
+    tints(ctx, [['60°', K.lav, 'text']]);
+    ctx.say();
+    const f = S.pz;
+    await ctx.play(fadeAll(S.card.mobs, 0.4));
+    S.card = null;
+    await ctx.play(frame(ctx, pbox(ctx), S.eq.inset(), 0.5));
+    await ctx.play(Create(f.arcM, { runTime: 0.8 }));
+    await ctx.play(Write(f.mLab, { runTime: 0.7 }));
+  });
+
+  beat('pizza-area', {
+    learn: 'Now areas, shown in violet. By the Circle Area Theorem, the whole pizza has area ${\\pi r^2 = \\pi(12)^2 = 144\\pi}$ square inches.',
+    teach: 'The whole pizza: $144\\pi$ square inches.',
+    ask: 'What is the area of the whole pizza?',
+    answer: 'By the Circle Area Theorem, α = πr² = π(12)² = 144π square inches (about 452.4).',
+  }, async (ctx) => {
+    tints(ctx, [['12', K.gold, 'tex']]);
+    ctx.say();
+    const f = S.pz, q = S.eq;
+    await ctx.play(FadeIn(f.restFill, { runTime: 0.8 }));
+    q.add('pizza', '\\alpha = \\pi r^2');
+    await ctx.play(frame(ctx, pbox(ctx), q.inset(), 0.4));
+    await ctx.play(q.show(['pizza']));
+    await ctx.wait(0.3);
+    // r fades, and the gold 12 flies in from the radius
+    await ctx.play(morphX(q, 'pizza', `\\alpha = \\pi(${G12})^2 = 144\\pi`, { labels: [f.radLab], key: [['r', null]] }));
+  });
+
+  beat('slice-area', {
+    learn: 'The slice is $\\tfrac{1}{6}$ of the pizza, so its area is $\\tfrac{1}{6}$ of $144\\pi$: $24\\pi$ square inches, about 75.4.',
+    teach: 'The slice: $24\\pi$ square inches.',
+    ask: 'What is the area of the slice?',
+    answer: 'One sixth of the pizza’s 144π square inches: 24π square inches, about 75.4.',
+  }, async (ctx) => {
+    ctx.say();
+    const f = S.pz, q = S.eq;
+    await ctx.play(FadeOut(f.restFill, { runTime: 0.6 }));
+    q.add('slice', `\\alpha = ${SIXTH} \\cdot`);
+    q.add('sliceV', '= 24\\pi \\approx 75.4');
+    await ctx.play(frame(ctx, pbox(ctx), q.inset(), 0.4));
+    await ctx.play(q.show(['slice']));
+    await ctx.wait(0.3);
+    // 144π flies down from the line of the whole pizza; the product is worked out on the next line
+    await ctx.play(morphX(q, 'slice', `\\alpha = ${SIXTH} \\cdot 144\\pi`, { ids: ['pizza'] }));
+    await ctx.play(q.show(['sliceV']));
+  });
+
+  beat('fraction', {
+    learn: 'Where did $\\tfrac{1}{6}$ come from? From the arc: 60 of the 360 degrees around the center. So $\\tfrac{1}{6}$ is $\\tfrac{60}{360}$, the arc’s share.',
+    teach: '$\\tfrac{1}{6} = \\tfrac{60}{360}$: the arc’s share of 360°.',
+    ask: 'Why is the slice one sixth of the pizza?',
+    answer: 'Its arc measures 60 of the 360 degrees around the center, and 60/360 = 1/6. So the slice’s area is (60/360) · 144π.',
+  }, async (ctx) => {
+    ctx.say();
+    const f = S.pz, q = S.eq;
+    await ctx.play(AnimGroup([Indicate(f.mLab, { scale: 1.15, runTime: 0.9 }), Indicate(q.line('six'), { scale: 1.1, runTime: 0.9 })]));
+    // ⅙ fades; 60 flies in from the arc's label and 360 from the line above
+    await ctx.play(morphX(q, 'slice', `\\alpha = ${SHARE} \\cdot 144\\pi`,
+      { ids: ['six'], labels: [f.mLab], key: [[SIXTH, null], [null, SHARE]], runTime: 1.3 }));
+  });
+
+  // ================================================================== the live sector
+  function liveSector(ctx) {
+    const L = (S.live = { m: P.m });
+    const k = ctx.uiScale, w = lw(ctx);
+    const head = () => LIVE.a0 + L.m;
+    const f = { L };
+    f.rim = circle(O, P.R, { width: w, z: 5 });
+    f.ring = circle(O, P.crust, { width: 1.3, z: 5 });
+    f.fill = fill(FIG.sectorPts(O, P.R, LIVE.a0, head()));
+    f.fill.addUpdater((m) => { m.pts = FIG.sectorPts(O, P.R, LIVE.a0, head()); });
+    const A = FIG.polar(O, P.R, LIVE.a0);
+    f.oa = seg(O, A, { stroke: K.gold, width: 2.5, z: 8 });
+    f.ob = seg(O, FIG.polar(O, P.R, head()), { stroke: K.gold, width: 2.5, z: 8 });
+    f.ob.addUpdater((m) => { m.pts = [O, FIG.polar(O, P.R, head())]; });
+    f.ang = open(FIG.arcPts(O, 0.7, LIVE.a0, head(), 48), { stroke: K.lav, width: 2.5, z: 8 });
+    f.ang.addUpdater((m) => { m.pts = FIG.arcPts(O, 0.7, LIVE.a0, head(), 48); });
+    f.angLab = label(ctx, `${L.m}^\\circ`, () => FIG.polar(O, L.m < 40 ? 2.2 : 1.75, LIVE.a0 + L.m / 2), K.lav, { size: ctx.narrow ? 14 : 16 });
+    f.angLab.addUpdater((m) => { const s = `${Math.round(L.m)}^\\circ`; if (m.content !== s && m.setContent) m.setContent(s); });
+    f.center = new Dot(O, { r: 4, style: { fill: K.white, stroke: 'none' }, z: 10 });
+    const big = ctx.narrow ? 16 : 19;
+    // O's name sits opposite the middle of the sector, so a wide angle mark never runs through it
+    f.nameO = label(ctx, 'O', () => FIG.polar(O, 0.5, LIVE.a0 + L.m / 2 + 180), K.white, { size: big });
+    f.nameA = label(ctx, 'A', FIG.polar(O, P.R + 0.5, LIVE.a0), K.white, { size: big });
+    f.nameB = label(ctx, 'B', () => FIG.polar(O, P.R + 0.6, head()), K.white, { size: big });
+    f.mobs = () => [f.rim, f.ring, f.fill, f.oa, f.ob, f.ang, f.angLab, f.center, f.nameO, f.nameA, f.nameB];
+    f.show = () => Succession([
+      AnimGroup([Create(f.rim, { runTime: 0.8 }), Create(f.ring, { runTime: 0.8 })]),
+      AnimGroup([FadeIn(f.center, { runTime: 0.3 }), Create(f.oa, { runTime: 0.5 }), Create(f.ob, { runTime: 0.5 }), Write([f.nameO, f.nameA, f.nameB], { runTime: 0.5 })]),
+      AnimGroup([FadeIn(f.fill, { runTime: 0.6 }), Create(f.ang, { runTime: 0.5 }), Write(f.angLab, { runTime: 0.5 })]),
+    ]);
+    return f;
+  }
+  const sectorRows = (L) => [
+    { id: 'm', label: 'm', value: () => L.m, unit: '°', color: K.lav },
+    { id: 'share', label: `\\tfrac{${tc(K.lav, 'm')}}{360}`, value: () => L.m / 360, dp: 3, color: K.white },
+    { id: 'area', text: () => `area $= ${FIG.num(FIG.sectorPi(L.m, P.inches))}\\pi$ in²`, color: K.peri },
+  ];
+  const ANY_DONE = 'Whatever its arc measures, the sector is $\\tfrac{m}{360}$ of the pizza, so its area is $\\tfrac{m}{360}$ of $144\\pi$.';
+  const ANY_DONE_T = 'A sector takes $\\tfrac{m}{360}$ of the area.';
+  beat('any-angle', {
+    learn: 'Drag the white dot B around the pizza to change the slice. Make it thinner, then bigger than half. Watch $m$, its arc’s measure.',
+    teach: 'Drag the white dot B around the pizza.',
+    ask: 'What share of the pizza does a sector take when its arc measures m°?',
+    answer: 'm/360: a thinner slice takes less, one past half more than 1/2. Its area is m/360 of the pizza’s 144π square inches (24π at 60°, 40π at 100°).',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    const st = ctx.store;
+    const f = (S.sec = liveSector(ctx)), L = f.L;
+    const rd = (S.read = CH7.readout(ctx.scene, sectorRows(L)));
+    S.count = words(ctx, 'slices tried: 0 of 2', [0, LIVE.countY], K.muted, { size: ctx.narrow ? 13 : 15 });
+    frameNow(ctx, lbox(ctx), rd.inset());
+    await ctx.play(f.show());
+    const hd = (S.hd = handle(ctx, {
+      id: 'B', label: 'Point B: drag it around the pizza to change the slice',
+      at: () => FIG.polar(O, P.R, LIVE.a0 + L.m),
+      move: (p) => { if (Math.hypot(p[0], p[1]) < 0.3) return; L.m = LIVE.mFrom(Math.atan2(p[1], p[0]) / FIG.RAD, L.m); },
+      nudge: (s) => { L.m = Math.min(LIVE.mMax, Math.max(LIVE.mMin, L.m + s * LIVE.snap)); },
+    }));
+    await ctx.play(AnimGroup([rd.show(), hd.show(), Write(S.count, { runTime: 0.5 })]));
+    const count = () => S.count.setContent(`slices tried: ${(st.thin ? 1 : 0) + (st.wide ? 1 : 0)} of 2`);
+    if (ctx.rebuilding) {
+      st.thin = st.wide = true;
+      L.m = st.m ?? 240;
+      count();
+      hd.lock();
+      say(ctx, ANY_DONE, ANY_DONE_T);
+      return;
+    }
+    hd.on(() => {
+      st.m = L.m;
+      if (L.m < P.m) st.thin = true;
+      if (L.m > 180) st.wide = true;
+      const before = S.count.content;
+      count();
+      if (st.thin && st.wide && before !== S.count.content) say(ctx, ANY_DONE, ANY_DONE_T);
+      ctx.poke();
+    });
+    await ctx.explore({ done: () => !!(st.thin && st.wide) });
+    hd.lock();
+    await leave(ctx);
+  });
+
+  beat('sector-theorem', {
+    learn: 'The *Sector Area Theorem*: a sector whose arc measures $m^\\circ$ has area $\\tfrac{m}{360}\\pi r^2$. The slice showed why: its share of 360° is its share of the area.',
+    teach: 'Sector Area Theorem: $\\tfrac{m}{360}\\pi r^2$.',
+    ask: 'What does the Sector Area Theorem say?',
+    answer: 'A sector whose arc measures m° has area (m/360)πr²: its arc is m/360 of the 360° around the center, so the sector is m/360 of the circle’s area πr².',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeAll([S.count, ...S.hd.mobs], 0.4));
+    S.count = S.hd = null;
+    const card = (S.card = cardAt(ctx, 'Sector Area Theorem', 'A sector whose arc measures $m^\\circ$ has area $\\tfrac{m}{360}\\pi r^2$.'));
+    await ctx.play(frame(ctx, pbox(ctx), merge(S.read.inset(), card.inset()), 0.6));
+    await ctx.play(AnimGroup([card.show(), tween(S.sec.L, 'm', P.m, 1)]));
+  });
+
+  // ================================================================== the rest of the pizza
+  beat('rest', {
+    learn: 'The rest is a sector too: the same radii OA and OB, with the major arc between them, ${360^\\circ - 60^\\circ = 300^\\circ}$.',
+    teach: 'The rest: a sector with a 300° arc.',
+    ask: 'Why is the rest of the pizza a sector, and what does its arc measure?',
+    answer: 'It is cut off by one arc, the major arc from B around to A, and the radii OA and OB to that arc’s ends. A major arc measures 360° minus its minor arc: 360° − 60° = 300°.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, [['300^\\circ', K.lav, 'tex']]);
+    ctx.say();
+    frameNow(ctx, pbox(ctx));
+    await ctx.play(cutPizza(ctx));
+    const f = S.pz;
+    await ctx.play(f.lift());
+    await ctx.play(FadeIn(f.restFill, { runTime: 0.7 }));
+    await ctx.play(AnimGroup([Create(f.arcRest, { runTime: 1.2 }), Create(f.angRest, { runTime: 1.2 })]));
+    await ctx.play(Write(f.restLab, { runTime: 0.5 }));
+  });
+
+  const REST_SAY = {
+    a120: 'Yes, $120\\pi$. The rest takes 300 of the 360 degrees, $\\tfrac{300}{360} = \\tfrac{5}{6}$ of $144\\pi$. It checks: ${144\\pi - 24\\pi = 120\\pi}$.',
+    a300: '300 is the arc’s measure in degrees, not an area. The rest is $\\tfrac{300}{360} = \\tfrac{5}{6}$ of the pizza: $\\tfrac{5}{6}(144\\pi) = 120\\pi$.',
+    a144: '$144\\pi$ is the whole pizza. Take the slice away: ${144\\pi - 24\\pi = 120\\pi}$, which is $\\tfrac{300}{360}$ of $144\\pi$.',
+  };
+  beat('rest-q', {
+    learn: 'How large is the rest of the pizza, in square inches? Tap a box below.',
+    teach: 'Tap the box with the area of the rest.',
+    ask: 'How large is the rest of the pizza, the sector whose arc measures 300°?',
+    answer: '120π square inches: (300/360)π(12)² = (5/6)(144π) = 120π. It checks: the whole pizza minus the slice, 144π − 24π = 120π.',
+  }, async (ctx) => {
+    ctx.say();
+    const f = S.pz;
+    const before = new Set(ctx.scene.mobs);
+    const w = options(ctx, [{ id: 'a300', text: '300\\pi\\text{ in}^2', tex: true }, { id: 'a120', text: '120\\pi\\text{ in}^2', tex: true },
+      { id: 'a144', text: '144\\pi\\text{ in}^2', tex: true }], {});
+    await ctx.play(frame(ctx, pbox(ctx), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(AnimGroup([w.show(), Indicate(f.restFill, { scale: 1.03, runTime: 1 })]));
+    const g = await ctx.ask(w, { default: 'a120' });
+    say(ctx, REST_SAY[g] || REST_SAY.a120, 'The rest: $120\\pi$ square inches.');
+    await ctx.play(w.reveal('a120'));
+    S.opts = since(ctx, before);
+    const q = (S.eq = eqsAt(ctx));
+    q.add('rest', '\\alpha = \\tfrac{m}{360}\\pi r^2');
+    q.add('restV', '= \\tfrac{5}{6}(144\\pi) = 120\\pi');
+    q.add('check', '144\\pi - 24\\pi = 120\\pi', { color: K.muted });
+    await ctx.play(frame(ctx, pbox(ctx), merge(q.inset(), { bottom: w.inset().bottom }), 0.5));
+    await ctx.play(q.show(['rest']));
+    await ctx.wait(0.3);
+    // m and r fade; 300 flies in from the arc's label, and 12 comes in gold
+    await ctx.play(morphX(q, 'rest', `\\alpha = \\tfrac{${tc(K.lav, '300')}}{360}\\pi(${G12})^2`, { labels: [f.restLab], key: [['m', null], ['r', null]] }));
+    await ctx.play(q.show(['restV']));
+    await ctx.play(q.show(['check']));
+  });
+
+  // ================================================================== the crust
+  beat('crust', {
+    learn: 'Now the slice’s crust: its arc AB. We already know the arc’s measure, 60°. But how long is the crust, in inches?',
+    teach: 'The crust: arc AB, which measures 60°.',
+    ask: 'What do we know about the slice’s crust, and what do we not know yet?',
+    answer: 'It is the arc AB, and its degree measure is 60°, like its central angle. Its length in inches is not known yet.',
+  }, async (ctx) => {
+    ctx.say();
+    const f = S.pz;
+    await ctx.play(fadeAll([...S.opts, ...S.eq.mobs, f.restFill, f.arcRest, f.angRest, f.restLab], 0.5));
+    S.opts = S.eq = null;
+    await ctx.play(AnimGroup([f.lift(0, 0.8), frame(ctx, pbox(ctx), {}, 0.6)]));
+    await ctx.play(AnimGroup([Create(f.arcM, { runTime: 0.6 }), Write(f.mLab, { runTime: 0.6 })]));
+    await ctx.wait(0.3);
+    await ctx.play(Create(f.crust, { runTime: 1 }));
+  });
+
+  // the number line of inches, under the pizza
+  function inchLine(ctx) {
+    const before = new Set(ctx.scene.mobs);
+    const nl = NL.line(ctx.scene, { y: CRUST.line.y, at: CRUST.line.at, unit: CRUST.line.unit, span: CRUST.span, arrows: false,
+      ticks: { every: 10, label: 20 }, id: 'in' });
+    // the unit: past the line's end on a wide stage; on a phone that spot is under the Continue zone, so it goes under the numbers
+    const unit = ctx.narrow
+      ? words(ctx, 'inches', [CRUST.x(40)[0], CRUST.line.y], K.muted, { size: small(ctx), dy: 34 * ctx.uiScale })
+      : words(ctx, 'inches', CRUST.x(CRUST.span[1]), K.muted, { size: small(ctx), align: 'left', dx: 12 * ctx.uiScale });
+    return { nl, unit, show: () => AnimGroup([nl.show(), Write(unit, { runTime: 0.5 })]), mobs: () => [...since(ctx, before), unit] };
+  }
+  const CRUST_SAY = {
+    right: 'Close: about 12.57 inches. The crust is $\\tfrac{1}{6}$ of the way around the pizza; the next steps show the numbers.',
+    near: '60 is the arc’s measure in degrees, not its length in inches. The crust is $\\tfrac{1}{6}$ of the way around: about 12.57 inches.',
+    other: 'The crust is about 12.57 inches: $\\tfrac{1}{6}$ of the way around the pizza. The next steps show where that comes from.',
+  };
+  beat('crust-q', {
+    learn: 'Guess how many inches of crust the slice gets: slide the gray dot along the number line below the pizza.',
+    teach: 'Slide the gray dot to your guess in inches.',
+    ask: 'About how many inches of crust does the slice get?',
+    answer: 'About 12.57 inches: the crust is one sixth of the way around the pizza (the next steps work it out: 4π inches).',
+  }, async (ctx) => {
+    ctx.say();
+    const f = S.pz;
+    S.line = inchLine(ctx);
+    await ctx.play(frame(ctx, CRUST.boxLine, {}, 0.8));
+    await ctx.play(S.line.show());
+    const w = (S.mark = S.line.nl.marker({ id: 'crust', range: CRUST.span, snap: 0.5, start: 0, label: 'Your guess in inches: slide along the line' }));
+    const g = await ctx.ask(w, { default: 12.5 });
+    const d = Math.abs(g - CRUST.truth);
+    const key = d <= CRUST.tol ? 'right' : Math.abs(g - CRUST.tempting) <= CRUST.near ? 'near' : 'other';
+    say(ctx, CRUST_SAY[key], 'The crust: about 12.57 inches.');
+    await ctx.play(Indicate(f.crust, { scale: 1.05, runTime: 0.9 }));
+    await ctx.play(w.reveal(CRUST.truth, { tol: CRUST.tol, label: '12.57' }));
+    await ctx.wait(1);
+  });
+
+  beat('circumference', {
+    learn: 'All the way around, the crust is the pizza’s circumference. By the Circumference Theorem, $c = 2\\pi r = 2\\pi(12) = 24\\pi$ inches.',
+    teach: 'Around the pizza: $c = 24\\pi$ inches.',
+    ask: 'How long is the crust all the way around the pizza?',
+    answer: 'It is the circumference: c = 2πr = 2π(12) = 24π inches (about 75.4), by the Circumference Theorem.',
+  }, async (ctx) => {
+    ctx.say();
+    const f = S.pz;
+    await ctx.play(fadeAll([...S.line.mobs(), ...S.mark.mobs, f.mLab, f.arcM], 0.5));
+    S.line = S.mark = null;
+    const q = (S.eq = eqsAt(ctx));
+    q.add('c', 'c = 2\\pi r');
+    await ctx.play(frame(ctx, pbox(ctx), q.inset(), 0.7));
+    await ctx.play(Create(f.rimPink, { runTime: 1.4 }));
+    await ctx.play(q.show(['c']));
+    await ctx.wait(0.3);
+    // r fades, and the gold 12 flies in from the radius
+    await ctx.play(morphX(q, 'c', `c = 2\\pi(${G12}) = 24\\pi`, { labels: [f.radLab], key: [['r', null]] }));
+  });
+
+  beat('crust-a', {
+    learn: 'The slice’s arc is $\\tfrac{60}{360}$ of the circle, so its crust is $\\tfrac{60}{360}$ of $24\\pi$: $4\\pi$ inches, about 12.57.',
+    teach: 'The slice’s crust: $4\\pi$ inches.',
+    ask: 'How long is the slice’s crust?',
+    answer: 'Its arc is 60/360 = 1/6 of the circle, so the crust is 1/6 of the circumference 24π: 4π inches, about 12.57.',
+  }, async (ctx) => {
+    ctx.say();
+    const f = S.pz, q = S.eq;
+    await ctx.play(FadeOut(f.rimPink, { runTime: 0.6 }));
+    q.add('crust', `\\text{crust} = ${SHARE} \\cdot`);
+    q.add('crustV', '= 4\\pi \\approx 12.57\\text{ in}');
+    await ctx.play(frame(ctx, pbox(ctx), q.inset(), 0.4));
+    await ctx.play(q.show(['crust']));
+    await ctx.wait(0.3);
+    // 24π flies down from the circumference; the product is worked out on the next line
+    await ctx.play(morphX(q, 'crust', `\\text{crust} = ${SHARE} \\cdot 24\\pi`, { ids: ['c'] }));
+    await ctx.play(q.show(['crustV']));
+  });
+
+  beat('m-vs-l', {
+    learn: 'So arc AB has two numbers: its measure, $m\\overgroup{AB} = 60^\\circ$, and its length, $\\ell\\overgroup{AB} = 4\\pi$ inches. $\\ell$ stands for length.',
+    teach: 'Measure $m$: degrees. Length $\\ell$: inches.',
+    ask: 'What are the two numbers of arc AB, and how are they written?',
+    answer: 'Its degree measure, m⌒AB = 60°, and its length, ℓ⌒AB = 4π inches. ℓ names an arc’s length the way m names its measure.',
+  }, async (ctx) => {
+    ctx.say();
+    const f = S.pz;
+    await ctx.play(fadeAll(S.eq.mobs, 0.5));
+    const q = (S.eq = eqsAt(ctx));
+    q.add('m', 'm\\overgroup{AB} = 60^\\circ');
+    q.add('l', '\\ell\\overgroup{AB} = 4\\pi\\text{ in}');
+    await ctx.play(frame(ctx, pbox(ctx), q.inset(), 0.5));
+    await ctx.play(AnimGroup([Create(f.arcM, { runTime: 0.7 }), q.show(['m'])]));
+    await ctx.play(AnimGroup([Indicate(f.crust, { scale: 1.05, runTime: 0.8 }), q.show(['l'])]));
+  });
+
+  // ================================================================== the live arc: its angle and its radius
+  function liveArc(ctx) {
+    const L = (S.arcL = { m: P.m, r: P.inches });
+    const k = ctx.uiScale, w = lw(ctx);
+    const R = () => L.r * P.scale, head = () => LIVE.a0 + L.m;
+    const f = { L, R, head };
+    f.circ = circle(O, R(), { stroke: K.muted, width: 1.3, dash: '5 6', z: 4 });
+    f.circ.addUpdater((m) => { m.pts = FIG.arcPts(O, R(), 0, 360, 128).slice(0, -1); });
+    f.arc = open(FIG.arcPts(O, R(), LIVE.a0, head(), 64), { stroke: K.pink, width: 4.5, z: 9 });
+    f.arc.addUpdater((m) => { m.pts = FIG.arcPts(O, R(), LIVE.a0, head(), 64); });
+    f.oa = seg(O, FIG.polar(O, R(), LIVE.a0), { stroke: K.gold, width: 2.5, z: 8 });
+    f.oa.addUpdater((m) => { m.pts = [O, FIG.polar(O, R(), LIVE.a0)]; });
+    f.ob = seg(O, FIG.polar(O, R(), head()), { stroke: K.gold, width: 2.5, z: 8 });
+    f.ob.addUpdater((m) => { m.pts = [O, FIG.polar(O, R(), head())]; });
+    f.ang = open(FIG.arcPts(O, 0.55, LIVE.a0, head(), 48), { stroke: K.lav, width: 2.5, z: 8 });
+    f.ang.addUpdater((m) => { m.pts = FIG.arcPts(O, 0.55, LIVE.a0, head(), 48); });
+    f.center = new Dot(O, { r: 4, style: { fill: K.white, stroke: 'none' }, z: 10 });
+    const big = ctx.narrow ? 16 : 19;
+    f.nameO = label(ctx, 'O', () => FIG.polar(O, 0.5, LIVE.a0 + L.m / 2 + 180), K.white, { size: big });
+    f.nameA = label(ctx, 'A', () => FIG.polar(O, R() + 0.6, LIVE.a0), K.white, { size: big });
+    f.nameB = label(ctx, 'B', () => FIG.polar(O, R() + 0.65, head()), K.white, { size: big });
+    f.mobs = () => [f.circ, f.arc, f.oa, f.ob, f.ang, f.center, f.nameO, f.nameA, f.nameB];
+    f.show = () => Succession([
+      Create(f.circ, { runTime: 0.8 }),
+      AnimGroup([FadeIn(f.center, { runTime: 0.3 }), Create(f.oa, { runTime: 0.5 }), Create(f.ob, { runTime: 0.5 }), Create(f.ang, { runTime: 0.5 }),
+        Write([f.nameO, f.nameA, f.nameB], { runTime: 0.5 })]),
+      Create(f.arc, { runTime: 0.8 }),
+    ]);
+    return f;
+  }
+  const arcRows = (L) => [
+    { id: 'm', label: 'm', value: () => L.m, unit: '°', color: K.lav },
+    { id: 'r', label: 'r', value: () => L.r, unit: 'in', dp: 1, color: K.gold },
+    { id: 'l', label: '\\ell', value: () => FIG.arcLength(L.m, L.r), unit: 'in', dp: 2, color: K.pink },
+  ];
+  const ARC_DONE = 'A wider angle or a bigger radius makes the arc longer. But its measure $m$ depends on the angle alone.';
+  const ARC_DONE_T = '$\\ell$ grows with both; $m$ with the angle only.';
+  beat('arc-drag', {
+    learn: 'Two white dots: B turns the central angle, A changes the radius. Drag both. Which numbers change, $m$ or $\\ell$?',
+    teach: 'Drag the white dots A and B.',
+    ask: 'When the angle or the radius of an arc changes, which change: its measure m, its length ℓ, or both?',
+    answer: 'Turning B changes both m and ℓ; sliding A (the radius) changes only ℓ. The length depends on the angle and the radius; the measure on the angle alone.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    const st = ctx.store;
+    const f = (S.arc = liveArc(ctx)), L = f.L;
+    const rd = (S.read = CH7.readout(ctx.scene, arcRows(L)));
+    S.count = words(ctx, 'dots moved: 0 of 2', [0, LIVE.countY], K.muted, { size: ctx.narrow ? 13 : 15 });
+    frameNow(ctx, lbox(ctx), rd.inset());
+    await ctx.play(f.show());
+    const hb = (S.hb = handle(ctx, {
+      id: 'B', label: 'Point B: drag it around to change the arc’s angle',
+      at: () => FIG.polar(O, f.R(), f.head()),
+      move: (p) => { if (Math.hypot(p[0], p[1]) < 0.3) return; L.m = LIVE.mFrom(Math.atan2(p[1], p[0]) / FIG.RAD, L.m); },
+      nudge: (s) => { L.m = Math.min(LIVE.mMax, Math.max(LIVE.mMin, L.m + s * LIVE.snap)); },
+    }));
+    const ha = (S.ha = handle(ctx, {
+      id: 'A', label: 'Point A: drag it along its radius to change the radius',
+      at: () => FIG.polar(O, f.R(), LIVE.a0),
+      // the pointer's distance along the 60° radius
+      move: (p) => { const u = FIG.polar(O, 1, LIVE.a0); L.r = LIVE.rFrom(p[0] * u[0] + p[1] * u[1]); },
+      nudge: (s) => { L.r = Math.min(LIVE.rMax, Math.max(LIVE.rMin, L.r + s * LIVE.rSnap)); },
+    }));
+    await ctx.play(AnimGroup([rd.show(), hb.show(), ha.show(), Write(S.count, { runTime: 0.5 })]));
+    const count = () => S.count.setContent(`dots moved: ${(st.movedB ? 1 : 0) + (st.movedA ? 1 : 0)} of 2`);
+    if (ctx.rebuilding) {
+      st.movedA = st.movedB = true;
+      L.m = st.m ?? 150;
+      L.r = st.r ?? 6;
+      count();
+      hb.lock(); ha.lock();
+      say(ctx, ARC_DONE, ARC_DONE_T);
+      return;
+    }
+    const moved = () => {
+      st.m = L.m; st.r = L.r;
+      if (L.m !== P.m) st.movedB = true;
+      if (L.r !== P.inches) st.movedA = true;
+      const before = S.count.content;
+      count();
+      if (st.movedA && st.movedB && before !== S.count.content) say(ctx, ARC_DONE, ARC_DONE_T);
+      ctx.poke();
+    };
+    hb.on(moved);
+    ha.on(moved);
+    await ctx.explore({ done: () => !!(st.movedA && st.movedB) });
+    hb.lock(); ha.lock();
+    await leave(ctx);
+  });
+
+  beat('arc-theorem', {
+    learn: 'This is the *Arc Length Theorem*: an arc’s length is its share of the circumference, $\\ell = \\tfrac{m}{360} \\cdot 2\\pi r$.',
+    teach: 'Arc Length Theorem: $\\ell = \\tfrac{m}{360} \\cdot 2\\pi r$.',
+    ask: 'What does the Arc Length Theorem say?',
+    answer: 'An arc that measures m° has length ℓ = (m/360) · 2πr: it is m/360 of the circle, so its length is m/360 of the circumference 2πr.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeAll([S.count, ...S.hb.mobs, ...S.ha.mobs], 0.4));
+    S.count = S.hb = S.ha = null;
+    const card = (S.card = cardAt(ctx, 'Arc Length Theorem', 'An arc that measures $m^\\circ$ has length $\\ell = \\tfrac{m}{360} \\cdot 2\\pi r$.'));
+    await ctx.play(frame(ctx, pbox(ctx), merge(S.read.inset(), card.inset()), 0.6));
+    await ctx.play(AnimGroup([card.show(), tween(S.arc.L, 'm', P.m, 1), tween(S.arc.L, 'r', P.inches, 1)]));
+  });
+
+  // ================================================================== the bulldog (your turn)
+  // our own small line-art bulldog, facing left, its collar at the rope's end; `at` is a function (it follows the rope), and
+  // `shift` the dog's offset from that end
+  function dogArt(ctx, at, shift) {
+    const s = 1.9;
+    const shape = [
+      { pts: FIG.arcPts([0.55, -0.15], 1, 0, 360, 40).map(([x, y]) => [0.55 + (x - 0.55) * 0.95, -0.15 + (y + 0.15) * 0.5]), closed: true }, // body
+      { pts: FIG.arcPts([-0.55, 0.35], 0.48, 0, 360, 32), closed: true },                                                                   // head
+      { pts: [[-0.82, 0.72], [-0.7, 1.0], [-0.52, 0.8]] },                                                                                   // ear
+      { pts: [[-1.0, 0.18], [-0.7, 0.1]] },                                                                                                  // jaw
+      { pts: [[-0.1, -0.5], [-0.1, -0.95]] }, { pts: [[0.25, -0.62], [0.25, -1.0]] },                                                       // legs
+      { pts: [[0.85, -0.62], [0.85, -1.0]] }, { pts: [[1.2, -0.5], [1.2, -0.95]] },
+      { pts: [[1.48, 0.0], [1.75, 0.3]] },                                                                                                   // tail
+    ];
+    return shape.map((p) => {
+      const local = p.pts.map(([x, y]) => [x * s, y * s]);
+      const m = new PathMob(local, { closed: !!p.closed, stroke: K.white, width: 1.5, z: 11, join: 'round', cap: 'round' });
+      m.addUpdater((mm) => { const c = at(), d = shift(); mm.pts = local.map(([x, y]) => [c[0] + x + d[0], c[1] + y + d[1]]); });
+      return m;
+    });
+  }
+  // where the rope runs: straight from the corner T, or bent around the shed's far corner (long) or top corner (wide)
+  function ropePts(R) {
+    const T = DOG.T, h = R.h;
+    if (R.mode === 'long') { const c = DOG.parts[1].c; return [T, c, FIG.polar(c, DOG.parts[1].r, h)]; }
+    if (R.mode === 'wide') { const c = DOG.parts[2].c; return [T, c, FIG.polar(c, DOG.parts[2].r, h)]; }
+    return [T, FIG.polar(T, DOG.rope, h)];
+  }
+  // where the dog sits beside the rope's end: as the rope comes round onto a wall of the shed, the dog stays outside it
+  // (right of the 12-foot wall's far end, above the 10-foot wall's top) instead of being drawn on the roof
+  function dogShift(R) {
+    const c01 = (x) => Math.min(1, Math.max(0, x));
+    if (R.mode === 'long') return [0.3 + 1.9 * c01(R.h / 90), -0.45];
+    if (R.mode === 'wide') { const t = 1 - c01(R.h / 30); return [0.3 + 0.6 * t, -0.45 + 2.4 * t]; }
+    return [0.3, -0.45];
+  }
+  function dogFig(ctx) {
+    const R = (S.rope = { mode: 'big', h: DOG.rest });
+    const cur = (S.cur = { big: 90, long: 0, wide: 90 });
+    const k = ctx.uiScale, w = lw(ctx);
+    const [sw, sh] = DOG.shed;
+    const f = { R, cur };
+    f.shedFill = poly([[0, 0], [sw, 0], [sw, sh], [0, sh]], { stroke: 'none', width: 0, fill: K.muted, fillOpacity: 0.2, z: 2 });
+    f.shed = poly([[0, 0], [sw, 0], [sw, sh], [0, sh]], { width: w, z: 6 });
+    f.shedLab = words(ctx, 'shed', [sw / 2, sh / 2], K.white, { size: ctx.narrow ? 13 : 16 });
+    f.lab12 = label(ctx, '12\\text{ ft}', [sw / 2, 0], K.white, { size: ctx.narrow ? 13 : 16, dy: 14 * k });
+    f.lab10 = label(ctx, '10\\text{ ft}', [0, sh / 2], K.white, { size: ctx.narrow ? 13 : 16, dx: -26 * k });
+    f.rope = open(ropePts(R), { stroke: K.gold, width: 2.5, z: 9 });
+    f.rope.addUpdater((m) => { m.pts = ropePts(R); });
+    f.knot = new Dot(DOG.T, { r: 4, style: { fill: K.gold, stroke: 'none' }, z: 10 });
+    // the gold "15 ft" stays where the rope first lay, inside the big sector, beside that radius, through the sum: the 15 in
+    // the equations links to it (beside the walls it would read as a length of the shed)
+    f.ropeLab = label(ctx, '15\\text{ ft}', FIG.polar(DOG.T, 8.2, DOG.rest + 16), K.gold, { size: ctx.narrow ? 13 : 16 });
+    f.dog = dogArt(ctx, () => { const p = ropePts(R); return p[p.length - 1]; }, () => dogShift(R));
+    // what the dog can reach, violet: each sector grows from its first edge as the rope sweeps it
+    const between = (p, a, b) => (Math.abs(b - a) < 0.01 ? [p.c, p.c, p.c] : FIG.sectorPts(p.c, p.r, Math.min(a, b), Math.max(a, b), 60));
+    f.fills = DOG.parts.map((p) => {
+      const first = p.id === 'wide' ? 90 : p.d0;
+      const m = fill(between(p, first, cur[p.id]), { fillOpacity: 0.3 });
+      m.addUpdater((mm) => { mm.pts = between(p, first, cur[p.id]); });
+      return m;
+    });
+    // their angles, lavender: 270° at T, the two 90° corners
+    f.angs = DOG.parts.map((p) => open(FIG.arcPts(p.c, p.id === 'big' ? 2.2 : 1.1, p.d0, p.d1, 48), { stroke: K.lav, width: 2.5, z: 8 }));
+    f.ang270 = label(ctx, '270^\\circ', FIG.polar(DOG.T, 4.4, 210), K.lav, { size: ctx.narrow ? 13 : 16 });
+    // the two 90° corners: each label up and to the right of its mark, inside its small sector
+    f.ang90 = [DOG.parts[1], DOG.parts[2]].map((p) => label(ctx, '90^\\circ', p.c, K.lav, { size: ctx.narrow ? 13 : 16, dx: 22 * k, dy: -22 * k }));
+    // 3 ft under the radius it labels (past the 12-foot wall, like "12 ft"), 5 ft past the arc above the top corner
+    f.lab3 = label(ctx, '3\\text{ ft}', [DOG.parts[1].c[0] + DOG.parts[1].r / 2, 0], K.gold, { size: ctx.narrow ? 13 : 16, dy: 14 * k });
+    f.lab5 = label(ctx, '5\\text{ ft}', FIG.polar(DOG.parts[2].c, 6.2, 55), K.gold, { size: ctx.narrow ? 13 : 16 });
+    f.show = () => Succession([
+      AnimGroup([FadeIn(f.shedFill, { runTime: 0.6 }), Create(f.shed, { runTime: 1 }), FadeIn(f.fills, { runTime: 0.1 })]),
+      AnimGroup([Write(f.shedLab, { runTime: 0.4 }), Write(f.lab12, { runTime: 0.5 }), Write(f.lab10, { runTime: 0.5 })]),
+      AnimGroup([FadeIn(f.knot, { runTime: 0.3 }), Create(f.rope, { runTime: 0.8 })]),
+      AnimGroup([LaggedStart(f.dog.map((m) => Create(m, { runTime: 0.4 })), { lagRatio: 0.15 }), Write(f.ropeLab, { runTime: 0.5 })]),
+    ]);
+    return f;
+  }
+  // the rope swings (mode, from heading h0 to h1); a sweep also grows that part's violet sector
+  const swing = (mode, h1, rt) => {
+    const R = S.rope;
+    let h0;
+    return new E.Anim({ runTime: rt }, { begin: () => { R.mode = mode; h0 = R.h; }, update: (a) => { R.mode = mode; R.h = h0 + (h1 - h0) * a; }, finish: () => { R.mode = mode; R.h = h1; } });
+  };
+  const sweep = (id, from, to, rt) => {
+    const R = S.rope, cur = S.cur;
+    return new E.Anim({ runTime: rt, rateFunc: E.rate.linear }, {
+      begin: () => { R.mode = id; cur[id] = from; R.h = from; },
+      update: (a) => { R.mode = id; cur[id] = from + (to - from) * a; R.h = cur[id]; },
+      finish: () => { R.mode = id; cur[id] = to; R.h = to; },
+    });
+  };
+  // the whole reach once the rope sweeps; before that, the shed, the rope and the dog
+  // the rope and the dog fade out, move (at the halfway point) and fade back in; ends in the moved state, also on a replay
+  const blink = (mobs, move, rt) => {
+    let moved = false;
+    const op = (v) => mobs.forEach((m) => m.set({ opacity: v }));
+    return new E.Anim({ runTime: rt }, {
+      begin: () => { moved = false; },
+      update: (a) => { if (a >= 0.5 && !moved) { moved = true; move(); } op(Math.abs(1 - 2 * a)); },
+      finish: () => { move(); op(1); },
+    });
+  };
+  const DOG_BOX = (ctx) => DOG.box;
+  const DOG_NEAR = DOG.near;
+
+  beat('bulldog', {
+    learn: 'Seen from above: Dilcue’s bulldog is tied by a 15-foot rope to a corner of a shed 12 feet by 10 feet.',
+    teach: 'A 15-foot rope tied at a shed’s corner.',
+    ask: 'What does the picture show?',
+    answer: 'A shed seen from above, 12 feet by 10 feet, and a bulldog on a 15-foot rope tied at one of its corners.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, [['15-foot', K.gold, 'text']]);
+    ctx.say();
+    frameNow(ctx, DOG_NEAR);
+    const f = (S.dog = dogFig(ctx));
+    await ctx.play(f.show());
+  });
+
+  const YT_SAY = {
+    a557: 'Yes, about 557 square feet. The big sector is only part of it: the rope can also bend around two corners of the shed.',
+    a530: '530 counts only three quarters of the circle with radius 15. But the rope can also bend around two corners of the shed.',
+    a707: '707 is the whole circle with radius 15, but the shed blocks a quarter of it. And the rope can bend around its corners.',
+  };
+  beat('your-turn', {
+    learn: 'Your turn. About how many square feet of ground can the dog reach, to the nearest square foot? Tap a box below.',
+    teach: 'Tap the box with the area in reach.',
+    ask: 'A bulldog on a 15-foot rope is tied at a corner of a 12-by-10-foot shed. About how much ground can it reach, to the nearest square foot?',
+    answer: 'About 557 square feet: a 270° sector of radius 15 (168.75π), plus two 90° sectors where the rope bends around the shed’s corners, radius 3 (2.25π) and radius 5 (6.25π); 177.25π ≈ 557.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    const f = S.dog;
+    const before = new Set(ctx.scene.mobs);
+    const w = options(ctx, [{ id: 'a530', text: 'About 530 ft²' }, { id: 'a557', text: 'About 557 ft²' }, { id: 'a707', text: 'About 707 ft²' }],
+      { markWrong: true });
+    await ctx.play(frame(ctx, DOG_NEAR, { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(AnimGroup([w.show(), Indicate(f.dog, { scale: 1.2, runTime: 1 })]));
+    const g = await ctx.ask(w, { default: 'a557' });
+    say(ctx, YT_SAY[g] || YT_SAY.a557, 'About 557 square feet.');
+    await ctx.play(w.reveal('a557'));
+    S.opts = since(ctx, before);
+    await ctx.wait(1.5); // time to read the reason; a quick second tap on Continue would count as a double click and be dropped
+  });
+
+  const big = DOG.parts[0], long = DOG.parts[1], wide = DOG.parts[2];
+  const partTex = (p) => `\\tfrac{${tc(K.lav, String(p.m))}}{360}\\pi(${tc(K.gold, String(p.r))})^2 = ${FIG.num(p.pi)}\\pi`;
+  beat('reach-big', {
+    learn: 'With the rope pulled straight, the dog sweeps three quarters of a circle with radius 15: a 270° sector. The shed blocks the rest.',
+    teach: 'Rope straight: a 270° sector, radius 15 feet.',
+    ask: 'What can the dog reach with the rope pulled straight from the corner?',
+    answer: 'A sector of radius 15 whose arc measures 270°: three quarters of the circle, since the shed fills the last quarter. Its area is (270/360)π(15)² = 168.75π.',
+  }, async (ctx) => {
+    tints(ctx, [['270°', K.lav, 'text'], ['15', K.gold, 'text']]);
+    ctx.say();
+    const f = S.dog;
+    await ctx.play(fadeAll(S.opts, 0.4));
+    S.opts = null;
+    const q = (S.eq = eqsAt(ctx));
+    q.add('big', partTex(big));
+    await ctx.play(frame(ctx, DOG_BOX(ctx), q.inset(), 0.6));
+    await ctx.play(swing('big', 90, 0.9));
+    await ctx.play(sweep('big', big.d0, big.d1, 2.6));
+    await ctx.play(AnimGroup([Create(f.angs[0], { runTime: 0.8 }), Write(f.ang270, { runTime: 0.6 })]));
+    await ctx.play(q.show(['big']));
+  });
+
+  beat('reach-corners', {
+    learn: 'Past the 12-foot wall, ${15 - 12 = 3}$ feet of rope swings a 90° sector; past the 10-foot wall, ${15 - 10 = 5}$ feet.',
+    teach: 'Two 90° sectors, radii 3 and 5 feet.',
+    ask: 'Where else can the dog reach, once the rope bends around a corner of the shed?',
+    answer: 'Past the far corner of the 12-foot wall, 15 − 12 = 3 feet of rope sweeps a 90° sector; past the corner of the 10-foot wall, 15 − 10 = 5 feet sweeps another. Areas (90/360)π(3)² = 2.25π and (90/360)π(5)² = 6.25π.',
+  }, async (ctx) => {
+    tints(ctx, [['3', K.gold, 'tex'], ['5', K.gold, 'tex'], ['90°', K.lav, 'text']]);
+    ctx.say();
+    const f = S.dog, q = S.eq;
+    q.add('long', partTex(long));
+    q.add('wide', partTex(wide));
+    await ctx.play(frame(ctx, DOG_BOX(ctx), q.inset(), 0.5));
+    // past the corner at the end of the 12-foot wall
+    await ctx.play(sweep('long', long.d0, long.d1, 1.3));
+    await ctx.play(AnimGroup([Create(f.angs[1], { runTime: 0.5 }), Write(f.ang90[0], { runTime: 0.5 }), Write(f.lab3, { runTime: 0.5 }), q.show(['long'])]));
+    // and past the corner at the end of the 10-foot wall
+    await ctx.play(blink([f.rope, ...f.dog], () => { S.rope.mode = 'wide'; S.rope.h = 90; }, 0.6));
+    await ctx.play(sweep('wide', 90, 0, 1.3));
+    await ctx.play(AnimGroup([Create(f.angs[2], { runTime: 0.5 }), Write(f.ang90[1], { runTime: 0.5 }), Write(f.lab5, { runTime: 0.5 }), q.show(['wide'])]));
+  });
+
+  beat('your-turn-sum', {
+    learn: 'Add the three sectors: $168.75\\pi + 2.25\\pi + 6.25\\pi = 177.25\\pi$, about 557 square feet.',
+    teach: 'Three sectors: about 557 square feet.',
+    ask: 'What is the total area the dog can reach?',
+    answer: '168.75π + 2.25π + 6.25π = 177.25π ≈ 556.8, about 557 square feet.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    const f = S.dog, q = S.eq;
+    q.add('sum', '\\alpha =');
+    q.add('total', `= ${FIG.num(DOG.totalPi)}\\pi \\approx ${DOG.answer}\\text{ ft}^2`);
+    await ctx.play(frame(ctx, DOG_BOX(ctx), q.inset(), 0.5));
+    // the rope and the dog have done their sweeping; the three regions are what count now
+    await ctx.play(fadeAll([f.rope, ...f.dog], 0.4));
+    await ctx.play(AnimGroup([q.show(['sum']), Indicate(f.fills, { scale: 1.02, runTime: 0.9 })]));
+    // the three areas fly down from their lines into one sum
+    await ctx.play(morphX(q, 'sum', `\\alpha = ${big.pi}\\pi + ${long.pi}\\pi + ${wide.pi}\\pi`, { ids: ['big', 'long', 'wide'], runTime: 1.4 }));
+    await ctx.play(q.show(['total']));
+  });
+
+  // ================================================================== the pizza again (hook resolved)
+  beat('resolve', {
+    learn: 'So the slice gets $\\tfrac{1}{6}$ of everything: $\\tfrac{1}{6}$ of the pizza’s area, $24\\pi$ square inches, and $\\tfrac{1}{6}$ of its crust, $4\\pi$ inches.',
+    teach: 'The slice: $\\tfrac{1}{6}$ of the area and of the crust.',
+    ask: 'How does the 60° slice compare with the whole pizza?',
+    answer: 'It is one sixth of it in every way: 24π ≈ 75.4 square inches of the 144π, and 4π ≈ 12.57 inches of the 24π inches of crust, because its arc is 60/360 = 1/6 of the circle.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    const q = (S.eq = eqsAt(ctx));
+    q.add('a', '\\alpha = 24\\pi \\approx 75.4\\text{ in}^2');
+    q.add('l', '\\ell\\overgroup{AB} = 4\\pi \\approx 12.57\\text{ in}');
+    q.add('note', '\\text{each } \\tfrac{1}{6} \\text{ of the whole pizza}', { color: K.muted });
+    frameNow(ctx, pbox(ctx), q.inset());
+    await ctx.play(cutPizza(ctx));
+    const f = S.pz;
+    await ctx.play(AnimGroup([FadeIn(f.sliceFill, { runTime: 0.7 }), q.show(['a'])]));
+    await ctx.play(AnimGroup([Create(f.crust, { runTime: 0.9 }), q.show(['l'])]));
+    await ctx.play(q.show(['note']));
+  });
+
+  // ================================================================== takeaway and teaser
+  const KEEP = [
+    'A *sector* is the region cut off by one arc of a circle and the radii to that arc’s two ends.',
+    'Sector Area Theorem: a sector whose arc measures $m^\\circ$ has area $\\tfrac{m}{360}\\pi r^2$.',
+    'Arc Length Theorem: that arc has length $\\ell = \\tfrac{m}{360} \\cdot 2\\pi r$. Its measure $m$ is in degrees; its length $\\ell$ in inches, feet or other units.',
+  ];
+  beat('takeaway', {
+    learn: 'Keep these: a sector or an arc of $m^\\circ$ is $\\tfrac{m}{360}$ of the whole circle, of its area or of its circumference.',
+    teach: 'Takeaway: the share $\\tfrac{m}{360}$.',
+    ask: 'What are the things to keep from this lesson?',
+    answer: 'A sector is cut off by one arc of a circle and the radii to that arc’s two ends; a sector whose arc measures m° has area (m/360)πr²; the arc has length ℓ = (m/360) · 2πr; m is in degrees, ℓ in units of length.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    // on a wide stage the list is larger and lower, so it fills the stage instead of sitting small at the top
+    S.keep = CH8.list(ctx.scene, KEEP, ctx.narrow ? { numbered: true, width: (ctx.size.w - 112) / ctx.uiScale }
+      : { numbered: true, width: 640, size: 21, top: 0.2 });
+    await ctx.play(S.keep.show({ lag: 0.6 }));
+  });
+
+  // a line with an arrowhead at each end
+  function arrowLine(ctx, p, q, o = {}) {
+    const d = [q[0] - p[0], q[1] - p[1]], L = Math.hypot(d[0], d[1]), u = [d[0] / L, d[1] / L], n = [-u[1], u[0]], s = 0.32;
+    const head = (tip, dir) => open([[tip[0] - dir[0] * s + n[0] * s * 0.6, tip[1] - dir[1] * s + n[1] * s * 0.6], tip,
+      [tip[0] - dir[0] * s - n[0] * s * 0.6, tip[1] - dir[1] * s - n[1] * s * 0.6]], { width: lw(ctx), z: 8 });
+    return { line: seg(p, q, { width: lw(ctx), z: 8 }), heads: [head(q, u), head(p, [-u[0], -u[1]])], ...o };
+  }
+  beat('teaser', {
+    learn: 'Next: geometry leaves the flat page. The flat shape is a plane, like the ground, and the line above never meets it. How else can they sit?',
+    teach: 'Next: lines and planes in space.',
+    ask: 'How can a line and a plane sit in space?',
+    answer: 'The next chapter answers it: a line can run above a plane and never meet it (like a railing above the ground), cross it, or stand perpendicular to it.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    // on a phone the note wraps to two lines and hangs lower, so the box reaches further down
+    frameNow(ctx, ctx.narrow ? [TEASER.box[0], TEASER.box[1] - 0.8, TEASER.box[2], TEASER.box[3]] : TEASER.box);
+    const plane = poly(TEASER.plane, { width: lw(ctx), z: 6 });
+    const a = arrowLine(ctx, TEASER.line[0], TEASER.line[1]);
+    const note = words(ctx, TEASER.note_text, TEASER.note, K.muted, { width: ctx.narrow ? 260 : null, size: ctx.narrow ? 12 : 14, valign: 'top' });
+    S.teaser = [plane, a.line, ...a.heads, note];
+    await ctx.play(Create(plane, { runTime: 1 }));
+    await ctx.play(AnimGroup([Create(a.line, { runTime: 0.9 }), ...a.heads.map((m) => Create(m, { runTime: 0.4 }))]));
+    await ctx.play(Write(note, { runTime: 0.8 }));
+  });
+
+  root.LESSON = {
+    title: 'Sectors and Arcs', beats,
+    tint: [['\\alpha', K.peri], ['α', K.peri, 'text'], ['r', K.gold, 'tex'], ['m', K.lav, 'tex'], ['\\ell', K.pink], ['ℓ', K.pink, 'text'],
+      ['c', K.pink, 'tex']],
+  };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the lesson's 12-inch pizza, already
+// cut: the white rim and crust ring, the gold radii (12 in) and the slice's lavender 60° angle, then gray radii that cut
+// the rest into five more slices like it (60/360 = 1/6). The slice fills violet (its area α) and its crust lights up pink
+// (its arc's length ℓ). On the right, the slice's share and its two answers, 24π and 4π. "m", "α" and "ℓ" fly into the key.
+(function () {
+  const C = [150, 165], R = 112, RING = 103;
+  const pt = (deg, r = R) => [+(C[0] + r * Math.cos(deg * Math.PI / 180)).toFixed(1), +(C[1] - r * Math.sin(deg * Math.PI / 180)).toFixed(1)];
+  const A = pt(60), B = pt(120), nA = pt(60, R + 17), nB = pt(120, R + 17);
+  const a0 = pt(60, 24), a1 = pt(120, 24), angL = pt(90, 48), nO = pt(210, 24);
+  const circ = (r) => `M${C[0]} ${C[1] - r} A${r} ${r} 0 1 0 ${C[0]} ${C[1] + r} A${r} ${r} 0 1 0 ${C[0]} ${C[1] - r}`;
+  const grid = [];
+  for (let x = 15; x <= 460; x += 20) grid.push(`M${x} 6 V294`);
+  for (let y = 12; y <= 292; y += 20) grid.push(`M10 ${y} H460`);
+  const GOLD = '#F0AC5F', PINK = '#EE8FC6', LAV = '#C08CE8', PERI = '#8C93F5', GRAY = '#888888';
+  const it = (t, color) => `<tspan fill="${color}" font-style="italic">${t}</tspan>`;
+  const m = '<span class="c-lav"><i>m</i></span>', r = '<span class="c-gold"><i>r</i></span>';
+  const al = '<span class="c-peri"><i>α</i></span>', ell = '<span class="c-pink">ℓ</span>';
+  const share = (top) => `<span class="s-frac"><span>${top}</span><span>360</span></span>`;
+  window.LESSON_SUMMARY = {
+    key: `<span style="white-space:nowrap"><span data-fly="alpha">${al}</span> = ${share(`<span data-fly="m">${m}</span>`)}π${r}<sup>2</sup></span> <span class="c-gray">and</span> <span style="white-space:nowrap"><span data-fly="ell">${ell}</span> = ${share(m)}· 2π${r}</span>`,
+    keep: [
+      `A <span class="c-peri">sector</span> is the region cut off by an arc and the two radii to its ends, like a slice of pizza. A slice whose central angle is <span class="c-lav">60°</span> takes 60 of the 360 degrees around the center, so it is <span class="c-lav">60</span>/360 = 1/6 of the pizza.`,
+      `Sector Area Theorem: ${al} = (${m}/360)π${r}². The pizza with radius <span class="c-gold">12</span> inches has area 144π, so the 60° slice has <span class="c-peri">24π ≈ 75.4</span> square inches and the 300° rest has <span class="c-peri">120π</span>.`,
+      `An arc has two numbers: its measure ${m} in degrees and its length ${ell} in inches or feet. Arc Length Theorem: ${ell} = (${m}/360) · 2π${r}, so the slice’s crust is 1/6 of 24π, <span class="c-pink">4π ≈ 12.57</span> inches. A bigger radius makes ${ell} longer but leaves ${m} the same.`,
+      `A dog on a 15-foot rope tied to a corner of a 12-by-10-foot shed reaches a 270° sector of radius 15, plus two 90° sectors where the rope bends around the shed’s corners (radius 3 and radius 5): 177.25π, about 557 square feet.`,
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<path data-a="grid" d="${grid.join('')}" stroke="#161616" stroke-width="1" fill="none"/>
+        <path data-a="fill" d="M${C} L${A} A${R} ${R} 0 0 0 ${B} Z" fill="${PERI}" fill-opacity="0.38" stroke="none"/>
+        <path data-a="rim" pathLength="1" d="${circ(R)}" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
+        <path data-a="ring" d="${circ(RING)}" stroke="#FFFFFF" stroke-width="1" fill="none"/>
+        <path data-a="div" pathLength="1" d="M${C} L${pt(180)}" stroke="${GRAY}" stroke-width="1.5" fill="none"/>
+        <path data-a="div" pathLength="1" d="M${C} L${pt(240)}" stroke="${GRAY}" stroke-width="1.5" fill="none"/>
+        <path data-a="div" pathLength="1" d="M${C} L${pt(300)}" stroke="${GRAY}" stroke-width="1.5" fill="none"/>
+        <path data-a="rad" pathLength="1" d="M${C} L${pt(0)}" stroke="${GOLD}" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <text data-a="radL" x="${C[0] + 72}" y="${C[1] - 8}" text-anchor="middle" fill="${GOLD}" font-size="14">12 in</text>
+        <path data-a="radii" pathLength="1" d="M${A} L${C} L${B}" stroke="${GOLD}" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+        <path data-a="ang" pathLength="1" d="M${a0} A24 24 0 0 0 ${a1}" stroke="${LAV}" stroke-width="2.5" fill="none"/>
+        <text data-a="angL" x="${angL[0]}" y="${angL[1] + 5}" text-anchor="middle" fill="${LAV}" font-size="14">60°</text>
+        <path data-a="crust" pathLength="1" d="M${A} A${R} ${R} 0 0 0 ${B}" stroke="${PINK}" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <circle data-a="O" cx="${C[0]}" cy="${C[1]}" r="4.5" fill="#FFFFFF"/>
+        <text data-a="names" x="${nO[0]}" y="${nO[1] + 5}" text-anchor="middle" fill="#FFFFFF" font-size="16" font-style="italic">O</text>
+        <text data-a="names" x="${nA[0] + 4}" y="${nA[1] + 4}" text-anchor="middle" fill="#FFFFFF" font-size="16" font-style="italic">A</text>
+        <text data-a="names" x="${nB[0] - 4}" y="${nB[1] + 4}" text-anchor="middle" fill="#FFFFFF" font-size="16" font-style="italic">B</text>
+        <text data-a="mL" x="${C[0]}" y="30" text-anchor="middle" fill="${LAV}" font-size="17"><tspan font-style="italic" data-fly-src="m">m</tspan> = 60°</text>
+        <text data-a="share" x="375" y="66" text-anchor="middle" fill="#FFFFFF" font-size="20"><tspan fill="${LAV}">60</tspan>/360 = 1/6</text>
+        <text data-a="shareN" x="375" y="88" text-anchor="middle" fill="${GRAY}" font-size="13">six slices fill the pizza</text>
+        <text data-a="aF" x="375" y="146" text-anchor="middle" fill="#FFFFFF" font-size="20"><tspan fill="${PERI}" font-style="italic" data-fly-src="alpha">α</tspan> = 24π in²</text>
+        <text data-a="aN" x="375" y="168" text-anchor="middle" fill="${GRAY}" font-size="13">1/6 of 144π ≈ 75.4</text>
+        <text data-a="lF" x="375" y="222" text-anchor="middle" fill="#FFFFFF" font-size="20"><tspan fill="${PINK}" data-fly-src="ell">ℓ</tspan> = 4π in</text>
+        <text data-a="lN" x="375" y="244" text-anchor="middle" fill="${GRAY}" font-size="13">1/6 of 24π ≈ 12.57</text>`,
+      steps: [['grid', 'fade', 0, 400], ['rim', 'draw', 100, 650], ['ring', 'fade', 500, 300], ['O', 'pop', 650, 250],
+        ['rad', 'draw', 700, 350], ['radL', 'fade', 950, 250], ['radii', 'draw', 1000, 450], ['ang', 'draw', 1300, 250], ['angL', 'fade', 1400, 250],
+        ['names', 'fade', 1300, 300], ['mL', 'fade', 1550, 300], ['div', 'draw', 1650, 400], ['share', 'fade', 1900, 300], ['shareN', 'fade', 2000, 250],
+        ['fill', 'fade', 2150, 400], ['aF', 'fade', 2250, 300], ['aN', 'fade', 2350, 250],
+        ['crust', 'draw', 2450, 400], ['lF', 'fade', 2600, 300], ['lN', 'fade', 2700, 250]],
+      end: 3000,
+    },
+    parts: [
+      { title: 'A 60° slice of pizza', beat: 'pizza', still: 'slice' },
+      { title: 'Sector, arc and its measure', beat: 'sector', still: 'arc-m' },
+      { title: 'The slice’s area: 60/360 of 144π', beat: 'pizza-area', still: 'fraction' },
+      { title: 'Any angle: the Sector Area Theorem', beat: 'any-angle', still: 'sector-theorem' },
+      { title: 'The rest of the pizza: 300°', beat: 'rest', still: 'rest-q' },
+      { title: 'The crust: 4π inches', beat: 'crust', still: 'crust-a' },
+      { title: 'Measure or length: ℓ = (m/360) · 2πr', beat: 'm-vs-l', still: 'arc-theorem' },
+      { title: 'Your turn: a dog tied to a shed', beat: 'bulldog', still: 'reach-corners' },
+    ],
+    guesses: [
+      { beat: 'slice-q', q: 'The 60° slice’s share of the pizza', opts: { sixtieth: '1/60 of the pizza', sixth: '1/6 of the pizza', third: '1/3 of the pizza' }, right: 'sixth' },
+      { beat: 'rest-q', q: 'Area of the rest of the pizza (300°)', opts: { a300: '300π in²', a120: '120π in²', a144: '144π in²' }, right: 'a120' },
+      { beat: 'your-turn', q: 'Your turn: ground the dog can reach', opts: { a530: 'About 530 ft²', a557: 'About 557 ft²', a707: 'About 707 ft²' }, right: 'a557', see: 'your-turn-sum' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"pizza":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCADGAeADASIAAhEBAxEB/8QAGwABAAMBAQEBAAAAAAAAAAAAAAECBQQDBgf/xAAXAQEBAQEAAAAAAAAAAAAAAAAAAQID/9oADAMBAAIQAxAAAAH83iYAAAAAAAAAAAAAAAAAAAAAAAAAAJgAFq2IiYAAAAAAAAAAAADSsZc7owo3hgtODNAAAAAAAAAAAAtWxETAAAAAAAAAAAA6fHViePQwpZg1EwO3sxt3Ny+bYyrKCgAAAAAAAAAFq2IiYAAAAAAAAAAHt47RHNXhNvk5tnGvn093TPA9/GO/r9cbGunpxu7eefx2sUAAAAAAAAAAWrYiJgAAAAAAAAAA1fLryjxA1smxpZf0PBnWbqV7zkybV1kDQ9eDVMQAAAAAAAAAC1bERMAAAAAAAAADv4NMrndvEAAaPvj7ub5eHZhAah7+ubx6PlNluDTzKAAAAAAAAAWrYiJgAAAAAAAAAaWbpnjxdvEAANTLH0Odns3QZ6XStljU98TtOnJ08zWQoAAAAAAABatiImAAAAAAAAABo5w7+DcyDyAAAAAA7+XXOTOAAAAAAAAABatiImAAAAAAAAAADV8eLXMZ2cYAAAAOwv7emQVAAAAAAAAAAtWxETAAAAAAAAAAA6eYbHL4aJjtPxOJegLlHb7Hl1M4tzAAAAAAAAAAAtWxETAAAAAAAAAAAAB3+uWNv0wBv+eINTy4AAAAAAAAAAAAAtWxETAAAAAAAAAAAAAAAAAAAAAAAAAAAAAtWxEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAsH//xAAqEAACAgAEBgICAgMAAAAAAAACAwEEABITUBARFCAhIyQwIjQFMTNggP/aAAgBAQABBQLdonlj+/8AXuXPHLlvA0jyZqi8Qy3GNe7jXu4llucZqjMFSPJudduhYsLWpvVHGJmZnhEzE9Uc4rrW1thuvY3EAJhiurXI0Fl7gSWUl1bBGBLPb1KN7c2XGoNfAMJ1e0A8+yqA8zYSa+oNjGbNhqjQ3bjia4NMVhhDZQ7TDPMSJJeKwYeeYiSLTDO9svdhZiwAibAbbV9K/wDCjjW+Qmx708K/oTZ+Ojjz1kWvcvbHB7nM1W8RKRKTDOVFoENFplBhnIpIuKWaTUh7trohB3YOZDtqGPNgEyusCXXtmPPtk5gLwQF3aqfgS8U+7Vkl6sivikIY7SHSZXlcD5p3PI7VX/Ub+t3fxxqC7eKiyzlqYy1MZamI6UZ515iZrzCxq6FzJ0+1VPyWfmn9weKdv8V7VQmIuiM6H3EM6F+Ym7tbiiLTAlTPsWEtYkom1tlf5FeffX+yPRXsfHr7YJSJMnNDVjl+pSxyrnLBFJFtqHlXZI5IJMMj6BTC4gc8PeVhm3qcaGQKrEtn2dNJYICCeAgRz00jhU+yRVXlrjezcl3GAHwm4FbYjQuzjQuxgltmPhKwy4ww/wCCv//EABwRAAEFAQEBAAAAAAAAAAAAAAEAEBEhQFFgcP/aAAgBAwEBPwHxJcaxxzzYbtCr2hFo2SpUqfoH/8QAIBEAAQIGAwEAAAAAAAAAAAAAAQARAhASIUBhQVFgcP/aAAgBAgEBPwHxI6mess2uhIXvmQjhRDjNKEnQL5bbTbVKp39A/8QAQBAAAQICAwoLCAEEAwAAAAAAAQIDABEEEiEiMTJBUFFSYXHRFCAjM0JDgZGhseEQEzBicpLB8FMkcIPCgIKy/9oACAEBAAY/AsrWf2YC3lJYQdO+dgiSGlvqzrNUdw3xNtlDI+gDxMW06X+WLKdP/LE3GUPD6AfERJba2FZ0GsO474K2VJfQNC+Noyoh2U6pvRXdcU9Xuk6xrMSbAaHyb4mbfbMWRJwB0fPviu04pmpdK1DUYW7KVY3spBCElSjeAgJfJdUbFBBsR24zDlEXzrN0jWP23jt0RHOvXTmoftsFLBLShYkLNi+3EYKFpKVC+DlANoE1GODUS0nDd0twiTN0v+TdAcB5ejWzzp9IS82JNu2yzHGOKp5wTbatlnOIQXCf6ik2zzJ9Yk9cr/k3xwal2EYDujvEFtYkoZP4I1a+5zp/13x7loz01aXp7EuJxeMGjg8jSLtknEf2yCDYREinHONUAC0mBRyeRo926RjP7ZCnFY/D2e5dMtBWj6RwR2x9vmj/AK7snKpZ6Fjf1ekVusd8E+vENF6eE1txjtgUkYWC5tz9vtNJOFgt7c/ZAovTw3duIdnErdY14p9ITSx07HPq9cms0Scg0LvbfV+6oKr2YZhxAoGRECkS5GkXLoHRV+2wQqqkaSlSnACaqhpJVOUGkS5Gj3LQPSV+2wVEzJ4gVfzjOIeok5h0XG2+n915MbrYINY7BbD76sJdnff4ymHDJt2yeicRgpUJP0awj5fSAlIm/SbAPl9YSw2ZttWT0jjPGYfThIs7r0OVcEmsNhtyXSV5mj4yH5hsaSifLjopabXGrh0aQxH8QulqscduGhojGfxxEoOOEKmZkygqmJevpDg0VA+cUZedoeEx+Ml0v6B/6EMbD58dIfVVZXNK9kH3bzvu0CqiSMUc699g3xzr32DfHOvfYN8TDzwP0DfAHv35C9c+sSNIfP8A19Yek47KzoDPtii1CSmob4+Y5LpKc7XkQYa1KUPL47utSR5xRk5mvMk5LQFYK7g9tkPNHCQa34Px2WhhLNb8CFhOCi4HZZkxFJ6t8TV5KgoOL4oQMcOUnq2BNPknJqqL0sNvbjHb+IrdNqw60/FrdN2wakwmi9LDc24h2fnJoUkyIgU1m/1qcx3GPetc2cWic3w/eu82MWkc0GmvX+qTnO4QVKMycnVk24iDeIzRwijXTJsWg21dR3xXYtzoxjf8Gu/ZmRjO6OEUm5ZFiECytqG+KyrMQAvAZsoV2zIwFMng7+jOSTsOKKlKaKHNICR7sccktLmyw90SUkpOv2ySkqOqOVWlvbae6KlFaK3NIiZ7sUFTx4Q/ozmkbTjiu4ZnKYQqTrY6C7R6R1lHP3pjkaY2sZq8vAxzTa+xBjmm0diBEnqY2gZq8/AR1lIP2J3wUJk02egiwev/AAL/AP/EACkQAQABAgMHBAMBAAAAAAAAAAERACExQVFAYXGBocHwIJGx0RAwUPH/2gAIAQEAAT8h/rIpUNKqVl9B/cNuFgFpWITbTayXMA/YX4rxCAzKE7zvvvWpvg/Wovk/eid5333rXkMBmUZcgL9hPjajarebyWdLU+Cbtgp2pBwWQ93WkSKc38yIUZlAOCyXu60NT4puWKHerebyGW0m0v4GAStLTbARroNC2+sTUq89DlZz9eDqFOeDwLuVLTbARrqNG2+n8DAITaDaPMWbuhUC2fGEjMPFz0qfIDjDDh748KXHh80/d0d1W1BAeQPRPxC5UiYn4tqCS8heg0uPF5p+7ob6nyC4Qx4e+PGoEs+GujIX/HLSvMXbmps5s4SwY1BCwAxN3xfhSoAcHNobnXHT8Q9K8HAZjuS1QWBHIserow1EI5UFcphZ4fENRsTAC+cETRhqIAzqSwJ5th0NQ9C8DAZBuC34NABi5tHe6Y61BC4Exd/xfjSQw47MbOQrdRObz5L8YqWS22FxzHj8J19ClsCt5bD3DWjrZH08jqP5OtkfXyOqUoLEieWx9109EoKxkpjkPH4RpRCt1EZHPkvxnZjZ58yVo7nLClg4NuQB7ehESpEyalKBvOiOcH2p7CsABvE4lPY1hAN5jCoSkZyonnL9qREqVcV9Fg4FtQsntUeZK1Nznhsw2YI+OyXQp/L1+9T0HX1ODQZPFM9y06652LLu6O6sNcdiS7uhvowaTB4rluD1P5ev3qeh6UEfHJDo7KbMt2Y5qXnHgHf1h6IjNGE4l3LWk9EwmjAcCznp6HQQstTDRFcWdanoBiMy47q846B7Ut2Z5tlRs+byOr1uCFZzcfcUBIIQIAylM59GTJkMBzMCioPcCbUhwnJNMpJOgAwLLE7KGzHe6+JpV88ld/33TyV2o7jXxNdlNmUaJOEXuqDKChpD3D2/fBVVQ1l7D70o0wcInZspswwyWafRkzVse8vMrHNcTrv/AG2zFxOm+jyYMdSx7w8mlllvsps95YXjw6LqKtBhfCPLDhH7bxYXyjzw4TVpY3hw6LqtmNnRAqRMRpCYBgSz5x5XNKcTZIcTrOz+szJkgwOk7tITFMKWLOPKxrSIFSriuzG0WLBMWVit1T+/gp+6afBpNKAlb/W3+/6Q0oSRt9bf7VH78Cj7Jr8mrFgGDCwG7ZzaSmRtRNEzN1Ezkmcx5IfekkKY8wuDo41lb0XVX9prd5QR+d3lBNZS9F0XeKRCphzCYOrjRc5JjMeSD3ppkbQDQMjdtBtYR4cMHDPka4ty/wAE60GMu/Ta+dDrSvnR61pNm79trg3L/RdKCPHhk458ztR/cP7h/cP7hX//2gAMAwEAAgADAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAEAFAAAAAAAAAAAAAAAACAAAAAAAAAAAAFAAAAAAAAAAAADyQABTwAAAAAAAAAAFAAAAAAAAAAACKDmZzlBAAAAAAAAAAFAAAAAAAAAAABAACQQACAAAAAAAAAAFAAAAAAAAAAEAAAN+wAgYAAAAAAAAAFAAAAAAAAAAEAAAEEcggowAAAAAAAAFAAAAAAAAAABAAAAAAAECAAAAAAAAAFAAAAAAAAAAAJCAAAABGAAAAAAAAAAFAAAAAAAAAAAAABCBCAAAAAAAAAAAAFAAAAAAAAAAAAAMIEMAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHP/8QAIxEBAAEDAwMFAAAAAAAAAAAAAQARITEQQFGBsfBBYHBx0f/aAAgBAwEBPxD2QNGsJkw6ky4ItWu6v8Zgc6W2eO8GDrBk6b1g0cMYtDBoJKxEzuwcSngn17/sv9O8Wvx//8QAIxEBAAECBQQDAAAAAAAAAAAAAQARMUBBcaHREFGx4SFgcP/aAAgBAgEBPxD6QlSjG3XOrbLsChQxWVy8QDdjQmdz8YxBpNNPXERRmunvnGlSpchQq3eiRpA+Ri1923Er7tuJqduIIzbcQKFPz/8A/8QAKRABAAEDAwQCAgIDAQAAAAAAAREAITFBUYEQQGFxkbEgMFChwfDx0f/aAAgBAQABPxB/lg7CwjDTlyZVlepnof5oz0PeRT0OeCaehzyRUd2Z6HuhgtLoe4CXmDyoIINrpfDK5HqrOvsbH0KoskdoEHDShkjvAh4YVb193Y+gFISEWslnVgccKGG0up7oBeYfLuTPQ9y4wSYDDDE4YWHRh0opmgsYIzeLIG4klNkUiJU8qXS6DJSV5al3qXehF2QkJyUeFSIhTwINCm6izgrF4sALoS0qwXIBDBMZYCXVl17gz0PcSJnURsBUQ6gx1mCbydSRLFIDlHmY36GH/s/MQcp0xFuvEhf4VAOoNNYki0nUMQxUiZlEbI9uZ6Ht2BMYJAAJUbACq2AVpv0olouliGLrCCYEBhCUPY9kx7+hqml4creJd1Z9+lYwlsYb/aSdAEUSGYKlJCGLmvSIYbGP9JLQmlxOpeZNkZ9elSEJQdj0Az6+xoGpFXiLhTLNklDMiUwJBJIiJIhZBESyInbGeh7ZCBUwAStCE6hIojaAwrUQ2vgPts5mTexuJaChllycoIFqhRstTHyVbgzRk8kHQpkpDoUMI801rXsWy/A3Sow8PLoUvaLzRJSHSpYA5qYuSbYGaq+yrq0MsuDgBAtAANg6THW3czJvZ3MNCqTsEiq2osq0UFrUYEDCNk7Uz0PbGYTESGkjqA8XWptTOCUKSbgk7PwJOzqmgWPQj7yoiTEDQHxhf7HWAkTI1R8aW+hUlY1RSLnsT42j8IMScEAQk3EJ3UGaHEQGlhoIcXTtTPQ9qXaAm7hiw54DjpY2oBgCH6AcfgHpT8IMiO40yBsSwQsaR6FdDTcpif0lShCIa0XKYn9ZUgJVTSiQNiWSVjWfQhqKT0t+UMqu6/gt9pRgEv2k5oGbuWLDmheemz2hnoe1BwVC4VDypzSGEdrKm+U/IH10xjPElKZrYOMcOVI9FEtwM44cIR7KB9cMaxxID8mQwLtYE3wlAUABmAQ8CcdoZ6HtQcLvNn6RHNTGcl6P9Bv+ecQFhPKCVtxZpjEDYDwghbdWfwICtkRSzRmEwjBLh2G3m9rNTWDQVCHNgb4PFTWcF4P9A2oDC7zd+kBx2hnoe1hPrDx/xqUOknP/AC/NVJyILrIXwUlxB0oDqIzxCUzIqCquv4NWrUfjYsOSr19kse4Y02yqVG64d6vNQNLmpJZEGX9ULmAMc1wULzr2hnoe1unizd+jdJBMh8D9vj97VTAcC/T5q6+bNn6M9oZ6HtZcBboJV9X8VKSnZeUX9370KKcl4Rf3Ul8FuiVT3fz2hnoe1Q0QZE0pD6sy4H3rSh7hbBgaDwkJ4f2veAyYGq8BK+ClAgTXAe9cUI6KWVde0M9D22tjN0YB6RDUGtHLAhrJHnWy8tr+0YY0NZI8ayHhvK0sJurBParsDTtTPQ9sHhb8AZEdEaJD3SAPI2wLgujSEtktTUzuHkT9dtMTYLU0MbB5QpkPdIEcDbCmCxPC35Qyq6q9qZ6HtyBsS9DHVfJZIQaDHhkgxaqWImDBFXfMZB1TZ2XNBl/Rd8xkHRd3dd0OQM+mSDFouSYlyRTAyJehjoPlusqvbGeh7h0IirCWUWTVCNB3oHnC7dOvG2iiYXFtm6j2EnMqUS6x80hTwea8h4b+Hr5L038FCZFZ+KSo8HmsRuLLFlPsZGYUjepecJt068b6KZCoGwFgFg0AB25noe6+8NB3JwVMgiheAXpkVdSOl2+RH3ROQjpz+ykwpDTn9FYYSF2+BH1RJM7AG93BW2Gjk7l5LuTPQ97NT3hnof5oz0P80Z6H+aM9H//Z",
+"sector":"data:image/jpeg;base64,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",
+"pizza-area":"data:image/jpeg;base64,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",
+"any-angle":"data:image/jpeg;base64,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",
+"rest":"data:image/jpeg;base64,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",
+"crust":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCADGAeADASIAAhEBAxEB/8QAGwABAAMBAQEBAAAAAAAAAAAAAAEEBQIDBgf/xAAXAQEBAQEAAAAAAAAAAAAAAAAAAgED/9oADAMBAAIQAxAAAAH83iYAAAAAAAAAAAAAAAAAAACRC75Fdb8ceTu5qg9fIAAmAAdc9ERMAAAAAAAAAAAAAAAAAAAHv30Pfiv5lvj2p5vWhU9dzypTAAAAA656IiYAAAAAAG3iaJ56F3DdL1nGrbn03j856mvzS9Crd1cOcpDZAAAAAAvetKweXHtwatD0g8fbkZ4AAAAHXPRETAAAAAANI7hnGlR8NWKyhcgL1HUnePXJ9ty3na1XVMAAAAAHp6Vx7R5C4pj1sUgAAAAA656IiYAAAAAPbT8vEr+ILFdi543svK0c56VN/Nv58UFza0MXQM9o5wAAAAAAAAAAAAAA656IiYAAAAANjP18AAA60czVmqtrz8imKkaGbn3Y5LOZr5G4AAAAAAAAAAAAAA656IiYAAAAEwN7B38AAAenntGpg0IitBnjQ9coanOb7m/8zsY9SGgAAAAAAAAAAAAHXPRETAAAAABs5t3wKQAAAAAF2lePXM08wAAAAAAAAAAAAAAdc9ERMAAAAAFjQx9Qz/PTzSAAAAD0PTT8fEowAAAAAAAAAAAAAADrnoiJgAAAAAA1/LN1DP8APYqFJYrgBb6PG961TvMAAAAAAAAAAAAAAAB1z0REwAAAAAAAe93LGv74I34wRrc5Y74AAAAAAAAAAAAAAAAB1z0REwAAAAAAAAAAAAAAAAAAAAAAAAAAAAOueiIAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0H//xAAsEAACAgECBAUEAgMAAAAAAAACAwEEABETEiAjUAUQFCIwISQxQBUzNDWA/9oACAEBAAEFAu7ROmfntuk6ZNRsL2DgfTHjFytghJnNNupLMB7mbZODsEwYucC2WIaE2ILGO+4J3GXr/e+yTx7mNR5x6R+MQaslZjCK62JYEC5VfdTNF3FMaT+1SIFpOCtW/wCOhUbnh6siyzN+7hWdI18OdheGHIgvVt41sn5vVHgX2hDHk3CaRwhyRr2GxLl2SUmbzZn9tdaODeMqOqAz1TMIyPyFrAz1JFgyvisNiUOrSqPm2i4V1pZXbWNJsQS8GsuZXWE2mlUA2mxUftAsKyz+sqt6tcqUO5aqhNk3DMwKa8PQO38u4egPYsDcwylpkA23BkW3DMtOcO25g/s1lgIcWEUmWf5NPls9BOKaSjE4rlZTCj7YlROcyQc9rJazyQ2UOsqhTVcMMYSuHKsQsZmSnyQyBlQSXba/Rqn063Ij7iv5LAmstmOvJJTKbsRvdraHTee4/kEpArK92ZqWIhf21Xlre6Z6nhna3e3xXmpO0lKmzbtWJs2PMEARAjcBPStqHRfao/Lv9lzCszxrqJeGcNTOGpnDUzhqZBV4yJrRGlXi0Tu9rf8AXxXmVYUAzOs8yB4rCy1HtbT0xwbbvlrfQ/6/DO1p61JvUR8unBWu+xna0OlDyEEPMJWfxpXuGk/fM6z2yvMPVw7sTGk/CAEw4DdKy0Snt0FF4S6smslFzrSTcCJZLmgpXcBsA4SByU7amYddoR5xWbMaIXkqYYNs6r7kp7EFv124Kl5tXSz097Nu3GSuvE+rBWGZML/hP//EACERAAECBgIDAAAAAAAAAAAAAAEAEQIQEjFAUSEiQVBw/9oACAEDAQE/AfaO+B1hVZ8KuJVA3CiDZVxMbzDuR1mDStzIB02W6dOn+i//xAAeEQACAgEFAQAAAAAAAAAAAAAAARFAUQIQEiFhcP/aAAgBAgEBPwGtN5KKEokm4+nO7xc0sbFm48jh9LZuCbfHBHpxOPovon//xABEEAACAAMDBQoLBwMFAAAAAAABAgADERIhMQQiQVFhEyAjMjNQcYGh0RAUMEJSYpGSscHhJEBjcoLw8QU0Q1NzgIOT/9oACAEBAAY/Audrubq0u8CuBaroW/RWCWFi+l8PhmVr1YwUMBRixpBwICbpWt1IqyMAdJHOi7IsmJapLslNNo3mGtC+3bibwd8w41wi2mAAA9lIUuKgaIciUtlls0rWkKD5u3nQFZZNb45M/u+EtDjioirIR1QWZ6NXCGVTaAMO4daqK2f30wFQWzZtXaIofvb2pgW2yjjUNNMOZalyzEigiuVz0k+qL2jMkTJx1u1I4L+myqf7ZMf2Er/yjh/6bL90rHFm5OfeEW8ndMoX1cfZFlzY11iSZZFNzApq8vxVJsWK00QKBail+nCkLULm6hFDT2QoeYbWysBpbtcMawyBVvvtUvgVCXLZw++CblDbnKOHpN0QPEwJEsGzM1+2NM5vYO+MykseoKRnMT0+DNdl6DHCKkz8wv8AbFqTMaQ+0/OJSZctZrX214wHzgOCJko4Ovl63U6YmTa0s4bb4VWKVbU1YvKkdMSau3CLWlNNaRNQTLRU0Sz58SijuS+sUhmusium/Gn3sTp62ma+XLPxOyN3yolmbBNfcIszeRYWSowA2Q0tsRvi0zkpYtN3Q26AOjGtnV0aoMyTwklrnVvgY3eRUyjcQcUOo+WpbanTDIrZrYiAzNUjTFksSIWhGYLIzRhFQ1/RCVPEFBBDNUNjcNdfvRymcKotyr6bQcqn58x+KDp29EFmNSfBX/LI7V+m+XJRxuNM6dXV4KjrB0xussW5Ey5kPwMAobUpxVG2c2rLTjMaRZU/ZpA7PqYLH2avCswX00a4zL5bi0h2QLeEZtCejwNlTYS+KNbQSbyfCUfk3ubviZkL8bjS/wA317ubZ0/SeDXrx7PjCy9L57fLenJvPGdL+Y8KooqzGghZMs1lyrhtOk72XOU0eUbNfhAmrcs4W+/t5syTJxiRaPSx7qQzDDR0b0MpoReIWfKW6biBobSIqZEyn5YM7/JMzU2DSflvnl+mvbjA1yZlOo/xzY/4S09i79pBcos26uo6IsFmlleOfR1wX0YAbN4lS2cte2Kg0xx6u+Er5rRlsrUtfY3NmW/r3+apPQIQ7s/jMygm0WuEcrO9wd8crO9wd8crO9wd8crO9wd8XZRlA0cX6xdPnj9P1iu6zq/kHfGW2GctYaoK3Y82TfxFJ9q13+TtXkc6x6TV/jyEtdbCMtm61+LDmzJMo9Wh/T9KQyaj5Zpn+mpMHXNmdg/nmybK86Xwq/P97ISbpGY3y/ezyyp50016tELIGElbPXp7ebFmC+zo1wUr9nnCqts0Hqgo2I8pnXIt7HZD5awoJfEHraB1RXm3xVzQ4y2Og6uuNwfNnpctdPqxQ+SCqKkwMmkHNxd9HT0QsuVyMu5du3m8K5AygXKx8/YdsWJ/BzlutHT0xZcUPkDS5RixwEeL5KMeM5ur3CDk8g1U8d/T+nOITKqmlyzRxh3xeFn5NoIvH0jg5lg+i/fFShprxG8qVsjW10XtuzahcIV8pbcJPmrTHoWNxkrucrtbp5ztSnKnZHDyLJ9KVd2YRXJ8tCnU9UMXGXN/UjR/bp7ixnTZcr/sUfCKzsqMw/hrXtMfZpIln02zmgs7FmOk/wDBT//EACoQAQABAgMGBwEBAQAAAAAAAAERACExQVEwYXGBkaEQIEBQscHw0eHx/9oACAEBAAE/IfdkUqGlVKy+Q9ptJJZ1CZUBAMJJCwW4U2IgiYu/5VwN6Am9FyBNMzWimtBNr0Igtlufo0MwjIB2Z7SIREQibWIwpqBDx/tFcMMLgRMdOhUiwoiVs2SelNKA5ZeSpdUFoD6UxinM3KbJkl5CJHcZUAyGG9012Z7SQGEOFYH7t9L0fZWoZziokPVhUW8QTjL7wq0mAdahBO1oI6aNau0xe+y7Uj4gw7M9BObIEiMqtyorQhHnoYUHZk+qKww7QehTQiZH5Na0FVkg6ne1gnVB/wB6bjeuyhBGG4j/AGkKAwYoWzyjbmcpKrmEHahfDqKWQYOlHRjaMGc/dSRhuJQhYEvtP7jUx5mEl2O0VeD9yzwaRUJcO/8AdoegM1wkJ4L7bVK2wkgHJc8mmdLFR+Kr/d2pOz03ycaSlPenw7zgV+mrchphAcC1yOHPrTU5oE0bpK/Km5jGGdzo7nbj6JOGssgjGgN8gmlKsCCHHSj1AMW+mNZYKC/JHSZaw8gAulwl3VjWDDEYKM4TPSsYhyLDHOO0NuZw2RJ+wZ8MU4zeaEZL2O2tLI4SYVmNRvUcEuJgmSebvJBPstqdJgHhQSIty7PwnKoKYsQ/Ahz2wcdhESimpkNiRhmka4LMXn7ooe3hazj2VIWJhTGKrzDGVnjdvTNzlOBM/LQz5Bmpky1vtDbApfI6HAxemdLVMycNvDRkfRT9nSrn4O/DD+83Z3eUu1ogZe3kd18LC0SLgGjQOA53LPfZjwaVjITPe3mD7AbUFpEKDMI45obvH5DSgCCbAwGQeI0mYsBmPEo4plBmvsw5U2hN+OsW70d4xbBeWfrwNEUhuT0x6U5aiVc/GSnoGg3lHwL1eDA3Hv7ANrpEp9+J8KW19Zk+XmeW+ry8f7S/E3+NksBVlZSfpl7B5V4CIY6vsnIp5YKQyXByD682qNm/KGihZsxwrHbyvcXIZNFoZv8ARicagMapVfVpf2f/AF5uI8OCz471csegM/K6+vNrgGEbdbO552ORgWNd9O5qZ8VluDFV4ZjTgMPIIhJsGFw/FOJbpXZcFE5gM9aTTbmA+F9ebTAmue88hTzG5FR5DvomqYNOMeXJkyZIGyEIGGlYEdoGg5lpmakOGlAwM59ebXBso6b587iRegagZ0wcqkFz8+4gd6irCH8uPrza2OYDjKIo0+SN5l2227nMcDulG5COT/e315tRq5yMD0hpYWBzDF02xRg303LdTPQpi6ZWM8feTl682pfiV1gMzmWqdxPoF3FZ4NH5Cw7Q7iBun9Zc6tfgGX9IX5GtIiZXN9ebaHObJNVu7GN9DiXS3ib9OmlIgImI7PbKHxF5ZRi9Afr1PkYoQrN734gy9gNuGV5KA5J2OeDTFmVYxwaXf11qanGvma7CaQ0N4jSJKCcIGK6P/a0Sw4loaHvi7vYD0A9RMRHR099+VG1E5J54vdao0hwXpg6xXATfyFvGJrj6/HvXzQeri9uNEzO4QflcXrRJd9yZ37z4YHsR6GbnWZYmjrXer9/1RRGasjqCTvXeFJfut1VtuP8AjmrX1Y3wfusAMze+2ORWJUBJX2M98PfD3w98K//aAAwDAQACAAMAAAAQAAAAAAAAAAAAAAAAAAAAIELIAAAQAUAAAAAAAAAAAAAAAAAAAAh4YgAAAAAUAAAAAAAUGplxSAAAAAAAck8IAAAAAUAAAAAAEICAANDMAAAAAAgwwgAAAAAUAAAAAAAAD6naAkIAAAAAAAAAAAAAAUAAAAAAYAAwnAEEoAAAAAAAAAAAAAAUAAAAAAIAAUyyiWpAAAAAAAAAAAAAAUAAAAAAEAAAAAAEgAAAAAAAAAAAAAAUAAAAAAkAAAAAAoAAAAAAAAAAAAAAAUAAAAAAAwsIEEggAAAAAAAAAAAAAAAUAAAAAAAAwwAQAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAc//xAAmEQABAwMCBQUAAAAAAAAAAAABABEhMUBBEFFhcHGx0YGRoeHw/9oACAEDAQE/ELYgit4STJ0JVWB2HPx+9k1gPQLjLwKPpAJgXuhQ21HLCJcuboEguEEsUkqMMXk5ZQhoJQiQk3c6h03YINx38rp7ol8cxP/EACERAQACAQMFAQEAAAAAAAAAAAEAETEhQKEQQVGx0XBx/9oACAECAQE/ENsBxvgw2AmJaWljkgjqbr+A9W4ZYAFG6QSmIaOSWasN6+/reAE8fUfKdA1MAtG7oZVL+XHyNsrx8lvLj5BXe/0T/8QAKhABAAEDAgUEAgMBAQAAAAAAAREAITFBYRAwUXGBIEBQkaHwscHR8eH/2gAIAQEAAT8Qflg7CwjDTlyZVleJngfiEGgkEGF6TSaVBuViC7Qwo1ZtpwzCRSFruTQnDgLlep1olgBAqskGoDO+k1A7DRvEBBsiPmgvwCgKYLti7lpMRMMJuLDMhETI1056SE2UhtyjPA/EIVGGOdomA9d160AKwsLx3VF4K1yFOUDMvFipeDw4hcpbRCdJ2pbhAWSywMk3h6GYoVBy1FELCXSXmrnRAK9KSqk7VfKsC4ygmEgwPuZ27BZZAJlkhvrLyjPA/EJxjAFwDMTiEe16uDIhNoJiVmxO5tFNIqFCSVwYZKvwWJQnulWkFAkAQvlajsukUwxA14HbNK7AlMr9XEkEshMxKiI1YhSSWCRQxvRTQ4OicozwPPcAazDlQuQkXZamBjDIpHFZppUmdLic+oqZJa0sf1zS4qyfmM0gSjUVcBa3FBQp6MHcaFdCW0W6v9TQMXq7wLoD4B1ox4GAKgFpuzLM3vPPELNmUATQ5AA7EzRJFkdYgMWb65aASBEpFgdIFQREVMQlNy+wGhpeAQiZJhGAWuXKeeiBlLYW5fLeaQNRkFTFyCLpZhZzRrWqykyhvlZPY6cszwPPvcUsByPFtGIdVtS1hDzI+DI0DBAuFXkzSx7flXtoFQtGvrd5WnL1lVfng7LX7sNYwLZQP0uVptxTJz2A9gjrQQYi/DZ1QokwZFmnr+lJsxN48xOpJfnhyTZBY7TNPFxzbJpKtAXf6aiHnZkmJQ/l0aB+Cd5e+D5D8lWlzk5yZ0RdICDSl6vTSwFhAkiJb4adCQF+yQZshQyxTDFYlwhILGJ5ItyzPA87xabkiz9iM2oir4xmYGjYAKYBQuKVPSSBsAJZUustSXoReVdWoiJs+qVMnYwgwB6oHddKxe3Hpky6AATQJEtUKkpsQ3A4dlclCIORHoS95jIw6IHCIc0aGbG06ROKFQwYAAWR1BtmKB1cWi4yN00+NIOb/v8ANMs0EGQsCplXM5erRc2WDiANsGPIm0WpFtScQSBi9xv1ojsAiRkiV/u5ZngebpMVvBI9qNmLEtHXTPFBjTWIwKRkKezZeVOrwtMB6itndSOx6QQAVbAUhiACas+lI/ocLg0HS+S1H8WSEGnLoTQbFxotswuIRrtYCzEQsMIdTonvzPA8wfki7ArldAyugNIkkC32h1ukGKWcSsoSBaAAHbjOgCZzI2yI96NMDMYQ7grdUZAizBku2smlYxmBZPGISdsF+AOUGSMSY1Df2GtIRI9KllXi3CMgJekdS+5Jq1I2BBkBcmoQOoVJDHvjPA8xN0G6YVLsXw08Ug62R9X/AI3p1FKnLCx2oFDHB8xANVYKWQSLhn8Bb0hmIeWBPdngVY2InMQ9hTYPfGeB5kdNjtgLTjllGNLD4B6QZNSuDInmkHqMow4A0ZNqGlQYAlVv8UUTHI5w7C4d+n1JRlAmz9sxoppVOyOOx77TPA8sphhcD1Wjw+s+DW++TBPkOlOppZlzR6gPdg1pgRInTbBdXVdVX0ENKwuYdglGVtrS3KDAuEQK8imu0cj0In81mKA+Xfqv74zwPLInhJNTUcCH2/1NOX1ZFOkHdHZ+qxKpOxtIAo1FYJM+lq1atVE1ZFHQ6NqiVssOXibG0+qZhbIis5mo2fQks0BreIt9U596Z4HllCC7Pur/ACA9af5t4zdOkSLcHAyUkalKwQX9f/bNBT5dj3/qH0rX3pngeY92EMcz/wCnNR9c5+VeUPnnTmwCL1n77SrkqGHVavZD3wzwPM1kAEXQBv1jo5ILttzuY8uc3IAgzMhG4v8ASiDBOpJVv0Ae+M8DzJlocgkLsitmni8ASqmxoENnWrVJAZHcdRLjqJzG68Y8l03KA6ilH1w8uMF1BPtNEROVSVer74zwPNeujehUSziIJwCsNEiTSEiMXcFm7/BMDICETROU+ZFiYALqrYAurYCaZCu5tDI1Zib5YmBGnDdiiL1QY0HvwZ4HnEceCGIUsEsthCSDVzllwRaPIY/5Hg6AMEwEsjolnkQijlUP+ToEroNKAdCq+S2zIXdNglhwRSJkBui4N1sHwAzwPPZcEAaEKkOgoDEKIoZdJXQRv12o0SRGvDwkvCux9DJ2mX3xEgCV0KMyPReNZPiab1A0Bu7jsBRKEmGLWKFO0dVS4FDfAxBJagDQJu/AGeB9g1I0kB0jA2RKDRJ5M3dBVP8ATRB1CAkDoPuC0vLKdYI/FB6TqLPD/hSuf7pveL5CiQwgJ3AB9wd6Uhkvu3W78EZ4H2c1NT8KZ4H5ozwPzRngfmjPB//Z",
+"m-vs-l":"data:image/jpeg;base64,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",
+"bulldog":"data:image/jpeg;base64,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"};
+
+</script>
+<script src="../../core/shared/3195b1a35c8a8d83.js"></script>
+<script src="../../turn.js" data-turn="lesson" defer></script>
+</body>
+</html>

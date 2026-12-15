@@ -1,0 +1,1841 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ipQK+wbHCdt2/B8yi1qh3OTu6lpAIDn44/sRo4LR+M4=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-Cat8IbZFtVamjKy/L25B7qnno45rP2hkkskXB0EImMQ=' 'sha256-2pgiqulmsn07vv0nRx+e6vUihUD7tOrkTU0TgjyKUG8=' 'sha256-JEJGEWhRa3bSHo6m6Y7GSwRbHS+vBQVbqWCgiRyvQTQ=' 'sha256-fqzVkUNhtJd4z3nD61eWdqtmflqifTuZm/8Wt5SWcjc=' 'sha256-uEEAyGub7S/glHMV2QPKhzKbAhUaJMaow0PQw/0yNNs='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: More Constructions</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"Any problem in geometry can easily be reduced to such terms that a knowledge of the lengths of certain straight lines is sufficient for its construction.","who":"René Descartes (1596–1650)","source":"La Géométrie, 1637 (trans. Smith and Latham; other translations differ slightly)","attributed":false,"ask":"To bisect a segment or an angle you only need some equal lengths. Which equal lengths do the arcs of the compass give you?","answer":"Radii of the same compass setting are equal. Arcs from two points meet at points equally far from both, and those points lie on the segment's perpendicular bisector."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script>/* src/figures.js */
+// The numbers of "More Constructions": the rusted compass and AB (the hook and its resolution), the hunt for points
+// equidistant from A and B, the proof figure (C and D on opposite sides, then on the same side), the segment bisection
+// with a 4 cm opening on a 6 cm segment, the angle bisection (built for any opening θ), △TUG, and the teaser's line of customers.
+// Pure maths; it loads in Node (module.exports) for the tests and in the lesson page (window.FIG).
+(function (root) {
+  const RAD = Math.PI / 180;
+  const F = {};
+  const clean = (v) => { const r = Math.round(v * 1e9) / 1e9; return Object.is(r, -0) ? 0 : r; };
+  const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const polar = (at, r, deg) => [clean(at[0] + r * Math.cos(deg * RAD)), clean(at[1] + r * Math.sin(deg * RAD))];
+  const heading = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]) / RAD;
+  const angleAt = (v, p, q) => {
+    const a = [p[0] - v[0], p[1] - v[1]], b = [q[0] - v[0], q[1] - v[1]];
+    const c = Math.max(-1, Math.min(1, (a[0] * b[0] + a[1] * b[1]) / (Math.hypot(...a) * Math.hypot(...b))));
+    return Math.acos(c) / RAD;
+  };
+  // where the circles (c1, r1) and (c2, r2) cross: [] | [p] | [p, q], the first to the left of c1 -> c2
+  const circleX = (c1, r1, c2, r2) => {
+    const d = dist(c1, c2);
+    if (d < 1e-12 || d > r1 + r2 + 1e-9 || d < Math.abs(r1 - r2) - 1e-9) return [];
+    const a = (r1 * r1 - r2 * r2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, r1 * r1 - a * a));
+    const u = [(c2[0] - c1[0]) / d, (c2[1] - c1[1]) / d], m = [c1[0] + a * u[0], c1[1] + a * u[1]];
+    if (h < 1e-9) return [[clean(m[0]), clean(m[1])]];
+    return [[clean(m[0] - h * u[1]), clean(m[1] + h * u[0])], [clean(m[0] + h * u[1]), clean(m[1] - h * u[0])]];
+  };
+  F.RAD = RAD; F.clean = clean; F.dist = dist; F.lerp = lerp; F.polar = polar; F.heading = heading; F.angleAt = angleAt; F.circleX = circleX;
+  // points on the arc of center c and radius r from heading a0 to a1 (degrees)
+  F.arcPts = (c, r, a0, a1, step = 2) => {
+    const n = Math.max(4, Math.ceil(Math.abs(a1 - a0) / step)), pts = [];
+    for (let i = 0; i <= n; i++) pts.push(polar(c, r, a0 + (a1 - a0) * i / n));
+    return pts;
+  };
+
+  // ---------------------------------------------------------------- the rusted compass (hook and resolution)
+  // AB is 8 long and the compass is stuck at 2.5: arcs from A and B stop 3 short of each other.
+  F.HOOK = { A: [-4, 0], B: [4, 0], r: 2.5 };
+  F.HOOK.gap = clean(dist(F.HOOK.A, F.HOOK.B) - 2 * F.HOOK.r);   // 3
+  F.HOOK.A1 = [F.HOOK.A[0] + F.HOOK.r, 0];                          // A′ (−1.5, 0): one stuck opening in from A
+  F.HOOK.B1 = [F.HOOK.B[0] - F.HOOK.r, 0];                          // B′ (1.5, 0)
+  F.HOOK.X = circleX(F.HOOK.A1, F.HOOK.r, F.HOOK.B1, F.HOOK.r);     // the arcs from A′ and B′ cross at (0, ±2)
+  F.HOOK.M = [0, 0];
+  F.HOOK.arcA = [-62, 62];        // the arc about A (and about A′): wide enough to cross the axis above and below
+  F.HOOK.arcB = [118, 242];
+  F.HOOK.arcA1 = [-72, 72];      // the arcs about A′ and B′ reach the crossings at about ±53° from the axis
+  F.HOOK.arcB1 = [108, 252];
+
+  // ---------------------------------------------------------------- equidistant points
+  F.EQ = { A: [-3, 0], B: [3, 0], C: [0, 2.6], P0: [2.5, 2.5], bounds: [-5, -4, 5, 4.2] };
+  // where P may be dragged: lower than the figure's top, so no mark sits on the arrowhead of the line drawn to y = 4.1
+  F.EQ.drag = [-5, -4, 5, 3.4];
+  F.EQ_TOL = 0.12;     // PA and PB within this count as equal: P then snaps onto the perpendicular bisector
+  F.EQ_GAP = 0.6;      // marks at least this far apart
+  F.EQ_NEED = 3;
+  F.EQ_DEFAULT = [[0, 2], [0, -1.5], [0, 3.3]];   // the marks a replay uses when the explore was never done
+  // the point a release at p snaps to, or null when PA and PB differ by more than the tolerance
+  F.eqSnap = (p, A = F.EQ.A, B = F.EQ.B) => (Math.abs(dist(p, A) - dist(p, B)) < F.EQ_TOL ? [0, clean(p[1])] : null);
+
+  // ---------------------------------------------------------------- the proof figure
+  F.PF = { A: [-3, 0], B: [3, 0], C: [0, 3.5], D: [0, -2.5], E: [0, 0], Dsame: [0, 1.5] };
+  // ∠1 = ∠ACE, ∠2 = ∠BCE (at C); ∠3 = ∠AEC, ∠4 = ∠BEC (at E)
+
+  // ---------------------------------------------------------------- bisecting a segment: AB = 6 cm, opening 4 cm
+  F.SEG = { A: [-3, 0], B: [3, 0], cm: 6, r: 4, small: 2.5, M: [0, 0] };
+  F.SEG.half = F.SEG.cm / 2;    // 3
+  // the crossings of the arcs (radius r) about A and B: C above, D below; [] when r is not more than half of AB
+  F.segX = (r = F.SEG.r) => { const x = circleX(F.SEG.A, r, F.SEG.B, r); return x.length === 2 ? { C: x[0], D: x[1] } : x.length === 1 ? { C: x[0], D: x[0] } : null; };
+  F.SEG.arcA = [-62, 62];
+  F.SEG.arcB = [118, 242];
+
+  // ---------------------------------------------------------------- bisecting an angle: ∠A (sides at headings 0 and θ)
+  F.ANG = { A: [-1.5, -1.5], theta: 50, side: 5, r: 2.5, r2: 2.5, range: [50, 120], ray: 5.8 };
+  // r2 = r: the arcs about B and C must reach past the middle of BC for every opening up to 120° (BC/2 = 2.17 there),
+  // and D stays inside the drawn sides even at 50° (D is 4.53 from A)
+  F.angle = (theta = F.ANG.theta) => {
+    const g = F.ANG, B = polar(g.A, g.r, 0), C = polar(g.A, g.r, theta);
+    const xs = circleX(B, g.r2, C, g.r2);
+    // of the two crossings, the one farther from A (inside the angle, past the chord BC)
+    const D = xs.length ? xs.reduce((a, b) => (dist(b, g.A) > dist(a, g.A) ? b : a)) : null;
+    const hD = theta / 2;
+    return {
+      A: g.A, B, C, D, theta,
+      lowTip: polar(g.A, g.side, 0), upTip: polar(g.A, g.side, theta), rayTip: polar(g.A, g.ray, hD),
+      arcA: [-12, theta + 12],                               // the arc about A, crossing both sides
+      arcB: [heading(B, D) - 22, heading(B, D) + 22],        // the arcs about B and C, meeting at D
+      arcC: [heading(C, D) - 22, heading(C, D) + 22],
+      halves: [clean(angleAt(g.A, B, D)), clean(angleAt(g.A, C, D))],
+    };
+  };
+
+  // ---------------------------------------------------------------- your turn: △TUG
+  F.TUG = { G: [-3, 2.5], T: [-4, -1.5], U: [4, -1.5], r: 2, r2: 1.8 };
+  (function () {
+    const t = F.TUG, hT = heading(t.G, t.T), hU = heading(t.G, t.U);
+    t.hT = hT; t.hU = hU; t.hBis = (hT + hU) / 2;
+    t.P1 = polar(t.G, t.r, hT); t.P2 = polar(t.G, t.r, hU);
+    const xs = circleX(t.P1, t.r2, t.P2, t.r2);
+    t.Q = xs.reduce((a, b) => (dist(b, t.G) > dist(a, t.G) ? b : a));
+    const k = (t.T[1] - t.G[1]) / Math.sin(t.hBis * RAD);
+    t.foot = [clean(t.G[0] + k * Math.cos(t.hBis * RAD)), t.T[1]];         // (−1.293, −1.5)
+    t.mid = [clean((t.T[0] + t.U[0]) / 2), t.T[1]];                         // (0, −1.5)
+    t.GT = dist(t.G, t.T); t.GU = dist(t.G, t.U);
+    t.miss = clean(t.mid[0] - t.foot[0]);                                    // ≈ 1.29
+    t.arcG = [hT - 10, hU + 10];
+    t.arcP1 = [heading(t.P1, t.Q) - 20, heading(t.P1, t.Q) + 20];
+    t.arcP2 = [heading(t.P2, t.Q) - 20, heading(t.P2, t.Q) + 20];
+  })();
+
+  // ---------------------------------------------------------------- the teaser: customers along a bar, tallest first, one out of place
+  F.HEIGHTS = [6.6, 6.0, 3.9, 5.4, 4.8];
+  F.ODD = 2;
+  // a standing figure seen from the front: one closed outline (round head, shoulders, arms at the sides, two legs)
+  F.personPts = (x, y0, h) => {
+    const hr = 0.5, hc = y0 + h - hr, sh = hc - hr - 0.2, w = 0.66, hip = y0 + 0.45 * (sh - y0);
+    const head = [];
+    for (let i = 0; i <= 20; i++) { const d = (240 - 300 * i / 20) * RAD; head.push([clean(x + hr * Math.cos(d)), clean(hc + hr * Math.sin(d))]); }
+    return [
+      [x - 0.55, y0], [x - w, sh - 0.6], [x - w + 0.08, sh - 0.08], [x - 0.3, sh + 0.02], ...head, [x + 0.3, sh + 0.02],
+      [x + w - 0.08, sh - 0.08], [x + w, sh - 0.6], [x + 0.55, y0], [x + 0.08, y0], [x, hip], [x - 0.08, y0],
+    ];
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = F;
+  else root.FIG = F;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* src/lesson.js */
+// "More Constructions": the opening quote, then 42 beats, written for someone meeting the topic for the first time: every
+// point and tool is on screen before it is named or asked about, one idea per beat, a reason after each step, and every
+// extra line or trick is first needed, then posed as a question, then built.
+// Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
+// beats reuse; the first real beat (rusty) resets it, so replaying the beats up to any step always rebuilds the same picture.
+// Colors (one per quantity): construction arcs gray 1.5 px; the rusted compass white with gray speckles. Equidistant hunt:
+// PA and PB white, gold while they are equal; dropped marks and the perpendicular bisector blue. Proof: CA = CB gold (1 tick),
+// DA = DB pink (2 ticks), the shared CD and CE violet (3 ticks), ∡1 = ∡2 teal (1 arc), right angles white squares, AE = BE and
+// line CD blue once proved. Angle bisection: AB = AC gold, BD = CD pink, AD violet, the two halves teal. △TUG: the bisector of
+// ∠G and its foot teal, the midpoint white. Rusted-compass trick: the cut pieces AA′ = BB′ gold, the halves A′M = B′M pink,
+// AM = BM blue. The learner's guess yellow, the truth blue; green and red only mean right and wrong.
+(function (root) {
+  const { Label, Text, PathMob, Dot, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, TransformMatchingTex } = E;
+  const FIG = root.FIG;
+  const K = {
+    text: '#ffffff', muted: '#888888', teal: '#5cd0b3', pink: '#ee8fc6', gold: '#f0ac5f', lav: '#c08ce8', violet: '#8c93f5',
+    guess: '#ffff00', truth: '#58c4dd',
+  };
+  const tc = (color, s) => `\\textcolor{${color}}{${s}}`;
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const live = (...ms) => ms.flat(Infinity).filter((m) => m && m.scene);
+  const T = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: 16, color: K.text, z: 30 }, o));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const stageW = (ctx) => ctx.size.w - ctx.insets.left - ctx.insets.right - 16;
+  const centerX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
+  const sw = (ctx) => (ctx.narrow ? 1.8 : 2);
+  const LBL = (ctx) => (ctx.narrow ? 17 : 19);
+  const later = (fn) => { try { const r = fn(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* the learner has moved on */ } };
+  const pt = (p) => (typeof p === 'function' ? p() : p);
+
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+    for (const m of ctx.scene.mobs.slice()) ctx.scene.remove(m);
+    for (const k of Object.keys(S)) if (k !== 'hookPick' && k !== 'equiPick' && k !== 'ytPick') delete S[k];
+  }
+  async function fadeAway(ctx, mobs, runTime = 0.6) {
+    const list = live(mobs);
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+    for (const m of list) if (m.scene) m.scene.remove(m);
+  }
+  const fadeAnim = (mobs, runTime = 0.5) => { const l = live(mobs); return l.length ? FadeOut(l, { runTime }) : E.Wait(0); };
+  const drop = (mobs) => { for (const m of live(mobs)) m.scene.remove(m); };
+  const mobsOf = (x) => (x && x.mobs ? x.mobs : x);
+
+  // ---------------------------------------------------------------- caption colors
+  // The tints in force are exactly those of the last call: every pattern used before and not listed now is removed.
+  const USED = new Set();
+  function tints(ctx, list) {
+    const keep = new Set(list.map(([p]) => p));
+    const rm = [...USED].filter((p) => !keep.has(p)).map((p) => [p, null]);
+    for (const p of keep) USED.add(p);
+    ctx.tint([...rm, ...list]);
+  }
+  const segs = (ids, c) => ids.map((id) => [id, c]);
+  const angs = (ids, c) => ids.flatMap((id) => [[`∠${id}`, c], [`∡${id}`, c], [`\\angle ${id}`, c, 'tex'], [`\\measuredangle ${id}`, c, 'tex']]);
+
+  // ---------------------------------------------------------------- the camera
+  // The camera region for a picture whose extent is x0..x1, y0..y1 in world units plus px margins for labels
+  // (lp, rp, tp, bp), so the labels always have room whatever the zoom. `ins` are extra insets (options, lines on top).
+  function fitScale(ctx, o) {
+    const i = ctx.insets, ui = ctx.uiScale, pad = ctx.narrow ? 10 : 20, ex = o.ins || {};
+    const bw = ctx.size.w - i.left - i.right - 2 * pad - (ex.left || 0) - (ex.right || 0);
+    const bh = ctx.size.h - i.top - i.bottom - 2 * pad - (ex.top || 0) - (ex.bottom || 0);
+    const lp = (o.lp ?? 24) * ui, rp = (o.rp ?? 24) * ui, tp = (o.tp ?? 24) * ui, bp = (o.bp ?? 24) * ui;
+    return Math.max(4, Math.min((bw - lp - rp) / (o.x1 - o.x0), (bh - tp - bp) / Math.max(1e-6, o.y1 - o.y0), (o.maxS ?? 200) * ui));
+  }
+  function fitBox(ctx, o) {
+    const ui = ctx.uiScale, s = fitScale(ctx, o);
+    const lp = (o.lp ?? 24) * ui, rp = (o.rp ?? 24) * ui, tp = (o.tp ?? 24) * ui, bp = (o.bp ?? 24) * ui;
+    return [o.x0 - lp / s, o.y0 - bp / s, o.x1 + rp / s, o.y1 + tp / s];
+  }
+  const camOpts = (ctx, o, extra) => Object.assign({ insets: o.ins, pad: ctx.narrow ? 10 : 20 }, extra);
+  const camNow = (ctx, o) => ctx.frameNow(fitBox(ctx, o), camOpts(ctx, o));
+  const cam = (ctx, o, extra) => ctx.frame(fitBox(ctx, o), camOpts(ctx, o, extra));
+  const merge = (...ins) => { const o = {}; for (const x of ins) if (x) for (const k in x) o[k] = (o[k] || 0) + x[k]; return o; };
+  const spec = (b, ins, pads = {}) => Object.assign({ x0: b[0], y0: b[1], x1: b[2], y1: b[3], lp: 20, rp: 20, tp: 20, bp: 20, ins }, pads);
+
+  const topY = (ctx) => ctx.insets.top + Math.round(6 * ctx.uiScale);
+  const topIns = (ctx, h) => ({ top: Math.ceil(h + 10 * ctx.uiScale) });
+  // a block of centered lines at the top of the stage: items [{ text | tex, size, color, gap }] (plain text wraps)
+  function topBlock(ctx, items, o = {}) {
+    const ui = ctx.uiScale, width = Math.min(stageW(ctx), (o.maxW ?? 760) * ui);
+    let y = topY(ctx) + (o.y ?? 0);
+    const y0 = y;
+    const mobs = items.map((it, k) => {
+      if (k) y += (it.gap ?? 6) * ui;
+      const m = it.tex ? W.measure(it.tex, { tex: true, size: it.size * ui }) : W.measure(it.text, { size: it.size * ui, width });
+      const at = [centerX(ctx), y + m.h / 2];
+      y += m.h;
+      return it.tex ? new Label(it.tex, { space: 'hud', at, size: it.size, color: it.color || K.text, z: 30 })
+        : T(it.text, at, { size: it.size, width, color: it.color || K.text });
+    });
+    return { mobs, h: y - y0 + (o.y ?? 0) };
+  }
+  // a label at a world point (or a function), pushed `px` along a heading (degrees, y up; a function heading is read live)
+  const atHeading = (ctx, s, p, deg, px, o = {}) => {
+    const k = px * ctx.uiScale;
+    const m = new Label(s, Object.assign({ at: typeof p === 'function' ? p : p.slice(), size: LBL(ctx), color: K.text, z: 26 }, o));
+    const put = () => { const d = pt(deg) * Math.PI / 180; m.dx = Math.cos(d) * k; m.dy = -Math.sin(d) * k; };
+    put();
+    if (typeof deg === 'function') m.addUpdater(put);
+    return m;
+  };
+  const word = (ctx, s, p, deg, px, o = {}) => atHeading(ctx, `\\text{${s}}`, p, deg, px, Object.assign({ size: ctx.narrow ? 14 : 16, color: K.muted }, o));
+  const pdot = (p, color = K.text, r = 4.5) => {
+    const d = new Dot(pt(p), { r, z: 14, style: { fill: color, stroke: 'none', width: 0 } });
+    if (typeof p === 'function') d.addUpdater((m) => { m.p = p(); });
+    return d;
+  };
+  const named = (ctx, p, s, deg, o = {}) => [pdot(p, o.dot || K.text), atHeading(ctx, s, p, deg, o.px ?? 17, o.label || {})];
+  // a segment (points or functions, followed live)
+  const seg = (ctx, p, q, o = {}) => {
+    const m = new PathMob([pt(p), pt(q)], { stroke: o.color || K.text, width: (o.w ?? sw(ctx)) * ctx.uiScale, z: o.z ?? 9, cap: 'round' });
+    if (o.dash) m.style.dash = o.dash.map((x) => x * ctx.uiScale).join(' ');
+    if (typeof p === 'function' || typeof q === 'function') m.addUpdater((mm) => { mm.pts = [pt(p), pt(q)]; });
+    return m;
+  };
+  // a line with arrowheads at both ends
+  const lineMobs = (ctx, p, q, color = K.text, w) => {
+    const d = [q[0] - p[0], q[1] - p[1]];
+    const o = { stroke: color, width: (w ?? sw(ctx)) * ctx.uiScale, z: 9 };
+    return [seg(ctx, p, q, { color, w }), W.chevron(q, d, o), W.chevron(p, [-d[0], -d[1]], o)];
+  };
+  const drawLine = (ms, runTime = 0.9) => Succession([Create(ms[0], { runTime }), AnimGroup(ms.slice(1).map((m) => FadeIn(m, { runTime: 0.3 })))]);
+  const recolor = (ms, color) => { for (const m of ms) m.set({ stroke: color }); };
+  // a gray arc (center, radius, headings), live when any of them is a function
+  const arcMob = (ctx, c, r, a0, a1, o = {}) => {
+    const make = () => FIG.arcPts(pt(c), pt(r), pt(a0), pt(a1));
+    const m = new PathMob(make(), { stroke: o.color || K.muted, width: (o.w ?? 1.5) * ctx.uiScale, z: o.z ?? 7, cap: 'round' });
+    if ([c, r, a0, a1].some((x) => typeof x === 'function')) m.addUpdater((mm) => { mm.pts = make(); });
+    return m;
+  };
+  // a light fill over a polygon (points or functions)
+  const shade = (pts, color = K.text, op = 0.14) => {
+    const m = new PathMob(pts.map(pt), { closed: true, stroke: 'none', width: 0, fill: color, fillOpacity: op, z: 4 });
+    if (pts.some((p) => typeof p === 'function')) m.addUpdater((mm) => { mm.pts = pts.map(pt); });
+    return m;
+  };
+  const ticks = (ctx, p, q, n, color) => CH4.ticks(ctx.scene, p, q, n, { color, width: 2 });
+  // the length from p to q (p left of q, both at one height) shown as a measure line |——| `off` px under the world height
+  // y0, with one tick at its middle
+  function measure(ctx, p, q, color, y0 = p[1], off = 34) {
+    const bar = 6 * ctx.uiScale, gap = 3 * ctx.uiScale;
+    const at = (x, dyPx) => { const k = 1 / ctx.scene.cam.s; return [x, y0 - (off * ctx.uiScale + dyPx) * k]; };
+    const ends = () => { const k = gap / ctx.scene.cam.s; return [p[0] + k, q[0] - k]; };
+    const line = new PathMob([[0, 0], [0, 0]], { stroke: color, width: 2 * ctx.uiScale, z: 12, cap: 'round', join: 'round' });
+    line.addUpdater((m) => { const [x0, x1] = ends(); m.pts = [at(x0, -bar), at(x0, bar), at(x0, 0), at(x1, 0), at(x1, -bar), at(x1, bar)]; });
+    const t = CH4.ticks(ctx.scene, () => at(ends()[0], 0), () => at(ends()[1], 0), 1, { color, width: 2, z: 13 });
+    return { mobs: [line, ...t.mobs], show: () => AnimGroup([Create(line, { runTime: 0.7 }), Succession([E.Wait(0.4), t.show()])]) };
+  }
+  // n arcs at v from the ray toward p to the ray toward q
+  const arcMark = (ctx, v, p, q, n, color, o = {}) => CH4.arcs(ctx.scene, v, p, q, n, Object.assign({ color, width: 2.5, rpx: ctx.narrow ? 22 : 26 }, o));
+  const square = (ctx, v, p, q) => CH4.arcs(ctx.scene, v, p, q, 1, { color: K.text, width: 2, right: true, rpx: ctx.narrow ? 13 : 15 });
+  // the point s turned `deg` about v toward the ray v -> o (keeps two marks that share a ray apart)
+  const nudge = (v, s, o, deg) => () => {
+    const V = pt(v), Sp = pt(s), Op = pt(o);
+    const hs = FIG.heading(V, Sp), ho = FIG.heading(V, Op), d = ((ho - hs + 540) % 360) - 180;
+    return FIG.polar(V, FIG.dist(V, Sp), hs + Math.sign(d) * deg);
+  };
+  const bisHeading = (v, p, q) => () => {
+    const V = pt(v), a = FIG.heading(V, pt(p)), b = FIG.heading(V, pt(q)), d = ((b - a + 540) % 360) - 180;
+    return a + d / 2;
+  };
+  // an object's own Anim: begin / update(a) / finish, with `a` eased (quintic) unless `linear`
+  const tweenAnim = (runTime, update, o = {}) => new E.Anim({ runTime, rateFunc: o.linear ? E.rate.linear : undefined }, {
+    begin: () => { if (o.begin) o.begin(); }, update, finish: () => { update(1); if (o.finish) o.finish(); },
+  });
+  const compass = (ctx, o) => CH4.compass(ctx.scene, Object.assign({ leg: 3.2 }, o));
+  const fmt1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
+  // numbered lines in the middle of the stage (the takeaway)
+  function numbered(ctx, lines, o = {}) {
+    const i = ctx.insets, n = ctx.narrow, ui = ctx.uiScale;
+    const avail = ctx.size.w - i.left - i.right, width = n ? avail - 16 * ui : Math.min(avail - 80 * ui, (o.maxW ?? 760) * ui);
+    const left = n ? i.left + 8 * ui : i.left + (avail - width) / 2;
+    const numW = (n ? 24 : 36) * ui, size = o.size || (n ? 15 : 19), lh = size * ui * 1.25;
+    const textW = width - numW;
+    const hs = lines.map((s) => W.measure(s, { size: size * ui, width: textW }).h || lh);
+    const gap = (n ? 12 : 16) * ui;
+    const total = hs.reduce((a, b) => a + b, 0) + gap * (lines.length - 1);
+    let y = Math.max(i.top + 10 * ui, (i.top + ctx.size.h - i.bottom) / 2 - total / 2);
+    return lines.map((s, k) => {
+      const r = [
+        T(`${k + 1}`, [left, y], { align: 'left', valign: 'top', size: size + 2, color: K.muted }),
+        Text(s, { space: 'hud', at: [left + numW, y], align: 'left', valign: 'top', width: textW, size, color: K.text, z: 30 }),
+      ];
+      y += hs[k] + gap;
+      return r;
+    });
+  }
+
+  // ================================================================== the hook: a rusted compass
+  const HK = FIG.HOOK;
+  const HOOK_SPEC = (ins) => spec([-4.3, -2.9, 4.3, 3.6], ins, { lp: 30, rp: 30 });
+  // AB with its end points
+  const hookAB = (ctx) => [seg(ctx, HK.A, HK.B), ...named(ctx, HK.A, 'A', 200), ...named(ctx, HK.B, 'B', -20)];
+  beat('rusty', {
+    learn: 'Ollie\'s compass sat out in a rainstorm and rusted stuck at one opening. Now he needs the exact midpoint of $\\overline{AB}$.',
+    teach: 'Look at the rusted compass and AB',
+    ask: 'What is wrong with Ollie\'s compass, and what does Ollie need?',
+    answer: 'It rusted stuck at one opening, so it can no longer open wider or close. Ollie needs the exact midpoint of segment AB.',
+  }, async (ctx) => {
+    reset();
+    tints(ctx, []);
+    ctx.say();
+    camNow(ctx, HOOK_SPEC());
+    S.ab = hookAB(ctx);
+    await ctx.play(AnimGroup([Create(S.ab[0], { runTime: 0.9 }), LaggedStart(S.ab.slice(1).map((m) => FadeIn(m, { runTime: 0.4 })), { lagRatio: 0.25 })]));
+    const cp = (S.cp = CH4.compass(ctx.scene, { at: [-1.5, 0.7], r: HK.r, heading: 0, leg: 3, rust: true }));
+    await ctx.play(cp.show());
+    await ctx.wait(0.3);
+    await ctx.play(cp.open(4));     // it tries to open wider: it only shudders
+    await ctx.wait(0.2);
+    await ctx.play(cp.open(2));     // and to close: the same
+  });
+
+  beat('fail', {
+    learn: 'Ollie\'s idea: swing an arc from A and one from B, and use where they cross. But the stuck opening is too small: the arcs never meet.',
+    teach: 'Watch the two arcs miss each other',
+    ask: 'Why do Ollie\'s two arcs not cross?',
+    answer: 'Each arc reaches only one stuck opening from its center, and two openings together are shorter than AB, so a gap is left between them.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    const cp = S.cp;
+    await ctx.play(cp.moveTo(HK.A, { runTime: 0.9 }));
+    const a = cp.arc(HK.arcA[1], HK.arcA[0], { runTime: 1.2 });
+    await ctx.play(a.anim);
+    await ctx.play(cp.moveTo(HK.B, { runTime: 0.9 }));
+    const b = cp.arc(HK.arcB[0], HK.arcB[1], { runTime: 1.2 });
+    await ctx.play(b.anim);
+    S.failArcs = [a.mob, b.mob];
+    // the compass steps away so the gap between the arcs reads clearly
+    await ctx.play(cp.hide());
+    S.cp = null;
+    S.gap = word(ctx, 'gap', [0, 0], 90, 18);
+    await ctx.play(AnimGroup([FadeIn(S.gap, { runTime: 0.5 }), Indicate(S.failArcs, { scale: 1.03 })]));
+  });
+
+  beat('hook-q', {
+    learn: 'Can Ollie still find the exact midpoint of $\\overline{AB}$ with this stuck compass and a straightedge? Tap Yes or No below, then ›.',
+    teach: 'Tap Yes or No below, then ›',
+    ask: 'Can Ollie still find the exact midpoint of AB with only the stuck compass and a straightedge?',
+    answer: 'Hold the answer until the end of the lesson. (Yes: step in from both ends by the stuck opening, then bisect the shorter segment, which has the same midpoint.)',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    const w = (S.opts = options(ctx, [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }]));
+    await ctx.play(AnimGroup([cam(ctx, HOOK_SPEC({ bottom: w.inset().bottom }), { runTime: 0.8 }), w.show()]));
+    S.hookPick = await ctx.ask(w, { default: 'yes' });
+    ctx.say('Saved: we\'ll come back to it at the end. First, why crossing arcs can find a midpoint at all.', 'Saved for the end');
+    await ctx.play(w.hide());
+    S.opts = null;
+    await ctx.wait(1.2); // a moment to read the note (it also keeps a quick double tap on › from skipping ahead)
+  });
+
+  // ================================================================== points equidistant from A and B
+  const EQ = FIG.EQ;
+  const EQ_SPEC = (ins) => spec(EQ.bounds, ins, { lp: 16, rp: 16 });
+  const eqAB = (ctx) => [seg(ctx, EQ.A, EQ.B), ...named(ctx, EQ.A, 'A', 200), ...named(ctx, EQ.B, 'B', -20)];
+  beat('equidistant', {
+    learn: 'A new word: a point is *equidistant* from A and B if it\'s the same distance from both. Here CA = CB, so C is equidistant from A and B.',
+    teach: 'Compare CA and CB',
+    ask: 'What does it mean for a point to be equidistant from A and B? Is C?',
+    answer: 'It is the same distance from A as from B. C is: CA = CB, the gold sides with one tick each.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, segs(['CA', 'CB'], K.gold));
+    ctx.say();
+    camNow(ctx, EQ_SPEC());
+    S.ab = eqAB(ctx);
+    await ctx.play(AnimGroup([Create(S.ab[0], { runTime: 0.8 }), LaggedStart(S.ab.slice(1).map((m) => FadeIn(m, { runTime: 0.4 })), { lagRatio: 0.25 })]));
+    S.c = named(ctx, EQ.C, 'C', 90);
+    S.cab = [seg(ctx, EQ.C, EQ.A, { color: K.gold, w: 2.5 }), seg(ctx, EQ.C, EQ.B, { color: K.gold, w: 2.5 })];
+    S.cTicks = [ticks(ctx, EQ.C, EQ.A, 1, K.gold), ticks(ctx, EQ.C, EQ.B, 1, K.gold)];
+    await ctx.play(LaggedStart(S.c.map((m) => FadeIn(m, { runTime: 0.4 })), { lagRatio: 0.3 }));
+    await ctx.play(AnimGroup(S.cab.map((m) => Create(m, { runTime: 0.8 }))));
+    await ctx.play(AnimGroup(S.cTicks.map((t) => t.show())));
+  });
+
+  const EQ_OPTS = [
+    { id: 'mid', text: 'Only at the midpoint of AB' },
+    { id: 'line', text: 'On a line through the midpoint, perpendicular to AB' },
+    { id: 'scatter', text: 'Scattered, with no pattern' },
+  ];
+  beat('equi-guess', {
+    learn: 'C is one such point. Picture every point equidistant from A and B: where do they all lie? Tap one of the three boxes below, then ›.',
+    teach: 'Tap one of the three boxes, then ›',
+    ask: 'Where do all the points equidistant from A and B lie?',
+    answer: 'On one line: the line through the midpoint of AB, perpendicular to AB. The next step tests it by hunting for such points.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    const w = (S.opts = options(ctx, EQ_OPTS));
+    await ctx.play(AnimGroup([cam(ctx, EQ_SPEC({ bottom: w.inset().bottom }), { runTime: 0.8 }), w.show()]));
+    S.equiPick = await ctx.ask(w, { default: 'line' });
+    ctx.say('Saved. Let\'s test it: next you\'ll hunt for such points yourself.', 'Next: test it');
+    await ctx.play(w.hide());
+    S.opts = null;
+    await ctx.wait(1);
+  });
+
+  const SAY_EQ = {
+    line: 'Your marks agree with your guess: they line up on a line through the midpoint of AB, perpendicular to it.',
+    mid: 'The midpoint is one such point, but your marks are others. They line up through the midpoint, perpendicular to AB.',
+    scatter: 'Your marks aren\'t scattered: they line up on one line through the midpoint of AB, perpendicular to it.',
+  };
+  const eqCount = (n) => `Marks: ${Math.min(n, FIG.EQ_NEED)} of ${FIG.EQ_NEED}`;
+  beat('equi-explore', {
+    learn: 'Test it: drag the white dot P. The numbers show PA and PB. Let go where they match to leave a blue mark. Leave three marks.',
+    teach: 'Drag the white dot P until PA = PB',
+    ask: 'Drag P to places where PA = PB. Where do the marks end up?',
+    answer: 'On one line, through the midpoint of AB and perpendicular to it.',
+  }, async (ctx) => {
+    tints(ctx, segs(['PA', 'PB'], K.text));
+    // C and its gold sides step back: the hunt is for points of the learner's own
+    await fadeAway(ctx, [S.c, S.cab, S.cTicks && S.cTicks.map(mobsOf)], 0.4);
+    S.c = S.cab = S.cTicks = null;
+    const st = ctx.store;
+    st.marks = st.marks || [];
+    const done = () => st.marks.length >= FIG.EQ_NEED;
+    const pick = S.equiPick || 'line';
+    const finished = () => { tints(ctx, []); ctx.say(SAY_EQ[pick], 'They line up through the midpoint'); };
+    if (done()) finished(); else ctx.say();
+    const ui = ctx.uiScale, n = ctx.narrow;
+    const guessText = 'Your guess: ' + EQ_OPTS.find((o) => o.id === pick).text.replace(/^./, (c) => c.toLowerCase());
+    const b = topBlock(ctx, [{ text: guessText, size: n ? 14 : 16, color: K.guess }, { text: eqCount(st.marks.length), size: n ? 14 : 15, color: K.muted }], { maxW: 600 });
+    S.top = b.mobs; S.topH = b.h;
+    await ctx.play(AnimGroup([cam(ctx, EQ_SPEC(topIns(ctx, b.h)), { runTime: 0.8 }), FadeIn(S.top, { runTime: 0.5 })]));
+    // P, joined to A and B; the two lengths ride beside their segments and both turn gold while they are equal
+    const P = (S.P = { p: (st.p || EQ.P0).slice() });
+    const eq = () => Math.abs(FIG.dist(P.p, EQ.A) - FIG.dist(P.p, EQ.B)) < FIG.EQ_TOL;
+    const colorNow = () => (eq() ? K.gold : K.text);
+    S.pa = seg(ctx, EQ.A, () => P.p, { w: 1.6 }); S.pb = seg(ctx, EQ.B, () => P.p, { w: 1.6 });
+    for (const m of [S.pa, S.pb]) m.addUpdater((mm) => { mm.style.stroke = colorNow(); });
+    // each length sits outside the triangle ABP, beside the middle of its segment
+    const lenLabel = (Q) => {
+      const mid = () => FIG.lerp(Q, P.p, 0.5);
+      const away = () => { const h = FIG.heading(Q, P.p), o = FIG.heading(mid(), EQ.A === Q ? EQ.B : EQ.A); const d = ((o - h + 540) % 360) - 180; return h - Math.sign(d || 1) * 90; };
+      const m = atHeading(ctx, fmt1(FIG.dist(Q, P.p)), mid, away, 16, { size: n ? 15 : 17 });
+      let last = '';
+      m.addUpdater((mm) => { const s = fmt1(FIG.dist(Q, P.p)); if (s !== last) { last = s; mm.setContent(s); } mm.color = colorNow(); });
+      return m;
+    };
+    S.lens = [lenLabel(EQ.A), lenLabel(EQ.B)];
+    S.pName = atHeading(ctx, 'P', () => P.p, 135, 22);
+    const markDot = (p) => pdot(p, K.truth, 6);
+    S.marks = st.marks.map(markDot);
+    ctx.scene.add(...S.marks);
+    await ctx.play(AnimGroup([Create(S.pa, { runTime: 0.6 }), Create(S.pb, { runTime: 0.6 }), FadeIn([...S.lens, S.pName], { runTime: 0.5 })]));
+    const line = () => {
+      if (S.bisLine) return null;
+      S.bisLine = seg(ctx, [0, EQ.bounds[1]], [0, EQ.bounds[3]], { color: K.truth, w: 1.5, dash: [6, 5], z: 6 });
+      return S.bisLine;
+    };
+    const check = () => {
+      if (S.tick || pick !== 'line') return null;
+      const wGuess = W.measure(guessText, { size: (n ? 14 : 16) * ui }).w;
+      S.tick = W.mark([centerX(ctx) + Math.min(wGuess, stageW(ctx)) / 2 + 16 * ui, topY(ctx) + 10 * ui], true, { space: 'hud', size: 18 * ui });
+      return S.tick;
+    };
+    const w = (S.drag = W.dragPoint(ctx.scene, P.p, {
+      bounds: EQ.drag, label: 'Point P: drag it until PA equals PB',
+      onRelease: (v) => {
+        if (w.locked || done()) return;
+        const s = FIG.eqSnap(v);
+        if (!s) { later(() => ctx.say('Not yet: PA and PB differ. Let go where the two lengths read the same.', 'Let go where PA = PB')); return; }
+        w.setDraft(s);
+        if (st.marks.some((q) => FIG.dist(q, s) < FIG.EQ_GAP)) { later(() => ctx.say('That spot already has a mark. Find another place where PA = PB.', 'Find another place where PA = PB')); return; }
+        st.marks.push(s);
+        const d = markDot(s);
+        S.marks.push(d);
+        later(() => ctx.play(AnimGroup([FadeIn(d, { runTime: 0.3 }), Indicate(d, { scale: 1.8 })])));
+        S.top[1].setContent(eqCount(st.marks.length));
+        if (done()) {
+          w.lock();
+          finished();
+          const l = line(), c = check();
+          later(() => ctx.play(AnimGroup([Create(l, { runTime: 1 }), ...(c ? [FadeIn(c, { runTime: 0.4 })] : [])])));
+        } else later(() => ctx.say('A mark! Each mark is a point equidistant from A and B. Find another.', 'Find another place where PA = PB'));
+        ctx.poke();
+      },
+    }));
+    w.on((v) => { P.p = v.slice(); st.p = v.slice(); ctx.poke(); });
+    S.dragMobs = w.mobs;
+    await ctx.explore({ done });
+    if (ctx.rebuilding) {
+      // a replay that never saw the hunt uses three marks on the line
+      if (!done()) { st.marks = FIG.EQ_DEFAULT.map((p) => p.slice()); drop(S.marks); S.marks = st.marks.map(markDot); ctx.scene.add(...S.marks); }
+      S.top[1].setContent(eqCount(st.marks.length));
+      w.lock();
+      const l = line(), c = check();
+      ctx.scene.add(l);
+      if (c) ctx.scene.add(c);
+      finished();
+      return;
+    }
+    // one press does it all: leaving the explore moves straight on to the next beat
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  });
+
+  beat('perp-bis', {
+    learn: 'That line has a name: the *perpendicular bisector* of $\\overline{AB}$. It\'s perpendicular to AB, and it bisects AB: cuts it into two equal parts.',
+    teach: 'Read "perpendicular bisector"',
+    ask: 'What is the perpendicular bisector of a segment?',
+    answer: 'The line perpendicular to the segment that divides it into two equal parts (through its midpoint).',
+  }, async (ctx) => {
+    tints(ctx, [['perpendicular bisector', K.truth, 'text']]);
+    ctx.say();
+    S.drag.lock();
+    const gone = [S.dragMobs, S.pa, S.pb, S.lens, S.pName, S.top, S.tick];
+    await ctx.play(AnimGroup([fadeAnim(gone, 0.5), cam(ctx, EQ_SPEC(), { runTime: 0.8 })]));
+    drop(gone);
+    S.drag = S.dragMobs = S.pa = S.pb = S.lens = S.pName = S.top = S.tick = null;
+    S.bis = lineMobs(ctx, [0, EQ.bounds[1] + 0.2], [0, EQ.bounds[3] - 0.1], K.truth, 2.5);
+    S.sq = square(ctx, [0, 0], EQ.B, [0, 2]);
+    S.halfTicks = [ticks(ctx, EQ.A, [0, 0], 1, K.truth), ticks(ctx, [0, 0], EQ.B, 1, K.truth)];
+    await ctx.play(AnimGroup([fadeAnim(S.bisLine, 0.4), drawLine(S.bis, 1)]));
+    drop([S.bisLine]); S.bisLine = null;
+    await ctx.play(S.sq.show());
+    await ctx.play(AnimGroup(S.halfTicks.map((t) => t.show())));
+    // beside the line's top: on its right on a wide stage, on its left on a narrow one (it would run off the right edge)
+    S.bisName = Text('perpendicular bisector', { at: [0, EQ.bounds[3] - 0.5], dx: (ctx.narrow ? -10 : 10) * ctx.uiScale, align: ctx.narrow ? 'right' : 'left', size: ctx.narrow ? 14 : 16, color: K.truth, z: 26 });
+    await ctx.play(Write(S.bisName, { runTime: 0.8 }));
+  });
+
+  const THEOREM = 'Equidistant Points Theorem: In a plane, if two points are each equidistant from the two ends of a segment, the line through them is its perpendicular bisector.';
+  beat('theorem', {
+    learn: 'Each such point lies on the perpendicular bisector, and two points fix a line, so any two fix it: the Equidistant Points Theorem.',
+    teach: 'Read the Equidistant Points Theorem',
+    ask: 'Why are two points equidistant from A and B enough to fix the perpendicular bisector?',
+    answer: 'Every point equidistant from A and B lies on the perpendicular bisector, and two points determine exactly one line, so any two of them fix it: the Equidistant Points Theorem.',
+  }, async (ctx) => {
+    tints(ctx, [['perpendicular bisector', K.truth, 'text']]);
+    ctx.say();
+    await fadeAway(ctx, [S.bisName], 0.3);
+    S.bisName = null;
+    const b = topBlock(ctx, [{ text: THEOREM, size: ctx.narrow ? 14 : 17 }], { maxW: 720 });
+    S.thm = b.mobs;
+    await ctx.play(cam(ctx, EQ_SPEC(topIns(ctx, b.h)), { runTime: 0.8 }));
+    // two of the learner's marks, one each side of AB where there is one
+    const ms = S.marks || [];
+    const two = [ms.find((m) => m.p[1] > 0) || ms[0], ms.find((m) => m.p[1] < 0) || ms[1]].filter(Boolean);
+    await ctx.play(AnimGroup(two.map((m) => Indicate(m, { scale: 2 }))));
+    await ctx.play(Write(S.thm[0], { runTime: 1.6 }));
+    await ctx.play(Indicate(S.bis[0], { scale: 1.02 }));
+  });
+
+  // ================================================================== the proof
+  const PFG = FIG.PF;
+  const PFS = (ins) => spec([-3.2, -3.1, 3.2, 4.1], ins, { lp: 26, rp: 26, tp: 26, bp: 26 });
+  // ∠1 = ∠ACE and ∠2 = ∠BCE at C; ∠3 = ∠AEC and ∠4 = ∠BEC at E
+  const Dp = () => [0, S.dY];
+  const ANGS = { 1: [PFG.C, PFG.A, PFG.E], 2: [PFG.C, PFG.B, PFG.E], 3: [PFG.E, PFG.A, PFG.C], 4: [PFG.E, PFG.B, PFG.C] };
+  const angNum = (ctx, k) => { const [v, p, q] = ANGS[k]; return atHeading(ctx, String(k), v, bisHeading(v, p, q)(), k < 3 ? (ctx.narrow ? 36 : 42) : (ctx.narrow ? 24 : 28), { size: ctx.narrow ? 14 : 16 }); };
+  const GIVEN = `${tc(K.muted, '\\text{Given: }')}${tc(K.gold, 'CA = CB')},\\ ${tc(K.pink, 'DA = DB')}`;
+  const PROVE_WIDE = `${tc(K.muted, '\\text{Prove: }')}\\text{line } CD\\text{ is the perpendicular bisector of }\\overline{AB}`;
+  const PROVE_NARROW = [`${tc(K.muted, '\\text{Prove: }')}\\text{line } CD\\text{ is the}`, '\\text{perpendicular bisector of }\\overline{AB}'];
+  const givenBlock = (ctx) => {
+    const size = ctx.narrow ? 14 : 17;
+    return topBlock(ctx, [{ tex: GIVEN, size }, ...(ctx.narrow ? PROVE_NARROW : [PROVE_WIDE]).map((tex) => ({ tex, size, gap: 2 }))]);
+  };
+  beat('given', {
+    learn: 'Let\'s prove it. Given: C and D are each equidistant from A and B. Prove: line CD is the perpendicular bisector of $\\overline{AB}$.',
+    teach: 'Read the given and the prove',
+    ask: 'What are we given, and what must we prove?',
+    answer: 'Given: CA = CB and DA = DB (C and D are each equidistant from A and B). Prove: line CD is the perpendicular bisector of AB.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    S.dY = PFG.D[1];
+    const b = givenBlock(ctx);
+    S.given = b.mobs; S.givenH = b.h;
+    camNow(ctx, PFS(topIns(ctx, b.h)));
+    S.ab = [seg(ctx, PFG.A, PFG.B), ...named(ctx, PFG.A, 'A', 195), ...named(ctx, PFG.B, 'B', -15)];
+    S.cPt = named(ctx, PFG.C, 'C', 25);
+    S.dPt = [pdot(Dp), atHeading(ctx, 'D', Dp, () => (S.dY < 0 ? -25 : 22), 18)];
+    S.cd = lineMobs(ctx, [0, 4.1], [0, -3.1]);
+    S.ca = [seg(ctx, PFG.C, PFG.A, { color: K.gold, w: 2.5 }), seg(ctx, PFG.C, PFG.B, { color: K.gold, w: 2.5 })];
+    S.da = [seg(ctx, Dp, PFG.A, { color: K.pink, w: 2.5 }), seg(ctx, Dp, PFG.B, { color: K.pink, w: 2.5 })];
+    S.caT = [ticks(ctx, PFG.C, PFG.A, 1, K.gold), ticks(ctx, PFG.C, PFG.B, 1, K.gold)];
+    S.daT = [ticks(ctx, Dp, PFG.A, 2, K.pink), ticks(ctx, Dp, PFG.B, 2, K.pink)];
+    await ctx.play(AnimGroup([Create(S.ab[0], { runTime: 0.7 }), FadeIn(S.ab.slice(1), { runTime: 0.4 })]));
+    await ctx.play(AnimGroup([FadeIn([...S.cPt, ...S.dPt], { runTime: 0.4 }), LaggedStart(S.given.map((m) => Write(m, { runTime: 0.7 })), { lagRatio: 0.5 })]));
+    await ctx.play(AnimGroup([...S.ca.map((m) => Create(m, { runTime: 0.7 })), ...S.caT.map((t) => t.show())]));
+    await ctx.play(AnimGroup([...S.da.map((m) => Create(m, { runTime: 0.7 })), ...S.daT.map((t) => t.show())]));
+    await ctx.play(drawLine(S.cd, 0.9));
+  });
+
+  beat('proof-need', {
+    learn: 'E is where line CD crosses AB. Perpendicular needs ∠3 and ∠4; bisect needs AE and BE. All four are in △ACE and △BCE.',
+    teach: 'Look at E and the two small triangles',
+    ask: 'Which parts must we show something about, and which triangles hold them?',
+    answer: 'The angles ∠3 and ∠4 at E (for perpendicular) and the segments AE and BE (for bisect). They are parts of △ACE and △BCE.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    S.ePt = named(ctx, PFG.E, 'E', -60, { px: 18 });
+    await ctx.play(FadeIn(S.ePt, { runTime: 0.5 }));
+    S.n34 = [angNum(ctx, 3), angNum(ctx, 4)];
+    await ctx.play(LaggedStart(S.n34.map((m) => Write(m, { runTime: 0.4 })), { lagRatio: 0.4 }));
+    S.small = [shade([PFG.A, PFG.C, PFG.E]), shade([PFG.B, PFG.C, PFG.E])];
+    await ctx.play(LaggedStart(S.small.map((m) => FadeIn(m, { runTime: 0.6 })), { lagRatio: 0.5 }));
+  });
+
+  beat('proof-stuck', {
+    learn: 'Can we show △ACE ≅ △BCE? They share CE, and CA = CB: two pairs of sides. But S.A.S. also needs the angles between them: ∠1 and ∠2.',
+    teach: 'Note: the angles at C are still unknown',
+    ask: 'What do △ACE and △BCE have in common so far, and what is missing for S.A.S.?',
+    answer: 'CE is shared and CA = CB: two pairs of sides. Missing: the included angles at C, which nothing so far says are equal.',
+  }, async (ctx) => {
+    tints(ctx, [...segs(['CA', 'CB'], K.gold)]);
+    ctx.say();
+    S.ce = seg(ctx, PFG.C, PFG.E, { color: K.text, w: 3.5, z: 10 });
+    await ctx.play(Create(S.ce, { runTime: 0.6 }));
+    await ctx.play(AnimGroup([Indicate(S.ce, { scale: 1.04 }), Indicate(S.ca, { scale: 1.04 })]));
+    S.n12 = [angNum(ctx, 1), angNum(ctx, 2)];
+    // the open question beside C, right of it and above CB (clear of the Prove line on top)
+    S.q12 = new Label('\\measuredangle 1 = \\measuredangle 2\\,?', { at: PFG.C, dx: 30 * ctx.uiScale, dy: 14 * ctx.uiScale, align: 'left', size: ctx.narrow ? 14 : 16, color: K.muted, z: 26 });
+    await ctx.play(LaggedStart([...S.n12, S.q12].map((m) => FadeIn(m, { runTime: 0.4 })), { lagRatio: 0.4 }));
+  });
+
+  beat('proof-idea', {
+    learn: 'So what could make ∠1 and ∠2 equal? Look for bigger triangles that hold them and use all of the given. Think before you go on.',
+    teach: 'Think: which bigger triangles?',
+    ask: 'Which larger triangles contain ∠1 and ∠2 and use both given facts?',
+    answer: '△ACD and △BCD: ∠1 and ∠2 are their angles at C, and their sides include CA, CB, DA and DB.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    await ctx.play(fadeAnim([S.small, S.q12], 0.5));
+    drop([S.small, S.q12]); S.small = S.q12 = null;
+    await ctx.play(AnimGroup([Indicate(S.n12, { scale: 1.5 })]));
+    await ctx.wait(1.6);
+  });
+
+  const SAY_CD = {
+    sss: 'Yes: two given pairs of sides, plus the side CD that both triangles share. Three pairs of sides: S.S.S.',
+    sas: 'No angle is known to be equal yet. The two given pairs of sides and the shared side CD make S.S.S.',
+    asa: 'No angles are known to be equal yet, only sides: the two given pairs and the shared side CD. That\'s S.S.S.',
+  };
+  beat('cd-guess', {
+    learn: '△ACD and △BCD use both given pairs of sides. Which reason proves them congruent? Tap one of the three boxes below, then ›.',
+    teach: 'Tap one of the three boxes, then ›',
+    ask: 'Which reason proves △ACD ≅ △BCD?',
+    answer: 'S.S.S.: CA = CB and DA = DB are given, and CD = CD (the side they share). Three pairs of equal sides.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    // the bigger triangles the caption names shade first
+    S.big = [shade([PFG.A, PFG.C, Dp]), shade([PFG.B, PFG.C, Dp])];
+    await ctx.play(LaggedStart(S.big.map((m) => FadeIn(m, { runTime: 0.6 })), { lagRatio: 0.5 }));
+    const w = (S.opts = options(ctx, [{ id: 'sas', text: 'S.A.S.' }, { id: 'asa', text: 'A.S.A.' }, { id: 'sss', text: 'S.S.S.' }]));
+    await ctx.play(AnimGroup([cam(ctx, PFS(merge(topIns(ctx, S.givenH), { bottom: w.inset().bottom })), { runTime: 0.8 }), w.show()]));
+    const g = await ctx.ask(w, { default: 'sss' });
+    tints(ctx, segs(['CD'], K.violet));
+    ctx.say(SAY_CD[g], 'S.S.S.: three pairs of sides');
+    await ctx.play(w.reveal('sss'));
+    S.cdSeg = seg(ctx, PFG.C, Dp, { color: K.violet, w: 3, z: 10 });
+    S.cdT = ticks(ctx, PFG.E, Dp, 3, K.violet);   // on the lower part of CD, clear of the numbers 3 and 4
+    await ctx.play(AnimGroup([Create(S.cdSeg, { runTime: 0.7 }), S.cdT.show()]));
+    await ctx.wait(0.6);
+  });
+
+  beat('angles-12', {
+    learn: 'So ∡1 = ∡2: they are corresponding angles of the congruent triangles, and corresponding parts are equal.',
+    teach: 'Watch ∠1 and ∠2 get marked',
+    ask: 'Why is ∡1 = ∡2?',
+    answer: '△ACD ≅ △BCD, and ∠1 and ∠2 are corresponding angles of those triangles; corresponding parts of congruent triangles are equal.',
+  }, async (ctx) => {
+    tints(ctx, angs(['1', '2'], K.teal));
+    ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, PFS(topIns(ctx, S.givenH)), { runTime: 0.8 })]));
+    S.opts = null;
+    S.a1 = arcMark(ctx, PFG.C, PFG.A, nudge(PFG.C, PFG.E, PFG.A, 8), 1, K.teal);
+    S.a2 = arcMark(ctx, PFG.C, nudge(PFG.C, PFG.E, PFG.B, 8), PFG.B, 1, K.teal);
+    await ctx.play(AnimGroup([S.a1.show(), S.a2.show(), ...S.n12.map((m) => Indicate(m, { scale: 1.4 }))]));
+    for (const m of S.n12) m.set({ color: K.teal });
+    await ctx.play(fadeAnim(S.big, 0.5));
+    drop(S.big); S.big = null;
+  });
+
+  beat('sas-ce', {
+    learn: 'Back to △ACE and △BCE: CA = CB, CE is shared, and the angles at C between them are equal. S.A.S.!',
+    teach: 'Watch the small triangles match',
+    ask: 'Why is △ACE ≅ △BCE now?',
+    answer: 'CA = CB (given), ∡1 = ∡2 (just shown) and CE = CE (shared): two sides and the included angle, so S.A.S.',
+  }, async (ctx) => {
+    tints(ctx, [...segs(['CA', 'CB'], K.gold), ...segs(['CE'], K.violet)]);
+    ctx.say();
+    // the violet now marks the side the small triangles share, CE
+    await ctx.play(AnimGroup([fadeAnim([S.cdSeg, S.cdT && S.cdT.mobs], 0.4)]));
+    drop([S.cdSeg, S.cdT && S.cdT.mobs]); S.cdSeg = S.cdT = null;
+    S.ce.set({ stroke: K.violet });
+    S.ceT = ticks(ctx, PFG.C, PFG.E, 3, K.violet);
+    await ctx.play(AnimGroup([Indicate(S.ce, { scale: 1.04 }), S.ceT.show()]));
+    S.small = [shade([PFG.A, PFG.C, PFG.E]), shade([PFG.B, PFG.C, PFG.E])];
+    await ctx.play(LaggedStart(S.small.map((m) => FadeIn(m, { runTime: 0.5 })), { lagRatio: 0.4 }));
+    await ctx.play(Succession([Indicate(S.ca, { scale: 1.04 }), AnimGroup([Indicate(S.a1.mobs, { scale: 1.3 }), Indicate(S.a2.mobs, { scale: 1.3 })]), Indicate(S.ce, { scale: 1.04 })]));
+  });
+
+  const SAY_RIGHT = {
+    right: 'Yes: two equal angles in a linear pair are right angles. That\'s the Equal Pair Theorem, so CD ⊥ AB.',
+    acute: 'A linear pair adds to 180°, and these two are equal, so each is 90°: right angles, not acute.',
+    cant: 'We can tell: a linear pair adds to 180°, and these two are equal, so each is 90°. They\'re right angles.',
+  };
+  beat('right-guess', {
+    learn: 'So ∡3 = ∡4, as corresponding angles. They also form a linear pair. What kind of angles are they? Tap one of the three boxes below, then ›.',
+    teach: 'Tap one of the three boxes, then ›',
+    ask: '∡3 = ∡4, and ∠3 and ∠4 form a linear pair. What kind of angles are they?',
+    answer: 'Right angles: a linear pair adds to 180°, and two equal angles that add to 180° are 90° each (the Equal Pair Theorem). So CD ⊥ AB.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    await ctx.play(AnimGroup(S.n34.map((m) => Indicate(m, { scale: 1.5 }))));
+    const w = (S.opts = options(ctx, [{ id: 'right', text: 'Right angles' }, { id: 'acute', text: 'Acute angles' }, { id: 'cant', text: 'Can\'t tell' }]));
+    await ctx.play(AnimGroup([cam(ctx, PFS(merge(topIns(ctx, S.givenH), { bottom: w.inset().bottom })), { runTime: 0.8 }), w.show()]));
+    const g = await ctx.ask(w, { default: 'right' });
+    tints(ctx, []);
+    ctx.say(SAY_RIGHT[g], 'Right angles: the Equal Pair Theorem');
+    await ctx.play(w.reveal('right'));
+    S.sq3 = square(ctx, PFG.E, PFG.A, PFG.C); S.sq4 = square(ctx, PFG.E, PFG.C, PFG.B);
+    await ctx.play(AnimGroup([S.sq3.show(), S.sq4.show()]));
+    await ctx.wait(0.6);
+  });
+
+  beat('right-why', {
+    learn: 'Why 90°? A linear pair adds to 180°. Put ∡3 in place of its equal, ∡4: then twice ∡3 is 180°, so ∡3 = 90°, and ∡4 too.',
+    teach: 'Watch ∡3 take the place of ∡4',
+    ask: 'Show that ∡3 = 90°.',
+    answer: '∡3 + ∡4 = 180° (a linear pair). Substituting ∡3 for ∡4 gives ∡3 + ∡3 = 180°, so ∡3 = 90°, and ∡4 = ∡3 = 90°.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), fadeAnim([S.given, S.small], 0.5)]));
+    drop([S.given, S.small]); S.opts = S.given = S.small = null;
+    const ui = ctx.uiScale, size = ctx.narrow ? 17 : 20, cx = centerX(ctx);
+    const h = W.measure('\\measuredangle 3 + \\measuredangle 4 = 180^\\circ', { tex: true, size: size * ui }).h, gap = 6 * ui;
+    const y0 = topY(ctx) + h / 2, y1 = y0 + h + gap;
+    S.givenH = 2 * h + gap;
+    await ctx.play(cam(ctx, PFS(topIns(ctx, S.givenH)), { runTime: 0.7 }));
+    const L1 = new Label('\\measuredangle 3 = \\measuredangle 4', { space: 'hud', at: [cx - (ctx.narrow ? 70 : 100) * ui, y0], size, z: 30 });
+    const L2 = new Label('\\measuredangle 3 + \\measuredangle 4 = 180^\\circ', { space: 'hud', at: [cx + (ctx.narrow ? 60 : 90) * ui, y0], size, z: 30 });
+    S.eqs = [L1, L2];
+    await ctx.play(LaggedStart([Write(L1, { runTime: 0.6 }), Write(L2, { runTime: 0.7 })], { lagRatio: 0.6 }));
+    const to = new Label('\\measuredangle 3 + \\measuredangle 3 = 180^\\circ', { space: 'hud', at: [cx + (ctx.narrow ? 60 : 90) * ui, y0], size, z: 30 });
+    await ctx.play(TransformMatchingTex(L2, to, { extra: [L1], runTime: 1.3 }));
+    S.eqs = [L1, to];
+    const L3 = new Label('\\text{so } \\measuredangle 3 = \\measuredangle 4 = 90^\\circ', { space: 'hud', at: [cx, y1], size, z: 30 });
+    S.eqs.push(L3);
+    await ctx.play(FadeIn(L3, { runTime: 0.6 }));
+    await ctx.play(AnimGroup([Indicate(S.sq3.mobs, { scale: 1.3 }), Indicate(S.sq4.mobs, { scale: 1.3 })]));
+  });
+
+  beat('bisects', {
+    learn: 'And AE = BE, as corresponding sides, so E is the midpoint of $\\overline{AB}$. Line CD is perpendicular to AB and bisects it.',
+    teach: 'Watch AE and BE get marked',
+    ask: 'Why is AE = BE, and what does it tell us about line CD?',
+    answer: 'AE and BE are corresponding sides of the congruent triangles ACE and BCE, so they are equal; E is the midpoint, so line CD bisects AB. With the right angles, CD is the perpendicular bisector.',
+  }, async (ctx) => {
+    tints(ctx, [...segs(['AE', 'BE'], K.truth), ['CD', K.truth]]);
+    ctx.say();
+    await ctx.play(fadeAnim(S.eqs, 0.5));
+    drop(S.eqs); S.eqs = null; S.givenH = 0;
+    await ctx.play(cam(ctx, PFS(), { runTime: 0.6 }));
+    S.ae = [seg(ctx, PFG.A, PFG.E, { color: K.truth, w: 3, z: 10 }), seg(ctx, PFG.E, PFG.B, { color: K.truth, w: 3, z: 10 })];
+    S.aeT = [ticks(ctx, PFG.A, [-1.2, 0], 1, K.truth), ticks(ctx, [1.2, 0], PFG.B, 1, K.truth)];
+    await ctx.play(AnimGroup([...S.ae.map((m) => Create(m, { runTime: 0.7 })), ...S.aeT.map((t) => t.show())]));
+    await ctx.play(AnimGroup([tweenAnim(0.8, (a) => recolor(S.cd, a < 0.5 ? K.text : K.truth)), Indicate(S.cd[0], { scale: 1.02 })]));
+    recolor(S.cd, K.truth);
+  });
+
+  // the proof table: right of the figure on a wide stage, on top of a narrow one
+  function table(ctx, rows, start) {
+    const p = CH4.proof(ctx.scene, rows, Object.assign({ start }, ctx.narrow ? { place: 'top', size: 14 } : { place: 'right', width: Math.round(0.46 * ctx.size.w), size: 16 }));
+    return { p, ins: p.inset() };
+  }
+  const CP = 'Corresponding parts of congruent triangles are equal';
+  const ROWS1 = [
+    { id: 'r1', s: `${tc(K.gold, 'CA = CB')}\\text{ and }${tc(K.pink, 'DA = DB')}`, r: 'Given' },
+    { id: 'r2', s: 'CD = CD', r: 'Reflexive property' },
+    { id: 'r3', s: '\\triangle ACD \\cong \\triangle BCD', r: 'S.S.S. Congruence Theorem' },
+    { id: 'r4', s: tc(K.teal, '\\measuredangle 1 = \\measuredangle 2'), r: CP },
+    { id: 'r5', s: tc(K.violet, 'CE = CE'), r: 'Reflexive property' },
+    { id: 'r6', s: '\\triangle ACE \\cong \\triangle BCE', r: 'S.A.S. Postulate' },
+  ];
+  const ROWS2 = [
+    { id: 'r7', s: '\\measuredangle 3 = \\measuredangle 4', r: CP },
+    { id: 'r8', s: '\\angle 3\\text{ and }\\angle 4\\text{ are right angles}', r: 'Equal Pair Theorem' },
+    { id: 'r9', s: `${tc(K.truth, 'CD')} \\perp AB`, r: 'Definition of perpendicular' },
+    { id: 'r10', s: tc(K.truth, 'AE = BE'), r: CP },
+    { id: 'r11', s: `${tc(K.truth, 'CD')}\\text{ bisects }\\overline{AB}`, r: 'Definition of bisect' },
+  ];
+  async function showRows(ctx, t, rows, glow) {
+    for (const r of rows) await ctx.play(AnimGroup([t.p.show({ from: r.id, upTo: r.id }), Succession([E.Wait(0.3), AnimGroup(glow[r.id] || [])])]));
+  }
+  beat('proof-p1', {
+    learn: 'Here\'s the proof written out. Page one: first △ACD ≅ △BCD by S.S.S., then △ACE ≅ △BCE by S.A.S.',
+    teach: 'Read rows 1 to 6',
+    ask: 'Give the reason for each of rows 1 to 6.',
+    answer: '1 Given; 2 Reflexive property; 3 S.S.S. Congruence Theorem; 4 Corresponding parts of congruent triangles are equal; 5 Reflexive property; 6 S.A.S. Postulate.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    const t = (S.t = table(ctx, ROWS1, 1));
+    await ctx.play(cam(ctx, PFS(t.ins), { runTime: 0.8 }));
+    await showRows(ctx, t, ROWS1, {
+      r1: [Indicate(S.ca, { scale: 1.04 }), Indicate(S.da, { scale: 1.04 })], r2: [Indicate(S.cd[0], { scale: 1.02 })],
+      r4: [Indicate(S.a1.mobs, { scale: 1.3 }), Indicate(S.a2.mobs, { scale: 1.3 })], r5: [Indicate(S.ce, { scale: 1.04 })],
+    });
+  });
+
+  beat('proof-p2', {
+    learn: 'Page two: equal angles in a linear pair are right angles, so CD ⊥ AB; and AE = BE, so it bisects $\\overline{AB}$ too.',
+    teach: 'Read rows 7 to 11',
+    ask: 'Give the reason for each of rows 7 to 11.',
+    answer: '7 Corresponding parts of congruent triangles are equal; 8 Equal Pair Theorem; 9 Definition of perpendicular; 10 Corresponding parts of congruent triangles are equal; 11 Definition of bisect.',
+  }, async (ctx) => {
+    tints(ctx, [...segs(['AE', 'BE'], K.truth), ['CD', K.truth]]);
+    ctx.say();
+    await ctx.play(S.t.p.hide());
+    const t = (S.t = table(ctx, ROWS2, 7));
+    await ctx.play(cam(ctx, PFS(t.ins), { runTime: 0.6 }));
+    await showRows(ctx, t, ROWS2, {
+      r8: [Indicate(S.sq3.mobs, { scale: 1.3 }), Indicate(S.sq4.mobs, { scale: 1.3 })], r10: [Indicate(S.ae, { scale: 1.04 })],
+    });
+  });
+
+  // ================================================================== the confession: C and D on the same side
+  beat('confess', {
+    learn: 'I have to confess: I only drew C and D on opposite sides of $\\overline{AB}$. They could be on the same side, so let\'s check that case too.',
+    teach: 'Watch D move to C\'s side of AB',
+    ask: 'Did the proof cover every place C and D can be?',
+    answer: 'No: the figure had C and D on opposite sides of AB. They could also be on the same side, which needs checking.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    await ctx.play(AnimGroup([S.t.p.hide(), cam(ctx, PFS(), { runTime: 0.8 })]));
+    S.t = null;
+    // what the proof marked steps back, so only the given figure moves
+    const back = [S.a1.mobs, S.a2.mobs, S.sq3.mobs, S.sq4.mobs, S.ae, S.aeT.map(mobsOf), S.ceT.mobs, S.n12, S.n34];
+    await ctx.play(fadeAnim(back, 0.5));
+    drop(back);
+    S.a1 = S.a2 = S.sq3 = S.sq4 = S.ae = S.aeT = S.ceT = S.n12 = S.n34 = null;
+    S.ce.set({ stroke: K.text });
+    recolor(S.cd, K.text);
+    // D slides up the line, through AB, to C's side: DA and DB stay equal all the way
+    const y0 = S.dY;
+    await ctx.play(tweenAnim(2.6, (a) => { S.dY = y0 + (PFG.Dsame[1] - y0) * a; }));
+    await ctx.play(AnimGroup([Indicate(S.da, { scale: 1.04 }), Indicate(S.dPt, { scale: 1.3 })]));
+  });
+
+  beat('same-side', {
+    learn: 'Now △ACD and △BCD overlap, but every step still holds: S.S.S., then S.A.S., then the right angles and the equal halves at E.',
+    teach: 'Watch the proof replay',
+    ask: 'Do the steps of the proof still work when D is on the same side of AB as C?',
+    answer: 'Yes: △ACD ≅ △BCD by S.S.S. (they overlap now), so ∡1 = ∡2; △ACE ≅ △BCE by S.A.S.; ∠3 and ∠4 are equal and a linear pair, so right angles; AE = BE.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    S.n12 = [angNum(ctx, 1), angNum(ctx, 2)];
+    S.n34 = [angNum(ctx, 3), angNum(ctx, 4)];
+    for (const m of S.n12) m.set({ color: K.teal });
+    await ctx.play(FadeIn([...S.n12, ...S.n34], { runTime: 0.4 }));
+    // S.S.S.: the overlapping triangles ACD and BCD
+    S.big = [shade([PFG.A, PFG.C, Dp]), shade([PFG.B, PFG.C, Dp])];
+    S.cdSeg = seg(ctx, PFG.C, Dp, { color: K.violet, w: 3, z: 10 });
+    await ctx.play(AnimGroup([LaggedStart(S.big.map((m) => FadeIn(m, { runTime: 0.5 })), { lagRatio: 0.4 }), Create(S.cdSeg, { runTime: 0.6 })]));
+    // ∡1 = ∡2
+    S.a1 = arcMark(ctx, PFG.C, PFG.A, nudge(PFG.C, PFG.E, PFG.A, 8), 1, K.teal);
+    S.a2 = arcMark(ctx, PFG.C, nudge(PFG.C, PFG.E, PFG.B, 8), PFG.B, 1, K.teal);
+    await ctx.play(AnimGroup([S.a1.show(), S.a2.show()]));
+    // S.A.S.: the small triangles ACE and BCE, CE shared
+    await ctx.play(fadeAnim([S.big, S.cdSeg], 0.4));
+    drop([S.big, S.cdSeg]); S.big = S.cdSeg = null;
+    S.ce.set({ stroke: K.violet });
+    S.small = [shade([PFG.A, PFG.C, PFG.E]), shade([PFG.B, PFG.C, PFG.E])];
+    await ctx.play(AnimGroup([LaggedStart(S.small.map((m) => FadeIn(m, { runTime: 0.5 })), { lagRatio: 0.4 }), Indicate(S.ce, { scale: 1.04 })]));
+    // right angles at E, equal halves
+    S.sq3 = square(ctx, PFG.E, PFG.A, PFG.C); S.sq4 = square(ctx, PFG.E, PFG.C, PFG.B);
+    await ctx.play(AnimGroup([S.sq3.show(), S.sq4.show()]));
+    S.ae = [seg(ctx, PFG.A, PFG.E, { color: K.truth, w: 3, z: 10 }), seg(ctx, PFG.E, PFG.B, { color: K.truth, w: 3, z: 10 })];
+    S.aeT = [ticks(ctx, PFG.A, [-1.2, 0], 1, K.truth), ticks(ctx, [1.2, 0], PFG.B, 1, K.truth)];
+    await ctx.play(AnimGroup([fadeAnim(S.small, 0.4), ...S.ae.map((m) => Create(m, { runTime: 0.6 })), ...S.aeT.map((t) => t.show())]));
+    drop(S.small); S.small = null;
+    recolor(S.cd, K.truth);
+    await ctx.play(Indicate(S.cd[0], { scale: 1.02 }));
+  });
+
+  // ================================================================== bisecting a segment
+  const SG = FIG.SEG;
+  const SEG_SPEC = (ins) => spec([-3.3, -3.7, 3.3, 3.7], ins, { lp: 26, rp: 26 });
+  const segAB = (ctx) => [seg(ctx, SG.A, SG.B), ...named(ctx, SG.A, 'A', 195), ...named(ctx, SG.B, 'B', -15), word(ctx, '6 cm', [-2, 0], -90, 16)];
+  beat('seg-need', {
+    learn: 'To bisect this 6 cm $\\overline{AB}$, the theorem says two points equidistant from A and B will do. How could a compass make them?',
+    teach: 'Think: what makes equidistant points?',
+    ask: 'To bisect AB we need two points each equidistant from A and B. How could a compass produce them?',
+    answer: 'Arcs with the same opening drawn from A and from B: where they cross, a point is that one opening from A and from B.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    camNow(ctx, SEG_SPEC());
+    S.ab = segAB(ctx);
+    await ctx.play(AnimGroup([Create(S.ab[0], { runTime: 0.8 }), FadeIn(S.ab.slice(1), { runTime: 0.5 })]));
+    S.cp = compass(ctx, { at: [-1.2, 1.2], r: 2.4, heading: 0 });
+    await ctx.play(S.cp.show());
+    S.q = new Label('?', { at: [1.8, 2.4], size: ctx.narrow ? 20 : 24, color: K.muted, z: 26 });
+    await ctx.play(FadeIn(S.q, { runTime: 0.5 }));
+    await ctx.wait(1.4);
+  });
+
+  // the live arcs about A and B (radius S.r) and their crossings, which slide together as the opening shrinks
+  const segPts = () => FIG.segX(S.r);
+  function segArcs(ctx) {
+    S.arcA = arcMob(ctx, SG.A, () => S.r, SG.arcA[0], SG.arcA[1]);
+    S.arcB = arcMob(ctx, SG.B, () => S.r, SG.arcB[0], SG.arcB[1]);
+  }
+  beat('bisect-seg', {
+    learn: 'Swing arcs with one opening, 4\u00a0cm here, from A and from B. Each crossing, C and D, is 4\u00a0cm from both ends: equidistant.',
+    teach: 'Watch the arcs cross at C and D',
+    ask: 'Why is each crossing equidistant from A and B?',
+    answer: 'It lies on the arc about A and on the arc about B, both drawn with the same opening, so it is that opening from A and from B.',
+  }, async (ctx) => {
+    tints(ctx, [...segs(['CA', 'CB'], K.gold)]);
+    ctx.say();
+    await fadeAway(ctx, [S.q], 0.3);
+    S.q = null;
+    S.r = SG.r;
+    const cp = S.cp;
+    await ctx.play(cp.setTo(SG.A, [SG.A[0] + SG.r, 0], { runTime: 0.9 }));
+    const a = cp.arc(SG.arcA[1], SG.arcA[0], { runTime: 1.2 });
+    await ctx.play(a.anim);
+    await ctx.play(cp.moveTo(SG.B, { runTime: 0.8 }));
+    const b = cp.arc(SG.arcB[0], SG.arcB[1], { runTime: 1.2 });
+    await ctx.play(b.anim);
+    await ctx.play(cp.hide());
+    // the drawn arcs become live ones (the same picture), so the next beat can shrink the opening
+    drop([a.mob, b.mob]);
+    segArcs(ctx);
+    ctx.scene.add(S.arcA, S.arcB);
+    const X = () => segPts() || { C: [0, 0], D: [0, 0] };
+    S.cPt = [pdot(() => X().C), atHeading(ctx, 'C', () => X().C, 150, 18)];
+    S.dPt = [pdot(() => X().D), atHeading(ctx, 'D', () => X().D, -150, 18)];
+    await ctx.play(FadeIn([...S.cPt, ...S.dPt], { runTime: 0.5 }));
+    S.radii = [seg(ctx, SG.A, () => X().C, { color: K.gold, w: 2.5 }), seg(ctx, SG.B, () => X().C, { color: K.gold, w: 2.5 })];
+    await ctx.play(AnimGroup(S.radii.map((m) => Create(m, { runTime: 0.7 }))));
+    await ctx.play(Indicate(S.radii, { scale: 1.04 }));
+  });
+
+  const SAY_OPEN = {
+    more: 'Yes: each arc has to reach past the midpoint, so the opening must be more than half of AB, here more than 3 cm.',
+    any: 'Not any: an opening of half of AB or less never reaches past the midpoint, so the arcs can\'t cross. That\'s the rusted compass\'s trouble!',
+    exact: 'AB works, but so does any opening more than half of AB (more than 3 cm here). Each arc just has to reach past the midpoint.',
+  };
+  const openTex = () => `\\text{opening} = ${tc(K.gold, `${fmt1(S.r)}\\text{ cm}`)}\\qquad \\tfrac{1}{2}AB = 3\\text{ cm}`;
+  beat('open-guess', {
+    learn: 'How wide must the compass open for the two arcs to cross? Tap one of the three boxes below, then ›.',
+    teach: 'Tap one of the three boxes, then ›',
+    ask: 'How wide must the compass be opened for the arcs about A and B to cross?',
+    answer: 'More than half of AB (more than 3 cm for a 6 cm segment): each arc must reach past the midpoint. At half or less, the arcs touch at best, or miss.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    await ctx.play(fadeAnim(S.radii, 0.4));
+    drop(S.radii); S.radii = null;
+    const w = (S.opts = options(ctx, [{ id: 'more', text: 'More than half of AB' }, { id: 'any', text: 'Any opening' }, { id: 'exact', text: 'Exactly AB' }]));
+    await ctx.play(AnimGroup([cam(ctx, SEG_SPEC({ bottom: w.inset().bottom }), { runTime: 0.8 }), w.show()]));
+    const g = await ctx.ask(w, { default: 'more' });
+    ctx.say(SAY_OPEN[g], 'More than half of AB');
+    await ctx.play(w.reveal('more'));
+    // the opening shrinks: C and D slide together, meet at 3 cm, and the arcs stop crossing
+    const b = topBlock(ctx, [{ tex: openTex(), size: ctx.narrow ? 16 : 19 }]);
+    S.read = b.mobs; S.readH = b.h;
+    await ctx.play(AnimGroup([cam(ctx, SEG_SPEC(merge(topIns(ctx, b.h), { bottom: w.inset().bottom })), { runTime: 0.6 }), FadeIn(S.read, { runTime: 0.4 })]));
+    let last = '';
+    S.read[0].addUpdater((m) => { const t = openTex(); if (t !== last) { last = t; m.setContent(t); } });
+    const vis = (m, on) => { for (const x of [].concat(m)) x.set({ opacity: on ? 1 : 0 }); };
+    const update = (r) => { S.r = r; const on = !!segPts(); vis([...S.cPt, ...S.dPt], on); };
+    await ctx.play(tweenAnim(2.4, (a) => update(SG.r + (SG.small - SG.r) * a)));
+    await ctx.wait(0.4);
+  });
+
+  beat('draw-cd', {
+    learn: 'Back to 4 cm. By the Equidistant Points Theorem, line CD is the perpendicular bisector: it cuts $\\overline{AB}$ at its midpoint.',
+    teach: 'Watch line CD cut AB in half',
+    ask: 'Why does line CD cut AB at its midpoint?',
+    answer: 'C and D are each equidistant from A and B, so by the Equidistant Points Theorem they determine the perpendicular bisector, which passes through the midpoint of AB.',
+  }, async (ctx) => {
+    tints(ctx, [['perpendicular bisector', K.truth, 'text'], ['CD', K.truth]]);
+    ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), fadeAnim(S.read, 0.4), cam(ctx, SEG_SPEC(), { runTime: 0.8 })]));
+    drop(S.read); S.opts = S.read = null;
+    const vis = (m, on) => { for (const x of [].concat(m)) x.set({ opacity: on ? 1 : 0 }); };
+    const r0 = S.r;
+    await ctx.play(tweenAnim(1.4, (a) => { S.r = r0 + (SG.r - r0) * a; vis([...S.cPt, ...S.dPt], !!segPts()); }));
+    vis([...S.cPt, ...S.dPt], true);
+    const X = FIG.segX(SG.r);
+    const se = CH4.straightedge(ctx.scene, {});
+    const l = se.draw(X.C, X.D, { extend: 0.6, runTime: 1, color: K.truth, width: 2.5 });
+    S.cdLine = l.mob;
+    await ctx.play(l.anim);
+    S.mPt = named(ctx, SG.M, 'M', -45, { dot: K.truth, label: { color: K.truth } });
+    S.mT = [ticks(ctx, SG.A, SG.M, 1, K.truth), ticks(ctx, SG.M, SG.B, 1, K.truth)];
+    S.sq = square(ctx, SG.M, SG.B, X.C);
+    await ctx.play(AnimGroup([FadeIn(S.mPt, { runTime: 0.4 }), ...S.mT.map((t) => t.show()), S.sq.show()]));
+  });
+
+  // ================================================================== bisecting an angle
+  const AG = FIG.ANG;
+  // the 50° angle and its construction; ANG_WIDE also holds ∠A opened to 120° (its upper side reaches x = −4)
+  const ANG_SPEC = (ins) => spec([-1.9, -2.1, 3.9, 2.6], ins, { lp: 26, rp: 26, bp: 30 });
+  const ANG_WIDE = (ins) => spec([-4.3, -2.1, 3.9, 3.6], ins, { lp: 26, rp: 26, bp: 30 });
+  const ang = () => FIG.angle(S.th);
+  beat('ang-need', {
+    learn: 'Now bisect an angle: draw the ray that splits ∠A into two equal angles. By eye it could be off, and we have no protractor.',
+    teach: 'Look at ∠A and the try by eye',
+    ask: 'What does bisecting ∠A mean, and why not just draw the ray by eye?',
+    answer: 'Drawing a ray from A that splits ∠A into two equal angles. An eye estimate is rough, and a construction can\'t measure angles.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    S.th = AG.theta;
+    camNow(ctx, ANG_SPEC());
+    const ui = ctx.uiScale;
+    S.sides = [seg(ctx, AG.A, () => ang().lowTip), seg(ctx, AG.A, () => ang().upTip)];
+    S.aPt = named(ctx, AG.A, 'A', 200);
+    await ctx.play(AnimGroup([LaggedStart(S.sides.map((m) => Create(m, { runTime: 0.7 })), { lagRatio: 0.3 }), FadeIn(S.aPt, { runTime: 0.4 })]));
+    // a try by eye: a little off the middle, dashed gray with a "?"
+    S.try = [seg(ctx, AG.A, FIG.polar(AG.A, 4.6, 32), { color: K.muted, w: 1.6, dash: [7, 6] }),
+      new Label('?', { at: FIG.polar(AG.A, 5.1, 32), size: ctx.narrow ? 16 : 19, color: K.muted, z: 26 })];
+    await ctx.play(AnimGroup([Create(S.try[0], { runTime: 0.7 }), FadeIn(S.try[1], { runTime: 0.7 })]));
+    void ui;
+  });
+
+  beat('ang-idea', {
+    learn: 'When we copied an angle, triangles built from equal lengths came out with equal angles. Could two such triangles split ∠A?',
+    teach: 'Think: can two triangles split ∠A?',
+    ask: 'How could two congruent triangles, side by side inside ∠A, split it into equal halves?',
+    answer: 'If two triangles share a side from A along the middle ray and have their other sides equal in pairs, S.S.S. makes them congruent, so their angles at A are equal: the ray bisects ∠A.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    await fadeAway(ctx, [S.try], 0.4);
+    S.try = null;
+    // two gray ghost triangles side by side inside the angle, sharing a middle side, then a "?"
+    const a = ang(), ui = ctx.uiScale;
+    S.ghost = [new PathMob([AG.A, a.B, a.D], { closed: true, stroke: K.muted, width: 1.5 * ui, z: 6 }), new PathMob([AG.A, a.C, a.D], { closed: true, stroke: K.muted, width: 1.5 * ui, z: 6 })];
+    for (const m of S.ghost) m.style.dash = `${6 * ui} ${4 * ui}`;
+    await ctx.play(LaggedStart(S.ghost.map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.5 }));
+    S.q = new Label('?', { at: FIG.polar(AG.A, 4.2, 40), size: ctx.narrow ? 20 : 24, color: K.muted, z: 26 });
+    await ctx.play(FadeIn(S.q, { runTime: 0.5 }));
+    await ctx.wait(1.4);
+  });
+
+  beat('bisect-ang', {
+    learn: 'Build them. Put the compass point on A and swing an arc across both sides of ∠A, at B and C. Then AB = AC: each is a radius of that arc.',
+    teach: 'Watch the arc cross the sides at B, C',
+    ask: 'Why is AB = AC?',
+    answer: 'B and C both lie on one arc centered at A, so each is one compass opening (a radius) from A.',
+  }, async (ctx) => {
+    tints(ctx, segs(['AB', 'AC'], K.gold));
+    ctx.say();
+    await fadeAway(ctx, [S.ghost, S.q], 0.4);
+    S.ghost = S.q = null;
+    const a = ang();
+    const cp = (S.cp = compass(ctx, { at: AG.A, r: AG.r, heading: a.arcA[0] }));
+    await ctx.play(cp.show());
+    const k = cp.arc(a.arcA[0], a.arcA[1], { runTime: 1.1 });
+    await ctx.play(k.anim);
+    drop([k.mob]);
+    S.arcA = arcMob(ctx, AG.A, AG.r, () => ang().arcA[0], () => ang().arcA[1]);
+    ctx.scene.add(S.arcA);
+    S.bPt = [pdot(() => ang().B), atHeading(ctx, 'B', () => ang().B, -45, 18)];
+    S.cPt = [pdot(() => ang().C), atHeading(ctx, 'C', () => ang().C, () => S.th + 135, 18)];
+    await ctx.play(AnimGroup([cp.hide(), FadeIn([...S.bPt, ...S.cPt], { runTime: 0.4 })]));
+    S.rAB = seg(ctx, AG.A, () => ang().B, { color: K.gold, w: 3, z: 10 });
+    S.rAC = seg(ctx, AG.A, () => ang().C, { color: K.gold, w: 3, z: 10 });
+    await ctx.play(AnimGroup([Create(S.rAB, { runTime: 0.6 }), Create(S.rAC, { runTime: 0.6 })]));
+  });
+
+  beat('ang-arcs', {
+    learn: 'Now put the point on B, then on C, and swing arcs with one opening that meet inside the angle, at D. Then draw the ray $\\overrightarrow{AD}$.',
+    teach: 'Watch the arcs meet at D, then the ray',
+    ask: 'How is D found, and what is drawn through it?',
+    answer: 'Arcs with the same opening about B and about C meet at D inside the angle; the straightedge draws the ray AD.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    const a = ang(), cp = (S.cp = compass(ctx, { at: a.B, r: AG.r2, heading: a.arcB[0] }));
+    await ctx.play(cp.show());
+    const k1 = cp.arc(a.arcB[0], a.arcB[1], { runTime: 0.9 });
+    await ctx.play(k1.anim);
+    await ctx.play(cp.moveTo(a.C, { runTime: 0.8 }));
+    const k2 = cp.arc(a.arcC[1], a.arcC[0], { runTime: 0.9 });
+    await ctx.play(k2.anim);
+    drop([k1.mob, k2.mob]);
+    S.arcB = arcMob(ctx, () => ang().B, AG.r2, () => ang().arcB[0], () => ang().arcB[1]);
+    S.arcC = arcMob(ctx, () => ang().C, AG.r2, () => ang().arcC[0], () => ang().arcC[1]);
+    ctx.scene.add(S.arcB, S.arcC);
+    S.dPt = [pdot(() => ang().D), atHeading(ctx, 'D', () => ang().D, () => S.th / 2 + 80, 18)];
+    await ctx.play(AnimGroup([cp.hide(), FadeIn(S.dPt, { runTime: 0.4 })]));
+    const se = CH4.straightedge(ctx.scene, {});
+    const l = se.draw(AG.A, a.rayTip, { ray: true, runTime: 1 });
+    await ctx.play(l.anim);
+    drop([l.mob]);
+    S.ray = seg(ctx, AG.A, () => ang().rayTip);
+    ctx.scene.add(S.ray);
+  });
+
+  const SAY_ANG = {
+    sss: 'Yes: the compass made two pairs of equal sides, and AD is shared: S.S.S. So ∠BAD and ∠CAD correspond, and they\'re equal.',
+    sas: 'S.A.S. needs equal angles, and that\'s what we\'re trying to show. The compass gave two pairs of equal sides, and AD is shared: S.S.S.',
+    asa: 'We copied lengths, not angles. Two pairs of equal sides from the compass and the shared side AD make S.S.S.',
+  };
+  beat('ang-why-guess', {
+    learn: 'Why does $\\overrightarrow{AD}$ bisect ∠A? Which reason proves △ABD ≅ △ACD? Tap one of the three boxes below, then ›.',
+    teach: 'Tap one of the three boxes, then ›',
+    ask: 'Which reason proves △ABD ≅ △ACD, and why does that make the ray AD bisect ∠A?',
+    answer: 'S.S.S.: AB = AC (one arc about A), BD = CD (one opening about B and C), and AD = AD. Then ∠BAD and ∠CAD are corresponding angles, so they are equal.',
+  }, async (ctx) => {
+    tints(ctx, [...segs(['BD', 'CD'], K.pink), ...segs(['AD'], K.violet)]);
+    ctx.say();
+    S.bd = [seg(ctx, () => ang().B, () => ang().D, { color: K.pink, w: 2.5, z: 10, dash: [6, 5] }), seg(ctx, () => ang().C, () => ang().D, { color: K.pink, w: 2.5, z: 10, dash: [6, 5] })];
+    S.adSeg = seg(ctx, AG.A, () => ang().D, { color: K.violet, w: 3, z: 10 });
+    S.shades = [shade([AG.A, () => ang().B, () => ang().D]), shade([AG.A, () => ang().C, () => ang().D])];
+    await ctx.play(AnimGroup([...S.bd.map((m) => Create(m, { runTime: 0.7 })), Create(S.adSeg, { runTime: 0.7 }), FadeIn(S.shades, { runTime: 0.6 })]));
+    const w = (S.opts = options(ctx, [{ id: 'sas', text: 'S.A.S.' }, { id: 'asa', text: 'A.S.A.' }, { id: 'sss', text: 'S.S.S.' }]));
+    await ctx.play(AnimGroup([cam(ctx, ANG_SPEC({ bottom: w.inset().bottom }), { runTime: 0.8 }), w.show()]));
+    const g = await ctx.ask(w, { default: 'sss' });
+    tints(ctx, [...segs(['AD'], K.violet), ...angs(['BAD', 'CAD'], K.teal)]);
+    ctx.say(SAY_ANG[g], 'S.S.S.: three pairs of equal sides');
+    await ctx.play(w.reveal('sss'));
+    await ctx.play(Succession([
+      AnimGroup([Indicate(S.rAB, { scale: 1.06 }), Indicate(S.rAC, { scale: 1.06 })]),
+      AnimGroup(S.bd.map((m) => Indicate(m, { scale: 1.06 }))),
+      Indicate(S.adSeg, { scale: 1.04 }),
+    ]));
+    S.halves = [arcMark(ctx, AG.A, () => ang().B, nudge(AG.A, () => ang().D, () => ang().B, 8), 1, K.teal, { rpx: ctx.narrow ? 34 : 40 }),
+      arcMark(ctx, AG.A, nudge(AG.A, () => ang().D, () => ang().C, 8), () => ang().C, 1, K.teal, { rpx: ctx.narrow ? 34 : 40 })];
+    await ctx.play(AnimGroup(S.halves.map((h) => h.show())));
+  });
+
+  const halvesTex = () => { const h = ang().halves; return tc(K.teal, `\\measuredangle BAD = ${Math.round(h[0])}^\\circ`) + '\\qquad ' + tc(K.teal, `\\measuredangle CAD = ${Math.round(h[1])}^\\circ`); };
+  beat('ang-any', {
+    learn: 'Does it work for every angle? Watch ∠A open and close: the arcs, D and the ray follow, and the two halves stay equal.',
+    teach: 'Watch ∠A open and close',
+    ask: 'Does the construction bisect every angle, narrow or wide?',
+    answer: 'Yes: whatever the opening, the arcs give two triangles with three pairs of equal sides, so S.S.S. makes the two halves equal.',
+  }, async (ctx) => {
+    tints(ctx, angs(['BAD', 'CAD'], K.teal));
+    ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), fadeAnim(S.shades, 0.5)]));
+    drop(S.shades); S.opts = S.shades = null;
+    const b = topBlock(ctx, [{ tex: halvesTex(), size: ctx.narrow ? 16 : 19 }]);
+    S.read = b.mobs;
+    await ctx.play(AnimGroup([cam(ctx, ANG_WIDE(topIns(ctx, b.h)), { runTime: 0.8 }), FadeIn(S.read, { runTime: 0.5 })]));
+    let last = '';
+    S.read[0].addUpdater((m) => { const t = halvesTex(); if (t !== last) { last = t; m.setContent(t); } });
+    const to = (deg, runTime) => { let t0 = 0; return tweenAnim(runTime, (a) => { S.th = t0 + (deg - t0) * a; }, { begin: () => { t0 = S.th; } }); };
+    // from 50° open wide to 120°, then back to 50°
+    await ctx.play(to(AG.range[1], 2.8));
+    await ctx.wait(0.4);
+    await ctx.play(to(AG.range[0], 2.4));
+  });
+
+  // ================================================================== your turn: △TUG
+  const TG = FIG.TUG;
+  const TUG_SPEC = (ins) => spec([-4.2, -1.7, 4.2, 2.7], ins, { lp: 26, rp: 26, tp: 30, bp: 34 });
+  beat('tug-fig', {
+    learn: 'Your turn. Here\'s △TUG. Imagine bisecting ∠G, then running the bisector down until it meets $\\overline{TU}$.',
+    teach: 'Your turn: look at △TUG and ∠G',
+    ask: 'What will we do with ∠G in △TUG?',
+    answer: 'Bisect it, and run the bisector on until it meets the opposite side TU.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, angs(['G'], K.teal));
+    ctx.say();
+    camNow(ctx, TUG_SPEC());
+    S.tug = CH4.poly(ctx.scene, { T: TG.T, U: TG.U, G: TG.G }, { width: sw(ctx), labelSize: LBL(ctx), z: 10 });
+    await ctx.play(S.tug.show({ runTime: 1 }));
+    S.gArc = arcMark(ctx, TG.G, TG.T, TG.U, 1, K.teal);
+    await ctx.play(S.gArc.show());
+  });
+
+  const SAY_YT = {
+    no: 'Right: here it lands left of the middle, nearer T, the end of the shorter side GT. It would hit the middle only if GT = GU.',
+    yes: 'Tempting, since it bisects the angle. But halving an angle doesn\'t halve the side across from it. The next step shows it.',
+  };
+  const YT_GUESS = { yes: 'Your guess: yes, it also bisects TU', no: 'Your guess: no, it doesn\'t bisect TU' };
+  beat('your-turn', {
+    learn: 'Does the bisector of ∠G also bisect $\\overline{TU}$ into two equal parts? Tap Yes or No below, then ›.',
+    teach: 'Tap Yes or No below, then ›',
+    ask: 'Does the bisector of ∠G also bisect TU?',
+    answer: 'No. Here it meets TU about 1.3 units left of the midpoint, nearer T, the end of the shorter side GT. It would hit the midpoint only if GT = GU.',
+  }, async (ctx) => {
+    tints(ctx, angs(['G'], K.teal));
+    ctx.say();
+    const w = (S.opts = options(ctx, [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }], { markWrong: true }));
+    await ctx.play(AnimGroup([cam(ctx, TUG_SPEC({ bottom: w.inset().bottom }), { runTime: 0.8 }), w.show()]));
+    const g = (S.ytPick = await ctx.ask(w, { default: 'no' }));
+    tints(ctx, []);
+    ctx.say(SAY_YT[g], 'No: it lands nearer T');
+    await ctx.play(w.reveal('no'));
+    await ctx.play(AnimGroup([Indicate(S.gArc.mobs, { scale: 1.3 }), S.tug.glow('TU')])); // back to the angle and the side the question is about
+    await ctx.wait(1); // a moment to read the note (it also keeps a quick double tap on › from skipping ahead)
+  });
+
+  const WHY_YES = 'Halving the angle doesn\'t halve the opposite side. Watch: the ray meets TU at the teal dot, left of the white midpoint, nearer T.';
+  beat('your-turn-why', {
+    learn: 'Watch the compass bisect ∠G. Its ray meets $\\overline{TU}$ at the teal dot, left of the white midpoint: nearer T, the end of the shorter side GT.',
+    teach: 'Compare the teal dot with the midpoint',
+    ask: 'Where does the bisector of ∠G meet TU, compared with the midpoint of TU?',
+    answer: 'At about (−1.29, −1.5), some 1.29 units left of the midpoint (0, −1.5): nearer T, the end of the shorter side GT (about 4.1, against about 8.1 for GU).',
+  }, async (ctx) => {
+    tints(ctx, angs(['G'], K.teal));
+    if (S.ytPick === 'yes') ctx.say(WHY_YES, 'Compare the teal dot with the midpoint'); else ctx.say();
+    // the learner's guess stays on screen, in yellow, while the answer is built
+    const b = topBlock(ctx, [{ text: YT_GUESS[S.ytPick] || YT_GUESS.no, size: ctx.narrow ? 14 : 16, color: K.guess }], { maxW: 600 });
+    S.top = b.mobs;
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, TUG_SPEC(topIns(ctx, b.h)), { runTime: 0.8 }), FadeIn(S.top, { runTime: 0.5 })]));
+    S.opts = null;
+    // the angle bisection on ∠G: an arc about G, two arcs about where it crosses the sides, the ray on to TU
+    const cp = (S.cp = compass(ctx, { at: TG.G, r: TG.r, heading: TG.arcG[0], leg: 2.4 }));
+    await ctx.play(cp.show());
+    const k0 = cp.arc(TG.arcG[0], TG.arcG[1], { runTime: 0.8 });
+    await ctx.play(k0.anim);
+    await ctx.play(cp.setTo(TG.P1, FIG.polar(TG.P1, TG.r2, TG.arcP1[0]), { runTime: 0.7 }));
+    const k1 = cp.arc(TG.arcP1[0], TG.arcP1[1], { runTime: 0.6 });
+    await ctx.play(k1.anim);
+    await ctx.play(cp.moveTo(TG.P2, { runTime: 0.6 }));
+    const k2 = cp.arc(TG.arcP2[1], TG.arcP2[0], { runTime: 0.6 });
+    await ctx.play(k2.anim);
+    await ctx.play(cp.hide());
+    const se = CH4.straightedge(ctx.scene, {});
+    const l = se.draw(TG.G, TG.foot, { runTime: 1, color: K.teal, width: 2.5 });
+    S.bisG = l.mob;
+    await ctx.play(l.anim);
+    S.foot = pdot(TG.foot, K.teal, 6);
+    S.mid = pdot(TG.mid, K.text, 6);
+    S.midT = [ticks(ctx, TG.T, TG.mid, 1, K.text), ticks(ctx, TG.mid, TG.U, 1, K.text)];
+    await ctx.play(FadeIn(S.foot, { runTime: 0.4 }));
+    await ctx.play(AnimGroup([FadeIn(S.mid, { runTime: 0.4 }), ...S.midT.map((t) => t.show())]));
+    await ctx.play(AnimGroup([Indicate(S.foot, { scale: 1.8 }), Indicate(S.mid, { scale: 1.8 })]));
+  });
+
+  // ================================================================== back to the rusted compass
+  beat('resolve-idea', {
+    learn: 'Back to the rusted compass: AB is too long for its arcs to meet. Could a shorter segment share the midpoint of $\\overline{AB}$?',
+    teach: 'Think: bisect a shorter segment?',
+    ask: 'The stuck arcs can\'t cross over AB. How could a shorter segment help?',
+    answer: 'If a shorter segment had the same midpoint, the stuck compass could bisect it instead, and that would give the midpoint of AB.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    camNow(ctx, HOOK_SPEC());
+    S.ab = hookAB(ctx);
+    S.failArcs = [arcMob(ctx, HK.A, HK.r, HK.arcA[0], HK.arcA[1]), arcMob(ctx, HK.B, HK.r, HK.arcB[0], HK.arcB[1])];
+    S.cp = CH4.compass(ctx.scene, { at: [1.5, 0.7], r: HK.r, heading: 0, leg: 3, rust: true });
+    await ctx.play(AnimGroup([Create(S.ab[0], { runTime: 0.7 }), FadeIn(S.ab.slice(1), { runTime: 0.4 }), ...S.failArcs.map((m) => Create(m, { runTime: 0.8 }))]));
+    await ctx.play(S.cp.show());
+    S.q = new Label('?', { at: [0, -1.6], size: ctx.narrow ? 20 : 24, color: K.muted, z: 26 });
+    await ctx.play(FadeIn(S.q, { runTime: 0.5 }));
+    await ctx.wait(1.4);
+  });
+
+  beat('resolve-step', {
+    learn: 'Cut equal pieces off both ends. Put the stuck compass on A and mark A′ on $\\overline{AB}$; then on B, and mark B′. Then AA′ = BB′.',
+    teach: 'Watch the compass step in from each end',
+    ask: 'How are A′ and B′ found, and why is AA′ = BB′?',
+    answer: 'With the stuck compass on A, an arc crosses AB at A′; on B, at B′. Both pieces are one stuck opening long, so AA′ = BB′.',
+  }, async (ctx) => {
+    tints(ctx, segs(["AA′", "BB′"], K.gold));
+    ctx.say();
+    await ctx.play(fadeAnim([S.q, S.failArcs], 0.5));
+    drop([S.q, S.failArcs]); S.q = S.failArcs = null;
+    const cp = S.cp;
+    await ctx.play(cp.setTo(HK.A, HK.B, { runTime: 0.9 }));
+    const a = cp.arc(-12, 12, { runTime: 0.6 });
+    await ctx.play(a.anim);
+    // on a narrow stage A′ and B′ sit straight below their points, clear of the short arcs and of M
+    const n = ctx.narrow;
+    S.a1 = named(ctx, HK.A1, "A'", n ? -90 : -150, { px: n ? 24 : 20 });
+    await ctx.play(FadeIn(S.a1, { runTime: 0.4 }));
+    await ctx.play(cp.setTo(HK.B, HK.A, { runTime: 0.9 }));
+    const b = cp.arc(168, 192, { runTime: 0.6 });
+    await ctx.play(b.anim);
+    S.b1 = named(ctx, HK.B1, "B'", n ? -90 : -30, { px: n ? 24 : 20 });
+    await ctx.play(FadeIn(S.b1, { runTime: 0.4 }));
+    S.stepArcs = [a.mob, b.mob];
+    await ctx.play(cp.moveTo([0, 0.9], { runTime: 0.7 }));
+    await ctx.play(cp.hide());
+    S.cut = [seg(ctx, HK.A, HK.A1, { color: K.gold, w: 3, z: 10 }), seg(ctx, HK.B1, HK.B, { color: K.gold, w: 3, z: 10 })];
+    S.cutT = [ticks(ctx, HK.A, HK.A1, 1, K.gold), ticks(ctx, HK.B1, HK.B, 1, K.gold)];
+    await ctx.play(AnimGroup([...S.cut.map((m) => Create(m, { runTime: 0.6 })), ...S.cutT.map((t) => t.show())]));
+  });
+
+  beat('resolve-arcs', {
+    learn: 'A′B′ is short enough: the stuck opening is more than half of it, so arcs from A′ and B′ cross. The line through the crossings bisects $\\overline{A\'B\'}$ at $M$.',
+    teach: 'Watch the arcs from A′ and B′ cross',
+    ask: 'Why can the stuck compass bisect A′B′ when it couldn\'t bisect AB?',
+    answer: 'A′B′ is shorter than twice the stuck opening, so the opening is more than half of A′B′ and the arcs cross; the line through the crossings is its perpendicular bisector, through its midpoint M.',
+  }, async (ctx) => {
+    tints(ctx, [['M', K.truth, 'tex']]);
+    ctx.say();
+    const cp = S.cp;
+    cp.setState({ at: HK.A1, r: HK.r, heading: HK.arcA1[1] });
+    await ctx.play(cp.show());
+    const a = cp.arc(HK.arcA1[1], HK.arcA1[0], { runTime: 1 });
+    await ctx.play(a.anim);
+    await ctx.play(cp.moveTo(HK.B1, { runTime: 0.7 }));
+    const b = cp.arc(HK.arcB1[0], HK.arcB1[1], { runTime: 1 });
+    await ctx.play(b.anim);
+    await ctx.play(cp.hide());
+    S.midArcs = [a.mob, b.mob];
+    S.xPts = HK.X.map((p) => pdot(p));
+    await ctx.play(FadeIn(S.xPts, { runTime: 0.4 }));
+    const se = CH4.straightedge(ctx.scene, {});
+    const l = se.draw(HK.X[0], HK.X[1], { extend: 0.3, runTime: 1, color: K.truth, width: 2.5 });
+    S.midLine = l.mob;
+    await ctx.play(l.anim);
+    // M above and to the left, clear of the blue line and of the pink ticks
+    S.mPt = named(ctx, HK.M, 'M', 140, { px: ctx.narrow ? 20 : 18, dot: K.truth, label: { color: K.truth } });
+    S.half = [seg(ctx, HK.A1, HK.M, { color: K.pink, w: 3, z: 11 }), seg(ctx, HK.M, HK.B1, { color: K.pink, w: 3, z: 11 })];
+    const tk = (p, q) => CH4.ticks(ctx.scene, p, q, 2, { color: K.pink, width: 2, len: ctx.narrow ? 8 : 10, gap: ctx.narrow ? 3 : 4 });
+    S.halfT = [tk(HK.A1, HK.M), tk(HK.M, HK.B1)];
+    await ctx.play(AnimGroup([FadeIn(S.mPt, { runTime: 0.4 }), ...S.half.map((m) => Create(m, { runTime: 0.6 })), ...S.halfT.map((t) => t.show())]));
+  });
+
+  const RS = { cut: `${tc(K.gold, "AA'")} = ${tc(K.gold, "BB'")}`, half: `${tc(K.pink, "A'M")} = ${tc(K.pink, "B'M")}` };
+  beat('resolve-same', {
+    learn: 'Is $M$ the midpoint of AB too? From each end, the way to it is a gold piece plus a pink half. So AM\u00a0=\u00a0BM.',
+    teach: 'Watch AA′ + A′M become BB′ + B′M',
+    ask: 'Why is M also the midpoint of AB?',
+    answer: 'AM = AA′ + A′M (A′ is between A and M). Substituting the equal lengths BB′ for AA′ and B′M for A′M gives BB′ + B′M, which is BM. So AM = BM.',
+  }, async (ctx) => {
+    tints(ctx, [...segs(['AM', 'BM'], K.truth), ['M', K.truth, 'tex']]);
+    ctx.say();
+    const ui = ctx.uiScale, size = ctx.narrow ? 16 : 20, cx = centerX(ctx);
+    const h = W.measure(RS.cut, { tex: true, size: size * ui }).h, gap = 6 * ui;
+    const y0 = topY(ctx) + h / 2, y1 = y0 + h + gap, y2 = y1 + h + gap;
+    S.resH = 3 * h + 2 * gap;
+    await ctx.play(cam(ctx, HOOK_SPEC(topIns(ctx, S.resH)), { runTime: 0.7 }));
+    const dx = (ctx.narrow ? 72 : 100) * ui;
+    const L1 = new Label(RS.cut, { space: 'hud', at: [cx - dx, y0], size, z: 30 });
+    const L2 = new Label(RS.half, { space: 'hud', at: [cx + dx, y0], size, z: 30 });
+    const L3 = new Label(`${tc(K.truth, 'AM')} = ${tc(K.gold, "AA'")} + ${tc(K.pink, "A'M")}`, { space: 'hud', at: [cx, y1], size, z: 30 });
+    S.eqs = [L1, L2, L3];
+    await ctx.play(LaggedStart([Write(L1, { runTime: 0.6 }), Write(L2, { runTime: 0.6 })], { lagRatio: 0.5 }));
+    await ctx.play(Write(L3, { runTime: 0.8 }));
+    await ctx.wait(0.3);
+    const to = new Label(`${tc(K.truth, 'AM')} = ${tc(K.gold, "BB'")} + ${tc(K.pink, "B'M")}`, { space: 'hud', at: [cx, y1], size, z: 30 });
+    await ctx.play(TransformMatchingTex(L3, to, { extra: [L1, L2], runTime: 1.4 }));
+    S.eqs[2] = to;
+    const L4 = new Label(`\\text{so } ${tc(K.truth, 'AM = BM')}`, { space: 'hud', at: [cx, y2], size, z: 30 });
+    S.eqs.push(L4);
+    // AM and BM as blue measures under the figure (below the lower crossing, clear of every label), one blue tick each,
+    // drawn with the line "so AM = BM"
+    const yLow = HK.X[1][1] - 0.3;
+    S.am = [measure(ctx, HK.A, HK.M, K.truth, yLow, 14), measure(ctx, HK.M, HK.B, K.truth, yLow, 14)];
+    await ctx.play(AnimGroup([FadeIn(L4, { runTime: 0.6 }), ...S.am.map((m) => m.show())]));
+    await ctx.play(Indicate(S.mPt, { scale: 1.6 }));
+  });
+
+  const RES_SAY = {
+    yes: 'You said yes, and it works: step in from both ends, bisect the shorter A′B′, and its midpoint $M$ is the midpoint of AB too.',
+    no: 'It can be done after all: step in from both ends, bisect the shorter A′B′, and its midpoint $M$ is the midpoint of AB too.',
+  };
+  beat('resolve', {
+    learn: 'So yes: step in from both ends, bisect the shorter A′B′, and its midpoint $M$ is the midpoint of AB too.',
+    teach: 'Compare your guess with the answer',
+    ask: 'Can Ollie find the exact midpoint of AB with the stuck compass? How?',
+    answer: 'Yes: mark A′ and B′ one stuck opening in from A and B; arcs from A′ and B′ cross, and the line through the crossings bisects A′B′ at M; AM = BM, so M is the midpoint of AB.',
+  }, async (ctx) => {
+    tints(ctx, [['M', K.truth, 'tex']]);
+    await ctx.play(fadeAnim(S.eqs, 0.5));
+    drop(S.eqs); S.eqs = null;
+    const w = (S.opts = options(ctx, [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }]));
+    w.setDraft(S.hookPick || 'yes');
+    w.lock();
+    ctx.say(RES_SAY[S.hookPick] || RES_SAY.yes, 'Compare your guess with the answer');
+    await ctx.play(AnimGroup([cam(ctx, HOOK_SPEC({ bottom: w.inset().bottom }), { runTime: 0.8 }), w.show()]));
+    await ctx.play(w.reveal('yes'));
+    await ctx.play(Indicate(S.mPt, { scale: 1.8 }));
+  });
+
+  const KEEP = [
+    'Points equidistant from the endpoints of a segment lie on its perpendicular bisector.',
+    'Equidistant Points Theorem: the line through two such points is the perpendicular bisector.',
+    'To bisect a segment: arcs with one opening, more than half the segment, from both ends; join the two crossings.',
+    'To bisect an angle: an arc from the vertex, then equal arcs from where it crosses the sides; draw the ray to where they meet. S.S.S. says why.',
+  ];
+  beat('takeaway', {
+    learn: 'To keep: two points equidistant from a segment\'s ends fix its perpendicular bisector. Arcs find them; S.S.S. explains angle bisection.',
+    teach: 'What to keep from this lesson',
+    ask: 'What fixes the perpendicular bisector of a segment, and how are segments and angles bisected?',
+    answer: 'Two points each equidistant from the endpoints. Segments: equal arcs from both ends, more than half the segment, and the line through their crossings. Angles: an arc from the vertex, equal arcs from its crossings, the ray to their meeting point; S.S.S. proves it.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.8);
+    tints(ctx, []);
+    ctx.say();
+    const rows = numbered(ctx, KEEP, { size: ctx.narrow ? 14 : 18 });
+    S.keep = rows.flat();
+    await ctx.play(LaggedStart(rows.map((r) => AnimGroup([FadeIn(r[0], { runTime: 0.5 }), Write(r[1], { runTime: 1.0 })])), { lagRatio: 0.6 }));
+  });
+
+  // ================================================================== teaser: the next chapter
+  beat('teaser', {
+    learn: 'In a New Yorker cartoon, a bartender wants his customers tallest first, but one is out of place. How do we write "taller than"?',
+    teach: 'Next chapter: Inequalities',
+    ask: 'How could we write, with symbols, that one person is taller than another?',
+    answer: 'The next chapter answers it with inequalities: symbols such as > and <, and their properties.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    const ui = ctx.uiScale, n = ctx.narrow;
+    const name = 'Next chapter: Inequalities', size = n ? 17 : 20;
+    const titled = ui === 1; // learning mode only: in teaching mode the direction already names it
+    const th0 = titled ? W.measure(name, { size: size * ui }).h : 0;
+    S.next = titled ? T(name, [centerX(ctx), topY(ctx) + th0 / 2], { size }) : null;
+    const gapX = 1.9, x0 = -gapX * 2;
+    camNow(ctx, spec([x0 - 0.9, -0.3, -x0 + 0.9, 7], topIns(ctx, th0 + 8 * ui)));
+    if (S.next) await ctx.play(Write(S.next, { runTime: 0.8 }));
+    S.floor = seg(ctx, [x0 - 0.9, 0], [-x0 + 0.9, 0], { color: K.muted, w: 1.5 });
+    S.people = FIG.HEIGHTS.map((h, i) => new PathMob(FIG.personPts(x0 + gapX * i, 0, h), { closed: true, stroke: K.text, width: sw(ctx) * ui, z: 10, join: 'round' }));
+    await ctx.play(AnimGroup([Create(S.floor, { runTime: 0.6 }), LaggedStart(S.people.map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.25 })]));
+    const odd = S.people[FIG.ODD];
+    for (let k = 0; k < 2; k++) {
+      await ctx.play(tweenAnim(0.35, (a) => odd.set({ opacity: a < 0.5 ? 1 - a * 1.6 : 0.2 + (a - 0.5) * 1.6 }), { linear: true }));
+    }
+    odd.set({ opacity: 1 });
+  });
+
+  root.LESSON = { title: 'More Constructions', beats, tint: [] };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the Equidistant Points Theorem as the
+// compass finds it: AB (white), equal gray arcs from A and B crossing at C, then a shorter pair crossing at D; CA = CB gold
+// (1 tick) and DA = DB pink (2 ticks), as in the proof figure; then line CD (violet, the shared side of the proof) cuts AB
+// at E at a right angle into equal halves. "CA = CB" and "DA = DB" fly into the statement.
+(function () {
+  const A = [95, 150], B = [375, 150], E = [235, 150], C = [235, 38], D = [235, 240];
+  const R = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const f = (v) => +v.toFixed(1);
+  // a short arc about center c through point p, spanning ±s degrees either side of p
+  const arc = (c, p, s) => {
+    const r = R(c, p), h = Math.atan2(p[1] - c[1], p[0] - c[0]) * 180 / Math.PI;
+    const pt = (t) => [f(c[0] + r * Math.cos(t * Math.PI / 180)), f(c[1] + r * Math.sin(t * Math.PI / 180))];
+    const [x0, y0] = pt(h - s), [x1, y1] = pt(h + s);
+    return `M${x0} ${y0} A${f(r)} ${f(r)} 0 0 1 ${x1} ${y1}`;
+  };
+  // n tick marks across the middle of segment pq
+  const ticks = (p, q, n) => {
+    const L = R(p, q), ux = (q[0] - p[0]) / L, uy = (q[1] - p[1]) / L, mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+    let d = '';
+    for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * 5, cx = mx + ux * o, cy = my + uy * o; d += `M${f(cx - uy * 6)} ${f(cy + ux * 6)} L${f(cx + uy * 6)} ${f(cy - ux * 6)}`; }
+    return d;
+  };
+  const gold = '#F0AC5F', pink = '#EE8FC6', peri = '#8C93F5', gray = '#888888', white = '#FFFFFF';
+  const side = (name, p, q, color, n) => `<path data-a="${name}" pathLength="1" d="M${p} L${q}" stroke="${color}" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <path data-a="${name}T" d="${ticks(p, q, n)}" stroke="${color}" stroke-width="2" fill="none"/>`;
+  const arcs = (name, p) => `<path data-a="${name}" pathLength="1" d="${arc(A, p, 8)}" stroke="${gray}" stroke-width="1.5" fill="none"/>
+        <path data-a="${name}" pathLength="1" d="${arc(B, p, 8)}" stroke="${gray}" stroke-width="1.5" fill="none"/>`;
+  const dot = (name, p) => `<circle data-a="${name}" cx="${p[0]}" cy="${p[1]}" r="4.5" fill="${white}"/>`;
+  const lab = (name, t, x, y, anchor) => `<text data-a="${name}" x="${x}" y="${y}" text-anchor="${anchor}" fill="${white}" font-style="italic">${t}</text>`;
+  window.LESSON_SUMMARY = {
+    key: `If <span data-fly="ca"><span class="c-gold"><i>CA</i> = <i>CB</i></span></span> and <span data-fly="da"><span class="c-pink"><i>DA</i> = <i>DB</i></span></span>,<br>then line <span class="c-peri"><i>CD</i></span> is the perpendicular bisector of <i>AB</i>`,
+    keep: [
+      'A point is equidistant from A and B when it is the same distance from both. All such points lie on the perpendicular bisector of AB, so any two of them fix it: the Equidistant Points Theorem.',
+      'Why: <span class="c-gold">CA = CB</span>, <span class="c-pink">DA = DB</span> and the shared <span class="c-peri">CD</span> give △ACD ≅ △BCD by S.S.S., so <span class="c-teal">∡1 = ∡2</span>. Then S.A.S. gives △ACE ≅ △BCE: the equal angles at E form a linear pair, so they are right angles, and AE = BE.',
+      'To bisect a segment, swing arcs with one opening, more than half of it, from both ends, and join the two crossings. To bisect ∠A, swing an arc from A, then equal arcs from where it meets the sides, and draw the ray to where they cross; S.S.S. makes the two <span class="c-teal">halves</span> equal.',
+      'Bisecting ∠G of △TUG does not bisect TU: the ray lands nearer T, the end of the shorter side. And the stuck compass still works: step in one opening from both ends, bisect the shorter A′B′, and its midpoint M is the midpoint of AB.',
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<path data-a="ab" pathLength="1" d="M${A} L${B}" stroke="${white}" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        ${arcs('arcC', C)}${arcs('arcD', D)}
+        <path data-a="cd" pathLength="1" d="M235 12 L235 290" stroke="${peri}" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <path data-a="sq" d="M235 136 H249 V150" stroke="${white}" stroke-width="1.5" fill="none"/>
+        <path data-a="half" d="${ticks(A, E, 1)}${ticks(E, B, 1)}" stroke="${white}" stroke-width="2" fill="none"/>
+        ${side('ca', C, A, gold, 1)}${side('cb', C, B, gold, 1)}
+        ${side('da', D, A, pink, 2)}${side('db', D, B, pink, 2)}
+        <text data-a="caL" x="318" y="80" fill="${gold}"><tspan data-fly-src="ca">CA = CB</tspan></text>
+        <text data-a="daL" x="322" y="224" fill="${pink}"><tspan data-fly-src="da">DA = DB</tspan></text>
+        ${dot('abP', A)}${dot('abP', B)}${lab('abL', 'A', 82, 156, 'end')}${lab('abL', 'B', 388, 156, 'start')}
+        ${dot('cP', C)}${lab('cL', 'C', 222, 44, 'end')}${dot('dP', D)}${lab('dL', 'D', 222, 252, 'end')}
+        ${dot('eP', E)}${lab('eL', 'E', 244, 170, 'start')}`,
+      steps: [['ab', 'draw', 0, 450], ['abP', 'pop', 150, 300], ['abL', 'fade', 300, 300],
+        ['arcC', 'draw', 500, 400], ['cP', 'pop', 850, 250], ['cL', 'fade', 850, 250],
+        ['ca', 'draw', 950, 380], ['cb', 'draw', 950, 380], ['caT', 'fade', 1250, 200], ['cbT', 'fade', 1250, 200], ['caL', 'fade', 1300, 300],
+        ['arcD', 'draw', 1350, 400], ['dP', 'pop', 1700, 250], ['dL', 'fade', 1700, 250],
+        ['da', 'draw', 1800, 380], ['db', 'draw', 1800, 380], ['daT', 'fade', 2100, 200], ['dbT', 'fade', 2100, 200], ['daL', 'fade', 2150, 300],
+        ['cd', 'draw', 2250, 550], ['sq', 'fade', 2600, 250], ['half', 'fade', 2650, 250], ['eP', 'pop', 2600, 250], ['eL', 'fade', 2650, 250]],
+      end: 2950,
+    },
+    parts: [
+      { title: 'A compass rusted stuck', beat: 'rusty', still: 'fail' },
+      { title: 'Points the same distance from A and B', beat: 'equidistant', still: 'theorem' },
+      { title: 'Proving the theorem', beat: 'given', still: 'bisects' },
+      { title: 'Bisecting a segment', beat: 'seg-need', still: 'draw-cd' },
+      { title: 'Bisecting an angle', beat: 'ang-need', still: 'ang-why-guess' },
+      { title: 'Your turn: bisect ∠G of △TUG', beat: 'tug-fig', still: 'your-turn-why' },
+      { title: 'The stuck compass finds the midpoint', beat: 'resolve-idea', still: 'resolve' },
+    ],
+    guesses: [
+      { beat: 'hook-q', q: 'Can the stuck compass find AB’s midpoint?', opts: { yes: 'Yes', no: 'No' }, right: 'yes', see: 'resolve' },
+      { beat: 'equi-guess', q: 'Where do all points equidistant from A and B lie?', opts: { mid: 'Only at the midpoint of AB', line: 'On a line through the midpoint, perpendicular to AB', scatter: 'Scattered, with no pattern' }, right: 'line', see: 'equi-explore' },
+      { beat: 'cd-guess', q: 'Why is △ACD ≅ △BCD?', opts: { sas: 'S.A.S.', asa: 'A.S.A.', sss: 'S.S.S.' }, right: 'sss' },
+      { beat: 'right-guess', q: 'What kind of angles are ∠3 and ∠4?', opts: { right: 'Right angles', acute: 'Acute angles', cant: 'Can\'t tell' }, right: 'right', see: 'right-why' },
+      { beat: 'open-guess', q: 'How wide must the compass open?', opts: { more: 'More than half of AB', any: 'Any opening', exact: 'Exactly AB' }, right: 'more' },
+      { beat: 'ang-why-guess', q: 'Why is △ABD ≅ △ACD?', opts: { sas: 'S.A.S.', asa: 'A.S.A.', sss: 'S.S.S.' }, right: 'sss' },
+      { beat: 'your-turn', q: 'Your turn: does ∠G’s bisector bisect TU?', opts: { yes: 'Yes', no: 'No' }, right: 'no', see: 'your-turn-why' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"rusty":"data:image/jpeg;base64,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",
+"equidistant":"data:image/jpeg;base64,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",
+"given":"data:image/jpeg;base64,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",
+"seg-need":"data:image/jpeg;base64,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",
+"ang-need":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCADGAeADASIAAhEBAxEB/8QAGwABAAMBAQEBAAAAAAAAAAAAAAECBAMFBgf/xAAYAQEBAQEBAAAAAAAAAAAAAAAAAgEDBP/aAAwDAQACEAMQAAAB/N4mAAAAAAAAAAAAAAAAAAAAAAAAAACYABatiImAAAAAAAAAAAAAAAAtUAAAAAAAAAAAAWrYiJgAAAAAAAAAAAAAAejyg58AAAAAAAAAAAAAWrYiJgAAAAAAAAAAAAAd+fpHLzwAO/AAAAAAAAAAAAWrYiJgAAAAAAAAAAAHY4vR1FPHmADo59DRXVrPA068po80AAAAAAAAAFq2IiYAAAAAAAAAAAGrLvxv3+dnytE14Vne2bbrjt48aeji8rjLnGnNmAAAAAAAAAALVsREwAAAAAAAAAADpjr61sU0X19IybacKaMdZlOfr5mVozzDLRAAAAAAAAAAAWrYiJgAAAAAAAAAAfUUrm5dLDc68hmuvLpjne/jKgJAAAAAAAAAAAAWrYiJgAAAAAAAAA7fQfMj6PF5Ka9ivkses8kett+c7n1PkYstz6LzB6bzB6bzBMAAAAAAAAAAtWxETAAAAAAAAAAAAAAAAAAAAAAAAAAAAAtWxETAAAAAAAAAAANBnaBnaLGVpgztAzvp+cT85196ZeTh+v8AkKBdAAAAAAAAALVsREwAAAAAAAAAAO/DYa5wDVwp2OPpefU9Lyrj6Lx/d8fz4rZtavnfrvkdgO1AAAAAAAAALVsRAAAAAAAAAAALhcCgXABr2EyGOfjFaG6AAAAAAAAAsH//xAArEAABBAECBQMEAwEAAAAAAAADAAECBBMSUAURFBUjECExICIyMyQ0cED/2gAIAQEAAQUC3Zn5L5/x14vHe64Y6DGkcu81wZpWD5pbyEMjlsGjp3mEJEmaca4voH77s/8ABF6xi0lKEoKqPWWwB65UKuU6lCsGO3BaUizrc2YMuHM7vJ/oiSUEGcdNqpaJY51QItgp9wrmwyqQYcj3z3S5icuoLqzE09QbVmJoj1LvGyMAuIXCcRO/s+4Va+aRi5ZJ/vj6NXdmzQGueWcySsTK+or+WG31wSsFKSOn0hz1yrsN87QTu7vFtTnNqQvZ1GTwk/LVtoxyKSekAlGMpywwGnsOzfkNfKOXRFc/bb/lBC1YcBzI+gQlKxJ4+g/yRCYIblTqzCPwjc0yPD6B/seTV2d3k+4ChknG2OjxKzxklk3cHT8Rk7dwddwddwddwdU+KOK5O13CwWywzdautXWrrV1q61O/N9yD+4dmYoSk85f5uMUyykBh19uaMMfhXhXhTwi6fCz+FeFeFVQhiHqaC6qgmt0Wd5V7gduf9D45UyMCUbmiTx+ItF7D4XtR6eNokMcxf0qcoRUcfSHxyr8P/pbc0NQMKwrCtOlSF9+FYVhVceuv26S7dJdukq9dwUtuacorKRZSLKRPOUlmIspFlIspEC8UDd3sru9ld3sqfFDkj/z/AP/EACQRAAIABQEJAAAAAAAAAAAAAAABERIhMUACECAwQUJQUWFw/9oACAEDAQE/AfkSURvwRZMyLHkulNy2S6L2X22ypmTMmZM+/RZUUeeZpsQOrMlRKJQ4n//EACURAQABAgUCBwAAAAAAAAAAAAEAAhEDEiExQBNREDBQYXBxwf/aAAgBAgEBPwH4iW0L7vgCzQi35JrrClZoRV5RTm+pcNot9+ZlGZCZCZT15rBtOp7MocxzHEporbzr4feYVRVdO/4cxpHcmSntNtDzP//EAD8QAAECAwIKBwcBCAMAAAAAAAEAAgMRIRIxBCIyM0FQUWGRkhATIzRCcdEUIFJigaHhcEBDRFNjcqKxwcLw/9oACAEBAAY/AtbU/R4TBE6jXZjxs03R8Z2IvfeftrolxswmVe7YhIWYbaMbsGugxvE3BCBBzLP8jt10GtE3GgCODQjMnOvGnd5e65u0a2s/xLxX+mPX3MoA71jBTtBoYLRmrJqDUHd0Gw2gvdcB9UQXmNE+WjR9dOrwGNtE6E0slN1zQZz8l1kdko/7tjtHzFEkzJ92l2xPayGC6JSyT/pF0ZnVCQq/FAVB7Q/aaN/KFt2KLmigH01g6kw5paU3CzMMhHEGl7kHvcGxG5Nm5OFs42VvQPWGYuRbbMnVKtdYZ3TVm2bM5yXWuidWLrbkZOLrNW2he7cEOukHtEmyuVdYlzzZhMynK6yxtGt2Don4hf02opEJu+/guxZX431KtRohlpcUxugYrQnHep+Nv3GsLDaaSToCEKFSEy7fv6RITOxdq+wNAvcuwZY+Y1cpkzKldv2LqmO7JppvRf8ACJ9AcNCMqDVwYwTc64L2eEZ/zHfEfTok0Encu2fX4WVKlCaIQ3X8Vvb0URhQnzByjt6JaxdCDpYU8V3fL5qTGkrtHW3fCz1VlsobNjemW0S6MR/auEnfL+dZ9fZ7U5E7m/MVjHr3/ZMEwGOEw1tB7rfNW59rPFbL7qZqTrGRMheSoGEw4bIjRDGKPJOcYEGRNARNd3wfkQBgQKXYi7vg/Iu74PyLu+D8i7vg/Iob/ZoBkdDZKPG9nhCoAFi0To2p7BAwZ1kynYvXdsH5F3bB+Rd2wfkXdsH5F3bB+Rd2wfkRN2s27qqyA3KtVGlFzjMmp/TiywTOxW4hIe7Jbu26vDnWqnQvGvGvGmWZ4xlVSx1414141Fc9toMrdXR6rMO5Qsw7lCmIL+AUaKGEuF5cBsPpq9nmf+E1tpjXf7v4KHYcwGHimfi3oOY5tKWVB/uWOZNnVdc0w7LhOzOUinxHua9hpKSkHtfvCwryP/VPt2Rv0j1Rh24YcdKbZcwEaAsJ/wDeF2r21Aqb1ls4rLZxWWzioNQcbQjjtvWW3istnFZbOKwlkwKGp8mrPweY+iz8HmPos/B5j6KPN7Hz+E/K7V+K4j6rOO4rOO4rOO4qriVnHcVnHcVnHcVnHcUbMjWczOa/LvVfl3qvy71Ra6R4+v7R/8QAKRABAAECBAQGAwEAAAAAAAAAAREAITFAQVFhcYHwECBQocHRkbHx4f/aAAgBAQABPyH1ZFKhpVSsvkPXD1w9BKsxcMTfNnoEU2eCcOz+XQ5lNkbAQDQDQM2Z+2POBcN10Kj0fi9yuK5wz0Wct1IDVXYpsrJMpDrP4NDrnTOoPbAxWiA88O3g93p5bceocy/3mTO3Q3Xd05tdi2vkMeFGrrThYnB0etIl4VLAqYwCNqsPCcT4w9UrFQAlBjHNf8DnlTNDt1wkaWQlS4h2t+6kAfBfifo35XcsiVcXyzApWKuPSoXgEi95hdC1LdPQ3Fi/6L1rYt0+mPVHKoxsg6IWMsZqRNpLEE0oocW1hf8AG9GcSII5OdMrgdnyqWxWFtSjpKDdq1tZDgq4vEnFMz+acqwaGThvSpj3tSSdS96lISwG5PzrQUBCYjlzNTyXXxHFpRgkhYbXh2qTfxGpGGtyxVu3+AMCixg7zocdqejEWwPuoWwVFcgL/s5mXMyPgEaNrLUV3VMXq+Pij8kOFS2TuNw5adawodQddOlIlJitQsgarAbtY5KGRC92uFG6sD38MYijSC5Y2yxmEmsgNaUYax/AcHgae9BNdtRu4FKnHW586Ys3T2f9/fgCoCroUIIcjMWw7fPhIUmHEzJlwUAStCQ6C7HRH1U7Dw0r3zFuv0pofIc83F8blvvBDF4WMO2cGXFOYzgjxPb80jFUxhifPFpwRDEF4w6eVQ/BULWLyUG6famLqJV1zhlREJ3Dga1cYAgXsd4avBks6uy/dLBhgaPeuy/ddl+67L912X7rmqiL2s1IsC6IWBMNqNIrC44sah3vmod75qHe+ah3vmod75qHe+atYSZgwMqZ6MjgvZepz5CcrDD9tJQXI6ucPXD1w9Ewn9YYtC/tPlw2y5mC3khg0j7rttXbau21S1R5RegnRY0rttXbau21HfQzSwCzxeuhgkuJbqylOTMsImXGZmg20uP5LSvZtU5V6MOODHX2rBwJBGLuCBJ9hXu37Kj4Ank2rUE5ysMxZC5Jpcpqd0ADdhYwIJ9qNCGi2xrtW1EpcC6NTRIG5jhQkMAFmbmNpOZypDg8t4bFy0jweNe7MumY0PsZy8iImBxD3Fc9WvkZEYxyMlvIGDBi+7TGY6GXMwfA+xCv7uv7uv7umBYMJZr+rr+7r+7r+7oGkNwucxrjFTjFTjFQCCRLriSNeLLlf//aAAwDAQACAAMAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAQAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAMAAAAAAAAAAAAAUAAAAAAAAAAAAAAQgAIAAAAAAAAAAAUAAAAAAAAAAAAEMIAk4QAAAAAAAAAAUAAAAAAAAAAAAVcXaSGIAAAAAAAAAAUAAAAAAAAAAAGl7xPjAwAAAAAAAAAAUAAAAAAAAAAA5uc8mAAAAAAAAAAAAAUAAAAAAAAAAAwyyyYwwwgAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAIIMAASIAAAAAAAAAAUAAAAAAAAAAAAQ04gcsBAAAAAAAAAAUAAAAAAAAAAAcAAAAjDCAAAAAAAAAAc//xAAnEQEAAgEDAgQHAAAAAAAAAAABABEhMUBBUWEQMLHRUHBxgZGh8P/aAAgBAwEBPxD5RIqIBjhO9KOYO0MV43AXgirT7+0uZYEcKNzoh9n96QaXKrwMb53QGCAaTvRTHx4TQi9P7jsmreFVXVlolL6Hq7zklO/5YGR5n//EACcRAQABAgUDAwUAAAAAAAAAAAEAEWEhMUBB0ZGhsVFx8BAwUHCB/9oACAECAQE/EP1EAqw3D2lWZBPUavbr899TlDFgrry25mIbT+z258TBGZalMbhdvyFpslW/HPSLiX0y1SirLMswNqH555SqehEUw6EFG9HamA+E1g26ZeJ8gwhtTWBOoPuDLfocQAUKFvuf/8QAKRABAAEDAgUDBQEBAAAAAAAAAREAITFBURBAYXGBkcHwUKHR4fEgsf/aAAgBAQABPxB+rB2FhGGnLkyrK8TPA/WjPA/WjPA/QFkGcYvJCckjfpzRngefCuQ5YUiaGEvUkS8iCEhGjAANA5ozwPPE8FRJuwA1VtR2BRB6bKSSbuo6hXSA5ozwPOnCQYQZOjBKtOwUC0eB6TjoGVPNmeB5wC2wZUwAbzSLIJUgsi6uXdKcH+RHQrLFy29QHnmDPA85pBB1AY7G9SalHEETnJD0IPMUOKbsnYFnxUjqykTkljLMHengYyMTJQ3MYduDCF6UHdh5Gk45A2OSULGwHVyhngeZlrcBgReZwRLNoiZKLUI1OAiLrKXX2oDOs3nRM0ERshW0KJ24/KLKq5V/yALh/wApW85p5SLlAYJJluLsQLQ8YXHsBygIuWYmvA2UulvmHqoxZw52MPAcqZ4HmQdp3IgSrf8A7c1oiqFLigdAwotAGWncAxk5umFOZvjanzbFQuSHDNg8UuaMtZDEhbWD0pdhK4hkVbbhSzGfYSJFMYkKXRcUiHoGcqJLF4LyYETdexWFAaRNg2clWNJSg6HLryCBWFTEujuLkcgIR2eWM8DzIhThi8ab+IO7pSLpBtYG7qurfg5dN/zHeYfDvwCUAlbBvRo0mBT6F3mCsMB0DuflGnW4aUwBe4hBa/arZRmAM5g1LK6tAilLsm32pTu991L+jcvo8sZ4HmGHArATK0A9bGtIeOwEP9S0NCDirtPACXSw1ktS49gUhpo2SjFJ3Ssx5i3g807SZWq91pbhBe3kKGAm7RBV1CxaIzsTg80Z7APg1D44QgzSDh3Ho4pkaJRmGhOvKmeB5cnTcwmmJxTBlrbmN2+3DCFRirIOOsdj8g0PZIVg9S/pBSqkyct1/HwDuKwSvYpXrsWDLrEydxOI4AgTCDZjH/XmDPA8s5ZEAEq1fEGMQ92RuD9k1EuswsN1wHes5y6a7Lb0PelxLJQ+Au8Ttfnok+4UXjrQ20UIqsQW4oZjAxlebM8DyoKgErpVi3TDcywdr7KcNCht9L+zHejBHzfEIyjkzUdKioqKT5nJTiLGiQaYjU7idKWTBKVOVd6h2qHaodqh2qHaoduVM8DyhFsRBDeApLGAutSBKICtNY5vLL1pkpiOPqyS9YODiqeIcFZQ7lf8uOOOIkwEddJGEnMU8++AngIZhM4s0PH2MAxAZE1/Y0/saf2NP7Gn9jT+xpkTUGJHAbcoZ4HnQHwl5YsPwpVZ4uIRXzFgbXaYYlKVGVeqvNmeB+tGeB+tGeB+gxUVIy4UIAlgcsaF2mYCJF4OThYGXODljPA8uyCFkQA3U7PVWdnqr2eqqhZisWAJI706hTSnS12eqs7PVXs9VUpumNoEsF/sr5D718B96Si4BqMIzQhwZ0Fg2RPTljPA8v8ANbUQ81gCRk3aCZZMIpuUcKBgZGSnRiGlKx8qhrgIIi6SCJjgpZra1iQqjqxB1aUQIRCULhEkkQPSAktos21JAmFQaF6gZZQIMlpiY2ThOXBVi6DJGYGFYNmhpmAMNeCyAlGiBQzRHbMAY1IIcs3EMcumM8Dy6u3rCbY2qX7H4qX7H4qX7H4pZulJUnpU68c6nftUv2vxUv2PxUv2PxU1RYA6igseKZ3jjx4h9IGAZ5G//eWM8Dy71lZVCfFfIPevkHvXyD3rJU06O018A96+Qe9fIPevkHvUmZ2QEA2DCB/h69ezUZt9CQQmFeNeWM8H/9k=",
+"tug-fig":"data:image/jpeg;base64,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",
+"resolve-idea":"data:image/jpeg;base64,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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "More Constructions": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'A point is equidistant from A and B when it is the same distance from both. Hunting for such points shows they line up on one line, the perpendicular bisector of AB, and the Equidistant Points Theorem says why two of them are enough: in a plane, the line through two points that are each equidistant from the two ends of a segment is its perpendicular bisector. The lesson proves it (by S.S.S., then S.A.S., then the Equal Pair Theorem), checks the case where the two points sit on the same side of the segment, and turns it into two constructions: bisecting a segment with equal arcs from both ends, and bisecting an angle, which works by S.S.S. The hook, held to the end, is Ollie\'s compass, rusted stuck at one opening too small to bisect AB directly.',
+      time: 'About 30 minutes in teaching mode, with a minute or two for each prediction and for the hunt for equidistant points. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'Equidistant points and where they lie', beats: ['equidistant', 'equi-guess', 'equi-explore'],
+        how: 'The word is defined on a single point C with CA = CB (gold, one tick each). The class predicts where all such points lie (yellow), then the learner drags a point P whose distances to A and B are shown; PA and PB turn gold while they are equal, and letting go there leaves a blue mark. Three marks line up on a line through the middle of AB, perpendicular to it, and the caption compares that with the prediction.' },
+      { name: 'The perpendicular bisector', beats: ['perp-bis'],
+        how: 'The line the marks found is drawn in blue with a right-angle square and equal ticks on the two halves of AB, and named: the line perpendicular to a segment that divides it into two equal parts. Both words were met before: perpendicular (lines that form a right angle) and bisect (cut into two equal parts).' },
+      { name: 'The Equidistant Points Theorem and its proof', beats: ['theorem', 'given', 'proof-need', 'proof-stuck', 'proof-idea', 'cd-guess', 'angles-12', 'sas-ce', 'right-guess', 'right-why', 'bisects', 'proof-p1', 'proof-p2'],
+        how: 'Every equidistant point the hunt found lies on that line, and two points fix one line, so any two of them fix the perpendicular bisector: the theorem. The proof starts from what is needed (the angles at E and the halves AE, BE, all parts of △ACE and △BCE) and why that is not yet enough (two pairs of sides, no angle). The missing angles at C are found by asking which bigger triangles hold them (a pause, then the next step shades them): △ACD ≅ △BCD by S.S.S. (the class names the reason), so ∡1 = ∡2; then △ACE ≅ △BCE by S.A.S.; ∡3 = ∡4 and they form a linear pair, so they are right angles (the class predicts it, and the substitution ∡3 + ∡4 = 180° → ∡3 + ∡3 = 180° is shown moving); AE = BE. The eleven rows are then written out on two pages.' },
+      { name: 'The same-side case', beats: ['confess', 'same-side'],
+        how: 'The confession: the figure put C and D on opposite sides of AB. D slides up the line, through AB, to C\'s side, with DA = DB all the way; the same steps replay on the new figure, where △ACD and △BCD overlap.' },
+      { name: 'Bisecting a segment', beats: ['seg-need', 'bisect-seg', 'open-guess', 'draw-cd'],
+        how: 'The need is posed first: two points equidistant from A and B. Arcs with one opening (4 cm on a 6 cm segment) from A and from B give them, since each crossing is one opening from both ends. The class predicts how wide the compass must be; the opening then shrinks on screen, the crossings slide together, touch at 3 cm and disappear. Back at 4 cm, the line through C and D is the perpendicular bisector and cuts AB at its midpoint M.' },
+      { name: 'Bisecting an angle, and why it works', beats: ['ang-need', 'ang-idea', 'bisect-ang', 'ang-arcs', 'ang-why-guess', 'ang-any'],
+        how: 'The need: a ray that splits ∠A evenly, which an eye estimate cannot guarantee. The idea is posed as a question, recalling the angle copy of the last lesson: triangles built from equal lengths have equal angles by S.S.S. An arc about A gives B and C (AB = AC, gold); equal arcs about B and C meet at D (BD = CD, pink); the ray AD is drawn. The class names the reason (S.S.S., with AD shared, violet), so ∠BAD and ∠CAD are equal (teal). Then ∠A opens from 50° to 120° and closes back, with the whole construction following and both halves read out equal.' },
+      { name: 'An angle bisector need not bisect the opposite side (your turn)', beats: ['tug-fig', 'your-turn', 'your-turn-why'],
+        how: 'In △TUG, does the bisector of ∠G also bisect TU? The class answers Yes or No; the tempting "Yes" gets its own explanation. The bisection is constructed on ∠G and run down to TU, with the class\'s guess kept in yellow at the top: it meets TU (teal dot) about 1.29 units left of the midpoint (white), nearer T, the end of the shorter side GT. It would hit the midpoint only if GT = GU.' },
+      { name: 'The hook resolved, and what to keep', beats: ['rusty', 'fail', 'hook-q', 'resolve-idea', 'resolve-step', 'resolve-arcs', 'resolve-same', 'resolve', 'takeaway', 'teaser'],
+        how: 'Ollie\'s rusted compass (stuck at 2.5 on a segment 8 long) cannot bisect AB directly: its arcs leave a gap of 3. The class decides whether it can still find the midpoint (held). At the end the question is posed again as an idea: could a shorter segment share AB\'s midpoint? Stepping in by the stuck opening from both ends gives A′ and B′ (AA′ = BB′, gold); arcs from A′ and B′ cross, and the line through the crossings bisects A′B′ at M (A′M = B′M, pink). AM = AA′ + A′M becomes AM = BB′ + B′M, which is BM, so M is the midpoint of AB. Four lines to keep, then the next chapter\'s line of customers.' },
+    ],
+    examples: [
+      { name: 'The rusted compass and AB', beats: ['rusty', 'fail', 'hook-q', 'resolve-idea', 'resolve-step', 'resolve-arcs', 'resolve-same', 'resolve'],
+        onScreen: 'AB from (−4, 0) to (4, 0); a compass with gray speckles stuck at an opening of 2.5; arcs about A and B that stop 3 short of each other (a gap of 3).',
+        predict: 'Whether the midpoint of AB can still be found with this compass and a straightedge (held to the end).',
+        reveal: 'Yes: A′ (−1.5, 0) and B′ (1.5, 0) one opening in from each end, so A′B′ = 3; arcs from them cross at (0, ±2); their line meets AB at M (0, 0), and AM = BM.' },
+      { name: 'Points equidistant from A and B', beats: ['equidistant', 'equi-guess', 'equi-explore', 'perp-bis', 'theorem'],
+        onScreen: 'A (−3, 0) and B (3, 0); C (0, 2.6) with CA = CB; a draggable P starting at (2.5, 2.5) with PA and PB shown to one decimal.',
+        predict: 'Where all the points equidistant from A and B lie.',
+        reveal: 'On one line, the perpendicular bisector of AB (x = 0); each release with PA and PB within 0.12 of each other snaps onto it and leaves a blue mark.' },
+      { name: 'The proof figure', beats: ['given', 'proof-need', 'proof-stuck', 'proof-idea', 'cd-guess', 'angles-12', 'sas-ce', 'right-guess', 'right-why', 'bisects', 'proof-p1', 'proof-p2', 'confess', 'same-side'],
+        onScreen: 'C (0, 3.5) above AB and D (0, −2.5) below, CA = CB gold, DA = DB pink; E (0, 0) where line CD crosses AB; then D moved to (0, 1.5) on C\'s side.',
+        predict: 'The reason △ACD ≅ △BCD (S.S.S.), and what kind of angles ∠3 and ∠4 are (right angles).',
+        reveal: '∡1 = ∡2, then △ACE ≅ △BCE by S.A.S., ∡3 = ∡4 = 90°, AE = BE: CD is the perpendicular bisector, in both cases.' },
+      { name: 'AB of 6 cm bisected with an opening of 4 cm', beats: ['seg-need', 'bisect-seg', 'open-guess', 'draw-cd'],
+        onScreen: 'AB = 6 cm; arcs of radius 4 cm about A and B crossing at C (0, 2.65) and D (0, −2.65).',
+        predict: 'How wide the compass must be opened for the arcs to cross.',
+        reveal: 'More than half of AB, 3 cm: the opening shrinks to 2.5 cm on screen and the crossings meet at 3 cm, then vanish.' },
+      { name: '∠A of 50° bisected, then opened to 120°', beats: ['ang-need', 'ang-idea', 'bisect-ang', 'ang-arcs', 'ang-why-guess', 'ang-any'],
+        onScreen: '∠A of 50° with sides 5 long; an arc of radius 2.5 gives B and C; arcs of radius 2.5 about B and C meet at D (2.61, 0.42).',
+        predict: 'The reason △ABD ≅ △ACD (S.S.S., not S.A.S.).',
+        reveal: '∡BAD = ∡CAD = 25°; as ∠A opens from 50° to 120° and back the two halves stay equal (25° and 25°, then 60° and 60°).' },
+      { name: '△TUG', beats: ['tug-fig', 'your-turn', 'your-turn-why'],
+        onScreen: 'G (−3, 2.5), T (−4, −1.5), U (4, −1.5); GT ≈ 4.1, GU ≈ 8.1.',
+        predict: 'Whether the bisector of ∠G also bisects TU.',
+        reveal: 'No: it meets TU at (−1.29, −1.5), about 1.29 left of the midpoint (0, −1.5), nearer T.' },
+    ],
+    mistakes: [
+      { wrong: 'Opening the compass to half of the segment or less when bisecting it.',
+        say: 'Each arc has to reach past the midpoint, so the opening must be more than half of the segment; at exactly half the arcs only touch at the midpoint, and less leaves a gap.' },
+      { wrong: 'Thinking the Equidistant Points Theorem needs the two points on opposite sides of the segment.',
+        say: 'The same proof works when they are on the same side: △ACD and △BCD overlap, but S.S.S., S.A.S. and the Equal Pair Theorem all still apply.' },
+      { wrong: 'Assuming the bisector of an angle of a triangle hits the midpoint of the opposite side.',
+        say: 'Halving the angle does not halve the opposite side. In △TUG the bisector of ∠G lands left of the midpoint of TU, nearer T, the end of the shorter side GT; it would hit the midpoint only if GT = GU.' },
+      { wrong: 'Giving S.A.S. as the reason in the angle bisection.',
+        say: 'S.A.S. would need the two angles at A to be equal already, which is what we want to show. The compass gave two pairs of equal sides, and AD is shared, so the reason is S.S.S.' },
+      { wrong: 'Saying "C is equidistant" without saying from what.',
+        say: 'Equidistant is always from two (or more) things: here from A and from B, CA = CB.' },
+    ],
+    screens: {
+      'rusty': 'A white segment AB with A and B named; a compass with gray speckles (rust) draws above it, tries to open wider, shudders, tries to close, shudders.',
+      'fail': 'The compass moves to A and swings a long gray arc, then to B and swings another; the two arcs stop short of each other and a gray "gap" appears between them.',
+      'hook-q': 'Two boxes: Yes, No. After the tap the boxes leave (the answer is kept for the end).',
+      'equidistant': 'The stage clears; AB with A and B; C above the middle; CA and CB draw in gold with one tick each.',
+      'equi-guess': 'C and its gold sides stay. Three boxes: "Only at the midpoint of AB", "On a line through the midpoint, perpendicular to AB", "Scattered, with no pattern".',
+      'equi-explore': 'C and its gold sides fade. At the top, the learner\'s guess in yellow and a gray counter "Marks: 0 of 3". A white dot P joined to A and B, with their lengths beside the segments; both turn gold while equal. Letting go there snaps P onto the middle line and leaves a blue mark. After three marks a dashed blue line draws through them (and a check beside the guess if it said "a line").',
+      'perp-bis': 'P and its readings fade; the marks stay; a solid blue line with arrowheads draws through the middle of AB, with a white right-angle square and blue ticks on the two halves; "perpendicular bisector" in blue beside its top (right of it; left of it on a phone).',
+      'theorem': 'The statement of the Equidistant Points Theorem writes at the top; two of the blue marks pulse, then the line.',
+      'given': 'The stage clears; AB, C above and D below (the caption says only that each is equidistant from A and B); CA and CB gold with one tick, DA and DB pink with two; the line through C and D draws; "Given: CA = CB, DA = DB" and "Prove: line CD is the perpendicular bisector of AB" at the top.',
+      'proof-need': 'E appears where line CD crosses AB; the numbers 3 and 4 mark the angles at E above AB; △ACE and △BCE shade.',
+      'proof-stuck': 'CE thickens and pulses with CA and CB; the numbers 1 and 2 mark the angles at C, and a gray "∡1 = ∡2 ?" appears just right of C, above CB.',
+      'proof-idea': 'The small triangles\' shading and the gray "∡1 = ∡2 ?" fade; 1 and 2 pulse, then a pause to think.',
+      'cd-guess': 'The bigger triangles △ACD and △BCD shade. Three boxes: S.A.S., A.S.A., S.S.S. After the tap a blue frame marks S.S.S., and CD turns violet, with three ticks on its part below AB.',
+      'angles-12': 'Teal arcs draw at ∠1 and ∠2; their numbers turn teal; the big triangles\' shading fades.',
+      'sas-ce': 'CD\'s violet passes to CE (three ticks); △ACE and △BCE shade; CA and CB, the teal arcs, then CE pulse in turn.',
+      'right-guess': 'The numbers 3 and 4 pulse. Three boxes: Right angles, Acute angles, Can\'t tell. After the tap a blue frame marks the first, and white right-angle squares appear at E.',
+      'right-why': 'The given and the shading fade; at the top "∡3 = ∡4" and "∡3 + ∡4 = 180°"; the 4 fades out and a 3 flies over from the first line: "∡3 + ∡3 = 180°"; then "so ∡3 = ∡4 = 90°"; the squares pulse.',
+      'bisects': 'The equations fade; AE and BE draw blue with one tick each; the line through C and D turns blue.',
+      'proof-p1': 'The proof table (right of the figure; on top on a phone), rows 1 to 6 one at a time, the parts each row names pulsing on the figure.',
+      'proof-p2': 'Rows 7 to 11 replace them, the squares and the blue halves pulsing with their rows.',
+      'confess': 'The table and the proof\'s marks fade; D slides up the line, through AB, to just under C, its pink sides and ticks following.',
+      'same-side': 'The numbers return; the overlapping △ACD and △BCD shade with CD violet; teal arcs at C; then △ACE and △BCE shade with CE violet; squares at E; AE and BE blue; the line turns blue.',
+      'seg-need': 'The stage clears; AB with "6 cm" under it; a compass and a gray "?".',
+      'bisect-seg': 'The compass opens to 4 cm, swings an arc from A, then from B; C and D appear where the arcs cross; CA and CB draw gold.',
+      'open-guess': 'Three boxes: More than half of AB, Any opening, Exactly AB. After the tap a blue frame marks the first; at the top "opening = 4.0 cm, ½AB = 3 cm"; the opening shrinks to 2.5 cm, C and D slide together, meet and vanish.',
+      'draw-cd': 'The opening grows back to 4 cm; the straightedge draws the blue line through C and D; M (blue) marks its crossing with AB, with blue ticks and a square.',
+      'ang-need': 'The stage clears; ∠A of 50°; a gray dashed try by eye with a "?".',
+      'ang-idea': 'The try fades; two dashed gray triangles side by side inside the angle, sharing a middle side; a gray "?".',
+      'bisect-ang': 'A compass at A swings an arc across both sides; B and C appear; AB and AC draw gold.',
+      'ang-arcs': 'The compass swings equal arcs about B and C, which meet at D; the straightedge draws the ray from A through D.',
+      'ang-why-guess': 'BD and CD draw dashed pink, AD violet; △ABD and △ACD shade. Three boxes: S.A.S., A.S.A., S.S.S. After the tap a blue frame marks S.S.S.; the gold, pink and violet pairs pulse in turn; teal arcs mark the two halves at A.',
+      'ang-any': 'At the top "∡BAD = 25°  ∡CAD = 25°" in teal; ∠A opens to 120° (60° and 60°) and closes back to 50°, the arcs, D, the ray and both readings following.',
+      'tug-fig': 'The stage clears; △TUG draws with its names; a teal arc marks ∠G.',
+      'your-turn': 'Two boxes: Yes, No. After the tap a check or a cross beside the pick and a blue frame on No; then the arc at ∠G and the side TU pulse.',
+      'your-turn-why': 'The learner\'s guess stays at the top in yellow ("Your guess: …"). A compass bisects ∠G (an arc about G, two arcs from its crossings); the straightedge draws the bisector in teal down to TU; a teal dot marks where it meets TU, a white dot the midpoint of TU with a tick on each half; both pulse.',
+      'resolve-idea': 'The stage clears; AB from −4 to 4, the two gray arcs with their gap, the rusted compass, and a gray "?".',
+      'resolve-step': 'The compass, still stuck, swings a short arc from A that marks A′ on AB, then from B that marks B′ (on a phone their names sit straight below them); AA′ and BB′ draw gold with one tick each.',
+      'resolve-arcs': 'Arcs from A′ and B′ cross above and below AB; the straightedge draws the blue line through the crossings; M (blue) appears above-left of the crossing, and A′M and B′M draw pink with two ticks each.',
+      'resolve-same': 'At the top "AA′ = BB′" (gold) and "A′M = B′M" (pink), then "AM = AA′ + A′M"; AA′ and A′M give way to BB′ and B′M flying down from the lines above; "so AM = BM" in blue, and at the same time AM and BM draw as two blue measure lines under the figure, from A to M and from M to B, each with one tick; M pulses.',
+      'resolve': 'The equations fade; the boxes Yes and No return with the learner\'s answer in yellow and a blue frame on Yes; M pulses.',
+      'takeaway': 'Four numbered lines write on: equidistant points lie on the perpendicular bisector; the theorem; how to bisect a segment; how to bisect an angle, and that S.S.S. says why.',
+      'teaser': '"Next chapter: Inequalities" at the top in learning mode; five standing figures along a floor line (our own stand-in for the New Yorker cartoon the caption names), tallest at the left, except the third, which is short and blinks.',
+    },
+    background: [
+      'The theorem has a converse: every point on the perpendicular bisector of a segment is equidistant from its endpoints. It is also true and comes later; the hunt for equidistant points only suggests it, and the lesson does not prove it. Together the two say that the perpendicular bisector is exactly the set of points equidistant from the endpoints.',
+      'The proof uses only the congruence results of this chapter: S.S.S. for the big triangles, S.A.S. for the small ones, and the Equal Pair Theorem of the chapter on angles (two equal angles in a linear pair are right angles). The resolution of the hook uses the Betweenness of Points Theorem: A′ lies between A and M, so AM = AA′ + A′M.',
+      'Constructions with a compass fixed at one opening (a "rusty compass") have been studied since the Middle Ages; in the 1500s several Italian mathematicians worked out many of them. It was later shown that, together with a straightedge, a rusty compass can do every construction an ordinary compass can.',
+      'Euclid\'s Elements bisects an angle (Book I, Proposition 9) and a segment (Proposition 10) with equilateral triangles; the arcs in this lesson are the same idea with any opening that is large enough.',
+      'Follow-ups: bisect segments of 6 cm and 4.8 cm and angles of 50° and 120°, and check with a ruler and a protractor; in a figure with OD = OR and DY = RY, explain why the ray OY bisects ∠DOR; bisect ∠WRA and ∠ARE, two angles that form a linear pair, and see what the two bisectors seem to form (a right angle).',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

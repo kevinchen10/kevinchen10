@@ -1,0 +1,1763 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-x50uds2g4Uttb1lp9lS4fAcnMw0OgVWGWt2a7W3OWso=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-9QsJp6jm+ja90O2sUQFHSWCxXrRTowzsj7O9qlD6W48=' 'sha256-qwqxDrx1jnmDgxnKmahXEFbQ+3FQgf0VvbfzCVhXHuc=' 'sha256-OGRKvgKUTms481Ny1HHsl+R5Nmdiv3kQ/W2iFbXAkmE=' 'sha256-vwB9TrwWo83U/5c2bRg8jK/cKOTltrvH4STS4Mia8Fo=' 'sha256-Oy/1+RNJPNzrGZ6hT5z/rHB4LNhmB5bEN9pzG2ugiYw=' 'sha256-LVyWCM/IBFFU2rzzxftluJG6woDB5CWPPGqCzTBsS/U='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: The Protractor Postulate</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"All half-lines having the same end-point can be numbered so that number differences measure angles.","who":"George David Birkhoff (1884–1944)","source":"Basic Geometry (with Ralph Beatley), 1940, the principle of the protractor","attributed":false,"ask":"A protractor lies along a runway with its 180 at the far end. A landing plane’s path reads 177. How steep is the plane coming down?","answer":"|180 − 177| = 3°, the glide angle of the landing this lesson opens with. Birkhoff’s subtraction works from either end of the protractor."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script>/* src/landing.js */
+// The numbers of "The Protractor Postulate": the 3-degree landing on a scale drawing, degrees and minutes, and the
+// difference of two coordinates. Pure maths: loads in the browser (window.LAND) and in Node (the tests).
+(function (root) {
+  const RAD = Math.PI / 180;
+  const LAND = {};
+  // the plane's height on a drawing where 1 inch stands for 1 mile: `miles` out at a descent of `deg`, in inches
+  LAND.height = (miles, deg) => miles * Math.tan(deg * RAD);
+  // inches on that drawing back to feet (1 inch = 1 mile = 5,280 feet)
+  LAND.feet = (inches) => inches * 5280;
+  // the measure of the angle between two rays, from their coordinates
+  LAND.measure = (a, b) => Math.abs(a - b);
+  // a measure in degrees as whole degrees and minutes (1 degree = 60 minutes)
+  LAND.split = (deg) => { const t = Math.round(deg * 60 + 1e-9); return { d: Math.floor(t / 60), m: t % 60 }; };
+  LAND.fmtFeet = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  if (typeof module !== 'undefined' && module.exports) module.exports = LAND;
+  else root.LAND = LAND;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* src/figures.js */
+// Line art for "The Protractor Postulate": an airliner in side view and a pocket calculator (window.FIG).
+// Both are drawn from plain data, so a picture can be moved or rebuilt at will.
+(function (root) {
+  const { PathMob, Dot } = E;
+  const RAD = Math.PI / 180;
+  const FIG = {};
+
+  const PLANE = {
+    body: [[1.0, 0], [0.86, 0.17], [0.4, 0.23], [-0.7, 0.21], [-1.0, 0.15], [-1.0, 0.0], [-0.5, -0.17], [0.5, -0.19], [0.86, -0.1]],
+    fin: [[-0.62, 0.21], [-1.02, 0.66], [-0.86, 0.66], [-0.4, 0.22]],
+    wing: [[0.2, -0.02], [-0.35, -0.52], [-0.18, -0.52], [0.42, -0.05]],
+    windows: [0.62, 0.44, 0.26, 0.08, -0.1, -0.28, -0.46].map((x) => [x, 0.09]),
+  };
+  // st = { x, y, tilt (degrees, negative = nose down), sc (half the plane's length, world units) }: change it and the plane follows.
+  FIG.plane = (st, o = {}) => {
+    const z = o.z ?? 14;
+    const place = (p) => {
+      const t = st.tilt * RAD, c = Math.cos(t), s = Math.sin(t);
+      return [st.x + st.sc * (p[0] * c - p[1] * s), st.y + st.sc * (p[0] * s + p[1] * c)];
+    };
+    const shape = (pts) => {
+      const m = new PathMob(pts.map(place), { closed: true, stroke: '#ffffff', width: 2, z, fill: '#000000', join: 'round' });
+      m.addUpdater(() => { m.pts = pts.map(place); });
+      return m;
+    };
+    const mobs = [shape(PLANE.wing), shape(PLANE.fin), shape(PLANE.body)];
+    for (const w of PLANE.windows) {
+      const d = new Dot(place(w), { r: 1.7, style: { fill: '#ffffff', stroke: 'none' }, z: z + 1 });
+      d.addUpdater(() => { d.p = place(w); });
+      mobs.push(d);
+    }
+    return mobs;
+  };
+
+  // A calculator centered at `at`: body 4.2 wide and 6 high, a display 3.6 x 1.2, four rows of keys. World units.
+  FIG.calculator = (at, o = {}) => {
+    const z = o.z ?? 6, [cx, cy] = at;
+    const rect = (x0, y0, x1, y1, w = 2, extra = {}) => new PathMob([[cx + x0, cy + y0], [cx + x1, cy + y0], [cx + x1, cy + y1], [cx + x0, cy + y1]],
+      Object.assign({ closed: true, stroke: '#ffffff', width: w, z, join: 'round' }, extra));
+    const body = rect(-2.1, -3, 2.1, 3, 2.5);
+    const display = rect(-1.8, 1.25, 1.8, 2.5, 2);
+    const keys = [];
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+      const x = -1.5 + c * 1.0, y = 0.55 - r * 0.9;
+      keys.push(rect(x - 0.3, y - 0.25, x + 0.3, y + 0.25, 1.5, { stroke: '#888888' }));
+    }
+    return { body, display, keys, mobs: [body, display, ...keys], displayAt: [cx, cy + 1.875], displayW: 3.6 };
+  };
+
+  root.FIG = FIG;
+})(window);
+
+</script>
+<script>/* src/lesson.js */
+// "The Protractor Postulate": the opening quote, then 46 beats, one idea each. Every beat carries its own guide
+// {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later beats reuse; the first real beat
+// (landing) resets it, so replaying the beats up to any step always rebuilds the same picture.
+// Colors: ray coordinates teal, angle measures gold, the plane's altitude periwinkle, protractor bands gray, rays white;
+// the learner's guess is yellow and the truth blue; green and red only mean right and wrong.
+// The captions use the same colors (tints(), called by every beat): a coordinate drawn teal or a measure drawn gold is that
+// color in the words while its picture is up, never more than three tinted names in one caption.
+// Rewritten lines move their symbols (TransformMatchingTex): the coordinates fly down into the subtraction, the bars close
+// around 20 − 90, |a − b| flies from the Protractor Postulate to the Ruler Postulate, 42′ and 30′ fly into their answers.
+(function (root) {
+  const { Dot, Label, Text, Poly, Line, Create, Write, FadeIn, FadeOut, Transform, LaggedStart, AnimGroup, Indicate, TransformMatchingTex, tween } = E;
+  const K = { text: '#ffffff', muted: '#888888', coord: '#5cd0b3', meas: '#f0ac5f', alt: '#8c93f5', guess: '#ffff00', truth: '#58c4dd' };
+  const RAD = Math.PI / 180;
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+  beats[0].guide.learn = 'In plain words: rays that start at one point can be numbered so that subtracting two numbers gives the angle between them.';
+
+  // ---------------------------------------------------------------- caption tints
+  // Each list is a quantity the figure draws in color; tints(ctx, ...lists) turns exactly those on for this beat and the rest
+  // off, so a caption is tinted only while its picture is up. Every beat after the quote calls it, so replays always agree.
+  const TT = {
+    three: [['3°', K.meas, 'text']],
+    ten: [['10°', K.meas, 'text']],
+    ab: [['50', K.coord, 'text'], ['160', K.coord, 'text']],
+    m110: [['110°', K.meas, 'text']],
+    c110: [['110', K.coord, 'text']],            // 110 as a coordinate: the other side once the 0 sits on one side
+    sym: [['∡AOB', K.meas, 'text']],
+    cd: [['20', K.coord, 'text'], ['90', K.coord, 'text']],
+    cod: [['\\measuredangle COD', K.meas, 'tex'], ['70^\\circ', K.meas, 'tex'], ['∡COD', K.meas, 'text'], ['70°', K.meas, 'text']],
+    four: [['\\measuredangle AOB', K.meas, 'tex'], ['a', K.coord, 'tex'], ['b', K.coord, 'tex']],
+    xy: [['40°', K.meas, 'text'], ['55°', K.meas, 'text']],
+    min: [['1′', K.meas, 'text']],
+    sec: [['1″', K.meas, 'text']],
+    dec: [['20.7°', K.meas, 'text']],
+    sliver: [['0.7', K.meas, 'text']],
+    conv: [['20°42′', K.meas, 'text']],
+    half: [['9°30′', K.meas, 'text'], ['9.5°', K.meas, 'text']],
+    fifteen: [['15°', K.meas, 'text']],
+    teal3: [['3', K.coord, 'text']],
+    read15: [['15', K.coord, 'text']],
+    alt: [['0.21', K.alt, 'text']],
+    end: [['180', K.coord, 'text'], ['70', K.coord, 'text']],
+    // the live coordinates of a turned protractor (turn): listed here so the next step's tints() clears them
+    turned: [...new Set(Array.from({ length: 15 }, (_, k) => [String(110 + 5 * k), String(5 * k)]).flat())].map((c) => [c, K.coord, 'text']),
+  };
+  const ALLT = Object.values(TT).flat();
+  function tints(ctx, ...lists) {
+    const on = lists.flat(), keep = new Set(on.map(([p]) => p));
+    ctx.tint([...ALLT.filter(([p]) => !keep.has(p)).map(([p]) => [p, null]), ...on]);
+  }
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; S.dyn = []; };
+  const dyn = (...ms) => { S.dyn.push(...ms.flat(Infinity).filter(Boolean)); return ms[0]; };
+  const tc = (color, s) => `\\textcolor{${color}}{${s}}`;
+  const co = (s) => tc(K.coord, s);   // a coordinate
+  const gd = (s) => tc(K.meas, s);    // a measure
+  const al = (s) => tc(K.alt, s);     // the altitude
+  const T = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: 16, color: K.text, z: 30 }, o));
+  const M = (tex, at, o = {}) => new Label(tex, Object.assign({ space: 'hud', at, size: 20, z: 30 }, o));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const hasKid = (m) => m && m.scene;
+  const kids = (...ms) => E.members(ms.flat(Infinity)).filter(hasKid);
+  const merge = (...is) => E.mergeInsets(...is.map((x) => x || {}));
+  const pad = (ctx) => (ctx.narrow ? 10 : 16);
+  const stageW = (ctx) => ctx.size.w - ctx.insets.left - ctx.insets.right - 16;
+  const centerX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
+  const rowY = (ctx, k = 0) => ctx.insets.top + (18 + 28 * k) * ctx.uiScale;
+  // Math beside a figure: a column on the right of a wide stage, rows at the top of a narrow one (or when `top` asks for it).
+  const sideW = (ctx) => Math.min(ctx.size.w * 0.36, 340 * ctx.uiScale);
+  const hudPos = (ctx, k = 0, top = false, rows = 2) => {
+    if (ctx.narrow || top) return [centerX(ctx), rowY(ctx, k)];
+    const edge = ctx.size.w - ctx.insets.right, y0 = ctx.insets.top + (ctx.size.h - ctx.insets.top - ctx.insets.bottom) / 2;
+    return [edge - sideW(ctx) / 2 - 6, y0 + (k - (rows - 1) / 2) * 40 * ctx.uiScale];
+  };
+  const eqIns = (ctx) => sideIns(ctx, ctx.narrow ? 104 : 66);
+  const sideIns = (ctx, h = 66) => (ctx.narrow ? { top: Math.ceil(h * ctx.uiScale) } : { right: Math.ceil(sideW(ctx)) });
+  const tag = (ctx, at, tex, color, dy, o = {}) => new Label(tex, Object.assign({ at, dy: dy * ctx.uiScale, size: ctx.narrow ? 16 : 18, color, z: 25 }, o));
+  const whiteDot = (p, r = 5) => new Dot(p, { r, style: { fill: K.text, stroke: 'none' }, z: 15 });
+  const polar = AN.polar;
+  // number a protractor of radius 4 every 10 degrees when it is big enough on screen, otherwise every 30
+  const lstep = (camS) => (4 * camS >= 200 ? 10 : 30);
+
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    S.dyn = []; S.opts = null; S.line = null;
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+  }
+  function fitTex(tex, ctx, size, maxW) {
+    let px = size;
+    while (px > 11 && W.measure(tex, { tex: true, size: px * ctx.uiScale }).w > maxW) px -= 1;
+    return px;
+  }
+  // one HUD line of math in the top row; the previous line fades as the new one writes
+  async function sayLine(ctx, tex, o = {}) {
+    const old = S.line;
+    const px = fitTex(tex, ctx, ctx.narrow ? 18 : (o.size || 21), ctx.narrow || o.top ? stageW(ctx) : sideW(ctx) - 20);
+    const at = hudPos(ctx, o.row || 0, o.top, o.rows || 1);
+    const lab = M(tex, [at[0], at[1] + (o.dy || 0)], { size: px });
+    S.line = lab;
+    dyn(lab);
+    await ctx.play(AnimGroup([old && hasKid(old) ? FadeOut(old, { runTime: 0.4 }) : null, Write(lab, { runTime: o.runTime || 0.9 })].filter(Boolean)));
+    return lab;
+  }
+  // Two rows of math, left-aligned at one edge so a row rewritten in place keeps its unchanged part still: `widest` is the
+  // longest line the rows will ever show; it is centered where sayLine would center it. Returns { x, y(k), px }.
+  function mathRows(ctx, widest, o = {}) {
+    const px = fitTex(widest, ctx, ctx.narrow ? 18 : (o.size || 22), ctx.narrow || o.top ? stageW(ctx) : sideW(ctx) - 20);
+    const [cx] = hudPos(ctx, 0, o.top, 2);
+    const x = cx - W.measure(widest, { tex: true, size: px * ctx.uiScale }).w / 2;
+    return { x, px, y: (k) => hudPos(ctx, k, o.top, 2)[1] };
+  }
+  const rowTex = (R, tex, k, dx = 0) => M(tex, [R.x + dx, R.y(k)], { size: R.px, align: 'left' });
+  const texW = (ctx, tex, px) => W.measure(tex, { tex: true, size: px * ctx.uiScale }).w;
+  // a copy of a label, laid over it, whose glyphs can fly off while the label itself stays
+  const ghost = (ctx, tex, o) => { const g = new Label(tex, o); ctx.scene.add(g); return g; };
+  // the HUD line of sayLine rewritten in place: its symbols move to their new places (TransformMatchingTex)
+  async function morphLine(ctx, tex, o = {}) {
+    const old = S.line;
+    const px = fitTex(tex, ctx, ctx.narrow ? 18 : (o.size || 21), ctx.narrow || o.top ? stageW(ctx) : sideW(ctx) - 20);
+    const at = hudPos(ctx, o.row || 0, o.top, o.rows || 1);
+    const lab = M(tex, [at[0], at[1] + (o.dy || 0)], { size: px });
+    S.line = lab;
+    dyn(lab);
+    await ctx.play(old && hasKid(old) ? TransformMatchingTex(old, lab, { runTime: o.runTime || 1.3 }) : Write(lab, { runTime: 0.9 }));
+    return lab;
+  }
+  // a gold wedge between two headings, r0..r1 (world units): the arc of one gap of a protractor
+  const wedge = (at, a0, a1, r0, r1, o = {}) => {
+    const n = Math.max(3, Math.ceil(Math.abs(a1 - a0) / 2)), pts = [];
+    for (let i = 0; i <= n; i++) pts.push(polar(at, r1, a0 + (a1 - a0) * i / n));
+    for (let i = n; i >= 0; i--) pts.push(polar(at, r0, a0 + (a1 - a0) * i / n));
+    return Poly(pts, { closed: true, stroke: 'none', width: 0, fill: o.color || K.meas, fillOpacity: o.opacity ?? 0.5, z: o.z ?? 7 });
+  };
+  // a stand-in for an AN.fan ray, so a protractor's readout can follow a fixed direction
+  const fake = (map) => ({ ray: (id) => ({ deg: () => map[id] }) });
+  // hide a protractor's own number wherever a live readout sits on it
+  const mute = (prot, ro) => prot.mobs.filter((m) => m.coordNum !== undefined).forEach((m) => m.addUpdater(() => {
+    const v = Object.values(ro.values());
+    if (v.some((x) => Math.abs(x - m.coordNum) < 12)) m.vis = 0;
+  }));
+  // a piece of maths in a caption becomes one unbreakable KaTeX word, so it never splits across two lines
+  const nb = (t) => `\${${t.replace(/ /g, '').replace(/−/g, '-').replace(/°/g, '^\\circ ').replace(/∡/g, '\\measuredangle ')}}$`;
+  const angleName = (tex, at, ctx, dy) => tag(ctx, at, tex, K.text, dy, { size: ctx.narrow ? 18 : 22 });
+
+  // ---------------------------------------------------------------- the landing picture (hook and confession)
+  const O = [0, 0], Z = [0, 0];
+  const T15 = Math.tan(15 * RAD);
+  const LIFT = 0.4;                                          // the plane rides this far above its path
+  const FAR = { x: -8, y: 8 * T15 + LIFT };                  // four miles out
+  const LAND_TOP = (ctx) => [-11, ctx.narrow ? -3.0 : -1.7, 3, 4.1];
+  const LAND_ALL = (ctx) => [-11, ctx.narrow ? -7.5 : -5.2, 3, 4.1];
+  const altY = (ctx) => (ctx.narrow ? -6.5 : -4.2);
+  function landing(ctx, lo = {}) {
+    const ui = ctx.uiScale, n = ctx.narrow;
+    const pl = (S.pl = { x: -10.4, y: 10.4 * T15 + LIFT, tilt: -15, sc: n ? 1.6 : 1.25 });
+    const ground = Line([-11, 0], [3, 0], { stroke: K.text, width: 2, z: 5 });
+    const strip = Line([-1.2, 0], [2.8, 0], { stroke: K.text, width: 5, z: 6, cap: 'butt' });
+    const path = Line([-10.6, 10.6 * T15], Z, { stroke: K.muted, width: 1.8, z: 4, dash: '7 6' });
+    const plane = FIG.plane(pl);
+    const arc = AN.arc(ctx.scene, Z, [-1, 0], [-1, T15], { color: K.meas, rpx: lo.arcPx || (n ? 70 : 100), label: '3^{\\circ}', size: n ? 18 : 22, labelGap: 8 });
+    const brace = Poly([[-8, -0.5], [-8, -0.85], [0, -0.85], [0, -0.5]], { stroke: K.text, width: 2, z: 5 });
+    const braceLab = new Label('\\text{4 miles}', { at: [-4, -0.85], dy: 20 * ui, size: n ? 18 : 22, color: K.text, z: 25 });
+    const note = new Label('\\text{not drawn to true size}', { at: [-2.4, 2.4], size: n ? 13 : 15, color: K.muted, z: 25 });
+    return { pl, ground, strip, path, plane, arc, brace, braceLab, note };
+  }
+
+  // the altitude line of the held guess: feet f sits at x = -10 + 0.002 f
+  const altLine = (ctx, y, id) => NL.line(ctx.scene, { y, at: -10, unit: 0.002, span: [0, 6000], id,
+    ticks: { every: 500, label: ctx.narrow ? [0, 2000, 4000, 6000] : [0, 1000, 2000, 3000, 4000, 5000, 6000] } });
+  const feetWord = (ctx, y) => new Label('\\text{feet}', { at: [2.0, y], dy: -26 * ctx.uiScale, size: ctx.narrow ? 15 : 17, color: K.muted, z: 25 });
+
+  // ================================================================== landing
+  beat('landing', {
+    learn: 'A big jet comes in to land. Over its last four miles along the ground, it glides down a straight path to the runway.',
+    teach: 'A jet gliding in to land.',
+    ask: 'What does the dashed line show?',
+    answer: 'The plane’s straight path down to the runway, over its last four miles along the ground.',
+  }, async (ctx) => {
+    reset();
+    tints(ctx);
+    ctx.say();
+    ctx.frameNow(LAND_TOP(ctx), { pad: pad(ctx) });
+    const L = (S.land = landing(ctx));
+    dyn(L.ground, L.strip, L.path, L.plane, L.brace, L.braceLab);
+    await ctx.play(LaggedStart([Create(L.ground, { runTime: 0.9 }), Create(L.strip, { runTime: 0.6 })], { lagRatio: 0.5 }));
+    await ctx.play(AnimGroup([Create(L.path, { runTime: 1 }), FadeIn(L.plane, { runTime: 0.8 })]));
+    // the plane glides in to touchdown, then the replay rewinds it to four miles out
+    await ctx.play(tween(L.pl, { x: 0, y: LIFT }, { runTime: 3.4, rateFunc: E.rate.linear }));
+    await ctx.wait(0.3);
+    await ctx.play(tween(L.pl, { x: FAR.x, y: FAR.y }, { runTime: 1.2 }));
+    await ctx.play(AnimGroup([Create(L.brace, { runTime: 0.8 }), Write(L.braceLab, { runTime: 0.9 })]));
+  });
+
+  // ================================================================== three-degrees (and the gray note)
+  beat('three-degrees', {
+    learn: 'At touchdown the path meets the ground at a small angle, 3° (“3 degrees”). The gray note warns: this picture is not drawn to true size.',
+    teach: 'The path meets the ground at 3°.',
+    ask: 'Where is the 3° angle, and what does the gray note say?',
+    answer: 'At the touchdown point, between the ground and the plane’s path. The note says the picture is not drawn to true size; the lesson comes back to this near the end.',
+  }, async (ctx) => {
+    tints(ctx, TT.three);
+    ctx.say();
+    const L = S.land;
+    dyn(L.arc, L.note);
+    await ctx.play(L.arc.show());
+    await ctx.wait(0.4);
+    await ctx.play(Write(L.note, { runTime: 0.8 }));
+  });
+
+  // ================================================================== how-high
+  beat('how-high', {
+    learn: 'Guess: four miles out, how high is the plane? A mile is 5,280 feet. Slide the gray dot along the line of feet, then tap the › arrow.',
+    teach: 'Slide the gray dot to your guess.',
+    ask: 'Guess the plane’s altitude four miles before touchdown.',
+    answer: 'Any estimate for now; the lesson ends by measuring it (about 1,100 feet).',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    const nl = (S.alt = altLine(ctx, altY(ctx), 'alt'));
+    const feet = feetWord(ctx, altY(ctx));
+    dyn(feet);
+    await ctx.play(AnimGroup([ctx.frame(LAND_ALL(ctx), { runTime: 1.2, pad: pad(ctx) }), nl.show()]));
+    await ctx.play(Write(feet, { runTime: 0.6 }));
+    const w = nl.marker({ id: 'how', range: [0, 6000], snap: 100, start: 3000, label: 'Your guess for the height in feet: slide along the line' });
+    S.how = await ctx.ask(w, { default: 1100 });
+    ctx.say('Hold on to your guess. To check it, we need to measure angles, and that story starts over 4,000 years ago.', 'Your guess, kept for later.');
+    // a short tail, so the guess is acknowledged before the next step can start
+    await ctx.play(Indicate(kids(w.mobs), { scale: 1.15, runTime: 0.9 }));
+  });
+
+  // ================================================================== full-turn
+  const RING = [-4.7, -4.7, 4.7, 4.7];
+  beat('full-turn', {
+    learn: 'A ray starts at point O and swings once around, back where it began: a *full turn*. The gold arc shows how far it turned.',
+    teach: 'A ray swings once around: a full turn.',
+    ask: 'What is a full turn?',
+    answer: 'A ray swinging once all the way around its endpoint, back to where it started.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx);
+    ctx.say();
+    ctx.frameNow(RING, { pad: pad(ctx) });
+    S.O = whiteDot(O);
+    // on a phone the O sits below-left, clear of a wider gold trail
+    S.Olab = new Label('O', { at: O, dx: (ctx.narrow ? -14 : 0) * ctx.uiScale, dy: (ctx.narrow ? 22 : 20) * ctx.uiScale, size: ctx.narrow ? 18 : 22, color: K.text, z: 25 });
+    const st = { a: 0 }, tr = ctx.narrow ? 1.6 : 0.9;
+    const ray = Line(O, polar(O, 3.4, 0), { stroke: K.text, width: 2.5, z: 9 });
+    ray.addUpdater((m) => { m.pts = [O, polar(O, 3.4, st.a)]; });
+    const trail = Poly(Array.from({ length: 73 }, () => polar(O, tr, 0)), { stroke: K.meas, width: 2.5, z: 8 });
+    trail.addUpdater((m) => { m.pts = Array.from({ length: 73 }, (_, i) => polar(O, tr, st.a * i / 72)); });
+    const stay = Line(O, polar(O, 3.4, 0), { stroke: K.muted, width: 1.5, z: 7 });
+    S.sweep = [ray, trail, stay];
+    dyn(S.O, S.Olab, S.sweep);
+    await ctx.play(AnimGroup([FadeIn(S.O, { runTime: 0.4 }), Write(S.Olab, { runTime: 0.4 }), Create(ray, { runTime: 0.7 })]));
+    await ctx.play(AnimGroup([FadeIn(stay, { runTime: 0.3 }), FadeIn(trail, { runTime: 0.3 })]));
+    await ctx.play(tween(st, { a: 360 }, { runTime: 3.2 }));
+  });
+
+  // ================================================================== degree
+  beat('degree', {
+    learn: 'Over 4,000 years ago, the Babylonians split a full turn into 360 equal angles, drawn here by 360 rays. Each is a *degree*, written 1°.',
+    teach: 'A full turn split into 360 degrees.',
+    ask: 'How many degrees make a full turn?',
+    answer: '360. The Babylonians chose 360; each of the 360 equal angles is one degree, 1°.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    await ctx.play(FadeOut(kids(S.sweep, S.Olab), { runTime: 0.6 }));
+    S.r360 = Array.from({ length: 360 }, (_, k) => Line(O, polar(O, 3.2, k), { stroke: K.muted, width: 0.7, z: 4 }));
+    dyn(S.r360);
+    await ctx.play(LaggedStart(S.r360.map((m) => Create(m, { runTime: 0.3 })), { lagRatio: 0.012 }));
+  });
+
+  // ================================================================== ten
+  beat('ten', {
+    learn: '360 rays are too crowded to see. Keep every tenth one: 36 rays. Neighbors are then 360 ÷ 36 = 10° apart.',
+    teach: '36 rays, 10° apart.',
+    ask: 'How many degrees apart are 36 evenly spaced rays?',
+    answer: '360 ÷ 36 = 10°.',
+  }, async (ctx) => {
+    tints(ctx, TT.ten);
+    ctx.say();
+    const n = ctx.narrow;
+    S.r36 = Array.from({ length: 36 }, (_, k) => Line(O, polar(O, 3.2, 10 * k), { stroke: K.muted, width: 1.5, z: 4 }));
+    dyn(S.r36);
+    await ctx.play(AnimGroup([FadeOut(kids(S.r360), { runTime: 1.2 }), FadeIn(S.r36, { runTime: 1.2 })]));
+    await ctx.wait(0.3);
+    S.w10 = wedge(O, 20, 30, 0, 3.2, { opacity: 0.3 });
+    S.l10 = new Label('10^{\\circ}', { at: polar(O, 3.65, 25), size: n ? 17 : 20, color: K.meas, z: 25 });
+    dyn(S.w10, S.l10);
+    await ctx.play(AnimGroup([FadeIn(S.w10, { runTime: 0.7 }), Write(S.l10, { runTime: 0.7 })]));
+  });
+
+  // ================================================================== ring
+  const RING5 = [-4.95, -4.95, 4.95, 4.95];
+  const AOB = { B: 50, A: 160 };       // coordinates of OB and OA
+  const BASE0 = -30;                   // the ring's coordinate 0 lies at heading -30
+  beat('ring', {
+    learn: 'Number the rays 0, 10, 20, … counter-clockwise (every third number is printed). The ring is a *protractor*, for measuring angles.',
+    teach: 'Numbered rays: a protractor.',
+    ask: 'Where does the counting start, which way does it go, and what is the numbered ring called?',
+    answer: 'At the ray numbered 0 (any ray could be 0), then counter-clockwise: 10, 20, 30 … up to 350. The ring is a protractor, a tool for measuring angles in degrees.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    // the 10° wedge goes; the 36 rays carry numbers around a ring: a circular protractor
+    await ctx.play(FadeOut(kids(S.w10, S.l10), { runTime: 0.6 }));
+    // every third number is printed at every size, as the caption says (36 numbers would crowd the ring)
+    S.prot = AN.protractor(ctx.scene, { at: O, kind: 'full', r: 4, base: BASE0, dir: 1, ticks: { every: 10, minor: 1, label: 30 }, id: 'ring' });
+    dyn(S.prot.mobs);
+    await ctx.play(S.prot.show({ runTime: 1.8 }));
+    await ctx.play(Indicate(S.prot.mobs[0], { scale: 1.03, runTime: 0.9 }));
+  });
+
+  // ================================================================== rays-ab
+  beat('rays-ab', {
+    learn: 'Two rays from O form ∠AOB, with vertex O. Ray OB crosses the ring at 50 and ray OA at 160: plain numbers, with no ° sign.',
+    teach: 'Ray OB at 50, ray OA at 160.',
+    ask: 'Which point is the vertex of ∠AOB, and where do its sides cross the ring?',
+    answer: 'O, the middle letter. Side OB crosses at 50 and side OA at 160. They are plain numbers; only angle measures carry the degree sign.',
+  }, async (ctx) => {
+    tints(ctx, TT.ab);
+    ctx.say();
+    // the answer boxes of the next step are measured now, so the figure is framed once for both steps
+    const w = (S.opts = options(ctx, [{ id: 'd50', text: '50°' }, { id: 'd110', text: '110°' }, { id: 'd160', text: '160°' }, { id: 'd250', text: '250°' }], { layout: 'row' }));
+    const ins = merge(w.inset(), eqIns(ctx));
+    S.fan = AN.fan(ctx.scene, { at: O, name: 'O', len: 4.3, numbering: S.prot.numbering, rays: [
+      { id: 'B', deg: BASE0 + AOB.B, name: 'B', at: 4.6 }, { id: 'A', deg: BASE0 + AOB.A, name: 'A', at: 4.6 }] });
+    S.ro = S.prot.readout(S.fan, ['B', 'A'], { color: K.coord });
+    mute(S.prot, S.ro);
+    dyn(S.fan.mobs, S.ro);
+    await ctx.play(ctx.frame(RING5, { insets: ins, pad: pad(ctx), runTime: 1 }));
+    await ctx.play(S.fan.show({ lag: 0.4 }));
+    await ctx.play(S.ro.show());
+  });
+
+  // ================================================================== aob
+  beat('aob', {
+    learn: 'How wide does ∠AOB open? Count the 10° steps from OB to OA. Tap 50°, 110°, 160° or 250° below, then tap the › arrow.',
+    teach: 'Tap 50°, 110°, 160° or 250°, then tap ›.',
+    ask: 'How many degrees is ∠AOB?',
+    answer: '110°: from 50 up to 160 is eleven 10° steps.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    const w = S.opts;
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'd110' });
+    tints(ctx, TT.ab, TT.m110); // the teal readouts stay; the gold measure, only once it is drawn
+    ctx.say(g === 'd110' ? 'Yes, 110°. Watch the gold arc count it: from 50 up to 160 is eleven 10° steps, and 160 − 50 = 110°.'
+      : g === 'd160' ? '160 only says where ray OA is. The angle runs from 50 up to 160: 160 − 50 = 110°. Subtract the two numbers.'
+        : g === 'd50' ? '50 only says where ray OB is. The angle runs from 50 up to 160: 160 − 50 = 110°. Subtract the two numbers.'
+          : '250° is the long way around: 360 − 110 = 250. We take the short way, at most 180°: from 50 up to 160 is 160 − 50 = 110°.', 'From 50 to 160.');
+    await ctx.play(w.reveal('d110'));
+    // a gold arc sweeps from OB to OA while the measure counts through the 10-degree steps
+    await ctx.play(S.fan.add({ id: 'sw', deg: BASE0 + AOB.B, color: K.meas, width: 2.5, arrow: false, len: 3.4 }));
+    S.arc = S.fan.arc('B', 'sw', { label: (m) => `${Math.round(m / 10) * 10}^{\\circ}`, color: K.meas, rpx: 32, fill: 0.16, size: ctx.narrow ? 16 : 18, labelGap: 4 });
+    dyn(S.arc, S.arc.parts.wedge, S.arc.parts.label);
+    await ctx.play(S.arc.show({ runTime: 0.3 }));
+    await ctx.play(S.fan.turn('sw', BASE0 + AOB.A, { runTime: 2.6, rateFunc: E.rate.linear }));
+    S.arc.set({ label: 'measure' });
+    await ctx.play(S.fan.remove('sw'));
+  });
+
+  // ================================================================== coordinates
+  // the two rows of this part: "50 and 160: coordinates" on top, the subtraction under it
+  const C_ROW = `${co('50')}\\text{ and }${co('160')}\\text{: coordinates}`;
+  const EQ_ROW = `${co('\\underbrace{160-50}_{\\text{coordinates}}')}=${gd('\\underbrace{110^{\\circ}}_{\\text{measure}}')}`;
+  const SYM_ROW = (n) => `${gd(n ? '\\measuredangle AOB' : '\\underbrace{\\measuredangle AOB}_{\\text{the measure of }\\angle AOB}')}=${EQ_ROW}`;
+  const eqRow = (ctx, tex, k) => {
+    const n = ctx.narrow;
+    const px = fitTex(tex, ctx, n ? 18 : 20, n ? stageW(ctx) : sideW(ctx) - 20);
+    const at = hudPos(ctx, k, false, 2);
+    return { tex, at: [at[0], at[1] + (k ? 6 : -4) * ctx.uiScale], size: px };
+  };
+  const mkRow = (r) => M(r.tex, r.at, { size: r.size });
+  beat('coordinates', {
+    learn: 'The number a ray gets on the protractor is its *coordinate*, like a point’s number on a ruler. Here: 50 and 160.',
+    teach: 'A ray’s number: its coordinate.',
+    ask: 'What are the numbers 50 and 160 called?',
+    answer: 'The coordinates of rays OB and OA.',
+  }, async (ctx) => {
+    tints(ctx, TT.ab);
+    ctx.say();
+    const boxes = S.opts ? S.opts.hide() : null;
+    S.opts = null;
+    await ctx.play(AnimGroup([boxes, ctx.frame(RING5, { insets: eqIns(ctx), pad: pad(ctx), runTime: 0.9 })].filter(Boolean)));
+    await ctx.play(Indicate(S.ro, { scale: 1.2, runTime: 0.8 }));
+    S.cRow = eqRow(ctx, C_ROW, 0);
+    S.cLab = dyn(mkRow(S.cRow));
+    await ctx.play(Write(S.cLab, { runTime: 0.9 }));
+  });
+
+  // ================================================================== measure
+  beat('measure', {
+    learn: 'The size of an angle in degrees is its *measure*. To find it, subtract the coordinates of its sides: 160 − 50 = 110°.',
+    teach: 'The angle’s size: its measure, 160 − 50.',
+    ask: 'How do you find the measure of ∠AOB from the coordinates?',
+    answer: 'Subtract them: 160 − 50 = 110°.',
+  }, async (ctx) => {
+    tints(ctx, TT.ab, TT.m110);
+    ctx.say();
+    await ctx.play(Indicate(S.arc, { scale: 1.15, runTime: 0.8 }));
+    // the two coordinates and the word fly down out of the row above into the subtraction; the row above stays
+    const r = eqRow(ctx, EQ_ROW, 1);
+    S.eq = dyn(mkRow(r));
+    const g = ghost(ctx, S.cRow.tex, { space: 'hud', at: S.cRow.at, size: S.cRow.size, z: 30 });
+    await ctx.play(TransformMatchingTex(g, S.eq, { key: [['\\text{ and }', null]], runTime: 1.4 }));
+    await ctx.play(Indicate(S.eq, { scale: 1.08, runTime: 0.7 }));
+  });
+
+  // ================================================================== symbol
+  beat('symbol', {
+    learn: 'We write the measure of ∠AOB as ∡AOB, the same sign with a small arc across it. ∠AOB is a pair of rays; ∡AOB is a number, 110°.',
+    teach: '∡AOB: the measure of angle AOB.',
+    ask: 'What is the difference between ∠AOB and ∡AOB?',
+    answer: '∠AOB is the angle, a pair of rays; ∡AOB is its measure, the number 110°. Many books write m∠AOB for the measure.',
+  }, async (ctx) => {
+    tints(ctx, TT.sym, TT.m110);
+    ctx.say();
+    const n = ctx.narrow;
+    // the measure's name joins the front of the line; the rest of the line slides over to make room
+    const r = eqRow(ctx, SYM_ROW(n), 1);
+    const sym = dyn(mkRow(r));
+    const old = S.eq;
+    S.eq = sym;
+    if (!n) { await ctx.play(TransformMatchingTex(old, sym, { runTime: 1.3 })); return; }
+    // on a phone the name is spelled out in the top row instead of under the sign
+    const def = dyn(T('∡AOB: the measure of ∠AOB', S.cRow.at, { size: 15, color: K.meas }));
+    await ctx.play(AnimGroup([TransformMatchingTex(old, sym, { runTime: 1.3 }), FadeOut(S.cLab, { runTime: 0.5 })]));
+    S.cLab = def;
+    await ctx.play(Write(def, { runTime: 0.7 }));
+  });
+
+  // ================================================================== half
+  const HALF = [-4.9, -3.3, 4.9, 4.9];
+  beat('half', {
+    learn: 'Do we need the whole ring? Watch the gold measure as ray OA swings on around past 180°.',
+    teach: 'Watch ray OA swing on around.',
+    ask: 'Why does the measure fall again after 180°?',
+    answer: 'An angle is measured the short way around. Past 180°, the short way lies on the other side, so the measure shrinks again: it is never more than 180°.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    // the rows of math go; ray OA swings 150° on while the arc's live measure climbs to 180 and falls, then swings back
+    // the gold arc of the guess followed the sweeping ray; an identical one now follows ray OA itself
+    const old = S.arc;
+    S.arc = S.fan.arc('B', 'A', { label: (m) => `${Math.round(m)}^{\\circ}`, color: K.meas, rpx: 32, fill: 0.16, size: ctx.narrow ? 16 : 18, labelGap: 4 });
+    dyn(S.arc, S.arc.parts.wedge, S.arc.parts.label);
+    await ctx.play(AnimGroup([FadeOut(kids(S.cLab, S.eq), { runTime: 0.5 }), old.hide(), S.arc.show({ runTime: 0.4 })]));
+    await ctx.play(S.fan.turn('A', 0, { by: 150, runTime: 3.6, rateFunc: E.rate.linear }));
+    // what the swing showed, said only once it has been watched
+    ctx.say('It climbed to 180°, then fell: an angle is measured the short way around, so its measure is never more than 180°.', 'Never more than 180°.');
+    await ctx.wait(0.5);
+    await ctx.play(S.fan.turn('A', 0, { by: -150, runTime: 1.8 }));
+    S.arc.set({ label: 'measure' });
+  });
+
+  // ================================================================== center
+  beat('center', {
+    learn: 'It never passed 180°, so half a ring, numbered 0 to 180, is enough. Put its *center*, the middle of its flat side, on the vertex O.',
+    teach: 'Half a protractor, its center on O.',
+    ask: 'Why is half a ring enough, and where does its center go?',
+    answer: 'No angle is more than 180°, so 0 to 180 covers every angle. The center goes on the vertex of the angle, here O.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    const gone = kids(S.arc, S.arc.parts.wedge, S.arc.parts.label, ...S.r36, ...S.prot.mobs, S.ro, S.line, S.cLab, S.eq);
+    S.line = null; S.cLab = null; S.eq = null;
+    const fr = ctx.frame(HALF, { insets: sideIns(ctx, 64), pad: pad(ctx), runTime: 1.1 });
+    await ctx.play(AnimGroup([FadeOut(gone, { runTime: 0.8 }), fr]));
+    S.half = AN.protractor(ctx.scene, { fan: S.fan, kind: 'half', r: 4, base: BASE0, ticks: { every: 10, minor: 1, label: lstep(fr.target.s) }, id: 'half' });
+    S.ro = S.half.readout(S.fan, ['B', 'A'], { color: K.coord });
+    mute(S.half, S.ro);
+    dyn(S.half.mobs, S.ro);
+    await ctx.play(S.half.show({ runTime: 1.2 }));
+    await ctx.play(S.ro.show());
+    await ctx.play(Indicate(S.half.mobs[0], { scale: 1.04, runTime: 0.9 }));
+  });
+
+  // ================================================================== turn
+  beat('turn', {
+    learn: 'Drag the protractor’s gray band around its center to turn it. Stop in three new places and watch the two teal numbers.',
+    teach: 'Drag the protractor’s band to three places.',
+    ask: 'Does turning the protractor change ∡AOB?',
+    answer: 'No. The numbers change (150 and 40, 170 and 60, …) but their difference is always 110°.',
+  }, async (ctx) => {
+    tints(ctx, TT.m110);
+    ctx.say();
+    const n = ctx.narrow;
+    S.places = new Set();
+    // the gold line follows the readouts live
+    const live = (S.live = M('', hudPos(ctx, 0, false, 2), { size: n ? 18 : 21 }));
+    let lastTex = '';
+    live.addUpdater(() => {
+      if (S.liveOff) return;
+      const v = S.ro.values();
+      if (v.A > 180 || v.B > 180) return;
+      const hi = Math.max(v.A, v.B), lo = Math.min(v.A, v.B), tex = `${co(String(hi))}-${co(String(lo))}=${gd(`${Math.round((hi - lo) * 100) / 100}^{\\circ}`)}`;
+      if (tex !== lastTex) { lastTex = tex; live.setContent(tex); }
+    });
+    const count = (S.count = T('places 0 of 3', hudPos(ctx, 1, false, 2), { size: n ? 14 : 15, color: K.muted }));
+    dyn(live, count);
+    await ctx.play(AnimGroup([Write(live, { runTime: 0.8 }), Write(count, { runTime: 0.5 })]));
+    await ctx.play(Indicate(S.half.mobs[0], { scale: 1.04, runTime: 0.8 }));
+    const rot = S.half.rotate({ snap: 5, bounds: [-50, 20], label: 'Protractor: drag it around', onRelease: (s) => {
+      if (s.base === BASE0) { ctx.say('That is where it started. Drag the gray band to a new place.', 'Drag it to a new place.'); return; }
+      if (S.places.has(s.base)) { ctx.say('You already stopped there. Drag the gray band to a new place.', 'Drag it to a new place.'); return; }
+      S.places.add(s.base);
+      const k = S.places.size, v = S.ro.values();
+      count.setContent(`places ${k} of 3`);
+      // the two live teal coordinates are teal in the words too (TT.turned lets the next step clear them)
+      ctx.tint([[String(v.A), K.coord, 'text'], [String(v.B), K.coord, 'text']]);
+      if (k < 3) ctx.say(`Now ${v.A} and ${v.B}: still ${v.A} − ${v.B} = 110°. Drag the band to another place.`, `Turn it ${3 - k} more time${3 - k === 1 ? '' : 's'}.`);
+      else ctx.say('Three places, one measure: 110°. Turning moves both numbers by the same amount, so their difference stays. Tap the › arrow.', 'Three places. Continue.');
+      ctx.poke();
+    } });
+    rot.on(() => ctx.poke());
+    S.rot = rot;
+    if (ctx.rebuilding) { rot.lock(); return; }
+    await ctx.explore({ done: () => S.places.size >= 3 });
+    rot.lock();
+    // one press does it all: leaving the explore moves straight on to the next beat
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  });
+
+  // ================================================================== zero-side and other-end
+  beat('zero-side', {
+    learn: 'Turning never changes the measure, so turn the 0 onto side OB. Then side OA reads 110, and 110 − 0 = 110°: the measure.',
+    teach: 'Watch the 0 move onto side OB.',
+    ask: 'Where do you put the 0 of a protractor, and what do you read?',
+    answer: 'Put the 0 on one side of the angle and read the number where the other side crosses: here 110, so the measure is 110°. This is how a protractor is really used.',
+  }, async (ctx) => {
+    tints(ctx, TT.c110, TT.m110);
+    ctx.say();
+    S.line = S.live;
+    await ctx.play(AnimGroup([FadeOut(S.count, { runTime: 0.4 }), S.half.moveTo({ base: BASE0 + AOB.B }, { runTime: 1.6 })]));
+  });
+
+  beat('other-end', {
+    learn: 'Some protractors count the other way: 0 on the left, numbers going clockwise. Now side OB reads 180 and OA reads 70: still 110°.',
+    teach: 'Watch it count from the other end.',
+    ask: 'Does it matter which end of a protractor the numbers start from?',
+    answer: 'No. Here side OB sits on the 180 end and OA on 70, and 180 − 70 = 110°, the same measure as before.',
+  }, async (ctx) => {
+    tints(ctx, TT.end, TT.m110);
+    ctx.say();
+    // the gold line stops following the readouts, so it can move into its new form after the flip
+    S.liveOff = true;
+    await ctx.play(S.half.flip());
+    await ctx.play(Indicate(S.ro, { scale: 1.2, runTime: 0.8 }));
+    // the coordinates 110 and 0 give way to 180 and 70; the 110° stays
+    await morphLine(ctx, `${co('180')}-${co('70')}=${gd('110^{\\circ}')}`, { size: 21, rows: 2 });
+  });
+
+  // ================================================================== cod: why the bars
+  const HALF_UP = [-4.75, -0.9, 4.75, 5.0];
+  beat('cod', {
+    learn: 'Another angle: rays OC and OD sit on 20 and 90. Subtract the larger from the smaller and you get −70. But no angle is −70°.',
+    teach: 'Subtract 90 from 20.',
+    ask: 'Rays OC and OD sit on 20 and 90. What goes wrong if you subtract 90 from 20?',
+    answer: '20 − 90 = −70, and an angle cannot have a negative size.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, TT.cd);
+    ctx.say();
+    const n = ctx.narrow;
+    ctx.frameNow(HALF_UP, { insets: sideIns(ctx, 64), pad: pad(ctx) });
+    S.f2 = AN.fan(ctx.scene, { at: O, name: 'O', len: 4.3, numbering: { base: 0, dir: 1 }, rays: [{ id: 'C', coord: 20, name: 'C', at: 4.5 }, { id: 'D', coord: 90, name: 'D', at: 4.75 }] });
+    S.p0 = AN.protractor(ctx.scene, { fan: S.f2, kind: 'half', r: 4, base: 0, ticks: { every: 10, minor: 1, label: lstep(ctx.scene.cam.s) }, id: 'p0' });
+    S.ro2 = S.p0.readout(S.f2, ['C', 'D'], { color: K.coord });
+    mute(S.p0, S.ro2);
+    S.arc2 = S.f2.arc('C', 'D', { label: 'measure', color: K.meas, rpx: n ? 38 : 56, fill: 0.16, size: n ? 17 : 20, labelGap: n ? 2 : 14 });
+    dyn(S.f2.mobs, S.p0.mobs, S.ro2, S.arc2, S.arc2.parts.wedge, S.arc2.parts.label);
+    await ctx.play(S.p0.show({ runTime: 1.2 }));
+    await ctx.play(S.f2.show({ lag: 0.4 }));
+    await ctx.play(S.ro2.show());
+    await sayLine(ctx, `${co('20')}-${co('90')}=-70`, { size: 21 });
+  });
+
+  beat('cod-bars', {
+    learn: `The bars of *absolute value*, as in the Ruler Postulate, drop the minus sign: ${nb('∡COD = |20 − 90| = 70°')}.`,
+    teach: 'The bars drop the minus: ∡COD = 70°.',
+    ask: 'Find ∡COD for coordinates 20 and 90. What are the bars for?',
+    answer: '∡COD = |20 − 90| = |−70| = 70°. The bars keep the measure positive, so it does not matter which coordinate comes first.',
+  }, async (ctx) => {
+    tints(ctx, TT.cod);
+    ctx.say();
+    // the bars close around 20 − 90 and around −70; the measure's name and its 70° join the line
+    await morphLine(ctx, `${gd('\\measuredangle COD')}=|${co('20')}-${co('90')}|=|{-70}|=${gd('70^{\\circ}')}`, { size: 21 });
+    await ctx.play(S.arc2.show());
+  });
+
+  // ================================================================== the Protractor Postulate, part by part
+  // a small picture for each line of the postulate, drawn in HUD pixels in a 48 x 30 box whose top-left is (x, y)
+  function icon(kind, x, y) {
+    const P = (px, py) => [x + px, y + py];
+    const o = { space: 'hud', z: 30 };
+    if (kind === 'ray') return [Line(P(4, 24), P(42, 8), Object.assign({ stroke: K.text, width: 2 }, o)), new Dot(P(4, 24), Object.assign({ r: 3.5, style: { fill: K.text, stroke: 'none' } }, o)),
+      new Label('a', Object.assign({ at: P(42, 24), size: 15, color: K.coord }, o))];
+    if (kind === 'half') {
+      const pts = Array.from({ length: 19 }, (_, i) => P(24 - 20 * Math.cos(i * Math.PI / 18), 27 - 20 * Math.sin(i * Math.PI / 18)));
+      return [Poly(pts, Object.assign({ stroke: K.muted, width: 1.5 }, o)), Line(P(4, 27), P(44, 27), Object.assign({ stroke: K.muted, width: 1.5 }, o)),
+        new Label('0\\ldots180', Object.assign({ at: P(24, 19), size: 10, color: K.coord }, o))];
+    }
+    const arc = Array.from({ length: 9 }, (_, i) => P(6 + 14 * Math.cos(i * 0.58 / 8), 26 - 14 * Math.sin(i * 0.58 / 8)));
+    return [Line(P(6, 26), P(44, 26), Object.assign({ stroke: K.text, width: 2 }, o)), Line(P(6, 26), P(38, 6), Object.assign({ stroke: K.text, width: 2 }, o)),
+      Poly(arc, Object.assign({ stroke: K.meas, width: 2.5 }, o))];
+  }
+  // all five lines are laid out at once, so each part lands in the same place whichever step is rebuilt
+  function postRows(ctx) {
+    const ui = ctx.uiScale, n = ctx.narrow, size = n ? 15 : 18;
+    const iw = 58 * ui, tw = Math.min(stageW(ctx) - iw, 460 * ui);
+    const rows = [
+      { kind: 'ray', text: '1. Every ray from O on a half protractor gets exactly one number.' },
+      { kind: 'half', text: '2. Every number from 0 to 180 gets exactly one ray.' },
+      { kind: 'pair', text: '3. Every pair of rays with the same endpoint gets exactly one measure.' },
+      { kind: null, tex: `\\text{4. }${gd('\\measuredangle AOB')}=|${co('a')}-${co('b')}|` },
+      { kind: 'ruler', tex: '\\text{Ruler Postulate: }AB=', tail: '|a-b|', muted: true },
+    ];
+    rows.forEach((r) => { r.h = Math.max(36 * ui, (r.text ? W.measure(r.text, { size: size * ui, width: tw }).h : 30 * ui) + 10 * ui); });
+    const total = rows.reduce((s, r) => s + r.h, 0);
+    const top = ctx.insets.top + Math.max(6, (ctx.size.h - ctx.insets.top - ctx.insets.bottom - total) / 2);
+    const left = centerX(ctx) - (iw + tw) / 2;
+    let y = top;
+    const made = [];
+    for (const r of rows) {
+      const yc = y + r.h / 2;
+      const group = [];
+      if (r.kind === 'ruler') {
+        const x = left, o = { space: 'hud', z: 30 };
+        group.push(Line([x + 4, yc + 4], [x + 44, yc + 4], Object.assign({ stroke: K.muted, width: 1.5 }, o)), Line([x + 10, yc - 1], [x + 10, yc + 9], Object.assign({ stroke: K.muted, width: 1.5 }, o)), Line([x + 38, yc - 1], [x + 38, yc + 9], Object.assign({ stroke: K.muted, width: 1.5 }, o)));
+        // two pieces, so |a − b| can fly down to it from part four
+        const px = fitTex(r.tex + r.tail, ctx, n ? 16 : 19, tw - 8), x1 = left + iw + 4 + texW(ctx, r.tex, px) + 0.3 * px * ui;
+        group.push(M(r.tex, [left + iw + 4, yc], { size: px, color: K.muted, align: 'left' }));
+        group.tail = M(r.tail, [x1, yc], { size: px, color: K.muted, align: 'left' });
+        group.push(group.tail);
+      } else {
+        if (r.kind) group.push(...icon(r.kind, left, yc - 15));
+        if (r.text) group.push(T(r.text, [left + iw, yc], { size, width: tw, align: 'left' }));
+        else group.push(M(r.tex, [left + iw, yc], { size: fitTex(r.tex, ctx, n ? 19 : 23, tw - 8), align: 'left' }));
+      }
+      made.push(group);
+      y += r.h;
+    }
+    return made;
+  }
+  const playRow = async (ctx, k) => {
+    const g = S.rows[k];
+    dyn(g);
+    await ctx.play(LaggedStart(g.map((m) => (m instanceof Label ? Write(m, { runTime: 0.9 }) : Create(m, { runTime: 0.6 }))), { lagRatio: 0.2 }));
+  };
+
+  beat('part-one', {
+    learn: 'The *Protractor Postulate*: four rules we accept without proof. Part one: every ray from O on a half protractor gets exactly one number.',
+    teach: 'The Protractor Postulate, part one.',
+    ask: 'What is a postulate, and what does part one of the Protractor Postulate say?',
+    answer: 'A postulate is a rule we accept without proof. Part one: every ray from O on a half protractor (the rays of a half-turn, the two along its flat side included) gets exactly one number, its coordinate.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx);
+    ctx.say();
+    S.rows = postRows(ctx);
+    S.title = T('The Protractor Postulate', [centerX(ctx), ctx.insets.top + (ctx.size.h - ctx.insets.top - ctx.insets.bottom) / 2], { size: ctx.narrow ? 22 : 30, color: K.text });
+    dyn(S.title);
+    await ctx.play(Write(S.title, { runTime: 1 }));
+    await ctx.wait(0.6);
+    await ctx.play(FadeOut(S.title, { runTime: 0.5 }));
+    await playRow(ctx, 0);
+  });
+
+  beat('part-two', {
+    learn: 'Part two: every number from 0 to 180 gets exactly one ray. A half protractor runs from 0 to 180: half of a full turn’s 360°.',
+    teach: 'Part two: 0 to 180, one ray each.',
+    ask: 'Why 0 to 180?',
+    answer: 'The rays are those of a half-turn, half of 360°, and a half protractor numbers them 0 to 180.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    await playRow(ctx, 1);
+  });
+
+  beat('part-three', {
+    learn: 'Part three: every pair of rays with the same endpoint gets exactly one measure, never more than 180°: the short way around.',
+    teach: 'Part three: one measure per angle.',
+    ask: 'Can one angle have two different measures?',
+    answer: 'No: part three gives every pair of rays exactly one measure, between 0 and 180. We never take the long way around.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    await playRow(ctx, 2);
+  });
+
+  beat('part-four', {
+    learn: `Part four: to find the measure, subtract the coordinates of the two sides and drop any minus sign: ${nb('∡AOB = |a − b|')}.`,
+    teach: 'Part four: the measure is |a − b|.',
+    ask: 'What does part four say, and what do the bars mean?',
+    answer: 'Subtract the coordinates of the sides and take the absolute value: the measure is |a − b|. The bars drop a minus sign: |−7| = 7.',
+  }, async (ctx) => {
+    tints(ctx, TT.four);
+    ctx.say();
+    await playRow(ctx, 3);
+  });
+
+  beat('ruler-again', {
+    learn: `Remember the Ruler Postulate? On a ruler, points with coordinates $a$ and $b$ are ${nb('|a − b|')} apart. Same idea, for rays.`,
+    teach: 'Like the Ruler Postulate: AB = |a − b|.',
+    ask: 'How is the Protractor Postulate like the Ruler Postulate?',
+    answer: 'Both number things one to one (points on a line, rays of a half-turn) and both find a size as |a − b|: a distance AB, a measure ∡AOB.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    await ctx.wait(0.3);
+    // the ruler and its words write; then |a − b| flies down from part four: the same rule, for points
+    const g = S.rows[4], tail = g.tail;
+    dyn(g);
+    await ctx.play(LaggedStart(g.filter((m) => m !== tail).map((m) => (m instanceof Label ? Write(m, { runTime: 0.9 }) : Create(m, { runTime: 0.6 }))), { lagRatio: 0.2 }));
+    await ctx.play(TransformMatchingTex(M('', tail.at, { size: 19 }), tail, { extra: S.rows[3].filter((m) => m instanceof Label), runTime: 1.3 }));
+    await ctx.play(Indicate([...S.rows[3].filter((m) => m instanceof Label), tail], { scale: 1.08, runTime: 0.8 }));
+  });
+
+  // ================================================================== xy
+  const VX = [-6, -1], VY = [2, -1];
+  const LONGER = [-7, -2.3, 7.4, 4.4];
+  beat('xy', {
+    learn: 'Two new angles side by side. ∠X has long sides and ∠Y has short sides. Here X and Y are just names for the two angles.',
+    teach: 'Long sides on X, short sides on Y.',
+    ask: 'What is different about the two drawings?',
+    answer: 'The sides of ∠X are drawn long and those of ∠Y short; they also open by different amounts.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx);
+    ctx.say();
+    // the answer boxes of the next step are measured now, so the figure is framed once for both steps
+    const w = (S.opts = options(ctx, [{ id: 'X', text: '\\angle X', tex: true }, { id: 'Y', text: '\\angle Y', tex: true }, { id: 'same', text: 'The same size' }]));
+    ctx.frameNow(LONGER, { insets: w.inset(), pad: pad(ctx) });
+    const Ls = (S.len = { x: 5, y: 2.2 });
+    const sides = (V, a, b, key) => [a, b].map((h) => {
+      const tip = () => polar(V, Ls[key], h);
+      const ln = Line(V, tip(), { stroke: K.text, width: 2.5, z: 8 });
+      ln.addUpdater((m) => { m.pts = [V, tip()]; });
+      const head = W.chevron(tip, [Math.cos(h * RAD), Math.sin(h * RAD)], { stroke: K.text, width: 2.5, z: 8 });
+      return [ln, head];
+    });
+    S.sx = sides(VX, 5, 45, 'x');
+    S.sy = sides(VY, 25, 80, 'y');
+    S.vx = whiteDot(VX); S.vy = whiteDot(VY);
+    S.nx = angleName('\\angle X', VX, ctx, 24); S.ny = angleName('\\angle Y', VY, ctx, 24);
+    dyn(S.sx, S.sy, S.vx, S.vy, S.nx, S.ny);
+    await ctx.play(LaggedStart([FadeIn([S.vx, S.vy], { runTime: 0.4 }), Create(S.sx.flat(), { runTime: 0.8 }), Create(S.sy.flat(), { runTime: 0.8 }), Write([S.nx, S.ny], { runTime: 0.6 })], { lagRatio: 0.45 }));
+  });
+
+  // ================================================================== longer
+  beat('longer', {
+    learn: 'A friend says ∠X is larger: its sides are longer. Which has the larger measure? Tap ∠X, ∠Y or “The same size”, then tap the › arrow.',
+    teach: 'Tap ∠X, ∠Y or “The same size”, then tap ›.',
+    ask: 'Why might someone think ∠X is larger? How would you set them straight?',
+    answer: 'Its sides are drawn longer. But an angle’s sides are rays, which never end; its size is its measure. ∡X = 40° and ∡Y = 55°, so ∠Y is larger.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    const n = ctx.narrow;
+    const w = S.opts;
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'Y' });
+    tints(ctx, TT.xy); // the gold measures, only once they are drawn
+    ctx.say(g === 'Y' ? '∠Y: 55° against 40°. ∠X only looks bigger because its sides are drawn longer. Sides are rays; they never end.'
+      : g === 'same' ? 'Not the same: the protractor says ∡X = 40° and ∡Y = 55°, so ∠Y opens wider. Drawn length does not change the opening.'
+      : '∠X’s sides are drawn longer, but sides are rays with no end. The protractor says ∡X = 40° and ∡Y = 55°, so ∠Y is larger.', 'Both angles, measured.');
+    await ctx.play(w.reveal('Y'));
+    // one protractor slides from angle to angle
+    S.pr = AN.protractor(ctx.scene, { at: VX, kind: 'half', r: 2.1, base: 0, ticks: { every: 10, minor: 0, label: [0, 90, 180] }, id: 'sl', numColor: K.muted, size: n ? 11 : 13 });
+    const rx = S.pr.readout(fake({ a: 5, b: 45 }), ['a', 'b'], { color: K.coord });
+    const ry = S.pr.readout(fake({ a: 25, b: 80 }), ['a', 'b'], { color: K.coord });
+    const ax = AN.arc(ctx.scene, VX, polar(VX, 1, 5), polar(VX, 1, 45), { label: 'measure', color: K.meas, rpx: 30, fill: 0.16, size: n ? 17 : 20, labelGap: 6 });
+    const ay = AN.arc(ctx.scene, VY, polar(VY, 1, 25), polar(VY, 1, 80), { label: 'measure', color: K.meas, rpx: 30, fill: 0.16, size: n ? 17 : 20, labelGap: 6 });
+    dyn(S.pr.mobs, rx, ry, ax, ay, ax.parts.wedge, ax.parts.label, ay.parts.wedge, ay.parts.label);
+    // on a phone the camera follows the protractor so its numbers stay readable
+    const fz = (box) => (n ? ctx.frame(box, { insets: w.inset(), pad: pad(ctx), runTime: 1.2 }) : null);
+    await ctx.play(AnimGroup([S.pr.show({ runTime: 1 }), fz([-8.3, -1.5, -1.5, 3.0])].filter(Boolean)));
+    await ctx.play(AnimGroup([rx.show(), ax.show()]));
+    await ctx.wait(0.8);
+    await ctx.play(AnimGroup([rx.hide(), S.pr.moveTo({ at: VY }, { runTime: 1.6 }), fz([-0.9, -1.5, 4.9, 3.0])].filter(Boolean)));
+    await ctx.play(AnimGroup([ry.show(), ay.show()]));
+    await ctx.wait(0.8);
+    await ctx.play(AnimGroup([ry.hide(), S.pr.hide(), fz(LONGER)].filter(Boolean)));
+  });
+
+  // ================================================================== stretch
+  beat('stretch', {
+    learn: 'Watch the sides swap lengths. The measures stay 40° and 55°: size is how wide an angle opens, not how long its sides are drawn.',
+    teach: 'Watch the sides swap lengths.',
+    ask: 'Does drawing the sides longer change an angle’s measure?',
+    answer: 'No. The sides are rays, which never end; only the opening between them counts.',
+  }, async (ctx) => {
+    tints(ctx, TT.xy);
+    ctx.say();
+    // the sides trade lengths; both measures stay
+    await ctx.play(tween(S.len, { x: 2.2, y: 5 }, { runTime: 2 }));
+  });
+
+  // ================================================================== kinds: acute, right, obtuse, straight
+  const KIND_WORDS = ['acute', 'right', 'obtuse', 'straight'];
+  const legTo = (ctx, to) => ctx.play(S.f3.turn('r', to, { runTime: 1.3, rateFunc: E.rate.linear }));
+  beat('kinds', {
+    learn: 'Angles get names by their size. Watch a ray turn up from 0: while the angle is under 90°, it is *acute*, Latin for sharp.',
+    teach: 'Under 90°: acute.',
+    ask: 'Is a 45° angle acute?',
+    answer: 'Yes: its measure is less than 90°.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    const ui = ctx.uiScale, n = ctx.narrow;
+    await wipe(ctx);
+    ctx.frameNow(HALF_UP, { insets: sideIns(ctx, 64), pad: pad(ctx) });
+    S.p0 = AN.protractor(ctx.scene, { at: O, kind: 'half', r: 4, base: 0, ticks: { every: 10, minor: 1, label: lstep(ctx.scene.cam.s) }, id: 'p0' });
+    dyn(S.p0.mobs);
+    await ctx.play(S.p0.show({ runTime: 1.2 }));
+    S.f3 = AN.fan(ctx.scene, { at: O, len: 4.3, numbering: { base: 0, dir: 1 }, rays: [{ id: 'b', deg: 0 }, { id: 'r', deg: 0 }] });
+    S.pk = AN.arc(ctx.scene, O, [1, 0], () => polar(O, 1, S.f3.ray('r').deg()), { dir: 'ccw', label: (m) => `${Math.round(m)}^{\\circ}`, color: K.meas, rpx: n ? 38 : 56, fill: 0.16, size: n ? 17 : 20, labelGap: n ? 2 : 14 });
+    dyn(S.f3.mobs, S.pk, S.pk.parts.wedge, S.pk.parts.label);
+    await ctx.play(S.f3.show({ lag: 0.2 }));
+    const px = n ? 18 : 22, gap = 16 * ui;
+    if (n) {
+      const ws = KIND_WORDS.map((t) => W.measure(t, { size: px * ui }).w);
+      const total = ws.reduce((x, y) => x + y, 0) + gap * 3;
+      let x = centerX(ctx) - total / 2;
+      S.words = KIND_WORDS.map((t, i) => { const m = T(t, [x + ws[i] / 2, rowY(ctx, 0)], { size: px, color: K.text }); x += ws[i] + gap; return m; });
+    } else S.words = KIND_WORDS.map((t, i) => T(t, hudPos(ctx, i, false, 4), { size: px + 2, color: K.text }));
+    dyn(S.words);
+    await ctx.play(S.pk.show({ runTime: 0.3 }));
+    await legTo(ctx, 40);
+    await ctx.play(Write(S.words[0], { runTime: 0.6 }));
+  });
+
+  beat('right-angle', {
+    learn: 'At exactly 90°, a quarter of a full turn, it is a *right angle*. A small square, not an arc, marks a right angle.',
+    teach: 'Exactly 90°: a right angle.',
+    ask: 'How is a right angle marked in a drawing?',
+    answer: 'With a small square at the vertex instead of an arc.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    await legTo(ctx, 90);
+    await ctx.play(Write(S.words[1], { runTime: 0.6 }));
+  });
+
+  beat('obtuse', {
+    learn: 'Between 90° and 180°, it is *obtuse*, from the Latin word for blunt: it opens wider than a right angle.',
+    teach: 'Between 90° and 180°: obtuse.',
+    ask: 'Is a 110° angle acute, right or obtuse?',
+    answer: 'Obtuse: 110° is more than 90° and less than 180°.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    await legTo(ctx, 140);
+    await ctx.play(Write(S.words[2], { runTime: 0.6 }));
+  });
+
+  beat('straight-angle', {
+    learn: 'At exactly 180°, the sides are opposite rays along one straight line: the *straight angle* you met before, now with its measure.',
+    teach: 'Exactly 180°: a straight angle.',
+    ask: 'Classify angles of 45°, 90°, 110° and 180°.',
+    answer: 'Acute, right, obtuse, straight. (A straight angle has opposite rays, forming a line.)',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    await legTo(ctx, 180);
+    await ctx.play(Write(S.words[3], { runTime: 0.6 }));
+  });
+
+  // ================================================================== minutes, seconds, decimal
+  // One degree is "opened up" like a fan, far off to the side of the protractor, so its sixtieths show as angles you can see.
+  // The fan is only a picture: a real degree is far thinner, which the gray note says.
+  const FAN0 = [30, 0], FAN1 = [70, 0];
+  const FANLEN = 8, FANOPEN = 30;
+  const FANBOX = (V) => [V[0] - 0.8, -1.3, V[0] + 9.8, 4.9];
+  function openFan(ctx, V, big, small, note) {
+    const n = ctx.narrow;
+    const spokes = Array.from({ length: 61 }, (_, k) => Line(V, polar(V, FANLEN, FANOPEN * k / 60), { stroke: K.text, width: k === 0 || k === 60 ? 2 : 1, z: 6 }));
+    const all = wedge(V, 0, FANOPEN, 0, FANLEN, { opacity: 0.14, z: 5 });
+    const one = wedge(V, 0, FANOPEN / 60, 0, FANLEN, { opacity: 0.95, z: 7 });
+    const lAll = new Label(big, { at: polar(V, FANLEN + 0.9, FANOPEN / 2), size: n ? 17 : 20, color: K.meas, z: 25 });
+    const lOne = new Label(small, { at: [V[0] + FANLEN + 0.8, V[1] + 0.04], size: n ? 17 : 20, color: K.meas, z: 25 });
+    const lNote = new Label(note, { at: [V[0] + 4, V[1] - 0.75], size: n ? 13 : 15, color: K.muted, z: 25 });
+    return { dot: whiteDot(V), spokes, all, one, lAll, lOne, lNote };
+  }
+  const playFan = async (ctx, F) => {
+    await ctx.play(AnimGroup([FadeIn([F.dot, F.all], { runTime: 0.6 }), Write([F.lAll, F.lNote], { runTime: 0.7 })]));
+    await ctx.play(LaggedStart(F.spokes.map((m) => Create(m, { runTime: 0.3 })), { lagRatio: 0.02 }));
+  };
+
+  beat('minutes', {
+    learn: 'A degree can be split too. Picture one degree opened up wide, then cut into 60 equal angles. Each is a *minute*, written 1′.',
+    teach: 'One degree is 60 minutes.',
+    ask: 'How many minutes make one degree?',
+    answer: '60: 1° = 60′.',
+  }, async (ctx) => {
+    tints(ctx, TT.min);
+    ctx.say();
+    const n = ctx.narrow;
+    const gone = kids(S.f3.mobs, S.pk, S.pk.parts.wedge, S.pk.parts.label, S.words);
+    await ctx.play(FadeOut(gone, { runTime: 0.7 }));
+    S.dyn = [...S.p0.mobs];
+    // one degree of the protractor lights gold
+    const g1 = wedge(O, 20, 21, 3.0, 4.0, { opacity: 0.8 });
+    const l1 = new Label('1^{\\circ}', { at: polar(O, 4.45, 20.5), size: n ? 17 : 20, color: K.meas, z: 25 });
+    S.deg1 = [g1, l1];
+    dyn(g1, l1);
+    await ctx.play(AnimGroup([FadeIn(g1, { runTime: 0.6 }), Write(l1, { runTime: 0.6 })]));
+    await ctx.wait(0.4);
+    // the camera moves to the opened-up degree: 60 thin angles, the first one lit
+    const F = (S.fan1 = openFan(ctx, FAN0, '1^{\\circ}', "1'", '\\text{one degree, opened up wide}'));
+    dyn(F.dot, F.all, F.spokes, F.one, F.lAll, F.lOne, F.lNote);
+    await ctx.play(ctx.frame(FANBOX(FAN0), { insets: sideIns(ctx, 64), pad: 8, runTime: 2.2 }));
+    await playFan(ctx, F);
+    await ctx.play(AnimGroup([FadeIn(F.one, { runTime: 0.6 }), Write(F.lOne, { runTime: 0.6 })]));
+    await sayLine(ctx, gd("1^{\\circ}=60'"), { size: 22 });
+  });
+
+  beat('seconds', {
+    learn: 'Open one minute up the same way and cut it into 60 more. Each is a *second*, written 1″. So 60 seconds make a minute.',
+    teach: 'One minute is 60 seconds.',
+    ask: 'How many seconds make one minute?',
+    answer: '60: 1′ = 60″.',
+  }, async (ctx) => {
+    tints(ctx, TT.sec);
+    ctx.say();
+    const F = (S.fan2 = openFan(ctx, FAN1, "1'", "1''", '\\text{one minute, opened up wide}'));
+    dyn(F.dot, F.all, F.spokes, F.one, F.lAll, F.lOne, F.lNote);
+    await ctx.play(Indicate(S.fan1.one, { scale: 1.02, runTime: 0.8 }));
+    await ctx.play(ctx.frame(FANBOX(FAN1), { insets: sideIns(ctx, 64), pad: 8, runTime: 2.4 }));
+    await playFan(ctx, F);
+    await ctx.play(AnimGroup([FadeIn(F.one, { runTime: 0.6 }), Write(F.lOne, { runTime: 0.6 })]));
+    await sayLine(ctx, gd("1'=60''"), { size: 22 });
+  });
+
+  beat('decimal', {
+    learn: 'Back to the protractor. An angle of 20.7° opens 20 whole degrees (dim gold) and 0.7 of one more: the bright sliver, seen up close.',
+    teach: '20.7°: 20 degrees and 0.7 of a degree.',
+    ask: 'What does the .7 in 20.7° mean?',
+    answer: 'Seven tenths of one degree, on top of 20 whole degrees.',
+  }, async (ctx) => {
+    tints(ctx, TT.dec, TT.sliver);
+    ctx.say();
+    await ctx.play(AnimGroup([FadeOut(kids(S.deg1, S.line), { runTime: 0.6 }), ctx.frame(HALF_UP, { insets: sideIns(ctx, 64), pad: pad(ctx), runTime: 2.2 })]));
+    S.line = null;
+    S.dyn = [...S.p0.mobs];
+    // an actual 20.7-degree angle: a ray along 0 and a ray at 20.7
+    const r0 = Line(O, polar(O, 4.3, 0), { stroke: K.text, width: 2.5, z: 9 });
+    const r1 = Line(O, polar(O, 4.3, 20.7), { stroke: K.text, width: 2.5, z: 9 });
+    const whole = wedge(O, 0, 20, 0, 4.0, { opacity: 0.35 });
+    // the 0.7 of a degree lights only on the rim band, beside the ray, where the ray cannot hide it (and above the
+    // protractor's own 20); its label sits just above the ray, inside the rim, clear of the screen's edge
+    const g7 = wedge(O, 20, 20.7, 3.5, 4.0, { opacity: 0.95, z: 10 });
+    const l7 = new Label('0.7^{\\circ}', { at: polar(O, 3.3, 23.5), size: ctx.narrow ? 16 : 18, color: K.meas, z: 25 });
+    dyn(r0, r1, whole, g7, l7);
+    // two rows share one left edge, so 20.7° stays still when the next step adds to it
+    S.R = mathRows(ctx, gd("20.7^{\\circ}=20^{\\circ}42'"), { size: 24 });
+    S.dRow = dyn(rowTex(S.R, gd('20.7^{\\circ}'), 0));
+    await ctx.play(Write(S.dRow, { runTime: 0.9 }));
+    await ctx.play(AnimGroup([Create(r0, { runTime: 0.6 }), Create(r1, { runTime: 0.8 })]));
+    await ctx.play(FadeIn(whole, { runTime: 0.6 }));
+    // the camera moves in on the rim between 19 and 22, where 0.7 of a degree is wide enough to see
+    const box = [2.7, 0.9, 4.3, 1.7];
+    await ctx.play(ctx.frame(box, { insets: sideIns(ctx, 64), pad: pad(ctx), runTime: 1.8 }));
+    await ctx.play(AnimGroup([FadeIn(g7, { runTime: 0.6 }), Write(l7, { runTime: 0.6 })]));
+  });
+
+  beat('convert', {
+    learn: 'A degree is 60 minutes, so 0.7 of a degree is 0.7 × 60 = 42 minutes. So 20.7° = 20°42′, said “20 degrees 42 minutes”.',
+    teach: '0.7 × 60 = 42, so 20.7° = 20°42′.',
+    ask: 'Write 20.7° in degrees and minutes.',
+    answer: 'A degree is 60 minutes, so 0.7 × 60 = 42 minutes, and 20.7° = 20°42′.',
+  }, async (ctx) => {
+    tints(ctx, TT.dec, TT.conv);
+    ctx.say();
+    const R = S.R, ui = ctx.uiScale;
+    const lhs = gd('0.7\\times60='), a = dyn(rowTex(R, lhs, 1)), b = dyn(rowTex(R, gd("42'"), 1, texW(ctx, lhs, R.px) + 0.3 * R.px * ui));
+    await ctx.play(Write(a, { runTime: 0.8 }));
+    await ctx.play(Write(b, { runTime: 0.5 }));
+    await ctx.wait(0.4);
+    // 20.7° stays; the 42′ flies up from the row below into its place
+    const full = dyn(rowTex(R, gd("20.7^{\\circ}=20^{\\circ}42'"), 0));
+    await ctx.play(TransformMatchingTex(S.dRow, full, { extra: [b], runTime: 1.3 }));
+    S.dRow = full;
+    await ctx.play(Indicate(full, { scale: 1.08, runTime: 0.7 }));
+  });
+
+  // ================================================================== your-turn
+  const CALC = [-2.5, -3.3, 2.5, 3.3];
+  const STRIP = [-5.2, -1.5, 5.2, 1.5];
+  beat('your-turn', {
+    learn: 'Your turn: a calculator says half of 19° is 9.5°. In degrees and minutes? Tap 9°5′, 9°30′ or 9°50′, then tap the › arrow.',
+    teach: 'Your turn: tap 9°5′, 9°30′ or 9°50′.',
+    ask: 'Write half of 19° in degrees and minutes. What goes wrong with 9°5′?',
+    answer: '9.5° = 9°30′, since 0.5 × 60 = 30. 9°5′ treats the decimal as minutes, but a minute is a sixtieth of a degree, not a tenth.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx);
+    ctx.say();
+    const ui = ctx.uiScale, n = ctx.narrow;
+    const w = (S.opts = options(ctx, [{ id: 'm5', text: '9°5′' }, { id: 'm30', text: '9°30′' }, { id: 'm50', text: '9°50′' }], { markWrong: true }));
+    ctx.frameNow(CALC, { insets: w.inset(), pad: pad(ctx) });
+    const calc = FIG.calculator([0, 0]);
+    const px = Math.max(12, Math.min(26, 3.6 * ctx.scene.cam.s / 6.2 / ui));
+    const disp = new Label('19\\div2=9.5', { at: calc.displayAt, size: px, color: K.text, z: 7 });
+    S.calc = [...calc.mobs, disp];
+    dyn(S.calc);
+    await ctx.play(LaggedStart([Create(calc.body, { runTime: 0.9 }), Create(calc.display, { runTime: 0.6 }), LaggedStart(calc.keys.map((k) => Create(k, { runTime: 0.3 })), { lagRatio: 0.05 }), Write(disp, { runTime: 1 })], { lagRatio: 0.35 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'm30' });
+    tints(ctx, TT.half);
+    ctx.say(g === 'm30' ? 'Right: half a degree is half of 60 minutes, 30 minutes. 9.5° = 9°30′.'
+      : g === 'm5' ? 'The .5 means half a degree, not 5 minutes. Half of 60 minutes is 30, so 9.5° = 9°30′.'
+        : 'Minutes come in sixties, not hundreds: 0.5 × 60 = 30. So 9.5° = 9°30′.', 'Half a degree, in minutes.');
+    await ctx.play(w.reveal('m30'));
+    // the degree from 9 to 10 splits into 60 minutes; the first 30 light up
+    await ctx.play(AnimGroup([FadeOut(S.calc, { runTime: 0.6 }), ctx.frame(STRIP, { insets: merge(w.inset(), { top: Math.ceil(64 * ui) }), pad: pad(ctx), runTime: 1.1 })]));
+    S.dyn = [];
+    const x0 = -4.5, dx = 0.15;
+    const frame = Poly([[x0, -0.4], [x0 + 60 * dx, -0.4], [x0 + 60 * dx, 0.4], [x0, 0.4]], { closed: true, stroke: K.text, width: 2, z: 8, join: 'miter' });
+    const ticks = Array.from({ length: 61 }, (_, k) => Line([x0 + k * dx, -0.4], [x0 + k * dx, k % 5 === 0 ? 0.55 : 0.4], { stroke: K.muted, width: 1, z: 7, cap: 'butt' }));
+    const lit = Array.from({ length: 30 }, (_, k) => Poly([[x0 + k * dx, -0.4], [x0 + (k + 1) * dx, -0.4], [x0 + (k + 1) * dx, 0.4], [x0 + k * dx, 0.4]], { closed: true, stroke: 'none', width: 0, fill: K.meas, fillOpacity: 0.85, z: 6 }));
+    const lab = (s, at, dy, color = K.meas) => new Label(s, { at, dy: dy * ui, size: n ? 17 : 20, color, z: 25 });
+    const l9 = lab('9^{\\circ}', [x0, -0.4], 26), l10 = lab('10^{\\circ}', [x0 + 60 * dx, -0.4], 26), l30 = lab("30'", [x0 + 30 * dx, -0.4], 26);
+    dyn(frame, ticks, lit, l9, l10, l30);
+    await ctx.play(AnimGroup([Create(frame, { runTime: 0.9 }), LaggedStart(ticks.map((m) => Create(m, { runTime: 0.3 })), { lagRatio: 0.02 }), Write([l9, l10], { runTime: 0.7 })]));
+    await ctx.play(LaggedStart(lit.map((m) => FadeIn(m, { runTime: 0.25 })), { lagRatio: 0.06 }));
+    await ctx.play(Write(l30, { runTime: 0.6 }));
+    // 9.5° on top, the minutes under it; then the 30′ flies up into the answer while 9.5° stays still
+    const R = mathRows(ctx, gd("9.5^{\\circ}=9^{\\circ}30'"), { size: 24, top: true });
+    const top = dyn(rowTex(R, gd('9.5^{\\circ}'), 0)), lhs = gd('0.5\\times60=');
+    const a = dyn(rowTex(R, lhs, 1)), b = dyn(rowTex(R, gd("30'"), 1, texW(ctx, lhs, R.px) + 0.3 * R.px * ui));
+    await ctx.play(Write(top, { runTime: 0.7 }));
+    await ctx.play(LaggedStart([Write(a, { runTime: 0.8 }), Write(b, { runTime: 0.5 })], { lagRatio: 0.7 }));
+    await ctx.wait(0.3);
+    const full = dyn(rowTex(R, gd("9.5^{\\circ}=9^{\\circ}30'"), 0));
+    await ctx.play(TransformMatchingTex(top, full, { extra: [b], runTime: 1.3 }));
+    await ctx.play(Indicate(full, { scale: 1.1, runTime: 0.8 }));
+  });
+
+  // ================================================================== confess
+  beat('confess', {
+    learn: 'I have to confess: that landing picture wasn’t drawn at 3°. A protractor on it reads 15°. I drew it steeper so you could see the plane.',
+    teach: 'The landing picture, measured.',
+    ask: 'At what angle was the first picture really drawn?',
+    answer: '15°, five times too steep. A true 3° path is much flatter.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, TT.three, TT.fifteen);
+    ctx.say();
+    const n = ctx.narrow, ui = ctx.uiScale;
+    ctx.frameNow(LAND_TOP(ctx), { pad: pad(ctx) });
+    const L = (S.land = landing(ctx, { arcPx: n ? 40 : 0 }));
+    L.pl.x = FAR.x; L.pl.y = FAR.y;
+    dyn(L.ground, L.strip, L.path, L.plane, L.arc, L.brace, L.braceLab, L.note);
+    await ctx.play(LaggedStart([Create(L.ground, { runTime: 0.8 }), Create(L.strip, { runTime: 0.5 }), Create(L.path, { runTime: 0.8 }), FadeIn(L.plane, { runTime: 0.6 }), L.arc.show(), Write(L.note, { runTime: 0.6 }), Create(L.brace, { runTime: 0.6 }), Write(L.braceLab, { runTime: 0.6 })], { lagRatio: 0.25 }));
+    await ctx.wait(0.4);
+    // a half protractor, its base along the ground, slides onto the touchdown point
+    const pr = (S.pr = AN.protractor(ctx.scene, { at: [-5.5, 0], kind: 'half', r: 3.2, base: 180, dir: -1, ticks: { every: 10, minor: 0, label: n ? [90, 180] : [30, 60, 90, 120, 150, 180] }, id: 'land' }));
+    const ro = (S.ro15 = pr.readout(fake({ p: 165 }), ['p'], { color: K.coord }));
+    dyn(pr.mobs, ro);
+    await ctx.play(AnimGroup([FadeOut(L.note, { runTime: 0.5 }), pr.show({ runTime: 1.2 })]));
+    await ctx.play(pr.moveTo({ at: Z }, { runTime: 1.8 }));
+    // no zoom, even on a phone: the plane four miles out stays in the picture the caption talks about
+    // on a phone the 3° label, the teal 15 and a gold 15° inside the ring would all meet in one small wedge:
+    // the gold label goes just outside the ring instead, and it replaces the teal reading
+    const Rpx = 3.2 * ctx.scene.cam.s;
+    const a15 = AN.arc(ctx.scene, Z, [-1, 0], [-1, T15], { color: K.meas, rpx: Math.round(0.6 * Rpx / ui), label: '15^{\\circ}', size: n ? 18 : 22, labelGap: Math.round(0.72 * Rpx / ui) });
+    S.a15 = a15;
+    dyn(a15, a15.parts.wedge, a15.parts.label);
+    await ctx.play(ro.show());
+    await ctx.wait(0.3);
+    await ctx.play(AnimGroup([L.arc.hide(), a15.show(), ...(n ? [ro.hide()] : [])]));
+  });
+
+  // ================================================================== the scale drawing: scale, draw3, four-inches, height
+  const SCALE = [-9.7, -2.9, 1.2, 1.9];
+  const H3 = 8 * Math.tan(3 * RAD);       // the 3-degree path's height over 4 inches (world units = 2 per inch)
+  const topIns = (ctx) => ({ top: Math.ceil(52 * ctx.uiScale) });
+  beat('scale', {
+    learn: 'To read the height we need a true 3° picture, but four real miles can’t fit on a page. How could we shrink it and keep its angle?',
+    teach: 'How could it shrink and keep its angle?',
+    ask: 'How could four miles fit on a page without changing the angle?',
+    answer: 'Shrink every length by the same amount. The next step shows that the angle then stays the same.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    const n = ctx.narrow, L = S.land;
+    // the gold 15° (a mark of fixed size on screen) goes; the protractor stays on the picture with its teal 15,
+    // so the next step can shrink the two together and the protractor can still be read
+    await ctx.play(S.a15.hide());
+    if (n) await ctx.play(S.ro15.show());
+    await ctx.play(Indicate([L.brace, L.braceLab], { scale: 1.15, runTime: 0.9 }));
+    await ctx.wait(0.8);
+  });
+
+  beat('shrink', {
+    learn: 'Shrink every length by the same amount and the angle stays: the protractor shrinks too, yet still reads 15. Such a drawing is *to scale*.',
+    teach: 'Watch it shrink; it still reads 15.',
+    ask: 'Does shrinking every length by the same amount change the angle?',
+    answer: 'No. The picture gets smaller but keeps its shape, so every angle stays the same: the protractor, shrunk with it, still reads 15, so the angle is still 15°. Such a drawing is drawn to scale.',
+  }, async (ctx) => {
+    tints(ctx, TT.read15);
+    ctx.say();
+    // the camera backs away: every length of the landing picture, the protractor's too, shrinks by the same factor about
+    // its middle; the protractor stays on the touchdown point and goes on reading 15
+    const b = LAND_TOP(ctx), k = ctx.narrow ? 1.8 : 2.6, cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+    await ctx.play(ctx.frame([cx - (cx - b[0]) * k, cy - (cy - b[1]) * k, cx + (b[2] - cx) * k, cy + (b[3] - cy) * k], { pad: pad(ctx), runTime: 2.8 }));
+    await ctx.play(Indicate(S.ro15, { scale: 1.3, runTime: 0.9 }));
+  });
+
+  beat('ruler', {
+    learn: 'Now a true drawing to scale, 1 inch for 1 mile. The ground becomes a ruler in inches: 0 at the touchdown point, counting left.',
+    teach: 'To scale: 1 inch for 1 mile, on a ruler.',
+    ask: 'What does 1 inch stand for, and where is the 0 of the ruler?',
+    answer: '1 inch on the drawing stands for 1 mile. The 0 is the touchdown point; the numbers grow to the left, back along the ground the plane flew over.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx);
+    ctx.say();
+    const n = ctx.narrow;
+    ctx.frameNow(SCALE, { insets: topIns(ctx), pad: pad(ctx) });
+    const note = T('1 inch = 1 mile', [centerX(ctx), rowY(ctx, 0)], { size: n ? 15 : 17, color: K.muted });
+    S.line = note;
+    dyn(note);
+    await ctx.play(Write(note, { runTime: 0.8 }));
+    // the ground becomes a ruler in inches, 1 inch for 1 mile, touchdown at 0
+    const ruler = NL.line(ctx.scene, { look: 'ruler', y: 0, at: 0, dir: -1, unit: 2, span: [0, 4.5], ticks: { every: 1, label: 1, minor: 0.1 }, id: 'inch' });
+    S.ruler = ruler;
+    dyn(ruler.mobs);
+    await ctx.play(ruler.show());
+  });
+
+  beat('draw3', {
+    learn: 'Set the protractor’s center on the touchdown point, its 0 on the ground. The path goes through the teal 3 on the protractor.',
+    teach: 'Watch the path go through the 3 mark.',
+    ask: 'How do you draw a 3° angle at the touchdown point?',
+    answer: 'Put the protractor’s center on the touchdown point with its 0 along the ground, mark 3, and draw the ray through the mark.',
+  }, async (ctx) => {
+    tints(ctx, TT.teal3);
+    ctx.say();
+    const n = ctx.narrow, ui = ctx.uiScale;
+    const pr = AN.protractor(ctx.scene, { at: Z, kind: 'half', r: 1.7, base: 180, dir: -1, ticks: { every: 10, minor: 0, label: n ? [90, 180] : [30, 60, 90, 120, 150, 180] }, id: 'scale' });
+    const ro = pr.readout(fake({ p: 177 }), ['p'], { color: K.coord });
+    const ray = Line(Z, polar(Z, 9.2, 177), { stroke: K.text, width: 2, z: 9 });
+    const a3 = AN.arc(ctx.scene, Z, [-1, 0], polar(Z, 1, 177), { color: K.meas, rpx: 54 });
+    // the angle is too thin to hold its label: the 3° sits just above the ray, beyond the arc, at any zoom
+    const l3 = new Label('3^{\\circ}', { at: Z, size: n ? 17 : 20, color: K.meas, z: 25 });
+    l3.addUpdater((m, sc) => { m.at = polar(Z, 64 * ui / sc.cam.s, 177); m.dy = -14 * ui; });
+    S.draw = [pr.mobs, ro, ray, a3, a3.parts.wedge, a3.parts.label, l3];
+    dyn(S.draw);
+    // on a phone the camera moves in on the protractor so its numbers can be read
+    if (n) await ctx.play(ctx.frame([-2.3, -1.2, 2.1, 2.2], { insets: topIns(ctx), pad: pad(ctx), runTime: 1.2 }));
+    await ctx.play(pr.show({ runTime: 1.2 }));
+    await ctx.play(AnimGroup([ro.show(), Create(ray, { runTime: 1.4 })]));
+    await ctx.play(AnimGroup([a3.show(), Write(l3, { runTime: 0.6 })]));
+  });
+
+  beat('four-inches', {
+    learn: 'Four miles out is 4 inches out on the drawing. From there, go straight up to the path: that segment is the plane’s height.',
+    teach: 'At 4 inches, go up to the path.',
+    ask: 'Where on the drawing is the plane four miles before touchdown?',
+    answer: 'Above the 4-inch mark, where a line straight up meets the 3° path.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    S.hseg = Line([-8, 0], [-8, H3], { stroke: K.alt, width: 5, z: 10, cap: 'butt' });
+    dyn(S.hseg);
+    if (ctx.narrow) await ctx.play(ctx.frame([SCALE[0], SCALE[1], SCALE[2] + 0.9, SCALE[3]], { insets: topIns(ctx), pad: pad(ctx), runTime: 1.2 }));
+    await ctx.play(Create(S.hseg, { runTime: 0.9 }));
+  });
+
+  beat('height', {
+    learn: 'Lay the segment along the ruler: a little over 0.2 inch, about 0.21. At 1 inch for 1 mile, the plane is 0.21 mile up: about 1,100 feet.',
+    teach: 'About 0.21 inch: about 1,100 feet.',
+    ask: 'How high is the plane four miles before touchdown?',
+    answer: 'About 0.21 inch on the drawing, so about 0.21 mile ≈ 0.21 × 5,280 ≈ 1,100 feet.',
+  }, async (ctx) => {
+    tints(ctx, TT.alt);
+    ctx.say();
+    const ui = ctx.uiScale, n = ctx.narrow;
+    // zoom in; the height swings down to lie along the ruler
+    await ctx.play(ctx.frame([-8.9, -1.9, -7.1, 1.0], { insets: topIns(ctx), pad: 8, runTime: 2 }));
+    await ctx.play(Transform(S.hseg, { pts: [[-8, 0], [-8 + H3, 0]] }, { runTime: 1.4 }));
+    S.hl = new Label('0.21\\text{ in}', { at: [-8 + H3 / 2, 0], dy: -22 * ui, size: n ? 17 : 20, color: K.alt, z: 25 });
+    dyn(S.hl);
+    await ctx.play(Write(S.hl, { runTime: 0.8 }));
+    // the 0.21 flies up from the ruler into the sum (a copy leaves; the label on the ruler stays)
+    const tex = al('0.21\\times5{,}280\\approx1{,}100\\text{ feet}'), old = S.line;
+    const eq = M(tex, hudPos(ctx, 0, true, 1), { size: fitTex(tex, ctx, n ? 18 : 22, stageW(ctx)) });
+    S.line = eq;
+    dyn(eq);
+    const g = ghost(ctx, '0.21\\text{ in}', { at: [-8 + H3 / 2, 0], dy: -22 * ui, size: n ? 17 : 20, color: K.alt, z: 25 });
+    await ctx.play(AnimGroup([old && hasKid(old) ? FadeOut(old, { runTime: 0.4 }) : null, TransformMatchingTex(g, eq, { key: [['0.21', '0.21']], runTime: 1.4 })].filter(Boolean)));
+  });
+
+  // ================================================================== resolve
+  beat('resolve', {
+    learn: 'Back to your guess. On the line of feet, the blue mark shows the measured height, about 1,100 feet.',
+    teach: 'Your guess and the measured height.',
+    ask: 'How close was your guess to 1,100 feet?',
+    answer: 'The measured height is about 1,100 feet (trigonometry gives 1,107): a fifth of a mile, four miles out.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    // the held guess comes back
+    const drawing = kids(S.ruler.mobs, S.draw, S.hseg, S.hl);
+    await ctx.play(FadeOut(drawing, { runTime: 0.7 }));
+    S.dyn = [S.line];
+    ctx.frameNow([-11, -1.9, 3, 1.9], { insets: topIns(ctx), pad: pad(ctx) });
+    const nl = (S.alt = altLine(ctx, 0, 'alt2'));
+    const feet = feetWord(ctx, 0);
+    dyn(nl.mobs, feet);
+    await ctx.play(AnimGroup([nl.show(), Write(feet, { runTime: 0.6 })]));
+    const w = nl.marker({ id: 'how2', range: [0, 6000], snap: 100, start: 3000, label: 'Your guess for the height in feet' });
+    w.setDraft(S.how === undefined ? 1100 : S.how);
+    w.lock();
+    dyn(w.mobs);
+    await ctx.wait(0.5);
+    const close = Math.abs((S.how === undefined ? 1100 : S.how) - 1100) <= 300;
+    ctx.say(close ? 'About 1,100 feet, close to your guess. Four miles out, the plane is only a fifth of a mile up: 3° is gentle.'
+      : `You guessed ${LAND.fmtFeet(S.how)} feet; it’s about 1,100. Four miles out, the plane is only a fifth of a mile up: 3° is gentle.`, 'Your guess and the measured height.');
+    await ctx.play(w.reveal(1100, { tol: 300 }));
+  });
+
+  // ================================================================== takeaway
+  const KEEP = [
+    'Angles are measured in degrees: a full turn is 360°, and a half-turn is 180°.',
+    'The Protractor Postulate: with the protractor’s center on the vertex, the sides get coordinates a and b, and the measure is |a − b|.',
+    'An angle’s size is how wide it opens, not how long its sides are drawn.',
+    'Acute: under 90°. Right: exactly 90°. Obtuse: between 90° and 180°. Straight: exactly 180°.',
+    '1° = 60′ (60 minutes) and 1′ = 60″ (60 seconds). So 20.7° = 20°42′.',
+  ];
+  beat('takeaway', {
+    learn: 'Five things to keep. The Protractor Postulate is the key one: it turns measuring an angle into a subtraction.',
+    teach: 'What to keep from this lesson.',
+    ask: 'State the Protractor Postulate. How do you measure an angle with a protractor?',
+    answer: 'The rays of a half-turn can be numbered 0 to 180, one number per ray and one ray per number; each pair of rays has one measure, |a − b|. Put the center on the vertex, read both sides, subtract.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.8);
+    tints(ctx);
+    ctx.say();
+    const i = ctx.insets, n = ctx.narrow, ui = ctx.uiScale;
+    // on a laptop the list is a centered column, not the full width, so the lines stay short enough to read
+    const avail = ctx.size.w - i.left - i.right, width = n ? avail - 16 * ui : Math.min(avail - 80 * ui, 700 * ui);
+    const left = n ? i.left + 8 * ui : i.left + (avail - width) / 2;
+    const numW = (n ? 26 : 36) * ui, size = n ? 15 : 18, lh = size * ui * 1.25;
+    const textW = width - numW;
+    // lines per item, by measuring the words in the page's font, so the rows stack without touching
+    const hs = KEEP.map((s) => W.measure(s, { size: size * ui, width: textW }).h || lh);
+    const gap = (n ? 12 : 12) * ui;
+    const total = hs.reduce((a, b) => a + b, 0) + gap * (KEEP.length - 1);
+    let y = Math.max(i.top + 10 * ui, (i.top + ctx.size.h - i.bottom) / 2 - total / 2);
+    const rows = KEEP.map((s, k) => {
+      const r = [
+        T(`${k + 1}`, [left, y], { align: 'left', valign: 'top', size: size + 2, color: K.muted }),
+        Text(s, { space: 'hud', at: [left + numW, y], align: 'left', valign: 'top', width: textW, size, color: K.text, z: 30 }),
+      ];
+      y += hs[k] + gap;
+      return r;
+    });
+    S.keep = rows.flat();
+    dyn(S.keep);
+    await ctx.play(LaggedStart(rows.map((r) => AnimGroup([FadeIn(r[0], { runTime: 0.5 }), Write(r[1], { runTime: 1.0 })])), { lagRatio: 0.6 }));
+  });
+
+  // ================================================================== teaser
+  beat('teaser', {
+    learn: 'Next: Earth from above the North Pole. 24 rays mark the time zones; the date line turns with Earth. Which ray is between two others?',
+    teach: 'Next: Betweenness of Rays.',
+    ask: 'Can you always tell by looking which of three rays is between the other two?',
+    answer: 'Not always; the next lesson defines it with coordinates.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx);
+    ctx.say();
+    const n = ctx.narrow;
+    ctx.frameNow([-6.6, -6.6, 6.6, 6.6], { pad: pad(ctx) });
+    const rays = Array.from({ length: 24 }, (_, k) => Line(O, polar(O, 5.2, 90 + 15 * k), { stroke: K.muted, width: 1.2, z: 4 }));
+    const disk = Poly(Array.from({ length: 72 }, (_, k) => polar(O, 2.4, 5 * k)), { closed: true, stroke: K.text, width: 2, fill: '#000000', z: 6 });
+    // loose coastlines that turn with the Earth
+    const ang = (S.turnAng = { a: 0 });
+    const smooth = (pts, k = 8) => {
+      const out = [], m = pts.length;
+      for (let i = 0; i < m; i++) {
+        const p0 = pts[(i + m - 1) % m], p1 = pts[i], p2 = pts[(i + 1) % m], p3 = pts[(i + 2) % m];
+        for (let j = 0; j < k; j++) {
+          const t = j / k, t2 = t * t, t3 = t2 * t;
+          out.push([0, 1].map((d) => 0.5 * (2 * p1[d] + (p2[d] - p0[d]) * t + (2 * p0[d] - 5 * p1[d] + 4 * p2[d] - p3[d]) * t2 + (3 * p1[d] - p0[d] - 3 * p2[d] + p3[d]) * t3)));
+        }
+      }
+      return out;
+    };
+    const lands = [
+      [[0.4, 1.3], [1.0, 1.75], [1.65, 1.35], [1.45, 0.75], [0.9, 0.5]],
+      [[-0.5, -0.5], [-1.05, -0.1], [-1.5, -0.7], [-1.2, -1.5], [-0.6, -1.3]],
+      [[0.5, -0.9], [1.0, -1.45], [1.5, -1.0], [1.1, -0.55]],
+    ].map((pts) => smooth(pts));
+    const coast = lands.map((pts) => {
+      const at = (p) => { const c = Math.cos(ang.a * RAD), s = Math.sin(ang.a * RAD); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c]; };
+      const m = Poly(pts.map(at), { closed: true, stroke: K.muted, width: 1.5, z: 7, fill: K.muted, fillOpacity: 0.18 });
+      m.addUpdater(() => { m.pts = pts.map(at); });
+      return m;
+    });
+    const dl = Line(O, polar(O, 5.2, 210), { stroke: K.alt, width: 3, z: 9 });
+    dl.addUpdater(() => { dl.pts = [O, polar(O, 5.2, 210 + ang.a)]; });
+    const hours = [['midnight', 90], ['6 a.m.', 180], ['noon', 270], ['6 p.m.', 0]].map(([t, h]) => new Label(`\\text{${t}}`, { at: polar(O, 5.9, h), size: n ? 13 : 15, color: K.muted, z: 25 }));
+    dyn(rays, disk, coast, dl, hours);
+    await ctx.play(LaggedStart(rays.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.05 }));
+    await ctx.play(AnimGroup([Create(disk, { runTime: 1 }), LaggedStart(coast.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.3 })]));
+    await ctx.play(AnimGroup([Create(dl, { runTime: 0.8 }), Write(hours, { runTime: 0.8 })]));
+    await ctx.play(tween(ang, { a: 75 }, { runTime: 3 }));
+  });
+
+  root.LESSON = { title: 'The Protractor Postulate', beats };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is ∠COD from the absolute-value step:
+// a half protractor (gray) with its center on O, rays OC and OD crossing it at the teal coordinates 20 and 90, the gold
+// arc of the 70° between them, and ∡COD = |20 − 90| = 70°. The coordinates 20 and 90 fly into the formula as a and b.
+(function () {
+  const O = [215, 258], R1 = 125, R2 = 150, RAD = Math.PI / 180;
+  const P = (r, deg) => [+(O[0] + r * Math.cos(deg * RAD)).toFixed(1), +(O[1] - r * Math.sin(deg * RAD)).toFixed(1)];
+  const ticks = [], nums = [];
+  for (let d = 0; d <= 180; d += 10) ticks.push(`M${P(R2 - (d % 30 ? 6 : 10), d)} L${P(R2, d)}`);
+  for (let d = 0; d <= 180; d += 30) if (d !== 90) nums.push(`<text x="${P(R2 - 21, d)[0]}" y="${P(R2 - 21, d)[1] + 4}" text-anchor="middle" fill="#888888" style="font-size:11px">${d}</text>`);
+  const band = `M${O[0] - R2} ${O[1]} A${R2} ${R2} 0 0 1 ${O[0] + R2} ${O[1]} M${O[0] - R1} ${O[1]} A${R1} ${R1} 0 0 1 ${O[0] + R1} ${O[1]} M${O[0] - R2 - 12} ${O[1]} H${O[0] + R2 + 12}`;
+  const C = P(190, 20), D = P(180, 90), ray = (tip, deg) => {
+    const h = (s) => [+(tip[0] + 11 * Math.cos((deg + 180 + s) * RAD)).toFixed(1), +(tip[1] - 11 * Math.sin((deg + 180 + s) * RAD)).toFixed(1)];
+    return `M${O} L${tip} M${h(-32)} L${tip} L${h(32)}`;
+  };
+  const a0 = P(46, 20), a1 = P(46, 90), aL = P(70, 55);
+  const nw = (t) => `<span style="white-space:nowrap">${t}</span>`;
+  const a = '<span class="c-teal"><i>a</i></span>', b = '<span class="c-teal"><i>b</i></span>';
+  window.LESSON_SUMMARY = {
+    key: `<span class="c-gold">∡<i>AOB</i></span> = |<span data-fly="a">${a}</span> − <span data-fly="b">${b}</span>|`,
+    keep: [
+      `A full turn is 360°. Put a protractor’s center on the vertex and each side crosses it at a number, its <span class="c-teal">coordinate</span>; sides at <span class="c-teal">50</span> and <span class="c-teal">160</span> make an angle of ${nw('160 − 50 = <span class="c-gold">110°</span>')}.`,
+      `Subtract in either order and drop the minus sign: rays at <span class="c-teal">20</span> and <span class="c-teal">90</span> give ${nw('<span class="c-gold">∡COD</span> = |20 − 90|')} ${nw('= |−70| = <span class="c-gold">70°</span>')}. A measure is never negative and never more than 180°.`,
+      'An angle’s size is how wide it opens, not how long its sides are drawn: ∠Y, at <span class="c-gold">55°</span>, is larger than ∠X, at <span class="c-gold">40°</span>, though ∠X has the longer sides.',
+      `One degree is 60 minutes and one minute is 60 seconds, so ${nw('<span class="c-gold">20.7°</span> = <span class="c-gold">20°42′</span>')} and ${nw('<span class="c-gold">9.5°</span> = <span class="c-gold">9°30′</span>')}.`,
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<path data-a="band" pathLength="1" d="${band}" stroke="#888888" stroke-width="1.5" fill="none"/>
+        <path data-a="ticks" d="${ticks.join(' ')}" stroke="#888888" stroke-width="1.2" fill="none"/>
+        <g data-a="nums">${nums.join('')}</g>
+        <path data-a="wedge" d="M${O} L${a0} A46 46 0 0 0 ${a1} Z" fill="#F0AC5F" fill-opacity="0.16" stroke="none"/>
+        <path data-a="rayC" pathLength="1" d="${ray(C, 20)}" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path data-a="rayD" pathLength="1" d="${ray(D, 90)}" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle data-a="O" cx="${O[0]}" cy="${O[1]}" r="5" fill="#FFFFFF"/>
+        <text data-a="O" x="${O[0]}" y="${O[1] + 25}" text-anchor="middle" fill="#FFFFFF" font-style="italic">O</text>
+        <text data-a="nC" x="${C[0] + 10}" y="${C[1] + 6}" fill="#FFFFFF" font-style="italic">C</text>
+        <text data-a="nD" x="${D[0] - 26}" y="${D[1] + 10}" fill="#FFFFFF" font-style="italic">D</text>
+        <text data-a="cC" x="${P(R2 + 16, 14)[0]}" y="${P(R2 + 16, 14)[1] + 6}" text-anchor="middle" fill="#5CD0B3"><tspan data-fly-src="a">20</tspan></text>
+        <text data-a="cD" x="${P(R2 + 16, 84)[0] + 6}" y="${P(R2 + 16, 84)[1] + 4}" text-anchor="middle" fill="#5CD0B3"><tspan data-fly-src="b">90</tspan></text>
+        <path data-a="arc" pathLength="1" d="M${a0} A46 46 0 0 0 ${a1}" stroke="#F0AC5F" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <text data-a="m" x="${aL[0] + 6}" y="${aL[1] + 2}" text-anchor="middle" fill="#F0AC5F">70°</text>
+        <text data-a="eq" x="16" y="34" fill="#FFFFFF"><tspan fill="#F0AC5F">∡<tspan font-style="italic">COD</tspan></tspan> = |<tspan fill="#5CD0B3">20</tspan> − <tspan fill="#5CD0B3">90</tspan>| = <tspan fill="#F0AC5F">70°</tspan></text>`,
+      steps: [['band', 'draw', 0, 750], ['ticks', 'fade', 350, 450], ['nums', 'fade', 550, 400], ['O', 'pop', 800, 300],
+        ['rayC', 'draw', 950, 500], ['nC', 'fade', 1350, 250], ['rayD', 'draw', 1150, 500], ['nD', 'fade', 1550, 250],
+        ['cC', 'fade', 1500, 350], ['cD', 'fade', 1700, 350], ['wedge', 'fade', 2000, 400], ['arc', 'draw', 2000, 450], ['m', 'fade', 2350, 300], ['eq', 'fade', 2450, 400]],
+      end: 2850,
+    },
+    strip: [
+      { svg: '<path d="M6 36 H58 M6 36 L48 12"/>', value: '&lt; 90°', label: 'acute', beat: 'kinds' },
+      { svg: '<path d="M14 36 H58 M14 36 V4 M14 27 H23 V36"/>', value: '90°', label: 'right', beat: 'right-angle' },
+      { svg: '<path d="M32 36 H60 M32 36 L6 12"/>', value: '&gt; 90°', label: 'obtuse', beat: 'obtuse' },
+      { svg: '<path d="M4 34 H58 M31 34 V33"/>', value: '180°', label: 'straight', beat: 'straight-angle' },
+    ],
+    parts: [
+      { title: 'How high is the landing plane?', beat: 'landing', still: 'three-degrees' },
+      { title: '360 degrees in a full turn', beat: 'full-turn', still: 'ten' },
+      { title: 'Coordinates and measure', beat: 'ring', still: 'measure' },
+      { title: 'Half a protractor, turned', beat: 'half', still: 'zero-side' },
+      { title: 'The Protractor Postulate', beat: 'cod', still: 'cod-bars' },
+      { title: 'How wide, not how long', beat: 'xy', still: 'stretch' },
+      { title: 'Minutes and seconds', beat: 'minutes', still: 'convert' },
+      { title: 'A true 3° drawing, to scale', beat: 'confess', still: 'height' },
+    ],
+    guesses: [
+      { beat: 'aob', q: 'How many degrees is ∠AOB?', opts: { d50: '50°', d110: '110°', d160: '160°', d250: '250°' }, right: 'd110' },
+      { beat: 'longer', q: 'Which angle has the larger measure?', opts: { X: '∠X', Y: '∠Y', same: 'The same size' }, right: 'Y' },
+      { beat: 'your-turn', q: 'Your turn: 9.5° in degrees and minutes', opts: { m5: '9°5′', m30: '9°30′', m50: '9°50′' }, right: 'm30' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"landing":"data:image/jpeg;base64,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",
+"full-turn":"data:image/jpeg;base64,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",
+"ring":"data:image/jpeg;base64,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",
+"half":"data:image/jpeg;base64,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",
+"cod":"data:image/jpeg;base64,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",
+"xy":"data:image/jpeg;base64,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",
+"minutes":"data:image/jpeg;base64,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",
+"confess":"data:image/jpeg;base64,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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "The Protractor Postulate": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+// Step numbers in the summary come from beat ids (GUIDE.render turns them into numbers).
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'Angles are measured in degrees with a protractor: put its center on the vertex, read the coordinates of the two sides and subtract. The Protractor Postulate makes this exact, as the Ruler Postulate did for distance. Angles are classified by size, and a degree divides into minutes and seconds. The lesson opens with a landing at 3° and ends by measuring how high the plane is.',
+      time: 'About 20 minutes in teaching mode, with a minute or two for each prediction. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'The degree', beats: ['full-turn', 'degree', 'ten'],
+        how: 'A ray swings once around a point: a full turn. 360 thin rays fill the turn (too crowded to see), and every tenth stays: 36 rays, 10° apart. A single 1° is lit later, on the protractor, before it is split into minutes.' },
+      { name: 'Coordinates of rays; the measure by subtraction', beats: ['ring', 'rays-ab', 'aob', 'coordinates', 'measure', 'symbol'],
+        how: 'The 36 rays carry numbers around a ring (0 is any ray, counting counter-clockwise by tens, every third number printed), and the numbered ring is named a protractor. Rays OB and OA form ∠AOB (angle, sides and vertex come from the lesson on rays and angles) and cross the ring at 50 and 160, plain numbers with no degree sign. The class predicts the size of ∠AOB, a gold arc counts eleven 10° steps, and only then are the words coordinate and measure given, each in its own step: the two coordinates fly down out of “50 and 160: coordinates” into 160 − 50 = 110°, and the sign ∡AOB then joins the front of that line. Coordinates are teal and measures gold, in the figure and in the captions alike.' },
+      { name: 'The short way around, and a half protractor turned anywhere', beats: ['half', 'center', 'turn', 'zero-side', 'other-end'],
+        how: 'The class is asked whether the whole ring is needed; ray OA then swings on around while the gold arc reads its live measure. It climbs to 180° and falls again, because an angle is measured the short way. So a half protractor, 0 to 180, is enough; its center goes on the vertex. The class turns it to three places and watches the two coordinates change while their difference stays 110°; the last caption says why (a turn moves both numbers by the same amount). Because turning never matters, the protractor then turns until its 0 sits on side OB, so the other side reads 110 and 110 − 0 = 110°. Finally it counts from the other end (0 on the left, clockwise): side OB now sits on the 180 end and OA on 70, and 180 − 70 = 110°, the reading against the 180 end.' },
+      { name: 'The Protractor Postulate and |a − b|', beats: ['cod', 'cod-bars', 'part-one', 'part-two', 'part-three', 'part-four', 'ruler-again'],
+        how: 'A second angle, with sides on 20 and 90, comes first and shows why the bars are needed: 20 − 90 = −70, and the bars of absolute value (met with the Ruler Postulate) close around it on screen: |20 − 90| = |−70| = 70°. Then the postulate writes one part per step, each with a small picture, and under it the Ruler Postulate writes in gray, its |a − b| flying down from part four: the same rule, for points instead of rays.' },
+      { name: 'Size is not the length of the sides', beats: ['xy', 'longer', 'stretch'],
+        how: 'Two angles are shown, one with long sides and one with short sides. The class judges which is larger; a protractor slides onto each (40° and 55°), then the sides trade lengths and the measures do not change.' },
+      { name: 'Acute, right, obtuse, straight', beats: ['kinds', 'right-angle', 'obtuse', 'straight-angle'],
+        how: 'A ray turns from 0 to 180 beside a gold arc with its live measure, stopping once per kind. Each word writes in its own step as the ray reaches its zone, and the arc becomes a small square at 90°. The straight angle and opposite rays come from the lesson on rays and angles; here they get their measure, 180°.' },
+      { name: 'Minutes and seconds', beats: ['minutes', 'seconds', 'decimal', 'convert', 'your-turn'],
+        how: 'One degree is pictured opened up wide and split into 60 minutes, and one minute is opened up the same way and split into 60 seconds. Then 20.7° is shown as 20 whole degrees in dim gold, and the camera moves in on the rim, where the 0.7 of a degree lights as a bright sliver; since a degree is 60 minutes, 0.7 × 60 = 42′ writes under it, and the 42′ flies up into 20.7° = 20°42′. The class converts 9.5°.' },
+      { name: 'A scale drawing with a protractor and a ruler', beats: ['confess', 'scale', 'shrink', 'ruler', 'draw3', 'four-inches', 'height'],
+        how: 'The hook\'s picture was drawn at 15°, not 3°, so its height cannot be read from it. The lesson asks how four miles could fit on a page and keep the angle, then shows the answer: the whole picture shrinks, every length by the same amount, and the protractor, shrinking with it, still reads 15. That is a drawing to scale. The true 3° path is then drawn at 1 inch for 1 mile, one step at a time: the ruler, the 3° ray, the height at 4 inches, and its length measured with the ruler.' },
+    ],
+    examples: [
+      { name: 'The 3° landing (hook, held guess, confession, resolve)', beats: ['landing', 'three-degrees', 'how-high', 'confess', 'shrink', 'height', 'resolve'],
+        onScreen: 'An airliner glides in to touchdown along a dashed path, then is rewound to four miles out, with "4 miles" under it. A gold 3° and "not drawn to true size" follow. Later the picture is measured at 15°, then redrawn to scale with a ruler in inches.',
+        predict: 'How high the plane is four miles before touchdown, in feet (a marker on a line from 0 to 6,000).',
+        reveal: 'About 0.21 inch on the drawing, so about 0.21 mile, about 1,100 feet. The yellow guess stays on the line beside the blue 1,100. (Computed with trigonometry: 4 × 5,280 × tan 3° ≈ 1,107 feet.)' },
+      { name: '36 rays, 10° apart', beats: ['degree', 'ten', 'ring'],
+        onScreen: 'A point with 360 thin gray rays, thinned to 36, a gold wedge labeled 10°, then a ring protractor, its rays numbered by tens with every third number (0, 30, 60, …) printed.',
+        predict: 'How many degrees apart evenly spaced rays are, if there are 36 of them.',
+        reveal: '360 ÷ 36 = 10°.' },
+      { name: '∠AOB with sides on 50 and 160', beats: ['rays-ab', 'aob', 'coordinates', 'measure', 'symbol', 'turn', 'other-end'],
+        onScreen: 'Rays OB and OA through the ring, with teal readouts 50 and 160, then four answer boxes. After the answer, a gold arc sweeps, and over the next steps "50 and 160: coordinates" writes, its numbers fly down into "160 − 50 = 110°", and that line grows into "∡AOB = 160 − 50 = 110°", with its parts named.',
+        predict: 'The size of ∠AOB.',
+        reveal: '110° = 160 − 50. Turning the protractor gives other coordinates (150 and 40, 170 and 60, 145 and 35) but the same 110°, and read against the 180 end it is 180 − 70 = 110°.' },
+      { name: '∠COD with sides on 20 and 90', beats: ['cod', 'cod-bars'],
+        onScreen: 'A half protractor with rays OC at 20 and OD at 90 and the line 20 − 90 = −70; then bars close around 20 − 90 and −70 as the line becomes ∡COD = |20 − 90| = |−70| = 70°, and a gold 70° arc draws.',
+        predict: 'What the absolute value is for.',
+        reveal: 'It keeps the measure positive: it does not matter which coordinate comes first.' },
+      { name: '∠X and ∠Y', beats: ['xy', 'longer', 'stretch'],
+        onScreen: 'Two angles side by side, ∠X with long sides and ∠Y with short sides, and three answer boxes. A protractor slides onto each in turn; then the sides trade lengths.',
+        predict: 'Which angle is larger.',
+        reveal: '∠Y: 55° against 40°. Sides are rays, which never end; the drawn length means nothing.' },
+      { name: '20.7° and half of 19°', beats: ['decimal', 'convert', 'your-turn'],
+        onScreen: '20 whole degrees in dim gold, then a close-up of the rim where a bright gold sliver, labeled 0.7°, lights past 20, then the lines 0.7 × 60 = 42′ and 20.7° = 20°42′. A calculator shows 19 ÷ 2 = 9.5, and a strip from 9° to 10° divided into 60 minutes lights 30 of them.',
+        predict: 'Half of 19° in degrees and minutes.',
+        reveal: '9.5° = 9°30′, since 0.5 × 60 = 30.' },
+    ],
+    mistakes: [
+      { wrong: 'Reading one coordinate as the measure (160 for ∠AOB).',
+        say: 'Ask where the angle starts. Coordinate 160 only says where ray OA is. The angle runs from 50 to 160, so subtract: 160 − 50 = 110°.' },
+      { wrong: 'Thinking longer sides make a larger angle.',
+        say: 'Ask what a ray is. It never ends, so the drawn length means nothing. Measure the opening with a protractor, as the lesson does for ∠X and ∠Y.' },
+      { wrong: 'Writing "100°" for a coordinate.',
+        say: 'Coordinates are plain numbers (160, 50); measures carry the degree sign (110°). The lesson shows coordinates in teal and measures in gold for that reason.' },
+      { wrong: 'Giving a negative measure: −70° for ∡COD.',
+        say: 'A measure is a size, so it is never negative. Take the absolute value, |20 − 90| = |−70| = 70°, or subtract the smaller coordinate from the larger.' },
+      { wrong: 'Writing ∠ABC = 45° for ∡ABC = 45°.',
+        say: 'An angle is a pair of rays; its measure is a number. This course writes ∡ABC for the measure; many books write m∠ABC.' },
+      { wrong: 'Writing 9°5′ for 9.5°.',
+        say: 'The .5 means half a degree, not 5 minutes. A minute is a sixtieth of a degree, so half a degree is 30 minutes.' },
+      { wrong: 'On a real protractor with two rows of numbers, reading the wrong row.',
+        say: 'Ask whether the angle looks acute or obtuse before reading, and check that the number agrees.' },
+    ],
+    // What is on screen at each step, keyed by beat id (a test checks that no step is left blank).
+    screens: {
+      'landing': 'A ground line with a short runway strip. An airliner glides in along a dashed path to touchdown, is rewound to four miles out, and stays. A brace under the path reads "4 miles".',
+      'three-degrees': 'A gold arc at touchdown, between the ground and the path, reads 3°. Then "not drawn to true size" writes in small gray type above the path.',
+      'how-high': 'The picture widens to show a number line marked in feet, from 0 to 6,000, below it. A gray dot waits at 3,000; the learner drags it or taps the line, and it turns yellow. Continue stays locked until a guess is made.',
+      'full-turn': 'The stage clears to a point labeled O. A white ray grows out of it and swings once all the way around, a gold arc trailing behind it to show how far it has turned, back onto a gray copy of where it started.',
+      'degree': 'The ray, its gold arc and the O fade. 360 thin gray rays draw out of the point one after another, so close that they make a gray disk.',
+      'ten': 'The 360 rays fade to 36 thicker ones, 10° apart. A gold wedge between two neighbors writes "10°".',
+      'ring': 'The 10° wedge goes, and a ring of numbers (every third ray numbered: 0, 30, 60, …) draws around the 36 rays, starting at 0 on the lower right and counting counter-clockwise. The numbered ring pulses once: it is a protractor.',
+      'rays-ab': 'Rays OB and OA draw out of O through the ring, with teal readouts 50 and 160 where they cross it. The figure moves left (down on a phone) to leave room for the math.',
+      'aob': 'Four boxes appear: 50°, 110°, 160° and 250°. After the tap, a gold arc sweeps from OB to OA, counting 10°, 20° … 110°.',
+      'coordinates': 'The boxes go. The teal readouts pulse, and "50 and 160: coordinates" writes beside the figure (above it on a phone).',
+      'measure': 'The gold arc pulses. Under "50 and 160: coordinates", the numbers 160 and 50 and the word coordinates fly down into "160 − 50 = 110°", with "coordinates" under 160 − 50 and "measure" under 110°.',
+      'symbol': '∡AOB joins the front of the line, which becomes "∡AOB = 160 − 50 = 110°", with "the measure of ∠AOB" under ∡AOB. On a phone that phrase replaces the top row instead.',
+      'half': 'The two rows of math fade. Ray OA swings on around the ring; the gold arc reads its live measure, climbing to 180° and falling as the arc jumps to the other side. The caption then says why (the short way around), and OA swings back to 160.',
+      'center': 'The ring, the arc and the 36 gray rays fade, and a half protractor numbered 0 to 180 draws on O, its flat side across the vertex, with the teal readouts 50 and 160. It sits tilted: its 0 is not on a side of the angle. Its band pulses once.',
+      'turn': 'A gold line "160 − 50 = 110°" follows the two readouts, with a counter "places 0 of 3". The protractor’s band pulses once; the learner drags it around to three new places, and each shows new numbers and the same 110°. Dropping it back at the start or on an old place gets a hint.',
+      'zero-side': 'The counter fades and the protractor turns until its 0 sits on ray OB. The gold line, still following the readouts, becomes 110 − 0 = 110°.',
+      'other-end': 'The protractor flips to count from the other end: 0 on the left, the numbers going clockwise. Ray OB now sits on its 180 end and OA reads 70; the readouts pulse, and the line moves into 180 − 70 = 110°, its 110° staying put.',
+      'part-one': 'The stage clears. "The Protractor Postulate" writes in the middle and fades; the first of five lines writes: a tiny ray with its number a, and "1. Every ray from O on a half protractor gets exactly one number."',
+      'part-two': 'The second line writes under it: a tiny half protractor, "0…180", and "2. Every number from 0 to 180 gets exactly one ray."',
+      'part-three': 'The third line: two tiny rays with a gold arc, and "3. Every pair of rays with the same endpoint gets exactly one measure."',
+      'part-four': 'The fourth line: "4. ∡AOB = |a − b|", with ∡AOB in gold and a and b in teal.',
+      'ruler-again': 'A fifth line in gray, with a tiny ruler: "Ruler Postulate: AB =" writes, and |a − b| flies down from part four to finish it.',
+      'cod': 'The stage clears. A half protractor shows rays OC at 20 and OD at 90 with teal readouts; "20 − 90 = −70" writes beside the figure (above it on a phone).',
+      'cod-bars': 'The line moves into ∡COD = |20 − 90| = |−70| = 70°: the bars close around 20 − 90 and −70, and ∡COD and 70° join it in gold. A gold 70° arc draws between OC and OD.',
+      'xy': 'Two angles side by side, ∠X with long sides and ∠Y with short sides, each side ending in an arrowhead.',
+      'longer': 'Boxes "∠X", "∠Y" and "The same size" appear. After the tap, a half protractor slides onto each angle with teal coordinates and a gold measure (40°, 55°).',
+      'stretch': '∠Y’s sides grow long and ∠X’s shrink; the gold 40° and 55° stay.',
+      'kinds': 'A half protractor with a base ray and a second ray. A gold arc follows the turning ray with its live measure; the ray stops at 40° and "acute" writes in a column on the right (in a row above the figure on a phone).',
+      'right-angle': 'The ray turns on to 90°; the arc becomes a small square, and "right" writes under "acute".',
+      'obtuse': 'The ray turns on to 140°, and "obtuse" writes.',
+      'straight-angle': 'The ray turns on to 180°, opposite the base ray, and "straight" writes.',
+      'minutes': 'The ray and words go. One degree of the protractor, between 20 and 21, lights gold with its label 1°. The camera moves to a big drawing far to the side, one degree opened up wide, with 60 thin angles drawn inside it; the first lights gold as 1′. "1° = 60′" writes beside it (above it on a phone), and a gray note says it is opened up wide.',
+      'seconds': 'That first minute pulses, and the camera moves on to a second drawing, one minute opened up wide in the same way, cut into 60 thin angles; the first lights gold as 1″. "1′ = 60″" replaces the line before.',
+      'decimal': 'The camera returns to the whole protractor. "20.7°" writes, a white ray along 0 and one at 20.7 draw, and 20 whole degrees fill in dim gold. The camera then moves in on the rim between about 19 and 22, where a bright gold sliver, labeled 0.7°, lights between the 20 tick and the ray.',
+      'convert': 'The close-up of the rim stays. "0.7 × 60 = 42′" writes under "20.7°"; then the 42′ flies up as the top line becomes "20.7° = 20°42′", its 20.7° staying in place.',
+      'your-turn': 'A calculator showing 19 ÷ 2 = 9.5 and three boxes: 9°5′, 9°30′ and 9°50′. After the tap, the calculator gives way to a strip from 9° to 10° divided into 60 minutes; the first 30 light gold one after another. "9.5°" and "0.5 × 60 = 30′" write above it, and the 30′ flies up into "9.5° = 9°30′".',
+      'confess': 'The landing picture returns, with its 3° label. A half protractor, its base along the ground (0 on the left, counting clockwise), slides onto the touchdown point and the path crosses it at 15 (teal). The 3° fades and a gold 15° takes its place. On a phone the camera stays on the whole picture, plane included, and the gold "15°" sits just outside the protractor in place of the teal 15.',
+      'scale': 'The gold 15° goes; the protractor stays on the touchdown point with its teal 15 (on a phone the teal 15 returns). The "4 miles" brace pulses while the question is asked.',
+      'shrink': 'The camera backs away: the whole landing picture, the ground, the path, the plane, the 4-mile brace and the protractor on it, shrinks to a fraction of its size about its middle. The small protractor still reads 15, and its teal 15 pulses.',
+      'ruler': 'The stage clears. "1 inch = 1 mile" writes in gray at the top, and the ground becomes a ruler in inches, 0 at the touchdown point and 4 to the left.',
+      'draw3': 'A small protractor sits on the touchdown point, its 0 on the ground (the camera moves in on it on a phone); a white ray draws through its teal 3, with a gold 3° arc.',
+      'four-inches': 'At the 4-inch mark a periwinkle segment rises straight up to the ray (on a phone the camera first moves back out).',
+      'height': 'The camera zooms in; the segment swings down along the ruler, a little over 0.2 inch, labeled "0.21 in", and the 0.21 flies up from that label into "0.21 × 5,280 ≈ 1,100 feet" in periwinkle at the top.',
+      'resolve': 'The drawing fades. The line of feet returns with the learner\'s yellow guess, and the blue 1,100 appears beside it.',
+      'takeaway': 'The stage clears to a numbered list of five lines: degrees, the Protractor Postulate, size is the opening, the four kinds of angle, minutes and seconds.',
+      'teaser': 'The Earth seen from above the North Pole: a disk with loose gray coastlines, 24 gray rays around it, and one periwinkle ray that turns with the Earth. The labels midnight, 6 a.m., noon and 6 p.m. sit around the edge.',
+    },
+    background: [
+      'The Babylonians counted in base 60, which is why minutes and seconds come in sixties. Greek astronomers, Hipparchus and Ptolemy among them, took over the Babylonian degree. "Minute" and "second" come from the Latin pars minuta prima and pars minuta secunda, the first and second small parts. Like the minutes and seconds of a clock, they come in sixties.',
+      'Many textbooks write m∠AOB for the measure of an angle; this course writes ∡AOB. The 1,100 feet is computed with trigonometry, 4 × 5,280 × tan 3° ≈ 1,107 feet. A 3° path is the standard glide slope at most airports, about 300 feet of descent per nautical mile. The first picture is drawn at 15° on purpose, so that the plane is visible, and the confession says so. A right angle is a quarter of a full turn; the corner of a sheet of paper is a handy everyday example.',
+      'Follow-up problems: a half protractor with one side on its 180 end and the other on 45 gives 180 − 45 = 135°; a protractor reading 30 on one side and 75 on the other gives 45°; 5.2° = 5°12′; 11.35° = 11°21′; 0.05° = 3′; one third of 100° = 33°20′; one fourth of 75° = 18°45′; evenly spaced rays at 36, 58 and ? (the missing coordinate is 80).',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

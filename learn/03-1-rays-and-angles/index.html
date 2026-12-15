@@ -1,0 +1,1388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8z/mR148cafwnMplJlcp0D43CXJceb+3jsXfHxyGxw8=' 'sha256-dqyp3b8j9pfDYYBZcSemyYtOl/b2j5KQgWrL38WY3ho=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-vhC4h4YcwlceFSwcQT+bNgR6liSSs1XJ4k2Di0YoVBE=' 'sha256-G/o0tmvxA05N9aJl6MEsPluxWxb/S7Gteou3vVCq5fU=' 'sha256-de4JDpzl8B0djzgvEn144y2+lZ11eERyWXzM1neUv6I=' 'sha256-4JiCWr3jooKLW/83kSiv2jFSaR+3q+uiyQewIH/5gFw=' 'sha256-AxGW+U2g7y9Vi9+6zIpRFFpAzBCGPWnLz3QoJ2PtwPg='; style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'sha256-S0nRW077BIh3Rv1ElxhpOIjdqUtm9vVnsUL7v3iB+Hc='; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>Rays and Angles</title>
+<link rel="stylesheet" href="../../core/shared/6126bf3eeff8a5b9.css">
+<script>try{var m=new URLSearchParams(location.search).get('mode');if(m==='teach'||m==='learn')document.documentElement.setAttribute('data-skip-chooser','')}catch(e){}</script>
+<style id="quantl-home-css">
+#quantl-home{position:absolute;top:10px;right:calc(var(--zone) + 8px);z-index:21;width:68px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0;
+  font-family:var(--text-serif);font-size:15px;letter-spacing:.02em;color:var(--muted);text-decoration:none;-webkit-tap-highlight-color:transparent}
+#quantl-home:hover{color:var(--text)}
+#quantl-home:focus-visible{outline:2px solid var(--text);outline-offset:0}
+#mode-label{right:calc(var(--zone) + 8px + 68px)}
+@media (max-width: 699px){#quantl-home{right:calc(var(--zone) + 4px)}#mode-label{right:calc(var(--zone) + 4px + 68px)}}
+</style>
+<link rel="stylesheet" href="../../turn.css">
+</head>
+<body>
+<div id="app" data-next-href="../03-2-the-protractor-postulate/" data-next-title="The Protractor Postulate">
+  <a id="quantl-home" href="../../#/learn/geometry/3" aria-label="QuantL: back to the lessons">QuantL</a>
+  <main class="stage-wrap" id="stage-wrap">
+    <svg id="stage" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Lesson stage">
+      <g id="world"></g>
+      <g id="hud"></g>
+    </svg>
+    <div id="labels"></div>
+    <p id="direction" aria-live="polite"></p>
+    <p id="caption" aria-live="polite"></p>
+  </main>
+  <button id="back" class="zone" inert type="button" aria-label="Back" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 L7 12 L15 20"/></svg></button>
+  <button id="next" class="zone" inert type="button" aria-label="Continue" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 L17 12 L9 20"/></svg><span class="check"></span></button>
+  <div id="progress" aria-hidden="true"><i></i></div>
+  <button id="mode-label" type="button" hidden inert></button>
+  <section id="chooser" aria-label="Choose a mode">
+    <div class="chooser-in">
+      <h1>Rays and Angles</h1>
+      <div class="choices">
+        <button type="button" class="k" data-mode="teach"><span class="kl"><b>Teach</b><span>project it and click through with your class</span></span></button>
+        <button type="button" class="k" data-mode="learn"><span class="kl"><b>Learn</b><span>work through it on your own</span></span></button>
+      </div>
+      <a id="guide-link" href="guide.html">Teacher's guide</a>
+    </div>
+  </section>
+</div>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"A plane angle is the inclination to one another of two lines in a plane which meet one another and do not lie in a straight line.","who":"Euclid (fl. 300 BC)","source":"Elements, Book I, Definition 8 (trans. T. L. Heath, 1908)","attributed":false,"ask":"Euclid’s angle needs two lines that do not lie in a straight line. Could two rays pointing opposite ways form an angle for him?","answer":"Not for Euclid: together they lie in one straight line. This lesson will answer differently: two rays with the same endpoint always form an angle, even when they point opposite ways."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/b48274d8e9a84bc5.js"></script>
+<script src="../../core/shared/3c4adf7df4c25dd1.js"></script>
+<script>/* src/rays.js */
+// The numbers and the little bits of maths behind "Rays and Angles" (pure: loads in the browser and in Node).
+// Angles are degrees, headings run counterclockwise from +x, y up.
+(function (root) {
+  const RAD = Math.PI / 180;
+  const norm = (d) => ((d % 360) + 360) % 360;
+  const gap = (a, b) => { const d = norm(a - b); return d > 180 ? 360 - d : d; };
+  const r3 = (v) => Math.round(v * 1000) / 1000;
+
+  // The laser scene: Earth at the left, Moon at the right, the mirror C on the Moon's near edge, the laser A on the Earth's edge.
+  const EARTH = { c: [-7, 0], r: 2 };
+  const MOON = { c: [3, 0], r: 2 };
+  const A = [-5, 0], C = [1, 0];
+  // The beam that just misses the Moon touches its top edge at B: the tangent from A to the Moon's circle.
+  const tangent = (from, circle) => {
+    const dx = circle.c[0] - from[0], dy = circle.c[1] - from[1], d = Math.hypot(dx, dy);
+    const toward = Math.atan2(dy, dx) / RAD, off = Math.asin(circle.r / d) / RAD, len = Math.sqrt(d * d - circle.r * circle.r);
+    const deg = toward + off;
+    return { deg, len, point: [from[0] + len * Math.cos(deg * RAD), from[1] + len * Math.sin(deg * RAD)] };
+  };
+  const TAN = tangent(A, MOON);
+
+  // Two crossing lines at A: the four rays, by heading.
+  const CROSS = { C: 200, E: 20, T: 75, R: 255 };
+  const crossPoint = (id, r) => [r * Math.cos(CROSS[id] * RAD), r * Math.sin(CROSS[id] * RAD)];
+  const opposite = (h1, h2) => Math.abs(gap(h1, h2) - 180) < 1e-9;
+  // every pair of rays with one endpoint is an angle (opposite rays included): n rays make n(n-1)/2 angles
+  const pairs = (ids) => { const out = []; for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) out.push([ids[i], ids[j]]); return out; };
+  const countAngles = (n) => n * (n - 1) / 2;
+  // an angle is two rays; each pair of rays is named by the headings of its sides
+  const sidesOf = (angle) => angle.map((id) => CROSS[id]);
+  // linear pair: a common side, and the other two sides are opposite rays
+  const linearPair = (a1, a2) => {
+    const common = a1.filter((x) => a2.includes(x));
+    if (common.length !== 1) return false;
+    const o1 = a1.find((x) => x !== common[0]), o2 = a2.find((x) => x !== common[0]);
+    return opposite(CROSS[o1], CROSS[o2]);
+  };
+  // vertical angles: each side of one is the opposite ray of a side of the other
+  const vertical = (a1, a2) => {
+    if (a1.some((x) => a2.includes(x))) return false;
+    const [p, q] = a1;
+    return (opposite(CROSS[p], CROSS[a2[0]]) && opposite(CROSS[q], CROSS[a2[1]])) || (opposite(CROSS[p], CROSS[a2[1]]) && opposite(CROSS[q], CROSS[a2[0]]));
+  };
+
+  // Where a point at x sits on line AB (A at a, B at b, read along the line): at A or at B (within tol), between them,
+  // beyond B (A-B-X), or on the far side of A (X-A-B). Only the last is off ray AB.
+  const place = (x, a, b, tol = 0) => {
+    if (Math.abs(x - a) <= tol) return 'A';
+    if (Math.abs(x - b) <= tol) return 'B';
+    const t = (x - a) / (b - a);
+    return t < 0 ? 'before' : t < 1 ? 'between' : 'beyond';
+  };
+  const onRay = (where) => where !== 'before';
+
+  const RAYS = { EARTH, MOON, A, C, tangent, TAN, CROSS, crossPoint, opposite, pairs, countAngles, sidesOf, linearPair, vertical, place, onRay, gap, norm, r3 };
+  if (typeof module !== 'undefined' && module.exports) module.exports = RAYS;
+  else root.RAYS = RAYS;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* src/figures.js */
+// Line art and live rays for "Rays and Angles". Everything here builds mobs; the beats add and animate them.
+(function (root) {
+  const { Line, Poly, Arc, Dot, Label, Text } = E;
+  const { EARTH, MOON } = RAYS;
+  const RAD = Math.PI / 180;
+  // one color per quantity, for the whole lesson
+  const K = {
+    text: '#ffffff', muted: '#888888', guess: '#ffff00', truth: '#58c4dd',
+    ab: '#f0ac5f',      // ray AB, the beam that misses
+    ba: '#ee8fc6',      // ray BA
+    cat: '#5cd0b3',     // angle CAT and its vertical partner EAR
+    tae: '#8c93f5',     // angle TAE and its vertical partner RAC
+    word: '#c08ce8',    // the new words
+  };
+  const FIG = { K };
+
+  // the world box the camera shows right now, minus a margin in px (what a ray is drawn out to)
+  FIG.visBox = (scene, margin = 22) => {
+    const i = scene.baseInsets, c = scene.cam;
+    const a = c.toWorld([i.left + margin, i.top + margin]), b = c.toWorld([scene.size.w - i.right - margin, scene.size.h - i.bottom - margin]);
+    return [a[0], b[1], b[0], a[1]];
+  };
+  // how far along a heading from a point before leaving a box
+  FIG.exit = (from, deg, box) => {
+    const dx = Math.cos(deg * RAD), dy = Math.sin(deg * RAD);
+    let t = Infinity;
+    if (dx > 1e-9) t = Math.min(t, (box[2] - from[0]) / dx); else if (dx < -1e-9) t = Math.min(t, (box[0] - from[0]) / dx);
+    if (dy > 1e-9) t = Math.min(t, (box[3] - from[1]) / dy); else if (dy < -1e-9) t = Math.min(t, (box[1] - from[1]) / dy);
+    return Math.max(0, t);
+  };
+
+  // A ray from a point along a heading (a number or a function), drawn out to the edge of whatever the camera shows,
+  // so it always runs off the stage. `off()` shifts it sideways by that many screen px; `reach()` stops it short of the edge.
+  FIG.ray = (scene, from, deg, o = {}) => {
+    const hd = typeof deg === 'function' ? deg : () => deg;
+    const off = o.off || (() => 0);
+    const f = typeof from === 'function' ? from : () => from;
+    const shifted = () => { const h = hd(), k = off() / scene.cam.s, p = f(); return [p[0] - Math.sin(h * RAD) * k, p[1] + Math.cos(h * RAD) * k]; };
+    const tip = () => { const p = shifted(), h = hd(), t = Math.min(FIG.exit(p, h, FIG.visBox(scene, o.margin ?? 24)), o.reach ? o.reach() : Infinity); return [p[0] + t * Math.cos(h * RAD), p[1] + t * Math.sin(h * RAD)]; };
+    const line = Line(from, from, { stroke: o.color || K.text, width: o.width ?? 2, z: o.z ?? 8, cap: 'round' });
+    if (o.dash) line.style.dash = o.dash;
+    line.addUpdater((m) => { m.pts = [shifted(), tip()]; });
+    const head = W.chevron(tip, () => [Math.cos(hd() * RAD), Math.sin(hd() * RAD)], { stroke: o.color || K.text, width: o.width ?? 2, z: o.z ?? 8 });
+    return { line, head, tip, deg: hd };
+  };
+
+  // A whole line, level at height y, with arrowheads at both ends of what the camera shows.
+  FIG.line = (scene, y, o = {}) => {
+    const ends = () => { const b = FIG.visBox(scene, o.margin ?? 24); return [[b[0], y], [b[2], y]]; };
+    const line = Line([0, y], [0, y], { stroke: o.color || K.text, width: o.width ?? 2, z: o.z ?? 6 });
+    line.addUpdater((m) => { m.pts = ends(); });
+    const heads = [W.chevron(() => ends()[1], [1, 0], { stroke: o.color || K.text, width: o.width ?? 2, z: o.z ?? 6 }), W.chevron(() => ends()[0], [-1, 0], { stroke: o.color || K.text, width: o.width ?? 2, z: o.z ?? 6 })];
+    return { line, heads };
+  };
+
+  const dot = (p, o = {}) => new Dot(p, { r: o.r ?? 5, style: { fill: o.color || K.text, stroke: 'none' }, z: o.z ?? 15 });
+  FIG.dot = dot;
+  // a letter beside a dot: dy px up is negative
+  FIG.tag = (ctx, p, tex, o = {}) => new Label(tex, { at: p, dx: (o.dx || 0) * ctx.uiScale, dy: (o.dy ?? -22) * ctx.uiScale, size: o.size ?? (ctx.narrow ? 17 : 19), color: o.color || K.text, z: o.z ?? 25 });
+
+  // The Earth, the Moon, the mirror and the laser. Returns the mobs by group; nothing is added to the scene.
+  const COAST = [
+    [[-8.1, 0.9], [-7.7, 1.25], [-7.2, 0.85], [-7.35, 0.3], [-7.9, 0.2]],
+    [[-6.5, -0.4], [-6.1, -0.9], [-6.4, -1.4], [-7.0, -1.25], [-7.1, -0.7]],
+    [[-6.7, 1.15], [-6.25, 1.4], [-6.05, 0.95]],
+  ];
+  // a closed smooth curve through the control points (Catmull-Rom), so the continents look like land, not polygons
+  const smooth = (pts, k = 8) => {
+    const n = pts.length, out = [];
+    for (let i = 0; i < n; i++) {
+      const p0 = pts[(i + n - 1) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+      for (let j = 0; j < k; j++) {
+        const t = j / k, t2 = t * t, t3 = t2 * t;
+        out.push([0, 1].map((a) => 0.5 * ((2 * p1[a]) + (-p0[a] + p2[a]) * t + (2 * p0[a] - 5 * p1[a] + 4 * p2[a] - p3[a]) * t2 + (-p0[a] + 3 * p1[a] - 3 * p2[a] + p3[a]) * t3)));
+      }
+    }
+    return out;
+  };
+  const CRATERS = [[[3.7, 0.9], 0.35], [[2.2, -0.8], 0.45], [[3.9, -0.95], 0.25], [[2.7, 0.55], 0.2]];
+  FIG.moonArt = () => {
+    const circle = (c, r, o) => new Arc(c, r, 0, 360, Object.assign({ stroke: K.text, width: 2, n: 96, z: 4 }, o));
+    return {
+      earth: circle(EARTH.c, EARTH.r),
+      coast: COAST.map((pts) => Poly(smooth(pts), { closed: true, stroke: K.muted, width: 1.5, z: 3 })),
+      moon: circle(MOON.c, MOON.r),
+      craters: CRATERS.map(([c, r]) => circle(c, r, { stroke: K.muted, width: 1.5, n: 40, z: 3 })),
+      mirror: Poly([[0.9, -0.15], [1.17, -0.15], [1.17, 0.15], [0.9, 0.15]], { closed: true, stroke: K.text, width: 2, z: 5 }),
+      tube: Line([RAYS.A[0] - 0.5, 0], RAYS.A, { stroke: K.text, width: 6, z: 5, cap: 'butt' }),
+    };
+  };
+  FIG.moonList = (a) => [a.earth, a.coast, a.moon, a.craters, a.mirror, a.tube].flat();
+
+  // Two lines crossing at A: four rays named C, E, T, R. Rays are fan rays (arrowheads, dots, names).
+  FIG.crossing = (scene) => AN.fan(scene, {
+    at: [0, 0], name: 'A', nameDeg: 317, len: 4.4,
+    rays: ['C', 'E', 'T', 'R'].map((id) => ({ id: id.toLowerCase(), deg: RAYS.CROSS[id], name: id, at: 3.6 })),
+  });
+
+  root.FIG = FIG;
+})(window);
+
+</script>
+<script>/* src/lesson.js */
+// "Rays and Angles": the opening quote, then 34 beats, written for someone meeting rays and angles for the first time:
+// every object is drawn before it is named or asked about, each new word gets its own beat after the picture, and a
+// takeaway lists what to keep. Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built
+// from them. S holds what later beats reuse; the first real beat (earth-moon) resets it, so replaying the beats up to any
+// step always rebuilds the same picture.
+// Colors: ray AB gold, ray BA pink, angle CAT and its vertical partner EAR teal, angle TAE and RAC periwinkle,
+// the new words lavender; the learner's guess is yellow and the truth blue; green and red only mean right and wrong.
+// The captions use the same colors (tints(), called by every beat): a name is tinted only while its figure is drawn in
+// that color, and never more than three tinted words in one caption.
+// Before a figure gets an extra piece, a beat poses the need as a question: which points belong to a ray (then the test
+// points P, Q, R), and how the white beam could become a ray too (then it runs on past C). The learner drags a point X
+// along line AB and watches which betweenness holds and whether X is on the ray, before the definition is stated.
+// Names that are rewritten move their letters (TransformMatchingTex): BAC becomes CAB with the vertex still in the middle,
+// CAB shrinks to A, and the question mark over "=" gives way to "≠" between rays AB and BA.
+(function (root) {
+  const { Dot, Label, Text, Line, Poly, Create, Write, FadeIn, FadeOut, Transform, LaggedStart, AnimGroup, Succession, Indicate, MoveAlong, ShowPassingFlash, TransformMatchingTex, tween } = E;
+  const { K } = FIG;
+  const { A, C, TAN } = RAYS;
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- caption tints
+  // Each list is a quantity the figure draws in color; tints(ctx, ...lists) turns exactly those on for this beat and the rest
+  // off, so a caption is tinted only while its picture is up. Every beat after the quote calls it, so replays always agree.
+  const TT = {
+    B: [['B', K.ab, 'text']],
+    ab: [['AB', K.ab]],
+    ba: [['BA', K.ba]],
+    ray: [['ray', K.word, 'text']],
+    angle: [['angle', K.word, 'text']],
+    parts: [['sides', K.word, 'text'], ['vertex', K.word, 'text']],
+    straight: [['straight angle', K.word, 'text']],
+    opp: [['opposite rays', K.word, 'text']],
+    cat: [['CAT', K.cat]],
+    ear: [['EAR', K.cat]],
+    tae: [['TAE', K.tae], ['RAC', K.tae]],
+    lin: [['linear pair', K.word, 'text']],
+    vert: [['vertical angles', K.word, 'text']],
+  };
+  const ALLT = Object.values(TT).flat();
+  function tints(ctx, ...lists) {
+    const on = lists.flat(), keep = new Set(on.map(([q]) => q));
+    ctx.tint([...ALLT.filter(([q]) => !keep.has(q)).map(([q]) => [q, null]), ...on]);
+  }
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; S.dyn = []; S.off = { v: 0 }; };
+  const dyn = (...ms) => { S.dyn.push(...ms.flat(Infinity).filter(Boolean)); return ms[0]; };
+  const hasKid = (m) => m && m.scene;
+  const tc = (color, s) => `\\textcolor{${color}}{${s}}`;
+  const T = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: 16, color: K.text, z: 30 }, o));
+  const M = (tex, at, o = {}) => new Label(tex, Object.assign({ space: 'hud', at, size: 20, color: K.text, z: 30 }, o));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const stageW = (ctx) => ctx.size.w - ctx.insets.left - ctx.insets.right - 16;
+  const centerX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
+  const topY = (ctx, k = 0) => ctx.insets.top + (18 + k) * ctx.uiScale;
+  const view = (ctx, box, ins, now, o = {}) => {
+    const opts = Object.assign({ insets: ins || undefined, pad: ctx.narrow ? 12 : 18 }, o);
+    return now ? ctx.frameNow(box, opts) : ctx.frame(box, opts);
+  };
+
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    S.dyn = []; S.opts = null;
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+  }
+  async function clearDyn(ctx, runTime = 0.5, extra = []) {
+    const list = [...S.dyn.splice(0).filter(hasKid), ...extra.filter(hasKid)];
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+  }
+  // a row of KaTeX labels centered on the stage, wrapped into lines when too wide; returns the labels and the row's height in px
+  function row(ctx, texts, y, o = {}) {
+    const ui = ctx.uiScale, size = o.size ?? (ctx.narrow ? 18 : 22), gap = (o.gap ?? 24) * ui, maxW = stageW(ctx), cx = centerX(ctx);
+    const colors = o.colors || [];
+    const ws = texts.map((t) => W.measure(t, { tex: true, size: size * ui }).w);
+    const lines = [];
+    let cur = [], cw = 0;
+    texts.forEach((t, i) => {
+      if (cur.length && cw + gap + ws[i] > maxW) { lines.push(cur); cur = []; cw = 0; }
+      cw += (cur.length ? gap : 0) + ws[i];
+      cur.push(i);
+    });
+    lines.push(cur);
+    const lh = size * ui * 1.45, labels = [];
+    lines.forEach((ln, li) => {
+      const total = ln.reduce((s, i) => s + ws[i], 0) + gap * (ln.length - 1);
+      let x = cx - total / 2;
+      for (const i of ln) { labels[i] = M(texts[i], [x + ws[i] / 2, y + li * lh], { size, color: colors[i] || K.text }); x += ws[i] + gap; }
+    });
+    return { labels, height: lines.length * lh };
+  }
+  const MOONBOX = [-9.5, -3, 11, 4.5];
+  // on a phone the Earth and the Moon fill the width, so the letters and the distance have room
+  const moonBox = (ctx) => (ctx.narrow ? [-9.3, -2.4, 5.3, 2.6] : MOONBOX);
+  const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  const along = (p, deg, d) => AN.polar(p, d, deg);
+  // distance along heading h from A to where the beam meets the Moon, or undefined when it misses
+  const hitDist = (h) => {
+    const t = h * Math.PI / 180, d = RAYS.MOON.c[0] - A[0], perp = d * Math.sin(t), proj = d * Math.cos(t);
+    return Math.abs(perp) >= RAYS.MOON.r ? undefined : proj - Math.sqrt(RAYS.MOON.r * RAYS.MOON.r - perp * perp);
+  };
+
+  // The Earth and the Moon, the laser A and the mirror C, with their letters. Everything fades in.
+  async function moonScene(ctx, { names = true, words = false } = {}) {
+    view(ctx, moonBox(ctx), null, true);
+    const art = (S.art = FIG.moonArt());
+    S.dA = FIG.dot(A); S.dC = FIG.dot(C);
+    S.nA = FIG.tag(ctx, A, 'A', { dx: 16, dy: -22 });
+    S.nC = FIG.tag(ctx, C, 'C', { dx: -16, dy: 24 });
+    const wsz = ctx.narrow ? 13 : 15, wdy = 20 * ctx.uiScale;
+    S.wEarth = Text('Earth', { at: [-7, -2], dx: (ctx.narrow ? -10 : 0) * ctx.uiScale, dy: wdy, size: wsz, color: K.muted, z: 5 });
+    S.wMoon = Text('Moon', { at: [3, -2], dx: (ctx.narrow ? 10 : 0) * ctx.uiScale, dy: wdy, size: wsz, color: K.muted, z: 5 });
+    if (words) {
+      S.wLaser = Text('laser', { at: A, dx: (ctx.narrow ? 8 : -32) * ctx.uiScale, dy: (ctx.narrow ? 30 : -24) * ctx.uiScale, size: wsz, color: K.muted, z: 5 });
+      S.wMirror = Text('mirror', { at: C, dx: (ctx.narrow ? -26 : -34) * ctx.uiScale, dy: -24 * ctx.uiScale, size: wsz, color: K.muted, z: 5 });
+    }
+    // on a phone the note sits under the distance, clear of the Moon
+    S.note = ctx.narrow ? Text('not to scale', { at: mid(A, C), dy: 86 * ctx.uiScale, size: 12, color: K.muted, z: 5 })
+      : Text('not to scale', { at: [0.5, -2.7], size: 13, color: K.muted, z: 5 });
+    await ctx.play(LaggedStart([
+      AnimGroup([Create(art.earth, { runTime: 1.1 }), ...art.coast.map((m) => Create(m, { runTime: 1.1 }))]),
+      AnimGroup([Create(art.moon, { runTime: 1.1 }), ...art.craters.map((m) => Create(m, { runTime: 1.1 }))]),
+      AnimGroup([Create(art.mirror, { runTime: 0.6 }), Create(art.tube, { runTime: 0.6 })]),
+    ], { lagRatio: 0.35 }));
+    await ctx.play(AnimGroup([FadeIn(S.dA, { runTime: 0.4 }), FadeIn(S.dC, { runTime: 0.4 }), Write(S.note, { runTime: 0.8 }), Write(S.wEarth, { runTime: 0.6 }), Write(S.wMoon, { runTime: 0.6 }), ...(words ? [Write(S.wLaser, { runTime: 0.6 }), Write(S.wMirror, { runTime: 0.6 })] : []), ...(names ? [Write(S.nA, { runTime: 0.5 }), Write(S.nC, { runTime: 0.5 })] : [])]));
+  }
+
+  // ================================================================== earth-moon
+  beat('earth-moon', {
+    learn: 'Astronauts left a mirror on the Moon in 1969. We bounce a laser off it and time the round trip. That gives the distance.',
+    teach: 'A laser from the Earth to the Moon.',
+    ask: 'Why does the beam come back to the Earth?',
+    answer: 'It bounces off the mirror the astronauts left on the Moon. Timing the trip there and back gives the distance.',
+  }, async (ctx) => {
+    reset();
+    tints(ctx);
+    await wipe(ctx);
+    ctx.say();
+    await moonScene(ctx, { names: false, words: true });
+    const pulse = new Dot(A, { r: 5, style: { fill: K.text, stroke: 'none' }, z: 20 });
+    await ctx.play(MoveAlong(pulse, [A, C, A, C, A], { runTime: 2.8 }));
+    S.seg = Line(A, C, { stroke: K.text, width: 3, z: 12 });
+    S.miles = Text('about 240,000 miles', { at: mid(A, C), dy: (ctx.narrow ? 62 : 38) * ctx.uiScale, size: ctx.narrow ? 15 : 17, color: K.text, z: 25 });
+    await ctx.play(AnimGroup([Create(S.seg, { runTime: 0.7 }), FadeOut(pulse, { runTime: 0.4 })]));
+    await ctx.play(Write(S.miles, { runTime: 1 }));
+  });
+
+  // ================================================================== segment
+  beat('segment', {
+    learn: 'Call the laser A and the mirror C. The beam between them is a *segment*: two endpoints, A and C, and every point between.',
+    teach: 'The beam to the mirror: segment AC.',
+    ask: 'The beam runs from the laser to the mirror. What figure from the last chapter is it?',
+    answer: 'A line segment, segment AC, with its endpoints at the laser A and the mirror C.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    await ctx.play(AnimGroup([Write(S.nA, { runTime: 0.6 }), Indicate(S.dA, { scale: 1.8, runTime: 0.8 })]));
+    await ctx.play(AnimGroup([Write(S.nC, { runTime: 0.6 }), Indicate(S.dC, { scale: 1.8, runTime: 0.8 })]));
+    await ctx.play(ShowPassingFlash(S.seg, { color: K.text, runTime: 1.2 }));
+  });
+
+  // ================================================================== swing
+  beat('swing', {
+    learn: 'What if a beam misses the mirror? A second beam turns up from the laser until it just touches the Moon’s edge. Call that point B.',
+    teach: 'A second beam just grazes the Moon at B.',
+    ask: 'Where does the turned beam touch the Moon?',
+    answer: 'Only at B, on the Moon’s top edge. A little more turn and it would miss the Moon altogether.',
+  }, async (ctx) => {
+    tints(ctx, TT.B);
+    ctx.say();
+    // A and C have named the laser and the mirror since the segment step; the gold beam would cut through "mirror"
+    await ctx.play(FadeOut([S.wLaser, S.wMirror].filter(hasKid), { runTime: 0.5 }));
+    S.h = { deg: 0 };
+    S.ext = TAN.len;
+    S.ab = FIG.ray(ctx.scene, A, () => S.h.deg, { color: K.ab, width: 3, z: 11, reach: () => (S.h.deg < TAN.deg - 1e-6 ? hitDist(S.h.deg) : S.ext) });
+    ctx.scene.add(S.ab.line);
+    await ctx.play(tween(S.h, { deg: TAN.deg }, { runTime: 3 }));
+    S.dB = FIG.dot(TAN.point, { color: K.ab });
+    S.nB = FIG.tag(ctx, TAN.point, 'B', { dy: -22, dx: -8, color: K.ab });
+    await ctx.play(AnimGroup([FadeIn(S.dB, { runTime: 0.4 }), Write(S.nB, { runTime: 0.4 }), Indicate(S.dB, { scale: 1.8, runTime: 0.8 })]));
+  });
+
+  // ================================================================== miss
+  const MISS = [{ id: 'moon', text: 'At the Moon' }, { id: 'far', text: 'Somewhere far beyond' }, { id: 'never', text: 'It never ends' }];
+  beat('miss', {
+    learn: 'Past B, the gold beam runs off the screen. In our picture, where does it end? Tap one of the three answers, then the right arrow.',
+    teach: 'Tap where the beam ends, then the arrow.',
+    ask: 'How is the beam that misses different from the beam that hits the mirror?',
+    answer: 'The beam to the mirror is a segment, with two endpoints. The beam that misses has one endpoint and goes on forever in one direction: a ray.',
+  }, async (ctx) => {
+    tints(ctx, TT.B);
+    ctx.say();
+    const w = (S.opts = options(ctx, MISS.map((m) => Object.assign({}, m)), { markWrong: true }));
+    const ins = w.inset();
+    // on a phone the tip is just past the Moon, so the "?" goes above the beam, off the craters
+    S.q = new Label('?', { at: () => S.ab.tip(), dx: (ctx.narrow ? -8 : -16) * ctx.uiScale, dy: (ctx.narrow ? -20 : 22) * ctx.uiScale, size: 22, color: K.muted, z: 25 });
+    await ctx.play(AnimGroup([view(ctx, moonBox(ctx), ins), w.show(), tween(S, { ext: 80 }, { runTime: 1.4 })]));
+    await ctx.play(FadeIn(S.q, { runTime: 0.5 }));
+    const g = await ctx.ask(w, { default: 'never' });
+    ctx.say(g === 'never' ? 'Right: in our picture it starts at the laser and goes on forever in one direction. Nothing stops it.'
+      : 'Not quite. In our picture nothing stops it: it starts at the laser and goes on past the Moon forever, in one direction.', 'The beam that missed never ends.');
+    await ctx.play(w.reveal('never'));
+    const mb = moonBox(ctx), c0 = mid([mb[0], mb[1]], [mb[2], mb[3]]), hw = (mb[2] - mb[0]) / 2, hh = (mb[3] - mb[1]) / 2;
+    const box = (f) => [c0[0] - hw * f, c0[1] - hh * f, c0[0] + hw * f, c0[1] + hh * f];
+    S.ins = ins; S.box = box;
+    await ctx.play(AnimGroup([FadeOut([S.q, S.miles, S.note, S.nC, S.nA, S.wEarth, S.wMoon, S.wLaser, S.wMirror].filter(hasKid), { runTime: 0.6 }), view(ctx, box(2), ins, false, { runTime: 1.5 })]));
+    await ctx.play(view(ctx, box(3.5), ins, false, { runTime: 1 }));
+    await ctx.play(view(ctx, box(ctx.narrow ? 4.5 : 6), ins, false, { runTime: 0.6 }));
+  });
+
+  // ================================================================== ray
+  beat('ray', {
+    learn: 'A beam like this is a *ray*: one endpoint, here A, then on forever one way. The arrowhead shows the way it keeps going.',
+    teach: 'The beam that missed is a ray.',
+    ask: 'How many endpoints does a segment have? A ray? A line?',
+    answer: 'A segment has two, a ray one, a line none. The arrowhead on a ray marks the end that goes on forever.',
+  }, async (ctx) => {
+    tints(ctx, TT.ray);
+    ctx.say();
+    S.word = Text('ray', { at: () => { const t = S.ab.tip(); return [A[0] + (t[0] - A[0]) * 0.55, A[1] + (t[1] - A[1]) * 0.55]; }, dy: -28 * ctx.uiScale, size: ctx.narrow ? 20 : 24, color: K.word, z: 25 });
+    // the letter A faded with the zoom; the caption names it, so it comes back above the tiny Earth
+    S.nA2 = FIG.tag(ctx, A, 'A', { dx: -10, dy: -24 });
+    await ctx.play(AnimGroup([S.opts.hide(), FadeIn(S.ab.head, { runTime: 0.8 }), Write(S.word, { runTime: 0.8 }), Write(S.nA2, { runTime: 0.6 }), Indicate(S.dA, { scale: 1.8, runTime: 0.8 })]));
+    S.opts = null;
+    await ctx.play(Indicate(S.ab.head, { scale: 1.6, runTime: 0.8 }));
+  });
+
+  // ================================================================== flat: the whole line through A and B
+  const LINEBOX = [-9, -1.6, 9, 1.6];
+  const lineBox = (ctx) => (ctx.narrow ? [-9.9, -1.6, 7.4, 1.6] : LINEBOX);
+  const PTS = { P: [-7, 0], A: [-4, 0], Q: [-1, 0], B: [2, 0], R: [5, 0] };
+  beat('flat', {
+    learn: 'Which points are on the ray from A through B? No picture shows them all. Here is its line, laid flat: where can a point sit?',
+    teach: 'Where else can a point of line AB sit?',
+    ask: 'Compared with A and B, where can another point of line AB sit?',
+    answer: 'In one of three places: on the far side of A, between A and B, or beyond B. (A line has no endpoint, so it has arrows at both ends.)',
+  }, async (ctx) => {
+    tints(ctx);
+    await wipe(ctx);
+    ctx.say();
+    view(ctx, lineBox(ctx), null, true);
+    S.ln = FIG.line(ctx.scene, 0);
+    S.D = {}; S.N = {};
+    for (const id of Object.keys(PTS)) {
+      const idle = id === 'P' || id === 'Q' || id === 'R';
+      // B is white like A: on this picture gold belongs to ray AB alone
+      const col = idle ? K.muted : K.text;
+      S.D[id] = FIG.dot(PTS[id], { color: col });
+      S.N[id] = FIG.tag(ctx, PTS[id], id, { dy: -24, color: col });
+    }
+    await ctx.play(Create(S.ln.line, { runTime: 1 }));
+    await ctx.play(AnimGroup([FadeIn(S.ln.heads, { runTime: 0.6 }), LaggedStart(['A', 'B'].map((id) => AnimGroup([FadeIn(S.D[id], { runTime: 0.4 }), Write(S.N[id], { runTime: 0.4 })])), { lagRatio: 0.4 })]));
+    // the pause: the line runs off both ways, past A and past B, with room for points everywhere
+    await ctx.play(AnimGroup(S.ln.heads.map((h) => Indicate(h, { scale: 1.6, runTime: 0.9 }))));
+  });
+
+  // ================================================================== test-points: one point in each of the three places
+  beat('test-points', {
+    learn: 'Three places: on the far side of A, between A and B, or beyond B. Here is a test point in each: P, Q and R.',
+    teach: 'Test points P, Q and R: one in each place.',
+    ask: 'Where do P, Q and R sit compared with A and B?',
+    answer: 'P is on the far side of A, away from B. Q is between A and B. R is beyond B.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    for (const id of ['P', 'Q', 'R']) {
+      await ctx.play(AnimGroup([FadeIn(S.D[id], { runTime: 0.4 }), Write(S.N[id], { runTime: 0.4 })]));
+      await ctx.play(Indicate(S.D[id], { scale: 1.8, runTime: 0.6 }));
+    }
+  });
+
+  // ================================================================== off-ray
+  beat('off-ray', {
+    learn: 'Ray AB is only part of this line: it starts at A and passes through B. Which gray point is not on it? Tap P, Q or R, then the arrow.',
+    teach: 'Tap P, Q or R: the point not on ray AB.',
+    ask: 'Which of P, Q and R lie on ray AB?',
+    answer: 'Q (between A and B) and R (beyond B). P is on line AB but on the far side of A, so it is not on the ray.',
+  }, async (ctx) => {
+    tints(ctx, TT.ab);
+    ctx.say();
+    const ui = ctx.uiScale;
+    // the ray AB of this picture starts at its point A, (-4, 0)
+    S.rayAB = FIG.ray(ctx.scene, PTS.A, 0, { color: K.ab, width: 3.5, z: 9, off: () => S.off.v });
+    const rings = S.rings = ['P', 'Q', 'R'].map((id) => new Dot(PTS[id], { r: 11, style: { fill: 'none', stroke: K.muted, width: 1.5 }, z: 14 }));
+    const hits = ['P', 'Q', 'R'].map((id) => new Dot(PTS[id], { r: 22, style: { fill: '#000000', fillOpacity: 0, stroke: 'none' }, z: 30 }));
+    const w = (S.pick = W.choice(ctx.scene, ['P', 'Q', 'R'].map((id, k) => ({ id, mob: rings[k], hit: hits[k], label: `Point ${id}` }))));
+    await ctx.play(FadeIn(rings, { runTime: 0.4 }));
+    const g = await ctx.ask(w, { default: 'P' });
+    ctx.say(g === 'P' ? 'Yes: P is on the far side of A, away from B. The ray holds A, B, points between them like Q, and every point beyond B, like R.'
+      : g === 'Q' ? 'Q is between A and B, so it is on the ray. Only P, on the far side of A, is off it.'
+        : 'R is past B, so it is on the ray: the ray runs past B forever. Only P, on the far side of A, is off it.', 'Ray AB and the three points.');
+    await ctx.play(Create(S.rayAB.line, { runTime: 1.4 }));
+    S.frame = new Dot(PTS.P, { r: 18, style: { fill: 'none', stroke: K.truth, width: 2.5 }, z: 13 });
+    dyn(S.frame);
+    const extra = [];
+    S.check = W.mark(PTS[g], g === 'P', { dx: 0, dy: -50 * ui }); dyn(S.check); extra.push(Create(S.check, { runTime: 0.5 }));
+    await ctx.play(AnimGroup([FadeIn(S.rayAB.head, { runTime: 0.5 }), Transform(S.D.Q, { fill: K.ab }, { runTime: 0.8 }), Transform(S.D.R, { fill: K.ab }, { runTime: 0.8 }), FadeIn(S.frame, { runTime: 0.6 }), ...extra]));
+  });
+
+  // ================================================================== between
+  const defH = (ctx) => (ctx.narrow ? 124 : 104) * ctx.uiScale;
+  beat('between', {
+    learn: 'Recall: A‑Q‑B means Q is between A and B. A‑B‑R puts B between A and R, so R is past B. P‑A‑B puts A between P and B.',
+    teach: 'A‑Q‑B, A‑B‑R and P‑A‑B.',
+    ask: 'What does A‑B‑R mean?',
+    answer: 'The three points lie on one line and B is between A and R: R is past B, on the far side of B from A.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    const ui = ctx.uiScale;
+    const under = (id, txt, color) => Text(txt, { at: PTS[id], dy: 36 * ui, size: ctx.narrow ? 13 : 15, color, z: 25 });
+    const u = (S.under = [under('Q', 'A‑Q‑B', K.text), under('R', 'A‑B‑R', K.text), under('P', 'P‑A‑B', K.muted)]);
+    dyn(u);
+    // the rings the learner tapped have done their job: no wrong pick stays highlighted
+    if (S.rings && S.rings.length) { await ctx.play(FadeOut(S.rings, { runTime: 0.4 })); S.rings = []; }
+    await ctx.play(view(ctx, lineBox(ctx), { bottom: defH(ctx) }, false, { runTime: 1 }));
+    for (const m of u) await ctx.play(Write(m, { runTime: 0.8 }));
+  });
+
+  // ================================================================== any-x: a point X that can be anywhere on the line
+  // X starts between A and B; the readout and the handle's color follow it every frame. Continue opens once X has been
+  // let go in all three places: the far side of A, between A and B, and beyond B.
+  const XRANGE = (ctx) => (ctx.narrow ? [-8.6, 6.4] : [-8.2, 8.2]);
+  const XSTART = -2.5;
+  const XSAYS = {
+    before: 'X‑A‑B: X is not on ray AB', A: 'X is at A, the endpoint: on ray AB', between: 'A‑X‑B: X is on ray AB',
+    B: 'X is at B: on ray AB', beyond: 'A‑B‑X: X is on ray AB',
+  };
+  beat('any-x', {
+    learn: 'Now a point X that can be anywhere on the line. Drag the dot X to the far side of A, between A and B, and beyond B.',
+    teach: 'Drag the dot X to three places.',
+    ask: 'Where on the line can X be and still be on ray AB?',
+    answer: 'At A, at B, between A and B (A‑X‑B) or beyond B (A‑B‑X). On the far side of A (X‑A‑B) it is not on the ray.',
+  }, async (ctx) => {
+    tints(ctx, TT.ab);
+    ctx.say();
+    const ui = ctx.uiScale, [lo, hi] = XRANGE(ctx);
+    const st = (S.x = { x: XSTART, seen: new Set() });
+    const where = () => RAYS.place(st.x, PTS.A[0], PTS.B[0], 0.12);
+    // the betweenness notes under the points give way to X's name, which rides under the line; the tapped point's ring and
+    // mark have done their job, so they go too
+    const old = [...(S.under || []), S.frame, S.check].filter(hasKid);
+    S.dyn = S.dyn.filter((m) => !old.includes(m)); S.under = null;
+    if (old.length) await ctx.play(FadeOut(old, { runTime: 0.4 }));
+    const name = FIG.tag(ctx, () => [st.x, 0], 'X', { dy: 28 });
+    const read = T(XSAYS[where()], [centerX(ctx), topY(ctx, 4)], { size: ctx.narrow ? 16 : 20, color: K.ab });
+    const count = () => `places tried: ${st.seen.size} of 3`;
+    const counter = T(count(), [centerX(ctx), topY(ctx, 4) + (ctx.narrow ? 28 : 32) * ui], { size: ctx.narrow ? 14 : 16, color: K.muted });
+    // a place counts where the learner lets go of X (a drag from between A and B to beyond B counts only beyond B)
+    let told = false;
+    const place = () => {
+      const k = where();
+      if (k === 'before' || k === 'between' || k === 'beyond') st.seen.add(k);
+      counter.setContent(count());
+      if (!told && st.seen.size >= 3) {
+        told = true;
+        try { ctx.say('Between A and B, or beyond B, X is on the ray. On the far side of A it is not: there A is between X and B.', 'On the ray: A‑X‑B or A‑B‑X. Off it: X‑A‑B.'); } catch (e) { /* the beat changed */ }
+      }
+      ctx.poke();
+    };
+    const w = (S.drag = W.dragPoint(ctx.scene, [st.x, 0], { bounds: [lo, 0, hi, 0], label: 'The dot X: drag it along the line', onRelease: () => place() }));
+    S.xMobs = [name, read, counter, ...w.mobs];
+    dyn(S.xMobs);
+    const paint = () => {
+      const k = where(), on = RAYS.onRay(k);
+      read.setContent(XSAYS[k]);
+      read.color = on ? K.ab : K.muted;
+      w.mobs[1].style.fill = on ? K.ab : K.text;
+    };
+    paint();
+    await ctx.play(AnimGroup([Write(name, { runTime: 0.5 }), Write(read, { runTime: 0.8 }), FadeIn(counter, { runTime: 0.6 }), Indicate(w.mobs[1], { scale: 1.6, runTime: 0.8 })]));
+    w.on((v) => {
+      st.x = v[0];
+      paint();
+      ctx.scene.requestRender();
+      ctx.poke();
+    });
+    if (ctx.rebuilding) { w.lock(); return; }
+    await ctx.explore({ done: () => st.seen.size >= 3, progress: () => st.seen.size });
+    w.lock();
+    // one press does it all: leaving the explore moves straight on to the next beat
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  });
+
+  // ================================================================== definition
+  beat('definition', {
+    learn: 'The definition of a ray: ray AB is A, B, and every point X with A‑X‑B or A‑B‑X, just as you saw. P fits neither.',
+    teach: 'The definition of a ray.',
+    ask: 'Which points make up ray AB?',
+    answer: 'A, B, every point X with A‑X‑B (between A and B) and every point X with A‑B‑X (beyond B).',
+  }, async (ctx) => {
+    tints(ctx, TT.ab);
+    ctx.say();
+    // the drag is over: X, its readout and the handle give way to the definition
+    if (S.drag) S.drag.lock();
+    if (S.xMobs) { const gone = S.xMobs.filter(hasKid); S.dyn = S.dyn.filter((m) => !S.xMobs.includes(m)); S.xMobs = null; S.drag = null; if (gone.length) await ctx.play(FadeOut(gone, { runTime: 0.5 })); }
+    const ui = ctx.uiScale;
+    const base = ctx.size.h - ctx.insets.bottom - defH(ctx);
+    const def = T('ray AB: A, B, and every point X with A‑X‑B or A‑B‑X', [centerX(ctx), base + 6 * ui], { valign: 'top', width: stageW(ctx), size: ctx.narrow ? 16 : 18 });
+    dyn(def);
+    await ctx.play(Write(def, { runTime: 2 }));
+    await ctx.play(AnimGroup([Indicate(S.D.Q, { scale: 1.8, runTime: 0.8 }), Indicate(S.D.R, { scale: 1.8, runTime: 0.8 })]));
+  });
+
+  // ================================================================== symbol
+  beat('symbol', {
+    learn: 'We write ray AB as $\\overrightarrow{AB}$, endpoint first. The arrow only says “ray”: it points right even when the ray runs left.',
+    teach: 'The symbol for ray AB: endpoint first.',
+    ask: 'Why does the endpoint come first in the name of a ray?',
+    answer: 'The name has to say where the ray starts. The second letter is any other point on it, which shows the direction. The arrow over the letters only says “ray” and always points right.',
+  }, async (ctx) => {
+    tints(ctx, TT.ab);
+    ctx.say();
+    const ui = ctx.uiScale;
+    const base = ctx.size.h - ctx.insets.bottom - defH(ctx);
+    const sym = M('\\overrightarrow{AB}', [centerX(ctx), base + (ctx.narrow ? 60 : 38) * ui], { valign: 'top', size: 34, color: K.ab });
+    dyn(sym);
+    await ctx.play(AnimGroup([Write(sym, { runTime: 1.2 }), Indicate(S.D.A, { scale: 2, runTime: 1 })]));
+  });
+
+  // ================================================================== ba
+  const SAME = [{ id: 'same', text: 'The same ray' }, { id: 'different', text: 'Different rays' }];
+  const ABBA = (right) => `${tc(K.ab, '\\overrightarrow{AB}')}\\ ${right ? '=' : tc(K.muted, '\\overset{?}{=}')}\\ ${right ? tc(K.ba, '\\overrightarrow{BA}') : '\\overrightarrow{BA}'}`;
+  beat('ba', {
+    learn: 'Swap the letters: ray BA starts at B. Is ray AB = ray BA (“=” means the same ray)? Tap one of the two answers, then the arrow.',
+    teach: 'Tap same or different, then the arrow.',
+    ask: 'Are ray AB and ray BA the same? Name a point on one but not the other.',
+    answer: 'No. P is on ray BA but not ray AB; R is on ray AB but not ray BA.',
+  }, async (ctx) => {
+    // BA is white until its pink ray is drawn, so only AB is tinted in the question
+    tints(ctx, TT.ab);
+    ctx.say();
+    const ui = ctx.uiScale;
+    const w = (S.opts = options(ctx, SAME.map((m) => Object.assign({}, m)), { markWrong: true }));
+    const ins = { bottom: w.inset().bottom, top: 46 * ui };
+    S.eq = M(ABBA(false), [centerX(ctx), topY(ctx, 12)], { size: ctx.narrow ? 24 : 28 });
+    await ctx.play(AnimGroup([FadeOut([...S.dyn.splice(0).filter(hasKid), S.rings].flat().filter(hasKid), { runTime: 0.6 }), view(ctx, lineBox(ctx), ins, false, { runTime: 1 })]));
+    await ctx.play(AnimGroup([Write(S.eq, { runTime: 1.2 }), w.show()]));
+    const g = await ctx.ask(w, { default: 'different' });
+    ctx.tint(TT.ba);
+    ctx.say(g === 'different' ? 'Different, so we write ≠ (“is not the same as”). Ray BA starts at B and runs left, through A and P. P is on it; R isn’t.'
+      : 'Not the same, so we write ≠ (“is not the same as”). Both hold A and B, but ray BA runs left forever, through P.', 'Ray AB and ray BA.');
+    await ctx.play(w.reveal('different'));
+    S.rayBA = FIG.ray(ctx.scene, PTS.B, 180, { color: K.ba, width: 3.5, z: 9, off: () => S.off.v });
+    await ctx.play(AnimGroup([Create(S.rayBA.line, { runTime: 1.4 }), tween(S.off, { v: 2.6 }, { runTime: 1.2 })]));
+    // the question mark lifts off and the equals sign is struck through; BA takes the pink of its ray
+    const ne = M(ABBA(true).replace('=', '\\ne'), [centerX(ctx), topY(ctx, 12)], { size: ctx.narrow ? 24 : 28 });
+    await ctx.play(AnimGroup([FadeIn(S.rayBA.head, { runTime: 0.5 }), Transform(S.D.P, { fill: K.ba }, { runTime: 0.8 }), TransformMatchingTex(S.eq, ne, { runTime: 1.2 })]));
+    S.eq = ne;
+    await ctx.play(Indicate(ne, { scale: 1.15, runTime: 0.8 }));
+  });
+
+  // ================================================================== two-beams
+  // on a phone the box reaches further left, so the Earth clears the back arrow
+  const NEARA = (ctx) => (ctx.narrow ? [-7.2, -1.6, 4.6, 2.8] : [-6.4, -2, 1.6, 2.9]);
+  beat('two-beams', {
+    learn: 'Back to the laser: two beams leave A. The gold one is ray AB, but the white one stops at the mirror C. How could it be a ray too?',
+    teach: 'Could the white beam be a ray too?',
+    ask: 'Two beams leave the laser. Which is a ray, and which is not? What would make the other one a ray?',
+    answer: 'The gold beam is ray AB. The white beam stops at the mirror, so it is segment AC. If it went on past C forever, it would be a ray too.',
+  }, async (ctx) => {
+    tints(ctx, TT.ab);
+    await wipe(ctx);
+    ctx.say();
+    await moonScene(ctx);
+    S.seg = Line(A, C, { stroke: K.text, width: 3, z: 12 });
+    // ray AC goes on past the mirror, dashed: the dashes mark the imagined part
+    S.acFar = FIG.ray(ctx.scene, C, 0, { color: K.text, width: 2, z: 8, dash: '7 6' });
+    S.ab = FIG.ray(ctx.scene, A, TAN.deg, { color: K.ab, width: 3, z: 11 });
+    S.dB = FIG.dot(TAN.point, { color: K.ab });
+    S.nB = FIG.tag(ctx, TAN.point, 'B', { dy: -22, dx: -8, color: K.ab });
+    await ctx.play(AnimGroup([Create(S.seg, { runTime: 0.8 }), Create(S.ab.line, { runTime: 1.2 })]));
+    await ctx.play(AnimGroup([FadeIn(S.ab.head, { runTime: 0.4 }), FadeIn(S.dB, { runTime: 0.4 }), Write(S.nB, { runTime: 0.4 })]));
+    // the pause: the white beam ends at the mirror
+    await ctx.play(AnimGroup([Indicate(S.dC, { scale: 2, runTime: 0.9 }), ShowPassingFlash(S.seg, { color: K.text, runTime: 1 })]));
+  });
+
+  // ================================================================== extend: the white beam goes on past C
+  beat('extend', {
+    learn: 'Imagine the beam going on through the mirror, past C, forever: the dashes mark the imagined part. Now it is ray AC.',
+    teach: 'Run the white beam on past C: ray AC.',
+    ask: 'Name the two rays that start at the laser.',
+    answer: 'Ray AB, the beam that misses the Moon, and ray AC, the beam to the mirror imagined as going on past C.',
+  }, async (ctx) => {
+    tints(ctx, TT.ab);
+    ctx.say();
+    await ctx.play(Create(S.acFar.line, { runTime: 1.4 }));
+    await ctx.play(FadeIn(S.acFar.head, { runTime: 0.4 }));
+    await ctx.play(AnimGroup([ShowPassingFlash(S.ab.line, { color: K.ab, runTime: 1.1 }), ShowPassingFlash(S.acFar.line, { color: K.text, runTime: 1.1 }), Indicate(S.dA, { scale: 1.8, runTime: 0.9 })]));
+  });
+
+  // ================================================================== angle
+  beat('angle', {
+    learn: 'An *angle* is two rays that share an endpoint. Rays AB and AC both start at A. The small arc marks their angle.',
+    teach: 'Two rays, one endpoint: an angle.',
+    ask: 'Why do the two beams form an angle?',
+    answer: 'They are two rays with the same endpoint, A, and that is what an angle is.',
+  }, async (ctx) => {
+    tints(ctx, TT.ab, TT.angle);
+    ctx.say();
+    const ui = ctx.uiScale;
+    // ease in on the laser; the Earth, Moon and note words fade (the last step redraws them)
+    await ctx.play(AnimGroup([view(ctx, NEARA(ctx), { top: 50 * ui }, false, { runTime: 2 }), FadeOut([S.wEarth, S.wMoon, S.note].filter(hasKid), { runTime: 1 })]));
+    // the wedge is thin, so on a laptop the arc sits well out from A, where it is long enough to see
+    S.arc1 = AN.arc(ctx.scene, A, C, TAN.point, { rpx: ctx.narrow ? 38 : 120, color: K.text, label: '', labelGap: ctx.narrow ? 6 : 14 });
+    await ctx.play(AnimGroup([S.arc1.show(), Indicate(S.dA, { scale: 1.8, runTime: 0.8 })]));
+    // on a phone the word sits nearer A, clear of the Moon's outline
+    S.wA = Text('angle', { at: along(A, TAN.deg / 2, ctx.narrow ? 3.4 : 4.3), size: ctx.narrow ? 16 : 20, color: K.word, z: 28 });
+    await ctx.play(Write(S.wA, { runTime: 0.7 }));
+  });
+
+  // ================================================================== parts
+  beat('parts', {
+    learn: 'The two rays are the angle’s *sides*. The endpoint they share, A, is its *vertex*, a word you met with the corners of a polygon.',
+    teach: 'The sides and the vertex.',
+    ask: 'What are the sides of the angle at the laser? What is its vertex?',
+    answer: 'The sides are rays AB and AC; the vertex is A, the laser.',
+  }, async (ctx) => {
+    tints(ctx, TT.parts);
+    ctx.say();
+    const ui = ctx.uiScale;
+    const word = (txt, p, o = {}) => Text(txt, Object.assign({ at: p, size: ctx.narrow ? 18 : 22, color: K.word, z: 28 }, o));
+    S.wS1 = word('side', along(A, TAN.deg, 2.8), { dy: -22 * ui });
+    S.wS2 = word('side', [ctx.narrow ? (A[0] + C[0]) / 2 : A[0] + 2.8, 0], { dy: 24 * ui }); // on a phone: mid-segment, so it never reads as "side C"
+    S.wV = word('vertex', A, { dx: (ctx.narrow ? -4 : 40) * ui, dy: (ctx.narrow ? 56 : 38) * ui }); // on a phone: straight under A, below the Earth
+    dyn(S.wV, S.wS1, S.wS2);
+    await ctx.play(AnimGroup([Write(S.wS1, { runTime: 0.7 }), ShowPassingFlash(S.ab.line, { color: K.ab, runTime: 1 })]));
+    await ctx.play(AnimGroup([Write(S.wS2, { runTime: 0.7 }), ShowPassingFlash(S.seg, { color: K.text, runTime: 1 })]));
+    await ctx.play(AnimGroup([Write(S.wV, { runTime: 0.7 }), Indicate(S.dA, { scale: 2, runTime: 0.9 })]));
+  });
+
+  // ================================================================== names
+  beat('names', {
+    learn: 'The sign ∠ means “angle”. Name it ∠BAC or ∠CAB: a point on each side, vertex in the middle. ∠ABC would put the vertex at B.',
+    teach: 'Naming an angle: the vertex in the middle.',
+    ask: 'Name the angle between the two beams with three letters, in two ways.',
+    answer: '∠BAC and ∠CAB: the vertex, A, is always the middle letter. Then tell one more example, with no figure at all: ∠TUB has its vertex at U, the middle letter, and its sides are rays UT and UB.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    S.names = row(ctx, ['\\angle BAC', '\\angle CAB', '\\angle A', '\\angle 1'], topY(ctx, 10));
+    dyn(S.names.labels);
+    await ctx.play(Write(S.names.labels[0], { runTime: 0.8 }));
+    // the other way round: B and C swap ends, and A stays in the middle (the letters fly from the first name). Extra labels
+    // donate glyphs in order, one pass each, so the first name is offered three times: B and C cross, out of order
+    const n0 = S.names.labels[0];
+    await ctx.play(TransformMatchingTex(M('\\angle CAB', [0, 0]), S.names.labels[1], { extra: [n0, n0, n0], runTime: 1.3 }));
+    await ctx.play(AnimGroup([Indicate(S.dA, { scale: 1.8, runTime: 0.8 }), ...S.names.labels.slice(0, 2).map((m) => Indicate(m, { scale: 1.12, runTime: 0.8 }))]));
+  });
+
+  // ================================================================== short-names
+  beat('short-names', {
+    learn: 'If A is the vertex of only one angle, ∠A can mean nothing else: call it ∠A. Or put a number in the angle: ∠1.',
+    teach: 'Shorter names: angle A and angle 1.',
+    ask: 'Name the angle between the two beams in four ways.',
+    answer: '∠BAC, ∠CAB, ∠A, ∠1.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    // the short name keeps only the vertex: the angle sign and A fly down from the name before it
+    await ctx.play(TransformMatchingTex(M('\\angle A', [0, 0]), S.names.labels[2], { extra: [S.names.labels[1]], runTime: 1.2 }));
+    // on a phone the wedge is too thin for a number near the vertex: the word "angle" has done its job, so it gives way
+    // and the 1 sits further out, where the wedge is tall enough to hold it
+    if (ctx.narrow) await ctx.play(FadeOut(S.wA, { runTime: 0.4 }));
+    S.arc1.set(ctx.narrow ? { label: '1', labelGap: 36 } : { label: '1' });
+    await ctx.play(Write(S.arc1.parts.label, { runTime: 0.5 }));
+    await ctx.play(Write(S.names.labels[3], { runTime: 0.8 }));
+  });
+
+  // ================================================================== urn-line
+  const YESNO = [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }];
+  const URNBOX = [-5.5, -1.5, 5.5, 2.5];
+  beat('urn-line', {
+    learn: 'New letters, new picture: R is between U and N (U‑R‑N). Two rays start at R: ray RU runs left, ray RN runs right.',
+    teach: 'U‑R‑N, and rays RU and RN.',
+    ask: 'Where do rays RU and RN start, and which way does each run?',
+    answer: 'Both start at R. Ray RU runs through U, to the left; ray RN runs through N, to the right.',
+  }, async (ctx) => {
+    tints(ctx);
+    await wipe(ctx);
+    ctx.say();
+    view(ctx, URNBOX, { top: 40 * ctx.uiScale }, true);
+    S.fan = AN.fan(ctx.scene, { at: [0, 0], name: 'R', nameDeg: 270, len: 5, rays: [{ id: 'u', deg: 180, name: 'U', at: 4 }, { id: 'n', deg: 0, name: 'N', at: 4 }] });
+    S.dR = FIG.dot([0, 0]);
+    const rl = (txt, x) => Text(txt, { at: [x, 0], dy: -28 * ctx.uiScale, size: ctx.narrow ? 15 : 18, color: K.text, z: 28 });
+    S.rlU = rl('ray RU', ctx.narrow ? -2.3 : -2.2); S.rlN = rl('ray RN', ctx.narrow ? 2.3 : 2.2);
+    await ctx.play(AnimGroup([FadeIn(S.dR, { runTime: 0.4 }), S.fan.show()]));
+    await ctx.play(Indicate(S.dR, { scale: 1.8, runTime: 0.8 }));
+    await ctx.play(AnimGroup([Write(S.rlU, { runTime: 0.7 }), ShowPassingFlash(S.fan.ray('u').mobs[0], { color: K.word, runTime: 1 })]));
+    await ctx.play(AnimGroup([Write(S.rlN, { runTime: 0.7 }), ShowPassingFlash(S.fan.ray('n').mobs[0], { color: K.word, runTime: 1 })]));
+  });
+
+  // ================================================================== urn
+  beat('urn', {
+    learn: 'Do rays RU and RN form an angle? Think of the definition, then tap Yes or No below, then the arrow.',
+    teach: 'Tap Yes or No: is this an angle?',
+    ask: 'Do rays RU and RN form an angle? Use the definition.',
+    answer: 'Yes. An angle is any two rays that share an endpoint, and RU and RN both start at R. Their angle is a straight angle, measured in the next lesson.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    const ui = ctx.uiScale;
+    const w = (S.opts = options(ctx, YESNO.map((m) => Object.assign({}, m)), { markWrong: true }));
+    const ins = { bottom: w.inset().bottom, top: 40 * ui };
+    await ctx.play(AnimGroup([view(ctx, URNBOX, ins, false, { runTime: 0.8 }), w.show()]));
+    const g = await ctx.ask(w, { default: 'yes' });
+    ctx.say(g === 'yes' ? 'Yes. They’re two rays with the same endpoint, R, so by our definition they form an angle, a flat one.'
+      : 'They do. It looks like a line, not a corner, but they are two rays with one endpoint: by our definition, an angle.', 'Two rays from R make an angle too.');
+    await ctx.play(w.reveal('yes'));
+    S.def = T('an angle: two rays with the same endpoint', [centerX(ctx), topY(ctx, 4)], { size: ctx.narrow ? 15 : 17, width: stageW(ctx) });
+    await ctx.play(AnimGroup([Write(S.def, { runTime: 1.6 }), Indicate(S.dR, { scale: 2, runTime: 1 })]));
+  });
+
+  // ================================================================== straight: the flat angle gets its name
+  beat('straight', {
+    learn: 'Every angle so far looked like a corner. This flat one is a *straight angle*. Our definition allows it; Euclid’s quote did not.',
+    teach: 'The flat angle at R: a straight angle.',
+    ask: 'What is this flat angle called, and does it fit the definition?',
+    answer: 'A straight angle. It fits: two rays with the same endpoint, R. (Euclid’s wording, two lines not in a straight line, would leave it out.)',
+  }, async (ctx) => {
+    tints(ctx, TT.straight);
+    ctx.say();
+    S.arc = AN.arc(ctx.scene, [0, 0], [1, 0], [-1, 0], { dir: 'ccw', rpx: ctx.narrow ? 28 : 46, color: K.text, label: '' });
+    S.sword = Text('straight angle', { at: [0, 0], dy: -((ctx.narrow ? 28 : 46) + 24) * ctx.uiScale, size: ctx.narrow ? 16 : 20, color: K.word, z: 28 });
+    await ctx.play(AnimGroup([S.arc.show(), ...(S.opts ? [S.opts.hide()] : [])]));
+    S.opts = null;
+    await ctx.play(AnimGroup([S.arc.flash(), Write(S.sword, { runTime: 0.8 })]));
+  });
+
+  // ================================================================== opposite
+  beat('opposite', {
+    learn: 'Rays RU and RN are *opposite rays*: same endpoint R, opposite directions, because R is between U and N.',
+    teach: 'Opposite rays.',
+    ask: 'When are rays RU and RN opposite rays?',
+    answer: 'When U‑R‑N: R is between U and N. In general, two rays AB and AC are opposite exactly when B‑A‑C.',
+  }, async (ctx) => {
+    tints(ctx, TT.opp);
+    ctx.say();
+    const ui = ctx.uiScale;
+    S.opp = Text('opposite rays', { at: [0, 0], dy: 56 * ui, size: ctx.narrow ? 18 : 22, color: K.word, z: 28 });
+    await ctx.play(AnimGroup([FadeOut(S.sword, { runTime: 0.5 }), Write(S.opp, { runTime: 0.9 })]));
+    await ctx.play(AnimGroup([ShowPassingFlash(S.fan.ray('u').mobs[0], { color: K.word, runTime: 1 }), ShowPassingFlash(S.fan.ray('n').mobs[0], { color: K.word, runTime: 1 })]));
+  });
+
+  // ================================================================== crossing
+  const CROSSBOX = [-5, -5, 5, 5];
+  const WEDGES = { TAE: ['t', 'e'], EAR: ['e', 'r'], RAC: ['r', 'c'] };
+  const flashRays = (ids, color, runTime = 1) => AnimGroup(ids.map((id) => ShowPassingFlash(S.fan.ray(id).mobs[0], { color, runTime })));
+  beat('crossing', {
+    learn: 'New letters again: two lines, line CE and line RT (each named by two of its points), cross at the point A.',
+    teach: 'Lines CE and RT cross at A.',
+    ask: 'Where do the two lines cross, and what are they called?',
+    answer: 'They cross at A. One is line CE, the other line RT: each is named by two of its points.',
+  }, async (ctx) => {
+    tints(ctx);
+    await wipe(ctx);
+    ctx.say();
+    view(ctx, CROSSBOX, null, true);
+    S.fan = FIG.crossing(ctx.scene);
+    await ctx.play(S.fan.show());
+    // the fan keeps its vertex name close to the crossing, inside the arcs drawn later: swap it for a tag inside the EAR
+    // wedge (heading 300 deg), clear of point E's letter and of the arcs, and mark the crossing with a dot
+    const vName = S.fan.mobs[S.fan.mobs.length - 1];
+    S.tA = FIG.tag(ctx, [0, 0], 'A', { dx: 58 * Math.cos(300 * Math.PI / 180), dy: -58 * Math.sin(300 * Math.PI / 180) });
+    S.dA2 = FIG.dot([0, 0]);
+    await ctx.play(AnimGroup([FadeOut(vName, { runTime: 0.4 }), FadeIn(S.tA, { runTime: 0.4 }), FadeIn(S.dA2, { runTime: 0.4 }), Indicate(S.dA2, { scale: 1.8, runTime: 0.8 })]));
+  });
+
+  beat('crossing-rays', {
+    learn: 'Four rays run out from A. C‑A‑E puts A between C and E, so rays AC and AE are opposite rays. So are AT and AR (T‑A‑R).',
+    teach: 'Four rays from A: two pairs of opposite rays.',
+    ask: 'Name the two pairs of opposite rays at A.',
+    answer: 'AC and AE (C‑A‑E), and AT and AR (T‑A‑R).',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    await ctx.play(flashRays(['c', 'e'], K.text));
+    await ctx.play(flashRays(['t', 'r'], K.text));
+  });
+
+  // ================================================================== cat
+  beat('cat', {
+    learn: 'Which gray angle beside ∠CAT (teal) has outer sides that make one straight line with it? Tap its gray arc, then the arrow.',
+    teach: 'Tap a gray angle by CAT, then the arrow.',
+    ask: 'Which angles sit next to ∠CAT so that their outer sides make one straight line? Name one.',
+    answer: '∠TAE (common side AT; AC and AE are opposite rays) or ∠RAC (common side AC; AT and AR are opposite rays).',
+  }, async (ctx) => {
+    tints(ctx, TT.cat);
+    ctx.say();
+    const fan = S.fan;
+    const arcR = ctx.narrow ? 38 : 46;
+    S.arcs = { CAT: fan.arc('c', 't', { rpx: arcR, color: K.cat, label: '' }) };
+    for (const id of Object.keys(WEDGES)) S.arcs[id] = fan.arc(WEDGES[id][0], WEDGES[id][1], { rpx: arcR, color: K.muted, width: 2, label: '' });
+    await ctx.play(LaggedStart(Object.values(S.arcs).map((m) => m.show()), { lagRatio: 0.3 }));
+    const w = (S.pick = W.choice(ctx.scene, Object.keys(WEDGES).map((id) => ({ id, mob: S.arcs[id], hit: fan.sector(WEDGES[id][0], WEDGES[id][1]), label: `Angle ${id.split('').join('')}` }))));
+    const g = await ctx.ask(w, { default: 'TAE' });
+    // TAE and RAC turn periwinkle with their arcs below, so the caption names them in periwinkle
+    ctx.tint(TT.tae);
+    const sideOf = { TAE: ['t', 'c', 'e'], RAC: ['c', 't', 'r'] };
+    const first = g === 'RAC' ? 'RAC' : 'TAE', second = first === 'TAE' ? 'RAC' : 'TAE';
+    ctx.say(g === 'TAE' ? 'Yes. They share side AT, and their other sides, AC and AE, are opposite rays: together they make line CE.'
+      : g === 'RAC' ? 'Yes. They share side AC, and their other sides, AT and AR, are opposite rays: together they make line RT.'
+        : '∠EAR is across from ∠CAT and shares no side. ∠TAE shares side AT, and AC, AE are opposite rays: they make a line.', 'Two angles that pair with angle CAT.');
+    // the learner's pick stays on screen as a thin yellow arc just inside its wedge's arc, which goes back to gray, so the
+    // periwinkle answer and the blue frames (further out) never paint over the guess
+    const guess = fan.arc(...WEDGES[g], { rpx: arcR - 8, color: K.guess, width: 2, label: '' });
+    S.frames = [guess];
+    await ctx.play(AnimGroup([Transform(S.arcs[g], { stroke: K.muted, width: 2 }, { runTime: 0.4 }), guess.show({ runTime: 0.5 })]));
+    const light = async (id) => {
+      const [side, o1, o2] = sideOf[id];
+      await ctx.play(AnimGroup([Transform(S.arcs[id], { stroke: K.tae, width: 2.5 }, { runTime: 0.6 }), flashRays([side], K.tae)]));
+      await ctx.play(flashRays([o1, o2], K.tae));
+      const fr = fan.arc(WEDGES[id][0], WEDGES[id][1], { rpx: arcR + 16, color: K.truth, label: '' });
+      S.frames.push(fr);
+      await ctx.play(fr.show());
+    };
+    await light(first);
+    S.check = W.mark(fan.sectorPoint(...WEDGES[g], 0.62), g !== 'EAR', { dx: 0 }); await ctx.play(Create(S.check, { runTime: 0.5 }));
+    await light(second);
+  });
+
+  // ================================================================== linear
+  beat('linear', {
+    learn: 'Two angles with a common side, whose other sides are opposite rays, are a *linear pair*. “Linear”: the outer sides make a line.',
+    teach: 'A linear pair.',
+    ask: 'Name both angles that form a linear pair with ∠CAT.',
+    answer: '∠TAE and ∠RAC: each shares a side with ∠CAT, and the two sides not shared point opposite ways.',
+  }, async (ctx) => {
+    tints(ctx, TT.cat, TT.tae, TT.lin);
+    ctx.say();
+    S.words = Text('linear pair', { space: 'hud', at: [centerX(ctx), topY(ctx, 6)], size: ctx.narrow ? 20 : 24, color: K.word, z: 30 });
+    await ctx.play(Write(S.words, { runTime: 0.8 }));
+    await ctx.play(AnimGroup([S.arcs.CAT.flash(), S.arcs.TAE.flash()]));
+    await ctx.play(AnimGroup([S.arcs.CAT.flash(), S.arcs.RAC.flash()]));
+  });
+
+  // ================================================================== ear
+  beat('ear', {
+    learn: 'Now ∠EAR, across from ∠CAT. Its side AE is opposite to AC, and its side AR is opposite to AT.',
+    teach: 'Angle EAR, across from angle CAT.',
+    ask: 'Which side of ∠CAT is each side of ∠EAR opposite to?',
+    answer: 'AE is opposite AC, and AR is opposite AT.',
+  }, async (ctx) => {
+    tints(ctx, TT.cat, TT.ear);
+    ctx.say();
+    await ctx.play(AnimGroup([FadeOut([S.words, S.check, ...S.frames].filter(hasKid), { runTime: 0.5 }), Transform(S.arcs.EAR, { stroke: K.cat, width: 2.5 }, { runTime: 0.8 })]));
+    await ctx.play(flashRays(['c', 'e'], K.cat));
+    await ctx.play(flashRays(['t', 'r'], K.cat));
+  });
+
+  // ================================================================== vertical
+  beat('vertical', {
+    learn: 'Such angles are *vertical angles* (from vertex, not up and down): each side of one points exactly opposite a side of the other.',
+    teach: 'Vertical angles.',
+    ask: 'Are ∠CAT and ∠EAR vertical angles? Use the definition.',
+    answer: 'Yes: AC is opposite AE, and AT is opposite AR. So each side of ∠CAT has its opposite ray among the sides of ∠EAR.',
+  }, async (ctx) => {
+    tints(ctx, TT.cat, TT.ear, TT.vert);
+    ctx.say();
+    S.vert = Text('vertical angles', { space: 'hud', at: [centerX(ctx), topY(ctx, 6)], size: ctx.narrow ? 20 : 24, color: K.word, z: 30 });
+    await ctx.play(Write(S.vert, { runTime: 0.9 }));
+    await ctx.play(AnimGroup([S.arcs.CAT.flash(), S.arcs.EAR.flash()]));
+  });
+
+  // ================================================================== vertical-two
+  beat('vertical-two', {
+    learn: '∠TAE and ∠RAC are vertical angles too: side AT is opposite AR, and side AE is opposite AC.',
+    teach: 'The second pair: angles TAE and RAC.',
+    ask: 'Why are ∠TAE and ∠RAC vertical angles?',
+    answer: 'AT and AR are opposite rays, and so are AE and AC: each side of one angle is the opposite ray of a side of the other.',
+  }, async (ctx) => {
+    tints(ctx, TT.tae);
+    ctx.say();
+    await ctx.play(AnimGroup([S.arcs.TAE.flash(), S.arcs.RAC.flash()]));
+    await ctx.play(flashRays(['t', 'r'], K.tae));
+    await ctx.play(flashRays(['e', 'c'], K.tae));
+  });
+
+  // ================================================================== your-turn
+  const COUNT = [{ id: 'n2', text: '2' }, { id: 'n4', text: '4' }, { id: 'n6', text: '6' }, { id: 'n8', text: '8' }];
+  beat('your-turn', {
+    learn: 'Your turn: four rays run out from A. By our definition, how many angles do they make? Tap 2, 4, 6 or 8, then the arrow.',
+    teach: 'Tap 2, 4, 6 or 8: how many angles?',
+    ask: 'How many angles do the four rays at A determine? Name them.',
+    answer: 'Six: ∠CAT, ∠TAE, ∠EAR, ∠RAC, and the straight angles ∠CAE and ∠TAR. Each pair of the 4 rays makes one angle: 4 × 3 ÷ 2 = 6.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    const ui = ctx.uiScale;
+    const w = (S.opts = options(ctx, COUNT.map((m) => Object.assign({}, m)), { markWrong: true }));
+    // the six names come with the arc numbers they belong to; the row is measured now so the picture leaves room for it
+    const NAMES = ['CAT', 'TAE', 'EAR', 'RAC', 'CAE', 'TAR'];
+    const list = row(ctx, NAMES.map((nm, k) => `${k + 1}{:}\\ \\angle ${nm}`), topY(ctx, 10), { size: ctx.narrow ? 16 : 20, gap: ctx.narrow ? 16 : 22 });
+    const gone = [S.vert, S.check].filter(hasKid);
+    await ctx.play(AnimGroup([FadeOut(gone, { runTime: 0.6 }), ...[...Object.values(S.arcs), ...S.frames].map((m) => m.hide()), view(ctx, CROSSBOX, { bottom: w.inset().bottom, top: Math.ceil(list.height + 36 * ui) }, false, { runTime: 1.2 })]));
+    await ctx.play(AnimGroup([LaggedStart(['c', 'e', 't', 'r'].map((id) => ShowPassingFlash(S.fan.ray(id).mobs[0], { color: K.text, runTime: 1 })), { lagRatio: 0.2 }), w.show()]));
+    const g = await ctx.ask(w, { default: 'n6' });
+    ctx.say(g === 'n6' ? 'Six. Every pair of rays is one angle: C with T, E, R; T with E, R; E with R. ∠TAC is just ∠CAT again.'
+      : g === 'n4' ? 'Four is what you see as corners. But opposite rays make angles too: ∠CAE and ∠TAR. Every pair counts: six.'
+        : g === 'n8' ? 'Eight counts the straight angles twice. A pair of rays makes one angle, so ∠CAE and ∠EAC are the same one. Six.'
+          : 'Every pair of the four rays makes an angle: the four corners, plus the straight angles ∠CAE and ∠TAR. Six.', 'Every pair of rays at A.');
+    const fan = S.fan;
+    // the vertex letter moves from the EAR wedge, where half-circle 6 will pass, into the RAC wedge, which neither half-circle
+    // crosses, out past the corner number 4
+    const tagAt = (deg, r) => ({ dx: r * Math.cos(deg * Math.PI / 180) * ui, dy: -r * Math.sin(deg * Math.PI / 180) * ui });
+    await ctx.play(tween(S.tA, tagAt(228, ctx.narrow ? 62 : 70), { runTime: 0.6 }));
+    // the corners get small arcs close to A; the two half-circles run inside the point letters, 5 over the top and 6 round
+    // the right, each with room between them
+    const corners = [['c', 't'], ['t', 'e'], ['e', 'r'], ['r', 'c']];
+    S.nums = [];
+    for (let i = 0; i < 4; i++) {
+      const m = fan.arc(corners[i][0], corners[i][1], { rpx: 18, color: K.text, label: String(i + 1), labelColor: K.text, labelGap: 5, size: 15 });
+      S.nums.push(m);
+      await ctx.play(AnimGroup([m.show({ runTime: 0.5 }), Write(list.labels[i], { runTime: 0.6 })]));
+    }
+    const straight = [fan.arc('c', 'e', { dir: 'cw', rpx: 40, color: K.text, label: '5', labelColor: K.text, labelGap: 6, size: 16 }), fan.arc('t', 'r', { dir: 'cw', rpx: 54, color: K.text, label: '6', labelColor: K.text, labelGap: 6, size: 16 })];
+    for (let i = 0; i < 2; i++) { S.nums.push(straight[i]); await ctx.play(AnimGroup([straight[i].show({ runTime: 0.8 }), Write(list.labels[4 + i], { runTime: 0.6 })])); }
+    S.list = list.labels;
+    await ctx.play(w.reveal('n6'));
+  });
+
+  // ================================================================== resolve
+  beat('resolve', {
+    learn: 'Back at the laser. Rays AB and AC both start at A, so they form ∠BAC. Segment AC is just the part of ray AC up to the mirror.',
+    teach: 'Rays AB and AC make ∠BAC.',
+    ask: 'Which figures from this lesson does the laser scene show?',
+    answer: 'Ray AB (the beam that misses), ray AC (the beam to the mirror, imagined going on), and ∠BAC between them, with its vertex at the laser. Segment AC is the part of ray AC from A to the mirror.',
+  }, async (ctx) => {
+    tints(ctx, TT.ab);
+    await wipe(ctx);
+    ctx.say();
+    const ui = ctx.uiScale;
+    await moonScene(ctx);
+    S.seg = Line(A, C, { stroke: K.text, width: 3, z: 12 });
+    S.acFar = FIG.ray(ctx.scene, C, 0, { color: K.text, width: 2, z: 8, dash: '7 6' });
+    S.ab = FIG.ray(ctx.scene, A, TAN.deg, { color: K.ab, width: 3, z: 11 });
+    S.dB = FIG.dot(TAN.point, { color: K.ab });
+    S.nB = FIG.tag(ctx, TAN.point, 'B', { dy: -22, dx: -8, color: K.ab });
+    await ctx.play(AnimGroup([Create(S.seg, { runTime: 0.8 }), Create(S.ab.line, { runTime: 1.2 }), Create(S.acFar.line, { runTime: 1.2 })]));
+    S.arc1 = AN.arc(ctx.scene, A, C, TAN.point, { rpx: ctx.narrow ? 70 : 100, color: K.text, fill: 0.15, label: '' });
+    await ctx.play(AnimGroup([FadeIn(S.ab.head, { runTime: 0.4 }), FadeIn(S.acFar.head, { runTime: 0.4 }), FadeIn(S.dB, { runTime: 0.4 }), Write(S.nB, { runTime: 0.4 }), S.arc1.show()]));
+    const names = row(ctx, ['\\text{ray }AB', '\\text{ray }AC', '\\angle BAC'], topY(ctx, 10), { colors: [K.ab, K.text, K.text], size: ctx.narrow ? 17 : 22 });
+    await ctx.play(AnimGroup([view(ctx, moonBox(ctx), { top: Math.ceil(names.height + 30 * ui) }, false, { runTime: 0.8 })]));
+    await ctx.play(AnimGroup([Write(names.labels[0], { runTime: 0.9 }), ShowPassingFlash(S.ab.line, { color: K.ab, runTime: 1.2 })]));
+    await ctx.play(AnimGroup([Write(names.labels[1], { runTime: 0.9 }), ShowPassingFlash(S.seg, { color: K.text, runTime: 1 }), ShowPassingFlash(S.acFar.line, { color: K.text, runTime: 1.2 })]));
+    await ctx.play(AnimGroup([Write(names.labels[2], { runTime: 0.9 }), S.arc1.flash()]));
+  });
+
+  // ================================================================== takeaway
+  const KEEP = [
+    'A ray has one endpoint and goes on forever one way. Ray AB starts at A: the endpoint is named first.',
+    'An angle is two rays with the same endpoint, its vertex. The rays are its sides. In ∠BAC the vertex is the middle letter.',
+    'Opposite rays share an endpoint and point opposite ways, like rays RU and RN when R is between U and N. Together they form a straight angle.',
+    'A linear pair: two angles with a common side whose other sides are opposite rays.',
+    'Vertical angles: each side of one is the opposite ray of a side of the other.',
+  ];
+  beat('takeaway', {
+    learn: 'Five things to keep: what a ray is, what an angle is and how to name it, opposite rays, linear pairs and vertical angles.',
+    teach: 'What to keep from this lesson.',
+    ask: 'What is a ray, and what is an angle?',
+    answer: 'A ray AB is A, B and every point X with A‑X‑B or A‑B‑X: one endpoint, A, and no end. An angle is two rays that share an endpoint.',
+  }, async (ctx) => {
+    tints(ctx);
+    await wipe(ctx, 0.8);
+    ctx.say();
+    const i = ctx.insets, n = ctx.narrow, ui = ctx.uiScale;
+    // on a laptop the list is a centered column, not the full width, so the lines stay short enough to read
+    const avail = ctx.size.w - i.left - i.right, width = n ? avail - 16 * ui : Math.min(avail - 80 * ui, 700 * ui);
+    const left = n ? i.left + 8 * ui : i.left + (avail - width) / 2;
+    const numW = (n ? 26 : 36) * ui, size = n ? 15 : 18, lh = size * ui * 1.25;
+    const textW = width - numW;
+    // lines per item, by measuring the words in the page's font, so the rows stack without touching
+    const meas = document.createElement('canvas').getContext('2d');
+    meas.font = `${size * ui}px ${getComputedStyle(document.documentElement).getPropertyValue('--text-serif').trim() || getComputedStyle(document.body).fontFamily}`;
+    const linesOf = (s) => {
+      let lines = 1, cur = '';
+      for (const w of s.split(' ')) {
+        const t = cur ? `${cur} ${w}` : w;
+        if (meas.measureText(t).width > textW * 0.97 && cur) { lines++; cur = w; } else cur = t;
+      }
+      return lines;
+    };
+    const hs = KEEP.map((s) => linesOf(s) * lh), gap = (n ? 14 : 12) * ui;
+    const total = hs.reduce((a, b) => a + b, 0) + gap * (KEEP.length - 1);
+    let y = Math.max(i.top + 10 * ui, (i.top + ctx.size.h - i.bottom) / 2 - total / 2);
+    const rows = KEEP.map((s, k) => {
+      const r = [
+        T(`${k + 1}`, [left, y], { align: 'left', valign: 'top', size: size + 2, color: K.word }),
+        Text(s, { space: 'hud', at: [left + numW, y], align: 'left', valign: 'top', width: textW, size, color: K.text, z: 30 }),
+      ];
+      y += hs[k] + gap;
+      return r;
+    });
+    S.keep = rows.flat();
+    await ctx.play(LaggedStart(rows.map((r) => AnimGroup([FadeIn(r[0], { runTime: 0.5 }), Write(r[1], { runTime: 1.0 })])), { lagRatio: 0.6 }));
+  });
+
+  // ================================================================== teaser
+  beat('teaser', {
+    learn: 'Next: how big is an angle? Over 4,000 years ago the Babylonians split a full turn, once around, into 360 equal parts.',
+    teach: 'Next: The Protractor Postulate.',
+    ask: 'Why might a full turn have been split into 360 parts?',
+    answer: 'Open for discussion (360 divides evenly by many numbers, and it is close to the number of days in a year). The next lesson measures angles in these degrees.',
+  }, async (ctx) => {
+    tints(ctx);
+    await wipe(ctx);
+    ctx.say();
+    const ui = ctx.uiScale;
+    view(ctx, [-4.4, -4.4, 4.4, 4.4], { top: 60 * ui }, true);
+    const rays = Array.from({ length: 36 }, (_, k) => Line([0, 0], AN.polar([0, 0], 4, k * 10), { stroke: K.muted, width: 1.6, z: 5 }));
+    const n360 = M('360', [centerX(ctx), topY(ctx, 20)], { size: ctx.narrow ? 40 : 48 });
+    await ctx.play(LaggedStart(rays.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.14 }));
+    await ctx.play(Write(n360, { runTime: 1 }));
+  });
+
+  root.LESSON = { title: 'Rays and Angles', beats, tint: [] };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the laser scene from the lesson's
+// opening and its resolve beat, 25 px to a lesson unit: the Earth and the Moon, the laser A and the mirror C; a pulse runs
+// the white beam AC; the gold beam swings past the Moon's top edge at B and runs on as ray AB; the white beam is imagined
+// on past the mirror (dashed) as ray AC; the arc at A marks the angle the two rays make. "ray AB", "ray AC" and "angle"
+// fly into the key. The strip is the lesson's three figures by their endpoints: segment, ray, line.
+(function () {
+  const W = '#FFFFFF', GRAY = '#888888', GOLD = '#F0AC5F', LAV = '#C08CE8';
+  const px = ([u, v]) => [250 + 25 * u, 180 - 25 * v];
+  const f = (n) => Math.round(n * 10) / 10;
+  const A = px([-5, 0]), C = px([1, 0]);
+  // the gold beam: the tangent from A to the Moon's circle (center 3, radius 2), as in the lesson
+  const deg = Math.asin(2 / 8), dir = [Math.cos(deg), -Math.sin(deg)];
+  const B = [A[0] + 25 * Math.sqrt(60) * dir[0], A[1] + 25 * Math.sqrt(60) * dir[1]];
+  const tipAB = [452, A[1] + (452 - A[0]) / dir[0] * dir[1]], tipAC = [452, A[1]];
+  // a chevron arrowhead at a tip, pointing along d
+  const head = (t, d) => { const b = (a) => [t[0] - 13 * (d[0] * Math.cos(a) - d[1] * Math.sin(a)), t[1] - 13 * (d[0] * Math.sin(a) + d[1] * Math.cos(a))]; const p = b(0.5), q = b(-0.5); return `M${f(p[0])} ${f(p[1])} L${f(t[0])} ${f(t[1])} L${f(q[0])} ${f(q[1])}`; };
+  // the Earth's coastlines: the lesson's control points, smoothed the same way (Catmull-Rom)
+  const COAST = [
+    [[-8.1, 0.9], [-7.7, 1.25], [-7.2, 0.85], [-7.35, 0.3], [-7.9, 0.2]],
+    [[-6.5, -0.4], [-6.1, -0.9], [-6.4, -1.4], [-7.0, -1.25], [-7.1, -0.7]],
+    [[-6.7, 1.15], [-6.25, 1.4], [-6.05, 0.95]],
+  ];
+  const smooth = (pts, k = 6) => {
+    const n = pts.length, out = [];
+    for (let i = 0; i < n; i++) {
+      const p0 = pts[(i + n - 1) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+      for (let j = 0; j < k; j++) {
+        const t = j / k, t2 = t * t, t3 = t2 * t;
+        out.push(px([0, 1].map((a) => 0.5 * ((2 * p1[a]) + (-p0[a] + p2[a]) * t + (2 * p0[a] - 5 * p1[a] + 4 * p2[a] - p3[a]) * t2 + (-p0[a] + 3 * p1[a] - 3 * p2[a] + p3[a]) * t3))));
+      }
+    }
+    return 'M' + out.map((p) => `${f(p[0])} ${f(p[1])}`).join(' L') + ' Z';
+  };
+  const CRATERS = [[[3.7, 0.9], 0.35], [[2.2, -0.8], 0.45], [[3.9, -0.95], 0.25], [[2.7, 0.55], 0.2]];
+  const crater = ([c, r]) => { const p = px(c); return `<circle cx="${p[0]}" cy="${p[1]}" r="${25 * r}" stroke="${GRAY}" stroke-width="1.5" fill="none"/>`; };
+  // the angle at A: a filled wedge and its arc, radius 60
+  const R = 60, a0 = [A[0] + R, A[1]], a1 = [A[0] + R * dir[0], A[1] + R * dir[1]];
+  const arc = `M${f(a0[0])} ${f(a0[1])} A${R} ${R} 0 0 0 ${f(a1[0])} ${f(a1[1])}`;
+  const nw = (s) => `<span style="white-space:nowrap">${s}</span>`;
+  const lab = (x, y, color, body, o = '') => `<text x="${x}" y="${y}" fill="${color}" ${o}>${body}</text>`;
+  window.LESSON_SUMMARY = {
+    key: `${nw('An <span data-fly="angle"><span class="c-lav">angle</span></span>: two rays, one endpoint')}<br>${nw(`∠<i>BAC</i>: <span data-fly="ab"><span class="c-gold">ray <i>AB</i></span></span>`)} and ${nw(`<span data-fly="ac"><span class="c-white">ray <i>AC</i></span></span>,`)} ${nw('vertex <i>A</i>')}`,
+    keep: [
+      'A <span class="c-gold">ray</span> has one endpoint and goes on forever one way, like the beam that missed the Moon. Ray <span class="c-gold"><i>AB</i></span> is <i>A</i>, <i>B</i> and every point <i>X</i> with <i>A</i>-<i>X</i>-<i>B</i> or <i>A</i>-<i>B</i>-<i>X</i>; <i>P</i>, on the far side of <i>A</i>, is not on it. Ray <span class="c-gold"><i>AB</i></span> ≠ ray <span class="c-pink"><i>BA</i></span>.',
+      'An <span class="c-lav">angle</span> is two rays with the same endpoint: the rays are its <span class="c-lav">sides</span>, the endpoint its <span class="c-lav">vertex</span>. Name it with the vertex in the middle, ∠<i>BAC</i> or ∠<i>CAB</i>, or just ∠<i>A</i> when <i>A</i> is the vertex of only one angle.',
+      'Rays <i>RU</i> and <i>RN</i> are <span class="c-lav">opposite rays</span> when <i>R</i> is between <i>U</i> and <i>N</i>. They still make an angle, a flat one: a <span class="c-lav">straight angle</span>.',
+      'Where lines <i>CE</i> and <i>RT</i> cross at <i>A</i>, <span class="c-teal">∠<i>CAT</i></span> and <span class="c-peri">∠<i>TAE</i></span> are a <span class="c-lav">linear pair</span>: a common side, and outer sides that make a line. <span class="c-teal">∠<i>CAT</i></span> and <span class="c-teal">∠<i>EAR</i></span> are <span class="c-lav">vertical angles</span>. The four rays make 6 angles in all.',
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<g data-a="world"><circle cx="75" cy="180" r="50" stroke="${W}" stroke-width="2" fill="none"/>
+        ${COAST.map((c) => `<path d="${smooth(c)}" stroke="${GRAY}" stroke-width="1.5" fill="none"/>`).join('')}
+        <circle cx="325" cy="180" r="50" stroke="${W}" stroke-width="2" fill="none"/>${CRATERS.map(crater).join('')}
+        <path d="M272.5 176.3 H279.3 V183.7 H272.5 Z" stroke="${W}" stroke-width="2" fill="#000000"/>
+        <path d="M112.5 180 H${A[0]}" stroke="${W}" stroke-width="6" fill="none"/>
+        ${lab(75, 254, GRAY, 'Earth', 'text-anchor="middle" style="font-size:13px"')}${lab(325, 254, GRAY, 'Moon', 'text-anchor="middle" style="font-size:13px"')}</g>
+        <path data-a="wedge" d="M${A[0]} ${A[1]} L${arc.slice(1)} Z" fill="${W}" fill-opacity="0.15" stroke="none"/>
+        <path data-a="seg" pathLength="1" d="M${A[0]} ${A[1]} H${C[0]}" stroke="${W}" stroke-width="3" fill="none"/>
+        <g data-a="ext"><path d="M${C[0] + 5} ${A[1]} H${tipAC[0]}" stroke="${W}" stroke-width="2" stroke-dasharray="7 6" fill="none"/><path d="${head(tipAC, [1, 0])}" stroke="${W}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+        <path data-a="ab" pathLength="1" d="M${A[0]} ${A[1]} L${f(tipAB[0])} ${f(tipAB[1])}" stroke="${GOLD}" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <path data-a="abH" d="${head(tipAB, dir)}" stroke="${GOLD}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path data-a="arc" pathLength="1" d="${arc}" stroke="${W}" stroke-width="2" fill="none"/>
+        <circle data-a="pts" cx="${A[0]}" cy="${A[1]}" r="5" fill="${W}"/><circle data-a="pts" cx="${C[0]}" cy="${C[1]}" r="4.5" fill="${W}"/>
+        <g data-a="names">${lab(A[0] + 12, A[1] - 16, W, 'A', 'font-style="italic" style="font-size:17px"')}${lab(C[0] - 20, C[1] + 26, W, 'C', 'font-style="italic" style="font-size:17px"')}</g>
+        <g data-a="B"><circle cx="${f(B[0])}" cy="${f(B[1])}" r="5" fill="${GOLD}"/>${lab(f(B[0] - 12), f(B[1] - 14), GOLD, 'B', 'font-style="italic" style="font-size:17px"')}</g>
+        ${lab(424, 86, GOLD, '<tspan data-fly-src="ab">ray <tspan font-style="italic">AB</tspan></tspan>', 'data-a="abL" text-anchor="end" style="font-size:16px"')}
+        ${lab(412, 206, W, '<tspan data-fly-src="ac">ray <tspan font-style="italic">AC</tspan></tspan>', 'data-a="acL" text-anchor="middle" style="font-size:16px"')}
+        ${lab(234, 172, LAV, '<tspan data-fly-src="angle">angle</tspan>', 'data-a="angL" text-anchor="middle" style="font-size:15px"')}
+        <g data-a="pulse" data-from="${A[0]} ${A[1]}" data-to="${C[0]} ${C[1]}" data-leave style="opacity:0"><circle cx="0" cy="0" r="5" fill="${W}"/></g>`,
+      steps: [['world', 'fade', 0, 500], ['pts', 'pop', 350, 300], ['pulse', 'move', 550, 550], ['seg', 'draw', 550, 550], ['names', 'fade', 850, 300],
+        ['ab', 'draw', 1150, 700], ['B', 'pop', 1550, 300], ['abH', 'fade', 1800, 250], ['abL', 'fade', 1850, 300],
+        ['ext', 'fade', 2000, 400], ['acL', 'fade', 2200, 300], ['wedge', 'fade', 2350, 400], ['arc', 'draw', 2350, 350], ['angL', 'fade', 2550, 300]],
+      end: 2900,
+    },
+    strip: [
+      { svg: '<path d="M8 21 H54"/><circle cx="8" cy="21" r="3.5" fill="#FFFFFF" stroke="none"/><circle cx="54" cy="21" r="3.5" fill="#FFFFFF" stroke="none"/>', value: 'segment', label: '2 endpoints', beat: 'segment' },
+      { svg: '<path d="M8 21 H57 M51 15 L57 21 L51 27" stroke="#F0AC5F"/><circle cx="8" cy="21" r="3.5" fill="#F0AC5F" stroke="none"/>', value: 'ray', label: '1 endpoint, then on forever', beat: 'ray' },
+      { svg: '<path d="M5 21 H57 M11 15 L5 21 L11 27 M51 15 L57 21 L51 27"/>', value: 'line', label: 'no endpoints', beat: 'flat' },
+    ],
+    parts: [
+      { title: 'The beam that misses the Moon', beat: 'earth-moon', still: 'ray' },
+      { title: 'Which points are on ray AB?', beat: 'flat', still: 'definition' },
+      { title: 'Ray AB is not ray BA', beat: 'symbol', still: 'ba' },
+      { title: 'Two rays, one endpoint: an angle', beat: 'two-beams', still: 'parts' },
+      { title: 'Naming an angle', beat: 'names' },
+      { title: 'Opposite rays, straight angle', beat: 'urn-line', still: 'opposite' },
+      { title: 'Linear pairs and vertical angles', beat: 'crossing', still: 'vertical' },
+      { title: 'Your turn: count the angles', beat: 'your-turn' },
+    ],
+    guesses: [
+      { beat: 'miss', q: 'Where does the beam that misses end?', opts: { moon: 'At the Moon', far: 'Somewhere far beyond', never: 'It never ends' }, right: 'never', see: 'ray' },
+      { beat: 'off-ray', q: 'Which point is not on ray AB?', opts: { P: 'Point P', Q: 'Point Q', R: 'Point R' }, right: 'P', see: 'definition' },
+      { beat: 'ba', q: 'Is ray AB the same as ray BA?', opts: { same: 'The same ray', different: 'Different rays' }, right: 'different' },
+      { beat: 'urn', q: 'Do rays RU and RN form an angle?', opts: { yes: 'Yes', no: 'No' }, right: 'yes', see: 'straight' },
+      { beat: 'cat', q: 'An angle that makes a line with ∠CAT', opts: { TAE: '∠TAE', EAR: '∠EAR', RAC: '∠RAC' }, right: 'TAE', see: 'linear' },
+      { beat: 'your-turn', q: 'Your turn: angles made by four rays', opts: { n2: '2', n4: '4', n6: '6', n8: '8' }, right: 'n6' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"earth-moon":"data:image/jpeg;base64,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",
+"flat":"data:image/jpeg;base64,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",
+"symbol":"data:image/jpeg;base64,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",
+"two-beams":"data:image/jpeg;base64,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",
+"names":"data:image/jpeg;base64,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",
+"urn-line":"data:image/jpeg;base64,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",
+"crossing":"data:image/jpeg;base64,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",
+"your-turn":"data:image/jpeg;base64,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"};
+
+</script>
+<script src="../../core/shared/3195b1a35c8a8d83.js"></script>
+<script src="../../turn.js" data-turn="lesson" defer></script>
+</body>
+</html>

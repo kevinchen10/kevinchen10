@@ -1,0 +1,1489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NL9r4NBszBI1tgOAINBoWcszTs5E8CKX96c0u1AWcig=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-+4+N3FBqZnO0B6lSPKuPXd/D1PKv8Boz8wXVR5AAGM4=' 'sha256-qJtDiZZIvISfZjqcA8pSssVheuuhDtav5MJZZ4RjRRM=' 'sha256-PF7LyZLeCFudhzpdxAkw0Pd4/KNoPXTsjAOadXaYjqI=' 'sha256-Bt+A5LiklkXGEPcfLlm3EL/4ps5kDAaf7g+dNcR9dPU=' 'sha256-mzEb8DLbOclyNcVk4IaCQRb+sgtnj+VPV5CZx53vb5A='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: Geometry on a Sphere</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"In the extension of space-construction to the infinitely great, we must distinguish between unboundedness and infinite extent.","who":"Bernhard Riemann (1826–1866)","source":"On the Hypotheses which lie at the Bases of Geometry, 1854 (W. K. Clifford's translation, 1873)","attributed":false,"ask":"You can walk on a sphere forever without reaching an edge. Is its surface unbounded, infinite, or both?","answer":"Unbounded but not infinite: there is no edge, yet the total area is finite. Riemann saw that these are two different properties of a space."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script src="../../core/shared/c84213a69668758e.js"></script>
+<script>/* src/figures.js */
+// Line art and world constants for "Geometry on a Sphere" (window.FIG): the sphere's points by latitude and longitude, a small
+// flat sketch of a line with one parallel through a point, a gray bracket that joins two points, a strike line across words of
+// a card, and the teaser's closed book. All drawings are new: white strokes for what the geometry uses, gray for helpers; the
+// quantity colors are passed in by the lesson.
+(function (root) {
+  const { Line, Poly, Dot, Label, Create, Write, FadeIn, AnimGroup, LaggedStart } = E;
+  const K = {
+    text: '#FFFFFF', muted: '#888888', gold: '#F0AC5F', teal: '#5CD0B3', peri: '#8C93F5', lav: '#C08CE8',
+    guess: '#FFFF00', truth: '#58C4DD', black: '#000000',
+  };
+  const F = { K };
+  const pt = (p) => (typeof p === 'function' ? p() : p);
+  const RAD = Math.PI / 180;
+
+  // ---------------------------------------------------------------- the world (sphere radius 3, centered at the origin)
+  const ll = (lat, lon) => CH16.ll(lat, lon);
+  F.R = 3;
+  F.VIEW = { yaw: 0, pitch: 20 };
+  F.VIEW_TRI = { yaw: 0, pitch: 35 };
+  F.BOX = [-3.4, -3.4, 3.4, 3.4];          // the sphere and a little room
+  F.BOX_PLANE = [-3.9, -3.5, 3.9, 3.5];    // with a plane through it (the plane's far corners may run past the edge)
+  F.NORTH = [0, 0, 1];                     // the pole of ℓ, the equator
+  F.P = ll(52, 20);                        // the point off ℓ, clear above ℓ's back half in the view
+  F.WALK0 = ll(0, 0);                      // where the walker starts
+  F.TWO = { A: ll(10, -50), B: ll(30, 40) };
+  // the polar pair: A at the left rim, B on the great circle through A with pole POLAR_N, A' at the right rim
+  F.POLAR_N = [0, 0.5, Math.sqrt(3) / 2];
+  F.POLAR = { A: ll(0, -90), A2: ll(0, 90), start: 50, mid: 100, end: 180, from: 20 };
+  F.FAN = [0, 60, 90, 120, 150].map((t) => [0, Math.sin(t * RAD), Math.cos(t * RAD)]); // with POLAR_N (30°): six lines
+  F.SPIN = { rad: 45, start: 50, from: -90, to: 90, left: -60, right: 60, need: 20 };
+  F.K_LAT = 52;                            // the small circle k through P (P's latitude)
+  F.BETWEEN = { A: ll(0, -50), B: ll(0, 0), C: ll(0, 50) };
+  F.ANGLE_AT = ll(0, 35);                  // where m crosses ℓ in `angle`: off the line of sight, so m shows as a curve
+F.ANGLE_POLE = CH16.pole(F.ANGLE_AT, [0, 0, 1]); // m: the line through that point and the top
+  F.TOP = [0, 0, 1];
+  F.TRI = { A: -30, B: 30, X: 60, bFrom: -20, bTo: 50, near: 0, far: 45, wide: 45 };
+  F.SWING = { from: -55, to: 75, end: 40 }; // the longitudes where the swung line through the pole meets ℓ (never edge-on at the end)
+  F.RESOLVE = { through: [ll(40, 20), ll(0, -50)], cross: ll(0, -50) };
+
+  // ---------------------------------------------------------------- labels
+  // a label with a thin black halo, so it stays readable over lines
+  const halo = (lab) => {
+    const orig = lab.createEl.bind(lab);
+    lab.createEl = () => { const el = orig(); el.style.textShadow = '0 0 3px #000, 0 0 3px #000, 0 0 2px #000'; return el; };
+    if (lab.el) lab.el.style.textShadow = '0 0 3px #000, 0 0 3px #000, 0 0 2px #000';
+    return lab;
+  };
+  F.halo = halo;
+  // a name beside a point, pushed gap px along the heading (degrees, y up), clear of its own box
+  F.name = (ctx, p, tex, head, o = {}) => {
+    const u = ctx.uiScale, size = o.size || (ctx.narrow ? 17 : 19);
+    if (/^[A-Za-z0-9]+$/.test(tex)) tex = `\\mathrm{${tex}}`; // point names upright, as the sphere's own points
+    const lab = halo(new Label(tex, { at: () => pt(p), size, color: o.color || K.text, z: o.z || 22 }));
+    lab.addUpdater(() => {
+      const h = (typeof head === 'function' ? head() : head) * RAD, ux = Math.cos(h), uy = Math.sin(h);
+      const m = W.measure(lab.content, { tex: true, size: lab.size * u });
+      const off = (o.gap ?? 7) * u + Math.min(Math.abs(m.w / 2 / (ux || 1e-9)), Math.abs(m.h / 2 / (uy || 1e-9)));
+      lab.dx = ux * off; lab.dy = -uy * off;
+    });
+    return lab;
+  };
+  // a white dot at a world point (or a function returning one)
+  F.dot = (p, o = {}) => {
+    const d = new Dot(pt(p), { r: o.r || 4, style: { fill: o.color || K.text, stroke: 'none', width: 0 }, z: o.z || 15 });
+    d.addUpdater((m) => { m.p = pt(p); });
+    return d;
+  };
+
+  // ---------------------------------------------------------------- the flat sketch: a line, a point P, one parallel
+  F.SKETCH = { y0: -1.1, y1: 0.9, x0: 5.2, x1: 11.6, P: [8.4, 0.9] };
+  F.SKETCH_BOX = [4.8, -1.9, 12, 2];
+  F.SKETCH_BOX_NARROW = [4.9, -1.9, 11.9, 2];
+  F.sketch = (ctx) => {
+    const S = F.SKETCH;
+    const base = Line([S.x0, S.y0], [S.x1, S.y0], { stroke: K.text, width: 2, z: 6 });
+    const par = Line([S.x0, S.y1], [S.x1, S.y1], { stroke: K.text, width: 2, z: 6 });
+    const P = F.dot(S.P, { r: 4.5 });
+    const name = F.name(ctx, S.P, 'P', 90, { gap: 8 });
+    const word = halo(new Label('\\text{a flat plane}', { at: [S.x1, S.y0 - 0.45], align: 'right', size: ctx.narrow ? 13 : 15, color: K.muted, z: 9 }));
+    const mobs = [base, P, name, par, word];
+    return {
+      mobs,
+      show: () => E.Succession([
+        AnimGroup([Create(base, { runTime: 0.7 }), FadeIn(word, { runTime: 0.6 })]),
+        AnimGroup([FadeIn(P, { runTime: 0.4 }), Write(name, { runTime: 0.4 })]),
+        Create(par, { runTime: 0.9 }),
+      ]),
+    };
+  };
+
+  // ---------------------------------------------------------------- live curves on the sphere
+  // a gray bracket that joins two points on the sphere's rim (world points or functions) around the outside of the sphere,
+  // under it, so it never crosses the center: short hooks at each point and an arc `gap` world units outside the rim
+  F.cradle = (o, a, b, gap = 0.3) => {
+    const pts = () => {
+      const c = pt(o), p = pt(a), q = pt(b), R = Math.hypot(p[0] - c[0], p[1] - c[1]);
+      const ta = Math.atan2(p[1] - c[1], p[0] - c[0]);
+      let tb = Math.atan2(q[1] - c[1], q[0] - c[0]);
+      while (tb <= ta) tb += 2 * Math.PI;
+      const at = (r, t) => [c[0] + r * Math.cos(t), c[1] + r * Math.sin(t)];
+      const out = [at(R + 0.1, ta + 0.04)], t0 = ta + 0.14, t1 = tb - 0.14;
+      for (let i = 0; i <= 48; i++) out.push(at(R + gap, t0 + (t1 - t0) * i / 48));
+      out.push(at(R + 0.1, tb - 0.04));
+      return out;
+    };
+    const m = Poly(pts(), { stroke: K.muted, width: 1.5, z: 7 });
+    m.addUpdater(() => { m.pts = pts(); });
+    return m;
+  };
+
+  // ---------------------------------------------------------------- a strike across words of a card
+  // a gray HUD line drawn across the words `first` … `last` of a CH10.card's statement (found among its word spans); it follows
+  // the card every frame (a shrink, a resize)
+  F.strikeWords = (ctx, card, first, last) => {
+    const scene = ctx.scene;
+    const textLab = card.mobs[card.mobs.length - 1];
+    const rect = () => {
+      const el = textLab && textLab.el;
+      if (!el) return null;
+      const spans = [...el.querySelectorAll('span')].filter((s) => s.parentNode === el);
+      const i = spans.findIndex((s) => s.textContent.trim() === first);
+      if (i < 0) return null;
+      let j = i;
+      while (j < spans.length && spans[j].textContent.trim() !== last) j++;
+      if (j >= spans.length) return null;
+      const L = scene.labels.getBoundingClientRect(), a = spans[i].getBoundingClientRect(), b = spans[j].getBoundingClientRect();
+      return { x0: a.left - L.left, x1: b.right - L.left, y: (a.top + a.bottom) / 2 - L.top };
+    };
+    const m = new E.PathMob([[0, 0], [1, 0]], { space: 'hud', stroke: K.muted, width: 2.5, z: 48 });
+    m.addUpdater(() => { const r = rect(); if (r) m.pts = [[r.x0 - 3, r.y + 1], [r.x1 + 3, r.y - 1]]; });
+    return m;
+  };
+
+  // ---------------------------------------------------------------- the teaser: a closed book and its year
+  F.BOOK = { at: [-0.9, 0], w: 2.4, h: 3.2 };
+  F.BOOK_BOX = [-2.6, -2.2, 3.4, 2.2];
+  F.book = (ctx) => {
+    const B = F.BOOK, x0 = B.at[0] - B.w / 2, x1 = B.at[0] + B.w / 2, y0 = B.at[1] - B.h / 2, y1 = B.at[1] + B.h / 2;
+    const cover = Poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], { closed: true, stroke: K.text, width: 2, z: 6 });
+    const spine = Line([x0 + 0.32, y0], [x0 + 0.32, y1], { stroke: K.text, width: 2, z: 6 });
+    const pages = Line([x1 - 0.12, y0 + 0.12], [x1 - 0.12, y1 - 0.12], { stroke: K.muted, width: 1.2, z: 6 });
+    const year = new Label('1733', { at: [x1 + 1.3, B.at[1]], size: ctx.narrow ? 26 : 32, color: K.text, z: 9 });
+    const mobs = [cover, spine, pages, year];
+    return {
+      mobs,
+      show: () => E.Succession([LaggedStart([Create(cover, { runTime: 1 }), Create(spine, { runTime: 0.5 }), Create(pages, { runTime: 0.5 })], { lagRatio: 0.4 }), Write(year, { runTime: 0.8 })]),
+    };
+  };
+
+  root.FIG = F;
+})(window);
+
+</script>
+<script>/* src/lesson.js */
+// "Geometry on a Sphere": the opening quote, then the beats, written for someone meeting the topic for the first time: every
+// object is on screen before it is named or asked about, one idea per beat, a reason after each reveal. Every beat carries its
+// own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later beats reuse; the first real
+// beat (globe) resets it, so replaying the beats up to any step always rebuilds the same picture.
+// Colors by quantity: gold ℓ (and, while ℓ is away, the one line through A and B); teal m and the other lines through a point;
+// violet (periwinkle) the circles that are not lines (the small circles, k); lavender ∠P and its measure. Points, O, triangle
+// sides and right-angle marks white; back curves, planes, axes and helpers gray. The learner's guess yellow, the truth blue;
+// green and red only mean right and wrong.
+(function (root) {
+  const { Line, Dot, Label, Text, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Indicate } = E;
+  const FIG = root.FIG, K = FIG.K, ll = CH16.ll, RAD = Math.PI / 180;
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const ins = (...is) => is.reduce((a, b) => E.mergeInsets(a, b || {}), {});
+  const T = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: 16, color: K.text, z: 30 }, o));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const centerX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
+  const pad = (ctx) => (ctx.narrow ? 10 : 20);
+  const cam = (ctx, box, extra, runTime = 1) => ctx.frame(box, { insets: extra, pad: pad(ctx), runTime });
+  const camNow = (ctx, box, extra) => ctx.frameNow(box, { insets: extra, pad: pad(ctx) });
+  const hasKid = (m) => m && m.scene;
+  const fadeOf = (mobs, runTime = 0.5) => { const list = [...new Set([mobs].flat(Infinity).filter(hasKid))]; return list.length ? FadeOut(list, { runTime }) : E.Wait(0.01); };
+  const hideAll = (objs, runTime = 0.5) => AnimGroup(objs.filter(Boolean).map((o) => (o.hide ? o.hide({ runTime }) : fadeOf(o.mobs || o, runTime))));
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+    if (S.sp) { S.sp.destroy(); S.sp = null; }
+  }
+  const sayNow = (ctx, l, t) => { try { ctx.say(l, t); } catch (e) { /* moved on */ } };
+  const col = (c, s) => `\\textcolor{${c}}{${s}}`;
+  const mA = (v) => `\\measuredangle ${v}`;
+  // every object on the sphere gets a fresh id (ids may not repeat on one sphere; S resets with the first beat)
+  const uid = (base) => `${base}-${(S.n = (S.n || 0) + 1)}`;
+  // the card's name does not wrap: where it would stick out of a narrow card, it leads the text instead
+  const cardOf = (ctx, name, text, o = {}) => {
+    const u = ctx.uiScale, width = ctx.narrow ? 360 : 560;
+    const w = Math.min(width * u, ctx.size.w - ctx.insets.left - ctx.insets.right - 16 * u);
+    if (W.measure(name, { size: 15 * u }).w > w - 36 * u) { text = `${name}. ${text}`; name = ''; }
+    return CH10.card(ctx.scene, { name, text }, Object.assign({ place: 'bottom', width }, o));
+  };
+  // a gray counter just above the caption band, and a line of words at the top of the stage
+  const counterAt = (ctx) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 14 * ctx.uiScale];
+  const counterIns = (ctx) => ({ bottom: Math.round(30 * ctx.uiScale) });
+  const topAt = (ctx) => [centerX(ctx), ctx.insets.top + 16 * ctx.uiScale];
+  const topIns = (ctx) => ({ top: Math.round(34 * ctx.uiScale) });
+  // one press does it all: leaving an explore moves straight on to the next beat
+  async function moveOn(ctx) {
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+  const readout = (ctx, rows, o = {}) => CH10.readout(ctx.scene, rows, Object.assign({ place: 'top', size: ctx.narrow ? 16 : 19 }, o));
+  const eqsOf = (ctx, o = {}) => CH10.eqs(ctx.scene, Object.assign({ size: ctx.narrow ? 19 : 23, gap: ctx.narrow ? 6 : 10, width: 330, place: ctx.narrow ? 'top' : 'right' }, o));
+
+  // ---------------------------------------------------------------- the sphere
+  const newSphere = (ctx, view = FIG.VIEW) => { if (S.sp) S.sp.destroy(); S.sp = CH16.sphere(ctx.scene, { R: FIG.R, yaw: view.yaw, pitch: view.pitch }); return S.sp; };
+  // the center O: a white dot and its name below-left (O is inside the sphere, so it is drawn by hand)
+  const makeO = (ctx) => {
+    const at = S.sp.at([0, 0, 0]);
+    const dot = FIG.dot(at, { r: 4, z: 16 });
+    const name = FIG.name(ctx, at, 'O', 235, { gap: 5 });
+    return { mobs: [dot, name], show: () => AnimGroup([FadeIn(dot, { runTime: 0.4 }), Write(name, { runTime: 0.4 })]), hide: () => fadeOf([dot, name], 0.4), dot, name };
+  };
+  // a point drawn by hand at a 3D point (white on either half, for the rim points of the polar pair)
+  const rimPoint = (ctx, p3, nm, head) => {
+    const at = S.sp.at(p3);
+    const dot = FIG.dot(at, { r: 4, z: 16 });
+    const name = FIG.name(ctx, at, nm, head, { gap: 8 });
+    return { mobs: [dot, name], show: () => AnimGroup([FadeIn(dot, { runTime: 0.4 }), Write(name, { runTime: 0.4 })]), hide: () => fadeOf([dot, name], 0.4) };
+  };
+  // on a phone a table or a list takes the figure's place: the sphere and what is drawn on it fade, and come back after
+  const sphereAway = (objs) => hideAll([S.sp.outline, ...objs]);
+  const sphereBack = (objs) => AnimGroup([S.sp.outline.show({ runTime: 0.6 }), ...objs.filter(Boolean).map((o) => o.show({ runTime: 0.6 }))]);
+  const box = (ctx) => FIG.BOX;
+
+  // ================================================================== the explorer (hook)
+  const NOTE = { wide: 'Standing in for a cartoon of an explorer setting off around the globe', narrow: 'Standing in for a cartoon of an explorer' };
+  const makeNote = (ctx) => T(ctx.narrow ? NOTE.narrow : NOTE.wide, topAt(ctx), { size: ctx.narrow ? 12 : 14, color: K.muted });
+  beat('globe', {
+    learn: 'A cartoon explorer announces a trip all the way around the globe. He means to prove, once and for all, that parallel lines never meet.',
+    teach: 'An explorer’s trip around the globe.',
+    ask: 'What does the explorer in the cartoon set out to do, and why?',
+    answer: 'To travel all the way around the globe, to prove once and for all that parallel lines never meet.',
+  }, async (ctx) => {
+    reset();
+    if (S.sp) S.sp.destroy();
+    ctx.say();
+    const sp = newSphere(ctx);
+    camNow(ctx, FIG.BOX, topIns(ctx));
+    S.walk = { lon: 0 };
+    S.route = sp.great(uid('route'), FIG.NORTH, { color: K.text, width: 2.5 });
+    S.route.near.style.dash = '2 7';
+    S.walker = sp.point(uid('walker'), () => ll(0, S.walk.lon));
+    S.note = makeNote(ctx);
+    await ctx.play(sp.outline.show({ runTime: 1 }));
+    await ctx.play(S.route.show({ runTime: 1.2 }));
+    await ctx.play(AnimGroup([S.walker.show({ runTime: 0.4 }), FadeIn(S.note, { runTime: 0.6 })]));
+  });
+
+  beat('straight-path', {
+    learn: 'Walk straight ahead on a sphere, never turning left or right, and the path runs all the way around and closes up. Call this path $\\ell$.',
+    teach: 'A straight path on a sphere closes up.',
+    ask: 'Where does a path go that runs straight ahead on a sphere, never turning?',
+    answer: 'All the way around the sphere and back to where it started: it closes up. The lesson calls this path ℓ.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    S.l = sp.great(uid('l'), FIG.NORTH, { color: K.gold, width: 2.5, zero: FIG.WALK0, from: 0, to: 360 });
+    S.lName = sp.label(uid('lname'), ll(0, -80), '\\ell', { color: K.gold, size: 24, dir: 195 });
+    await ctx.play(AnimGroup([S.l.sweep({ runTime: 4 }), E.tween(S.walk, { lon: 360 }, { runTime: 4 })]));
+    await ctx.play(AnimGroup([S.route.hide({ runTime: 0.4 }), S.lName.show({ runTime: 0.5 })]));
+  });
+
+  // ================================================================== the Parallel Postulate, and the question
+  const PP = { name: 'Parallel Postulate', text: 'Through a point not on a line, there is exactly one line parallel to the line.' };
+  const sketchBox = (ctx) => (ctx.narrow ? FIG.SKETCH_BOX_NARROW : [FIG.BOX[0], FIG.BOX[1], FIG.SKETCH_BOX[2], FIG.BOX[3]]);
+  beat('flat-recall', {
+    learn: 'On a flat plane, recall the Parallel Postulate: through a point off a line there is exactly one parallel. The explorer trusts it.',
+    teach: 'Recall: the Parallel Postulate.',
+    ask: 'What does the Parallel Postulate say?',
+    answer: 'Through a point not on a line, there is exactly one line parallel to the line. The explorer counts on it.',
+  }, async (ctx) => {
+    ctx.say();
+    S.sketch = FIG.sketch(ctx);
+    const c = (S.ppCard = cardOf(ctx, PP.name, PP.text));
+    await ctx.play(AnimGroup([fadeOf([S.note, S.walker.mobs], 0.4), ctx.narrow ? sphereAway([S.l, S.lName]) : E.Wait(0.01)]));
+    await ctx.play(cam(ctx, sketchBox(ctx), c.inset(), 1));
+    await ctx.play(S.sketch.show());
+    await ctx.play(c.show());
+  });
+
+  const HOOK_OPTS = [{ id: 'none', text: 'None' }, { id: 'one', text: 'Exactly one' }, { id: 'many', text: 'More than one' }];
+  beat('hook-q', {
+    learn: 'Now on the sphere: P is off $\\ell$. How many straight paths through P never cross $\\ell$? Pick one below. We will come back to it.',
+    teach: 'Tap one of the three boxes below.',
+    ask: 'P is a point off the straight path ℓ on the sphere. How many straight paths through P never cross ℓ?',
+    answer: 'Held until later: none. Straight paths on a sphere are great circles, and every two great circles cross.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    const w = (S.opts = options(ctx, HOOK_OPTS));
+    await ctx.play(AnimGroup([S.ppCard.shrink(), fadeOf(S.sketch.mobs, 0.5)]));
+    if (ctx.narrow) await ctx.play(sphereBack([S.l, S.lName]));
+    await ctx.play(cam(ctx, FIG.BOX, ins({ bottom: w.inset().bottom }, ctx.narrow ? S.ppCard.inset() : null), 1));
+    S.P = sp.point(uid('P'), FIG.P, { name: 'P' });
+    await ctx.play(S.P.show());
+    await ctx.play(w.show());
+    S.hookGuess = await ctx.ask(w, { default: 'none' });
+    ctx.say('Your guess is saved. First we need to know exactly what a straight path on a sphere is.', 'Guess saved; we return to it soon.');
+    await ctx.play(S.P.flash());
+    await ctx.play(S.l.flash());
+  });
+
+  // ================================================================== great circles
+  beat('cut', {
+    learn: 'Here is what makes $\\ell$ special: it lies in a plane through the sphere’s center O. That plane cuts the sphere exactly along $\\ell$.',
+    teach: '$\\ell$ lies in a plane through the center O.',
+    ask: 'What is special about the path ℓ?',
+    answer: 'It lies in a plane through the sphere’s center O: that plane cuts the sphere exactly along ℓ.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(AnimGroup([S.opts.hide(), S.ppCard.hide(), S.P.hide({ runTime: 0.4 })]));
+    S.O = makeO(ctx);
+    // the plane carries its own cut circle (violet), kept invisible until the plane leaves O in `small`
+    S.plane = sp.plane(uid('cut'), FIG.NORTH, 0.6, { size: 3.6, cut: true, cutColor: K.peri });
+    S.plane.near.style.opacity = 0; S.plane.far.style.opacity = 0;
+    S.plane.near.z = 5.5;
+    await ctx.play(cam(ctx, FIG.BOX_PLANE, null, 0.8));
+    await ctx.play(S.O.show());
+    await ctx.play(S.plane.show({ runTime: 0.6 }));
+    await ctx.play(S.plane.to(0, { runTime: 1.4 }));
+    await ctx.play(S.l.flash());
+  });
+
+  const GC = { name: 'Great circle (definition)', text: 'A great circle is the circle where a sphere meets a plane through its center.' };
+  beat('great-def', {
+    learn: 'A circle cut out by a plane through the center is a *great circle*. Its radius is the sphere’s radius r, as large as a circle on it can be.',
+    teach: 'Great circle: cut by a plane through O.',
+    ask: 'What is a great circle?',
+    answer: 'The circle where a sphere meets a plane through its center. Its radius is the sphere’s radius, the largest a circle on the sphere can have.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp, end = ll(0, 62);
+    S.radius = sp.seg3(uid('r'), [0, 0, 0], end, { color: K.muted });
+    const mid = () => { const a = sp.at([0, 0, 0])(), b = sp.at(end)(); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
+    S.rLab = FIG.name(ctx, mid, 'r = 3', 275, { color: K.text, size: ctx.narrow ? 15 : 17, gap: 6 });
+    const c = (S.gcCard = cardOf(ctx, GC.name, GC.text));
+    await ctx.play(AnimGroup([S.radius.show({ runTime: 0.6 }), Write(S.rLab, { runTime: 0.5 })]));
+    await ctx.play(cam(ctx, FIG.BOX_PLANE, c.inset(), 0.8));
+    await ctx.play(c.show());
+  });
+
+  beat('small', {
+    learn: 'Slide the plane off O and it cuts a smaller circle, a *small circle*: radius 2.4, not 3. Great circles are the largest.',
+    teach: 'Off-center planes cut smaller circles.',
+    ask: 'What happens to the circle a plane cuts from the sphere as the plane moves away from the center?',
+    answer: 'It shrinks: 0.6 of the radius from O, the cut circle’s radius is 2.4 instead of 3. Only planes through O cut great circles.',
+  }, async (ctx) => {
+    ctx.say();
+    const ro = (S.ro = readout(ctx, [{ id: 'r', tex: '\\text{radius of the cut circle}', value: () => S.plane.cutRadius(), dp: 2, color: K.peri }]));
+    await ctx.play(AnimGroup([S.gcCard.hide(), fadeOf([S.radius.mobs, S.rLab], 0.4)]));
+    await ctx.play(AnimGroup([cam(ctx, FIG.BOX_PLANE, ro.inset(), 0.6), ro.show()]));
+    S.plane.near.style.opacity = 1; S.plane.far.style.opacity = 1;
+    await ctx.play(S.plane.to(0.6, { runTime: 2.2 }));
+    await ctx.play(ro.flash('r'));
+  });
+
+  // ================================================================== sphere geometry
+  const DICT_COLS = ['Euclidean geometry', 'sphere geometry'];
+  const DICT_ROWS = [
+    { id: 'point', label: 'point', cells: ['\\text{position, no size}', null] },
+    { id: 'line', label: 'line', cells: ['\\text{straight, endless}', '\\text{a great circle}'] },
+    { id: 'plane', label: 'plane', cells: ['\\text{flat, endless}', '\\text{the sphere’s surface}'] },
+  ];
+  const makeTable = (ctx, o = {}) => CH16.table(ctx.scene, Object.assign({ cols: DICT_COLS, rows: DICT_ROWS, size: ctx.narrow ? 15 : 17 }, o));
+  beat('dictionary', {
+    learn: 'Great circles act as the sphere’s “lines” and its surface as its “plane”: *sphere geometry*. Our flat geometry is *Euclidean geometry*.',
+    teach: 'Sphere geometry: lines are great circles.',
+    ask: 'In sphere geometry, what plays the part of a line, and what plays the part of a plane?',
+    answer: 'A great circle is a line, and the sphere’s surface is the plane. What a point is waits for a moment. Euclidean geometry is the flat geometry of the course so far.',
+  }, async (ctx) => {
+    ctx.say();
+    const tb = (S.table = makeTable(ctx));
+    await ctx.play(AnimGroup([S.ro.hide(), S.plane.hide(), S.O.hide()]));
+    if (ctx.narrow) await ctx.play(sphereAway([S.l, S.lName]));
+    else await ctx.play(cam(ctx, FIG.BOX, tb.inset(), 0.6));
+    await ctx.play(tb.show({ lag: 0.4 }));
+  });
+
+  const TWO_OPTS = [{ id: 'one', text: 'Exactly one' }, { id: 'two', text: 'Two' }, { id: 'none', text: 'None' }];
+  const TWO_SAY = {
+    one: 'Yes. A, B and the center O fix exactly one plane, and that plane cuts exactly one great circle: one line through A and B.',
+    two: 'A second line through A and B would need a second plane through A, B and O. But three points fix just one plane.',
+    none: 'There is always one: the plane through A, B and the center O cuts a great circle through both.',
+  };
+  // on a laptop the shrunk table sits in the corner, clear of the sphere; on a phone the figure keeps below it
+  const tableIns = (ctx) => (ctx.narrow && S.table && !S.tableAway ? S.table.inset() : null);
+  beat('two-pts-q', {
+    learn: 'In a plane, two points determine a line. How many lines on the sphere pass through both A and B? Pick one below.',
+    teach: 'Tap Exactly one, Two or None below.',
+    ask: 'How many lines (great circles) pass through both A and B?',
+    answer: 'Exactly one: A, B and the center O fix exactly one plane, and that plane cuts exactly one great circle.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp, P2 = FIG.TWO;
+    const w = (S.opts = options(ctx, TWO_OPTS));
+    // on a phone the shrunk table would be too small to read and would crowd the readouts: it goes until `agree`
+    S.tableAway = ctx.narrow;
+    await ctx.play(AnimGroup([ctx.narrow ? S.table.hide() : S.table.shrink(), ctx.narrow ? E.Wait(0.01) : hideAll([S.l, S.lName])]));
+    if (ctx.narrow) await ctx.play(sphereBack([]));
+    await ctx.play(cam(ctx, FIG.BOX, ins({ bottom: w.inset().bottom }, tableIns(ctx)), 0.8));
+    S.tA = sp.point(uid('A'), P2.A, { name: 'A' });
+    S.tB = sp.point(uid('B'), P2.B, { name: 'B' });
+    await ctx.play(AnimGroup([S.tA.show({ runTime: 0.4 }), S.tB.show({ runTime: 0.4 })]));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'one' });
+    ctx.say(TWO_SAY[g] || TWO_SAY.one, 'One plane through A, B and O: one line.');
+    S.abPlane = sp.plane(uid('abp'), CH16.pole(P2.A, P2.B), 0, { size: 3.2, cut: false });
+    S.ab = sp.great(uid('abl'), [P2.A, P2.B], { color: K.gold, width: 2.5, zero: P2.A, from: 0, to: 360 });
+    await ctx.play(AnimGroup([S.O.show(), S.abPlane.show({ runTime: 0.8 })]));
+    await ctx.play(S.ab.sweep({ runTime: 1.4 }));
+    await ctx.play(w.reveal('one'));
+  });
+
+  // ================================================================== the case left out: polar points
+  const PO = FIG.POLAR;
+  beat('confess', {
+    learn: 'I have to confess: that reason skipped a case. Three points fix one plane only if they are not on one line. What if A, B and O lie on one line?',
+    teach: 'Confession: a case was left out.',
+    ask: 'When do three points fail to fix just one plane, and can A, B and O do that?',
+    answer: 'When the three points lie on one line, endless planes contain them. A, B and O can lie on one line: when B is straight across the sphere from A.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(AnimGroup([S.opts.hide(), S.abPlane.hide(), S.ab.hide(), S.tA.hide(), S.tB.hide()]));
+    await ctx.play(cam(ctx, FIG.BOX, tableIns(ctx), 0.6));
+    S.polarLine = sp.great(uid('pl'), FIG.POLAR_N, { color: K.gold, width: 2.5, zero: PO.A, from: 0, to: 360 });
+    S.pA = rimPoint(ctx, PO.A, 'A', 180);
+    S.bPt = sp.point(uid('Bp'), CH16.greatPt(FIG.POLAR_N, PO.start, PO.A), { name: 'B' });
+    await ctx.play(S.polarLine.sweep({ runTime: 1.2 }));
+    await ctx.play(AnimGroup([S.pA.show(), S.bPt.show({ runTime: 0.4 })]));
+    S.axisSeg = sp.seg3(uid('axis'), PO.A, PO.A2, { color: K.muted, dash: true });
+    S.qMark = new Label('?', { at: sp.at(PO.A2), dx: 18 * ctx.uiScale, dy: -20 * ctx.uiScale, size: 26, color: K.muted, z: 12 });
+    await ctx.play(S.axisSeg.show({ runTime: 1 }));
+    await ctx.play(Write(S.qMark, { runTime: 0.5 }));
+  });
+
+  // the track B rides: the gold line from 20° past A to the point straight across; it snaps to that point within 3°
+  const polarTrack = () => {
+    const tr = S.sp.onGreat(FIG.POLAR_N, { zero: PO.A, from: PO.from, to: PO.end });
+    const param = (p) => { const d = tr.param(p); return d > PO.end - 3 ? PO.end : d; };
+    const proj = (p) => tr.at(param(p));
+    return Object.assign(proj, { param, at: tr.at, p3: tr.p3, tangent: tr.tangent, away: tr.away, snapWorld: () => 0 });
+  };
+  const atFar = (h) => h && h.value() >= PO.end - 1e-9;
+  const POLAR_TODO = (done) => (done ? 'B is straight across from A' : 'drag B to the right edge');
+  const showFan = (ctx, instant) => {
+    const sp = S.sp;
+    S.fan = FIG.FAN.map((n) => sp.great(uid('fan'), n, { color: K.teal, width: 2, zero: PO.A, from: 0, to: 360 }));
+    const a = LaggedStart(S.fan.map((g) => g.sweep({ runTime: 0.9 })), { lagRatio: 0.35 });
+    if (instant) { ctx.scene.play(a); return null; }
+    return a;
+  };
+  beat('polar-drag', {
+    learn: 'Drag B along the gold line, all the way to the point straight across the sphere from A. Watch how many lines pass through both.',
+    teach: 'Drag the white dot B to the right edge.',
+    ask: 'As B moves to the point straight across the sphere from A, how many lines pass through A and B?',
+    answer: 'One, until B is straight across from A. There every plane through the line A, O, B cuts a great circle through both: endlessly many lines.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp, n = ctx.narrow;
+    const tr = polarTrack();
+    sp.spot('mid', tr.p3(PO.mid));
+    sp.spot('far', tr.p3(PO.end));
+    const far = () => S.hB && S.hB.value() >= PO.end - 1e-9;
+    const ro = (S.roP = readout(ctx, [{ id: 'n', tex: '\\text{lines through A and B}', value: () => (far() ? '\\text{endlessly many}' : '1') }]));
+    S.counter = T(POLAR_TODO(false), counterAt(ctx), { size: n ? 14 : 16, color: K.muted });
+    await ctx.play(AnimGroup([fadeOf([S.bPt.mobs, S.qMark], 0.3), cam(ctx, FIG.BOX, ins(ro.inset(), counterIns(ctx), tableIns(ctx)), 0.6), ro.show(), FadeIn(S.counter, { runTime: 0.4 })]));
+    const h = (S.hB = CH10.handle(ctx.scene, tr.at(PO.start), { id: 'B', label: 'B', labelDir: 90, project: tr, value: (p) => tr.param(p), valueText: (p) => (tr.param(p) >= PO.end ? 'straight across from A' : `${Math.round(tr.param(p))} degrees from A`) }));
+    let fanOn = false;
+    const arrive = (instant) => {
+      if (fanOn || !atFar(h)) return null;
+      fanOn = true;
+      S.counter.setContent(POLAR_TODO(true));
+      return showFan(ctx, instant);
+    };
+    h.on('change', () => ctx.scene.requestRender());
+    h.on('release', () => {
+      ctx.store.param = h.value();
+      if (atFar(h)) {
+        arrive(true);
+        sayNow(ctx, 'Straight across from A, every great circle through A passes through B as well: endlessly many lines pass through A and B.', 'Endlessly many lines through A and B.');
+      }
+      ctx.poke();
+    });
+    if (ctx.rebuilding) {
+      h.setDraft(tr.at(ctx.store.param ?? PO.end));
+      if (atFar(h)) await ctx.play(arrive(false));
+      h.lock();
+      return;
+    }
+    await ctx.explore({ done: () => atFar(h) && h.releases.length > 0 });
+    h.lock();
+    await moveOn(ctx);
+  });
+
+  const POLAR_CARD = { name: 'Polar points (definition)', text: 'Polar points are the two points where a line through a sphere’s center crosses the sphere.' };
+  beat('polar-def', {
+    learn: 'Now A, B and O lie on one line, and every plane through it cuts a great circle through A and B. Such points are *polar points*.',
+    teach: 'Polar points: ends of a line through O.',
+    ask: 'What are polar points?',
+    answer: 'The two points where a line through the sphere’s center crosses the sphere, like A and B here.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.roP.hide(), fadeOf(S.counter, 0.3)]));
+    S.axisSeg.set({ dash: null });
+    const c = (S.polarCard = cardOf(ctx, POLAR_CARD.name, POLAR_CARD.text));
+    await ctx.play(cam(ctx, FIG.BOX, ins(c.inset(), tableIns(ctx)), 0.6));
+    await ctx.play(S.axisSeg.flash());
+    await ctx.play(c.show());
+  });
+
+  beat('agree', {
+    learn: 'The repair: count a pair of polar points as one point. Then A and B are not two points but one, and any two points lie on exactly one line.',
+    teach: 'A polar pair counts as one point.',
+    ask: 'How does sphere geometry rescue “two points determine a line”?',
+    answer: 'It agrees to count a pair of polar points as a single point. Then any two points lie on exactly one line.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(AnimGroup([S.polarCard.hide(), hideAll(S.fan || [])]));
+    S.loop = FIG.cradle(sp.at([0, 0, 0]), sp.at(PO.A), sp.at(PO.A2), 0.32);
+    await ctx.play(cam(ctx, FIG.BOX, tableIns(ctx), 0.4));
+    await ctx.play(Create(S.loop, { runTime: 1 }));
+    if (ctx.narrow) await ctx.play(sphereAway([S.polarLine, S.axisSeg, S.pA, S.O, { hide: () => fadeOf([S.loop, ...S.hB.mobs], 0.5) }]));
+    if (S.tableAway) { S.tableAway = false; await ctx.play(S.table.show({ lag: 0.2 })); } else await ctx.play(S.table.grow());
+    if (!ctx.narrow) await ctx.play(cam(ctx, FIG.BOX, S.table.inset(), 0.6));
+    await ctx.play(S.table.fill('point', 1, '\\text{a pair of polar points}'));
+    S.table.mark('point', 1);
+  });
+
+  // ================================================================== no parallels
+  const noteParallel = (ctx) => T('parallel: in one plane, never meet', topAt(ctx), { size: ctx.narrow ? 14 : 16, color: K.muted });
+  beat('parallel-def', {
+    learn: 'Back to P and $\\ell$. Parallel lines lie in one plane and never meet. On the sphere, every line lies in the same “plane”: the surface.',
+    teach: 'Parallel: one plane, never meet.',
+    ask: 'What would a line through P parallel to ℓ have to do?',
+    answer: 'Lie in one plane with ℓ (on the sphere every line does: the surface) and never meet ℓ.',
+  }, async (ctx) => {
+    ctx.say();
+    S.table.unmark('point', 1);
+    const gone = [S.table.hide(), hideAll([S.polarLine, S.axisSeg, S.pA]), fadeOf([S.loop, ...S.hB.mobs], 0.5)];
+    if (ctx.narrow) gone.push(sphereBack([S.O]));
+    await ctx.play(AnimGroup(gone));
+    S.note = noteParallel(ctx);
+    await ctx.play(cam(ctx, FIG.BOX, topIns(ctx), 0.6));
+    await ctx.play(AnimGroup([S.l.show({ runTime: 0.8 }), S.lName.show({ runTime: 0.8 }), S.P.show({ runTime: 0.6 })]));
+    await ctx.play(FadeIn(S.note, { runTime: 0.6 }));
+  });
+
+  // m: the great circle through P and the handle, which rides the small circle 45° about P
+  const SP_ = FIG.SPIN;
+  const spinTrack = () => S.sp.onSmall(FIG.P, SP_.rad, { from: SP_.from, to: SP_.to });
+  const mPole = () => CH16.pole(FIG.P, CH16.smallPt(FIG.P, SP_.rad, S.theta));
+  const crossing = (i) => () => CH16.meet(mPole(), FIG.NORTH)[i];
+  const SIDES = (k) => `turned each way: ${Math.min(k, 2)} of 2`;
+  beat('spin', {
+    learn: 'Here is a line $m$ through P. Drag the big white dot to turn $m$ one way, then the other. Can you aim it to miss $\\ell$?',
+    teach: 'Drag the big white dot on $m$ both ways.',
+    ask: 'Can a line m through P be turned so that it never crosses ℓ?',
+    answer: 'No. Whichever way m points, it crosses ℓ at a polar pair, which counts as one point of sphere geometry.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp, n = ctx.narrow;
+    S.theta = SP_.start;
+    const tr = spinTrack();
+    S.m = sp.great(uid('m'), [FIG.P, () => CH16.smallPt(FIG.P, SP_.rad, S.theta)], { color: K.teal, width: 2.5 });
+    S.cross = [sp.point(uid('x0'), crossing(0)), sp.point(uid('x1'), crossing(1))];
+    const ro = (S.roS = readout(ctx, [{ id: 'c', tex: `\\text{crossings of } ${col(K.teal, 'm')} \\text{ and } ${col(K.gold, '\\ell')}`, value: '\\text{1 polar pair}' }]));
+    S.counter = T(SIDES(0), counterAt(ctx), { size: n ? 14 : 16, color: K.muted });
+    sp.spot('left', tr.p3(SP_.left));
+    sp.spot('right', tr.p3(SP_.right));
+    await ctx.play(AnimGroup([fadeOf(S.note, 0.4), cam(ctx, FIG.BOX, ins(ro.inset(), counterIns(ctx)), 0.6)]));
+    await ctx.play(S.m.show({ runTime: 1 }));
+    await ctx.play(AnimGroup([...S.cross.map((c) => c.show({ runTime: 0.4 })), ro.show(), FadeIn(S.counter, { runTime: 0.4 })]));
+    const h = (S.hT = CH10.handle(ctx.scene, tr.at(S.theta), { id: 'turn', project: tr, value: (p) => tr.param(p), valueText: (p) => `aimed ${Math.round(tr.param(p))} degrees from straight up` }));
+    const sides = new Set();
+    const count = () => { S.counter.setContent(SIDES(sides.size)); };
+    h.on('change', (v) => { S.theta = v.value; ctx.scene.requestRender(); });
+    h.on('release', () => {
+      const last = h.releases[h.releases.length - 1];
+      if (last && last.moved) { if (S.theta < -SP_.need) sides.add('l'); if (S.theta > SP_.need) sides.add('r'); }
+      ctx.store.theta = S.theta; ctx.store.sides = [...sides];
+      count();
+      if (sides.size >= 2) sayNow(ctx, 'However you turn it, $m$ crosses $\\ell$. Every aim gives a crossing.', '$m$ always crosses $\\ell$.');
+      ctx.poke();
+    });
+    if (ctx.rebuilding) {
+      for (const s of ctx.store.sides || ['l', 'r']) sides.add(s);
+      S.theta = ctx.store.theta ?? SP_.right;
+      h.setDraft(tr.at(S.theta));
+      count();
+      h.lock();
+      return;
+    }
+    await ctx.play(h.show());
+    await ctx.explore({ done: () => sides.size >= 2 });
+    h.lock();
+    await moveOn(ctx);
+  });
+
+  const MEET_OPTS = [{ id: 'o', text: 'The center O' }, { id: 'p', text: 'The point P' }, { id: 'none', text: 'Nothing; they could miss' }];
+  const MEET_SAY = {
+    o: 'Yes. Every line on a sphere is cut out by a plane through O, so the two planes both contain O.',
+    p: 'P is on the plane of $m$, but not on the plane of $\\ell$. The point both planes always contain is the center O.',
+    none: 'They can’t miss: each plane passes through the center O, so O is on both of them.',
+  };
+  beat('meet-idea', {
+    learn: '$m$ always crosses $\\ell$. Why? Look at the two planes that cut them out of the sphere. What point must both planes contain?',
+    teach: 'Tap one of the three boxes below.',
+    ask: 'The planes of ℓ and m cut them out of the sphere. What point must both planes contain?',
+    answer: 'The center O: every line on a sphere is cut out by a plane through O.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    const w = (S.opts = options(ctx, MEET_OPTS));
+    await ctx.play(AnimGroup([S.roS.hide(), fadeOf([S.counter, ...S.hT.mobs], 0.4)]));
+    S.plL = sp.plane(uid('pL'), FIG.NORTH, 0, { size: 3.4, cut: false });
+    S.plM = sp.plane(uid('pM'), mPole(), 0, { size: 3.2, cut: false });
+    await ctx.play(cam(ctx, FIG.BOX, { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(LaggedStart([S.plL.show({ runTime: 0.7 }), S.plM.show({ runTime: 0.7 })], { lagRatio: 0.5 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'o' });
+    ctx.say(MEET_SAY[g] || MEET_SAY.o, 'Both planes pass through O.');
+    await ctx.play(AnimGroup([Indicate(S.O.dot, { scale: 2, runTime: 1.4 }), Indicate(S.O.name, { scale: 1.4, runTime: 1.4 })]));
+    await ctx.play(w.reveal('o'));
+  });
+
+  const IPP = { name: 'Intersecting Planes Postulate', text: 'If two planes meet, the points they share make up a line.' };
+  beat('meet-why', {
+    learn: 'Planes that meet share a line (Intersecting Planes Postulate). It lies in both, so where it pierces the sphere it is on both $\\ell$ and $m$.',
+    teach: 'The planes share a line through O.',
+    ask: 'Why must ℓ and m cross?',
+    answer: 'Their planes both contain O, so they meet. Two planes that meet share a line; it runs through O and pierces the sphere at a polar pair that lies on both ℓ and m.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(S.opts.hide());
+    S.meetSeg = sp.seg3(uid('meet'), crossing(0), crossing(1), { color: K.text, dash: '5 5' });
+    const c = (S.ipCard = cardOf(ctx, IPP.name, IPP.text));
+    await ctx.play(cam(ctx, FIG.BOX, c.inset(), 0.6));
+    await ctx.play(S.meetSeg.show({ runTime: 1 }));
+    await ctx.play(AnimGroup(S.cross.map((x) => x.flash())));
+    await ctx.play(c.show());
+    await ctx.play(c.shrink());
+    await ctx.play(cam(ctx, FIG.BOX, ctx.narrow ? c.inset() : null, 0.8));
+  });
+
+  const NOPAR_SAY = {
+    right: 'Right: none. Every two lines on a sphere meet, so through P there is no line parallel to $\\ell$ at all.',
+    other: 'So every two lines on a sphere meet. Through P there is no line parallel to $\\ell$ at all: the answer is none.',
+  };
+  const PAR_ROW = { id: 'par', label: 'parallels to $\\ell$ through P', cells: ['\\text{exactly one}', '\\text{none}'] };
+  beat('no-parallel', {
+    learn: 'So every two lines on a sphere meet. Through P there is no line parallel to $\\ell$ at all: the answer is none.',
+    teach: 'Through P: no parallel to $\\ell$.',
+    ask: 'Back to the opening question: how many straight paths (lines) through P never cross ℓ?',
+    answer: 'None. Every two lines on a sphere meet, so no line through P is parallel to ℓ.',
+  }, async (ctx) => {
+    const g = S.hookGuess;
+    ctx.say(g === 'none' ? NOPAR_SAY.right : NOPAR_SAY.other, 'Through P: no parallel to $\\ell$.');
+    await ctx.play(AnimGroup([S.ipCard.hide(), S.plL.hide(), S.plM.hide(), S.meetSeg.hide()]));
+    const w = (S.opts = options(ctx, HOOK_OPTS));
+    w.setDraft(g); w.lock();
+    // the table comes back (now with the polar pair as a point) just above the boxes, in the figure's place
+    S.table.destroy();
+    const rows = DICT_ROWS.map((r) => (r.id === 'point' ? Object.assign({}, r, { cells: [r.cells[0], '\\text{a pair of polar points}'] }) : r));
+    S.table = makeTable(ctx, { rows, offset: { bottom: () => (w.inset().bottom || 0) + 16 * ctx.uiScale } });
+    S.table.addRow(PAR_ROW).finish();
+    // the table and the boxes fill the stage, so the sphere steps aside until the next beat
+    await ctx.play(sphereAway([S.l, S.lName, S.P, S.m, ...S.cross, S.O]));
+    await ctx.play(w.show());
+    await ctx.play(w.reveal('none'));
+    await ctx.play(S.table.show({ lag: 0.15 }));
+    S.table.mark('par', 1);
+    await ctx.play(S.table.flash('par'));
+  });
+
+  beat('not-a-line', {
+    learn: 'This circle $k$ through P never meets $\\ell$. But its plane misses O, so $k$ is a small circle, not a line. It doesn’t count.',
+    teach: '$k$ misses $\\ell$, but $k$ is not a line.',
+    ask: 'The circle k through P never meets ℓ. Why isn’t it a line through P parallel to ℓ?',
+    answer: 'Its plane does not pass through O, so k is a small circle, not a line of sphere geometry.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    S.table.unmark('par', 1);
+    await ctx.play(AnimGroup([S.opts.hide(), S.table.shrink()]));
+    await ctx.play(sphereBack([S.l, S.lName, S.P, S.O]));
+    await ctx.play(cam(ctx, FIG.BOX_PLANE, ctx.narrow ? S.table.inset() : null, 0.6));
+    const d = Math.sin(FIG.K_LAT * RAD);
+    S.k = sp.small(uid('k'), FIG.NORTH, 90 - FIG.K_LAT, { color: K.peri, width: 2.5 });
+    S.kName = sp.label(uid('kname'), ll(FIG.K_LAT, -90), 'k', { color: K.peri, size: 22, dir: 180 });
+    S.kPlane = sp.plane(uid('kp'), FIG.NORTH, d + 0.25, { size: 3.4, cut: false });
+    S.gap = sp.seg3(uid('gap'), [0, 0, 0], [0, 0, d], { color: K.muted, dash: '3 4' });
+    await ctx.play(AnimGroup([S.k.show({ runTime: 1.2 }), S.kName.show({ runTime: 0.8 })]));
+    await ctx.play(S.kPlane.show({ runTime: 0.6 }));
+    await ctx.play(S.kPlane.to(d, { runTime: 1 }));
+    await ctx.play(S.gap.show({ runTime: 0.6 }));
+    await ctx.play(Indicate(S.O.dot, { scale: 2, runTime: 0.9 }));
+  });
+
+  beat('non-euclid', {
+    learn: 'So the Parallel Postulate fails, which makes sphere geometry *non-Euclidean*. Its theorems will clash with ours, yet agree with each other.',
+    teach: 'Sphere geometry is non-Euclidean.',
+    ask: 'What kind of geometry is sphere geometry, and why?',
+    answer: 'Non-Euclidean: the Parallel Postulate fails in it, since through a point off a line there is no parallel at all.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.k.hide(), S.kName.hide(), S.kPlane.hide(), S.gap.hide()]));
+    const c = (S.ppCard = cardOf(ctx, PP.name, PP.text));
+    await ctx.play(cam(ctx, FIG.BOX, ins(c.inset(), ctx.narrow ? S.table.inset() : null), 0.6));
+    await ctx.play(c.show());
+    S.strike = FIG.strikeWords(ctx, c, 'exactly', 'one');
+    await ctx.play(Create(S.strike, { runTime: 0.6 }));
+    await ctx.play(S.table.flash('par'));
+  });
+
+  // ================================================================== more of sphere geometry: length, betweenness, angles
+  beat('finite', {
+    learn: 'Like a straight line, $\\ell$ has no endpoints and splits the sphere’s surface in two. Unlike one, it has a finite length: $2\\pi r$, once around.',
+    teach: 'No endpoints, yet a length of $2\\pi r$.',
+    ask: 'How is ℓ like a straight line, and how is it different?',
+    answer: 'Like one, it has no endpoints and divides its “plane” into two regions. Unlike one, it has a finite length: its circumference, 2πr.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(AnimGroup([S.ppCard.hide(), fadeOf(S.strike, 0.4), S.table.hide(), S.P.hide()]));
+    await ctx.play(cam(ctx, FIG.BOX, null, 0.6));
+    S.run = { lon: 0 };
+    S.runner = sp.point(uid('run'), () => ll(0, S.run.lon));
+    await ctx.play(S.runner.show({ runTime: 0.3 }));
+    await ctx.play(E.tween(S.run, { lon: 360 }, { runTime: 3 }));
+    S.len = sp.label(uid('len'), FIG.WALK0, '2\\pi r', { dir: 270, size: 22 });
+    await ctx.play(S.len.show({ runTime: 0.6 }));
+    S.capU = sp.cap(uid('up'), FIG.NORTH, { opacity: 0.18 });
+    S.capD = sp.cap(uid('down'), [0, 0, -1], { opacity: 0.18 });
+    await ctx.play(S.capU.show({ runTime: 0.6 }));
+    await ctx.play(S.capU.hide({ runTime: 0.6 }));
+    await ctx.play(S.capD.show({ runTime: 0.6 }));
+    await ctx.play(S.capD.hide({ runTime: 0.6 }));
+  });
+
+  const BTW_OPTS = [{ id: 'yes', text: 'Yes, exactly one' }, { id: 'no', text: 'No' }];
+  const BTW_SAY = {
+    no: 'Right. Going from A to C one way you pass B; going the other way you don’t. Each point is between the others along some arc.',
+    yes: 'B looks between, but go from A to C the other way around $\\ell$ and you never pass B. Each point is between the others along some arc.',
+  };
+  beat('between-q', {
+    learn: 'On a straight line, exactly one of three points is between the other two. On $\\ell$, is exactly one of A, B and C between the others?',
+    teach: 'Tap Yes, exactly one or No below.',
+    ask: 'A, B and C lie on ℓ. Is exactly one of them between the other two?',
+    answer: 'No. Going from A to C one way passes B, the other way does not; each of the three is between the others along some arc.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp, Bt = FIG.BETWEEN;
+    const w = (S.opts = options(ctx, BTW_OPTS));
+    await ctx.play(AnimGroup([S.runner.hide({ runTime: 0.3 }), S.len.hide(), cam(ctx, FIG.BOX, { bottom: w.inset().bottom }, 0.6)]));
+    S.abc = [['A', Bt.A], ['B', Bt.B], ['C', Bt.C]].map(([nm, p]) => sp.point(uid(nm), p, { name: nm, labelDir: 270 }));
+    await ctx.play(LaggedStart(S.abc.map((p) => p.show({ runTime: 0.4 })), { lagRatio: 0.4 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'no' });
+    ctx.say(BTW_SAY[g] || BTW_SAY.no, 'On a circle, “between” breaks down.');
+    S.trip = { lon: -50 };
+    S.tripper = sp.point(uid('trip'), () => ll(0, S.trip.lon), { color: K.truth });
+    await ctx.play(S.tripper.show({ runTime: 0.3 }));
+    await ctx.play(E.tween(S.trip, { lon: 50 }, { runTime: 1.6 }));
+    await ctx.play(AnimGroup([S.abc[1].flash()]));
+    S.trip.lon = -50;
+    await ctx.play(E.tween(S.trip, { lon: -310 }, { runTime: 2.6 }));
+    await ctx.play(w.reveal('no'));
+  });
+
+  beat('angle', {
+    learn: 'Where two lines cross, they make angles, measured between their directions there. This $m$ crosses $\\ell$ at four right angles.',
+    teach: 'Lines on a sphere make angles.',
+    ask: 'How is the angle between two lines on a sphere measured?',
+    answer: 'Between the directions of the two lines where they cross. Here m (along a line through the top) crosses ℓ at four right angles.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp, X = FIG.ANGLE_AT, lon = 35;
+    await ctx.play(AnimGroup([S.opts.hide(), S.tripper.hide({ runTime: 0.3 }), ...S.abc.map((p) => p.hide()), cam(ctx, FIG.BOX, null, 0.6)]));
+    // m runs through the top and crosses ℓ at longitude 35, off the line of sight, so it shows as a curve on the surface
+    S.m2 = sp.great(uid('m2'), FIG.ANGLE_POLE, { color: K.teal, width: 2.5, zero: [0, 0, 1], from: 0, to: 360 });
+    S.m2Name = sp.label(uid('m2n'), ll(55, lon), 'm', { color: K.teal, size: 22, dir: 0 });
+    const dirs = [ll(0, lon + 20), ll(20, lon), ll(0, lon - 20), ll(-20, lon)];
+    S.rights = dirs.map((d, i) => sp.angle(uid('rt'), X, d, dirs[(i + 1) % 4], { color: K.text, radius: 0.32 }));
+    await ctx.play(AnimGroup([S.m2.sweep({ runTime: 1.4 }), S.m2Name.show({ runTime: 0.8 })]));
+    await ctx.play(LaggedStart(S.rights.map((r) => r.show({ runTime: 0.4 })), { lagRatio: 0.4 }));
+  });
+
+  // ================================================================== the pole and a triangle on the sphere
+  beat('pole', {
+    learn: 'To build a triangle, slide P to the *pole* of $\\ell$: the top of the axis through O perpendicular to the plane of $\\ell$.',
+    teach: 'P slides to the pole of $\\ell$.',
+    ask: 'What is the pole of ℓ?',
+    answer: 'The end of the axis through O perpendicular to the plane of ℓ: here the top of the sphere. P moves there to be a corner of a triangle.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(AnimGroup([S.m2.hide(), S.m2Name.hide(), ...S.rights.map((r) => r.hide())]));
+    S.P.set(FIG.P);
+    await ctx.play(S.P.show({ runTime: 0.5 }));
+    await ctx.play(AnimGroup([S.P.moveTo(FIG.TOP, { runTime: 1.2 }), sp.turnTo(FIG.VIEW_TRI, { runTime: 1.2 })]));
+    S.axis = sp.axis(uid('ax'), FIG.NORTH, { extend: 1 });
+    await ctx.play(S.axis.show({ runTime: 0.8 }));
+  });
+
+  // the triangle ABP: A and B ride ℓ (their longitudes live in S.tri), P is the pole
+  const triPts = () => [() => ll(0, S.tri.a), () => ll(0, S.tri.b), FIG.TOP];
+  const deg = (v) => `${Math.round(v)}^{\\circ}`;
+  // one line through the pole swings around it; its right-angle mark rides along where it meets ℓ, measuring as it goes
+  const SW = FIG.SWING;
+  beat('pole-lines', {
+    learn: 'Swing a line through the pole around it: wherever it meets $\\ell$, the mark reads 90°. Every line through the pole meets $\\ell$ at a right angle.',
+    teach: 'A line through the pole meets $\\ell$ at 90°.',
+    ask: 'A line through the pole swings around it. What angle does it make with ℓ where they meet?',
+    answer: 'A right angle, wherever it meets ℓ: every line through the pole meets ℓ at a right angle.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    S.swing = { lon: SW.from };
+    const foot = () => ll(0, S.swing.lon);
+    S.spokes = [sp.arc(uid('sp'), FIG.TOP, foot, { color: K.teal, width: 2.5 })];
+    const mk = sp.angle(uid('ft'), foot, FIG.TOP, () => ll(0, S.swing.lon + 30), { color: K.text, radius: 0.3, label: deg });
+    if (mk.label) { mk.label.size = ctx.narrow ? 15 : 17; FIG.halo(mk.label); }
+    S.feet = [mk];
+    await ctx.play(S.spokes[0].show({ runTime: 0.8 }));
+    await ctx.play(mk.show({ runTime: 0.4 }));
+    await ctx.play(E.tween(S.swing, { lon: SW.to }, { runTime: 3 }));
+    await ctx.play(E.tween(S.swing, { lon: SW.end }, { runTime: 1.2 }));
+    await ctx.play(mk.flash());
+  });
+
+  beat('tri', {
+    learn: 'Join P to two points A and B of $\\ell$ along lines: a *triangle on a sphere*. Measure its angles: right angles at A and B, and 60° at P.',
+    teach: 'Triangle ABP: 90°, 90° and 60°.',
+    ask: 'What are the angles of the triangle ABP?',
+    answer: 'Right angles at A and at B (lines through the pole meet ℓ at right angles), and 60° at P.',
+  }, async (ctx) => {
+    ctx.tint([['60°', K.lav, 'text']]); // ∡P's measure, lavender like its mark (also in sum-q's feedback)
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(AnimGroup([...S.spokes.map((a) => a.hide()), ...S.feet.map((a) => a.hide()), S.axis.hide(), S.O.hide()]));
+    S.tri = { a: FIG.TRI.A, b: FIG.TRI.B };
+    S.poly = sp.poly(uid('tri'), triPts(), { color: K.text, width: 2.5, names: ['A', 'B', null] });
+    await ctx.play(S.poly.show({ runTime: 1.2 }));
+    const sz = ctx.narrow ? 15 : 17;
+    S.mk = [
+      S.poly.mark(0, { color: K.text, label: deg, radius: 0.3 }),
+      S.poly.mark(1, { color: K.text, label: deg, radius: 0.3 }),
+      S.poly.mark(2, { color: K.lav, label: deg, radius: 0.55 }),
+    ];
+    // a black halo keeps each measure readable where ℓ's back curve runs behind it
+    for (const m of S.mk) { m.label.size = sz; FIG.halo(m.label); }
+    await ctx.play(LaggedStart(S.mk.map((m) => m.show({ runTime: 0.6 })), { lagRatio: 0.5 }));
+  });
+
+  const EXT_OPTS = [{ id: 'big', text: '∠PBX is larger' }, { id: 'eq', text: 'They are equal' }, { id: 'small', text: '∠PBX is smaller' }];
+  const EXT_SAY = {
+    eq: 'Yes. Both are right angles. In a plane the Exterior Angle Theorem makes $\\angle PBX$ larger. On a sphere that theorem fails.',
+    big: 'The Exterior Angle Theorem says so in a plane, but here both are right angles: equal. That theorem fails on a sphere.',
+    small: 'Both are right angles, so they are equal. In a plane $\\angle PBX$ would be larger (Exterior Angle Theorem); on a sphere it fails.',
+  };
+  beat('ext-q', {
+    learn: '$\\angle PBX$ is an exterior angle of the triangle, and $\\angle A$ is a remote interior angle. How do they compare? Pick one below.',
+    teach: 'Tap one of the three boxes below.',
+    ask: 'How does the exterior angle ∠PBX compare with the remote interior angle ∠A?',
+    answer: 'They are equal: both are right angles. In a plane the Exterior Angle Theorem would make ∠PBX larger; on a sphere that theorem fails.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    const w = (S.opts = options(ctx, EXT_OPTS));
+    await ctx.play(cam(ctx, FIG.BOX, { bottom: w.inset().bottom }, 0.6));
+    S.X = sp.point(uid('X'), ll(0, FIG.TRI.X), { name: 'X', labelDir: 270 });
+    S.ext = sp.angle(uid('ext'), () => ll(0, S.tri.b), FIG.TOP, ll(0, FIG.TRI.X), { color: K.text, right: false, radius: 0.42 });
+    S.ext.label.size = ctx.narrow ? 15 : 17;
+    await ctx.play(S.X.show({ runTime: 0.4 }));
+    await ctx.play(S.ext.show({ runTime: 0.6 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'eq' });
+    ctx.say(EXT_SAY[g] || EXT_SAY.eq, '∠PBX = ∠A: the theorem fails here.');
+    S.ext.set({ right: 'auto', label: '90^{\\circ}' });
+    await ctx.play(S.ext.flash());
+    await ctx.play(S.mk[0].flash());
+    await ctx.play(w.reveal('eq'));
+  });
+
+  const SUM_OPTS = [{ id: 's180', text: '180°' }, { id: 's240', text: '240°' }, { id: 's150', text: 'Less than 180°' }];
+  const SUM_SAY = {
+    s240: 'Yes: 90° + 90° + 60° = 240°, more than 180°. The Triangle Angle Sum Theorem fails on a sphere.',
+    s180: 'That is the Triangle Angle Sum Theorem for a plane. Here 90° + 90° + 60° = 240°, more than 180°.',
+    s150: 'Add them: 90° + 90° + 60° = 240°. The sum is more than 180°, not less.',
+  };
+  const SUM_L = `${mA('A')} + ${mA('B')} + ${col(K.lav, mA('P'))}`;
+  beat('sum-q', {
+    learn: 'In a plane, a triangle’s angles always add to 180°. What do the angles of triangle ABP add to? Pick one below.',
+    teach: 'Tap 180°, 240° or Less than 180° below.',
+    ask: 'In a plane a triangle’s angles add to 180°. What do the angles of the triangle ABP on the sphere add to?',
+    answer: '240°: 90° + 90° + 60°, more than 180°. The Triangle Angle Sum Theorem fails on a sphere.',
+  }, async (ctx) => {
+    ctx.say();
+    const was = S.opts;
+    const w = (S.opts = options(ctx, SUM_OPTS));
+    await ctx.play(AnimGroup([was.hide(), S.X.hide(), S.ext.hide(), cam(ctx, FIG.BOX, { bottom: w.inset().bottom }, 0.6)]));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 's240' });
+    ctx.say(SUM_SAY[g] || SUM_SAY.s240, '90° + 90° + 60° = 240°.');
+    await ctx.play(w.reveal('s240'));
+    const eq = (S.eqs = eqsOf(ctx));
+    await ctx.play(cam(ctx, FIG.BOX, ins(eq.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(eq.add(SUM_L, { id: 's' }).anim);
+    // the three measures fly in from the figure's labels, then add up
+    await ctx.play(eq.replace('s', `${SUM_L} = 90^{\\circ} + 90^{\\circ} + ${col(K.lav, '60^{\\circ}')}`, { extra: S.mk.map((m) => m.label), runTime: 1.2 }));
+    await ctx.wait(0.4);
+    await ctx.play(eq.replace('s', `${SUM_L} = 240^{\\circ}`, { runTime: 1.2 }));
+  });
+
+  const TR = FIG.TRI;
+  const POS = (k) => `positions: ${Math.min(k, 2)} of 2`;
+  beat('sum-drag', {
+    learn: 'Drag B along $\\ell$. The angles at A and B stay right angles, while $\\angle P$ and the sum change. Does the sum ever come down to 180°?',
+    teach: 'Drag the white dot B along $\\ell$.',
+    ask: 'As B slides along ℓ, what happens to ∠P and to the angle sum?',
+    answer: 'The angles at A and B stay 90°, so the sum is always 180° + ∡P: always more than 180°.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp, n = ctx.narrow;
+    await ctx.play(AnimGroup([S.opts.hide(), S.eqs.clear ? S.eqs.clear() : E.Wait(0.01)]));
+    const tr = sp.onGreat(FIG.NORTH, { from: TR.bFrom, to: TR.bTo });
+    sp.spot('p30', ll(0, TR.near));
+    sp.spot('p75', ll(0, TR.far));
+    const ro = (S.roT = readout(ctx, [
+      { id: 'p', tex: col(K.lav, mA('P')), value: () => S.poly.angle(2), unit: '°', dp: 0 },
+      { id: 's', tex: '\\text{sum}', value: () => S.poly.sum(), unit: '°', dp: 0 },
+    ]));
+    S.counter = T(POS(0), counterAt(ctx), { size: n ? 14 : 16, color: K.muted });
+    await ctx.play(AnimGroup([cam(ctx, FIG.BOX, ins(ro.inset(), counterIns(ctx)), 0.6), ro.show(), FadeIn(S.counter, { runTime: 0.4 })]));
+    const h = (S.hS = CH10.handle(ctx.scene, tr.at(S.tri.b), { id: 'b', project: tr, value: (p) => tr.param(p), valueText: () => `angle P is ${Math.round(S.poly.angle(2))} degrees` }));
+    const seen = [];
+    const got = () => (seen.length && seen.some((a) => seen.some((b) => Math.abs(a - b) >= 30 - 1e-6)) ? 2 : seen.length ? 1 : 0);
+    h.on('change', (v) => { S.tri.b = v.value; ctx.scene.requestRender(); });
+    h.on('release', () => {
+      const last = h.releases[h.releases.length - 1];
+      if (last && last.moved) seen.push(Math.round(S.poly.angle(2)));
+      ctx.store.b = S.tri.b; ctx.store.seen = seen.slice();
+      S.counter.setContent(POS(got()));
+      if (got() >= 2) sayNow(ctx, 'The sum is always 180° plus $\\measuredangle P$, so it is always more than 180°.', 'The sum stays above 180°.');
+      ctx.poke();
+    });
+    if (ctx.rebuilding) {
+      seen.push(...(ctx.store.seen || [30, 75]));
+      S.tri.b = ctx.store.b ?? TR.far;
+      h.setDraft(tr.at(S.tri.b));
+      S.counter.setContent(POS(got()));
+      h.lock();
+      return;
+    }
+    await ctx.play(h.show());
+    await ctx.explore({ done: () => got() >= 2 });
+    h.lock();
+    await moveOn(ctx);
+  });
+
+  // ================================================================== your turn
+  const YT_OPTS = [{ id: 'one', text: 'Only one' }, { id: 'two', text: 'Two, like this one' }, { id: 'three', text: 'Three' }];
+  const YT_SAY = {
+    three: 'Yes. Open $\\angle P$ up to 90° and all three angles are right angles: 90° + 90° + 90° = 270°.',
+    two: 'Two is the most we’ve seen, but $\\angle P$ can open up to 90° as well. Then all three angles are right angles: 270°.',
+    one: 'That holds in a plane. Here A and B already give two right angles, and $\\angle P$ can be a third.',
+  };
+  beat('your-turn', {
+    learn: 'Your turn. In a plane, a triangle has at most one right angle. What is the most right angles one triangle on a sphere can have?',
+    teach: 'Tap Only one, Two or Three below.',
+    ask: 'In a plane a triangle has at most one right angle. What is the most right angles a triangle on a sphere can have?',
+    answer: 'Three: open ∠P to 90° (A and B a quarter of the way around ℓ apart) and all three angles are right angles, 270° in all.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, YT_OPTS, { markWrong: true }));
+    await ctx.play(AnimGroup([S.roT.hide(), fadeOf([S.counter, ...S.hS.mobs], 0.4), E.tween(S.tri, { b: TR.B }, { runTime: 0.8 })]));
+    await ctx.play(cam(ctx, FIG.BOX, { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'three' });
+    ctx.say(YT_SAY[g] || YT_SAY.three, 'Up to three right angles.');
+    // A and B already give two right angles; the angle at P is the one that can open to a third
+    await ctx.play(AnimGroup([S.mk[0].flash(), S.mk[1].flash()]));
+    await ctx.play(S.mk[2].flash());
+    await ctx.play(w.reveal('three'));
+  });
+
+  beat('your-turn-why', {
+    learn: '“Two” is tempting: it is all we have seen. Slide A and B apart until $\\angle P$ is right too: three right angles, 270° in all.',
+    teach: 'Three right angles: 270°.',
+    ask: 'Why is “two” tempting, and how can a triangle on a sphere have three right angles?',
+    answer: 'Every triangle so far had two. With A and B a quarter of the way around ℓ apart, ∠P is 90° too: three right angles, 270° in all.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = S.opts;
+    await ctx.play(w.hide());
+    await ctx.play(AnimGroup([E.tween(S.tri, { a: -TR.wide, b: TR.wide }, { runTime: 1.4 })]));
+    S.poly.set({ fill: K.muted, fillOpacity: 0.15 });
+    await ctx.play(FadeIn(S.poly.fillMob, { runTime: 0.6 }));
+    const eq = (S.eqs = eqsOf(ctx));
+    await ctx.play(cam(ctx, FIG.BOX, eq.inset(), 0.6));
+    await ctx.play(eq.add('90^{\\circ} + 90^{\\circ}', { id: 't' }).anim);
+    await ctx.play(eq.replace('t', `90^{\\circ} + 90^{\\circ} + ${col(K.lav, '90^{\\circ}')}`, { extra: [S.mk[2].label], runTime: 1.2 }));
+    await ctx.wait(0.4);
+    await ctx.play(eq.replace('t', `90^{\\circ} + 90^{\\circ} + ${col(K.lav, '90^{\\circ}')} = 270^{\\circ}`, { runTime: 1.2 }));
+  });
+
+  // ================================================================== back to the explorer (hook resolved)
+  beat('resolve', {
+    learn: 'Back to the explorer: his route is a line on the globe, and every other line crosses it. The globe has no parallels for him to test.',
+    teach: 'On a globe, every two lines meet.',
+    ask: 'Back to the explorer: can his trip around the globe show that parallel lines never meet?',
+    answer: 'No. His route is a great circle, a line of sphere geometry, and every other line on the globe crosses it: on a globe there are no parallels at all.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(AnimGroup([S.eqs.clear ? S.eqs.clear() : E.Wait(0.01), S.poly.hide(), ...S.mk.map((m) => m.hide()), S.P.hide()]));
+    await ctx.play(AnimGroup([sp.turnTo(FIG.VIEW, { runTime: 1.2 }), cam(ctx, FIG.BOX, topIns(ctx), 1.2)]));
+    S.note = makeNote(ctx);
+    S.walk.lon = 0;
+    await ctx.play(AnimGroup([FadeIn(S.note, { runTime: 0.6 }), S.walker.show({ runTime: 0.4 })]));
+    S.mR = sp.great(uid('mr'), FIG.RESOLVE.through, { color: K.teal, width: 2.5 });
+    await ctx.play(S.mR.show({ runTime: 1.4 }));
+    S.xR = sp.point(uid('xr'), FIG.RESOLVE.cross);
+    await ctx.play(S.xR.show({ runTime: 0.3 }));
+    await ctx.play(S.xR.flash());
+  });
+
+  // ================================================================== takeaway and teaser
+  const KEEP = [
+    'On a sphere, lines are great circles, and a pair of polar points counts as one point.',
+    'Every two lines meet: no line has a parallel, so the Parallel Postulate fails.',
+    'A triangle’s angles add to more than 180°, and it can have three right angles.',
+  ];
+  beat('takeaway', {
+    learn: 'Keep these: great circles are the sphere’s lines, no line there has a parallel, and a triangle’s angles add to more than 180°.',
+    teach: 'Takeaway: the three things to keep.',
+    ask: 'What are the three things to keep from this lesson?',
+    answer: 'On a sphere lines are great circles and a polar pair counts as one point; every two lines meet, so there are no parallels and the Parallel Postulate fails; a triangle’s angles add to more than 180°, and it can have three right angles.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.8);
+    ctx.say();
+    S.keep = CH8.list(ctx.scene, KEEP, { numbered: true });
+    await ctx.play(S.keep.show({ lag: 0.6 }));
+  });
+
+  beat('teaser', {
+    learn: 'Next: in 1733 a priest wrote a book to prove that Euclid’s geometry is the only one possible. Instead, he began a new one.',
+    teach: 'Next: The Saccheri Quadrilateral.',
+    ask: 'What did the priest’s book of 1733 set out to prove, and what did it do instead?',
+    answer: 'That Euclid’s geometry is the only one possible; instead it began a new, non-Euclidean geometry. The next lesson meets its quadrilateral.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const b = (S.book = FIG.book(ctx));
+    camNow(ctx, FIG.BOOK_BOX);
+    await ctx.play(b.show());
+  });
+
+  root.LESSON = {
+    title: 'Geometry on a Sphere',
+    beats,
+    tint: [['\\ell', K.gold, 'tex'], ['m', K.teal, 'tex'], ['k', K.peri, 'tex'], ['\\angle P', K.lav], ['\\measuredangle P', K.lav]],
+  };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the lesson's two big pictures, drawn from
+// true 3D points: on the left sphere, the gold line ℓ (the equator), the point P above it, and the teal line m through P, which
+// crosses ℓ twice (one crossing in front, one behind), so m is no parallel; on the right sphere (tipped further, as the lesson
+// tips it for triangles), the triangle with P at the pole of ℓ and A, B on ℓ 60° apart: right angles at A and B, a lavender 60°
+// at P, and the sum 240°. "ℓ" and "m" fly into the key.
+(function () {
+  const GOLD = '#F0AC5F', TEAL = '#5CD0B3', LAV = '#C08CE8', GRAY = '#888888', WHITE = '#FFFFFF';
+  const RAD = Math.PI / 180, R = 92;
+  const ll = (lat, lon) => [Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.cos(lat * RAD) * Math.cos(lon * RAD), Math.sin(lat * RAD)];
+  const add = (a, b, k = 1) => [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const unit = (a) => { const n = Math.hypot(...a); return a.map((v) => v / n); };
+  // a view of a unit sphere centered at (cx, cy), seen from `pitch` degrees above its equator: x right, y toward the viewer, z up
+  const view = (cx, cy, pitch) => {
+    const c = Math.cos(pitch * RAD), s = Math.sin(pitch * RAD);
+    const pr = (p) => [+(cx + R * p[0]).toFixed(1), +(cy - R * (p[2] * c - p[1] * s)).toFixed(1)];
+    const depth = (p) => p[1] * c + p[2] * s;
+    // a great or small circle sampled by t, split into its front and back runs
+    const runs = (f, n = 180) => {
+      const front = [], back = [];
+      let cur = null, side = null;
+      for (let i = 0; i <= n; i++) {
+        const p = f(i / n), sd = depth(p) >= 0;
+        if (sd !== side) { if (cur && cur.length > 1) (side ? front : back).push(cur); cur = cur ? [cur[cur.length - 1]] : []; side = sd; }
+        cur.push(pr(p));
+      }
+      if (cur && cur.length > 1) (side ? front : back).push(cur);
+      const d = (rs) => rs.map((r) => `M${r.join(' L')}`).join(' ');
+      return { front: d(front), back: d(back) };
+    };
+    return { pr, depth, runs };
+  };
+  // a great circle with unit normal n, started at the point u on it
+  const great = (n, u) => { const v = cross(n, u); return (t) => add(u.map((x) => x * Math.cos(2 * Math.PI * t)), v, Math.sin(2 * Math.PI * t)); };
+
+  // ---- the left sphere: ℓ, P and m
+  const L = view(118, 148, 20), P = ll(52, 20), eq = [0, 0, 1];
+  const ellR = L.runs((t) => ll(0, 360 * t - 90));
+  const nM = unit(cross(P, ll(0, -50))), mR = L.runs(great(nM, unit(ll(0, -50))));
+  const X1 = unit(cross(nM, eq)), X2 = X1.map((v) => -v);
+  const [xF, xB] = L.depth(X1) > 0 ? [X1, X2] : [X2, X1];
+  const pP = L.pr(P), pXF = L.pr(xF), pXB = L.pr(xB), pO = L.pr([0, 0, 0]);
+
+  // ---- the right sphere: triangle ABP, P at the pole of ℓ
+  const V = view(352, 152, 35), TOP = [0, 0, 1], A = ll(0, -30), B = ll(0, 30);
+  const ellT = V.runs((t) => ll(0, 360 * t - 90));
+  const arc = (f, n = 40) => { const pts = []; for (let i = 0; i <= n; i++) pts.push(V.pr(f(i / n))); return `M${pts.join(' L')}`; };
+  const sides = `${arc((t) => ll(90 - 90 * t, -30))} ${arc((t) => ll(90 - 90 * t, 30))}`;
+  const base = arc((t) => ll(0, -30 + 60 * t));
+  const fill = `${arc((t) => ll(90 - 90 * t, -30))} ${arc((t) => ll(0, -30 + 60 * t)).replace('M', 'L')} ${arc((t) => ll(90 * t, 30)).replace('M', 'L')} Z`;
+  // a right-angle mark inside the triangle at a corner on ℓ: along ℓ toward the other corner, then up the side
+  const mark = (Q, lonDir, k = 0.11) => {
+    const along = unit(cross(TOP, Q)).map((v) => v * lonDir), up = TOP;
+    return `M${V.pr(add(Q, along, k))} L${V.pr(add(add(Q, along, k), up, k))} L${V.pr(add(Q, up, k))}`;
+  };
+  const angP = arc((t) => ll(78, -30 + 60 * t), 20);
+  const pTop = V.pr(TOP), pA = V.pr(A), pB = V.pr(B);
+
+  const it = (s, c, src) => `<tspan font-style="italic" fill="${c}"${src ? ` data-fly-src="${src}"` : ''}>${s}</tspan>`;
+  const ell = '<span class="c-gold"><i>ℓ</i></span>', m = '<span class="c-teal"><i>m</i></span>';
+  const angle = (v) => `∠<i>${v}</i>`, aP = `<span class="c-lav">∠<i>P</i></span>`;
+  const gc = '<span class="c-gold">great circles</span>', sc = '<span class="c-peri">small circle</span>';
+  window.LESSON_SUMMARY = {
+    key: `<span style="white-space:nowrap">Every line <span data-fly="m">${m}</span> through <i>P</i></span> <span style="white-space:nowrap">meets <span data-fly="ell">${ell}</span>: no parallels</span><br><span style="white-space:nowrap">${angle('A')} + ${angle('B')} + ${aP} &gt; 180°</span>`,
+    keep: [
+      `On a sphere the “lines” are ${gc}: the circles cut by a plane through the center O, as big as a circle on the sphere can be. A plane that misses O cuts a ${sc}, like <span class="c-peri"><i>k</i></span>, which is not a line.`,
+      `Any two lines meet. Their planes both contain O, so they share a line through O, and it pierces the sphere on both. Through P there is no line parallel to ${ell}, so the Parallel Postulate fails: sphere geometry is non-Euclidean.`,
+      'Two points lie on exactly one line, unless they are polar points, straight across the sphere from each other; then every plane through them cuts a line, so a polar pair counts as one point. A line has no endpoints but a finite length, 2π<i>r</i>.',
+      `Triangle ABP has right angles at A and B and ${aP} = <span class="c-lav">60°</span>: its angles add to 240°, not 180°. Open ${aP} to 90° and one triangle has three right angles, 270°.`,
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<circle data-a="sph1" cx="118" cy="148" r="${R}" stroke="${WHITE}" stroke-width="2.2" fill="none" pathLength="1" transform="rotate(-90 118 148)"/>
+        <path data-a="ellB" d="${ellR.back}" stroke="${GRAY}" stroke-width="1.3" stroke-dasharray="5 4" fill="none"/>
+        <path data-a="ell" pathLength="1" d="${ellR.front}" stroke="${GOLD}" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <text data-a="ellL" x="${118 - R - 18}" y="152" fill="${GOLD}" style="font-size:20px">${it('ℓ', GOLD, 'ell')}</text>
+        <circle data-a="O" cx="${pO[0]}" cy="${pO[1]}" r="3.5" fill="${WHITE}"/>
+        <text data-a="O" x="${pO[0] - 15}" y="${pO[1] + 15}" fill="${WHITE}" style="font-size:14px">O</text>
+        <circle data-a="P" cx="${pP[0]}" cy="${pP[1]}" r="4.5" fill="${WHITE}"/>
+        <text data-a="P" x="${pP[0] + 2}" y="${pP[1] - 10}" fill="${WHITE}" style="font-size:15px">P</text>
+        <path data-a="mB" d="${mR.back}" stroke="${TEAL}" stroke-width="1.3" stroke-dasharray="5 4" stroke-opacity="0.7" fill="none"/>
+        <path data-a="m" pathLength="1" d="${mR.front}" stroke="${TEAL}" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <text data-a="mL" x="${pP[0] + 4}" y="${pP[1] + 30}" fill="${TEAL}" style="font-size:20px">${it('m', TEAL, 'm')}</text>
+        <circle data-a="hit" cx="${pXF[0]}" cy="${pXF[1]}" r="5.5" fill="${WHITE}"/>
+        <circle data-a="hit" cx="${pXB[0]}" cy="${pXB[1]}" r="4" fill="none" stroke="${WHITE}" stroke-width="1.5"/>
+        <text data-a="hitL" x="118" y="290" text-anchor="middle" fill="${GRAY}" style="font-size:14px">every two lines meet</text>
+        <circle data-a="sph2" cx="352" cy="152" r="${R}" stroke="${WHITE}" stroke-width="2.2" fill="none" pathLength="1" transform="rotate(-90 352 152)"/>
+        <path data-a="ellB2" d="${ellT.back}" stroke="${GRAY}" stroke-width="1.3" stroke-dasharray="5 4" fill="none"/>
+        <path data-a="ell2" pathLength="1" d="${ellT.front}" stroke="${GOLD}" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <path data-a="tfill" d="${fill}" fill="${WHITE}" fill-opacity="0.08" stroke="none"/>
+        <path data-a="base" pathLength="1" d="${base}" stroke="${WHITE}" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+        <path data-a="sides" pathLength="1" d="${sides}" stroke="${WHITE}" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+        <circle data-a="tpts" cx="${pTop[0]}" cy="${pTop[1]}" r="4.5" fill="${WHITE}"/>
+        <circle data-a="tpts" cx="${pA[0]}" cy="${pA[1]}" r="4" fill="${WHITE}"/><circle data-a="tpts" cx="${pB[0]}" cy="${pB[1]}" r="4" fill="${WHITE}"/>
+        <text data-a="tpts" x="${pTop[0] + 9}" y="${pTop[1] - 7}" fill="${WHITE}" style="font-size:15px">P</text>
+        <text data-a="tpts" x="${pA[0] - 14}" y="${pA[1] + 18}" fill="${WHITE}" style="font-size:15px">A</text>
+        <text data-a="tpts" x="${pB[0] + 4}" y="${pB[1] + 18}" fill="${WHITE}" style="font-size:15px">B</text>
+        <path data-a="rt" d="${mark(A, -1)} ${mark(B, 1)}" stroke="${WHITE}" stroke-width="1.6" fill="none"/>
+        <text data-a="rtL" x="${pA[0] + 12}" y="${pA[1] - 12}" fill="${WHITE}" style="font-size:13px">90°</text>
+        <text data-a="rtL" x="${pB[0] - 36}" y="${pB[1] - 12}" fill="${WHITE}" style="font-size:13px">90°</text>
+        <path data-a="angP" pathLength="1" d="${angP}" stroke="${LAV}" stroke-width="2.6" fill="none"/>
+        <text data-a="angPL" x="${pTop[0]}" y="${pTop[1] + 38}" text-anchor="middle" fill="${LAV}" style="font-size:13px">60°</text>
+        <text data-a="sum" x="352" y="290" text-anchor="middle" fill="${WHITE}" style="font-size:15px">90° + 90° + <tspan fill="${LAV}">60°</tspan> = 240°</text>`,
+      steps: [
+        ['sph1', 'draw', 0, 550], ['ellB', 'fade', 250, 300], ['ell', 'draw', 250, 500], ['ellL', 'fade', 600, 250], ['O', 'pop', 650, 250],
+        ['P', 'pop', 850, 250], ['m', 'draw', 1000, 600], ['mB', 'fade', 1150, 400], ['mL', 'fade', 1350, 250], ['hit', 'pop', 1550, 300],
+        ['hitL', 'fade', 1700, 300],
+        ['sph2', 'draw', 1150, 550], ['ellB2', 'fade', 1350, 300], ['ell2', 'draw', 1350, 450], ['base', 'draw', 1700, 350],
+        ['sides', 'draw', 1850, 450], ['tfill', 'fade', 2000, 400], ['tpts', 'pop', 2050, 300], ['rt', 'fade', 2250, 250], ['rtL', 'fade', 2300, 250],
+        ['angP', 'draw', 2400, 300], ['angPL', 'fade', 2450, 250], ['sum', 'fade', 2550, 350],
+      ],
+      end: 2900,
+    },
+    parts: [
+      { title: 'A straight walk around the globe', beat: 'globe', still: 'straight-path' },
+      { title: 'Great circles are the lines', beat: 'cut', still: 'great-def' },
+      { title: 'Two points, one line?', beat: 'two-pts-q', still: 'polar-def' },
+      { title: 'Every two lines meet', beat: 'parallel-def', still: 'meet-why' },
+      { title: 'No parallels: non-Euclidean', beat: 'no-parallel' },
+      { title: 'A line closes up: 2πr long', beat: 'finite' },
+      { title: 'A triangle over 180°', beat: 'angle', still: 'tri' },
+      { title: 'Your turn', beat: 'your-turn', still: 'your-turn-why' },
+    ],
+    guesses: [
+      { beat: 'hook-q', q: 'Lines through P that never cross ℓ', opts: { none: 'None', one: 'Exactly one', many: 'More than one' }, right: 'none', see: 'no-parallel' },
+      { beat: 'two-pts-q', q: 'Lines through both A and B', opts: { one: 'Exactly one', two: 'Two', none: 'None' }, right: 'one' },
+      { beat: 'meet-idea', q: 'The point both planes must contain', opts: { o: 'The center O', p: 'The point P', none: 'Nothing; they could miss' }, right: 'o', see: 'meet-why' },
+      { beat: 'between-q', q: 'Exactly one of A, B, C between?', opts: { yes: 'Yes, exactly one', no: 'No' }, right: 'no' },
+      { beat: 'ext-q', q: 'Exterior ∠PBX against ∠A', opts: { big: '∠PBX is larger', eq: 'They are equal', small: '∠PBX is smaller' }, right: 'eq' },
+      { beat: 'sum-q', q: 'Angle sum of triangle ABP', opts: { s180: '180°', s240: '240°', s150: 'Less than 180°' }, right: 's240' },
+      { beat: 'your-turn', q: 'Most right angles in one triangle', opts: { one: 'Only one', two: 'Two, like this one', three: 'Three' }, right: 'three', see: 'your-turn-why' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"globe":"data:image/jpeg;base64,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",
+"cut":"data:image/jpeg;base64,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",
+"two-pts-q":"data:image/jpeg;base64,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",
+"parallel-def":"data:image/jpeg;base64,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",
+"no-parallel":"data:image/jpeg;base64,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",
+"finite":"data:image/jpeg;base64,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",
+"angle":"data:image/jpeg;base64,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",
+"your-turn":"data:image/jpeg;base64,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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "Geometry on a Sphere": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'On a sphere, the straight paths are great circles: the circles cut by planes through the center. Taking them as the "lines", the sphere\'s surface as the "plane" and a pair of polar points as one "point" gives sphere geometry. In it every two lines meet, so through a point off a line there is no parallel at all: the Parallel Postulate fails, and sphere geometry is non-Euclidean. Familiar theorems fail too: an exterior angle can equal a remote interior angle (distances behave differently, since lines close up), and a triangle\'s angles add to more than 180°, a result that in a plane rests on the Parallel Postulate (90° + 90° + 60° = 240° for the first triangle; up to three right angles, 270°).',
+      time: 'About 30 minutes in teaching mode, with a minute for each of the seven predictions and two for each of the three drags. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'Straight paths on a sphere are great circles', beats: ['globe', 'straight-path', 'cut', 'great-def', 'small'],
+        how: 'A cartoon explorer sets off around the globe. Walking straight ahead, never turning, the path ℓ closes up all the way around. A plane through the center O cuts the sphere exactly along ℓ: a great circle, whose radius is the sphere\'s (r = 3). Sliding the plane 0.6 of the radius away from O cuts a small circle of radius 2.4: great circles are the largest. Straight paths run along great circles, which is why they act as the sphere\'s lines.' },
+      { name: 'Sphere geometry: the dictionary', beats: ['dictionary', 'agree'],
+        how: 'A table sets the two geometries side by side. Euclidean geometry: a point has position but no size, a line is straight and endless, a plane is flat and endless. Sphere geometry: a line is a great circle, the plane is the sphere\'s surface, and (after the polar points beats) a point is a pair of polar points.' },
+      { name: 'Two points and a line; polar points', beats: ['two-pts-q', 'confess', 'polar-drag', 'polar-def', 'agree'],
+        how: 'A, B and O fix one plane, which cuts one great circle: one line through A and B. The confession: three points fix one plane only when they are not on one line. Dragging B to the point straight across from A puts A, O and B on one line; then every plane through that line cuts a great circle through both, and the readout jumps from 1 to "endlessly many". Such points are polar points. Counting each polar pair as a single point restores "two points determine exactly one line": A and B are then one point, not two.' },
+      { name: 'No parallels: sphere geometry is non-Euclidean', beats: ['flat-recall', 'hook-q', 'parallel-def', 'spin', 'meet-idea', 'meet-why', 'no-parallel', 'not-a-line', 'non-euclid'],
+        how: 'The Parallel Postulate: a line has exactly one parallel through any point off it. On the sphere, the class turns a line m about P and finds it always crosses ℓ. Why: the planes of ℓ and m both contain O, so they meet, and two planes that meet share a line (the Intersecting Planes Postulate); that line lies in both planes, so where it pierces the sphere (a polar pair) it is on both ℓ and m. So no line through P is parallel to ℓ. The circle k through P that misses ℓ does not count: its plane misses O, so it is a small circle. The Parallel Postulate fails, so sphere geometry is non-Euclidean.' },
+      { name: 'Lines on a sphere: finite, and "between" breaks down', beats: ['finite', 'between-q'],
+        how: 'Like a Euclidean line, ℓ has no endpoints and divides the surface into two regions; unlike one, it has a finite length, its circumference 2πr. Of three points A, B and C on ℓ, each is between the other two along some arc: going from A to C one way passes B, the other way does not.' },
+      { name: 'Angles and triangles on a sphere', beats: ['angle', 'pole', 'pole-lines', 'tri', 'ext-q', 'sum-q', 'sum-drag', 'your-turn', 'your-turn-why'],
+        how: 'Two lines make angles where they cross. To build a triangle, P moves to the pole of ℓ, the end of the axis through O perpendicular to the plane of ℓ; a line swung around the pole meets ℓ at 90° wherever it lands, so every line through the pole meets ℓ at right angles. Joining P to A and B on ℓ makes triangle ABP with angles 90°, 90° and 60°. The exterior angle ∠PBX equals the remote interior angle ∠A (both 90°), so the Exterior Angle Theorem fails; the angles add to 240°, so the Triangle Angle Sum Theorem fails. Dragging B shows the sum is always 180° + ∡P. Opening ∠P to 90° gives a triangle with three right angles, 270° in all.' },
+      { name: 'Back to the explorer', beats: ['resolve'],
+        how: 'The explorer\'s route is a great circle, and every other line on the globe crosses it: his trip cannot show that parallel lines never meet, because a globe has no parallels at all.' },
+    ],
+    examples: [
+      { name: 'The explorer and the point P (hook and resolve)', beats: ['globe', 'straight-path', 'flat-recall', 'hook-q', 'no-parallel', 'resolve'],
+        onScreen: 'A sphere (our stand-in for a cartoon of an explorer setting off around the globe) with his route; the gold straight path ℓ around the middle and a point P above it.',
+        predict: 'How many straight paths through P never cross ℓ: None, Exactly one or More than one (held until no-parallel).',
+        reveal: 'None: every two lines on a sphere meet.' },
+      { name: 'Two points and polar points', beats: ['two-pts-q', 'confess', 'polar-drag', 'polar-def', 'agree'],
+        onScreen: 'Two points A and B, then A at the left edge and B riding the gold line toward the point straight across.',
+        predict: 'How many lines pass through A and B: Exactly one, Two or None; then drag B until the count changes.',
+        reveal: 'Exactly one, unless A and B are polar points: then endlessly many (five teal circles join the gold one on screen).' },
+      { name: 'Turning m about P', beats: ['spin', 'meet-idea', 'meet-why'],
+        onScreen: 'A teal line m through P with its two crossings with ℓ; a big white dot on m turns it.',
+        predict: 'Aim m to miss ℓ; then: what point must the planes of ℓ and m both contain: O, P, or nothing.',
+        reveal: 'm always crosses ℓ at a polar pair; both planes contain O.' },
+      { name: 'Three points on ℓ', beats: ['between-q'],
+        onScreen: 'A, B and C on ℓ, 50° apart.',
+        predict: 'Is exactly one of them between the other two: Yes, exactly one, or No.',
+        reveal: 'No: a blue dot runs from A to C through B, then the other way around without passing B.' },
+      { name: 'Triangle ABP (your turn)', beats: ['pole-lines', 'tri', 'ext-q', 'sum-q', 'sum-drag', 'your-turn', 'your-turn-why'],
+        onScreen: 'P at the pole of ℓ, a line through it swung around with its 90° mark; A and B on ℓ 60° apart; X on ℓ beyond B.',
+        predict: 'How ∠PBX compares with ∠A; the angle sum (180°, 240°, Less than 180°); then the most right angles a triangle on a sphere can have: Only one, Two, Three (a red cross marks a wrong pick).',
+        reveal: 'Equal (both 90°); 240°; the sum is 180° + ∡P while B moves (210° when ∡P = 30°); three right angles when A and B are 90° apart, 270° in all.' },
+    ],
+    mistakes: [
+      { wrong: 'Taking a circle of latitude (a small circle) as a line.',
+        say: 'A line on a sphere is cut by a plane through the center. The plane of a circle of latitude misses O, so it cuts a small circle, not a line.' },
+      { wrong: 'Thinking two points on a sphere always determine exactly one line.',
+        say: 'Not when they are polar points: then A, O and B are on one line, and every plane through that line cuts a great circle through both. That is why a polar pair counts as one point.' },
+      { wrong: 'Saying an exterior angle is larger than each remote interior angle, on the sphere too.',
+        say: 'Its proof doubles a segment past a midpoint; on a sphere lines close up, so that step fails. In triangle ABP both ∠PBX and ∠A are right angles: equal.' },
+      { wrong: 'Expecting a triangle\'s angles to add to 180° on a sphere.',
+        say: 'Add the measures on screen: 90° + 90° + 60° = 240°. The sum is 180° + ∡P, always more than 180°.' },
+      { wrong: 'Stopping at two right angles for a triangle on a sphere.',
+        say: 'Two is just what the first triangles showed. Open ∠P to 90° (A and B a quarter of the way around ℓ apart) and all three angles are right: 270°.' },
+    ],
+    screens: {
+      'globe': 'A black stage; a sphere outline draws on, with a white dashed route around its middle, a white dot on it, and a gray note at the top: "Standing in for a cartoon of an explorer setting off around the globe".',
+      'straight-path': 'The dot travels once around while a gold circle sweeps behind it; the route fades and a gold ℓ writes beside the circle.',
+      'flat-recall': 'The note and dot fade; the view moves right (on a phone the sphere fades); a flat sketch draws: two white lines, a point P and the gray words "a flat plane"; the card "Parallel Postulate" appears below.',
+      'hook-q': 'The sketch fades and the card shrinks to a corner; the view returns to the sphere; the point P appears above ℓ. Three boxes: None, Exactly one, More than one. After the tap the pick stays yellow; P flashes, then ℓ; nothing is revealed.',
+      'cut': 'The boxes, card and P go; the center O appears; a gray plane slides in through the sphere until it passes through O and lies along ℓ, which flashes.',
+      'great-def': 'A gray radius from O to ℓ writes with "r = 3"; the card "Great circle (definition)" appears below.',
+      'small': 'The card and radius go; a readout "radius of the cut circle" reading 3 appears at the top; the plane slides up, cutting a violet circle, and the readout falls to 2.4.',
+      'dictionary': 'The readout, the plane and O go; a table appears below the sphere and ℓ (in place of them on a phone): rows point, line, plane; columns Euclidean geometry and sphere geometry; the sphere cell for point shows a gray ?.',
+      'two-pts-q': 'The table shrinks to a corner (on a phone it hides until agree); two points A and B appear. Three boxes: Exactly one, Two, None. After the tap O and a gray plane through A, B and O appear, a gold circle sweeps through A and B, and Exactly one is framed blue.',
+      'confess': 'The boxes, plane and circle go; a gold circle sweeps through A at the left edge and B; a gray dashed segment from A through O to the right edge, with a gray question mark just outside the rim.',
+      'polar-drag': 'A readout "lines through A and B: 1" at the top and a gray note "drag B to the right edge"; a white drag dot B rides the gold line. When B reaches the right edge the readout says endlessly many, the note "B is straight across from A", and five teal circles sweep through A and B.',
+      'polar-def': 'The readout and note go; the segment from A to B through O turns solid and flashes; the card "Polar points (definition)" appears.',
+      'agree': 'The card and teal circles go; a gray bracket draws under the sphere from A to B, clear of O; the table grows (on a phone the sphere fades) and its gray ? cell fills with "a pair of polar points", marked.',
+      'parallel-def': 'The table, the polar pair and the loop go; ℓ and P return; a gray note at the top: "parallel: in one plane, never meet".',
+      'spin': 'A teal line m through P with its two crossings with ℓ (white in front, gray behind); a readout "crossings of m and ℓ: 1 polar pair"; a gray counter "turned each way: 0 of 2"; a big white dot on m turns it about P.',
+      'meet-idea': 'The readout, counter and dot go; two gray planes, one for ℓ and one for m, appear. Three boxes: The center O, The point P, Nothing; they could miss. After the tap O pulses and The center O is framed blue.',
+      'meet-why': 'A white dashed segment, the line the two planes share, joins the two crossings through O; the crossings flash; the card "Intersecting Planes Postulate" appears, then shrinks to a corner.',
+      'no-parallel': 'The card, planes and segment go. The three opening boxes return with the saved pick and None framed blue; the table returns with "a pair of polar points" filled and a new row "parallels to ℓ through P": exactly one, none (marked and flashing); the sphere steps aside while the table fills the stage.',
+      'not-a-line': 'The boxes go and the table shrinks to a corner; the sphere returns with ℓ, P and O (m stays away); a violet circle k through P above ℓ draws; a gray plane settles on it; a gray dashed segment shows the gap from O to that plane; O pulses.',
+      'non-euclid': 'k, its plane and the gap go; the card "Parallel Postulate" appears with "exactly one" struck through; the table\'s parallels row flashes.',
+      'finite': 'The card, table and P go; a white dot runs once around ℓ; "2πr" writes under it; the top half of the sphere shades faintly and clears, then the bottom half.',
+      'between-q': 'A, B and C appear on ℓ. Two boxes: Yes, exactly one; No. After the tap a blue dot runs from A to C through B (B flashes), then from A the other way around to C without passing B; No is framed blue.',
+      'angle': 'The boxes and points go; a teal line m sweeps through the top, curving down to cross ℓ at the front right; four white right-angle marks appear at the crossing.',
+      'pole': 'm and the marks go; P returns, slides to the top while the sphere tilts toward the viewer; a gray axis through the top.',
+      'pole-lines': 'A teal arc drops from the top to ℓ with a white right-angle mark labeled 90° where it meets ℓ; the arc swings around the pole from left to right and back a little, the mark riding along and reading 90° throughout; the mark flashes.',
+      'tri': 'The swung arc, its mark, the axis and O go; white triangle ABP draws, with 90° at A and B and a lavender 60° at P (each measure on a thin black halo).',
+      'ext-q': 'X appears on ℓ beyond B, and the angle PBX is marked. Three boxes: ∠PBX is larger, They are equal, ∠PBX is smaller. After the tap ∠PBX becomes a right-angle mark labeled 90°; it flashes, then the mark at A, and They are equal is framed blue.',
+      'sum-q': 'X and its angle go. Three boxes: 180°, 240°, Less than 180°. After the tap 240° is framed blue; at the right (top on a phone) ∡A + ∡B + ∡P writes; the three measures fly in from the figure, then the line becomes = 240°.',
+      'sum-drag': 'The boxes and line go; a readout of ∡P and the sum; a gray counter "positions: 0 of 2"; a white drag dot at B. As B moves, ∡P changes and the sum stays 180° + ∡P; the counter fills as B is left at two positions at least 30° of ∡P apart.',
+      'your-turn': 'The readout and dot go; B slides back. Three boxes: Only one, Two, like this one, Three (a red cross marks a wrong pick). After the tap the right-angle marks at A and B flash, then the lavender angle at P, and Three is framed blue.',
+      'your-turn-why': 'The boxes go; A and B slide apart until ∠P reads 90°; the triangle fills faint gray; 90° + 90° writes, the lavender 90° flies in from P, and the line becomes 90° + 90° + 90° = 270°.',
+      'resolve': 'The triangle, line and P go; the sphere tilts back; the gray explorer note and the walker return; a teal line sweeps across his route and a white dot flashes where they cross.',
+      'takeaway': 'The screen clears; three numbered lines: lines are great circles and a polar pair is one point; every two lines meet, so no parallels; a triangle\'s angles add to more than 180° and can be three right angles.',
+      'teaser': 'The screen clears; a closed book, with "1733" beside it.',
+    },
+    background: [
+      'Sphere geometry is the simplest model of elliptic geometry. Bernhard Riemann described geometries of this kind in his lecture of 1854 on the foundations of geometry, and they later became part of the mathematics of curved space in general relativity.',
+      'Ships and airplanes follow great-circle routes because they are the shortest. On a flat map such a route usually looks curved: a flight from North America to Europe or Asia arcs far to the north.',
+      'Do two lines in sphere geometry meet in no more than one point? Yes, once each polar pair counts as one point: two different great circles meet in exactly one polar pair.',
+      'A "rectangle" on a sphere (four sides, four equal angles) can be drawn, but its angles are obtuse, so it has no right angles, and it is not a parallelogram, since there are no parallel lines at all. It can be a square: all four sides equal.',
+      'A model of the universe in which space is like the surface of a sphere, one dimension up, predicts that space has a finite volume, and that an astronaut traveling far enough along a straight line would come back to the starting point, as the dot on ℓ does.',
+      'A triangle\'s angle sum on a sphere grows with its area: the sum minus 180°, in radians, times r² gives the area. The triangle with three right angles has 270° − 180° = 90°, a quarter turn, and covers an eighth of the sphere.',
+      'The next lesson meets the quadrilateral from a book of 1733 that set out to prove Euclid\'s geometry the only possible one, and began a new geometry instead.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

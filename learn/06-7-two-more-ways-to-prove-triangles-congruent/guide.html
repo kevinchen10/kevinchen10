@@ -1,0 +1,1882 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Zy+Zs71I5p4I81Vnp4JGLhFpaHxhi2AGJP7osTDUH3o=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-qXST2OU6nPC9UaiC4GAwHJRAgqTnJDxbcKOx7U/8z6g=' 'sha256-n7ETUR9qjqAlS7vHKenNnSzREsxAs2e5/El+LrmCSmA=' 'sha256-OFWxbx3AUBUmMhbUlj/1zHQ/hpRd5hTHQgLbYMSdf4g=' 'sha256-eGMGYpm/Hx7k/byVaa3tDwkOs9dODV/wkvlW9Um5oq8=' 'sha256-CNgNI8/xbjLKV9tVEc1Zmv5k8ujsHqQCW5zf0F0HGyg='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: Two More Ways to Prove Triangles Congruent</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"If two triangles have the two angles equal to two angles respectively, and one side equal to one side, namely… that subtending one of the equal angles, they will also have the remaining sides equal…","who":"Euclid (fl. 300 BC)","source":"Elements, Book I, Proposition 26 (c. 300 BC; Heath translation)","attributed":false,"ask":"Euclid’s “side subtending one of the equal angles” is the side across from it, not between the angles. Is that still enough to make the triangles congruent?","answer":"Yes: two angles and the side across from one of them are enough. That is AAS. The lesson proves it, then finds one more rule, HL, for right triangles."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script src="../../core/shared/e7346e25fddbdb80.js"></script>
+<script>/* src/figures.js */
+// World constants and small drawings for "Two More Ways to Prove Triangles Congruent": the hang glider whose sail is two
+// triangles, the triangle pairs of each test (AAS, AAA, SSA and the right-angle swing), the HL proof figure with its point G,
+// the five-part triangles, the kite IMTN and the teaser's window.
+// Everything is stroke-only and new: white 2 px line art, muted gray for idle marks and notes.
+// Colors: in each figure the matching pairs of angles, in the order the caption names them, are gold, pink, periwinkle;
+// hypotenuses lavender and legs teal; right-angle squares and equal-side ticks white.
+// On a phone (narrow stage) a figure with two triangles side by side stacks them, the first one above.
+(function (root) {
+  const { PathMob } = E;
+  const RAD = Math.PI / 180;
+  const K = {
+    white: '#ffffff', muted: '#888888', guess: '#ffff00', truth: '#58c4dd',
+    lav: '#c08ce8', gold: '#f0ac5f', pink: '#ee8fc6', peri: '#8c93f5', teal: '#5cd0b3',
+  };
+  const F = { K, RAD };
+  const polar = (at, r, deg) => [at[0] + r * Math.cos(deg * RAD), at[1] + r * Math.sin(deg * RAD)];
+  F.polar = polar;
+  F.len = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
+  F.heading = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]) / RAD;
+  F.mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  F.lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  F.box = (pts, pad = 0) => {
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    return [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad];
+  };
+  const shift = (P, d) => Object.fromEntries(Object.entries(P).map(([k, p]) => [k, [p[0] + d[0], p[1] + d[1]]]));
+  F.shift = shift;
+  const st = (o = {}) => Object.assign({ stroke: K.white, width: 2, z: 6, join: 'round', cap: 'round' }, o);
+
+  // Two point sets side by side (wide), or the first above the second, both centered on x = 0 (narrow).
+  // Returns the two sets moved, and the offsets used.
+  F.stack = (P1, P2, narrow, gap = 1.4) => {
+    if (!narrow) return { P1, P2, d1: [0, 0], d2: [0, 0] };
+    const b1 = F.box(Object.values(P1)), b2 = F.box(Object.values(P2));
+    const h = (b1[3] - b1[1]) + gap + (b2[3] - b2[1]);
+    const top = h / 2;
+    const d1 = [-(b1[0] + b1[2]) / 2, top - b1[3]];
+    const d2 = [-(b2[0] + b2[2]) / 2, top - (b1[3] - b1[1]) - gap - b2[3]];
+    return { P1: shift(P1, d1), P2: shift(P2, d2), d1, d2 };
+  };
+
+  // ---------------------------------------------------------------- the Rogallo hang glider
+  // nose A, keel end C, wingtips B and D; ∠1 = ∠BAC, ∠2 = ∠DAC (36.2° each), ∠3 = ∠BCA, ∠4 = ∠DCA (99.0° each), ∡B = ∡D = 44.9°
+  F.GL = { A: [0, 2.8], C: [0, -1.8], B: [-3.8, -2.4], D: [3.8, -2.4] };
+  F.gliderBox = (narrow) => (narrow ? [-4.1, -3.7, 4.1, 3.4] : [-5, -3.6, 5, 3.6]);
+  // the sail (two halves, each its own closed path, filled black so a fill can fade in), the keel, the control bar under C and a pilot
+  F.glider = (d = [0, 0]) => {
+    const P = (p) => [p[0] + d[0], p[1] + d[1]];
+    const { A, B, C, D } = F.GL;
+    const half = (Q) => new PathMob([P(A), P(Q), P(C)], st({ closed: true, z: 5, style: { fill: K.white, fillOpacity: 0 } }));
+    const left = half(B), right = half(D);
+    const keel = new PathMob([P(A), P(C)], st({ z: 6 }));
+    const bar = new PathMob([P(C), P([-0.45, -3.3]), P([0.45, -3.3])], st({ closed: true, width: 1.5, z: 6 }));
+    const head = new PathMob(Array.from({ length: 25 }, (_, i) => P([0.16 * Math.cos(i / 24 * 2 * Math.PI), -2.62 + 0.16 * Math.sin(i / 24 * 2 * Math.PI)])), st({ closed: true, width: 1.5, z: 6 }));
+    const body = new PathMob([P([0, -2.78]), P([0, -3.12])], st({ width: 1.5, z: 6 }));
+    const arms = new PathMob([P([-0.34, -3.3]), P([0, -2.9]), P([0.34, -3.3])], st({ width: 1.5, z: 6 }));
+    return { left, right, keel, bar, pilot: [head, body, arms], all: [left, right, keel, bar, head, body, arms] };
+  };
+
+  // ---------------------------------------------------------------- AAS: ∡A = ∡D = 50°, ∡B = ∡E = 70°, BC = EF = 3.2
+  // △ABC with B fixed; the side AB lies along y = B.y. DEF is the same triangle moved by `off`.
+  F.AAS_B = [-2.182, -1];
+  F.AAS_OFF = [7.6, 0];
+  F.aasShape = (a, b, B = F.AAS_B) => {
+    const ab = 3.2 * Math.sin((a + b) * RAD) / Math.sin(a * RAD);
+    return { A: [B[0] - ab, B[1]], B: B.slice(), C: polar(B, 3.2, 180 - b) };
+  };
+  // the layout for this stage: where B sits and how far DEF is from ABC
+  F.aasLayout = (narrow) => {
+    if (!narrow) return { B: F.AAS_B, off: F.AAS_OFF, box: [-6.6, -1.8, 6.2, 2.8] };
+    const P1 = F.aasShape(50, 70), P2 = shift(P1, F.AAS_OFF);
+    const s = F.stack(P1, P2, true, 1.5);
+    const B = s.P1.B, off = [s.P2.B[0] - B[0], s.P2.B[1] - B[1]];
+    const all = [...Object.values(s.P1), ...Object.values(s.P2)];
+    return { B, off, box: F.box(all, 0.8) };
+  };
+  // the shapes the pair passes through in aas-name (∡A, ∡B): BC stays 3.2
+  F.AAS_SHAPES = [[50, 70], [62, 48], [44, 84], [50, 70]];
+
+  // ---------------------------------------------------------------- AAA: 50°, 60°, 70°; DEF is 1.5 times as big
+  F.AAA1 = { A: [-5.8, -1.2], B: [-2.8, -1.2], C: [-4.023, 0.918] };
+  F.AAA2 = { D: [0.2, -1.2], E: [4.7, -1.2], F: [2.866, 1.977] };
+  F.aaaLayout = (narrow) => {
+    const s = F.stack(F.AAA1, F.AAA2, narrow, 1.6);
+    const all = [...Object.values(s.P1), ...Object.values(s.P2)];
+    return { P1: s.P1, P2: s.P2, box: narrow ? F.box(all, 0.8) : [-6.6, -2, 5.5, 2.8] };
+  };
+
+  // ---------------------------------------------------------------- SSA: ∡A = 35°, AB = 5, BC = 3.4
+  // side BC starts at 70°, below the ray (C ≈ (6.16, 3.19); the ray is at y ≈ 4.31 there), so it closes nothing yet
+  F.SSA = { A: [0, 0], B: [5, 0], rayDeg: 35, rayLen: 7, bc: 3.4, start: 70, range: [60, 175], snap: 0.5,
+    C1: [4.851, 3.397], C2: [1.859, 1.302], land: [92.5, 157.5] };   // C₁ is the landing the swing from 70° reaches first
+  F.ssaBox = [-1, -1, 6.5, 4.4];
+
+  // ---------------------------------------------------------------- the right case: ∡A = 90°, AB = 5, BC = 5.8
+  // BC starts at 118° from B (inside the frame) and swings to the landing at 149.55°; its lengths stay under 6.2 so both
+  // crossings stay on the drawn rays
+  F.RC = { A: [0, 0], B: [5, 0], up: 4, bc: 5.8, top: [0, 2.939], low: [0, -2.939], from: 118, long: 6.2, short: 5.4 };
+  F.rcBox = [-1.5, -3.6, 6.5, 4.2];
+
+  // ---------------------------------------------------------------- a right triangle: the legs and the hypotenuse
+  F.LH = { P: [-2.5, -1.2], Q: [2.5, -1.2], R: [-2.5, 2] };   // the right angle at P
+  F.lhBox = [-3.6, -2.2, 3.6, 2.8];
+
+  // ---------------------------------------------------------------- the HL proof
+  // right angles at C and F; AB = DE = 5 (hypotenuses), BC = EF = 4 (legs); G on ray DF past F with FG = AC = 3
+  F.HL_WIDE = { A: [-2.5, -1], B: [-5.5, 3], C: [-5.5, -1], D: [5.5, -1], E: [2.5, 3], F: [2.5, -1], G: [-0.5, -1] };
+  F.HL_NARROW = { A: [1.5, 3.6], B: [-1.5, 7.6], C: [-1.5, 3.6], D: [3, -2.4], E: [0, 1.6], F: [0, -2.4], G: [-3, -2.4] };
+  F.hl = (narrow) => (narrow ? F.HL_NARROW : F.HL_WIDE);
+  F.hlBox = (narrow) => (narrow ? [-3.7, -3.3, 3.7, 8.2] : [-6.5, -2, 6.5, 4]);
+
+  // ---------------------------------------------------------------- five equal parts (0.75 world units per cm)
+  // △ABC: AB = 5.4, AC = 3.6, BC = 2.4 cm; △DEF: DE = 8.1, DF = 5.4, EF = 3.6 cm. ∡A = ∡D ≈ 20.7°, ∡B = ∡E ≈ 32.1°, ∡C = ∡F ≈ 127.2°
+  F.FIVE1 = { A: [-6.5, -1], B: [-2.45, -1], C: [-3.975, -0.044] };
+  F.FIVE2 = { D: [-1.2, -1], E: [4.875, -1], F: [2.587, 0.434] };
+  F.CM = 0.75;
+  F.fiveLayout = (narrow) => {
+    const s = F.stack(F.FIVE1, F.FIVE2, narrow, 1.5);
+    const all = [...Object.values(s.P1), ...Object.values(s.P2)];
+    return { P1: s.P1, P2: s.P2, box: narrow ? F.box(all, 0.7) : [-7, -2, 5.5, 1.6] };
+  };
+
+  // ---------------------------------------------------------------- the kite IMTN: IM ⊥ MT, IN ⊥ NT, IM = IN; ∡NIT = ∡MIT = 56°
+  F.IMT = { I: [-3, 0], T: [3, 0], M: [-1.124, 2.782], N: [-1.124, -2.782] };
+  F.imtBox = [-4, -3.6, 4, 3.6];
+
+  // ---------------------------------------------------------------- the teaser: a window with two panes, the right one partly open
+  F.windowBox = (narrow) => (narrow ? [-4.2, -3.6, 4.8, 3.6] : [-5.5, -3.6, 5.5, 3.6]);
+  F.window = () => {
+    const frameL = new PathMob([[-4, -3], [0, -3], [0, 3], [-4, 3]], st({ closed: true, z: 6 }));
+    const innerL = new PathMob([[-3.6, -2.6], [-0.4, -2.6], [-0.4, 2.6], [-3.6, 2.6]], st({ closed: true, width: 1.5, z: 6 }));
+    // the right pane swung toward us on its outer hinge: a four-sided outline with upright sides
+    const frameR = new PathMob([[2.2, -3.4], [4.6, -3], [4.6, 3], [2.2, 3.4]], st({ closed: true, z: 6 }));
+    const innerR = new PathMob([[2.5, -2.95], [4.3, -2.62], [4.3, 2.62], [2.5, 2.95]], st({ closed: true, width: 1.5, z: 6 }));
+    const opening = new PathMob([[0, -3], [4.6, -3], [4.6, 3], [0, 3]], st({ stroke: K.muted, width: 1.2, z: 4, dash: '6 5' }));
+    const cloud = (cx, cy, s) => new PathMob(Array.from({ length: 49 }, (_, i) => {
+      const t = i / 48 * 2 * Math.PI, r = 1 + 0.18 * Math.cos(5 * t);
+      return [cx + s * 1.1 * r * Math.cos(t), cy + s * 0.5 * r * Math.sin(t)];
+    }), st({ closed: true, width: 1.2, stroke: K.muted, z: 5 }));
+    const clouds = [cloud(-2.6, 1.4, 0.6), cloud(-1.4, -0.6, 0.5), cloud(3.4, 1.2, 0.4), cloud(3.3, -1.1, 0.35)];
+    return { frames: [frameL, frameR], inner: [innerL, innerR], opening, clouds, all: [opening, frameL, innerL, frameR, innerR, ...clouds] };
+  };
+
+  // ---------------------------------------------------------------- shared drawing helpers
+  // a right-angle square at corner V between directions d1 and d2 (degrees), k world units on a side
+  F.square = (V, d1, d2, k, o = {}) => {
+    const u = [Math.cos(d1 * RAD), Math.sin(d1 * RAD)], v = [Math.cos(d2 * RAD), Math.sin(d2 * RAD)];
+    const A = [V[0] + k * u[0], V[1] + k * u[1]], C = [V[0] + k * v[0], V[1] + k * v[1]];
+    return new PathMob([A, [A[0] + k * v[0], A[1] + k * v[1]], C], Object.assign({ stroke: K.white, width: 2, z: 9, join: 'miter' }, o));
+  };
+
+  root.FIG = F;
+})(window);
+
+</script>
+<script>/* src/lesson.js */
+// "Two More Ways to Prove Triangles Congruent": the opening quote, then the beats, written for someone meeting the topic for
+// the first time: every triangle, side and angle is on screen before it is named or asked about, one idea per beat, and a
+// reason after each reveal. Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from
+// them. S holds what later beats reuse; the first real beat (glider) resets it, so replaying the beats up to any step
+// rebuilds the same picture.
+// Colors: in each figure the matching pairs of angles, in the order the caption names them, are gold, pink, periwinkle;
+// hypotenuses lavender, legs teal; triangles, right-angle squares and equal-side ticks white; idle marks and notes gray.
+// The learner's guess is yellow and the truth blue; green and red only mean right and wrong.
+// Captions take the colors of what they name on screen (tint); an equal pair shares one color, and no caption tints more
+// than three such quantities.
+(function (root) {
+  const { Label, Text, PathMob, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, Anim, Wait, TransformMatchingTex } = E;
+  const FIG = root.FIG, K = FIG.K, CH6 = root.CH6;
+  const { polar } = FIG;
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const live = (m) => m && m.scene;
+  const flat = (ms) => [ms].flat(Infinity).filter(live);
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+    ctx.scene.clear();
+  }
+  const fadeAll = (ms, runTime = 0.5) => { const l = flat(ms); return l.length ? FadeOut(l, { runTime }) : Wait(0); };
+  const pad = (ctx) => (ctx.narrow ? 10 : 20);
+  // insets side by side: the larger of each side wins
+  const ins = (...xs) => { const o = {}; for (const x of xs) if (x) for (const k of Object.keys(x)) o[k] = Math.max(o[k] || 0, x[k] || 0); return o; };
+  const frameNow = (ctx, region, i) => ctx.frameNow(region, { insets: i || {}, pad: pad(ctx) });
+  const frame = (ctx, region, i, runTime = 1) => ctx.frame(region, { insets: i || {}, pad: pad(ctx), runTime });
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const tex = (s, at, o = {}) => new Label(s, Object.assign({ at, size: 18, color: K.white, z: 14 }, o));
+  const pt = (x) => (typeof x === 'function' ? x() : x);
+  const flashSeg = (p, q, color = K.white) => E.ShowPassingFlash(E.Line(pt(p), pt(q), { stroke: color, width: 3 }), { color, strokeWidth: 5, runTime: 1 });
+  const midX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
+  const merge = (...xs) => Object.assign({}, ...xs);
+  const col = (c, s) => `\\textcolor{${c}}{${s}}`;
+  const M = (s) => `\\measuredangle ${s}`;
+  // An expression in a caption stays on one line: it is typeset as one KaTeX group, which never breaks.
+  // (A no-break space would not do: the player's caption splits words at every \s, U+00A0 included.)
+  const TEXOF = [['∡', '\\measuredangle '], ['∠', '\\angle '], ['△', '\\triangle '], ['≅', '\\cong '], ['−', '-'], ['°', '^{\\circ}']];
+  const nb = (t) => `\${${TEXOF.reduce((x, [u, v]) => x.split(u).join(v), t)}}\$`;
+  const AG = (s) => `\\angle ${s}`;
+  const say = (ctx, learn, teach) => { try { ctx.say(learn, teach); } catch (e) { /* the beat changed */ } };
+  const seg = (p, q, o = {}) => {
+    const m = new PathMob([pt(p), pt(q)], Object.assign({ stroke: K.white, width: 2, z: 7, cap: 'round' }, o));
+    if (typeof p === 'function' || typeof q === 'function') m.addUpdater((mm) => { mm.pts = [pt(p), pt(q)]; });
+    return m;
+  };
+  const poly = (ps, o = {}) => {
+    const m = new PathMob(ps.map(pt), Object.assign({ stroke: K.white, width: 2, z: 5, closed: true, join: 'round' }, o));
+    if (ps.some((p) => typeof p === 'function')) m.addUpdater((mm) => { mm.pts = ps.map(pt); });
+    return m;
+  };
+  // a right-angle square at V between the directions toward P and toward Q, 12 screen px on a side whatever the camera
+  function square(ctx, V, P, Q, o = {}) {
+    const m = new PathMob([[0, 0], [0, 0], [0, 0]], Object.assign({ stroke: K.white, width: 2, z: 9, join: 'miter' }, o));
+    m.addUpdater((mm, sc) => {
+      const v = pt(V), a = pt(P), b = pt(Q), k = (o.px || 12) * (sc.uiScale || 1) / sc.cam.s;
+      const la = FIG.len(v, a) || 1, lb = FIG.len(v, b) || 1;
+      const u = [(a[0] - v[0]) / la, (a[1] - v[1]) / la], w = [(b[0] - v[0]) / lb, (b[1] - v[1]) / lb];
+      const A = [v[0] + k * u[0], v[1] + k * u[1]];
+      mm.pts = [A, [A[0] + k * w[0], A[1] + k * w[1]], [v[0] + k * w[0], v[1] + k * w[1]]];
+    });
+    return m;
+  }
+  // a corner's name, px screen pixels out from the corner V along the bisector of the outside, away from corners P and Q
+  function vname(ctx, s, V, P, Q, px = 15) {
+    const lab = tex(s, () => pt(V), { size: ctx.narrow ? 16 : 18 });
+    lab.addUpdater((m, sc) => {
+      const v = pt(V), a = pt(P), b = pt(Q);
+      const la = FIG.len(v, a) || 1, lb = FIG.len(v, b) || 1;
+      let d = [-((a[0] - v[0]) / la + (b[0] - v[0]) / lb), -((a[1] - v[1]) / la + (b[1] - v[1]) / lb)];
+      const L = Math.hypot(d[0], d[1]);
+      d = L < 1e-6 ? [0, 1] : [d[0] / L, d[1] / L];
+      const k = px * (sc.uiScale || 1);
+      m.dx = d[0] * k; m.dy = -d[1] * k;
+    });
+    return lab;
+  }
+  // the names of a triangle's three corners { id: point or function }
+  const names3 = (ctx, P, px) => {
+    const ids = Object.keys(P), out = {};
+    for (const k of ids) { const [b, c] = ids.filter((x) => x !== k); out[k] = vname(ctx, k, P[k], P[b], P[c], px); }
+    return out;
+  };
+  // an angle mark at V from the direction of P to the direction of Q
+  const arc = (ctx, V, P, Q, color, o = {}) => AN.arc(ctx.scene, V, P, Q, Object.assign({
+    dir: 'short', color, rpx: ctx.narrow ? 24 : 30, width: 2.5, fill: 0.15, label: '', right: false, z: 12, size: ctx.narrow ? 14 : 16,
+  }, o));
+  const sides3 = (P) => { const ids = Object.keys(P); return [[0, 1], [1, 2], [2, 0]].map(([i, j]) => seg(P[ids[i]], P[ids[j]], { z: 6 })); };
+  const drawSides = (ms) => LaggedStart(ms.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.3 });
+  const writeAll = (ms) => LaggedStart([ms].flat(Infinity).filter(Boolean).map((m) => Write(m, { runTime: 0.4 })), { lagRatio: 0.25 });
+  const ticks = (ctx, p, q, n) => CH6.ticks(ctx.scene, p, q, n, { len: ctx.narrow ? 9 : 10 });
+  const showAll = (xs) => AnimGroup(xs.map((x) => x.show()));
+  // a row of words over the figure (hud), centered, under the top inset
+  function topWords(ctx, s, o = {}) {
+    const ui = ctx.uiScale, y = ctx.insets.top + (o.row || 0) * 30 * ui + 18 * ui, size = o.size || (ctx.narrow ? 16 : 19);
+    // a row given its left edge (o.left, HUD px) stays there; else it is centered and remembers where its left edge is
+    const left = o.left != null ? o.left : midX(ctx) - W.measure(s, { tex: true, size: size * ui }).w / 2;
+    const m = new Label(s, { space: 'hud', at: [left, y], align: 'left', size, color: o.color || K.white, z: 30 });
+    m.left = left;
+    return m;
+  }
+  // a row rewritten in place: it keeps the left edge of the row it replaces, so the symbols both share stay put
+  const sameLeft = (ctx, from, s, row) => topWords(ctx, s, { row, left: from.left });
+  const wordsIns = (ctx, rows = 1) => ({ top: Math.ceil(rows * 30 * ctx.uiScale + 10 * ctx.uiScale) });
+  // a word label beside the middle of segment pq, px screen pixels to its left (side 1) or right (side -1)
+  function sideWord(ctx, s, p, q, o = {}) {
+    const lab = (o.text ? Text : (a, b) => new Label(a, b))(s, { at: () => FIG.mid(pt(p), pt(q)), size: o.size || (ctx.narrow ? 14 : 16), color: o.color || K.white, z: 14 });
+    lab.addUpdater((m, sc) => {
+      const a = pt(p), b = pt(q), L = FIG.len(a, b) || 1, side = o.side || 1;
+      const n = [-(b[1] - a[1]) / L * side, (b[0] - a[0]) / L * side], k = (o.px || 14) * (sc.uiScale || 1);
+      m.dx = n[0] * k; m.dy = -n[1] * k;
+    });
+    return lab;
+  }
+  // leave an explore: once Continue resolves it, move straight on to the next beat
+  async function leave(ctx) {
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+
+  // ---------------------------------------------------------------- caption colors
+  // The tints in force are exactly those of the last call: entries from earlier beats are removed.
+  let TINTED = new Set();
+  function tints(ctx, list) {
+    const keep = new Set(list.map(([p]) => p));
+    const rm = [...TINTED].filter((p) => !keep.has(p)).map((p) => [p, null]);
+    TINTED = keep;
+    ctx.tint([...rm, ...list]);
+  }
+  // ∠X and ∡X in one color
+  const ang = (ids, c) => ids.flatMap((id) => [[`∠${id}`, c], [`∡${id}`, c]]);
+  const segs = (ids, c) => ids.map((id) => [id, c]);
+  // ∠X and ∡X in words, and \measuredangle X in a formula, in one color
+  const angT = (id, c) => [...ang([id], c), [`\\measuredangle ${id}`, c, 'tex']];
+
+  // ---------------------------------------------------------------- the rule tag at the top left (AAS?, AAS ✓, AAA ✗, ...)
+  const tagAt = (ctx) => [ctx.insets.left + (ctx.narrow ? 22 : 12) * ctx.uiScale, ctx.insets.top + 16 * ctx.uiScale];
+  const tagIns = (ctx) => ({ top: Math.ceil(30 * ctx.uiScale) });
+  const mkTag = (ctx, s, color = K.muted) => Text(s, { space: 'hud', at: tagAt(ctx), align: 'left', size: ctx.narrow ? 16 : 18, color, z: 30 });
+  function setTag(ctx, s, color) {
+    const old = S.tag;
+    S.tag = s ? mkTag(ctx, s, color) : null;
+    return AnimGroup([old ? fadeAll([old], 0.3) : Wait(0), S.tag ? Write(S.tag, { runTime: 0.5 }) : Wait(0)]);
+  }
+
+  // ================================================================== glider: the hook
+  const GL = FIG.GL;
+  const gliderBox = (ctx) => FIG.gliderBox(ctx.narrow);
+  function gliderNames(ctx) {
+    const ui = ctx.uiScale, sz = ctx.narrow ? 16 : 18;
+    return {
+      A: tex('A', GL.A, { dy: -16 * ui, size: sz }), B: tex('B', GL.B, { dx: -14 * ui, dy: 4 * ui, size: sz }),
+      C: tex('C', GL.C, { dx: -20 * ui, dy: 17 * ui, size: sz }), D: tex('D', GL.D, { dx: 14 * ui, dy: 4 * ui, size: sz }),
+    };
+  }
+  beat('glider', {
+    learn: 'Francis Rogallo invented this hang glider’s sail in the 1940s. NASA later tested his design for bringing spacecraft home.',
+    teach: 'A Rogallo hang glider.',
+    ask: 'What is a Rogallo glider, and what did NASA later test it for?',
+    answer: 'A hang glider whose sail is the shape Francis Rogallo invented in the 1940s; NASA later tested it as a way to bring spacecraft back to Earth.',
+  }, async (ctx) => {
+    reset();
+    TINTED = new Set();
+    ctx.say();
+    frameNow(ctx, gliderBox(ctx));
+    const dx = ctx.narrow ? 2.4 : 4.2;
+    const g = (S.gl = FIG.glider([-dx, 0.5]));
+    await ctx.play(LaggedStart([g.left, g.right, g.keel, g.bar, ...g.pilot].map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.25 }));
+    await ctx.play(E.Shift(g.all, [dx, -0.5], { runTime: 2.2 }));
+  });
+
+  // ================================================================== two-halves
+  beat('two-halves', {
+    learn: 'Its sail is two triangles, ABC and ADC, sharing side AC down the middle. They are congruent: exact copies of each other.',
+    teach: 'Two triangles sharing side AC.',
+    ask: 'What two triangles make up the sail, and how are they related?',
+    answer: '△ABC and △ADC, which share side AC. They are congruent: every side and angle of one matches the other.',
+  }, async (ctx) => {
+    ctx.say();
+    S.glNames = gliderNames(ctx);
+    await ctx.play(writeAll(Object.values(S.glNames)));
+    await ctx.play(flashSeg(GL.A, GL.C));
+    await ctx.play(E.Transform(S.gl.left, { fillOpacity: 0.14 }, { runTime: 0.6 }));
+    await ctx.play(E.Transform(S.gl.right, { fillOpacity: 0.14 }, { runTime: 0.6 }));
+  });
+
+  // ================================================================== sas-recall
+  const glArc = (ctx, k) => {
+    const spec = { 1: [GL.A, GL.B, GL.C, K.gold], 2: [GL.A, GL.C, GL.D, K.gold], 3: [GL.C, GL.B, GL.A, K.pink], 4: [GL.C, GL.A, GL.D, K.pink],
+      B: [GL.B, GL.C, GL.A, K.pink], D: [GL.D, GL.A, GL.C, K.pink] }[k];
+    const label = /\d/.test(k) ? String(k) : '';
+    return arc(ctx, spec[0], spec[1], spec[2], spec[3], { label, rpx: ctx.narrow ? 26 : 34, labelGap: ctx.narrow ? 8 : 10 });
+  };
+  beat('sas-recall', {
+    learn: 'We already know ways to prove it. If AB = AD and ∠1 = ∠2, then with side AC shared, the halves are congruent by SAS (side, angle, side).',
+    teach: 'SAS: AB = AD, ∠1 = ∠2.',
+    ask: 'Which known postulate proves the halves congruent if AB = AD and ∠1 = ∠2?',
+    answer: 'SAS (side, angle, side): AB = AD, the angles ∠1 = ∠2 between the sides, and the shared side AC.',
+  }, async (ctx) => {
+    tints(ctx, ang(['1', '2'], K.gold));
+    ctx.say();
+    await ctx.play(AnimGroup([E.Transform([S.gl.left, S.gl.right], { fillOpacity: 0 }, { runTime: 0.5 })]));
+    S.tk = [ticks(ctx, GL.A, GL.B, 1), ticks(ctx, GL.A, GL.D, 1)];
+    await ctx.play(showAll(S.tk));
+    S.ga = { 1: glArc(ctx, 1), 2: glArc(ctx, 2) };
+    await ctx.play(LaggedStart([S.ga[1].show(), S.ga[2].show()], { lagRatio: 0.4 }));
+    await ctx.play(AnimGroup([setTag(ctx, 'SAS', K.white), flashSeg(GL.A, GL.C)]));
+  });
+
+  // ================================================================== asa-recall
+  beat('asa-recall', {
+    learn: 'Or keep ∠1 = ∠2 and add ∠3 = ∠4 at C: equal angles at both ends of the shared side AC. That’s ASA (angle, side, angle).',
+    teach: 'ASA: ∠1 = ∠2, ∠3 = ∠4.',
+    ask: 'Which postulate proves the halves congruent if ∠1 = ∠2 and ∠3 = ∠4?',
+    answer: 'ASA: two pairs of equal angles, ∠1 = ∠2 at A and ∠3 = ∠4 at C, with the shared side AC between them.',
+  }, async (ctx) => {
+    tints(ctx, [...ang(['1', '2'], K.gold), ...ang(['3', '4'], K.pink)]);
+    ctx.say();
+    await ctx.play(fadeAll(S.tk.flatMap((t) => t.mobs), 0.4));
+    S.tk = null;
+    S.ga[3] = glArc(ctx, 3); S.ga[4] = glArc(ctx, 4);
+    await ctx.play(LaggedStart([S.ga[3].show(), S.ga[4].show()], { lagRatio: 0.4 }));
+    await ctx.play(AnimGroup([setTag(ctx, 'ASA', K.white), flashSeg(GL.A, GL.C)]));
+  });
+
+  // ================================================================== sss-recall
+  beat('sss-recall', {
+    learn: 'Or if AB = AD and BC = DC, then with AC shared, all three pairs of sides match. That’s SSS (side, side, side).',
+    teach: 'SSS: all three sides.',
+    ask: 'Which theorem proves the halves congruent if AB = AD and BC = DC?',
+    answer: 'SSS: AB = AD, BC = DC and the shared side AC = AC.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    await ctx.play(AnimGroup(['1', '2', '3', '4'].map((k) => S.ga[k].hide())));
+    S.ga = {};
+    S.tk = [ticks(ctx, GL.A, GL.B, 1), ticks(ctx, GL.A, GL.D, 1), ticks(ctx, GL.B, GL.C, 2), ticks(ctx, GL.D, GL.C, 2)];
+    await ctx.play(LaggedStart([showAll(S.tk.slice(0, 2)), showAll(S.tk.slice(2))], { lagRatio: 0.6 }));
+    await ctx.play(AnimGroup([setTag(ctx, 'SSS', K.white), flashSeg(GL.A, GL.C)]));
+  });
+
+  // ================================================================== question: four sets to test
+  const TESTS = ['AAS?', 'AAA?', 'SSA?', '?'];
+  beat('question', {
+    learn: 'Are there other sets of three parts that prove triangles congruent? We’ll test four, named by their parts like SAS. Some work, some don’t.',
+    teach: 'Test four more sets of parts.',
+    ask: 'Are SAS, ASA and SSS the only sets of three parts that prove triangles congruent?',
+    answer: 'No. The lesson tests four more sets: two of them work (AAS for any triangles, HL for right triangles) and two don’t (AAA and SSA).',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([fadeAll([S.tk.flatMap((t) => t.mobs), Object.values(S.glNames)], 0.5), setTag(ctx, null)]));
+    S.tk = null; S.glNames = null;
+    // the glider shrinks into the top left corner
+    const b = gliderBox(ctx), w = b[2] - b[0], h = b[3] - b[1];
+    await ctx.play(frame(ctx, [b[0] - 0.3 * w, b[3] - 3.4 * h, b[0] + 2.7 * w, b[3] + 0.1 * h], {}, 1.2));
+    const ui = ctx.uiScale, sz = ctx.narrow ? 18 : 26, step = (ctx.narrow ? 64 : 130) * ui, cx = midX(ctx), cy = ctx.insets.top + (ctx.size.h - ctx.insets.top - ctx.insets.bottom) * 0.55;
+    S.tests = TESTS.map((s, i) => Text(s, { space: 'hud', at: [cx + (i - 1.5) * step, cy], size: sz, color: K.muted, z: 30 }));
+    await ctx.play(LaggedStart(S.tests.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.4 }));
+  });
+
+  // ================================================================== AAS: the figure
+  // △ABC with B fixed and the shape set by S.aas = { a, b } (∡A, ∡B); △DEF is the same triangle moved by `off`
+  function aasFigure(ctx) {
+    const L = FIG.aasLayout(ctx.narrow);
+    S.aasL = L;
+    S.aas = { a: 50, b: 70, deg: false };
+    const P = (k) => () => { const s = FIG.aasShape(S.aas.a, S.aas.b, L.B); return s[k]; };
+    const Q = (k) => () => { const p = P(k)(); return [p[0] + L.off[0], p[1] + L.off[1]]; };
+    const T1 = { A: P('A'), B: P('B'), C: P('C') }, T2 = { D: Q('A'), E: Q('B'), F: Q('C') };
+    const o = { rpx: ctx.narrow ? 24 : 30, labelGap: ctx.narrow ? 7 : 9, label: (m) => (S.aas.deg ? `${Math.round(m)}^{\\circ}` : '') };
+    const f = {
+      T1, T2,
+      sides: [...sides3(T1), ...sides3(T2)],
+      names: [...Object.values(names3(ctx, T1)), ...Object.values(names3(ctx, T2))],
+      arcs: {
+        A: arc(ctx, T1.A, T1.B, T1.C, K.gold, o), B: arc(ctx, T1.B, T1.C, T1.A, K.pink, o),
+        D: arc(ctx, T2.D, T2.E, T2.F, K.gold, o), E: arc(ctx, T2.E, T2.F, T2.D, K.pink, o),
+      },
+      tk: [ticks(ctx, T1.B, T1.C, 1), ticks(ctx, T2.E, T2.F, 1)],
+    };
+    return f;
+  }
+  const aasBox = (ctx) => FIG.aasLayout(ctx.narrow).box;
+  beat('aas-setup', {
+    learn: 'In △ABC and △DEF, ∠A = ∠D, ∠B = ∠E and BC = EF. This time the side isn’t between the two angles: BC lies across from the angle at A.',
+    teach: 'Two angles and a side not between them.',
+    ask: 'Which parts of △ABC and △DEF are given equal, and where is the side?',
+    answer: '∠A = ∠D, ∠B = ∠E and BC = EF. Side BC is not between ∠A and ∠B: it is opposite ∠A.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    S.tests = null; S.gl = null; S.tag = null;
+    tints(ctx, [...ang(['A', 'D'], K.gold), ...ang(['B', 'E'], K.pink)]);
+    ctx.say();
+    frameNow(ctx, aasBox(ctx), tagIns(ctx));
+    await ctx.play(setTag(ctx, 'AAS?'));
+    const f = (S.af = aasFigure(ctx));
+    await ctx.play(drawSides(f.sides));
+    await ctx.play(writeAll(f.names));
+    await ctx.play(AnimGroup([f.arcs.A.show(), f.arcs.D.show()]));
+    await ctx.play(AnimGroup([f.arcs.B.show(), f.arcs.E.show()]));
+    await ctx.play(AnimGroup([showAll(f.tk), flashSeg(f.T1.B, f.T1.C), flashSeg(f.T2.E, f.T2.F)]));
+    await ctx.play(AnimGroup([f.arcs.A.flash(), f.arcs.D.flash()]));
+  });
+
+  // ================================================================== aas-guess
+  const AAS_SAY = {
+    yes: 'Yes, always. Why? We already have ASA. Let’s see how to use it.',
+    no: 'They must be congruent. Why? We already have ASA. Let’s see how to use it.',
+  };
+  beat('aas-guess', {
+    learn: 'Two angles and a side across from one of them: must the triangles be congruent? Tap Yes, always or Not always below.',
+    teach: 'Tap Yes, always or Not always below.',
+    ask: 'If two angles and the side opposite one of them match, must the triangles be congruent?',
+    answer: 'Yes, always: two pairs of equal angles make the third pair equal too, and then the side lies between two pairs of equal angles (ASA).',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, [{ id: 'yes', text: 'Yes, always' }, { id: 'no', text: 'Not always' }]));
+    await ctx.play(frame(ctx, aasBox(ctx), ins(tagIns(ctx), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'yes' });
+    ctx.say(AAS_SAY[g] || AAS_SAY.yes, 'Yes: congruent.');
+    await ctx.play(w.reveal('yes'));
+    // the two pairs of equal angles we are given
+    const f = S.af;
+    await ctx.play(LaggedStart([AnimGroup([f.arcs.A.flash(), f.arcs.D.flash()]), AnimGroup([f.arcs.B.flash(), f.arcs.E.flash()])], { lagRatio: 0.5 }));
+    await ctx.wait(0.4);
+  });
+
+  // ================================================================== aas-idea: what ASA would need
+  beat('aas-idea', {
+    learn: 'ASA would need equal angles at both ends of side BC. At B we have ∠B = ∠E. What about the other end: ∠C and ∠F?',
+    teach: 'ASA needs the angles at both ends of BC.',
+    ask: 'To use ASA with side BC, which angles must be equal, and which pair is still unknown?',
+    answer: 'The angles at both ends of BC: ∠B = ∠E is given; ∠C and ∠F, at the other end, are not given yet.',
+  }, async (ctx) => {
+    tints(ctx, ang(['B', 'E'], K.pink));
+    ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), frame(ctx, aasBox(ctx), tagIns(ctx), 0.6)]));
+    S.opts = null;
+    const f = S.af, o = { rpx: ctx.narrow ? 24 : 30, labelGap: ctx.narrow ? 7 : 9, size: ctx.narrow ? 15 : 17 };
+    f.arcs.C = arc(ctx, f.T1.C, f.T1.A, f.T1.B, K.muted, merge(o, { label: '?' }));
+    f.arcs.F = arc(ctx, f.T2.F, f.T2.D, f.T2.E, K.muted, merge(o, { label: '?' }));
+    await ctx.play(AnimGroup([flashSeg(f.T1.B, f.T1.C), flashSeg(f.T2.E, f.T2.F), f.arcs.B.flash(), f.arcs.E.flash()]));
+    await ctx.play(AnimGroup([f.arcs.C.show(), f.arcs.F.show()]));
+    await ctx.wait(1);
+  });
+
+  // ================================================================== aas-why
+  beat('aas-why', {
+    learn: 'Two pairs of angles match, so the Third Angles Corollary gives ∠C = ∠F. Now BC = EF has equal angles at both its ends: ASA.',
+    teach: 'Third angles, then ASA.',
+    ask: 'Why are △ABC and △DEF congruent?',
+    answer: '∠A = ∠D and ∠B = ∠E, so ∠C = ∠F (Third Angles Corollary). Then BC = EF is between two pairs of equal angles, ∠B = ∠E and ∠C = ∠F: ASA.',
+  }, async (ctx) => {
+    // the two given pairs keep their gold and pink on screen; the words name only the new pair, in periwinkle
+    tints(ctx, ang(['C', 'F'], K.peri));
+    ctx.say();
+    const f = S.af;
+    await ctx.play(AnimGroup([f.arcs.A.flash(), f.arcs.D.flash(), f.arcs.B.flash(), f.arcs.E.flash()]));
+    f.arcs.C.set({ color: K.peri, label: '' }); f.arcs.F.set({ color: K.peri, label: '' });
+    S.cf = topWords(ctx, `${col(K.peri, `${AG('C')} = ${AG('F')}`)}`, { row: ctx.narrow ? 1 : 0 });
+    await ctx.play(AnimGroup([frame(ctx, aasBox(ctx), ins(tagIns(ctx), wordsIns(ctx, ctx.narrow ? 2 : 1)), 0.5), f.arcs.C.flash(), f.arcs.F.flash(), Write(S.cf, { runTime: 0.6 })]));
+    // BC with the equal angles at both its ends
+    await ctx.play(AnimGroup([flashSeg(f.T1.B, f.T1.C), f.arcs.B.flash(), f.arcs.C.flash()]));
+    await ctx.play(AnimGroup([flashSeg(f.T2.E, f.T2.F), f.arcs.E.flash(), f.arcs.F.flash()]));
+  });
+
+  // ================================================================== aas-name: the theorem, for any shape
+  const AAS_THM = { name: 'AAS Congruence Theorem', text: 'If two angles of one triangle and the side opposite one of them equal the matching parts of another triangle, the triangles are congruent.' };
+  beat('aas-name', {
+    learn: 'This is the AAS (angle, angle, side) Congruence Theorem. Like SAS, ASA and SSS, it works for any triangles. Watch.',
+    teach: 'The AAS Congruence Theorem.',
+    ask: 'State the AAS Congruence Theorem. Which triangles does it apply to?',
+    answer: 'If two angles of one triangle and the side opposite one of them equal the matching parts of another triangle, the triangles are congruent. It applies to all triangles, like SAS, ASA and SSS.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    await ctx.play(fadeAll([S.cf], 0.4));
+    S.cf = null;
+    // the theorem's card takes the place of the tag
+    const card = (S.card = CH6.card(ctx, AAS_THM));
+    await ctx.play(AnimGroup([frame(ctx, aasBox(ctx), { top: card.inset().top }, 0.8), card.show(), setTag(ctx, null)]));
+    // the pair changes shape together: whatever the angles, the third pair matches and the triangles stay copies
+    S.aas.deg = true;
+    const f = S.af;
+    for (const a of Object.values(f.arcs)) a.set({ label: (m) => `${Math.round(m)}^{\\circ}`, size: ctx.narrow ? 13 : 15 });
+    for (const k of ['C', 'F']) f.arcs[k].set({ labelColor: K.peri });
+    const steps = FIG.AAS_SHAPES.slice(1).map(([a, b]) => E.tween(S.aas, { a, b }, { runTime: 1.6 }));
+    await ctx.play(new Succession(steps));
+    await ctx.play(card.flash());
+  });
+
+  // ================================================================== AAA
+  const aaaL = (ctx) => FIG.aaaLayout(ctx.narrow);
+  function aaaFigure(ctx) {
+    const L = aaaL(ctx);
+    const T1 = L.P1, big = L.P2;
+    S.aaaT = { s: 0, fly: 0 };
+    // △DEF slides and shrinks onto △ABC as s goes from 0 to 1 (every corner moves straight, so the shape never changes)
+    const T2 = { D: () => FIG.lerp(big.D, T1.A, S.aaaT.s), E: () => FIG.lerp(big.E, T1.B, S.aaaT.s), F: () => FIG.lerp(big.F, T1.C, S.aaaT.s) };
+    const g = [(big.D[0] + big.E[0] + big.F[0]) / 3, (big.D[1] + big.E[1] + big.F[1]) / 3];
+    const loose = (p) => FIG.lerp(g, p, 0.85);
+    // a loose arc: its corner flies from beside the centroid to the corner of △DEF as fly goes 0 to 1
+    const flyV = (k) => () => FIG.lerp(loose(big[k]), pt(T2[k]), S.aaaT.fly);
+    const o = { rpx: ctx.narrow ? 20 : 28, labelGap: ctx.narrow ? 4 : 8, size: ctx.narrow ? 13 : 16 };
+    const lab = (d, c) => merge(o, { label: `${d}^{\\circ}`, labelColor: c });
+    const toward = (k, other) => () => { const v = flyV(k)(); return [v[0] + big[other][0] - big[k][0], v[1] + big[other][1] - big[k][1]]; };
+    return {
+      L, T1, T2,
+      sides1: sides3(T1), names1: Object.values(names3(ctx, T1)),
+      sides2: sides3(T2), names2: Object.values(names3(ctx, T2)),
+      arcs1: { A: arc(ctx, T1.A, T1.B, T1.C, K.gold, lab(50, K.gold)), B: arc(ctx, T1.B, T1.C, T1.A, K.pink, lab(60, K.pink)), C: arc(ctx, T1.C, T1.A, T1.B, K.peri, lab(70, K.peri)) },
+      arcs2: {
+        D: arc(ctx, flyV('D'), toward('D', 'E'), toward('D', 'F'), K.gold, lab(50, K.gold)),
+        E: arc(ctx, flyV('E'), toward('E', 'F'), toward('E', 'D'), K.pink, lab(60, K.pink)),
+        F: arc(ctx, flyV('F'), toward('F', 'D'), toward('F', 'E'), K.peri, lab(70, K.peri)),
+      },
+      g,
+    };
+  }
+  beat('aaa-setup', {
+    learn: 'Now three angles. △ABC has angles of 50°, 60° and 70°. A second triangle, △DEF, has the same three angles.',
+    teach: 'Three pairs of equal angles.',
+    ask: 'What is given about △ABC and △DEF?',
+    answer: 'Only their angles: both have angles of 50°, 60° and 70°.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    S.card = null; S.af = null; S.tag = null;
+    tints(ctx, [['50°', K.gold], ['60°', K.pink], ['70°', K.peri]]);
+    ctx.say();
+    const f = (S.aaa = aaaFigure(ctx));
+    frameNow(ctx, f.L.box, tagIns(ctx));
+    await ctx.play(setTag(ctx, 'AAA?'));
+    await ctx.play(drawSides(f.sides1));
+    await ctx.play(writeAll(f.names1));
+    await ctx.play(LaggedStart(['A', 'B', 'C'].map((k) => f.arcs1[k].show()), { lagRatio: 0.4 }));
+    S.defQ = Text('△DEF ?', { at: [f.g[0], f.T2.D()[1]], dy: (ctx.narrow ? 24 : 28) * ctx.uiScale, size: ctx.narrow ? 16 : 18, color: K.muted, z: 14 });
+    await ctx.play(AnimGroup([LaggedStart(['D', 'E', 'F'].map((k) => f.arcs2[k].show()), { lagRatio: 0.4 }), Write(S.defQ, { runTime: 0.6 })]));
+  });
+
+  // ================================================================== aaa-guess
+  const AAA_SAY = {
+    no: 'Not always. Here △DEF has the same three angles but is 1.5 times as big: not congruent.',
+    yes: 'Not so: here △DEF has the same three angles but is 1.5 times as big. Same angles, different triangles.',
+  };
+  beat('aaa-guess', {
+    learn: 'If all three pairs of angles match, must the triangles be congruent? Tap Yes, always or Not always below.',
+    teach: 'Tap Yes, always or Not always below.',
+    ask: 'If all three angles of △DEF match those of △ABC, must the two triangles be congruent?',
+    answer: 'Not always: △DEF can have the same three angles and be bigger, here 1.5 times as big.',
+  }, async (ctx) => {
+    ctx.say();
+    const f = S.aaa;
+    const w = (S.opts = options(ctx, [{ id: 'yes', text: 'Yes, always' }, { id: 'no', text: 'Not always' }]));
+    await ctx.play(frame(ctx, f.L.box, ins(tagIns(ctx), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'no' });
+    ctx.say(AAA_SAY[g] || AAA_SAY.no, 'Not always: same angles, bigger.');
+    await ctx.play(w.reveal('no'));
+    await ctx.play(AnimGroup([fadeAll([S.defQ], 0.3), E.tween(S.aaaT, { fly: 1 }, { runTime: 1.2 })]));
+    S.defQ = null;
+    await ctx.play(drawSides(f.sides2));
+    await ctx.play(writeAll(f.names2));
+  });
+
+  // ================================================================== aaa-why: same shape, any size
+  beat('aaa-why', {
+    learn: 'Equal angles fix a triangle’s shape, not its size. So three pairs of equal angles don’t prove triangles congruent.',
+    teach: 'AAA: same shape, not same size.',
+    ask: 'Why don’t three pairs of equal angles prove two triangles congruent?',
+    answer: 'The angles fix the shape but not the size: a triangle with the same angles can be any size, as △DEF shrinking onto △ABC and growing back shows.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    const f = S.aaa;
+    await ctx.play(AnimGroup([S.opts.hide(), frame(ctx, f.L.box, tagIns(ctx), 0.6)]));
+    S.opts = null;
+    // the bottom sides' lengths, live: 3 and 4.5 (DE shrinks to 3 on top of AB and grows back)
+    const sz = ctx.narrow ? 14 : 16;
+    S.abLen = sideWord(ctx, '3', f.T1.A, f.T1.B, { side: -1, size: sz, color: K.muted });
+    S.deLen = sideWord(ctx, '4.5', f.T2.D, f.T2.E, { side: -1, size: sz, color: K.muted });
+    S.deLen.addUpdater((m) => m.setContent(CH6.fmt(Math.round(FIG.len(pt(f.T2.D), pt(f.T2.E)) * 10) / 10)));
+    await ctx.play(AnimGroup([Write(S.abLen, { runTime: 0.5 }), Write(S.deLen, { runTime: 0.5 })]));
+    await ctx.play(E.tween(S.aaaT, { s: 1 }, { runTime: 1.8 }));
+    await ctx.wait(0.4);
+    await ctx.play(E.tween(S.aaaT, { s: 0 }, { runTime: 1.8 }));
+    await ctx.play(setTag(ctx, 'AAA ✗'));
+  });
+
+  // ================================================================== SSA
+  const SA = FIG.SSA;
+  function ssaBase(ctx) {
+    const o = {};
+    o.ray = seg(SA.A, polar(SA.A, SA.rayLen, SA.rayDeg), { z: 5 });
+    const tip = polar(SA.A, SA.rayLen, SA.rayDeg);
+    o.head = W.chevron(tip, [Math.cos(SA.rayDeg * FIG.RAD), Math.sin(SA.rayDeg * FIG.RAD)], { stroke: K.white, width: 2, z: 5 });
+    o.ab = seg(SA.A, SA.B, { z: 6 });
+    o.dots = [new E.Dot(SA.A, { r: 4, z: 13 }), new E.Dot(SA.B, { r: 4, z: 13 })];
+    o.nA = tex('A', SA.A, { dx: -14 * ctx.uiScale, dy: 6 * ctx.uiScale, size: ctx.narrow ? 16 : 18 });
+    o.nB = tex('B', SA.B, { dx: 12 * ctx.uiScale, dy: 12 * ctx.uiScale, size: ctx.narrow ? 16 : 18 });
+    o.five = sideWord(ctx, '5', SA.A, SA.B, { side: -1, size: ctx.narrow ? 15 : 17 });
+    o.arcA = arc(ctx, SA.A, SA.B, tip, K.gold, { rpx: ctx.narrow ? 30 : 38, label: '35^{\\circ}', labelColor: K.gold, labelGap: 8 });
+    return o;
+  }
+  beat('ssa-setup', {
+    learn: 'Now two sides and an angle not between them. Take ∡A = 35° (the measure of ∠A), ${AB = 5}$, and a side ${BC = 3.4}$ that swings around B.',
+    teach: '∡A = 35°, AB = 5, BC = 3.4.',
+    ask: 'Which three parts are given, and where is the angle?',
+    answer: '∡A = 35°, AB = 5 and BC = 3.4, with BC free to swing around B. The angle at A is not between the two given sides.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    S.aaa = null; S.abLen = null; S.deLen = null; S.tag = null;
+    tints(ctx, ang(['A'], K.gold));
+    ctx.say();
+    frameNow(ctx, FIG.ssaBox, tagIns(ctx));
+    await ctx.play(setTag(ctx, 'SSA?'));
+    const o = (S.ssa = ssaBase(ctx));
+    await ctx.play(AnimGroup([FadeIn(o.dots, { runTime: 0.3 }), Write(o.nA, { runTime: 0.4 }), Write(o.nB, { runTime: 0.4 })]));
+    await ctx.play(AnimGroup([Create(o.ab, { runTime: 0.7 }), Write(o.five, { runTime: 0.5 })]));
+    await ctx.play(AnimGroup([Create(o.ray, { runTime: 0.9 }), FadeIn(o.head, { runTime: 0.4 }), o.arcA.show()]));
+    // side BC: a fan ray at B, 3.4 long, with a white dot at its free end C
+    const fan = (S.fan = AN.fan(ctx.scene, { at: SA.B, rays: [{ id: 'bc', deg: SA.start, len: SA.bc, arrow: false, color: K.white }] }));
+    const tipC = () => fan.ray('bc').tip();
+    S.cDot = new E.Dot(tipC(), { r: 6, z: 14, style: { fill: K.white, stroke: 'none', width: 0 } });
+    S.cDot.addUpdater((m) => { m.p = tipC(); });
+    S.nC = tex('C', tipC, { size: ctx.narrow ? 16 : 18 });
+    S.nC.addUpdater((m) => { const d = fan.ray('bc').deg() * FIG.RAD, k = 18 * ctx.uiScale; m.dx = Math.cos(d) * k; m.dy = -Math.sin(d) * k; });
+    S.bcLen = sideWord(ctx, '3.4', SA.B, tipC, { side: -1, size: ctx.narrow ? 15 : 17 });
+    await ctx.play(AnimGroup([fan.show({ ids: ['bc'] }), FadeIn(S.cDot, { runTime: 0.4 }), Write(S.nC, { runTime: 0.4 }), Write(S.bcLen, { runTime: 0.5 })]));
+    await ctx.play(o.arcA.flash());
+  });
+
+  // ================================================================== ssa-explore
+  const SSA_SAY = {
+    start: 'Swing side BC around B by its white end. Find every spot where C lands on the ray from A: each spot closes a triangle.',
+    one: 'One triangle. Is there another spot? Keep swinging side BC by its white end.',
+    done: 'Two spots, two different triangles.',
+  };
+  function landing(ctx, i) {
+    const C = i === 0 ? SA.C1 : SA.C2;
+    const fill = poly([SA.A, SA.B, C], { stroke: 'none', width: 0, z: 3, style: { fill: K.white, fillOpacity: 0.1 } });
+    const ac = seg(SA.A, C, { width: 3, z: 6 });
+    const dot = new E.Dot(C, { r: 5, z: 13, style: { fill: K.truth, stroke: 'none', width: 0 } });
+    // the low landing (C₂) is named above-left of its dot, the high one (C₁) below-left
+    const nm = tex(`C_${i + 1}`, C, i === 1 ? { dx: -17 * ctx.uiScale, dy: -27 * ctx.uiScale, size: ctx.narrow ? 15 : 17, color: K.truth } : { dx: -10 * ctx.uiScale, dy: 28 * ctx.uiScale, size: ctx.narrow ? 15 : 17, color: K.truth });
+    return { fill, ac, dot, nm, all: [fill, ac, dot, nm] };
+  }
+  beat('ssa-explore', {
+    learn: SSA_SAY.start,
+    teach: 'Drag the white end of side BC.',
+    ask: 'Swing side BC (3.4 long) around B. Where can its end C land on the ray from A?',
+    answer: 'In two places, C₁ and C₂: both close a triangle with ∡A = 35°, AB = 5 and BC = 3.4.',
+  }, async (ctx) => {
+    ctx.say();
+    const st = ctx.store;
+    S.lands = [];
+    const show = (i, instant) => {
+      const l = landing(ctx, i);
+      S.lands[i] = l;
+      if (instant) { ctx.scene.add(...l.all); return Wait(0); }
+      return AnimGroup([FadeIn(l.fill, { runTime: 0.4 }), Create(l.ac, { runTime: 0.4 }), FadeIn(l.dot, { runTime: 0.3 }), Write(l.nm, { runTime: 0.4 })]);
+    };
+    if (ctx.rebuilding) {
+      S.fan.set('bc', SA.land[1]);
+      show(0, true); show(1, true);
+      if (live(S.nC)) ctx.scene.remove(S.nC);
+      say(ctx, SSA_SAY.done, 'Two spots: two triangles.');
+      return;
+    }
+    st.found = [false, false];
+    const w = (S.drag = S.fan.drag('bc', { range: SA.range, snap: SA.snap, label: 'The end C of side BC: drag to swing it around B' }));
+    w.on(({ deg }) => {
+      for (let i = 0; i < 2; i++) {
+        if (st.found[i] || Math.abs(deg - SA.land[i]) > 1) continue;
+        st.found[i] = true;
+        ctx.scene.play(show(i, false)); // plays alongside the drag
+        // once both spots are found, the moving C label goes: C₁ and C₂ name them now
+        if (st.found[0] && st.found[1]) { if (live(S.nC)) ctx.scene.play(FadeOut(S.nC, { runTime: 0.4 })); say(ctx, SSA_SAY.done, 'Two spots: two triangles.'); }
+        else say(ctx, SSA_SAY.one, 'Is there another spot? Keep swinging.');
+      }
+      ctx.poke();
+    });
+    await ctx.explore({ done: () => !!(st.found[0] && st.found[1]) });
+    w.lock();
+    await leave(ctx);
+  });
+
+  // ================================================================== ssa-not
+  beat('ssa-not', {
+    learn: 'Both triangles have ∡A = 35°, ${AB = 5}$ and ${BC = 3.4}$, yet they differ. So two sides and an angle not between them aren’t enough.',
+    teach: 'SSA: not enough.',
+    ask: 'Do two sides and an angle not between them prove triangles congruent?',
+    answer: 'No: △ABC₁ and △ABC₂ both have ∡A = 35°, AB = 5 and BC = 3.4, but they are different triangles.',
+  }, async (ctx) => {
+    tints(ctx, ang(['A'], K.gold));
+    ctx.say();
+    if (S.drag) { S.drag.lock(); await ctx.play(fadeAll(S.drag.mobs, 0.3)); S.drag = null; }
+    // the swinging side goes; both landings keep a side BC of 3.4
+    await ctx.play(AnimGroup([S.fan.hide(), fadeAll([S.cDot, S.nC, S.bcLen], 0.4)]));
+    S.fan = null; S.cDot = null; S.nC = null; S.bcLen = null;
+    const sz = ctx.narrow ? 14 : 16;
+    S.bcs = [SA.C1, SA.C2].map((C) => seg(SA.B, C, { z: 6 }));
+    S.bcw = [sideWord(ctx, '3.4', SA.B, SA.C1, { side: -1, size: sz }), sideWord(ctx, '3.4', SA.C2, SA.B, { side: -1, size: sz })];
+    await ctx.play(AnimGroup([...S.bcs.map((m) => Create(m, { runTime: 0.6 })), ...S.bcw.map((m) => Write(m, { runTime: 0.5 }))]));
+    for (let i = 0; i < 2; i++) {
+      const l = S.lands[i];
+      await ctx.play(AnimGroup([Indicate(l.fill, { scale: 1, runTime: 0.8 }), E.Transform(l.fill, { fillOpacity: 0.22 }, { runTime: 0.4 }), flashSeg(SA.B, i ? SA.C2 : SA.C1), S.ssa.arcA.flash()]));
+      await ctx.play(E.Transform(l.fill, { fillOpacity: 0.1 }, { runTime: 0.3 }));
+    }
+    await ctx.play(setTag(ctx, 'SSA ✗'));
+  });
+
+  // ================================================================== legs-hyp
+  const LH = FIG.LH;
+  beat('legs-hyp', {
+    learn: 'Recall: in a right triangle, the side across from the right angle is the *hypotenuse*, and the other two sides are the *legs*.',
+    teach: 'Hypotenuse and legs.',
+    ask: 'In a right triangle, which side is the hypotenuse and which are the legs?',
+    answer: 'The hypotenuse is the side opposite the right angle (the longest side); the legs are the two sides that form the right angle.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    S.ssa = null; S.lands = null; S.bcs = null; S.bcw = null; S.tag = null;
+    tints(ctx, [['hypotenuse', K.lav, 'text'], ['legs', K.teal, 'text']]);
+    ctx.say();
+    frameNow(ctx, FIG.lhBox, tagIns(ctx));
+    S.lh = {
+      legs: [seg(LH.P, LH.Q), seg(LH.P, LH.R)], hyp: seg(LH.Q, LH.R),
+      sq: square(ctx, LH.P, LH.Q, LH.R),
+    };
+    const sz = ctx.narrow ? 15 : 17;
+    S.lh.words = [Text('hypotenuse', { at: FIG.mid(LH.Q, LH.R), dx: 52 * ctx.uiScale, dy: -12 * ctx.uiScale, size: sz, color: K.lav, z: 14 }),
+      Text('leg', { at: FIG.mid(LH.P, LH.Q), dy: 18 * ctx.uiScale, size: sz, color: K.teal, z: 14 }),
+      Text('leg', { at: FIG.mid(LH.P, LH.R), dx: -22 * ctx.uiScale, size: sz, color: K.teal, z: 14 })];
+    await ctx.play(AnimGroup([drawSides([...S.lh.legs, S.lh.hyp]), Create(S.lh.sq, { runTime: 0.5 })]));
+    await ctx.play(AnimGroup([E.Transform(S.lh.hyp, { stroke: K.lav }, { runTime: 0.5 }), Write(S.lh.words[0], { runTime: 0.6 })]));
+    await ctx.play(AnimGroup([E.Transform(S.lh.legs, { stroke: K.teal }, { runTime: 0.5 }), Write(S.lh.words[1], { runTime: 0.5 }), Write(S.lh.words[2], { runTime: 0.5 })]));
+    await ctx.play(Indicate(S.lh.sq, { scale: 1.5, runTime: 0.6 }));
+  });
+
+  // ================================================================== the HL figure
+  const hlP = (ctx) => FIG.hl(ctx.narrow);
+  const hlBox = (ctx) => FIG.hlBox(ctx.narrow);
+  function hlFigure(ctx) {
+    const P = hlP(ctx), f = {};
+    f.P = P;
+    f.sides = {
+      AB: seg(P.A, P.B, { stroke: K.lav }), BC: seg(P.B, P.C, { stroke: K.teal }), CA: seg(P.C, P.A),
+      DE: seg(P.D, P.E, { stroke: K.lav }), EF: seg(P.E, P.F, { stroke: K.teal }), FD: seg(P.F, P.D),
+    };
+    f.names = [vname(ctx, 'A', P.A, P.B, P.C), vname(ctx, 'B', P.B, P.A, P.C), vname(ctx, 'C', P.C, P.A, P.B),
+      vname(ctx, 'D', P.D, P.E, P.F), vname(ctx, 'E', P.E, P.D, P.F), vname(ctx, 'F', P.F, P.D, P.E)];
+    f.sq = [square(ctx, P.C, P.A, P.B), square(ctx, P.F, P.D, P.E)];
+    f.tk = [ticks(ctx, P.A, P.B, 1), ticks(ctx, P.D, P.E, 1), ticks(ctx, P.B, P.C, 2), ticks(ctx, P.E, P.F, 2)];
+    return f;
+  }
+  function hlShowNow(ctx, f) {
+    ctx.scene.add(...Object.values(f.sides), ...f.names, ...f.sq, ...f.tk.flatMap((t) => t.mobs));
+  }
+  const HL_SAY = {
+    yes: 'Yes, always. It looks like SSA, since the right angle isn’t between the two sides, but a right angle changes things. Watch.',
+    no: 'They must be congruent. It looks like SSA, since the right angle isn’t between the two sides, but a right angle changes things.',
+  };
+  beat('hl-guess', {
+    learn: 'Two right triangles have equal hypotenuses (H) and a pair of equal legs (L). Must they be congruent? Tap Yes, always or Not always.',
+    teach: 'Tap Yes, always or Not always below.',
+    ask: 'If two right triangles have equal hypotenuses and one pair of equal legs, must they be congruent?',
+    answer: 'Yes, always. It looks like SSA, but the angle known is a right angle, which leaves only one way for the triangle to close.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    S.lh = null; S.tag = null;
+    tints(ctx, [['hypotenuses', K.lav, 'text'], ['legs', K.teal, 'text']]);
+    ctx.say();
+    const w = (S.opts = options(ctx, [{ id: 'yes', text: 'Yes, always' }, { id: 'no', text: 'Not always' }]));
+    frameNow(ctx, hlBox(ctx), ins(tagIns(ctx), { bottom: w.inset().bottom }));
+    await ctx.play(setTag(ctx, 'HL?'));
+    const f = (S.hl = hlFigure(ctx));
+    await ctx.play(drawSides([f.sides.CA, f.sides.FD, f.sides.BC, f.sides.EF, f.sides.AB, f.sides.DE]));
+    await ctx.play(AnimGroup([writeAll(f.names), ...f.sq.map((m) => Create(m, { runTime: 0.4 }))]));
+    await ctx.play(LaggedStart([showAll(f.tk.slice(0, 2)), showAll(f.tk.slice(2))], { lagRatio: 0.6 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'yes' });
+    ctx.say(HL_SAY[g] || HL_SAY.yes, 'Yes, always.');
+    await ctx.play(w.reveal('yes'));
+    // the right angles: the one difference from SSA
+    await ctx.play(AnimGroup(f.sq.map((m) => E.ShowPassingFlash(m, { color: K.white, strokeWidth: 4, runTime: 1 }))));
+    await ctx.wait(0.4);
+  });
+
+  // ================================================================== right-case: the swing with a right angle
+  const RC = FIG.RC;
+  beat('right-case', {
+    learn: 'With a right angle at A, hypotenuse BC lands on the ray once, however long it is. Its other crossing is below A, off the angle.',
+    teach: 'A right angle leaves one spot.',
+    ask: 'With a right angle at A, AB = 5 and BC = 5.8, how many triangles can BC close?',
+    answer: 'One: BC is now the hypotenuse, and its swing around B meets the ray up from A only once; its other crossing is on the opposite ray below A, which is not part of the angle.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    S.hl = null; S.opts = null; S.tag = null;
+    tints(ctx, [['BC', K.lav], ['hypotenuse', K.lav, 'text']]);
+    ctx.say();
+    frameNow(ctx, FIG.rcBox, tagIns(ctx));
+    await ctx.play(setTag(ctx, 'HL?'));
+    const ui = ctx.uiScale, sz = ctx.narrow ? 16 : 18;
+    // r: the length of BC; deg: its heading from B
+    const o = (S.rc = { r: RC.bc, deg: RC.from });
+    const up = polar(RC.A, RC.up, 90), dn = polar(RC.A, 3.4, -90);
+    const m = {
+      up: seg(RC.A, up, { z: 5 }), head: W.chevron(up, [0, 1], { stroke: K.white, width: 2, z: 5 }),
+      down: seg(RC.A, dn, { stroke: K.muted, width: 1.5, z: 4, style: { dash: '6 5' } }),
+      ab: seg(RC.A, RC.B, { stroke: K.teal, z: 6 }), sq: square(ctx, RC.A, RC.B, up),
+      dots: [new E.Dot(RC.A, { r: 4, z: 13 }), new E.Dot(RC.B, { r: 4, z: 13 })],
+      nA: tex('A', RC.A, { dx: -14 * ui, dy: 12 * ui, size: sz }), nB: tex('B', RC.B, { dx: 12 * ui, dy: 12 * ui, size: sz }),
+      five: sideWord(ctx, '5', RC.A, RC.B, { side: -1, size: sz - 1 }),
+    };
+    // the gray arc of the spots BC's end has swept, from RC.from to hs.to
+    const hs = { from: RC.from, to: RC.from };
+    const arcPts = () => { const n = 48, out = []; for (let i = 0; i <= n; i++) out.push(polar(RC.B, o.r, hs.from + (hs.to - hs.from) * i / n)); return out; };
+    m.swing = new PathMob(arcPts(), { stroke: K.muted, width: 1.5, z: 4 });
+    m.swing.addUpdater((mm) => { mm.pts = arcPts(); });
+    const end = () => polar(RC.B, o.r, o.deg);
+    m.bc = seg(RC.B, end, { stroke: K.lav, z: 6 });
+    m.bcW = sideWord(ctx, '', RC.B, end, { side: -1, px: 30, size: sz - 1, color: K.lav });
+    m.bcW.addUpdater((mm) => mm.setContent(`BC = ${CH6.fmt(Math.round(o.r * 10) / 10)}`));
+    // where the swing meets the line through A: up (blue, on the angle) and down (gray, off it)
+    const h = () => Math.sqrt(Math.max(0, o.r * o.r - 25));
+    const hit = (s) => [0, s * h()];
+    const topDeg = () => 180 - Math.asin(h() / o.r) / FIG.RAD, lowDeg = () => 360 - topDeg();
+    const past = 3.5; // how far past the lower crossing the arc runs, in degrees
+    m.top = new E.Dot(hit(1), { r: 5, z: 13, style: { fill: K.truth, stroke: 'none', width: 0 } });
+    m.top.addUpdater((mm) => { mm.p = hit(1); });
+    m.low = new E.Dot(hit(-1), { r: 5, z: 13, style: { fill: 'none', stroke: K.muted, width: 1.5 } });
+    m.low.addUpdater((mm) => { mm.p = hit(-1); });
+    m.fill = poly([RC.A, RC.B, () => hit(1)], { stroke: 'none', width: 0, z: 3, style: { fill: K.white, fillOpacity: 0.1 } });
+    // the landing is BC's end C, named in blue at its dot
+    m.nC = tex('C', () => hit(1), { dx: -14 * ui, dy: -4 * ui, size: sz, color: K.truth });
+    S.rcm = m;
+    await ctx.play(AnimGroup([FadeIn(m.dots, { runTime: 0.3 }), Write(m.nA, { runTime: 0.4 }), Write(m.nB, { runTime: 0.4 }), Create(m.ab, { runTime: 0.6 }), Write(m.five, { runTime: 0.5 })]));
+    await ctx.play(AnimGroup([Create(m.up, { runTime: 0.7 }), FadeIn(m.head, { runTime: 0.4 }), Create(m.sq, { runTime: 0.4 })]));
+    ctx.scene.add(m.swing, m.bc);
+    // the swing: BC sweeps down from 118° and lands on the ray once
+    const land = topDeg();
+    await ctx.play(AnimGroup([Write(m.bcW, { runTime: 0.4 }), E.tween(o, { deg: land }, { runTime: 1.4 }), E.tween(hs, { to: land }, { runTime: 1.4 })]));
+    await ctx.play(AnimGroup([FadeIn(m.top, { runTime: 0.3 }), Write(m.nC, { runTime: 0.4 }), FadeIn(m.fill, { runTime: 0.4 })]));
+    // on past A: the other crossing is on the dashed ray below A
+    const far = lowDeg() + past;
+    await ctx.play(AnimGroup([Create(m.down, { runTime: 0.6 }), E.tween(o, { deg: far }, { runTime: 1.2 }), E.tween(hs, { to: far }, { runTime: 1.2 })]));
+    await ctx.play(FadeIn(m.low, { runTime: 0.3 }));
+    await ctx.play(E.tween(o, { deg: land }, { runTime: 0.9 }));
+    // any length longer than AB: still one spot on the angle; the arc keeps reaching both crossings
+    const keep = () => { o.deg = topDeg(); hs.to = lowDeg() + past; };
+    m.bc.addUpdater(keep);
+    await ctx.play(E.tween(o, { r: RC.long }, { runTime: 1.2 }));
+    await ctx.play(E.tween(o, { r: RC.short }, { runTime: 1.4 }));
+    await ctx.play(E.tween(o, { r: RC.bc }, { runTime: 0.8 }));
+  });
+
+  // ================================================================== hl-need: what the proof needs
+  // rebuild the HL figure (without its question) after the right case
+  async function hlBack(ctx, i) {
+    await wipe(ctx);
+    S.rc = null; S.rcm = null; S.tag = null;
+    frameNow(ctx, hlBox(ctx), i);
+    const f = (S.hl = hlFigure(ctx));
+    hlShowNow(ctx, f);
+    const ms = [...Object.values(f.sides), ...f.names, ...f.sq, ...f.tk.flatMap((t) => t.mobs)];
+    ctx.scene.remove(...ms);
+    await ctx.play(FadeIn(ms, { runTime: 0.6 }));
+    return f;
+  }
+  beat('hl-need', {
+    learn: `To prove it, use a rule we know. This looks like SSA, which fails. SAS would need ${nb('AC = DF')}, and we don’t know that.`,
+    teach: 'SAS would need AC = DF: unknown.',
+    ask: 'Why can’t we prove the right triangles congruent with SAS, ASA or SSS right away?',
+    answer: 'We know a hypotenuse, a leg and a right angle that is not between them, the shape of SSA. SAS would need the other legs AC and DF equal, and we don’t know that.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    const f = await hlBack(ctx, {});
+    const P = f.P, sz = ctx.narrow ? 15 : 17;
+    S.qs = [sideWord(ctx, '?', P.C, P.A, { side: -1, size: sz, color: K.muted, text: true }), sideWord(ctx, '?', P.F, P.D, { side: -1, size: sz, color: K.muted, text: true })];
+    await ctx.play(AnimGroup([flashSeg(P.C, P.A), flashSeg(P.F, P.D), ...S.qs.map((m) => Write(m, { runTime: 0.5 }))]));
+  });
+
+  // ================================================================== hl-goal: AAS needs one more pair of angles
+  beat('hl-goal', {
+    learn: `AAS is closer: the right angles and the hypotenuses across from them already match. One more pair, ${nb('∠A = ∠D')}, would finish it.`,
+    teach: 'AAS is one pair short: ∠A = ∠D.',
+    ask: 'Which rule could finish the proof with just one more fact, and what fact?',
+    answer: 'AAS: the right angles ∠C = ∠F and the hypotenuses AB = DE across from them are already known; one more pair of equal angles, such as ∠A = ∠D, would complete it.',
+  }, async (ctx) => {
+    tints(ctx, [['hypotenuses', K.lav, 'text']]);
+    ctx.say();
+    const P = S.hl.P;
+    await ctx.play(fadeAll(S.qs, 0.3));
+    S.qs = null;
+    await ctx.play(AnimGroup(S.hl.sq.map((m) => Indicate(m, { scale: 1.6, runTime: 0.6 }))));
+    await ctx.play(AnimGroup([flashSeg(P.A, P.B, K.lav), flashSeg(P.D, P.E, K.lav)]));
+    // the missing pair: gray arcs with "?" at A and D
+    const o = { rpx: ctx.narrow ? 24 : 30, labelGap: ctx.narrow ? 7 : 9, size: ctx.narrow ? 15 : 17, label: '?' };
+    S.qA = arc(ctx, P.A, P.B, P.C, K.muted, o);
+    S.qD = arc(ctx, P.D, P.E, P.F, K.muted, o);
+    await ctx.play(LaggedStart([S.qA.show(), S.qD.show()], { lagRatio: 0.4 }));
+    await ctx.wait(0.6);
+  });
+
+  // ================================================================== hl-idea
+  beat('hl-idea', {
+    learn: `How can equal sides give equal angles? ${nb('AB = DE')}, but they sit in separate triangles. What if they were sides of one triangle?`,
+    teach: 'What if AB and DE were in one triangle?',
+    ask: 'If the two equal hypotenuses were two sides of one triangle, what would we know about that triangle?',
+    answer: 'It would be isosceles, so the angles opposite the equal sides would be equal (the Isosceles Triangle Theorem).',
+  }, async (ctx) => {
+    tints(ctx, segs(['AB', 'DE'], K.lav));
+    ctx.say();
+    const P = S.hl.P;
+    await ctx.play(AnimGroup([flashSeg(P.A, P.B, K.lav), ...S.hl.tk.slice(0, 2).map((t) => Indicate(t.mobs, { scale: 1.6, runTime: 0.7 }))]));
+    await ctx.play(flashSeg(P.D, P.E, K.lav));
+    await ctx.wait(1.2);
+  });
+
+  // ================================================================== hl-copy: a copy of △ABC flips over against EF
+  beat('hl-copy', {
+    learn: 'Equal sides face equal angles (Isosceles Triangle Theorem). So picture a copy of △ABC flipped so BC lies on EF: its hypotenuse meets DE at E.',
+    teach: 'Flip a copy of △ABC: BC on EF.',
+    ask: 'How can we bring the two equal hypotenuses into one triangle?',
+    answer: 'Picture a copy of △ABC flipped over so its leg BC lies on the equal leg EF. The copy’s hypotenuse and DE would then meet at E, two equal sides of one triangle, where the Isosceles Triangle Theorem gives equal angles. This is only a picture so far: the proof still has to build it.',
+  }, async (ctx) => {
+    tints(ctx, [...segs(['BC', 'EF'], K.teal), ['DE', K.lav]]);
+    ctx.say();
+    await ctx.play(AnimGroup([S.qA.hide(), S.qD.hide()]));
+    S.qA = null; S.qD = null;
+    const P = S.hl.P, t = { s: 0 };
+    await ctx.play(AnimGroup([flashSeg(P.B, P.C, K.teal), flashSeg(P.E, P.F, K.teal)]));
+    const V = (a, b) => () => FIG.lerp(P[a], P[b], t.s);
+    S.ghost = poly([V('A', 'G'), V('B', 'E'), V('C', 'F')], { stroke: K.muted, width: 2, z: 8, style: { dash: '7 5' } });
+    await ctx.play(Create(S.ghost, { runTime: 0.6 }));
+    await ctx.play(E.tween(t, { s: 1 }, { runTime: 1.8 }));
+    // the copy's hypotenuse and DE meet at E
+    await ctx.play(AnimGroup([flashSeg(P.G, P.E), flashSeg(P.D, P.E, K.lav)]));
+  });
+
+  // ================================================================== hl-proof-1: the construction
+  beat('hl-proof-1', {
+    learn: `A proof can’t just move a triangle, so build the spot: extend DF past F to G with ${nb('FG = AC')} (Ruler Postulate). Draw GE.`,
+    teach: 'Extend DF to G: FG = AC. Draw GE.',
+    ask: 'How is point G chosen, and why may we choose it?',
+    answer: 'Mark G on DF extended past F, at distance AC from F: the Ruler Postulate gives exactly one such point. Then draw GE. A proof can’t simply move a triangle, so it builds the spot where the flipped copy’s corner would be.',
+  }, async (ctx) => {
+    tints(ctx, segs(['FG', 'AC'], K.teal));
+    ctx.say();
+    const P = S.hl.P, ui = ctx.uiScale;
+    // the real segment FG draws as the pictured copy fades
+    S.fg = seg(P.F, P.G, { z: 6 });
+    S.gDot = new E.Dot(P.G, { r: 4, z: 13 });
+    S.nG = tex('G', P.G, { dy: 18 * ui, size: ctx.narrow ? 16 : 18 });
+    await ctx.play(AnimGroup([Create(S.fg, { runTime: 0.9 }), fadeAll([S.ghost], 0.9)]));
+    S.ghost = null;
+    await ctx.play(AnimGroup([FadeIn(S.gDot, { runTime: 0.3 }), Write(S.nG, { runTime: 0.4 })]));
+    S.tk3 = [ticks(ctx, P.C, P.A, 3), ticks(ctx, P.F, P.G, 3)];
+    await ctx.play(AnimGroup([E.Transform([S.hl.sides.CA, S.fg], { stroke: K.teal }, { runTime: 0.5 }), showAll(S.tk3)]));
+    S.ge = seg(P.G, P.E, { stroke: K.muted, z: 6 });
+    await ctx.play(Create(S.ge, { runTime: 0.8 }));
+  });
+
+  // ================================================================== hl-right-g: ∠GFE is a right angle too (linear pair)
+  const GFE0 = `${M('GFE')} + ${M('DFE')} = 180^{\\circ}`;
+  beat('hl-right-g', {
+    learn: `∠GFE and ∠DFE form a linear pair, so they add to 180°: ${nb('∡GFE = 180° − 90° = 90°')}, a right angle too.`,
+    teach: 'Linear pair: ∡GFE = 180° − 90° = 90°.',
+    ask: 'Why is ∠GFE a right angle?',
+    answer: '∠GFE and ∠DFE form a linear pair, so they are supplementary (Linear Pair Theorem): ∡GFE + ∡DFE = 180°. ∠DFE is a right angle, so ∡GFE = 180° − 90° = 90°.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    const P = S.hl.P;
+    await ctx.play(frame(ctx, hlBox(ctx), wordsIns(ctx, 1), 0.6));
+    // the line through D, F and G, and the right angle already at F
+    await ctx.play(AnimGroup([flashSeg(P.D, P.G), Indicate(S.hl.sq[1], { scale: 1.6, runTime: 0.8 })]));
+    S.rg = topWords(ctx, GFE0, { row: 0 });
+    await ctx.play(Write(S.rg, { runTime: 0.7 }));
+    // ∡DFE is 90°: it gives way to 90°
+    const to = sameLeft(ctx, S.rg, `${M('GFE')} + 90^{\\circ} = 180^{\\circ}`, 0);
+    await ctx.play(TransformMatchingTex(S.rg, to, { key: [['\\measuredangle DFE', null], [null, '90^{\\circ}']], runTime: 1.2 }));
+    S.rg = to;
+    await ctx.wait(0.3);
+    const done = topWords(ctx, `${M('GFE')} = 90^{\\circ}`, { row: 0 });
+    await ctx.play(AnimGroup([FadeOut(S.rg, { runTime: 0.4 }), Write(done, { runTime: 0.6 })]));
+    S.rg = done;
+    S.sqG = square(ctx, P.F, P.G, P.E);
+    await ctx.play(Create(S.sqG, { runTime: 0.5 }));
+    await ctx.play(Indicate(S.sqG, { scale: 1.6, runTime: 0.6 }));
+  });
+
+  // ================================================================== hl-proof-2: △ABC ≅ △GEF by SAS
+  const HL2_SAY = {
+    sas: `SAS: two legs and the right angle between them. So △ABC ≅ △GEF, and their hypotenuses match too: ${nb('GE = AB')}.`,
+    asa: `ASA needs two pairs of angles; we know only the right angles, between two pairs of legs. That’s SAS, so ${nb('GE = AB')}.`,
+    sss: `SSS needs ${nb('GE = AB')}, which we don’t know yet. Two legs and the right angle between them: SAS, so ${nb('GE = AB')}.`,
+  };
+  beat('hl-proof-2', {
+    learn: 'Is △GEF really a copy of △ABC? Two pairs of legs match, with right angles between. Tap SAS, ASA or SSS.',
+    teach: 'Tap SAS, ASA or SSS below.',
+    ask: 'In △ABC and △GEF, AC = GF, BC = EF, and ∠C and ∠EFG are right angles. Is △GEF really a copy of △ABC, and by which postulate?',
+    answer: 'Yes, by SAS: the two legs and the right angle between them. So △ABC ≅ △GEF, and the hypotenuses correspond: GE = AB.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    const P = S.hl.P;
+    await ctx.play(fadeAll([S.rg], 0.3));
+    S.rg = null;
+    S.gef = poly([P.G, P.E, P.F], { stroke: K.white, width: 3.5, z: 4, style: { strokeOpacity: 0.35 } });
+    await ctx.play(Create(S.gef, { runTime: 0.8 }));
+    const w = (S.opts = options(ctx, [{ id: 'sas', text: 'SAS' }, { id: 'asa', text: 'ASA' }, { id: 'sss', text: 'SSS' }]));
+    await ctx.play(frame(ctx, hlBox(ctx), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'sas' });
+    tints(ctx, segs(['GE', 'AB'], K.lav));
+    ctx.say(HL2_SAY[g] || HL2_SAY.sas, 'SAS: so GE = AB.');
+    await ctx.play(w.reveal('sas'));
+    S.tkGE = ticks(ctx, P.G, P.E, 1);
+    await ctx.play(AnimGroup([E.Transform(S.ge, { stroke: K.lav }, { runTime: 0.6 }), S.tkGE.show(), flashSeg(P.A, P.B, K.lav)]));
+  });
+
+  // ================================================================== hl-ge-de: GE = DE (moving equation)
+  const lavT = (s) => col(K.lav, s);
+  beat('hl-ge-de', {
+    learn: 'GE = AB, and AB = DE was given. Put GE in place of AB: GE = DE. These two sides meet at E, in one triangle: △DEG.',
+    teach: 'GE = AB and AB = DE, so GE = DE.',
+    ask: 'Why is GE = DE?',
+    answer: 'GE = AB (corresponding sides of △ABC ≅ △GEF) and AB = DE (given), so GE = DE (substitution, or the transitive property).',
+  }, async (ctx) => {
+    tints(ctx, segs(['GE', 'AB', 'DE'], K.lav));
+    ctx.say();
+    const rows = 2;
+    await ctx.play(AnimGroup([S.opts.hide(), frame(ctx, hlBox(ctx), wordsIns(ctx, rows), 0.6)]));
+    S.opts = null;
+    S.r1 = topWords(ctx, `${lavT('GE')} = ${lavT('AB')}`, { row: 0 });
+    S.r2 = topWords(ctx, `${lavT('AB')} = ${lavT('DE')}`, { row: 1 });
+    await ctx.play(LaggedStart([Write(S.r1, { runTime: 0.5 }), Write(S.r2, { runTime: 0.5 })], { lagRatio: 0.6 }));
+    const to = sameLeft(ctx, S.r2, `${lavT('GE')} = ${lavT('DE')}`, 1);
+    await ctx.play(TransformMatchingTex(S.r2, to, { extra: [S.r1], key: [['AB', null], [null, 'GE']], runTime: 1.3 }));
+    S.r2 = to;
+    const P = S.hl.P;
+    await ctx.play(AnimGroup([flashSeg(P.G, P.E, K.lav), flashSeg(P.D, P.E, K.lav)]));
+    // the triangle the two equal sides belong to
+    S.deg = poly([P.D, P.E, P.G], { stroke: K.white, width: 4, z: 4, style: { strokeOpacity: 0.3 } });
+    await ctx.play(AnimGroup([fadeAll([S.gef], 0.3), Create(S.deg, { runTime: 0.9 })]));
+    S.gef = null;
+  });
+
+  // ================================================================== hl-proof-3: isosceles △DEG
+  beat('hl-proof-3', {
+    learn: '△DEG has two equal sides, GE and DE. By the Isosceles Triangle Theorem, the angles across from them are equal: ∡G = ∡D.',
+    teach: 'Isosceles △DEG: ∡G = ∡D.',
+    ask: 'Why is ∡G = ∡D?',
+    answer: 'In △DEG, GE = DE, so the angles opposite those sides, ∠D and ∠G, are equal (the Isosceles Triangle Theorem).',
+  }, async (ctx) => {
+    tints(ctx, [...segs(['GE', 'DE'], K.lav), ...ang(['G', 'D'], K.gold)]);
+    ctx.say();
+    const P = S.hl.P;
+    await ctx.play(Indicate(S.deg, { scale: 1, runTime: 0.6 }));
+    const o = { rpx: ctx.narrow ? 24 : 30, fill: 0.2 };
+    S.aG = arc(ctx, P.G, P.D, P.E, K.gold, o);
+    S.aD = arc(ctx, P.D, P.E, P.G, K.gold, o);
+    await ctx.play(AnimGroup([S.aG.show(), S.aD.show()]));
+    // "GE = DE" moves up into the first row; the second row takes the new fact
+    const old = S.r1, up = topWords(ctx, `${lavT('GE')} = ${lavT('DE')}`, { row: 0 });
+    await ctx.play(AnimGroup([fadeAll([old], 0.3), TransformMatchingTex(S.r2, up, { runTime: 0.8 })]));
+    S.r1 = up;
+    S.r2 = topWords(ctx, col(K.gold, `${M('G')} = ${M('D')}`), { row: 1 });
+    await ctx.play(Write(S.r2, { runTime: 0.6 }));
+    await ctx.play(AnimGroup([S.aG.flash(), S.aD.flash()]));
+  });
+
+  // ================================================================== hl-proof-4: ∡A = ∡G, so ∡A = ∡D
+  beat('hl-proof-4', {
+    learn: `And △ABC ≅ △GEF, so ${nb('∡A = ∡G')}: they are corresponding angles. With ${nb('∡G = ∡D')}, put ∡A in place of ∡G: ${nb('∡A = ∡D')}.`,
+    teach: '∡A = ∡G and ∡G = ∡D, so ∡A = ∡D.',
+    ask: 'Why is ∡A = ∡D?',
+    answer: '∡A = ∡G, because they are corresponding angles of △ABC ≅ △GEF. And ∡G = ∡D (isosceles △DEG). Putting ∡A in place of ∡G gives ∡A = ∡D.',
+  }, async (ctx) => {
+    tints(ctx, [...angT('A', K.gold), ...angT('G', K.gold), ...angT('D', K.gold)]);
+    ctx.say();
+    const P = S.hl.P, o = { rpx: ctx.narrow ? 24 : 30, fill: 0.2 };
+    S.aA = arc(ctx, P.A, P.B, P.C, K.gold, o);
+    await ctx.play(S.aA.show());
+    // a copy of ∠A flips over with the triangle and lands on ∠G
+    const t = { s: 0 };
+    const V = (a, b) => () => FIG.lerp(P[a], P[b], t.s);
+    const fly = arc(ctx, V('A', 'G'), V('B', 'E'), V('C', 'F'), K.gold, merge(o, { fill: 0.4, z: 13 }));
+    await ctx.play(fly.show({ runTime: 0.3 }));
+    await ctx.play(E.tween(t, { s: 1 }, { runTime: 1.5 }));
+    await ctx.play(AnimGroup([fly.hide(), S.aG.flash()]));
+    const old = S.r1;
+    S.r1 = topWords(ctx, col(K.gold, `${M('A')} = ${M('G')}`), { row: 0 });
+    await ctx.play(AnimGroup([fadeAll([old], 0.3), Write(S.r1, { runTime: 0.5 })]));
+    // ∡G in the second row gives way to ∡A, flying down from the first
+    const to = sameLeft(ctx, S.r2, col(K.gold, `${M('A')} = ${M('D')}`), 1);
+    await ctx.play(TransformMatchingTex(S.r2, to, { extra: [S.r1], key: [['\\measuredangle G', null], [null, '\\measuredangle A']], runTime: 1.3 }));
+    S.r2 = to;
+    await ctx.play(AnimGroup([S.aA.flash(), S.aD.flash()]));
+  });
+
+  // ================================================================== hl-aas: AAS finishes it
+  beat('hl-aas', {
+    learn: `Now AAS: ∠A = ∠D, the right angles at C and F, and AB = DE across from the right angles. So ${nb('△ABC ≅ △DEF')}.`,
+    teach: 'AAS: △ABC ≅ △DEF.',
+    ask: 'Which three pairs of parts give AAS here?',
+    answer: 'The angles ∠A = ∠D, the right angles ∠C = ∠F, and the hypotenuses AB = DE, which lie across from the right angles. AAS proves △ABC ≅ △DEF.',
+  }, async (ctx) => {
+    tints(ctx, [...ang(['A', 'D'], K.gold), ...segs(['AB', 'DE'], K.lav)]);
+    ctx.say();
+    const P = S.hl.P;
+    // the three pairs, one after another: the gold angles, the right angles, the hypotenuses across from them
+    await ctx.play(AnimGroup([S.aA.flash(), S.aD.flash()]));
+    await ctx.play(AnimGroup(S.hl.sq.map((m) => Indicate(m, { scale: 1.6, runTime: 0.6 }))));
+    await ctx.play(AnimGroup([flashSeg(P.A, P.B, K.lav), flashSeg(P.D, P.E, K.lav)]));
+    const old = S.r1;
+    S.r1 = topWords(ctx, '\\triangle ABC \\cong \\triangle DEF', { row: 0 });
+    await ctx.play(AnimGroup([fadeAll([old], 0.3), Write(S.r1, { runTime: 0.6 })]));
+    await ctx.play(Indicate(S.r1, { scale: 1.1, runTime: 0.6 }));
+  });
+
+  // ================================================================== hl-name
+  const HL_THM = { name: 'HL Congruence Theorem', text: 'If two right triangles have equal hypotenuses and one pair of equal legs, the triangles are congruent.' };
+  beat('hl-name', {
+    learn: 'So a hypotenuse and a leg are enough, but only in right triangles. This is the HL Congruence Theorem: H for hypotenuse, L for leg.',
+    teach: 'The HL Congruence Theorem.',
+    ask: 'State the HL Congruence Theorem. Which triangles does it apply to?',
+    answer: 'If two right triangles have equal hypotenuses and one pair of equal legs, the triangles are congruent. It applies only to right triangles.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    const P = S.hl.P;
+    await ctx.play(fadeAll([S.r1, S.r2, S.deg, S.aG, S.aG && S.aG.parts && S.aG.parts.wedge, S.aD && S.aD.parts && S.aD.parts.wedge, S.aD, S.aA && S.aA.parts && S.aA.parts.wedge, S.aA, S.ge, S.tkGE && S.tkGE.mobs, S.fg, S.tk3 && S.tk3.flatMap((t) => t.mobs), S.gDot, S.nG, S.sqG], 0.5));
+    S.hl.sides.CA.set({ stroke: K.white });
+    S.r1 = null; S.r2 = null; S.deg = null; S.aG = null; S.aD = null; S.aA = null; S.ge = null; S.tkGE = null; S.fg = null; S.tk3 = null; S.gDot = null; S.nG = null; S.sqG = null;
+    const card = (S.card = CH6.card(ctx, HL_THM));
+    await ctx.play(AnimGroup([frame(ctx, hlBox(ctx), { top: card.inset().top }, 0.8), card.show()]));
+    await ctx.play(AnimGroup([card.flash(), flashSeg(P.A, P.B, K.lav), flashSeg(P.D, P.E, K.lav), flashSeg(P.B, P.C, K.teal), flashSeg(P.E, P.F, K.teal)]));
+  });
+
+  // ================================================================== five-setup: five equal parts
+  const fiveL = (ctx) => FIG.fiveLayout(ctx.narrow);
+  const fiveIns = (ctx) => (ctx.narrow ? wordsIns(ctx, 1) : {});
+  beat('five-setup', {
+    learn: '△ABC has sides 5.4, 3.6, 2.4 cm; △DEF, 8.1, 5.4, 3.6 cm. Their angles match (about 21°, 32°, 127°), as do two pairs of sides.',
+    teach: 'Five pairs of equal parts.',
+    ask: 'Which parts of △ABC and △DEF are equal?',
+    answer: 'All three pairs of angles (about 21°, 32° and 127°) and two pairs of sides: AB = DF = 5.4 cm and AC = EF = 3.6 cm.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    S.card = null; S.hl = null; S.r1 = null; S.r2 = null; S.aA = null; S.aD = null; S.aG = null;
+    tints(ctx, [['21°', K.gold], ['32°', K.pink], ['127°', K.peri]]);
+    ctx.say();
+    const L = fiveL(ctx), A = L.P1, D = L.P2;
+    frameNow(ctx, L.box, fiveIns(ctx));
+    const sz = ctx.narrow ? 13 : 15, ui = ctx.uiScale;
+    const f = (S.five = { L });
+    f.sides = [...sides3(A), ...sides3(D)];
+    f.names = [...Object.values(names3(ctx, A, 13)), ...Object.values(names3(ctx, D, 13))];
+    const g1 = [(A.A[0] + A.B[0] + A.C[0]) / 3, (A.A[1] + A.B[1] + A.C[1]) / 3], g2 = [(D.D[0] + D.E[0] + D.F[0]) / 3, (D.D[1] + D.E[1] + D.F[1]) / 3];
+    const out = (p, q, g) => { const m = FIG.mid(p, q), c = (q[0] - p[0]) * (g[1] - p[1]) - (q[1] - p[1]) * (g[0] - p[0]); return c > 0 ? -1 : 1; };
+    const lenW = (s, p, q, g, px = 21) => sideWord(ctx, s, p, q, { side: out(p, q, g), size: sz, color: K.muted, px, text: true });
+    f.lens = [lenW('5.4', A.A, A.B, g1), lenW('3.6', A.A, A.C, g1, 19), lenW('2.4', A.C, A.B, g1, 19),
+      lenW('8.1', D.D, D.E, g2), lenW('5.4', D.D, D.F, g2), lenW('3.6', D.F, D.E, g2)];
+    const o = (r) => ({ rpx: (ctx.narrow ? 0.85 : 1) * r, labelGap: 6, size: sz, fill: 0.15 });
+    // on a phone the triangles are small: the angle sizes go in one row at the top instead of beside the arcs
+    const lb = (t) => (ctx.narrow ? '' : t);
+    f.arcs = [
+      arc(ctx, A.A, A.B, A.C, K.gold, merge(o(48), { label: lb('21^{\\circ}'), labelColor: K.gold })), arc(ctx, D.D, D.E, D.F, K.gold, merge(o(48), { label: lb('21^{\\circ}'), labelColor: K.gold })),
+      arc(ctx, A.B, A.C, A.A, K.pink, merge(o(34), { label: lb('32^{\\circ}'), labelColor: K.pink })), arc(ctx, D.E, D.F, D.D, K.pink, merge(o(34), { label: lb('32^{\\circ}'), labelColor: K.pink })),
+      arc(ctx, A.C, A.A, A.B, K.peri, merge(o(16), { label: lb('127^{\\circ}'), labelColor: K.peri, labelGap: 12 })), arc(ctx, D.F, D.D, D.E, K.peri, merge(o(20), { label: lb('127^{\\circ}'), labelColor: K.peri, labelGap: 26 })),
+    ];
+    f.tk = [ticks(ctx, A.A, A.B, 1), ticks(ctx, D.D, D.F, 1), ticks(ctx, A.A, A.C, 2), ticks(ctx, D.F, D.E, 2)];
+    void ui;
+    await ctx.play(drawSides(f.sides));
+    await ctx.play(AnimGroup([writeAll(f.names), writeAll(f.lens)]));
+    f.row = ctx.narrow ? topWords(ctx, `\\text{Angles in both: } ${col(K.gold, '21^{\\circ}')}, ${col(K.pink, '32^{\\circ}')}, ${col(K.peri, '127^{\\circ}')}`, { row: 0 }) : null;
+    await ctx.play(LaggedStart([AnimGroup(f.arcs.slice(0, 2).map((a) => a.show())), AnimGroup(f.arcs.slice(2, 4).map((a) => a.show())), AnimGroup(f.arcs.slice(4).map((a) => a.show()))], { lagRatio: 0.5 }));
+    if (f.row) await ctx.play(Write(f.row, { runTime: 0.8 }));
+    await ctx.play(LaggedStart([showAll(f.tk.slice(0, 2)), showAll(f.tk.slice(2))], { lagRatio: 0.5 }));
+  });
+
+  // ================================================================== five-guess
+  const FIVE_SAY = {
+    no: 'No: △DEF is 1.5 times as big. AB = DF, but AB is across from ∠C and DF across from ∠E. Equal parts in different places.',
+    yes: 'No: △DEF is 1.5 times as big. AB = DF, yet AB is across from ∠C and DF across from ∠E. The parts must correspond.',
+  };
+  beat('five-guess', {
+    learn: 'That’s five pairs of equal parts: three angles and two sides. Must △ABC and △DEF be congruent? Tap Yes or No below.',
+    teach: 'Tap Yes or No below.',
+    ask: 'With five pairs of equal parts (three angles and two sides), must △ABC and △DEF be congruent?',
+    answer: 'No: △DEF is 1.5 times as big. The equal sides are not corresponding parts: AB is opposite ∠C, but DF is opposite ∠E.',
+  }, async (ctx) => {
+    tints(ctx, [...ang(['C'], K.peri), ...ang(['E'], K.pink)]);
+    ctx.say();
+    const L = S.five.L;
+    const w = (S.opts = options(ctx, [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }]));
+    await ctx.play(frame(ctx, L.box, ins(fiveIns(ctx), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'no' });
+    ctx.say(FIVE_SAY[g] || FIVE_SAY.no, 'No: the parts don’t correspond.');
+    await ctx.play(w.reveal('no'));
+    const A = L.P1, D = L.P2, a = S.five.arcs;
+    await ctx.play(AnimGroup([flashSeg(A.A, A.B), a[4].flash()]));
+    await ctx.play(AnimGroup([flashSeg(D.D, D.F), a[3].flash()]));
+  });
+
+  // ================================================================== the kite IMTN
+  const IM = FIG.IMT;
+  const imtTop = (ctx) => (ctx.narrow ? 2 : 1);
+  const NIT0 = `${M('NIT')} = (x^2 + 10x)^{\\circ}`, ITN0 = `${M('ITN')} = (50 - x^2)^{\\circ}`;
+  // the angles' rows: centered, or at the left edges of the rows they rewrite (`like`)
+  function imtRows(ctx, a, b, like) {
+    const at = (i) => (like ? { left: like[i].left } : {});
+    if (ctx.narrow) return [topWords(ctx, col(K.gold, a), merge({ row: 0 }, at(0))), topWords(ctx, col(K.pink, b), merge({ row: 1 }, at(1)))];
+    return [topWords(ctx, `${col(K.gold, a)}, \\quad ${col(K.pink, b)}`, merge({ row: 0 }, at(0)))];
+  }
+  beat('imt-setup', {
+    learn: 'Here ∡M = ∡N = 90° and IM = IN. In right △INT, ${\\measuredangle NIT = (x^2 + 10x)^{\\circ}}$ and ${\\measuredangle ITN = (50 - x^2)^{\\circ}}$.',
+    teach: 'Right triangles IMT and INT.',
+    ask: 'What is given in the figure IMTN?',
+    answer: 'IM ⊥ MT and IN ⊥ NT (right angles at M and N), IM = IN, ∡NIT = (x² + 10x)° and ∡ITN = (50 − x²)°.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    S.five = null; S.opts = null;
+    tints(ctx, [...segs(['IM', 'IN'], K.teal), ...angT('NIT', K.gold), ...angT('ITN', K.pink)]);
+    ctx.say();
+    frameNow(ctx, FIG.imtBox, wordsIns(ctx, imtTop(ctx) + 1));
+    const f = (S.imt = {});
+    f.sides = { IM: seg(IM.I, IM.M, { stroke: K.teal }), MT: seg(IM.M, IM.T), IN: seg(IM.I, IM.N, { stroke: K.teal }), NT: seg(IM.N, IM.T), IT: seg(IM.I, IM.T, { stroke: K.lav }) };
+    f.names = [vname(ctx, 'I', IM.I, IM.M, IM.N), vname(ctx, 'T', IM.T, IM.M, IM.N), vname(ctx, 'M', IM.M, IM.I, IM.T), vname(ctx, 'N', IM.N, IM.I, IM.T)];
+    f.sq = [square(ctx, IM.M, IM.I, IM.T), square(ctx, IM.N, IM.I, IM.T)];
+    f.tk = [ticks(ctx, IM.I, IM.M, 1), ticks(ctx, IM.I, IM.N, 1)];
+    const o = { rpx: ctx.narrow ? 26 : 32, fill: 0.2 };
+    f.nit = arc(ctx, IM.I, IM.T, IM.N, K.gold, o);
+    f.itn = arc(ctx, IM.T, IM.N, IM.I, K.pink, o);
+    await ctx.play(drawSides([f.sides.IM, f.sides.MT, f.sides.NT, f.sides.IN]));
+    await ctx.play(AnimGroup([writeAll(f.names), ...f.sq.map((m) => Create(m, { runTime: 0.4 })), showAll(f.tk)]));
+    await ctx.play(Create(f.sides.IT, { runTime: 0.7 }));
+    S.defs = imtRows(ctx, NIT0, ITN0);
+    await ctx.play(LaggedStart([AnimGroup([f.nit.show(), Write(S.defs[0], { runTime: 0.7 })]), AnimGroup([f.itn.show(), ...(S.defs[1] ? [Write(S.defs[1], { runTime: 0.7 })] : [])])], { lagRatio: 0.6 }));
+  });
+
+  // ================================================================== imt-sum: the acute angles add to 90°
+  beat('imt-sum', {
+    learn: 'Right Triangle Corollary: the acute angles add to 90°. So ${(x^2 + 10x) + (50 - x^2) = 90}$, and $x^2$ cancels.',
+    teach: 'Acute angles add to 90°: 10x + 50 = 90.',
+    ask: 'Which equation do the two acute angles of △INT give, and what does it simplify to?',
+    answer: '(x² + 10x) + (50 − x²) = 90, by the Right Triangle Corollary. The x² terms cancel: 10x + 50 = 90.',
+  }, async (ctx) => {
+    // the two expressions keep their angles' colors in the words, as in the row
+    tints(ctx, [['x^2 + 10x', K.gold, 'tex'], ['50 - x^2', K.pink, 'tex']]);
+    ctx.say();
+    const row = imtTop(ctx);
+    S.eq = topWords(ctx, `(${col(K.gold, 'x^2 + 10x')}) + (${col(K.pink, '50 - x^2')}) = 90`, { row });
+    await ctx.play(AnimGroup([S.imt.nit.flash(), S.imt.itn.flash(), Write(S.eq, { runTime: 0.9 })]));
+    await ctx.wait(0.4);
+    // the x² terms cancel; what stays keeps its place from the left edge of the line
+    const to = sameLeft(ctx, S.eq, `${col(K.gold, '10x')} + ${col(K.pink, '50')} = 90`, row);
+    await ctx.play(TransformMatchingTex(S.eq, to, { runTime: 1.4 }));
+    S.eq = to;
+  });
+
+  // ================================================================== imt-x: x = 4
+  beat('imt-x', {
+    learn: 'Take 50 from both sides: ${10x = 40}$. Divide both sides by 10: ${x = 4}$.',
+    teach: '10x = 40, then x = 4.',
+    ask: 'Solve 10x + 50 = 90.',
+    answer: 'Subtract 50 from both sides: 10x = 40. Divide both sides by 10: x = 4.',
+  }, async (ctx) => {
+    tints(ctx, [['10x', K.gold]]);
+    ctx.say();
+    const row = imtTop(ctx);
+    const to = sameLeft(ctx, S.eq, `${col(K.gold, '10x')} = 40`, row);
+    await ctx.play(TransformMatchingTex(S.eq, to, { key: [['+', null], [col(K.pink, '50'), null]], runTime: 1.2 }));
+    S.eq = to;
+    await ctx.wait(0.3);
+    // the answer fades in centered: nothing moves between it and the line it replaces
+    const x4 = topWords(ctx, 'x = 4', { row });
+    await ctx.play(AnimGroup([FadeOut(S.eq, { runTime: 0.4 }), Write(x4, { runTime: 0.6 })]));
+    S.eq = x4;
+  });
+
+  // ================================================================== imt-sub: x = 4 into both angles
+  const NIT4 = `${M('NIT')} = (4^2 + 10 \\cdot 4)^{\\circ}`, ITN4 = `${M('ITN')} = (50 - 4^2)^{\\circ}`;
+  beat('imt-sub', {
+    learn: 'Put ${x = 4}$ into both angles: ${\\measuredangle NIT = 4^2 + 10 \\cdot 4 = 56^{\\circ}}$ and ${\\measuredangle ITN = 50 - 4^2 = 34^{\\circ}}$.',
+    teach: 'Put x = 4 in: ∡NIT = 56°, ∡ITN = 34°.',
+    ask: 'With x = 4, find ∡NIT and ∡ITN.',
+    answer: '∡NIT = 4² + 10·4 = 16 + 40 = 56° and ∡ITN = 50 − 4² = 50 − 16 = 34°; check: 56 + 34 = 90.',
+  }, async (ctx) => {
+    tints(ctx, [...angT('NIT', K.gold), ...angT('ITN', K.pink)]);
+    ctx.say();
+    // each x becomes a 4 that flies up from "x = 4"
+    const old = S.defs, sub = imtRows(ctx, NIT4, ITN4, old);
+    // one "x = 4" per 4 in the row: each 4 flies from it, in reading order
+    const fours = (m) => Array(String(m.content).replace(/\\textcolor\{[^}]*\}/g, '').split('4').length - 1).fill(S.eq);
+    await ctx.play(AnimGroup(old.map((m, i) => TransformMatchingTex(m, sub[i], { extra: fours(sub[i]), runTime: 1.3 }))));
+    await ctx.wait(0.4);
+    // the short final rows are centered: nothing moves between them and the rows they replace
+    S.defs = imtRows(ctx, `${M('NIT')} = 56^{\\circ}`, `${M('ITN')} = 34^{\\circ}`);
+    await ctx.play(AnimGroup([fadeAll(sub, 0.4), ...S.defs.map((m) => Write(m, { runTime: 0.7 }))]));
+    S.imt.nit.set({ label: '56^{\\circ}', labelColor: K.gold, size: ctx.narrow ? 14 : 16, labelGap: 8 });
+    S.imt.itn.set({ label: '34^{\\circ}', labelColor: K.pink, size: ctx.narrow ? 14 : 16, labelGap: 8 });
+    await ctx.play(AnimGroup([S.imt.nit.flash(), S.imt.itn.flash()]));
+  });
+
+  // ================================================================== your-turn: ∡MIN
+  const YT_SAY = {
+    d112: '112°: △IMT ≅ △INT by HL (shared hypotenuse IT, legs IM = IN), so ∡MIT = 56° too, and 56 + 56 = 112.',
+    d56: '56° is only ∡NIT, the lower half. By HL, △IMT ≅ △INT, so the upper half is 56° too: ∡MIN = 112°.',
+    d68: '68° doubles ∡ITN, the angle at T. The two halves at I are 56° each, by HL: ∡MIN = 112°.',
+    d124: '124° is 180 − 56, but ∠MIN isn’t a supplement of ∠NIT. By HL both halves at I are 56°: ∡MIN = 112°.',
+  };
+  beat('your-turn', {
+    learn: 'Your turn. How big is ∡MIN, the whole angle at I? Tap 56°, 68°, 112° or 124° below.',
+    teach: 'Tap 56°, 68°, 112° or 124°.',
+    ask: 'In the figure IMTN, how big is ∡MIN?',
+    answer: '112°: △IMT ≅ △INT by HL (shared hypotenuse IT, equal legs IM = IN), so ∡MIT = ∡NIT = 56°, and 56 + 56 = 112. The tempting 56° is only the lower half.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    const f = S.imt;
+    await ctx.play(fadeAll([S.eq], 0.3));
+    S.eq = null;
+    // the whole angle at I: a wide gray arc outside the 56° labels, and its question in the row the equation used
+    f.min = arc(ctx, IM.I, IM.M, IM.N, K.muted, { rpx: ctx.narrow ? 62 : 78, fill: 0, width: 2, z: 11 });
+    f.minRow = topWords(ctx, '\\measuredangle MIN = {?}', { row: imtTop(ctx) });
+    const w = (S.opts = options(ctx, [{ id: 'd56', text: '56°' }, { id: 'd68', text: '68°' }, { id: 'd112', text: '112°' }, { id: 'd124', text: '124°' }], { markWrong: true }));
+    await ctx.play(AnimGroup([frame(ctx, FIG.imtBox, ins(wordsIns(ctx, imtTop(ctx) + 1), { bottom: w.inset().bottom }), 0.6), f.min.show(), Write(f.minRow, { runTime: 0.6 })]));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'd112' });
+    tints(ctx, g === 'd56' ? ang(['NIT'], K.gold) : g === 'd68' ? ang(['ITN'], K.pink) : g === 'd124' ? ang(['NIT'], K.gold)
+      : [...ang(['MIT', 'NIT'], K.gold), ['IT', K.lav], ...segs(['IM', 'IN'], K.teal)]);
+    ctx.say(YT_SAY[g] || YT_SAY.d112, '∡MIN = 112°.');
+    await ctx.play(w.reveal('d112'));
+    const tri = (a, b, c) => poly([a, b, c], { stroke: K.white, width: 4, z: 4, style: { strokeOpacity: 0.35 } });
+    const t1 = tri(IM.I, IM.M, IM.T), t2 = tri(IM.I, IM.N, IM.T);
+    await ctx.play(AnimGroup([Create(t1, { runTime: 0.6 }), Create(t2, { runTime: 0.6 }), flashSeg(IM.I, IM.T, K.lav)]));
+    f.mit = arc(ctx, IM.I, IM.M, IM.T, K.gold, { rpx: ctx.narrow ? 26 : 32, fill: 0.2, label: '56^{\\circ}', labelColor: K.gold, size: ctx.narrow ? 14 : 16, labelGap: 8 });
+    await ctx.play(AnimGroup([f.mit.show(), fadeAll([t1, t2], 0.6)]));
+    const to = sameLeft(ctx, f.minRow, `\\measuredangle MIN = ${col(K.truth, '112^{\\circ}')}`, imtTop(ctx));
+    await ctx.play(AnimGroup([TransformMatchingTex(f.minRow, to, { runTime: 1 }), f.min.flash()]));
+    f.minRow = to;
+  });
+
+  // ================================================================== resolve: back to the glider
+  // the three sets of parts from the start, then the two new ones (blue: the answer to the opening question)
+  const RULES = [['SAS', K.white], ['ASA', K.white], ['SSS', K.white], ['AAS', K.truth], ['HL', K.truth]];
+  beat('resolve', {
+    learn: 'Back to the glider: SAS, ASA or SSS proves its halves congruent. And other sets do work: AAS for any triangles, HL for right ones.',
+    teach: 'SAS, ASA, SSS; and now AAS and HL too.',
+    ask: 'Which sets of parts prove the two halves of the sail congruent? Are there other sets that prove triangles congruent?',
+    answer: 'SAS (AB = AD, ∠1 = ∠2), ASA (∠1 = ∠2, ∠3 = ∠4) or SSS (AB = AD, BC = DC), each with the shared side AC. And yes, there are others: AAS for any triangles, and HL for right triangles.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    S.imt = null; S.defs = null; S.opts = null; S.eq = null;
+    tints(ctx, []);
+    ctx.say();
+    frameNow(ctx, gliderBox(ctx), wordsIns(ctx, 1));
+    const g = (S.gl = FIG.glider([0, 0]));
+    await ctx.play(LaggedStart(g.all.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.12 }));
+    S.glNames = gliderNames(ctx);
+    await ctx.play(writeAll(Object.values(S.glNames)));
+    // every part the three sets use: AB = AD and BC = DC (ticks), ∠1 = ∠2 (gold) and ∠3 = ∠4 (pink)
+    S.tk = [ticks(ctx, GL.A, GL.B, 1), ticks(ctx, GL.A, GL.D, 1), ticks(ctx, GL.B, GL.C, 2), ticks(ctx, GL.D, GL.C, 2)];
+    S.ga = { 1: glArc(ctx, 1), 2: glArc(ctx, 2), 3: glArc(ctx, 3), 4: glArc(ctx, 4) };
+    await ctx.play(LaggedStart([showAll(S.tk), AnimGroup([S.ga[1].show(), S.ga[2].show()]), AnimGroup([S.ga[3].show(), S.ga[4].show()])], { lagRatio: 0.5 }));
+    // the rule names in a row on top; each of the first three lights the parts it uses
+    const ui = ctx.uiScale, step = (ctx.narrow ? 58 : 92) * ui, y = ctx.insets.top + 18 * ui;
+    S.rules = RULES.map(([t, c], i) => Text(t, { space: 'hud', at: [midX(ctx) + (i - 2) * step, y], size: ctx.narrow ? 16 : 19, color: c, z: 30 }));
+    const tk = (a, b) => AnimGroup(S.tk.slice(a, b).map((t) => Indicate(t.mobs, { scale: 1.6, runTime: 0.7 })));
+    const arcs = (...ks) => AnimGroup(ks.map((k) => S.ga[k].flash()));
+    const lights = [AnimGroup([tk(0, 2), arcs(1, 2)]), arcs(1, 2, 3, 4), tk(0, 4)];
+    for (let i = 0; i < 3; i++) await ctx.play(AnimGroup([Write(S.rules[i], { runTime: 0.5 }), lights[i], flashSeg(GL.A, GL.C)]));
+    await ctx.play(LaggedStart(S.rules.slice(3).map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.4 }));
+    await ctx.play(AnimGroup(S.rules.slice(3).map((m) => Indicate(m, { scale: 1.2, runTime: 0.8 }))));
+  });
+
+  // ================================================================== takeaway
+  const KEEP = [
+    'AAS Congruence Theorem: two angles and the side opposite one of them prove triangles congruent. Like SAS, ASA and SSS, it works for any triangles.',
+    'HL Congruence Theorem: the hypotenuse and a leg prove right triangles congruent, and only right triangles.',
+    'Not enough: AAA. Three pairs of equal angles fix the shape, not the size.',
+    'Not enough: SSA. The side across from the angle can land in two places.',
+    'Equal parts must correspond: five equal pairs in different places don’t prove it.',
+  ];
+  beat('takeaway', {
+    learn: 'What to keep: SAS, ASA, SSS and AAS prove any triangles congruent, and HL proves right triangles congruent. AAA and SSA don’t.',
+    teach: 'Five ways that work; two that don’t.',
+    ask: 'Which sets of three parts prove triangles congruent, and which don’t?',
+    answer: 'SAS, ASA, SSS and AAS for any triangles; HL (hypotenuse and leg) for right triangles. AAA and SSA do not, and the equal parts must correspond.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    // the marks go, and the glider flies off
+    if (S.gl && !ctx.rebuilding) {
+      await ctx.play(fadeAll([Object.values(S.ga || {}).flatMap((a) => [a, a.parts && a.parts.wedge, a.parts && a.parts.label]), Object.values(S.glNames || {}), (S.tk || []).map((t) => t.mobs), S.rules, S.tag], 0.4));
+      await ctx.play(E.Shift(S.gl.all, [ctx.narrow ? 6 : 10, 1.2], { runTime: 1.6 }));
+    }
+    await wipe(ctx, 0.4);
+    S.gl = null; S.tag = null; S.ga = {}; S.glNames = null; S.tk = null; S.rules = null;
+    S.keep = CH6.keep(ctx, KEEP);
+    await ctx.play(S.keep.show({ lag: 0.6 }));
+  });
+
+  // ================================================================== teaser
+  beat('teaser', {
+    learn: 'Next: a René Magritte painting of a half-open window, sky on the glass and darkness behind. Its frames are four-sided figures.',
+    teach: 'Next chapter: Quadrilaterals.',
+    ask: 'What shape are the frames of the window’s two panes?',
+    answer: 'Four-sided figures: quadrilaterals, the subject of the next chapter.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    S.keep = null;
+    ctx.say();
+    frameNow(ctx, FIG.windowBox(ctx.narrow));
+    const wdw = (S.win = FIG.window());
+    await ctx.play(LaggedStart([wdw.opening, ...wdw.frames, ...wdw.inner].map((m) => Create(m, { runTime: 0.7 })), { lagRatio: 0.3 }));
+    await ctx.play(LaggedStart(wdw.clouds.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.3 }));
+    for (const fr of wdw.frames) await ctx.play(Indicate(fr, { scale: 1, runTime: 0.6 }));
+    await ctx.play(LaggedStart(wdw.frames.map((fr) => flashSeg(fr.pts[0], fr.pts[1])), { lagRatio: 0.4 }));
+  });
+
+  root.LESSON = { title: 'Two More Ways to Prove Triangles Congruent', beats };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero holds the lesson's two new tests, one per
+// row, in the lesson's colors. Top: the AAS pair (∡A = ∡D = 50° gold, ∡B = ∡E = 70° pink, BC = EF ticked); the third angles
+// (periwinkle) pop in last, since they follow from the first two. Bottom: the HL pair (right angles at C and F, legs BC = EF
+// teal, hypotenuses AB = DE lavender). "AAS" and "HL" fly into the statement.
+(function () {
+  const RAD = Math.PI / 180, f = (n) => +n.toFixed(1);
+  const gold = '#F0AC5F', pink = '#EE8FC6', peri = '#8C93F5', teal = '#5CD0B3', lav = '#C08CE8', white = '#FFFFFF';
+  // the AAS triangle: ∡A = 50°, ∡B = 70°, BC = 3.2, 34 px to a unit, base on y = 124; DEF is 223 px to the right
+  const k = 34, bc = 3.2 * k, ab = bc * Math.sin(120 * RAD) / Math.sin(50 * RAD), x0 = 62, y0 = 124, dx = 223;
+  const A = [x0, y0], B = [x0 + ab, y0], C = [x0 + ab + bc * Math.cos(110 * RAD), y0 - bc * Math.sin(110 * RAD)];
+  const sh = (p, d) => [p[0] + d, p[1]];
+  const D = sh(A, dx), E = sh(B, dx), F = sh(C, dx);
+  // the HL right triangle: right angle at C, leg CB = 4 up (teal), CA = 3 across, hypotenuse AB = 5 (lavender), 29 px to a unit
+  const h = 29, hx = 96, hy = 288, hd = 191;
+  const hC = [hx, hy], hB = [hx, hy - 4 * h], hA = [hx + 3 * h, hy];
+  const hF = sh(hC, hd), hE = sh(hB, hd), hD = sh(hA, hd);
+  const P = (p) => `${f(p[0])} ${f(p[1])}`;
+  const tri = (a, b, c) => `M${P(a)} L${P(b)} L${P(c)} Z`;
+  const seg = (a, b) => `M${P(a)} L${P(b)}`;
+  // the arc of the angle at v between the rays toward p and q, radius r
+  const arc = (v, p, q, r) => {
+    const u = [p[0] - v[0], p[1] - v[1]], w = [q[0] - v[0], q[1] - v[1]], lu = Math.hypot(...u), lw = Math.hypot(...w);
+    const sw = u[0] * w[1] - u[1] * w[0] > 0 ? 1 : 0;
+    return `M${P([v[0] + u[0] / lu * r, v[1] + u[1] / lu * r])} A${r} ${r} 0 0 ${sw} ${P([v[0] + w[0] / lw * r, v[1] + w[1] / lw * r])}`;
+  };
+  // n tick marks across the middle of side ab
+  const ticks = (a, b, n) => {
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+    let d = '';
+    for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * 4.5, cx = mx + ux * o, cy = my + uy * o; d += `M${P([cx - uy * 6, cy + ux * 6])} L${P([cx + uy * 6, cy - ux * 6])}`; }
+    return d;
+  };
+  // the right-angle square at the corner c, 10 px on a side, inside the triangle (up and to the right)
+  const sq = (c) => `M${P([c[0], c[1] - 10])} H${f(c[0] + 10)} V${f(c[1])}`;
+  const line = (name, d, color, w = 2.5) => `<path data-a="${name}" pathLength="1" d="${d}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+  const mark = (name, d, color, w = 2) => `<path data-a="${name}" d="${d}" stroke="${color}" stroke-width="${w}" fill="none"/>`;
+  const wedge = (name, v, p, q, r, color) => `<path data-a="${name}" d="M${P(v)} ${arc(v, p, q, r).replace(/^M/, 'L')} Z" fill="${color}" fill-opacity="0.16" stroke="none"/>`;
+  const aas = '<tspan fill="#F0AC5F">A</tspan><tspan fill="#EE8FC6">A</tspan><tspan fill="#FFFFFF">S</tspan>';
+  const hl = '<tspan fill="#C08CE8">H</tspan><tspan fill="#5CD0B3">L</tspan>';
+
+  window.LESSON_SUMMARY = {
+    key: `<span data-fly="aas"><span class="c-gold">A</span><span class="c-pink">A</span><span class="c-white">S</span></span> proves any triangles congruent; <span data-fly="hl"><span class="c-lav">H</span><span class="c-teal">L</span></span> proves right triangles congruent`,
+    keep: [
+      'AAS: if <span class="c-gold">∠A = ∠D</span>, <span class="c-pink">∠B = ∠E</span> and BC = EF, then △ABC ≅ △DEF. The third angles must match too (<span class="c-peri">∠C = ∠F</span>), so BC has equal angles at both ends: that’s ASA.',
+      'HL: two right triangles with equal <span class="c-lav">hypotenuses</span> and one pair of equal <span class="c-teal">legs</span> are congruent. The proof makes the two hypotenuses the equal sides of one isosceles triangle, then finishes with AAS.',
+      'Not enough: AAA, since a 50°, 60°, 70° triangle can be 1.5 times as big, and SSA, since the side across from the angle can land in two places. Even five equal parts fail when they aren’t corresponding parts.',
+      'In the kite IMTN, HL makes △IMT ≅ △INT, so the whole angle ∡MIN is 56° + 56° = 112°.',
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `${wedge('angA', A, B, C, 20, gold)}${wedge('angA', D, E, F, 20, gold)}
+        ${wedge('angB', B, A, C, 18, pink)}${wedge('angB', E, D, F, 18, pink)}
+        ${wedge('angC', C, A, B, 18, peri)}${wedge('angC', F, D, E, 18, peri)}
+        ${line('aasT', tri(A, B, C), white)}${line('aasT', tri(D, E, F), white)}
+        ${mark('angA', arc(A, B, C, 20) + arc(D, E, F, 20), gold)}
+        ${mark('angB', arc(B, A, C, 18) + arc(E, D, F, 18), pink)}
+        ${mark('bcT', ticks(B, C, 1) + ticks(E, F, 1), white)}
+        ${mark('angC', arc(C, A, B, 18) + arc(F, D, E, 18), peri)}
+        <text data-a="aasL" x="235" y="84" text-anchor="middle" style="font-size:26px"><tspan data-fly-src="aas">${aas}</tspan></text>
+        ${line('hlBase', seg(hC, hA) + seg(hF, hD), white)}
+        ${mark('hlSq', sq(hC) + sq(hF), white, 1.6)}
+        ${line('leg', seg(hC, hB) + seg(hF, hE), teal, 3)}
+        ${line('hyp', seg(hB, hA) + seg(hE, hD), lav, 3)}
+        ${mark('legT', ticks(hC, hB, 2) + ticks(hF, hE, 2), white)}
+        ${mark('hypT', ticks(hB, hA, 1) + ticks(hE, hD, 1), white)}
+        <text data-a="hlL" x="235" y="252" text-anchor="middle" style="font-size:26px"><tspan data-fly-src="hl">${hl}</tspan></text>`,
+      steps: [['aasT', 'draw', 0, 650], ['angA', 'pop', 550, 300], ['angB', 'pop', 780, 300], ['bcT', 'fade', 1000, 250],
+        ['angC', 'pop', 1250, 350], ['aasL', 'fade', 1450, 350],
+        ['hlBase', 'draw', 1350, 350], ['hlSq', 'fade', 1600, 250], ['leg', 'draw', 1750, 400], ['legT', 'fade', 2100, 250],
+        ['hyp', 'draw', 2100, 450], ['hypT', 'fade', 2500, 250], ['hlL', 'fade', 2550, 350]],
+      end: 2950,
+    },
+    strip: [
+      { svg: `<path d="M6 36 L48 36 L36 6 Z"/><path d="M14 36 A8 8 0 0 0 11.7 30.3" stroke="${gold}"/><path d="M41 36 A7 7 0 0 1 45.4 29.5" stroke="${pink}"/><path d="M38.3 22.5 L45.7 19.5" stroke-width="1.6"/>`, value: 'AAS', label: 'any two triangles', beat: 'aas-name' },
+      { svg: `<path d="M10 36 L52 36"/><path d="M10 36 L10 6" stroke="${teal}"/><path d="M10 6 L52 36" stroke="${lav}"/><path d="M10 30 H16 V36" stroke-width="1.6"/>`, value: 'HL', label: 'right triangles only', beat: 'hl-name' },
+      { svg: `<path d="M4 38 L22 38 L14.6 25.3 Z M28 38 L60 38 L46.9 15.4 Z" stroke-width="2"/><path d="M10 38 A6 6 0 0 0 7.9 33.4 M34 38 A6 6 0 0 0 31.9 33.4" stroke="${gold}" stroke-width="1.8"/>`, value: 'AAA', label: 'not enough: sizes differ', beat: 'aaa-why' },
+      { svg: `<path d="M4 38 L45 9.3"/><path d="M4 38 L40 38 L38.9 13.5 M40 38 L17.4 28.6" stroke-width="2"/><path d="M12 38 A8 8 0 0 0 10.6 33.4" stroke="${gold}" stroke-width="1.8"/>`, value: 'SSA', label: 'not enough: lands twice', beat: 'ssa-not' },
+    ],
+    parts: [
+      { title: 'A glider of two triangles', beat: 'glider', still: 'sas-recall' },
+      { title: 'Two angles and a side across', beat: 'aas-setup', still: 'aas-name' },
+      { title: 'Three angles aren’t enough', beat: 'aaa-setup', still: 'aaa-why' },
+      { title: 'SSA: one side, two landings', beat: 'ssa-setup', still: 'ssa-not' },
+      { title: 'Hypotenuse and leg', beat: 'legs-hyp', still: 'right-case' },
+      { title: 'Proving HL with point G', beat: 'hl-need', still: 'hl-proof-3' },
+      { title: 'Five equal parts, not congruent', beat: 'five-setup', still: 'five-guess' },
+      { title: 'The kite IMTN', beat: 'imt-setup', still: 'your-turn' },
+    ],
+    guesses: [
+      { beat: 'aas-guess', q: 'AAS: must they be congruent?', opts: { yes: 'Yes, always', no: 'Not always' }, right: 'yes', see: 'aas-why' },
+      { beat: 'aaa-guess', q: 'AAA: must they be congruent?', opts: { yes: 'Yes, always', no: 'Not always' }, right: 'no', see: 'aaa-why' },
+      { beat: 'hl-guess', q: 'HL: must right triangles be congruent?', opts: { yes: 'Yes, always', no: 'Not always' }, right: 'yes', see: 'right-case' },
+      { beat: 'hl-proof-2', q: 'Why △ABC ≅ △GEF', opts: { sas: 'SAS', asa: 'ASA', sss: 'SSS' }, right: 'sas' },
+      { beat: 'five-guess', q: 'Five equal parts: congruent?', opts: { yes: 'Yes', no: 'No' }, right: 'no' },
+      { beat: 'your-turn', q: 'Your turn: ∡MIN in the kite', opts: { d56: '56°', d68: '68°', d112: '112°', d124: '124°' }, right: 'd112' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"glider":"data:image/jpeg;base64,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",
+"aas-setup":"data:image/jpeg;base64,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",
+"aaa-setup":"data:image/jpeg;base64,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",
+"ssa-setup":"data:image/jpeg;base64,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",
+"legs-hyp":"data:image/jpeg;base64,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",
+"hl-need":"data:image/jpeg;base64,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",
+"five-setup":"data:image/jpeg;base64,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",
+"imt-setup":"data:image/jpeg;base64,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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "Two More Ways to Prove Triangles Congruent": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'Two more sets of three parts prove triangles congruent: AAS (two angles and the side opposite one of them) for any triangles, and HL (the hypotenuse and a leg) for right triangles only. Two other sets do not: three angles (AAA) fix only the shape, and two sides with an angle not between them (SSA) can close two different triangles. AAS is proved from the Third Angles Corollary and ASA; HL is proved by building a copy of one triangle against the other (SAS), an isosceles triangle and AAS.',
+      time: 'About 16–18 minutes in teaching mode, with a minute for each prediction. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'What we already know', beats: ['glider', 'two-halves', 'sas-recall', 'asa-recall', 'sss-recall', 'question'],
+        how: 'The sail of a Rogallo hang glider is two congruent triangles, ABC and ADC, sharing side AC. SAS (AB = AD, ∠1 = ∠2), ASA (∠1 = ∠2, ∠3 = ∠4) or SSS (AB = AD, BC = DC) would each prove the halves congruent. Are there other sets of three parts that work? Four are tested.' },
+      { name: 'AAS', beats: ['aas-setup', 'aas-guess', 'aas-idea', 'aas-why', 'aas-name'],
+        how: 'Two angles and a side across from one of them. The class predicts, then sees why: ASA needs equal angles at both ends of BC; the Third Angles Corollary supplies ∠C = ∠F, and ASA finishes. The pair of triangles then changes shape together, showing the argument works for any triangles: the AAS Congruence Theorem.' },
+      { name: 'AAA fails', beats: ['aaa-setup', 'aaa-guess', 'aaa-why'],
+        how: '△ABC and △DEF both have angles of 50°, 60° and 70°, but △DEF is 1.5 times as big. △DEF shrinks onto △ABC and grows back while its angles stay the same: equal angles fix the shape, not the size.' },
+      { name: 'SSA fails', beats: ['ssa-setup', 'ssa-explore', 'ssa-not'],
+        how: 'With ∡A = 35°, AB = 5 and BC = 3.4, the learner swings side BC around B and finds two spots where it lands on the ray from A, C₁ and C₂: two different triangles with the same three parts.' },
+      { name: 'Legs and hypotenuse', beats: ['legs-hyp'],
+        how: 'A reminder: in a right triangle the hypotenuse is the side opposite the right angle; the legs form the right angle.' },
+      { name: 'HL', beats: ['hl-guess', 'right-case', 'hl-need', 'hl-goal', 'hl-idea', 'hl-copy', 'hl-proof-1', 'hl-right-g', 'hl-proof-2', 'hl-ge-de', 'hl-proof-3', 'hl-proof-4', 'hl-aas', 'hl-name'],
+        how: 'Predicted while SSA’s failure is fresh. With a right angle at A, the swing meets the ray from A only once, for any length of BC longer than AB. The proof: SAS would need AC = DF, which is unknown, but AAS needs only one more pair of equal angles, such as ∠A = ∠D, since the right angles and the hypotenuses across from them are known. Equal angles can come from equal sides: if the equal hypotenuses were sides of one triangle, the Isosceles Triangle Theorem would give equal angles; so the class pictures a copy of △ABC flipped so that BC lies on the equal leg EF, its hypotenuse meeting DE at E. A proof cannot just move a triangle, so the spot is built: DF is extended past F to G with FG = AC (Ruler Postulate), and GE is drawn. ∠GFE and ∠DFE form a linear pair, so ∠GFE is a right angle too. SAS then shows △GEF really is a copy: △ABC ≅ △GEF gives GE = AB = DE, so △DEG is isosceles and ∡G = ∡D; with ∡A = ∡G, AAS proves △ABC ≅ △DEF: the HL Congruence Theorem.' },
+      { name: 'More equal parts is not enough', beats: ['five-setup', 'five-guess'],
+        how: 'Triangles with sides 5.4, 3.6, 2.4 cm and 8.1, 5.4, 3.6 cm have three pairs of equal angles and two pairs of equal sides, yet are not congruent: the equal sides are not corresponding parts.' },
+      { name: 'Using HL', beats: ['imt-setup', 'imt-sum', 'imt-x', 'imt-sub', 'your-turn'],
+        how: 'In the figure IMTN (IM ⊥ MT, IN ⊥ NT, IM = IN), the acute angles of right △INT give (x² + 10x) + (50 − x²) = 90, so x = 4, ∡NIT = 56° and ∡ITN = 34°. HL makes △IMT ≅ △INT, so ∡MIN = 112°.' },
+      { name: 'The glider, resolved', beats: ['resolve', 'takeaway'],
+        how: 'Back to the sail, with the three sets of parts from the start: SAS (AB = AD, ∠1 = ∠2), ASA (∠1 = ∠2, ∠3 = ∠4) and SSS (AB = AD, BC = DC). The opening question has its answer: yes, two more sets work, AAS for any triangles and HL for right triangles. The takeaway lists the rules that work and the two that don’t.' },
+    ],
+    examples: [
+      { name: 'The Rogallo glider (hook and resolve)', beats: ['glider', 'two-halves', 'sas-recall', 'asa-recall', 'sss-recall', 'resolve'],
+        onScreen: 'A hang glider whose sail is two triangles, ABC and ADC, sharing the keel AC; ∠1, ∠2 at A and ∠3, ∠4 at C; tick marks for equal sides.',
+        predict: 'Which known sets of parts prove the halves congruent, and whether others exist.',
+        reveal: 'SAS, ASA and SSS each work; at the end, the five rule names stand over the sail: the three from the start and the two new ones, AAS and HL.' },
+      { name: 'The AAS triangles', beats: ['aas-setup', 'aas-guess', 'aas-idea', 'aas-why', 'aas-name'],
+        onScreen: '△ABC and △DEF with ∡A = ∡D = 50°, ∡B = ∡E = 70° and BC = EF = 3.2; then the pair changes shape together.',
+        predict: 'Whether two angles and a side across from one of them always give congruent triangles.',
+        reveal: 'Yes: the third angles match (60°), so BC lies between two pairs of equal angles: ASA.' },
+      { name: 'The AAA triangles', beats: ['aaa-setup', 'aaa-guess', 'aaa-why'],
+        onScreen: '△ABC with angles 50°, 60°, 70°, and three loose angle marks that fly into the corners of △DEF.',
+        predict: 'Whether three pairs of equal angles prove congruence.',
+        reveal: 'Not always: △DEF is 1.5 times as big (its bottom side 4.5 against 3).' },
+      { name: 'The SSA swing and the right case', beats: ['ssa-setup', 'ssa-explore', 'ssa-not', 'right-case'],
+        onScreen: '∡A = 35°, AB = 5, BC = 3.4: BC swings around B and lands on the ray at C₁ (4.851, 3.397) and C₂ (1.859, 1.302). Then a right angle at A, AB = 5, BC = 5.8: one landing at (0, 2.939); the other crossing, (0, −2.939), is off the angle.',
+        predict: 'How many triangles the three parts can close.',
+        reveal: 'Two with a 35° angle; one with a right angle, for any length of BC longer than AB.' },
+      { name: 'The HL proof', beats: ['hl-guess', 'hl-need', 'hl-goal', 'hl-idea', 'hl-copy', 'hl-proof-1', 'hl-right-g', 'hl-proof-2', 'hl-ge-de', 'hl-proof-3', 'hl-proof-4', 'hl-aas', 'hl-name'],
+        onScreen: 'Right triangles ABC and DEF (right angles at C and F) with AB = DE = 5 and BC = EF = 4; G on ray DF past F with FG = AC = 3.',
+        predict: 'Whether a hypotenuse and a leg prove right triangles congruent; then which postulate shows △GEF really is a copy of △ABC.',
+        reveal: 'Yes (HL). △ABC ≅ △GEF by SAS, so GE = AB = DE, ∡G = ∡D, ∡A = ∡D, and AAS.' },
+      { name: 'The five-part triangles', beats: ['five-setup', 'five-guess'],
+        onScreen: '△ABC (5.4, 3.6, 2.4 cm) and △DEF (8.1, 5.4, 3.6 cm) with angles about 21°, 32° and 127°.',
+        predict: 'Whether five pairs of equal parts make them congruent.',
+        reveal: 'No: △DEF is 1.5 times as big; AB = DF, but AB is opposite ∠C and DF opposite ∠E.' },
+      { name: 'The figure IMTN', beats: ['imt-setup', 'imt-sum', 'imt-x', 'imt-sub', 'your-turn'],
+        onScreen: 'A kite-shaped figure with diagonal IT, right angles at M and N, IM = IN, ∡NIT = (x² + 10x)°, ∡ITN = (50 − x²)°.',
+        predict: 'The size of ∡MIN.',
+        reveal: 'x = 4, ∡NIT = 56°, ∡ITN = 34°; by HL ∡MIT = 56°, so ∡MIN = 112°.' },
+    ],
+    mistakes: [
+      { wrong: 'Reading AAS as ASA.', say: 'In ASA the side lies between the two angles; in AAS it is across from one of them. Both work, but name the one that fits.' },
+      { wrong: 'Using AAA to prove triangles congruent.', say: 'Equal angles fix the shape, not the size: a triangle 1.5 times as big has the same angles.' },
+      { wrong: 'Using SSA to prove triangles congruent.', say: 'Swing the side across from the angle: it can land in two places, giving two different triangles.' },
+      { wrong: 'Using HL in a triangle with no right angle.', say: 'HL is SSA with a right angle; the right angle is what leaves only one landing spot.' },
+      { wrong: 'Matching a leg of one triangle with the hypotenuse of the other.', say: 'The hypotenuse is opposite the right angle in each triangle; match hypotenuse with hypotenuse.' },
+      { wrong: 'Counting equal parts instead of checking that they correspond.', say: 'The five-part triangles have five equal pairs and are not congruent: AB is opposite ∠C, but DF is opposite ∠E.' },
+      { wrong: 'Answering 56° for ∡MIN.', say: '56° is only ∡NIT, the lower half. HL makes the upper half equal: 56 + 56 = 112°.' },
+    ],
+    screens: {
+      glider: 'A hang glider draws on, a wide arrowhead sail with a control bar and a pilot, and drifts into the middle.',
+      'two-halves': 'Labels A, B, C, D appear; the keel AC flashes; each half of the sail fills faint white in turn.',
+      'sas-recall': 'One tick each on AB and AD; gold arcs ∠1 and ∠2 at A; the tag “SAS”.',
+      'asa-recall': 'The ticks go; pink arcs ∠3 and ∠4 at C join the gold ones; AC flashes; the tag “ASA”.',
+      'sss-recall': 'The arcs go; one tick each on AB and AD, two on BC and DC; AC flashes; the tag “SSS”.',
+      question: 'The glider shrinks into the top left corner; four gray tags appear: “AAS?”, “AAA?”, “SSA?” and “?”.',
+      'aas-setup': '△ABC and △DEF draw on; ∠A, ∠D gold, ∠B, ∠E pink; one tick each on BC and EF; the tag “AAS?”.',
+      'aas-guess': 'Two boxes: “Yes, always” and “Not always”.',
+      'aas-idea': 'BC and EF flash with the pink angles at B and E; gray arcs with “?” appear at C and F.',
+      'aas-why': 'The four given arcs flash; the arcs at C and F turn periwinkle with “∠C = ∠F” above; BC flashes with the equal angles at both its ends, then EF.',
+      'aas-name': 'The AAS Congruence Theorem card takes the place of the tag; the two triangles change shape together, their angle measures changing live.',
+      'aaa-setup': '△ABC with arcs 50° gold, 60° pink, 70° periwinkle; to the right three loose arcs of the same sizes under “△DEF ?”; the tag “AAA?”.',
+      'aaa-guess': 'Two boxes; then the loose arcs fly into the corners of △DEF, which draws 1.5 times as big.',
+      'aaa-why': '△DEF shrinks onto △ABC and grows back, its bottom side reading 4.5, then 3, then 4.5; the tag turns to “AAA ✗” in gray.',
+      'ssa-setup': 'Point A with a gold 35° arc and its ray; AB = 5 along the bottom; at B a white side BC = 3.4, pointing up and to the right below the ray, with a white dot at its end C; the tag “SSA?”.',
+      'ssa-explore': 'The learner swings side BC around B by its white end; each landing on the ray turns blue (C₁ first, then C₂) and fills its triangle faintly; once both are found, the moving label C goes.',
+      'ssa-not': 'Both triangles, ABC₁ and ABC₂, with BC = 3.4 in each, light in turn; the tag turns to “SSA ✗”.',
+      'legs-hyp': 'A right triangle with its square; the hypotenuse turns lavender, labeled “hypotenuse”; the legs turn teal, each labeled “leg”.',
+      'hl-guess': 'Right triangles ABC and DEF with squares at C and F; hypotenuses AB, DE lavender with one tick each; legs BC, EF teal with two ticks each; the tag “HL?”; two boxes.',
+      'right-case': 'A right angle at A, AB = 5 (teal), the ray up from A; the hypotenuse BC = 5.8 (lavender) swings from B along a gray arc, lands once on the ray (a blue dot, named C in blue), swings on to the dashed opposite ray below A (gray ring) and back; then BC lengthens and shortens, still one landing, the arc always reaching both crossings.',
+      'hl-need': 'The HL triangles return; AC and DF flash with gray “?” marks.',
+      'hl-goal': 'The “?” marks go; the right-angle squares pulse and the hypotenuses flash; gray arcs with “?” appear at A and D.',
+      'hl-idea': 'AB flashes lavender and its tick pulses, then DE.',
+      'hl-copy': 'The “?” arcs go; BC and EF flash teal; a dashed gray copy of △ABC flips over and lands against leg EF, on the far side of F; its hypotenuse and DE flash where they meet at E.',
+      'hl-proof-1': 'Segment FG draws along line DF past F as the dashed copy fades; its end is named G; AC and FG turn teal with three ticks each; segment GE draws in gray.',
+      'hl-right-g': 'Line DG flashes and the square at F pulses; on top “∡GFE + ∡DFE = 180°” becomes “∡GFE + 90° = 180°”, then “∡GFE = 90°”; a second right-angle square draws at F, inside △GEF.',
+      'hl-proof-2': 'The row goes; △GEF is outlined; three boxes: SAS, ASA, SSS; then GE turns lavender with one tick.',
+      'hl-ge-de': 'Two rows on top, “GE = AB” and “AB = DE”; the second becomes “GE = DE” as GE flies down from the first; then △DEG is outlined.',
+      'hl-proof-3': '△DEG pulses; gold arcs at G and D; “GE = DE” slides up into the first row and “∡G = ∡D” writes on below it.',
+      'hl-proof-4': '∠A turns gold; a copy of it flips over with the triangle onto ∠G; the first row reads “∡A = ∡G”, and in the second row ∡G gives way to ∡A flying down from it: “∡A = ∡D”.',
+      'hl-aas': 'The gold angles at A and D flash, the right-angle squares pulse, the hypotenuses flash; the first row becomes “△ABC ≅ △DEF”.',
+      'hl-name': 'The HL Congruence Theorem card above the two right triangles; their hypotenuses and legs flash.',
+      'five-setup': '△ABC and △DEF with side lengths in gray, arcs 21° gold, 32° pink, 127° periwinkle, and ticks: one on AB and DF, two on AC and EF.',
+      'five-guess': 'Two boxes, Yes and No; then AB flashes with ∠C, and DF with ∠E.',
+      'imt-setup': 'The kite IMTN with diagonal IT lavender, IM and IN teal with one tick each, squares at M and N; gold ∡NIT and pink ∡ITN with their expressions on top.',
+      'imt-sum': 'The equation (x² + 10x) + (50 − x²) = 90 writes on, and the x² terms drop out: 10x + 50 = 90.',
+      'imt-x': 'The equation becomes 10x = 40 as the 50 leaves, then x = 4 (both sides divided by 10).',
+      'imt-sub': 'Each x in the angle expressions turns into a 4 that flies up from “x = 4”; the angles then read 56° and 34°, on top and at the arcs.',
+      'your-turn': 'A wide gray arc spans the whole angle MIN and “∡MIN = ?” appears at the top; four boxes; then the two triangles flash, ∠MIT turns gold with 56°, and the top line becomes “∡MIN = 112°”.',
+      resolve: 'The glider again, with ticks on AB, AD (one) and BC, DC (two), gold arcs ∠1, ∠2 and pink arcs ∠3, ∠4; on top “SAS”, “ASA” and “SSS” write on in white, each lighting its parts, then “AAS” and “HL” in blue.',
+      takeaway: 'The glider flies off to the right; five numbered rows: AAS, HL, AAA fails, SSA fails, and equal parts must correspond.',
+      teaser: 'A window of two panes, the right one swung partly open, clouds on the glass; each frame glows in turn.',
+    },
+    background: [
+      'Francis Rogallo and his wife Gertrude invented the flexible wing in the late 1940s and patented it in 1951. He worked for NACA, NASA’s predecessor, and in the early 1960s NASA tested Rogallo wings for bringing Gemini capsules down on land. Hang gliding took up the shape in the 1960s and 1970s. The drawing is new line art.',
+      'SSA is the “ambiguous case”: two sides and an angle not between them fix the triangle when the given angle is right or obtuse, or when the side across from it is at least as long as the other given side. HL is the right-angle case. A hypotenuse and an acute angle (HA) are enough too, by AAS, since the right angles match as well.',
+      'Three equal angles make triangles similar, a later topic. Triangles with five equal parts have sides a, ar, ar² and ar, ar², ar³ (here a = 2.4 cm and r = 1.5); r must be less than the golden ratio, about 1.618, for such triangles to exist.',
+      'A further problem: in △CPK with KI ⊥ CP, CL ⊥ KP and KI = CL, the right triangles CKI and KCL share the hypotenuse CK and have equal legs, so they are congruent by HL; their angles at C and K are equal, so △CPK is isosceles (PC = PK).',
+      'Numbers used on screen. The glider: A (0, 2.8), C (0, −1.8), B (−3.8, −2.4), D (3.8, −2.4), so ∠1 = ∠2 ≈ 36.2°, ∠3 = ∠4 ≈ 99.0°, ∡B = ∡D ≈ 44.9°. The AAS triangles (50°, 70°, BC = 3.2), the AAA triangles (50°, 60°, 70°) and the SSA numbers (35°, 5, 3.4; the right case 90°, 5, 5.8) are figure values of ours, chosen for clear drawings and presented as examples. The HL proof figure uses sides 3, 4 and 5.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

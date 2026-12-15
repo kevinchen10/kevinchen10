@@ -1,0 +1,1566 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-HNpa6ijq1EUNYVkyOtsEfV9f70VZzQRJ8YI7C2IaK60=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-o5KOLqEeCz8aJqk8HaAxQV76jIpzE3xJqHeDtzBY6tk=' 'sha256-0nyykPsPmnGqnhzYT7AlmWS/GL/15dAj2TzMrBHPTlU=' 'sha256-hMUUn3n452dRoEhl2jBH1LSp9t5ItU39CiN0VimpqjU=' 'sha256-IY6+/N9GYywn9vTakvrbSYUpxHv3t6GEPs+FwE+N708=' 'sha256-xjmh02eE6+97KzIkeHeXopZPMe09JR2DnZHFIk5k9aY='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: Trapezoids</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"Symmetry, as wide or as narrow as you may define its meaning, is one idea by which man through the ages has tried to comprehend and create order, beauty, and perfection.","who":"Hermann Weyl (1885–1955)","source":"Symmetry, Princeton University Press, 1952, p. 5","attributed":false,"ask":"An isosceles trapezoid has a mirror line. What pairs of equal parts does that mirror line swap?","answer":"The two legs, the two base angles on each base, and the two diagonals. Mirroring explains why those pairs are equal."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script>/* src/figures.js */
+// Line art and world constants for "Trapezoids": the puzzle (an equilateral triangle cut at its midpoints, the trapezoid
+// left when the top piece is gone, and the four pieces that answer it), the isosceles trapezoid ABCD, the trapezoids
+// BEST, the small marked figures (HUD, for the hook's choices and the takeaway) and the teaser's mirror.
+// Line art is stroke-only and white, 2 px, drawn on with Create; the puzzle's four pieces are the only filled art.
+// World units, y up. Pure numbers live in FIG.W so the tests can read them.
+(function (root) {
+  const { PathMob, Line, Arc, Create, FadeIn, LaggedStart, AnimGroup } = E;
+  const K = {
+    text: '#ffffff', muted: '#888888', dim: '#555555', guess: '#ffff00', truth: '#58c4dd',
+    gold: '#f0ac5f', pink: '#ee8fc6', teal: '#5cd0b3', lav: '#c08ce8', violet: '#8c93f5',
+  };
+  const F = { K };
+  F.tc = (color, s) => `\\textcolor{${color}}{${s}}`;
+  F.lerp = (a, b, t) => a + (b - a) * t;
+  F.lerpPt = (a, b, t) => [F.lerp(a[0], b[0], t), F.lerp(a[1], b[1], t)];
+  const dist = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
+  F.dist = dist;
+  const s3 = Math.sqrt(3);
+
+  // ---------------------------------------------------------------- the world
+  const W = {
+    // the puzzle: an equilateral triangle of side 8; the midpoints of its sides cut it into four triangles of side 4
+    TRI: { P: [-4, -s3], Q: [4, -s3], R: [0, 3 * s3] },
+    TRI_BOX: [-5, -2.6, 5, 6],
+    // without the top triangle: the trapezoid, bases 8 and 4, legs 4, base angles 60° and 120°
+    TRAP: { A: [-4, -s3], B: [4, -s3], C: [2, s3], D: [-2, s3] },
+    TRAP_BOX: [-5, -2.6, 5, 2.6],
+    // the four pieces, each a half-size copy of the trapezoid (long base 4, short base 2, legs 2), in the order they slide in
+    PIECES: {
+      M: [[-2, -s3], [2, -s3], [1, 0], [-1, 0]],
+      T: [[1, 0], [-1, 0], [-2, s3], [2, s3]],
+      L: [[-2, s3], [-4, -s3], [-2, -s3], [-1, 0]],
+      R: [[2, s3], [1, 0], [2, -s3], [4, -s3]],
+    },
+    // the isosceles trapezoid ABCD: legs 3.49, ∡A = ∡B = 66.4°, ∡D = ∡C = 113.6°; AC = DB = 5.94; E on AB with CE ∥ DA
+    ISO: { A: [-3.2, -1.6], B: [3.2, -1.6], C: [1.8, 1.6], D: [-1.8, 1.6] },
+    ISO_E: [0.4, -1.6],
+    ISO_RANGE: { x: [-2.9, -0.4], y: [0.6, 2.6] },
+    ISO_BOX: [-4.0, -2.2, 4.0, 2.9],
+    ISO_TIGHT: [-3.6, -1.9, 3.6, 1.9],
+    // shapes the trapezoid passes through, its legs kept equal (the diagonal guess's reveal)
+    ISO_MORPH: [{ D: [-0.8, 2.4], C: [0.8, 2.4] }, { D: [-2.6, 0.9], C: [2.6, 0.9] }],
+    // shapes the trapezoid passes through in the bisect question, the bases kept parallel: the first not isosceles
+    BISECT_MORPH: [{ D: [-2.9, 1.6], C: [0.5, 1.6] }, { D: [-0.6, 2.2], C: [2.6, 2.2] }],
+    // trapezoid BEST, bases BE and TS: at x = 18, ∡B = 70°, ∡E = 124°, ∡S = 56°, ∡T = 110°
+    BEST: { B: [-2.6, -1.4], E: [1.8, -1.4], S: [3.689, 1.4], T: [-1.581, 1.4] },
+    BEST_X: 18,
+    BEST_BOX: [-3.2, -2.0, 4.3, 2.0],
+    // the teaser: the floor y = 0, the wall x = 0, a person 5.4 tall standing 4 in front of it, the reflection 4 behind
+    MIRROR_BOX: [-7.4, -0.8, 7.4, 6.4],
+  };
+  F.W = W;
+  W.ISO_LEG = dist(W.ISO.A, W.ISO.D);
+  W.ISO_DIAG = dist(W.ISO.A, W.ISO.C);
+  // the angle at A between AB and AD, in degrees
+  W.ISO_ANGLE = Math.atan2(W.ISO.D[1] - W.ISO.A[1], W.ISO.D[0] - W.ISO.A[0]) * 180 / Math.PI;
+  // BEST's angles as functions of x
+  W.BEST_EXPR = { B: (x) => 5 * (x - 4), E: (x) => 4 * (x + 13), S: (x) => 7 * (x - 10) };
+
+  // a polygon's area (shoelace), for the pieces' test
+  F.area = (pts) => Math.abs(pts.reduce((s, p, i) => { const q = pts[(i + 1) % pts.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+  // scale points about a center
+  F.scalePts = (pts, c, k) => pts.map((p) => [c[0] + (p[0] - c[0]) * k, c[1] + (p[1] - c[1]) * k]);
+
+  // ---------------------------------------------------------------- the puzzle
+  F.puzzle = (ctx) => {
+    const { P, Q, R } = W.TRI, w = ctx.narrow ? 1.8 : 2;
+    const mid = (a, b) => F.lerpPt(a, b, 0.5);
+    const mPQ = mid(P, Q), mQR = mid(Q, R), mRP = mid(R, P);
+    const outline = new PathMob([P, Q, R], { closed: true, stroke: K.text, width: w, z: 6, join: 'miter' });
+    // the three cuts: the top one first (it is the one that leaves with the top triangle)
+    const cuts = [Line(mRP, mQR, { stroke: K.text, width: w, z: 6 }), Line(mPQ, mQR, { stroke: K.text, width: w, z: 6 }), Line(mPQ, mRP, { stroke: K.text, width: w, z: 6 })];
+    // the four small triangles, for the flashes, in the order they light up
+    const smalls = [[P, mPQ, mRP], [mPQ, Q, mQR], [mRP, mQR, R], [mPQ, mQR, mRP]];
+    const top = new PathMob([mRP, mQR, R], { closed: true, stroke: K.text, width: w, z: 7, join: 'miter' });
+    // the two cuts left inside the trapezoid, gray once the top triangle is gone
+    const inner = [Line(mPQ, mQR, { stroke: K.muted, width: 1.5, z: 5 }), Line(mPQ, mRP, { stroke: K.muted, width: 1.5, z: 5 })];
+    return { outline, cuts, top, inner, smalls, mids: [mPQ, mQR, mRP], mobs: [outline, ...cuts, top, ...inner] };
+  };
+  // one piece, filled in its color at 0.25 under a white outline
+  F.piece = (pts, color, o = {}) => new PathMob(pts, { closed: true, stroke: K.text, width: o.width || 2, z: o.z || 7, join: 'miter', style: { fill: color, fillOpacity: o.opacity ?? 0.25 } });
+
+  // ---------------------------------------------------------------- small marked figures (HUD px)
+  // kind: 'tri' (a triangle), 'trap' (a small trapezoid), 'rhom' (a rhombus): plain outlines for the hook's choices;
+  // 'bases' (gold arrowheads on the bases), 'legs' (pink double ticks on equal legs), 'angles' (teal arcs at the long
+  // base, lavender double arcs at the short one), 'diag' (violet and white diagonals, one tick each), 'nobisect' (the
+  // diagonals with a dot where they cross, the pieces plainly unequal).
+  // (cx, cy) its center in px, w its width in px. Returns stroke mobs in HUD space; the first is the outline.
+  const ISO_SHAPE = [[-0.5, -0.27], [0.5, -0.27], [0.26, 0.27], [-0.26, 0.27]];
+  const SHAPES = {
+    tri: [[-0.5, -0.36], [0.5, -0.36], [0, 0.5]],
+    trap: [[-0.5, -0.22], [0.5, -0.22], [0.25, 0.22], [-0.25, 0.22]],
+    rhom: [[-0.5, -0.24], [0.14, -0.24], [0.5, 0.24], [-0.14, 0.24]],
+    bases: [[-0.5, -0.27], [0.5, -0.27], [0.3, 0.27], [-0.18, 0.27]],
+    legs: ISO_SHAPE, angles: ISO_SHAPE, diag: ISO_SHAPE, nobisect: [[-0.5, -0.27], [0.5, -0.27], [0.3, 0.27], [-0.18, 0.27]],
+  };
+  F.SHAPES = SHAPES;
+  F.mini = (kind, cx, cy, w) => {
+    const H = (p) => [cx + w * p[0], cy - w * p[1]];
+    const V = SHAPES[kind].map(H);
+    const sw = 1.8, out = [];
+    const line = (pts, color, o = {}) => { const m = new PathMob(pts, Object.assign({ space: 'hud', stroke: color, width: sw, z: 32, join: 'round' }, o)); out.push(m); return m; };
+    line(V, K.text, { closed: true, join: 'miter' });
+    if (V.length < 4) return out;
+    const [A, B, C, D] = V;
+    const s = Math.max(5, w * 0.07);
+    const dir = (p, q) => { const L = dist(p, q); return [(q[0] - p[0]) / L, (q[1] - p[1]) / L]; };
+    const arrow = (p, q, n, color) => {
+      const u = dir(p, q), nn = [-u[1], u[0]], m = F.lerpPt(p, q, 0.5);
+      for (let i = 0; i < n; i++) {
+        const t = [m[0] + u[0] * (s * 0.5 + (i - (n - 1) / 2) * s * 0.8), m[1] + u[1] * (s * 0.5 + (i - (n - 1) / 2) * s * 0.8)];
+        line([[t[0] - u[0] * s + nn[0] * s * 0.6, t[1] - u[1] * s + nn[1] * s * 0.6], t, [t[0] - u[0] * s - nn[0] * s * 0.6, t[1] - u[1] * s - nn[1] * s * 0.6]], color);
+      }
+    };
+    const tick = (p, q, n, color, at = 0.5) => {
+      const u = dir(p, q), nn = [-u[1], u[0]], m = F.lerpPt(p, q, at);
+      for (let i = 0; i < n; i++) {
+        const o = (i - (n - 1) / 2) * s * 0.7, c = [m[0] + u[0] * o, m[1] + u[1] * o];
+        line([[c[0] - nn[0] * s * 0.8, c[1] - nn[1] * s * 0.8], [c[0] + nn[0] * s * 0.8, c[1] + nn[1] * s * 0.8]], color);
+      }
+    };
+    // an arc at v between the directions to a and b (the short way), radius r px
+    const arc = (v, a, b, r, color) => {
+      const h1 = Math.atan2(a[1] - v[1], a[0] - v[0]), h2 = Math.atan2(b[1] - v[1], b[0] - v[0]);
+      let d = h2 - h1;
+      while (d > Math.PI) d -= 2 * Math.PI;
+      while (d < -Math.PI) d += 2 * Math.PI;
+      const pts = [];
+      for (let i = 0; i <= 16; i++) { const h = h1 + d * i / 16; pts.push([v[0] + r * Math.cos(h), v[1] + r * Math.sin(h)]); }
+      line(pts, color, { width: 1.6 });
+    };
+    if (kind === 'bases') { arrow(A, B, 1, K.gold); arrow(D, C, 1, K.gold); }
+    if (kind === 'legs') { tick(A, D, 2, K.pink); tick(B, C, 2, K.pink); }
+    if (kind === 'angles') {
+      const r = s * 1.7;
+      arc(A, B, D, r, K.teal); arc(B, A, C, r, K.teal);
+      for (const k of [0.8, 1.15]) { arc(D, A, C, r * k, K.lav); arc(C, B, D, r * k, K.lav); }
+    }
+    if (kind === 'diag') { line([A, C], K.violet); line([B, D], K.text, { width: 1.5 }); tick(A, C, 1, K.violet, 0.3); tick(B, D, 1, K.text, 0.3); }
+    if (kind === 'nobisect') {
+      line([A, C], K.violet); line([B, D], K.text, { width: 1.5 });
+      // the crossing, marked by a small white dot
+      const den = (A[0] - C[0]) * (B[1] - D[1]) - (A[1] - C[1]) * (B[0] - D[0]);
+      const t = ((A[0] - B[0]) * (B[1] - D[1]) - (A[1] - B[1]) * (B[0] - D[0])) / den;
+      const X = [A[0] + t * (C[0] - A[0]), A[1] + t * (C[1] - A[1])];
+      const ring = [];
+      for (let i = 0; i <= 12; i++) { const h = i * Math.PI / 6; ring.push([X[0] + 2.6 * Math.cos(h), X[1] + 2.6 * Math.sin(h)]); }
+      line(ring, K.text, { closed: true, width: 2, style: { fill: K.text, fillOpacity: 1 } });
+    }
+    return out;
+  };
+  F.showMini = (mobs) => LaggedStart([Create(mobs[0], { runTime: 0.6 }), AnimGroup(mobs.slice(1).map((m) => FadeIn(m, { runTime: 0.4 })))], { lagRatio: 0.7 });
+
+  // ---------------------------------------------------------------- the teaser's mirror
+  // the floor and the wall; a person (head, body, arms, legs) facing the wall; a mirror on the wall; the reflection, dashed
+  F.mirror = (ctx) => {
+    const w = ctx.narrow ? 1.8 : 2;
+    const floor = Line([-7, 0], [7, 0], { stroke: K.muted, width: 1.5, z: 4 });
+    const wall = Line([0, 0], [0, 6.2], { stroke: K.muted, width: 1.5, z: 4 });
+    const mirror = Line([0, 1.9], [0, 5.6], { stroke: K.text, width: 5, z: 6 });
+    const person = (x, o) => {
+      const s = Object.assign({ stroke: K.text, width: w, z: 6 }, o);
+      const head = new Arc([x, 5.0], 0.4, 0, 360, Object.assign({ n: 40 }, s));
+      return [head, Line([x, 4.6], [x, 2.5], s), Line([x, 2.5], [x - 0.5, 0], s), Line([x, 2.5], [x + 0.5, 0], s),
+        Line([x, 4.2], [x - 0.6, 3.0], s), Line([x, 4.2], [x + 0.6, 3.0], s)];
+    };
+    const you = person(-4);
+    const ghost = person(4, { stroke: K.muted, width: 1.5, dash: '6 5' });
+    return { floor, wall, mirror, you, ghost, mobs: [floor, wall, mirror, ...you, ...ghost] };
+  };
+
+  root.FIG = F;
+})(window);
+
+</script>
+<script>/* src/lesson.js */
+// "Trapezoids": the opening quote, then the beats, written for someone meeting the topic for the first time: every figure
+// and mark is on screen before it is named or asked about, one idea per beat, a reason after each reveal, and before the
+// proof's construction a beat on what we need and a question on how to get it.
+// Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
+// beats reuse; the first real beat (puzzle) resets it, so replaying the beats up to any step always rebuilds the same picture.
+// Colors, one per quantity: gold the marks on the bases (arrowheads), pink the marks on the legs (ticks, and the arrowheads
+// of the parallelogram in the proof); the sides themselves are drawn white, so their names stay white in the words. Teal the
+// base angles at the long base (∠A, ∠B, and ∠CEB in the proof), lavender those at the short base (∠D, ∠C); violet the
+// diagonal AC. DB, the points, BEST's arcs and the family diagram are white. The puzzle's four pieces, on a stage
+// with no bases, legs or angle pairs, take gold, pink, teal and lavender, one each. The learner's guess yellow, the truth
+// blue; green and red only mean right and wrong.
+(function (root) {
+  const { Dot, Label, Text, Line, PathMob, Create, Write, FadeIn, FadeOut, Transform, LaggedStart, AnimGroup, Indicate, ShowPassingFlash, Anim, TransformMatchingTex, Shift } = E;
+  const FIG = root.FIG, K = FIG.K, WD = FIG.W;
+  const { tc, lerp, lerpPt } = FIG;
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const hasKid = (m) => m && m.scene;
+  const live = (...ms) => ms.flat(Infinity).filter(hasKid);
+  const merge = (...is) => is.reduce((a, b) => E.mergeInsets(a, b || {}), {});
+  const T = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: 16, color: K.text, z: 30 }, o));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const stageW = (ctx) => ctx.size.w - ctx.insets.left - ctx.insets.right - 16;
+  const centerX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
+  const say = (ctx, learn, teach) => { try { ctx.say(learn, teach); } catch (e) { /* the beat changed */ } };
+
+  // A caption must not wrap inside an equation ("CE =" at a line's end, "CB" on the next): each =, +, ⊥ or ≅ that stands
+  // as a word is tied, with the words on both sides of it, into one span that does not wrap.
+  const OPS = new Set(['=', '+', '−', '≅', '∥', '⊥', '≠']);
+  // a control's mark stays with its name: "the › arrow" never breaks after the ›
+  const tieNext = (cap, a, b) => {
+    const box = document.createElement('span');
+    box.style.whiteSpace = 'nowrap';
+    cap.insertBefore(box, a);
+    for (let n = a; n;) { const next = n.nextSibling; box.appendChild(n); if (n === b) break; n = next; }
+  };
+  function tieEquations(cap) {
+    const ws0 = [...cap.children].filter((e) => e.classList.contains('w'));
+    for (let k = 0; k + 1 < ws0.length; k++) if (ws0[k].textContent === '›') tieNext(cap, ws0[k], ws0[k + 1]);
+    const ws = [...cap.children].filter((e) => e.classList.contains('w'));
+    for (let k = 0; k < ws.length;) {
+      if (!(k + 2 < ws.length && OPS.has(ws[k + 1].textContent))) { k++; continue; }
+      let j = k + 2;
+      while (j + 2 < ws.length && OPS.has(ws[j + 1].textContent)) j += 2;
+      const box = document.createElement('span');
+      box.className = 'eq';
+      box.style.whiteSpace = 'nowrap';
+      cap.insertBefore(box, ws[k]);
+      for (let n = ws[k]; n;) { const next = n.nextSibling; box.appendChild(n); if (n === ws[j]) break; n = next; }
+      k = j + 1;
+    }
+  }
+  function watchCaptions() {
+    const el = document.getElementById('caption');
+    if (el) new MutationObserver(() => { for (const c of el.querySelectorAll('.cap:not([data-tied])')) { c.dataset.tied = '1'; tieEquations(c); } }).observe(el, { childList: true });
+  }
+  if (typeof MutationObserver !== 'undefined' && root.document) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchCaptions); else watchCaptions();
+  }
+  const lw = (ctx) => (ctx.narrow ? 1.8 : 2);
+
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+  }
+  const fadeAnim = (mobs, runTime = 0.6) => { const list = live(mobs); return list.length ? FadeOut(list, { runTime }) : null; };
+  const group = (anims) => AnimGroup(anims.filter(Boolean));
+  // a passing flash along a world polyline
+  const pathFlash = (pts, color = K.text, closed = false, runTime = 1) => ShowPassingFlash(new PathMob(closed ? [...pts, pts[0]] : pts, { stroke: color, width: 3 }), { color, strokeWidth: 6, runTime, width: 0.4 });
+  const segFlash = (p, q, color = K.text, runTime = 0.6) => pathFlash([p, q], color, false, runTime);
+  // tween the fields of a plain object (points too)
+  const tweenTo = (obj, to, runTime = 1) => {
+    let from = null;
+    return new Anim({ runTime }, {
+      begin: () => { from = {}; for (const k in to) from[k] = Array.isArray(obj[k]) ? obj[k].slice() : obj[k]; },
+      update: (a) => { for (const k in to) obj[k] = Array.isArray(to[k]) ? [lerp(from[k][0], to[k][0], a), lerp(from[k][1], to[k][1], a)] : lerp(from[k], to[k], a); },
+      finish: () => { for (const k in to) obj[k] = Array.isArray(to[k]) ? to[k].slice() : to[k]; },
+    });
+  };
+
+  // The camera region for a picture whose extent is x0..x1, y0..y1 in world units plus `topPx`/`botPx` screen pixels of
+  // labels, so the labels always have room whatever the zoom. `ins` are extra insets (an options band, rows of text).
+  function fitBox(ctx, o) {
+    const i = ctx.insets, ui = ctx.uiScale, pad = ctx.narrow ? 10 : 20, ex = o.ins || {};
+    const bw = ctx.size.w - i.left - i.right - 2 * pad - (ex.left || 0) - (ex.right || 0);
+    const bh = ctx.size.h - i.top - i.bottom - 2 * pad - (ex.top || 0) - (ex.bottom || 0);
+    const tp = (o.topPx || 0) * ui, bp = (o.botPx || 0) * ui;
+    let s = Math.max(4, Math.min(bw / (o.x1 - o.x0), (bh - tp - bp) / Math.max(1e-6, o.y1 - o.y0)));
+    if (o.maxS) s = Math.min(s, o.maxS * ui);
+    return [o.x0, o.y0 - bp / s, o.x1, o.y1 + tp / s];
+  }
+  const camOpts = (ctx, o, extra) => Object.assign({ insets: o.ins, pad: ctx.narrow ? 10 : 20 }, extra);
+  const camNow = (ctx, o) => ctx.frameNow(fitBox(ctx, o), camOpts(ctx, o));
+  const cam = (ctx, o, extra) => ctx.frame(fitBox(ctx, o), camOpts(ctx, o, extra));
+  const spec = (box, o = {}) => Object.assign({ x0: box[0], y0: box[1], x1: box[2], y1: box[3] }, o);
+  const lineH = (ctx) => Math.round((ctx.narrow ? 30 : 36) * ctx.uiScale);
+  // a KaTeX line at the top of the stage, in row k, shrunk to fit the stage's width
+  function topLine(ctx, k, tex, o = {}) {
+    const ui = ctx.uiScale;
+    let s = o.size || (ctx.narrow ? 17 : 21);
+    const wd = W.measure(tex, { tex: true, size: s * ui }).w, max = o.width || stageW(ctx);
+    if (wd > max) s = s * max / wd;
+    return new Label(tex, { space: 'hud', at: [centerX(ctx), ctx.insets.top + 6 + (k + 0.5) * lineH(ctx)], size: s, color: o.color || K.text, z: 30 });
+  }
+  const topIns = (ctx, rows) => ({ top: rows * lineH(ctx) + 10 });
+  // A card sizes its box from a measurement of its text that is kept for good: measured before the bold face has
+  // loaded, the box comes out a line short. So the faces are loaded first (at most 1.5 s).
+  async function cardFonts() {
+    if (!document.fonts || !document.fonts.load) return;
+    const wait = new Promise((r) => setTimeout(r, 1500));
+    try { await Promise.race([Promise.all(['700', '400'].map((w) => document.fonts.load(`${w} 17px Newsreader`, 'Isosceles Trapezoid Angles Diagonals Theorem Test'))), wait]); } catch (e) { /* measure anyway */ }
+  }
+
+  // ---- KaTeX bits
+  const mA = (s) => `\\measuredangle ${s}`;
+  const rm = (s) => `\\mathrm{${s}}`;
+  const vi = (s) => tc(K.violet, s);
+  const tl = (s) => tc(K.teal, s);
+  const lv = (s) => tc(K.lav, s);
+  const deg = (s) => `${s}^{\\circ}`;
+  const mAr = (v) => mA(rm(v));
+
+  const polyOpts = (ctx, o = {}) => Object.assign({ width: lw(ctx), size: ctx.narrow ? 16 : 19, nameGap: ctx.narrow ? 10 : 14 }, o);
+  const polyOf = (ctx, map, o = {}) => CH7.poly(ctx.scene, Object.keys(map).map((id) => ({ id, p: map[id], name: o.names === false ? '' : id })), polyOpts(ctx, o.poly));
+  // an angle mark (one arc, or two for the second pair) at a vertex of P
+  function amark(ctx, P, v, color, n = 1, o = {}) {
+    const r = o.rpx || (ctx.narrow ? 20 : 26);
+    const opt = (rpx) => ({ color, rpx, width: 2.5, label: '', fill: 0 });
+    const arcs = n === 2 ? [P.mark(v, opt(r - 3)), P.mark(v, opt(r + 3))] : [P.mark(v, opt(r))];
+    return {
+      arcs, mobs: arcs,
+      show: () => AnimGroup(arcs.map((a) => a.show())),
+      hide: () => AnimGroup(arcs.map((a) => a.hide())),
+      flash: () => AnimGroup(arcs.map((a) => a.flash())),
+    };
+  }
+  // a gray dashed line through p and q, clipped to a box; with function points it follows them every frame
+  const at0 = (p) => (typeof p === 'function' ? p() : p);
+  function dashed(p, q, box, o = {}) {
+    const clip = () => G.clipLine(at0(p), at0(q), box) || [at0(p), at0(p)];
+    const m = new PathMob(clip(), { stroke: o.color || K.muted, width: 1.5, dash: '6 5', z: 4 });
+    if (typeof p === 'function' || typeof q === 'function') m.addUpdater(() => { m.pts = clip(); });
+    return m;
+  }
+  // the stage between the insets (and `ins` more), in world units, cut down to `b`: dashed lines stop at its edges
+  const visBox = (ctx, b, ins = {}) => {
+    const c = ctx.scene.cam, i = merge(ctx.insets, ins);
+    const [x0, y1] = c.toWorld([i.left, i.top]), [x1, y0] = c.toWorld([ctx.size.w - i.right, ctx.size.h - i.bottom]);
+    return [Math.max(b[0], x0), Math.max(b[1], y0), Math.min(b[2], x1), Math.min(b[3], y1)];
+  };
+  // a poly that P.morph moved keeps its vertices where the morph left them: this hands them back to the shape driving it
+  const unmorph = (P) => new Anim({ runTime: 0.01 }, { finish: () => { for (const id of P.ids) P._vertex(id).over = null; } });
+
+  // ---- explores: Continue stays locked until done(); on a rebuild the explored state comes back and the widget is locked
+  async function runExplore(ctx, w, done, handles) {
+    for (const Hd of handles) ctx.scene.add(Hd.hit, Hd.ring);
+    await ctx.play(AnimGroup(handles.map((Hd) => FadeIn(Hd.dot, { runTime: 0.5 }))));
+    if (ctx.rebuilding) { if (ctx.store.state) w.setDraft(ctx.store.state); w.lock(); return; }
+    await ctx.explore({ done });
+    w.lock();
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+
+  // ---- theorem cards
+  const CARDS = {
+    angles: { name: 'Isosceles Trapezoid Angles Theorem', text: 'The base angles of an isosceles trapezoid are equal.' },
+    diag: { name: 'Isosceles Trapezoid Diagonals Theorem', text: 'The diagonals of an isosceles trapezoid are equal.' },
+    test: { name: 'Diagonals Test', text: 'A quadrilateral is a parallelogram if its diagonals bisect each other.' },
+  };
+  async function showCard(ctx, c, specFn, o = {}) {
+    await cardFonts();
+    const C = CH7.card(ctx.scene, Object.assign({}, c, o));
+    if (specFn) await ctx.play(cam(ctx, specFn(C.inset()), { runTime: 0.8 }));
+    await ctx.play(C.show());
+    return C;
+  }
+
+  // ---- a numbered list on a clear stage (the takeaway); `icons(k, x, y, w)` draws a small figure in place of each number
+  function list(ctx, items, icons) {
+    const i = ctx.insets, n = ctx.narrow, ui = ctx.uiScale;
+    const avail = ctx.size.w - i.left - i.right, width = n ? avail - 16 * ui : Math.min(avail - 80 * ui, 800 * ui);
+    const left = n ? i.left + 8 * ui : i.left + (avail - width) / 2;
+    const numW = (n ? 64 : 84) * ui;
+    const availH = ctx.size.h - i.top - i.bottom - 16 * ui;
+    const iconH = numW * 0.62;
+    let size = n ? 15 : 18, hs, gap, total;
+    for (;;) {
+      hs = items.map((s) => Math.max(iconH, W.measure(s, { size: size * ui, width: width - numW }).h || size * ui * 1.25));
+      gap = (n ? 8 : 10) * ui;
+      total = hs.reduce((a, b) => a + b, 0) + gap * (items.length - 1);
+      if (total <= availH || size <= 12) break;
+      size -= 0.5;
+    }
+    let y = Math.max(i.top + 8 * ui, (i.top + ctx.size.h - i.bottom) / 2 - total / 2);
+    const out = [];
+    items.forEach((s, k) => {
+      const textH = W.measure(s, { size: size * ui, width: width - numW }).h || size * ui * 1.25;
+      const ty = y + (hs[k] - textH) / 2;
+      const mark = icons(k, left + numW * 0.45, y + hs[k] / 2, numW * 0.78);
+      out.push([...mark, Text(s, { space: 'hud', at: [left + numW, ty], align: 'left', valign: 'top', width: width - numW, size, color: K.text, z: 30 })]);
+      y += hs[k] + gap;
+    });
+    return out;
+  }
+
+  // ---- tints: the angle pairs and the violet diagonal of ABCD, from the beat where each is first drawn in its color
+  const TINT_AB = [['∡A', K.teal], ['∡B', K.teal], ['∠A', K.teal], ['∠B', K.teal]];
+  const TINT_DC = [['∡D', K.lav], ['∡C', K.lav], ['∠D', K.lav], ['∠C', K.lav]];
+  const TINT_E = [['∠CEB', K.teal], ['∡CEB', K.teal]];
+  const TINT_DIAG = [['AC', K.violet, 'text'], ['CA', K.violet, 'text'], ['∡DAB', K.teal], ['∡CBA', K.teal]];
+  const untint = (...ls) => ls.flat().map(([p]) => [p, null]);
+
+  // ================================================================== the puzzle
+  const PUZ_SPEC = (ctx, ins) => spec(WD.TRI_BOX, { ins, maxS: 60 });
+  const TRAP_SPEC = (ctx, ins, o = {}) => spec(WD.TRAP_BOX, Object.assign({ ins, maxS: 60, topPx: 10, botPx: 10 }, o));
+  beat('puzzle', {
+    learn: 'From a Russian puzzle book: join the midpoints of an equilateral triangle’s sides. It falls into four identical triangles.',
+    teach: 'Four identical triangles.',
+    ask: 'What happens when the midpoints of an equilateral triangle’s sides are joined?',
+    answer: 'The three joining segments cut it into four identical small triangles, each with sides half as long as the big one’s.',
+  }, async (ctx) => {
+    reset();
+    await wipe(ctx, 0.3);
+    ctx.say();
+    camNow(ctx, PUZ_SPEC(ctx));
+    const t = (S.puz = FIG.puzzle(ctx));
+    await ctx.play(Create(t.outline, { runTime: 1 }));
+    await ctx.play(LaggedStart(t.cuts.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.4 }));
+    await ctx.play(LaggedStart(t.smalls.map((p) => pathFlash(p, K.text, true, 0.9)), { lagRatio: 0.5 }));
+  });
+
+  beat('remove-top', {
+    learn: 'Take away the top triangle. The other three make a trapezoid. The puzzle: cut this trapezoid into four pieces, all exactly alike.',
+    teach: 'Cut it into four identical pieces.',
+    ask: 'What is left when the top triangle is taken away, and what does the puzzle ask?',
+    answer: 'A trapezoid made of three of the small triangles. The puzzle asks for a way to cut it into four pieces that are exactly alike.',
+  }, async (ctx) => {
+    ctx.say();
+    const t = S.puz;
+    // the outline and the cuts give way to the trapezoid, its inner cuts in gray, and the small top triangle, drawn the same
+    S.trap = polyOf(ctx, WD.TRAP, { names: false });
+    const sides = ['AB', 'BC', 'CD', 'DA'].map((id) => S.trap.side(id).line);
+    await ctx.play(new Anim({ runTime: 0.01 }, {
+      finish: () => {
+        for (const m of [t.outline, ...t.cuts]) if (m.scene) ctx.scene.remove(m);
+        for (const m of [...sides, t.top, ...t.inner]) if (!m.scene) ctx.scene.add(m);
+      },
+    }));
+    await ctx.play(AnimGroup([Shift(t.top, [0, 1.6], { runTime: 1.2 }), FadeOut(t.top, { runTime: 1.2 })]));
+    await ctx.play(cam(ctx, TRAP_SPEC(ctx), { runTime: 0.8 }));
+    await ctx.play(pathFlash(S.trap.pts(), K.text, true, 1.3));
+  });
+
+  // the three choices, each with a small sketch above its box (beside it on a phone)
+  const HOOK_ITEMS = [{ id: 'a', text: 'A triangle', kind: 'tri' }, { id: 'b', text: 'A smaller trapezoid', kind: 'trap' }, { id: 'c', text: 'A rhombus', kind: 'rhom' }];
+  const SKETCH_ROOM = 64;
+  function hookOptions(ctx) {
+    const w = options(ctx, HOOK_ITEMS.map(({ id, text }) => ({ id, text })), { layout: ctx.narrow ? 'column' : 'row' });
+    const ui = ctx.uiScale;
+    const sketches = HOOK_ITEMS.map(({ id, kind }) => {
+      const r = w.rect(id);
+      if (ctx.narrow) { const sw = 40 * ui; return FIG.mini(kind, Math.max(ctx.insets.left + sw * 0.6, r.x - sw * 0.8), r.y + r.h / 2, sw); }
+      const sw = 54 * ui;
+      return FIG.mini(kind, r.x + r.w / 2, r.y - SKETCH_ROOM * ui / 2, sw);
+    });
+    const ins = { bottom: w.inset().bottom + (ctx.narrow ? 0 : SKETCH_ROOM * ui) };
+    return { w, sketches, ins };
+  }
+  beat('hook-guess', {
+    learn: 'What shape could the four identical pieces be? Tap a shape in the boxes below. We’ll find out at the end of the lesson.',
+    teach: 'Tap a shape in the boxes below.',
+    ask: 'What shape could the four identical pieces of the trapezoid be?',
+    answer: 'Held until the end of the lesson: four smaller trapezoids, each a half-size copy of the whole.',
+  }, async (ctx) => {
+    ctx.say();
+    const H = (S.hookW = hookOptions(ctx));
+    await ctx.play(cam(ctx, TRAP_SPEC(ctx, H.ins), { runTime: 0.7 }));
+    await ctx.play(AnimGroup([H.w.show(), LaggedStart(H.sketches.map((m) => FIG.showMini(m)), { lagRatio: 0.3 })]));
+    S.hook = await ctx.ask(H.w, { default: 'b' });
+    say(ctx, 'Saved: we’ll check your pick at the end. First, the words for the parts of a trapezoid.', 'Your pick is saved for the end.');
+    await ctx.play(pathFlash(S.trap.pts(), K.text, true, 2));
+  });
+
+  // ================================================================== bases and legs
+  beat('bases', {
+    learn: 'Recall: a trapezoid has exactly one pair of parallel sides. Those two parallel sides are called its *bases*, here the bottom and the top.',
+    teach: 'The parallel sides: the bases.',
+    ask: 'What are the bases of a trapezoid?',
+    answer: 'Its two parallel sides. A trapezoid has exactly one pair of parallel sides, and those two are its bases.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.trap, H = S.hookW;
+    await ctx.play(group([H.w.hide(), fadeAnim(H.sketches), fadeAnim(S.puz.inner, 0.6), cam(ctx, TRAP_SPEC(ctx, {}, { topPx: 30, botPx: 30 }), { runTime: 0.7 })]));
+    S.hookW = null;
+    const pt = (v) => P.pt(v);
+    S.basePar = [P.par('AB', 1, { color: K.gold }), P.par('DC', 1, { color: K.gold })];
+    const sz = ctx.narrow ? 14 : 16;
+    S.baseLab = [new Label('\\text{base}', { at: () => lerpPt(pt('A'), pt('B'), 0.5), dy: 20 * ctx.uiScale, size: sz, color: K.gold, z: 20 }),
+      new Label('\\text{base}', { at: () => lerpPt(pt('D'), pt('C'), 0.5), dy: -20 * ctx.uiScale, size: sz, color: K.gold, z: 20 })];
+    await ctx.play(AnimGroup([segFlash(pt('A'), pt('B'), K.gold, 1), segFlash(pt('D'), pt('C'), K.gold, 1), ...S.basePar.map((m) => m.show())]));
+    await ctx.play(LaggedStart(S.baseLab.map((l) => Write(l, { runTime: 0.5 })), { lagRatio: 0.5 }));
+  });
+
+  beat('legs', {
+    learn: 'The other two sides, the ones that aren’t parallel, are its *legs*. Here they slope toward each other.',
+    teach: 'The other two sides: the legs.',
+    ask: 'What are the legs of a trapezoid?',
+    answer: 'The two sides that are not parallel. In this trapezoid they slope toward each other; extended, they would meet.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.trap, pt = (v) => P.pt(v), ui = ctx.uiScale, sz = ctx.narrow ? 14 : 16;
+    // each label sits just outside its leg, on the outward side
+    const out = (a, b, k) => () => { const m = lerpPt(pt(a), pt(b), 0.5), c = P.centroid(); const d = Math.hypot(m[0] - c[0], m[1] - c[1]) || 1; const s = ctx.scene.cam.s || 40; return [m[0] + (m[0] - c[0]) / d * k / s * ui, m[1] + (m[1] - c[1]) / d * k / s * ui]; };
+    S.legLab = [new Label('\\text{leg}', { at: out('A', 'D', 26), size: sz, color: K.pink, z: 20 }), new Label('\\text{leg}', { at: out('B', 'C', 26), size: sz, color: K.pink, z: 20 })];
+    await ctx.play(AnimGroup([segFlash(pt('A'), pt('D'), K.pink, 1), segFlash(pt('B'), pt('C'), K.pink, 1)]));
+    await ctx.play(LaggedStart(S.legLab.map((l) => Write(l, { runTime: 0.5 })), { lagRatio: 0.5 }));
+  });
+
+  beat('isosceles', {
+    learn: 'The puzzle’s legs are equal: each is half a side of the big triangle. A trapezoid with equal legs is *isosceles*, like a triangle with two equal sides.',
+    teach: 'Equal legs: an isosceles trapezoid.',
+    ask: 'What is an isosceles trapezoid, and is the puzzle’s trapezoid one?',
+    answer: 'A trapezoid whose two legs are equal. The puzzle’s trapezoid is one: each leg is half of a side of the big equilateral triangle, so they match.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    camNow(ctx, PUZ_SPEC(ctx));
+    const P = (S.trap = polyOf(ctx, WD.TRAP, { names: false }));
+    await ctx.play(P.show({ runTime: 0.6 }));
+    // the missing top triangle, dashed: each leg is the lower half of a side of the big triangle
+    const { R } = WD.TRI, pt = (v) => P.pt(v);
+    S.ghost = [Line(pt('D'), R, { stroke: K.muted, width: 1.5, dash: '6 5', z: 4 }), Line(pt('C'), R, { stroke: K.muted, width: 1.5, dash: '6 5', z: 4 })];
+    await ctx.play(AnimGroup(S.ghost.map((m) => Create(m, { runTime: 0.7 }))));
+    S.legTicks = [P.ticks('AD', 2, { color: K.pink, at: 0.5 }), P.ticks('BC', 2, { color: K.pink, at: 0.5 })];
+    await ctx.play(AnimGroup([segFlash(pt('A'), pt('D'), K.pink, 1), segFlash(pt('B'), pt('C'), K.pink, 1), ...S.legTicks.map((t) => t.show())]));
+    await ctx.play(AnimGroup([segFlash(pt('A'), R, K.muted, 1.2), segFlash(pt('B'), R, K.muted, 1.2)]));
+  });
+
+  // ================================================================== where trapezoids belong
+  const FAM = ['quad', 'para', 'rect', 'rhom', 'square'];
+  const famTrap = (F) => (F.layout === 'tall' ? { c: [0, 6.0], s: 1.6, box: [-3.6, -8.05, 3.6, 6.8], dest: () => F.anchor('trap'), ds: 0.9 } : { c: [7.9, 1.6], s: 1.6, box: [-6.4, -3.6, 8.8, 3.6], dest: () => F.anchor('trap'), ds: 0.9 });
+  const trapPts = (c, s) => FIG.SHAPES.trap.map((p) => [c[0] + s * p[0], c[1] + s * p[1]]);
+  const FG_SAY = {
+    quad: 'Yes: inside the box, outside the parallelograms. A trapezoid has exactly one parallel pair, so it is never a parallelogram.',
+    para: 'A parallelogram needs two parallel pairs; a trapezoid has exactly one. So trapezoids sit outside the parallelogram circle.',
+    other: 'Those are all parallelograms, with two parallel pairs. A trapezoid has exactly one, so it sits outside the parallelogram circle.',
+  };
+  beat('family-guess', {
+    learn: 'Here is the diagram of the families from the last lesson. Where do trapezoids belong in it? Tap that spot in the diagram, then the › arrow.',
+    teach: 'Tap where trapezoids belong, then ›.',
+    ask: 'Where do trapezoids belong in the diagram of quadrilateral families?',
+    answer: 'Inside the quadrilaterals’ box but outside the parallelograms’ circle: a trapezoid has exactly one pair of parallel sides, so it is never a parallelogram. The isosceles trapezoids are a region inside the trapezoids.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const F = (S.fam = CH7.family(ctx.scene, { show: FAM }));
+    const L = famTrap(F);
+    camNow(ctx, spec(L.box, { maxS: 60 }));
+    await ctx.play(F.show(FAM));
+    const tm = (S.famTrap = new PathMob(trapPts(L.c, L.s), { closed: true, stroke: K.text, width: 2, z: 8, join: 'miter' }));
+    const q = (S.famQ = new Label('?', { at: [L.c[0], L.c[1] - 0.05], size: 20, color: K.muted, z: 9 }));
+    await ctx.play(AnimGroup([Create(tm, { runTime: 0.7 }), FadeIn(q, { runTime: 0.6 })]));
+    const w = (S.famW = F.choice({ ids: FAM }));
+    const g = await ctx.ask(w, { default: 'quad' });
+    say(ctx, FG_SAY[g] || FG_SAY.other, 'Trapezoids: outside the parallelograms.');
+    await ctx.play(w.reveal('quad'));
+    await ctx.play(F.add('trap'));
+    await ctx.play(F.add('iso'));
+    const d = L.dest();
+    await ctx.play(AnimGroup([FadeOut(q, { runTime: 0.4 }), Transform(tm, { pts: trapPts([d[0], d[1] + (F.layout === 'tall' ? 0.05 : 0.1)], L.ds) }, { runTime: 1.2 })]));
+  });
+
+  // ================================================================== ABCD and its base angles
+  const ISO_SPEC = (ctx, ins, roomy = false) => spec(roomy ? WD.ISO_BOX : WD.ISO_TIGHT, { topPx: 26, botPx: 26, ins, maxS: 70 });
+  const newIso = (ctx) => CH7.shape(ctx.scene, WD.ISO, { mode: 'isoTrapezoid', range: WD.ISO_RANGE, minSide: 0.8, minAngle: 20, poly: polyOpts(ctx) });
+  const LEG_TICKS = (P) => [P.ticks('AD', 2, { color: K.pink, at: 0.7 }), P.ticks('BC', 2, { color: K.pink, at: 0.7 })];
+  // the gold arrowheads on ABCD's bases, a little left of the middle so they stay clear of E in the proof
+  const ISO_PAR = (P) => [P.par('AB', 1, { color: K.gold, at: 0.4 }), P.par('DC', 1, { color: K.gold, at: 0.4 })];
+  beat('base-angles', {
+    learn: 'Here’s another isosceles trapezoid, ABCD. The angles at the two ends of a base are its *base angles*: ∠A and ∠B at AB, ∠D and ∠C at DC.',
+    teach: 'Base angles: at the two ends of a base.',
+    ask: 'What are the base angles of a trapezoid?',
+    answer: 'The two angles at the ends of one base: ∠A and ∠B are the base angles at AB, and ∠D and ∠C are the base angles at DC.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    S.trap = null; S.ghost = null;
+    camNow(ctx, ISO_SPEC(ctx));
+    // the reshapable isosceles trapezoid ABCD: its sides, its legs ticked equal, its bases marked parallel
+    const sh = (S.sh = newIso(ctx)), P = sh.poly;
+    const sides = ['AB', 'BC', 'CD', 'DA'].map((id) => P.side(id).line);
+    await ctx.play(LaggedStart(sides.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.3 }));
+    S.legTicks = LEG_TICKS(P);
+    S.isoPar = ISO_PAR(P);
+    await ctx.play(AnimGroup([...S.legTicks.map((t) => t.show()), ...S.isoPar.map((m) => m.show())]));
+    const names = P.ids.map((v) => P._vertex(v).nameMob).filter(Boolean);
+    await ctx.play(LaggedStart(names.map((m) => Write(m, { runTime: 0.4 })), { lagRatio: 0.4 }));
+    S.gray = { A: amark(ctx, P, 'A', K.muted), B: amark(ctx, P, 'B', K.muted), D: amark(ctx, P, 'D', K.muted), C: amark(ctx, P, 'C', K.muted) };
+    await ctx.play(AnimGroup([S.gray.A.show(), S.gray.B.show(), segFlash(P.pt('A'), P.pt('B'), K.gold, 1)]));
+    await ctx.play(AnimGroup([S.gray.D.show(), S.gray.C.show(), segFlash(P.pt('D'), P.pt('C'), K.gold, 1)]));
+  });
+
+  const BG_SAY = {
+    eq: 'Yes, ∡A = ∡B. Next, reshape the trapezoid yourself and watch all four angles.',
+    dep: 'In every isosceles trapezoid, ∡A = ∡B. Next, reshape it yourself and watch them stay equal.',
+    gt: 'They’re equal: flip the figure left to right, and ∠A lands on ∠B. Next, reshape it and watch.',
+  };
+  beat('base-guess', {
+    learn: 'In an isosceles trapezoid, how do the two base angles at the bottom, ∠A and ∠B, compare? Tap one of the three choices below.',
+    teach: 'Tap one of the three choices below.',
+    ask: 'In an isosceles trapezoid ABCD with bases AB and DC, how do ∠A and ∠B compare?',
+    answer: 'They are equal, ∡A = ∡B, in every isosceles trapezoid.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.sh.poly;
+    const w = (S.opts = options(ctx, [{ id: 'eq', text: '\\measuredangle \\mathrm{A} = \\measuredangle \\mathrm{B}', tex: true }, { id: 'gt', text: '\\measuredangle \\mathrm{A} > \\measuredangle \\mathrm{B}', tex: true }, { id: 'dep', text: 'It depends on the trapezoid' }]));
+    await ctx.play(cam(ctx, ISO_SPEC(ctx, { bottom: w.inset().bottom }), { runTime: 0.7 }));
+    const q = (v) => P.mark(v, { color: K.muted, rpx: ctx.narrow ? 20 : 26, width: 2.5, label: '?', labelColor: K.muted, size: ctx.narrow ? 15 : 17, labelGap: 6 });
+    S.q = [q('A'), q('B')];
+    await ctx.play(AnimGroup([S.gray.A.hide(), S.gray.B.hide(), ...S.q.map((m) => m.show())]));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'eq' });
+    ctx.tint(TINT_AB);
+    say(ctx, BG_SAY[g] || BG_SAY.eq, '∡A = ∡B.');
+    await ctx.play(w.reveal('eq'));
+    S.arc = { A: amark(ctx, P, 'A', K.teal), B: amark(ctx, P, 'B', K.teal) };
+    await ctx.play(AnimGroup([...S.q.map((m) => m.hide()), S.arc.A.show(), S.arc.B.show()]));
+    S.q = null;
+  });
+
+  const movedText = (sh) => `D moved: ${Math.min(1, sh.travel()).toFixed(1)} of 1.0`;
+  beat('base-drag', {
+    learn: 'Drag the white dot at D; C moves to match, so the legs stay equal. Watch both pairs of base angles in the readout.',
+    teach: 'Drag the white dot at D.',
+    ask: 'As the isosceles trapezoid changes shape, what happens to its base angles?',
+    answer: 'They change, but in pairs: ∡A = ∡B and ∡D = ∡C every time.',
+  }, async (ctx) => {
+    ctx.tint(TINT_DC);
+    ctx.say();
+    const sh = S.sh, P = sh.poly;
+    await ctx.play(S.opts.hide());
+    S.opts = null;
+    S.arc.D = amark(ctx, P, 'D', K.lav, 2);
+    S.arc.C = amark(ctx, P, 'C', K.lav, 2);
+    await ctx.play(AnimGroup([S.gray.D.hide(), S.gray.C.hide(), S.arc.D.show(), S.arc.C.show()]));
+    S.gray = null;
+    const ang = (v, color) => ({ id: v, label: mAr(v), value: () => P.angle(v), unit: '°', dp: 0, color });
+    const R = (S.read = CH7.readout(ctx.scene, [ang('A', K.teal), ang('B', K.teal), ang('D', K.lav), ang('C', K.lav), { id: 'moved', text: () => movedText(sh), color: K.muted }]));
+    let told = false;
+    sh.on(() => {
+      ctx.store.state = sh.draft;
+      if (!told && sh.travel() >= 1) { told = true; say(ctx, 'Each pair of base angles stayed equal. But a few shapes aren’t every shape: measuring isn’t proving. Next: why it must be so.', 'Each pair stayed equal.'); }
+      ctx.poke();
+    });
+    await ctx.play(AnimGroup([R.show(), cam(ctx, ISO_SPEC(ctx, R.inset(), true), { runTime: 0.7 })]));
+    await runExplore(ctx, sh, () => sh.travel() >= 1, sh.handles);
+  });
+
+  // ---- why: what we need, an idea, then the construction and the proof
+  beat('proof-need', {
+    learn: 'Why? The Isosceles Triangle Theorem gives equal angles, but only two angles in one triangle. ∠A and ∠B aren’t in one.',
+    teach: 'Put ∠A and ∠B in one isosceles triangle.',
+    ask: 'Which fact could prove two angles equal, and why can’t we use it on ∠A and ∠B right away?',
+    answer: 'The Isosceles Triangle Theorem: in a triangle with two equal sides, the angles opposite them are equal. But ∠A and ∠B are at opposite ends of AB, not in one triangle.',
+  }, async (ctx) => {
+    ctx.say();
+    const sh = S.sh, P = sh.poly;
+    sh.lock();
+    await ctx.play(S.read.hide());
+    S.read = null;
+    await ctx.play(AnimGroup([sh.reset({ runTime: 1 }), cam(ctx, ISO_SPEC(ctx, topIns(ctx, 1)), { runTime: 1 })]));
+    S.goal = topLine(ctx, 0, `${tl(mAr('A'))} = ${tl(mAr('B'))}\\ \\ ?`, { color: K.muted });
+    await ctx.play(AnimGroup([Write(S.goal, { runTime: 0.8 }), S.arc.A.flash(), S.arc.B.flash()]));
+    await ctx.play(segFlash(P.pt('A'), P.pt('B'), K.text, 1.2));
+  });
+
+  // a gray dashed copy of leg DA, slid S.slide.t to the right along AB; a teal arc at its foot keeps the angle it makes with AB
+  function slideCopy(ctx, P) {
+    const A0 = WD.ISO.A, D0 = WD.ISO.D;
+    const foot = () => [A0[0] + S.slide.t, A0[1]], top = () => [D0[0] + S.slide.t, D0[1]];
+    const copy = new PathMob([foot(), top()], { stroke: K.muted, width: 2, dash: '6 5', z: 9 });
+    copy.addUpdater((m) => { m.pts = [foot(), top()]; });
+    const arc = AN.arc(ctx.scene, foot, () => [foot()[0] + 1, foot()[1]], top, { color: K.teal, rpx: ctx.narrow ? 20 : 26, width: 2.5, label: '', dir: 'short' });
+    void P;
+    return { copy, arc, foot, top };
+  }
+  beat('proof-idea', {
+    learn: 'An idea: slide leg DA to the right, keeping it parallel, so its angle with AB stays ∡A. Where should it stop to make a triangle with leg CB?',
+    teach: 'Slide leg DA right: where should it stop?',
+    ask: 'How could ∠A be moved next to ∠B without changing its size?',
+    answer: 'Slide the leg DA to the right, keeping it parallel to itself: its angle with AB stays the same. If it stops where it passes through C, it makes a triangle with the leg CB and the base.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.sh.poly;
+    S.slide = { t: 0 };
+    const c = (S.copy = slideCopy(ctx, P));
+    await ctx.play(AnimGroup([Create(c.copy, { runTime: 0.6 }), segFlash(P.pt('D'), P.pt('A'), K.pink, 0.8)]));
+    await ctx.play(c.arc.show());
+    await ctx.play(tweenTo(S.slide, { t: 1.7 }, 1.8));
+    S.qMark = new Label('?', { at: () => c.top(), dy: -22 * ctx.uiScale, size: ctx.narrow ? 18 : 22, color: K.muted, z: 20 });
+    await ctx.play(FadeIn(S.qMark, { runTime: 0.5 }));
+  });
+
+  beat('proof-ce', {
+    learn: 'Stop where it passes through C, meeting AB at a point E. By the Parallel Postulate, it is the only line through C parallel to DA.',
+    teach: 'Through C, draw CE ∥ DA.',
+    ask: 'Where does the slid leg stop, and why is there only one such line?',
+    answer: 'Where it passes through C; it meets AB at E. By the Parallel Postulate, through C there is exactly one line parallel to DA, so CE is that line.',
+  }, async (ctx) => {
+    ctx.tint(TINT_E);
+    ctx.say();
+    const P = S.sh.poly, c = S.copy;
+    await ctx.play(group([fadeAnim(S.qMark, 0.3), fadeAnim(S.goal, 0.4)]));
+    S.qMark = null; S.goal = null;
+    await ctx.play(tweenTo(S.slide, { t: WD.ISO_E[0] - WD.ISO.A[0] }, 1.4));
+    S.E = P.point('E', WD.ISO_E, { dot: true, name: 'E', nameDeg: 270 });
+    S.ce = P.seg('C', 'E', { width: lw(ctx) });
+    await ctx.play(Create(S.ce.line, { runTime: 0.7 }));
+    ctx.scene.remove(c.copy);
+    await ctx.play(S.E.show());
+    S.arc.E = c.arc;
+  });
+
+  // AECD's second pair of parallel sides, DA and CE: pink double arrowheads (its first pair lies along the gold-marked bases)
+  const PAR_AECD = (P) => [P.par('AD', 2, { color: K.pink, at: 0.4 }), P.par('EC', 2, { color: K.pink, at: 0.4 })];
+  beat('proof-pgram', {
+    learn: 'AE lies along base AB, so AE ∥ DC; and we drew CE ∥ DA. So AECD is a parallelogram, and CE = DA (Parallelogram Sides Property).',
+    teach: 'Parallelogram AECD: CE = DA.',
+    ask: 'Why is CE = DA?',
+    answer: 'AE ∥ DC (both lie along the parallel bases) and CE ∥ DA (by construction), so AECD is a parallelogram; its opposite sides are equal (Parallelogram Sides Property).',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.sh.poly;
+    await ctx.play(cam(ctx, ISO_SPEC(ctx, topIns(ctx, 2)), { runTime: 0.6 }));
+    S.shade = P.shade(['A', 'E', 'C', 'D'], { color: K.text, opacity: 0.15 });
+    await ctx.play(S.shade.show());
+    S.par = PAR_AECD(P);
+    // AE lies along the base AB, so the bases' gold arrowheads already mark AE ∥ DC; then CE ∥ DA, as drawn
+    await ctx.play(AnimGroup([segFlash(P.pt('A'), WD.ISO_E, K.gold, 1), segFlash(P.pt('D'), P.pt('C'), K.gold, 1), ...S.isoPar.map((m) => Indicate(m.mob, { scale: 1.5, runTime: 0.9 }))]));
+    await ctx.play(AnimGroup(S.par.map((m) => m.show())));
+    S.ceTicks = P.ticks('EC', 2, { color: K.pink, at: 0.7 });
+    await ctx.play(AnimGroup([S.ceTicks.show(), ...S.legTicks.slice(0, 1).map((t) => Indicate(t.mob, { scale: 1.5, runTime: 0.8 }))]));
+    S.rows = [topLine(ctx, 0, `${rm('CE')} = ${rm('DA')}`)];
+    await ctx.play(Write(S.rows[0], { runTime: 0.7 }));
+  });
+
+  beat('proof-iso', {
+    learn: 'The legs are equal, DA = CB, so CE = CB too. Then △CEB has two equal sides, so by the Isosceles Triangle Theorem, ∡CEB = ∡B.',
+    teach: 'CE = CB, so ∡CEB = ∡B.',
+    ask: 'Why is ∡CEB = ∡B?',
+    answer: 'CE = DA and DA = CB (the legs of an isosceles trapezoid are equal), so CE = CB. In △CEB the angles opposite those equal sides are equal (Isosceles Triangle Theorem): ∡CEB = ∡B.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.sh.poly;
+    await ctx.play(group([S.shade.hide(), ...S.par.map((m) => m.hide())]));
+    S.par = null;
+    S.shade = P.shade(['C', 'E', 'B'], { color: K.text, opacity: 0.15 });
+    await ctx.play(S.shade.show());
+    S.rows.push(topLine(ctx, 1, `${rm('DA')} = ${rm('CB')}`));
+    await ctx.play(AnimGroup([Write(S.rows[1], { runTime: 0.6 }), ...S.legTicks.map((t) => Indicate(t.mob, { scale: 1.5, runTime: 0.8 }))]));
+    // DA = CB carries CB up into the first row: CE = CB
+    const to = topLine(ctx, 0, `${rm('CE')} = ${rm('CB')}`);
+    await ctx.play(TransformMatchingTex(S.rows[0], to, { extra: [S.rows[1]], key: [[rm('DA'), null]], runTime: 1.3 }));
+    S.rows[0] = to;
+    await ctx.play(AnimGroup([Indicate(S.ceTicks.mob, { scale: 1.5, runTime: 0.8 }), Indicate(S.legTicks[1].mob, { scale: 1.5, runTime: 0.8 })]));
+    await ctx.play(FadeOut(S.rows[1], { runTime: 0.4 }));
+    S.rows[1] = topLine(ctx, 1, `${tl(mAr('CEB'))} = ${tl(mAr('B'))}`);
+    await ctx.play(AnimGroup([Write(S.rows[1], { runTime: 0.7 }), S.arc.E.flash(), S.arc.B.flash()]));
+  });
+
+  beat('proof-corr', {
+    learn: 'CE ∥ DA, so the corresponding angles at E and A are equal (Corresponding Angles Property). Put ∡A in place of ∡CEB above.',
+    teach: 'Put ∡A in place of ∡CEB above.',
+    ask: 'Why is ∡CEB = ∡A, and what follows?',
+    answer: 'AB crosses the parallel lines DA and CE, and ∠CEB and ∠A are corresponding angles, so they are equal (Corresponding Angles Property). Substituting ∡A for ∡CEB in ∡CEB = ∡B gives ∡A = ∡B.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.sh.poly;
+    await ctx.play(S.shade.hide());
+    S.shade = null;
+    // the two parallel lines and the line crossing them, gray and dashed across the stage
+    const vb = visBox(ctx, [-8, -6, 8, 6], topIns(ctx, 2));
+    S.lines = [dashed(P.p('D'), P.p('A'), vb), dashed(P.p('C'), () => WD.ISO_E, vb), dashed(P.p('A'), P.p('B'), vb)];
+    await ctx.play(LaggedStart(S.lines.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.3 }));
+    await ctx.play(AnimGroup([S.arc.E.flash(), S.arc.A.flash()]));
+    await ctx.play(FadeOut(S.rows[0], { runTime: 0.4 }));
+    S.rows[0] = topLine(ctx, 0, `${tl(mAr('CEB'))} = ${tl(mAr('A'))}`);
+    await ctx.play(Write(S.rows[0], { runTime: 0.7 }));
+    // ∡A, from the line above, takes the place of ∡CEB: ∡A = ∡B
+    const to = topLine(ctx, 1, `${tl(mAr('A'))} = ${tl(mAr('B'))}`);
+    await ctx.play(TransformMatchingTex(S.rows[1], to, { extra: [S.rows[0]], key: [[tl(mAr('CEB')), null]], runTime: 1.3 }));
+    S.rows[1] = to;
+    await ctx.play(AnimGroup([S.arc.A.flash(), S.arc.B.flash()]));
+  });
+
+  beat('proof-top', {
+    learn: 'Now the top. Along each leg, between the parallel bases, the two angles add to 180°: the Same-Side Interior Angles Property.',
+    teach: 'Along each leg, the angles add to 180°.',
+    ask: 'How are the angles at the ends of each leg related?',
+    answer: 'Each leg is a transversal of the parallel bases, so its two angles are same-side interior angles and add up to 180° (Same-Side Interior Angles Property): ∡D + ∡A = 180° and ∡C + ∡B = 180°.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.sh.poly, pt = (v) => P.pt(v);
+    await ctx.play(group([fadeAnim([S.lines, S.ce.line, S.E.mobs, S.ceTicks.mob, S.arc.E, S.rows[0]], 0.5)]));
+    S.lines = null; delete S.arc.E;
+    const keep = S.rows[1];
+    S.rows = [topLine(ctx, 0, `${tl(mAr('A'))} = ${tl(mAr('B'))}`)];
+    await ctx.play(new Anim({ runTime: 0.01 }, { finish: () => { if (keep.scene) ctx.scene.remove(keep); if (!S.rows[0].scene) ctx.scene.add(S.rows[0]); } }));
+    await ctx.play(cam(ctx, ISO_SPEC(ctx, topIns(ctx, 3)), { runTime: 0.6 }));
+    S.rows.push(topLine(ctx, 1, `${lv(mAr('D'))} + ${tl(mAr('A'))} = ${deg('180')}`));
+    await ctx.play(AnimGroup([segFlash(pt('D'), pt('A'), K.pink, 1), S.arc.D.flash(), S.arc.A.flash(), Write(S.rows[1], { runTime: 0.8 })]));
+    S.rows.push(topLine(ctx, 2, `${lv(mAr('C'))} + ${tl(mAr('B'))} = ${deg('180')}`));
+    await ctx.play(AnimGroup([segFlash(pt('C'), pt('B'), K.pink, 1), S.arc.C.flash(), S.arc.B.flash(), Write(S.rows[2], { runTime: 0.8 })]));
+  });
+
+  beat('proof-top-eq', {
+    learn: 'So the top angles are supplements of equal angles. By the Supplement Theorem, they are equal too: ∡D = ∡C.',
+    teach: 'Supplements of equal angles: ∡D = ∡C.',
+    ask: 'Why is ∡D = ∡C?',
+    answer: '∠D and ∠C are supplements of ∠A and ∠B, which are equal. Supplements of equal angles are equal (Supplement Theorem), so ∡D = ∡C.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(FadeOut(S.rows.slice(0, 1), { runTime: 0.4 }));
+    S.rows[0] = topLine(ctx, 0, `${lv(mAr('D'))} = ${lv(mAr('C'))}`);
+    await ctx.play(AnimGroup([Write(S.rows[0], { runTime: 0.8 }), S.arc.D.flash(), S.arc.C.flash()]));
+  });
+
+  const ISO_CARD_SPEC = (ctx) => (ins) => ISO_SPEC(ctx, ins);
+  beat('angles-thm', {
+    learn: 'Both pairs of base angles are equal, in every isosceles trapezoid. That’s the *Isosceles Trapezoid Angles Theorem*.',
+    teach: 'Isosceles Trapezoid Angles Theorem.',
+    ask: 'What does the Isosceles Trapezoid Angles Theorem say?',
+    answer: 'The base angles of an isosceles trapezoid are equal: ∡A = ∡B and ∡D = ∡C.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeAnim(S.rows, 0.5));
+    S.rows = null;
+    await ctx.play(AnimGroup(Object.values(S.arc).filter((a) => a.flash && a.arcs).map((a) => a.flash())));
+    S.card = await showCard(ctx, CARDS.angles, ISO_CARD_SPEC(ctx));
+  });
+
+  // ================================================================== the diagonals
+  const DG_SAY = {
+    eq: 'Yes, AC = DB, just like a rectangle’s diagonals. Watch the trapezoid change shape: they stay equal.',
+    dep: 'In every isosceles trapezoid, AC = DB, as in a rectangle. Watch the trapezoid change shape: they stay equal.',
+    gt: 'They’re equal: flip the figure left to right, and AC lands on DB. Watch the trapezoid change shape.',
+  };
+  beat('diag-guess', {
+    learn: 'Now draw the diagonals: violet AC and white DB. How do their lengths compare? Tap one of the three choices below.',
+    teach: 'Tap one of the three choices below.',
+    ask: 'How do the diagonals AC and DB of an isosceles trapezoid compare?',
+    answer: 'They are equal, AC = DB, in every isosceles trapezoid.',
+  }, async (ctx) => {
+    ctx.tint(TINT_DIAG);
+    ctx.say();
+    const P = S.sh.poly;
+    const w = (S.opts = options(ctx, [{ id: 'eq', text: 'AC = DB' }, { id: 'gt', text: 'AC is longer' }, { id: 'dep', text: 'It depends on the trapezoid' }]));
+    await ctx.play(group([S.card.hide(), cam(ctx, ISO_SPEC(ctx, { bottom: w.inset().bottom }), { runTime: 0.7 })]));
+    S.card = null;
+    S.ac = P.seg('A', 'C', { color: K.violet, width: lw(ctx) });
+    S.db = P.seg('D', 'B', { color: K.text, width: lw(ctx) });
+    await ctx.play(LaggedStart([Create(S.ac.line, { runTime: 0.8 }), Create(S.db.line, { runTime: 0.8 })], { lagRatio: 0.5 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'eq' });
+    say(ctx, DG_SAY[g] || DG_SAY.eq, 'AC = DB.');
+    await ctx.play(w.reveal('eq'));
+    // the trapezoid changes shape through two others and back, its legs equal; the readout keeps AC and DB equal
+    const row = (a, b, color) => ({ id: a + b, label: rm(a + b), value: () => P.length(a, b), dp: 1, color });
+    const R = (S.read = CH7.readout(ctx.scene, [row('A', 'C', K.violet), row('D', 'B', K.text)]));
+    await ctx.play(AnimGroup([R.show(), cam(ctx, ISO_SPEC(ctx, merge(R.inset(), { bottom: w.inset().bottom }), true), { runTime: 0.7 })]));
+    for (const to of [...WD.ISO_MORPH, { D: WD.ISO.D, C: WD.ISO.C }]) await ctx.play(P.morph(to, { runTime: 1.1 }));
+    await ctx.play(unmorph(P));
+  });
+
+  beat('diag-need', {
+    learn: 'Why? For the rectangle, we made its diagonals matching sides of two congruent triangles. Which triangles here have DB and AC as sides?',
+    teach: 'Which triangles have DB and AC as sides?',
+    ask: 'How can we prove DB = AC, and what do we need first?',
+    answer: 'As for the rectangle: make them corresponding sides of congruent triangles. First we need a triangle with side DB and one with side AC.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.sh.poly;
+    await ctx.play(group([S.opts.hide(), S.read.hide()]));
+    S.opts = null; S.read = null;
+    // room for the proof's rows: on a phone the S.A.S. line is split into three, so five rows in all
+    await ctx.play(cam(ctx, ISO_SPEC(ctx, topIns(ctx, ctx.narrow ? 5 : 2)), { runTime: 0.8 }));
+    S.rows = [topLine(ctx, 0, `${rm('DB')} = ${vi(rm('AC'))}\\ \\ ?`, { color: K.muted })];
+    await ctx.play(AnimGroup([Write(S.rows[0], { runTime: 0.8 }), segFlash(P.pt('D'), P.pt('B'), K.text, 1), segFlash(P.pt('A'), P.pt('C'), K.violet, 1)]));
+  });
+
+  beat('diag-proof', {
+    learn: '△DAB has side DB, △CBA has side CA. DA = CB (legs), ∡DAB = ∡CBA (base angles), AB is shared: △DAB ≅ △CBA by S.A.S.',
+    teach: '△DAB ≅ △CBA by S.A.S.',
+    ask: 'Why are △DAB and △CBA congruent?',
+    answer: 'DA = CB (the legs of an isosceles trapezoid), ∡DAB = ∡CBA (the Isosceles Trapezoid Angles Theorem), and AB = AB. Two sides and the angle between them: △DAB ≅ △CBA by S.A.S.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.sh.poly, pt = (v) => P.pt(v);
+    await ctx.play(FadeOut(S.rows, { runTime: 0.4 }));
+    S.sh1 = P.shade('DAB', { color: K.text, opacity: 0.15 });
+    S.sh2 = P.shade('CBA', { color: K.violet, opacity: 0.18 });
+    await ctx.play(AnimGroup([S.sh1.show(), pathFlash([pt('D'), pt('A'), pt('B'), pt('D')], K.text, false, 1.2)]));
+    await ctx.play(AnimGroup([S.sh2.show(), pathFlash([pt('C'), pt('B'), pt('A'), pt('C')], K.violet, false, 1.2)]));
+    await ctx.play(AnimGroup([segFlash(pt('D'), pt('A'), K.pink, 0.9), segFlash(pt('C'), pt('B'), K.pink, 0.9), ...S.legTicks.map((t) => Indicate(t.mob, { scale: 1.5, runTime: 0.9 }))]));
+    await ctx.play(AnimGroup([S.arc.A.flash(), S.arc.B.flash()]));
+    await ctx.play(segFlash(pt('A'), pt('B'), K.text, 0.9));
+    // the three equal pairs: one row on a laptop; on a phone one row each, so they stay large enough to read
+    const facts = [`${rm('DA')} = ${rm('CB')}`, `${tl(mAr('DAB'))} = ${tl(mAr('CBA'))}`, `${rm('AB')} = ${rm('AB')}`];
+    S.rows = ctx.narrow ? facts.map((f, k) => topLine(ctx, k, f)) : [topLine(ctx, 0, facts.join(',\\quad '))];
+    await ctx.play(LaggedStart(S.rows.map((r) => Write(r, { runTime: 0.8 })), { lagRatio: 0.6 }));
+    S.rows.push(topLine(ctx, S.rows.length, '\\triangle \\mathrm{DAB} \\cong \\triangle \\mathrm{CBA}'));
+    await ctx.play(Write(S.rows[S.rows.length - 1], { runTime: 0.8 }));
+  });
+
+  beat('diag-thm', {
+    learn: 'So DB = CA, as matching parts of congruent triangles. The diagonals are equal: the *Isosceles Trapezoid Diagonals Theorem*.',
+    teach: 'Isosceles Trapezoid Diagonals Theorem.',
+    ask: 'Why is DB = CA, and what does the Isosceles Trapezoid Diagonals Theorem say?',
+    answer: 'DB and CA are corresponding sides of the congruent triangles △DAB and △CBA, so DB = CA. Isosceles Trapezoid Diagonals Theorem: the diagonals of an isosceles trapezoid are equal.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.sh.poly;
+    await ctx.play(group([S.sh1.hide(), S.sh2.hide()]));
+    S.rows.push(topLine(ctx, S.rows.length, `${rm('DB')} = ${vi(rm('CA'))}`));
+    await ctx.play(AnimGroup([segFlash(P.pt('D'), P.pt('B'), K.text, 1), segFlash(P.pt('C'), P.pt('A'), K.violet, 1), Write(S.rows[S.rows.length - 1], { runTime: 0.7 })]));
+    await ctx.play(fadeAnim(S.rows, 0.5));
+    S.rows = null;
+    S.card = await showCard(ctx, CARDS.diag, ISO_CARD_SPEC(ctx));
+  });
+
+  const BI_SAY = {
+    no: 'Right. Bisecting diagonals would make it a parallelogram (Diagonals Test), and a trapezoid never is one. Watch the four pieces.',
+    some: 'Never: by the Diagonals Test it would then be a parallelogram, and we placed trapezoids outside the parallelograms. Watch.',
+    yes: 'They can’t: by the Diagonals Test it would then be a parallelogram, and a trapezoid, with one parallel pair, never is. Watch.',
+  };
+  beat('bisect-guess', {
+    learn: 'Equal, yes. Do they also bisect each other (cut each other in half at X), as a rectangle’s do? Tap Yes, No or Only in some.',
+    teach: 'Tap Yes, No or Only in some below.',
+    ask: 'Can the diagonals of a trapezoid bisect each other?',
+    answer: 'No, never. Diagonals that bisect each other make a quadrilateral a parallelogram (Diagonals Test), with two pairs of parallel sides; a trapezoid has exactly one, so it is never a parallelogram (as placed in the diagram of families).',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.sh.poly, pt = (v) => P.pt(v);
+    const w = (S.opts = options(ctx, [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }, { id: 'some', text: 'Only in some trapezoids' }]));
+    await ctx.play(group([S.card.hide(), cam(ctx, ISO_SPEC(ctx, { bottom: w.inset().bottom }), { runTime: 0.7 })]));
+    S.card = null;
+    // X, where the diagonals cross, follows the trapezoid when it changes shape below
+    S.x = P.point('X', () => CH7.meet(pt('A'), pt('C'), pt('B'), pt('D')), { name: 'X', nameDeg: 90 });
+    await ctx.play(S.x.show());
+    const X = S.x.p();
+    // the four pieces of the diagonals light up, the two lower ones first
+    await ctx.play(AnimGroup([segFlash(pt('A'), X, K.violet, 0.9), segFlash(pt('B'), X, K.text, 0.9)]));
+    await ctx.play(AnimGroup([segFlash(X, pt('C'), K.violet, 0.9), segFlash(X, pt('D'), K.text, 0.9)]));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'no' });
+    say(ctx, BI_SAY[g] || BI_SAY.no, 'They never bisect each other.');
+    await ctx.play(w.reveal('no'));
+    // every trapezoid, not just this one: the equal legs and equal angles give way, and the shape changes, bases kept
+    // parallel (neither shape is isosceles), while a readout shows the four pieces never pair up
+    await ctx.play(group([...S.legTicks.map((t) => t.hide()), ...['A', 'B', 'D', 'C'].map((v) => S.arc[v].hide())]));
+    const row = (a, b, color) => ({ id: a + b, label: rm(a + b), value: () => P.length(a, b), dp: 1, color });
+    const R = (S.read = CH7.readout(ctx.scene, [row('A', 'X', K.violet), row('X', 'C', K.violet), row('B', 'X', K.text), row('X', 'D', K.text)]));
+    await ctx.play(AnimGroup([R.show(), cam(ctx, ISO_SPEC(ctx, merge(R.inset(), { bottom: w.inset().bottom }), true), { runTime: 0.7 })]));
+    for (const to of [...WD.BISECT_MORPH, { D: WD.ISO.D, C: WD.ISO.C }]) await ctx.play(P.morph(to, { runTime: 1.2 }));
+    await ctx.play(unmorph(P));
+    await ctx.play(R.hide());
+    S.read = null;
+    S.card = await showCard(ctx, CARDS.test, (ins) => ISO_SPEC(ctx, merge(ins, { bottom: w.inset().bottom })));
+    await ctx.play(S.card.flash());
+  });
+
+  // ================================================================== your turn: trapezoid BEST
+  const BEST_SPEC = (ctx, ins) => spec(WD.BEST_BOX, { topPx: 34, botPx: 34, ins, maxS: 70 });
+  const EXPR = { B: '5(x - 4)', E: '4(x + 13)', S: '7(x - 10)' };
+  // a label inside the angle at v, on its bisector, `px` screen pixels from the vertex but never more than 0.45 of the
+  // shorter side there (a figure squeezed by a narrow stage keeps its labels inside their own corners); `dx` px to the right
+  function angleLabel(ctx, P, v, tex, px, o = {}) {
+    const at = () => {
+      const ids = P.ids, i = ids.indexOf(v), V = P.pt(v), a = P.pt(ids[(i + 1) % ids.length]), b = P.pt(ids[(i + ids.length - 1) % ids.length]);
+      const len = (q) => Math.hypot(q[0] - V[0], q[1] - V[1]) || 1;
+      const u = (q) => { const d = len(q); return [(q[0] - V[0]) / d, (q[1] - V[1]) / d]; };
+      const ua = u(a), ub = u(b), m = [ua[0] + ub[0], ua[1] + ub[1]], L = Math.hypot(m[0], m[1]) || 1;
+      const s = ctx.scene.cam.s || 40, r = Math.min(px * ctx.uiScale / s, 0.45 * Math.min(len(a), len(b)));
+      return [V[0] + m[0] / L * r + (o.dx || 0) * ctx.uiScale / s, V[1] + m[1] / L * r];
+    };
+    return new Label(tex, { at, size: ctx.narrow ? 14 : 16, color: K.text, z: 20 });
+  }
+  // On a phone the figure is too small to hold three expressions inside its corners: they go in a key, one row each,
+  // above the figure (∡B = 5(x − 4)°, …), and the figure keeps only the arcs. KEY_ROWS is how many rows the key takes.
+  const KEY_ROWS = (ctx) => (ctx.narrow ? 3 : 0);
+  const exprLabels = (ctx, P) => {
+    if (ctx.narrow) return { B: topLine(ctx, 0, `${mAr('B')} = ${deg(EXPR.B)}`), E: topLine(ctx, 1, `${mAr('E')} = ${deg(EXPR.E)}`), S: topLine(ctx, 2, `${mAr('S')} = ${deg(EXPR.S)}`) };
+    return { B: angleLabel(ctx, P, 'B', deg(EXPR.B), 64, { dx: 8 }), E: angleLabel(ctx, P, 'E', deg(EXPR.E), 46), S: angleLabel(ctx, P, 'S', deg(EXPR.S), 70) };
+  };
+  const YT_SAY = {
+    x18: 'Yes, x = 18. ∠E and ∠S lie along the leg ES, between the parallel bases, so they add up to 180°. Next: the algebra.',
+    x25: 'x = 25 makes ∡B = ∡S, as if opposite angles were equal. That holds in a parallelogram, not a trapezoid. Next: why.',
+    x72: 'x = 72 sets ∡B = ∡E, as if BEST were isosceles, and makes each 340°. ∠E and ∠S, along the leg ES, add to 180°: x = 18.',
+  };
+  beat('your-turn', {
+    learn: 'Your turn. In trapezoid BEST, the bases are BE and TS; ∡B = 5(x − 4)°, ∡E = 4(x + 13)° and ∡S = 7(x − 10)°. Find x: tap a value below.',
+    teach: 'Tap 18, 25 or 72 below.',
+    ask: 'In trapezoid BEST the bases are BE and TS; ∡B = 5(x − 4)°, ∡E = 4(x + 13)°, ∡S = 7(x − 10)°. What is x?',
+    answer: 'x = 18. ∠E and ∠S lie along the leg ES between the parallel bases, so 4(x + 13) + 7(x − 10) = 180; 4x + 52 + 7x − 70 = 180, 11x − 18 = 180, 11x = 198, x = 18.',
+  }, async (ctx) => {
+    // BEST's arcs are white: the angle names go back to white in the words
+    ctx.tint(untint(TINT_AB, TINT_DC, TINT_E, TINT_DIAG));
+    ctx.say();
+    await wipe(ctx);
+    const w = (S.opts = options(ctx, [{ id: 'x18', text: '18' }, { id: 'x25', text: '25' }, { id: 'x72', text: '72' }], { layout: 'row', markWrong: true }));
+    camNow(ctx, BEST_SPEC(ctx, merge(topIns(ctx, Math.max(1, KEY_ROWS(ctx))), { bottom: w.inset().bottom })));
+    const P = (S.best = polyOf(ctx, WD.BEST));
+    await ctx.play(P.show());
+    S.bestPar = [P.par('BE', 1, { color: K.gold }), P.par('TS', 1, { color: K.gold })];
+    await ctx.play(AnimGroup(S.bestPar.map((m) => m.show())));
+    const ar = (v) => P.mark(v, { color: K.text, rpx: ctx.narrow ? 16 : 20, width: 2, label: '' });
+    S.bestArc = { B: ar('B'), E: ar('E'), S: ar('S') };
+    S.bestLab = exprLabels(ctx, P);
+    await ctx.play(LaggedStart(['B', 'E', 'S'].map((v) => AnimGroup([S.bestArc[v].show(), Write(S.bestLab[v], { runTime: 0.6 })])), { lagRatio: 0.5 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'x18' });
+    say(ctx, YT_SAY[g] || YT_SAY.x18, 'x = 18: ∡E + ∡S = 180°.');
+    await ctx.play(w.reveal('x18'));
+    const pt = (v) => P.pt(v);
+    await ctx.play(AnimGroup([segFlash(pt('E'), pt('S'), K.text, 1.2), S.bestArc.E.flash(), S.bestArc.S.flash()]));
+  });
+
+  beat('your-turn-solve', {
+    learn: 'Along leg ES, ∡E + ∡S = 180°. Put in the two expressions, multiply out the brackets, and combine like terms: 11x − 18 = 180.',
+    teach: 'Substitute, multiply out, combine.',
+    ask: 'How do we turn ∡E + ∡S = 180° into an equation in x?',
+    answer: 'Substitute the expressions: 4(x + 13) + 7(x − 10) = 180. Multiply out: 4x + 52 + 7x − 70 = 180. Combine like terms: 11x − 18 = 180.',
+  }, async (ctx) => {
+    ctx.say();
+    const k0 = KEY_ROWS(ctx);
+    await ctx.play(group([S.opts.hide(), cam(ctx, BEST_SPEC(ctx, topIns(ctx, k0 + 1)), { runTime: 0.7 })]));
+    S.opts = null;
+    S.rows = [topLine(ctx, k0, `${mAr('E')} + ${mAr('S')} = 180`)];
+    await ctx.play(Write(S.rows[0], { runTime: 0.7 }));
+    // the two expressions fly in from the figure (from the key, on a phone) into their places
+    const to = topLine(ctx, k0, `${EXPR.E} + ${EXPR.S} = 180`);
+    await ctx.play(TransformMatchingTex(S.rows[0], to, { extra: [S.bestLab.E, S.bestLab.S], key: [[mAr('E'), null], [mAr('S'), null]], runTime: 1.5 }));
+    S.rows[0] = to;
+    // the working needs rows, so the figure shrinks: on a laptop its corner expressions, now in the equation, give way
+    // first (a smaller figure has no room for them); on a phone the key above stays
+    if (!ctx.narrow) await ctx.play(fadeAnim(Object.values(S.bestLab), 0.5));
+    await ctx.play(cam(ctx, BEST_SPEC(ctx, topIns(ctx, k0 + 4)), { runTime: 0.7 }));
+    S.rows.push(topLine(ctx, k0 + 1, '4x + 52 + 7x - 70 = 180'));
+    await ctx.play(Write(S.rows[1], { runTime: 0.8 }));
+    S.rows.push(topLine(ctx, k0 + 2, '11x - 18 = 180'));
+    await ctx.play(Write(S.rows[2], { runTime: 0.7 }));
+  });
+
+  beat('your-turn-x', {
+    learn: 'Add 18 to both sides, which keeps them equal: 11x = 198. Then divide both sides by 11: x = 18.',
+    teach: 'Add 18, then divide by 11: x = 18.',
+    ask: 'How do we finish solving 11x − 18 = 180?',
+    answer: 'Add 18 to both sides: 11x = 198. Divide both sides by 11: x = 18.',
+  }, async (ctx) => {
+    ctx.say();
+    const k0 = KEY_ROWS(ctx);
+    // −18 leaves and 198 takes the place of 180
+    const to = topLine(ctx, k0 + 2, '11x = 198');
+    await ctx.play(TransformMatchingTex(S.rows[2], to, { key: [['- 18', null], ['180', null], [null, '198']], runTime: 1.3 }));
+    S.rows[2] = to;
+    S.rows.push(topLine(ctx, k0 + 3, 'x = 18'));
+    await ctx.play(Write(S.rows[3], { runTime: 0.6 }));
+  });
+
+  beat('your-turn-angles', {
+    learn: 'Put x = 18 into each expression: ∡B = 70°, ∡E = 124°, ∡S = 56°. And along leg TB, ∡T = 180° − 70° = 110°.',
+    teach: '∡B = 70°, ∡E = 124°, ∡S = 56°, ∡T = 110°.',
+    ask: 'With x = 18, what are the four angles of BEST?',
+    answer: '∡B = 5(18 − 4) = 70°, ∡E = 4(18 + 13) = 124°, ∡S = 7(18 − 10) = 56°, and ∡T = 180° − 70° = 110°, since ∠T and ∠B lie along the leg TB. They add up to 360°.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.best, k0 = KEY_ROWS(ctx);
+    // the working gives way (on a phone the key too: the figure's corners get their numbers below)
+    await ctx.play(fadeAnim([S.rows.slice(0, 3), ctx.narrow ? Object.values(S.bestLab) : []], 0.4));
+    S.rows = [S.rows[3]];
+    // the new line sits just above x = 18, with no gap between them
+    const r0 = topLine(ctx, k0 + 2, `${mAr('B')} = ${deg(EXPR.B)}`);
+    await ctx.play(Write(r0, { runTime: 0.6 }));
+    // 18 flies in from x = 18, in place of x
+    const to = topLine(ctx, k0 + 2, `${mAr('B')} = ${deg('5(18 - 4)')} = ${deg('70')}`);
+    await ctx.play(TransformMatchingTex(r0, to, { extra: [S.rows[0]], key: [['x', null]], runTime: 1.4 }));
+    S.rows.unshift(to);
+    // every corner gets its number; ∠T gets its arc
+    const nums = { B: '70', E: '124', S: '56' };
+    const anims = [];
+    for (const v of ['B', 'E', 'S']) {
+      const old = S.bestLab[v];
+      S.bestLab[v] = angleLabel(ctx, P, v, deg(nums[v]), ctx.narrow ? 36 : 42);
+      if (old.scene) anims.push(FadeOut(old, { runTime: 0.5 }));
+      anims.push(Write(S.bestLab[v], { runTime: 0.6 }));
+    }
+    await ctx.play(AnimGroup(anims));
+    S.bestArc.T = P.mark('T', { color: K.text, rpx: ctx.narrow ? 16 : 20, width: 2, label: '' });
+    S.bestLab.T = angleLabel(ctx, P, 'T', deg('110'), ctx.narrow ? 36 : 42);
+    await ctx.play(AnimGroup([segFlash(P.pt('T'), P.pt('B'), K.text, 1), S.bestArc.T.show(), Write(S.bestLab.T, { runTime: 0.6 })]));
+  });
+
+  // a gray dashed ray on line pq beyond q, starting `gapPx` past q so it clears the corner's name, and stopping at the box
+  function rayBeyond(ctx, p, q, box, gapPx = 34) {
+    const P0 = at0(p), Q0 = at0(q), L = Math.hypot(Q0[0] - P0[0], Q0[1] - P0[1]) || 1, u = [(Q0[0] - P0[0]) / L, (Q0[1] - P0[1]) / L];
+    const g = gapPx * ctx.uiScale / (ctx.scene.cam.s || 40), start = [Q0[0] + u[0] * g, Q0[1] + u[1] * g];
+    const ends = G.clipLine(P0, Q0, box) || [start, start];
+    // the end of the clipped line that lies beyond q
+    const far = ends.reduce((a, e) => ((e[0] - Q0[0]) * u[0] + (e[1] - Q0[1]) * u[1] > (a[0] - Q0[0]) * u[0] + (a[1] - Q0[1]) * u[1] ? e : a), start);
+    return new PathMob([start, far], { stroke: K.muted, width: 1.5, dash: '6 5', z: 4 });
+  }
+  beat('your-turn-why', {
+    learn: 'x = 25 used a parallelogram’s rule, ∡B = ∡S. BEST isn’t a parallelogram, so the rule doesn’t apply: really ∡B = 70°, ∡S = 56°.',
+    teach: 'Not a parallelogram: ∡B ≠ ∡S.',
+    ask: 'Why is it wrong to set the opposite angles ∠B and ∠S equal?',
+    answer: 'x = 25 assumes ∡B = ∡S, a rule of parallelograms (their opposite angles are equal). BEST is a trapezoid, never a parallelogram, so the rule does not apply: here ∡B = 70° and ∡S = 56°. Only the angles along a leg are tied: they add to 180°.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.best;
+    await ctx.play(fadeAnim(S.rows, 0.4));
+    S.rows = null;
+    // the legs, extended beyond their corners (with a gap, so the names stay clear), stop below the line of text at the top:
+    // they are not parallel, so BEST is not a parallelogram
+    const vb = visBox(ctx, [-8, -6, 8, 6], topIns(ctx, 1));
+    S.lines = [rayBeyond(ctx, P.pt('B'), P.pt('T'), vb), rayBeyond(ctx, P.pt('T'), P.pt('B'), vb), rayBeyond(ctx, P.pt('E'), P.pt('S'), vb), rayBeyond(ctx, P.pt('S'), P.pt('E'), vb)];
+    await ctx.play(AnimGroup(S.lines.map((m) => Create(m, { runTime: 0.8 }))));
+    await ctx.play(AnimGroup([S.bestArc.B.flash(), S.bestArc.S.flash(), Indicate(S.bestLab.B, { scale: 1.3, runTime: 0.8 }), Indicate(S.bestLab.S, { scale: 1.3, runTime: 0.8 })]));
+    S.rows = [topLine(ctx, 0, `${mAr('B')} = ${deg('70')} \\ne ${deg('56')} = ${mAr('S')}`)];
+    await ctx.play(Write(S.rows[0], { runTime: 0.8 }));
+  });
+
+  // ================================================================== back to the puzzle
+  const PIECE_ORDER = ['M', 'T', 'L', 'R'];
+  const PIECE_COLOR = { M: K.gold, T: K.pink, L: K.teal, R: K.lav };
+  // where each piece slides in from: below, above, the left, the right
+  const PIECE_FROM = { M: [0, -1.4], T: [0, 1.4], L: [-1.6, 0], R: [1.6, 0] };
+  const RES_SAY = {
+    b: 'Yes: four smaller trapezoids, each a half-size copy of the whole: one upright, one upside down, two along the legs.',
+    other: 'The answer: four smaller trapezoids, each a half-size copy of the whole: one upright, one upside down, two along the legs.',
+  };
+  beat('resolve', {
+    learn: RES_SAY.b,
+    teach: 'Four half-size copies of the trapezoid.',
+    ask: 'How can the trapezoid be cut into four identical pieces?',
+    answer: 'Into four smaller trapezoids, each a half-size copy of the whole (bases 4 and 2, legs 2): one upright in the middle, one upside down on top, and one along each leg.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    const pick = S.hook || 'b';
+    say(ctx, pick === 'b' ? RES_SAY.b : RES_SAY.other, 'Four half-size copies of the trapezoid.');
+    const H = (S.hookW = hookOptions(ctx));
+    camNow(ctx, TRAP_SPEC(ctx, H.ins));
+    S.trap = polyOf(ctx, WD.TRAP, { names: false });
+    await ctx.play(S.trap.show({ runTime: 0.6 }));
+    H.w.setDraft(pick);
+    H.w.lock();
+    await ctx.play(AnimGroup([H.w.show(), ...H.sketches.map((m) => FIG.showMini(m))]));
+    await ctx.play(H.w.reveal('b'));
+    S.pieces = {};
+    for (const id of PIECE_ORDER) {
+      const pts = WD.PIECES[id], d = PIECE_FROM[id];
+      const m = (S.pieces[id] = FIG.piece(pts.map((p) => [p[0] + d[0], p[1] + d[1]]), PIECE_COLOR[id]));
+      await ctx.play(AnimGroup([FadeIn(m, { runTime: 0.5 }), Transform(m, { pts }, { runTime: 0.9 })]));
+    }
+  });
+
+  beat('resolve-why', {
+    learn: 'Why a copy? The trapezoid is isosceles, with base angles 60° and 120°. Each piece has the same angles, with sides half as long.',
+    teach: 'Same angles, half the size.',
+    ask: 'Why is each piece an exact smaller copy of the trapezoid?',
+    answer: 'The big trapezoid is isosceles with base angles 60° and 120° (bases 8 and 4, legs 4). Each piece has the same angles and sides half as long (bases 4 and 2, legs 2), so it is a half-size copy.',
+  }, async (ctx) => {
+    ctx.tint([['60°', K.teal], ['120°', K.lav]]);
+    ctx.say();
+    const H = S.hookW;
+    await ctx.play(group([H.w.hide(), fadeAnim(H.sketches), cam(ctx, TRAP_SPEC(ctx, {}, { topPx: 30, botPx: 30 }), { runTime: 0.7 })]));
+    S.hookW = null;
+    // the middle piece lifts, doubles about the middle of the bottom edge, lands on the whole, and shrinks back
+    const base = WD.PIECES.M, c = [0, WD.TRAP.A[1]];
+    const ghost = new PathMob(base, { closed: true, stroke: K.gold, width: 3, z: 12, join: 'miter' });
+    ctx.scene.add(ghost);
+    await ctx.play(Transform(ghost, { pts: FIG.scalePts(base, c, 2) }, { runTime: 1.4 }));
+    await ctx.play(pathFlash(S.trap.pts(), K.gold, true, 1));
+    await ctx.play(Transform(ghost, { pts: base }, { runTime: 1.1 }));
+    await ctx.play(FadeOut(ghost, { runTime: 0.4 }));
+    // the angles: 60° at the long base's ends, 120° at the short base's, on the whole and on the middle piece
+    const P = S.trap, sz = ctx.narrow ? 14 : 16, r = ctx.narrow ? 20 : 26;
+    const big = (v, color, label) => P.mark(v, { color, rpx: r, width: 2.5, label, labelColor: color, size: sz, labelGap: 8 });
+    const M = (S.mPoly = CH7.poly(ctx.scene, base.map((p, k) => ({ id: 'WXYZ'[k], p, name: '' })), polyOpts(ctx, { z: 6 })));
+    const small = (v, color) => M.mark(v, { color, rpx: ctx.narrow ? 13 : 16, width: 2.5, label: '' });
+    S.resArcs = [big('A', K.teal, deg('60')), big('B', K.teal, deg('60')), small('W', K.teal), small('X', K.teal)];
+    await ctx.play(AnimGroup(S.resArcs.map((a) => a.show())));
+    const more = [big('D', K.lav, ''), big('C', K.lav, ''), small('Z', K.lav), small('Y', K.lav)];
+    S.resArcs.push(...more);
+    // at D and C the bisector runs along a cut, so each 120° label sits outside the figure, above its corner and outward
+    // (up and to the left of D, up and to the right of C), clear of the pieces and of the 60° labels
+    const lab120 = (v) => new Label(deg('120'), { at: () => { const p = P.pt(v), k = (ctx.narrow ? 20 : 24) * ctx.uiScale / (ctx.scene.cam.s || 40), sx = v === 'D' ? -1 : 1; return [p[0] + sx * 0.8 * k, p[1] + 0.75 * k]; }, size: sz, color: K.lav, z: 20 });
+    S.resLabs = [lab120('D'), lab120('C')];
+    await ctx.play(AnimGroup([...more.map((a) => a.show()), ...S.resLabs.map((l) => Write(l, { runTime: 0.6 }))]));
+  });
+
+  // ================================================================== takeaway and teaser
+  const KEEP = [
+    'A trapezoid’s two parallel sides are its bases; the other two are its legs.',
+    'A trapezoid whose legs are equal is isosceles.',
+    'The base angles of an isosceles trapezoid are equal (Isosceles Trapezoid Angles Theorem).',
+    'Its diagonals are equal (Isosceles Trapezoid Diagonals Theorem).',
+    'A trapezoid’s diagonals never bisect each other: a trapezoid is never a parallelogram.',
+  ];
+  const KEEP_ICONS = ['bases', 'legs', 'angles', 'diag', 'nobisect'];
+  beat('takeaway', {
+    learn: 'To keep: bases and legs; equal base angles and equal diagonals in an isosceles trapezoid; never a parallelogram.',
+    teach: 'What to keep from this lesson.',
+    ask: 'What are the main ideas of this lesson?',
+    answer: 'A trapezoid’s parallel sides are its bases and the other two its legs; with equal legs it is isosceles. An isosceles trapezoid has equal base angles and equal diagonals, like a rectangle. A trapezoid’s diagonals never bisect each other, since it is never a parallelogram.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.8);
+    const rows = (S.keep = list(ctx, KEEP, (k, x, y, w) => FIG.mini(KEEP_ICONS[k], x, y, w)));
+    await ctx.play(LaggedStart(rows.map((r) => AnimGroup([FIG.showMini(r.slice(0, -1)), Write(r[r.length - 1], { runTime: 0.9 })])), { lagRatio: 0.5 }));
+  });
+
+  beat('teaser', {
+    learn: 'Next: you want to see all of yourself in a wall mirror, head to feet. How tall must the mirror be? Does it matter how far back you stand?',
+    teach: 'Next: midsegments.',
+    ask: 'How tall must a wall mirror be for you to see all of yourself, and does your distance from it matter?',
+    answer: 'Open; the next lesson, on the Midsegment Theorem, answers it.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    camNow(ctx, spec(WD.MIRROR_BOX, { maxS: 50 }));
+    const m = (S.mirror = FIG.mirror(ctx));
+    await ctx.play(AnimGroup([Create(m.floor, { runTime: 0.8 }), Create(m.wall, { runTime: 0.8 })]));
+    await ctx.play(LaggedStart(m.you.map((x) => Create(x, { runTime: 0.5 })), { lagRatio: 0.3 }));
+    await ctx.play(Create(m.mirror, { runTime: 0.7 }));
+    await ctx.play(LaggedStart(m.ghost.map((x) => FadeIn(x, { runTime: 0.5 })), { lagRatio: 0.2 }));
+  });
+
+  void Dot; void T; void Line; void tc;
+  root.LESSON = { title: 'Trapezoids', beats };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the lesson's isosceles trapezoid ABCD,
+// in its colors: the sides white, the bases marked parallel (gold arrowheads), the legs ticked equal (pink); a dashed copy
+// of leg DA slides along AB to E, the proof's idea; then the base angles, teal at A and B and lavender at D and C, and the
+// diagonals, violet AC and white DB. "∡A = ∡B" and "AC = DB" fly into the key.
+(function () {
+  const f = (n) => +n.toFixed(1);
+  const gold = '#F0AC5F', pink = '#EE8FC6', teal = '#5CD0B3', lav = '#C08CE8', peri = '#8C93F5', gray = '#888888', white = '#FFFFFF';
+  const P = (p) => `${f(p[0])} ${f(p[1])}`;
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const unit = (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; };
+  // the lesson's ABCD: A(−3.2, −1.6), B(3.2, −1.6), C(1.8, 1.6), D(−1.8, 1.6), E(0.4, −1.6) with CE ∥ DA; 48 px to a unit
+  const k = 48;
+  const Wp = (x, y) => [235 + k * x, 142 - k * y];
+  const A = Wp(-3.2, -1.6), B = Wp(3.2, -1.6), C = Wp(1.8, 1.6), D = Wp(-1.8, 1.6), E = Wp(0.4, -1.6);
+  // an arrowhead pointing from a to b, at the fraction t of the way
+  const arrow = (a, b, t, s = 7) => {
+    const [ux, uy] = unit(a, b), m = lerp(a, b, t);
+    return `M${P([m[0] - ux * s - uy * s * 0.7, m[1] - uy * s + ux * s * 0.7])} L${P(m)} L${P([m[0] - ux * s + uy * s * 0.7, m[1] - uy * s - ux * s * 0.7])}`;
+  };
+  // two tick marks across ab near the fraction t
+  const ticks = (a, b, t, len = 6, gap = 4) => {
+    const [ux, uy] = unit(a, b), m = lerp(a, b, t);
+    return [-gap / 2, gap / 2].map((o) => { const c = [m[0] + ux * o, m[1] + uy * o]; return `M${P([c[0] - uy * len, c[1] + ux * len])} L${P([c[0] + uy * len, c[1] - ux * len])}`; }).join(' ');
+  };
+  // the arc of radius r at v between the rays toward p and q
+  const arc = (v, p, q, r) => {
+    const u = unit(v, p), w = unit(v, q), sweep = u[0] * w[1] - u[1] * w[0] > 0 ? 1 : 0;
+    return `M${P([v[0] + u[0] * r, v[1] + u[1] * r])} A${r} ${r} 0 0 ${sweep} ${P([v[0] + w[0] * r, v[1] + w[1] * r])}`;
+  };
+  const line = (name, d, color, w = 2.5, extra = '') => `<path data-a="${name}" pathLength="1" d="${d}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"${extra}/>`;
+  const mark = (name, d, color, w = 2.2) => `<path data-a="${name}" d="${d}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+  const name = (s, p, dx, dy) => `<text data-a="names" x="${f(p[0] + dx)}" y="${f(p[1] + dy)}" text-anchor="middle" fill="${white}" style="font-size:15px">${s}</text>`;
+  const c = (cls, s) => `<span class="c-${cls}">${s}</span>`;
+  const nb = (s) => s.replace(/ /g, '\u00a0'); // an equation never breaks across lines
+  const dv = [D[0] - A[0], D[1] - A[1]];
+
+  window.LESSON_SUMMARY = {
+    key: `Isosceles trapezoid:<br><span data-fly="ang">${c('teal', nb('∡A = ∡B'))}</span>, ${c('lav', nb('∡D = ∡C'))}<br><span data-fly="diag">${c('peri', 'AC')}${nb(' = DB')}</span>`,
+    keep: [
+      `A trapezoid has exactly one pair of parallel sides, its ${c('gold', 'bases')}; the other two sides are its ${c('pink', 'legs')}. So it is never a parallelogram, and its diagonals never bisect each other.`,
+      `When the ${c('pink', 'legs')} are equal, the trapezoid is isosceles and both pairs of base angles are equal: ${c('teal', nb('∡A = ∡B'))} and ${c('lav', nb('∡D = ∡C'))}. Sliding leg DA over to CE makes △CEB isosceles, which proves it.`,
+      `Its diagonals are equal too: ${nb('△DAB ≅ △CBA')} by S.A.S., so ${c('peri', 'AC')} = DB, just like a rectangle’s.`,
+      `Along each leg, the two angles add to 180°. In trapezoid BEST that gave ${nb('4(x + 13) + 7(x − 10) = 180')}, so x = 18; setting ∡B = ∡S borrows a parallelogram’s rule.`,
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `${line('sides', `M${P(D)} L${P(A)} L${P(B)} L${P(C)} Z`, white)}
+        ${name('A', A, -12, 18)}${name('B', B, 12, 18)}${name('C', C, 10, -10)}${name('D', D, -10, -10)}
+        ${mark('par', arrow(A, B, 0.42) + ' ' + arrow(D, C, 0.42), gold)}
+        ${mark('legT', ticks(A, D, 0.55) + ' ' + ticks(B, C, 0.55), pink)}
+        <g data-a="slide" data-from="${P(A)}" data-to="${P(E)}" data-rot="0" data-leave style="opacity:0"><path d="M0 0 L${f(dv[0])} ${f(dv[1])}" stroke="${gray}" stroke-width="2" stroke-dasharray="6 5" fill="none"/></g>
+        ${mark('angAB', arc(A, B, D, 22) + ' ' + arc(B, C, A, 22), teal, 2.5)}
+        ${mark('angDC', arc(D, A, C, 18) + ' ' + arc(D, A, C, 24) + ' ' + arc(C, D, B, 18) + ' ' + arc(C, D, B, 24), lav, 2.5)}
+        ${line('ac', `M${P(A)} L${P(C)}`, peri, 2.2)}
+        ${line('db', `M${P(D)} L${P(B)}`, white, 2)}
+        <text data-a="angL" x="130" y="284" text-anchor="middle" fill="${teal}"><tspan data-fly-src="ang">∡A = ∡B</tspan></text>
+        <text data-a="dcL" x="235" y="30" text-anchor="middle" fill="${lav}">∡D = ∡C</text>
+        <text data-a="diagL" x="340" y="284" text-anchor="middle" fill="${white}"><tspan data-fly-src="diag"><tspan fill="${peri}">AC</tspan> = DB</tspan></text>`,
+      steps: [['sides', 'draw', 0, 800], ['names', 'fade', 500, 300], ['par', 'pop', 750, 260], ['legT', 'pop', 950, 260],
+        ['slide', 'move', 1150, 800], ['angAB', 'pop', 1850, 280], ['angL', 'fade', 1950, 320], ['angDC', 'pop', 2050, 280], ['dcL', 'fade', 2150, 320],
+        ['ac', 'draw', 2250, 420], ['db', 'draw', 2350, 420], ['diagL', 'fade', 2600, 350]],
+      end: 3000,
+    },
+    parts: [
+      { title: 'Cut it into four alike', beat: 'puzzle', still: 'remove-top' },
+      { title: 'Bases and legs', beat: 'bases', still: 'legs' },
+      { title: 'Where trapezoids belong', beat: 'family-guess' },
+      { title: 'Equal base angles', beat: 'base-angles', still: 'angles-thm' },
+      { title: 'Why: slide a leg', beat: 'proof-need', still: 'proof-iso' },
+      { title: 'Equal diagonals, never bisecting', beat: 'diag-guess', still: 'diag-thm' },
+      { title: 'Your turn: trapezoid BEST', beat: 'your-turn', still: 'your-turn-angles' },
+      { title: 'Four half-size copies', beat: 'resolve', still: 'resolve-why' },
+    ],
+    guesses: [
+      { beat: 'hook-guess', q: 'Shape of the four identical pieces', opts: { a: 'A triangle', b: 'A smaller trapezoid', c: 'A rhombus' }, right: 'b', see: 'resolve' },
+      { beat: 'family-guess', q: 'Where trapezoids belong', opts: { quad: 'Quadrilaterals', para: 'Parallelograms', rect: 'Rectangles', rhom: 'Rhombuses', square: 'Squares' }, right: 'quad' },
+      { beat: 'base-guess', q: 'Base angles ∠A and ∠B', opts: { eq: '∡A = ∡B', gt: '∡A > ∡B', dep: 'It depends on the trapezoid' }, right: 'eq', see: 'angles-thm' },
+      { beat: 'diag-guess', q: 'Diagonals AC and DB', opts: { eq: 'AC = DB', gt: 'AC is longer', dep: 'It depends on the trapezoid' }, right: 'eq', see: 'diag-thm' },
+      { beat: 'bisect-guess', q: 'Can a trapezoid’s diagonals bisect each other?', opts: { yes: 'Yes', no: 'No', some: 'Only in some trapezoids' }, right: 'no' },
+      { beat: 'your-turn', q: 'Your turn: x in trapezoid BEST', opts: { x18: '18', x25: '25', x72: '72' }, right: 'x18', see: 'your-turn-solve' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"puzzle":"data:image/jpeg;base64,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",
+"bases":"data:image/jpeg;base64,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",
+"family-guess":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCADGAeADASIAAhEBAxEB/8QAGwABAAMBAQEBAAAAAAAAAAAAAAIEBQEDBgf/xAAYAQEBAQEBAAAAAAAAAAAAAAAAAgEDBP/aAAwDAQACEAMQAAAB/N+d4AAC4U2qMpqjKaoymqMpqjKaoymqMpqjKaoymqMpqjKaoymqMpqjKaoymqMpqjKaoymrUKoAAAO8ABKMjnO8AAG5h7uzcVY3ytKvGWfLzieaVkqLHhlcRZUkfVkFqNTXSMikIpCKQikIpCKQikIpCN77T4HxVHvJexiiOwAAAACUZHOd4AAN3C3dnyF8QHrOhlXMjxR1NL2bjt6BiNzzMe9W8j6Ktjbtc/JOFcwAABw6dOOdAPbxMJRkrFEdgAAAAEoyOc7wAAbuFu7PkL4vfw9M2nnkdx7nguVDgB6Hmu1SAN7xx/o651BXMB6elHKu18izPSzzOZWt74hm74U9a+dUbCUZZWKI7AAAAAJRkc53gAA3cLd2fIXxufObONHbmp64+VpeFMWLOcNSfInPLlI97FAaflRsFfRlmG552qvTg96/pil3y1o706tv2EcYa1eiHv4D6Gt5WL4wlGRiiOwAAAACUZHOd4AAN3C3dny7y5fHN9M+1z9GeABo52oUfENGn5ahlgAs+lLUPeEZXys4m389NBljYPCedA1IZ0yDYxx9F87ubPnKMq54ojsAAAAAlGRzneAADdwt3Z8rtK7fHNpX8rn6Nvyyxpeub5ndCv5GlHNiXpZ2gRs48jU5mDThnaBOXJVy98D6D5/KDL0qGhmGl6ZY1a1Mdv5umZm1i7ezCUZVzxRHYAAAABKMjnO8AAG7hbuz5Sivja+d263PvmhoE7ufqGWBp5moZYAGnmah7Rs1r42/n9SeViiemnmaeacAA087RMz6HNu1z85Rls4ojsAAAAAlGRzneAADdwt3Z8hfG3Rn2emRHYy56eYF6iLFfT9jyzbFUAFwXa2kzy8jpwWK4pVPocuO1LZxmV3mnwze6PT2yvTaYqnTglGWViiOwAAAACUZHOd4AAN3C3dnyF8ViuKnpoZcdvZmMrSZo1I5o02YNJmjTrVdhk+T8r4huAPbxHrV9WXmR3+5ubZ5xliuVACUZZWKI7AAAAAJRkc53gAA3cLd2fIXxAe/gJY2vbnp842/Gbylrzb4r1lmRY1p7MfOC+YMAAAAAAAASjLKxRHYAAAABKMjnO8AAG7hXmWkFc5oCaAmgJ8iLM6Y9vOImgJoCaAmgJoCaAmgJoCaAmgJoCcvKtlUxlgAAAAJRkc4AAAAAAAAAAAAAAAAAAAAAAAAAAAACQf/xAAuEAABBAAEBgEEAgMBAQAAAAADAAECBBAREhUFEyA0NUAUISIjMDIzJDFBUGD/2gAIAQEAAQUC/wDWZ8l/v9gah7EdsuLbLi2y4tsuLbLi2y4tsuLbLi2y4tsuLbLi2y4tsuLbLi2y4tsuLbLi2y4tsuLbLi2y4tsuLbLi2y4tsuLbLi2y4tsuLbLi2y4tsuLbLi2y4tsuLbLi2y4tsuI1Y1f1g+LlSyTUJ6mpr4JGXwpo9fkSyZZMsmWTL6L6L6LJlkyyZZMsmWTLJlkyyZZMsmWTLJlkyyZZMsmWTLJlkyyZZMo1XUtOq32Xqh8ZziaOaRcwi5k1zJp5SlhGvN4OWmNPfyW5W1ud1blZdNeHJN8YqIIgn9KxwupChqfSrfZeqHxnSMUivOyGuilIafWC4UDQ5VpO2T+g5iuPC32Xqh8Z0DHqaza5rYVrPxx8ynp+TVaPNqTUp04z10sivBy4CsxstOEhz/S31WTt+i32Xqh8ZiIfNnas85/21ifKH1QHIs5PXCn4hJk/EbjrcLjPuJnUTVSogZD6bfZeqHxmNyfJHjABSJ6dlk7Oz4wHMi+HZUoSg+Mp/KB0DGzxPcckVGuWY8NL5Si8JAskrrTAwsbfZeqHxmAHYbO7ydfFgBvmaFK3YmmOZk1+xlnVOn4fIS+QESldszXPKo3rMW51cyNVkOCpGYVgkHETAQ+ZK1Z584VNQY0mnKBuWJuI5y3GS+e+Vm09jAJpgKRoTHhb7L1Q+MwuPy6rM7u7tw9O+b9A4QrCjeI8rAGF0hPOvMwoEEiPza+FyfJBWA9mzZqWjGbh1xn4iCcX6qRmgWcHHNW+y9UPjEzan4hLVfB/i1+moOOZSyMVVSxRRyCXorneuW0FhFqvqoqtGM7BSOY3RGnLTlRisqMlKnLTiV+aFW+y9UPjFTbO6zSMa7NpWemx+KtjY/LW6Yfm4fw/+Sh9tXo+2hGc5EnhCchzfTejhXfVw1W+y9UPjFT7uh9LYYcw5OHvrjw+c18AmUuHS1DjrJZyNxSXD5am4cZ2lSnEQfuoVARPKfD5ZbcRn28jyfhxWXD/AK2uHd0n8djTizSlJ5zBV54G4cZ1Cg8karII4TkOdyLPJU+yVvsvVD4xU+9ptlL/ALqktUlA5BrXJVO9Nm1hizZa5LU+VX+nPJa5LVJa5LVJcP8AI8P/ALFH7qeP8eFJpOy1OtUk8nfD+XClW+3hyt9l6ofGKMtEtLQ430xk8J346b2Ivs4d00PtsVG001WdmsTg4yYfy4V1fx4Uptyqyt9l6ofGYW83Hdi3O6Tfmp42/wAQ+n+nh0m5VTC9Hmxwpu03dni/QzPKVx2g9MLGOQjlKrfZeqHxmAY84dfIwpReMuiqaI5nDIBVVgw4yk859FYHOJDK9fKRylwFNoqzXlXLhluDOzs+DM8ny29oQkUktIBYW+y9UPjMP9PeHrZpRvMQcxE6AmhMXwOQrB3PLoBWkZHPF4aPi1eiM4yFYqzBj8zmNppSWmlFfM0MIJLBI6KsMbfZeqHxmIiNB7NZ65IW30cmuRbfZdbfbXwnguZWAmvn1aahl8A0lt9tfALFf4gUawQ6qBYUJSeUukZZCUg1jKXD7GUhEgowlJRoWpKNUA1M2cOi32Xqh8Z0QnHRYrSrv+sFWMYEJIs/0f8AWsnint2HTu8n6rfZeqHxnSMrwadJip2eL9Ya5bEoCDVU5yJP07fZeqHxnW9jmM9WsRPw6wpVTwXKIo0bUk3DpsmFUEpnnOHq2+y9UPjP1RKWK+SdSlKfs2+y9UNwgB7iVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVbiVHtEsN/8V//EACARAAEEAwEAAwEAAAAAAAAAAAIAARIxEBEwICFBUFH/2gAIAQMBAT8B/BKvMXUFBa1yMHFDfMqyw7WteXH+chvmVYZt8Cb7yw7WmxpOOsDfMqwLfHF0zb9E2kN8yrmdoPRUhvmVJuRoa9PSG+ZVzK0D+jdDfMqwD/XB31ln34d9J/lDfMqyz79u+/E1NTyN8yrwx/1by5J33yG+b/KgoKCgoKCgoKCgoKCgoKCgoKCYdfjf/8QAIBEAAgICAgIDAAAAAAAAAAAAAAERMBAgBBICUAMxQf/aAAgBAgEBPwH0K1k7E18bl+PLTfx/g61lvZOlJL6HWsOhPLZOU8OtYdT2Q61Wh7IdarQ9kOtVoeyHWsOtrZ1rLW6WkHUjLrWkaRW7JJJJJJJJJJJJJJJJJJG/Tf/EAEYQAAECAgMKCwYGAAYDAQAAAAEAAgMREiExBBAgIjM0QVFxwRMyQFJhcoORk9HhI0JigaGxFDBTgpLwQ2NzosLxJFBgsv/aAAgBAQAGPwL/ANtV+aXQoTngalm71m71m71m71m71m71m71m71m71m71m71m71m71m71m71m71m71m71m71m71m71m71m71m71m71m71m71m71m71m71m71m71m71m71m71m71m70OFhlk7J8m7b/inUbWGVemrQhSADZyJ+arl8thKsbP0XumQmZKuUjOSsVisVi0LQtCsVisVisVisVisVisVisVisVisVisVisVipPk2HKdJGiKlc21+7k3bbkG0zIWdCyju9cd3euO7vXHd3rGcTtvU3Shw+c8yCtiRz0YjfNezueCz9tI/VVRi3q1LOYnesZwf1mAr2tys2wzRXso9A82KJfVY7SJ2dPI3kCRa2dOaozMrZXrm2v3cm7bdhSborJNgUoAEV/wCo4VfIeapxHl7tZ/IotNJhtY6tpXscSL+kTbsO5SNR5DwZiOLObOq/c21+7k3bbsEve6hCbxnf3SuDhjg4Isbr6Tfic4ylqQ9maVU6lQk+hze7yTQ5pqq+6GIHDoXEd3eqcYYk3RfEO6HSie7FP2d5oseJOGj8qqtVg/kXNtfu5N227AlOi0CbnaggxgowWcVu89P5wud+Vbkna/h8sOixtIrHfwrubDs717GFChdNGkfqs5iDY6SzqL/Ne1bDjddirpXO7+TfNAmRabHNMwcG5tr93Ju23YH4RttsXbq+WBiQ3u2BV3PFH7CpGrAxGOdsCzeL/AqTmlp6cAXR74xYu3QfngmJEdQhNtduHSuChDg4PN17dd6mG4u2/NFrhIipGjW08ZhsKMaBYOOw2s9MC5tr93Ju23X33Q6yEJjpdo/vQiSZk3p3W8sP6beN6L/x4LIXTKk7vKxo8Q/uVUV/8lJ7+FGqJjfdVj8M/WK2+YVO6HthwtDrafV1qUCAOvExj3WKuO+WoGQWUf3qXDPI1Oxh9VKNB4M8+F5LhGOEWFz279V6T8lExH7E5jrWmV8zNFjRNztQQAFGEypjdSER8aHCDrKc6+5UYd1QHvNjROv6J0OjaQZ7EabLSTUa9Pmsm35LJt/v/aE2hspm8IkMycEI8ISY6ot5h1X7m2v3cm7bdfgwed7V27+9KkKyqLJG6tLv0+gdKmcERozab3Vw4Z+5TuH9sx/Gad2pNfDNOC/iu3HpwaTD0EaDtX4i5xJo47OZ6XoMbSRQdtHpK+25hxnY8TcP7rTIQMqRt1Kbbnc1gxWDUFMQXTTI7m0DF4w+LThmHEPsouK7o1FOY6pzTI3rm2v3cm7bdeDRaalFlY00R8ql+J/xH4sLo1uwnRoonChVkc46AnRHmbnXjAin2MS34TocnQ3iTmmRwQ8V6C0+8NSxK4TxSYehRmcxzXj7HdebT4gxnbBWnxHWuM8EPjObAYbKdp+SrfHfsaGqp8dm1oci+C5sdgtLLR8sCDH0vbRdtFXleuba/dybtt16D1poAVueUWs4kPEb8sKDAGrhHbTZ9MCDH05N3ys+n2wns96CaY2Go7lGbzoTvPdeul/wUe84IJAddJrANkP1Rc9xc42k3w9ji1wsIRLWht0isgWRPW+8cyID3j0vXNtfu5N2268z5/ZU/wBNrn9wTGGeMQKlKG6r4tp8kKDgSSRYf7pUyQBKf281iESImJ2prOcZJ490xKNWqxCg5tE9OzzU6pfPUjEpNIAmrpbzaL/rLenh08UT+qmycq50h0nyQpSlpkjRIkuM1cH+o1zPoj/pv/8Ayb10dZm/AfHeJtgilLWdCLnGbjWSi4calLosVrVxgZjFkqZIInKpB7TJwrBTY7BJsYUpajpF66f2fe9c21+7k3bbr0HrSUcaeCdetKtKxXkLjFQOuPun66RTsY41q4xUpmSur/S/5C9xj3q0rjFWlQOuFGdzYTvLfeulvwh3cfXA68X7D1vVEq0q0qszvdSL9x6Xoh58Ro7gb1zbX7uTdtuvBw90zT4fuxS5o/cKvvhBwtFaiyscaQ2GvAju55awffdhGJ+mxzvorofzqMMffdeAdxX4h+dScx1TmmRvj4Iv3Hph9eL9h63oELTKm7afSV65tr93Ju23X7nuhtoxDtFn0kuGbxIwpjf9cKFG0w/ZO3f3owIVzaWCk/rH0lhfFHP+0ev2UCFplwjvnZ9L7bqHvYr+t6333OTLhhIdbR/elEESIwQAJkplztMxBEj1tP8AehY+SZjP2Jz3WuM71zbX7uTdtuvxLm0xK2dYf2SNyPqM5wydDtXzRa4SI0YJbEyUQUX+aLHV6iLCNd78VFGKziDnuRc4zcaycHGNGG2t7tQVYoQWizmsCdENVI2ar7mRBOE8ScN6omsGtrhY4a78251pH6nqpESIvyAmSpnOjYP0/VBjAXOdUAF+HYQa5xHD3j5C/c21+7k3bbr8whdbLH8caneqDYjgy6BY82P29PSiyI0tcNBwfw90cQcR+lnouEup1GD7paZ8J1UKqLG1NaLGjBLphkNvGe6wIQIALYIrrtcdZXBf4sXGf0DQN+DwMYEw7RK1h1hT48M8V4sN+V0wxG+Kx3eqokZm1odvVcSM/Y0NUrmhiD8Vru9UYbaRRZBNKI6p0TcMC5tr93Ju23YBa8UobxJ7VbSY6tj+cEIcZgjQxZO1uwr2Ueh8MWr6rFYHj4HByyD/AJr2saFD/dSP0XsmcM/nRBV3J3CHhWuta+sLFebndqdjN717OhF6jwVkH9y9o6HC6zx9lpuh38W+aFIyaLGioBC6oon+mw+8dexFzjMmsnCMrDa01gqom53fyb5hTY0RRrhmksdjm7QsVpOxT4FzRrfij6r2sXhDzYXmuDY0Q4fNbv14NzbX7uTdtuwTCiilCNdVrTrCHvQ3cV4sP5gjXRxTxWaX+ipO/wCvyZqqPEH7iq48X+RU3GZ6cO5tr93Ju23YRbIPY61jrCqVyGl/lO43qpESI/IowmF25Tqjxf8AY3zRc8lzjpPJLm2v3cm7bd+RK6GCMNbuN3r2cYwjqiDeFiBsUf5bgVjQYg2tK4ju5VXPE/ivaxYULa6Z7gvfjnpxW+aoVNh8xokOTXNtfu5N2278vFiPGxyy8X+ZWM4u2nlNzbX7uTFjaBaTOTmByycDwWrJwPBasnA8FqycDwWrJwPBasnA8FqycDwWrJwPBasnA8FqycDwWrJwPBasnA8FqycDwWrJwPBasnA8FqycDwWrJwPBasnA8FqycDwWrJwPBasnA8FqycDwWrJwPBasnA8FqycDwWrJwPBasnA8FqycDwWrJwPBasnA8FqycDwWrJwPBasnA8FqycDwWrJwPBasnA8FqycDwWpofRAbYGtA/wDi/wD/xAAqEAABAgMGBwEBAQEAAAAAAAABABEhMUFRYXGRwfAQIDCBobHx0UDhUP/aAAgBAQABPyH/AKxCcmKJJOS55B0CwCYkIOviL4i+IviL4i+IviL4i+IviL4i+IviL4i+IviL4i+IviL4i+IviL4i+IviL4i+IviL4i+IviL4i+IviL4i+IviIzdqT6w6AAxAIhJAubWEx8hTXOGykA1TxIJzOBHMB8kRIgczXRP4UyAgPXhsFFYAiOYFXDJXDJXDJXDJNZRrKNZS4ZK4ZK4ZK4ZK4ZK4ZK4ZK4ZK4ZK4ZK4ZK4ZK4ZK4ZK4ZK4ZK4ZK4ZK4ZK4ZK4ZK4ZI4gMSjENYL7kBkZfAGJZA26j1g6O1iLxRwFRni2vUZ/PTpe8mUd7qdHXI3n4AD0k+sKnst6ctL+AR4BNp8p602D1CcXovs92FAsQD1HhBsFKYZshoV0pgMj/EIkAlr0/X8ZxLK9jMg/DeresHW0lAGBwYNpNAoIXcuP7yIrKlV03BuUnBknkNQtVkNqaOKIQBBAg0/hCwbIj8OO9W9YOro60FDtcBUrEUT1u7ErSp2OI27l+LTAvFTorA7gciM5pxB/Nl5ze9mpX4XAA5W3g+EHi8klpkwYTtfwoUShOtDMCmA0HEIAQas0PDBEAmsS6QGQcEUZAYhO8uferesHU05CFykhTKGcoStfaF1hk4aYlFvaxEEFiGI5npprD3coecdWDE9AcVQUl7Fy9yj0QcHcSKBkAuHzDHyoDiHzeUD0I4jy71b1g6mtxJwYVpw+z8gNxt+UAcBf+CYQSsPIWYjfFQ3h7KK7ygNxBILiaaWcAW7I3i/lkvO05JsKoaXGGN86vHApfBVl/wCHJMUxQKwIOBmn6DJC8I4BCTL441mi+GunvL72fJvVvWDp6JIFkmpLnFDliHJNUA5YJoMAcCc8ad8bkQhBivYLgEfz80UcA3EmK4oBSVPeJ8R6HwQZypZyg/CIjqcV9GRQ5ryOQIKLrVixd4HBARhgmcp7MnTKWoA2BMseAoWB3FexY9lNrhcR7HGraC8onaKFqTUoxM4h5zZkMMEFTgQSdgdjokWGOCCIv0qld6IxwEEnwHBEwnXGKJyDT1BLicrLFimJkC8vw8Hkm42hOrnsKFRdhx3q3rB09ZKb+5DwDoBAJIACq8oLG5c0paiGISTEk15Q7gaE3rsFcJz7eP8ANoKN6T4sS1G+wDlh3OHAcNgVCL3gZ9yRreVvY3r4mz4kgjGM3iBfG4h5pgqKlN6GCSIMqzqbyUDgAiCCIeUyHdOATYGfc2c7WQOw0OqBS4AvHDeresHS0s0LO6DpFoHpE+U47BKQvezmLZg2Bj6BT3IOTwGLVBLYN6dO2CBygpA3ISZYoGJlyk3UN4iDgnu1F+3AEKnAneAp8fPvyz8RKQuCJ9IGNeojySiY16iPBCnYjIF5RHrk2kDeHcN6t6wdLQOpAckdFLaUXklEih9uruXPfmOpjtijMzyYdv3zMw5hO0fCYzdmif503AJqmBDsj0DygAubC4KEivrjIkQXIcniXALkMQgDwWFgCZApdrjPhcBneB9OG9W9YOlvge9QzXzEpHlkCBBSqJUEUAiVWGfYJgyUAAzWhIaJmS4aBWXESLJgHYRRkwZk97hgY5AFkMAiJCGJc8llycUEOAmiRAC55JmiLQYsf8Ki2oPlU7IBkQWoEYG1CARiaAwAIeiDusGFzs8aNQouHgSzu7XwhIpwd0AlnmB8WDHO5N5bnQAC6x0k6w5xwBR9xpImSnUkNi9DjnBSWY0TWH6hdRGRm4gEHE1Ahs0AUKHZhpJxs7wRw8n2cN6t6wdLTZ6oZoaoxKQfhOQ4FioWsoz+ZEn7kvoKulplZMPYgYCFa/tl91eGjrs0QTmJD8NQmhYoAJIcM4qERCN6p0QW15jgCxzb9nQuSwnHwh+/AGwQuKgtCxUIidepmYjwMB5tjDhwuMe4PscN6t6wdLSTcAO0UHnyANoIggsYEcs4RAIH+NYeDyRGP1R+nNdPvLgPJCc2rMO9M+B52ES2AP06Fm4CsI4mQmV+y3vzzHnB8vrwsVH4nw4N6t6wdPXlMN4Ums2RGCFsFEydncwMkf2TyccgKdlJh2AM+YB4mDYY0c0WoixvyDPjNYezAT7I4vxEOBxMgEfyhyxDEGnKcMQwAmShHHGEiUTzgj4kXrlMTLuq0QNS7hvVvWDp6AxI9FmH7gjKgLJ1oV3sAiYDmJBiDyvPloCYFAvBim2KppSC48C8QmYvZGAmcqo+40kVPK7Qfu06AWpiMZiHa5eShOOcZRQdhxPEGrTagXif1OJA3YAHEiAwABj+Y9xXFFZBDEGnEZOIYACJQAhQQMDzOmmKPNKoEoQ27QViNhLmzjvVvWDp6CQEIIiCKIAgxWF3+0w72IFAmNYNAdPJW1QUjkDEcoeQiQByn3aHcXvgFAi3Vp4UGomXD/a8r+bEuZuEUegOxGAogyKDGbartynhzLm0KiqYXgvbIG4x4SQYCIgCLOvu6OQPygD0hkD8oSfSLoRMCBd09mT4kw2AWk0CZ1EZ2VubTXDk3q3rB1NOJvyC0XiYQsGDNJbJiiZWVgNhZgwiLkY18aPoge7Jo9svSFA1LAy8C25D1Wdxgw/Z7J4BNcdz87MiA9lM9gIjuO6FMtsHdRmWoKx2Rz4QZd7Ox/V4R0BSP7MIPOK6FVzyYWomA9xMnmjyDDF7sKPWRL7TFB3Kx4CKO5ohEWI3HQ3Y4ixRVuwu56AolcembymWPLvVvWDq6ebE7APdVHpxGSrobuoNcsO+15dfrRGJw8gAGAUAFB0RBiBtQ9hSgcUp8C2J+feresHW0r9ihI3iKi5KpIcPzG5HJ0AQQxHQMSERLSC0mQUyYd/0+MVMChMP8m9W9YP4NIMTSgBgMc3Ucv5xuuU3bjws14LUvv1aNq8DNZHPvAqjb+YReEPOCiGX2r3/AJt6t6wfxa1y8q4E7sPK8tQUzf0b1b1g6Aoq4oZqhbE0WxNFsTRbE0WxNFsTRbE0WxNFsTRbE0WxNFsTRbE0WxNFsTRbE0WxNFsTRbE0WxNFsTRbE0WxNFsTRbE0WxNFsTRbE0WxNFsTRbE0WxNFsTRbE0WxNFsTRbE0QBHlhQ85dYf9wL//2gAMAwEAAgADAAAAEAAABAAAAAAAAAAAAAAAAAAAAAAAEAFAAAEBJfd+TnuMssssssstqcQAAAAAFAAAAAgkQ4JDCASggghiigowQAAAAAFAAAAAg4BBABBAOAgnhTDgAgQAAAAAFAAAAAmOAEEOENCAD+OIMAIQQAAAAAFAAAAB0AAAAMAAMCIgBCBAEAQAAAAAFAAAAFVHGFDIJMOGywAMKABQQAAAAAFAAAAAuwAEAAAAEImgBAAAHQQAAAAAFAAAAAvRAEJOABKokzQJGBoQQAAAAAFAAAAAgwAEAIENQwgkkJe4wgQAAAAAFAAAAAgg9CiCU4AgggggggggQAAAAAFAAABjzzz333zzzzzzzzzzzygAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHP/8QAIBEAAgICAwEBAQEAAAAAAAAAAAERMTBRECAhQVBAcf/aAAgBAwEBPxD8Gw8PDwSmhOP9Db4NrYmKT+5Kzl3oSU6/fCbbvJWcTCu/zcu9CVw1dod6WWs4gwkhwTO0rzJWC9eJAnk9lnIrCyxWXeuyVnCcqcLyPh28IyVmIQJ4ThyhfQhPRm0vJWcJx6hadm0lLJ3NCZWQ0Nvg2368tZynFcBI6fDaViVQy38skIJbJbJbJbJbJbJbJbJbJbJbJbJbJbJbJbJbJbHNP43/xAAgEQACAgIDAQEBAQAAAAAAAAABEQAxEDAgIUFRULHw/9oACAECAQE/EPwbTud5I4LAQa1PqDIsfzv/AHyV12yiEvj9dPSgpXXbBIaPLKISOASI28V12wTOkFhwkORMSuu2usPvkfcrrtDWqsvytK67YIR0ihB95D25XXbA+6AGcXEcAHAFK67YuI5AOI4EfMAPsSxXXbgfmEEZBmAAaq6wUXFixYsWLFixYsWLFixYsWLGD8b/xAAqEAEAAQMCBQUAAwEBAQAAAAABEQAhMUFRECBhcfGBkaGx0TBA8MFQ4f/aAAgBAQABPxB/9YOwsIw05cmVZXiZ4HnvM58EJid4rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9rwb9ocj62VuY7SfymeB57gF2Sk52cbFTaLh7EOsVHx6CekpdURvTsewAiySWnbOaIDTpLjnGARvJiiVRQAQ5bWiYSNiioyoiUgvs4tXiVeJV4lXiVS4X0K8UUIwK7AV4tXiVeJV4lXiVeJV4lXiVeJV4lXiVeJV4lXiVeJV4lXiVeJV4lXiVeJV4tRDCTCT7jbapzQkWTFDQLF2iEAGiR/KGeB5/tV93NxERkCNBirO1sl3O+aiV0wLcYENdlPVpITogVoSYc9X3aBgFQlcgmDPV92iANhVfNaU3f/UQPhtSJGaAT0EKJbRRHqJ8ApgAAwDfFSCFDZdIAG7o91+avbfv8XaZtTAJ9pX6Kwv1KXLc5DqL/SAIFQVob0PKQIikLeEXTrapy96UIRMb/wA+QzwPP9rm2nZM119uo+ktqUmFeevuPU6Csu+0qNicHQtQkUFDPCUTDFImSo4tsufWY8PYetAy9syj1sv4nCk4igIoyI4f6MR6ZAIxlH9DIZ4Hn+1yxqRdQMbaMdywC0tKAEsD7XgwA43oUlJS2ZJGkI4bUE6JltWSIYhEtGMaCllWGF1BoS+NBSzOPhWIDJAWN2BBQHCzOtpGM3WBzBtRO0SLgojPXDMb0olrnbHAYoqTGrQsJroMtU4a/hCD/wB3EsjJ/CoErB1r4EP/ABRki7ofdAyD2Z/qZDPA8/2uS4Dh8553yAZVAzUzt1s3ZRoBXSwWD+YUKRcdZ66nDsSESEQiQjqJzHEQdiGUtgarAVJ5dEG2Ej6SjMCKwPUzuwUgLCwEnpAowVG1eytYkSIT7MaN3FhSj10althw7VtPRhNQ/pZDPA8/2uP3e1RdBTvUdhub9hxiuuaB/grUzkgKKBmyEJ6ciMw0R+CkZC3W6dQ8N+zxBIgZEyUEAjERIPshOqdHLKRAmQXNZGmAuoUpicb5zGT0LDQOBBzSw30LN7Vryiug+1CEgp2p3YpqhcKfTSfES0SE96h5+QX23NhA0SmkiDcFa7fsZjBoX+hkM8Dz/a4wUCCkVEGsBZsqYgR6VLKrvSACrYDWgCGFjOL7F91ChgABuqDDUfMho0OxMFQs7UL90pOf/wA4KeiUQ1jfbqr3EKH7j7dQMo0JdQTdG1RhnTOsF7cnVoYecEHaIe1ASCd//vSedZln+jFSBjB29195WAZgnlYZ6AX0Xg/YT0VPeQ9aDcEZ4UYk6OTo8bjLPJByxqlA1Ap9ZEbI7dXVX1HoAEqNYIgBZFiWJRjDU6BSApZjkwSkqFMcpaYqABQyiWM4GCWwWdgtJUt9k6Eu0ZghVvZyDSPlVQJAspwlZgAa03FLpVWYS6fPCdJGGBBIQbIKI2RipDOyphJZ5kXXMjK/oZDPA8/2uPGAuoZm9m9SnPiASpwBq0OtBgo+Ao9Va4aLbdQlTlXV5dUzQeguv0ctAs0RghQgQxrIQFkbKhFBRCRgbgk6iSI8sUMoc/ltk2funsmIVrAW6rCuOpDwXLlazOEL1U+88MEtikYpGmZSXpOG5spjDEkAL3EwCxrjWl8q6u3DuXTVGtMO0AlGEdVTP4VZRoAbSh6hzoimO4c+5E9oa10qoIkP8+QzwPP9rhx8DuKD5aP9K+mfEaAVEy5jbvSn3LNVVVZXlgx0liVifqFdm1hy7oOgGgEAFgAOFrcWkx4Oqb7sbVqpkQkYs6mzqcsFUuEqCbC3SyXCjm4y5k7gdUqdtKQ2E/4tOAifIx7qHrT9TGuJUwdL8J7e1T29qzQD8ST1RkusHVS52N2ztI9woc7XFneR7DUbtSC7owXWO7knhmSZmFL1fXL/AD5DPA8/2uElAph2c6FGhk7MfLU6Q8WGYfcPV82LBYXI2P8Am73I7UpULJkncvVXNimb5ZDsj326pu6PqRo5p8qm2Wvg8pCckGiULIIg2KSKik77h07q3eMxrh07iYpSnzhaRLACosRQBHFNeenj5Z/P5DPA8/2uHOMiHezWIoZ/lIU7HaoAY63qNkOJiwiBOUqAmHRZedVywkoQqD0qGxOuLMEukJo60UCZMQgswRmSLON6s6le6D/tJBcNjlBlAtU/QZ4JMggQmMBla1OKeHABRdGjBmkkxKmAJFr2HprhpkjUvsi+Ae1F8yTMt+sHbpWi1sCWAHJiVnpSAopYkhBcBcmMb0YWUAwKSPcNtkqE2KzWQSQRdVpnG5UhTaLdN9j0rB0Ze1RgqZFlB7T/ANxyQwBBlQSakxGtJ+owyplXqrUeUaUXvNuiX1o5ipZUnIElwBctnZp4t6wyRgSFwRmEs4aaXsqZmJuIRh9mkFLDCTInZKgtGnA0DYCocBgOJvX8J/nyGeB5/tcJ2yHZ76gOiDdQT8DQEgGRGEpRCwiJO4svvVxdKszy5pa8Y3YRM9Qqyllzfe0fVqYNgnoSKtxFkZ1GaDMzERJnqL5tSjKzvOlJUBFyMzirUcCPe381DDBDDElKorIyMrO+aijtoicRQVMEhyxia1JCpOFc+9FeoHtN/iiaQB0tvkVrSBpiG918j05JCwcPcEPfhKUK8IG1KT2ARKILhWgJKk7rlreem434IZf2zIT3PvwVb6x/hev8+QzwPP8Aa4fn6iQPqoxRA0qmzBRCOR5XLhI6jJ9UtOUrvD8LyGSpebg+x+U5pYNa7D4n1GCFxvK+PhOtP7mT6I9FdeiQCE9ziRKkXpPuOcAwA47jfbgTGQdbQo9Pev8APkM8Dz/a40y9V5Yo9YHfUS1BMOT0w9o35sXwdEJX35LsRIBiASuqDZOZisY6kpdoQ760tIO1B7P4Ukh1pR9hD0Z9k6ht4kuO1C8i6CzPQTSECDQoYRN55TzOPlDABqrTgHLypAdQgXUDUM0SPeLOqh6ioFhwYSwOgQHQP58hngef7XGDIhm0kSd7vbFPjU6CIFOBAnROJpHMo0TCI4R5Qiz6UIg2QN4TC0uRQOTdG6hc9m48IpLTsBMGs504yFPVGCVmVeqvLNUsekFum6Y1CCgupJJBYO8InWfLQs0DgwD0ADtx6+CSk9T2b3GyqHV2ePsHUyIjceAwyUSBSUBCB3Z8kyFlwAoUZEcPEJHFyjgAy0vVCchSFzbY7rgB+0hSrAVGWRiQiCayIOpg/oMhngef7XG+FxCFDInUaMSuTaObNA+JQecighCmAgFYQQaNpj4cP+8qaoWWhKRl2+QdSSnVXABZjQkJLtK4tytl97iYTdVVVdKvKC45fHQ3TSZba1IxGYEeLViygSBcqq4KAVyN3stg7dHlfCwYUZkyMEtoaINLTpEl6e4axDbXgKhGE1KgL2SmCxCYdvRFLjv589x9lSbtZ99j91RU7IzOSUIemWs0Uh1aQ1SrBqqFJMpGQkZdxYWEWIlP9DIZ4Hn+1yYtZgwzyI4a5uRhaJsVDDWybJjIhKvFQdsB2OqguD1VR0De96NSGbgknrU4jBJkD7qUok4br5C+8VpWYIvc1HuxRBPUoYQIWmFhaCxapx7mcOji6LG6lJelUPiHqUKIUsSwPfFNyezE9xSEgPiJ934Y76GRaFi2Ox1cuq0QQlEkZctXz0MCCPaoyplV3XmWJfCQbPZ6OTRKlXLTS9EkO530rEcS31IeoVFlxiPuSujZFXxTpAZgI3kFPTu6D0cHkVdnZdCmEL1CtoH9LIZ4Hn+1y5W/RC2i/azKsCGEEUs9ko2Y1DV3HOi1NTU8k8J4A3Rv0NOd7LDUi4DCJKQNYCwH8KQRHAsnrUcQ0IvungI5n9q63Oz93+pkM8Dz/a5sEOoix4bXDRgb6VPJsoB3dgejdqpZHKZBojh/gDrcojeKx1UKGEbhue5OLsVpFGWT/jbB/wCDkM8Dz/a5+EdRk6US1QQn2wnSDpRSmlnG9l+TTp0PmPoYeoUfI+4HyVN/o+KbBZcL3QBVwL1BH/mmKvIXr94fcqyUEEVvHLrJ6/8Ah5DPA8/2qxUVFRUVFRUVekLKF3ShYF2+maTQubNZSf8ANN1oggIOhUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVH82QzwPPJ3LBGYTRa1v8AxkaNGjRo0aNGjRo0aNGjRo0aNGjRo0aNGjRo0aNGjRo0d5pekQqCCsH8pngf/aM8H//Z",
+"base-angles":"data:image/jpeg;base64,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",
+"proof-need":"data:image/jpeg;base64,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",
+"diag-guess":"data:image/jpeg;base64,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",
+"your-turn":"data:image/jpeg;base64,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",
+"resolve":"data:image/jpeg;base64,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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "Trapezoids": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'A trapezoid has exactly one pair of parallel sides, its bases; the other two sides are its legs. When the legs are equal the trapezoid is isosceles, and then, like a rectangle, its base angles are equal (Isosceles Trapezoid Angles Theorem) and its diagonals are equal (Isosceles Trapezoid Diagonals Theorem). A trapezoid’s diagonals never bisect each other, because a trapezoid is never a parallelogram.',
+      time: 'About 15–17 minutes in teaching mode, with a minute for each prediction. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'The puzzle', beats: ['puzzle', 'remove-top', 'hook-guess', 'resolve', 'resolve-why'],
+        how: 'Joining the midpoints of an equilateral triangle’s sides cuts it into four identical triangles; without the top one, the other three make a trapezoid. The class guesses what shape four identical pieces of it could be; the pick is held until the end, when the trapezoid is cut into four half-size copies of itself.' },
+      { name: 'Bases and legs', beats: ['bases', 'legs'],
+        how: 'The two parallel sides are the bases (gold arrowheads, labeled “base”), the other two the legs (labeled “leg”). Nothing in the definition makes the legs equal; when they are, the trapezoid gets a name of its own.' },
+      { name: 'Isosceles trapezoid and base angles', beats: ['isosceles', 'base-angles'],
+        how: 'The puzzle’s legs are each half a side of the big triangle, so they are equal: a trapezoid with equal legs is isosceles, like an isosceles triangle. The two angles at the ends of a base are its base angles.' },
+      { name: 'Isosceles Trapezoid Angles Theorem', beats: ['base-guess', 'base-drag', 'proof-need', 'proof-idea', 'proof-ce', 'proof-pgram', 'proof-iso', 'proof-corr', 'proof-top', 'proof-top-eq', 'angles-thm'],
+        how: 'Predict, then reshape the trapezoid (its legs stay equal) while a readout shows both pairs of base angles staying equal. The proof is discovered: the Isosceles Triangle Theorem gives equal angles, but only two angles in one triangle, and ∠A and ∠B are not in one; sliding the leg DA over, parallel to itself, keeps its angle and stops at C, giving CE ∥ DA. AECD is a parallelogram, so CE = DA = CB; in the isosceles △CEB, ∡CEB = ∡B; and ∡CEB = ∡A as corresponding angles. The top angles are supplements of equal angles.' },
+      { name: 'Isosceles Trapezoid Diagonals Theorem', beats: ['diag-guess', 'diag-need', 'diag-proof', 'diag-thm'],
+        how: 'Predict, then watch the diagonals stay equal while the trapezoid changes shape. As for the rectangle, the diagonals are sides of the overlapping triangles △DAB and △CBA, congruent by S.A.S. (equal legs, equal base angles, shared base).' },
+      { name: 'Trapezoids are never parallelograms', beats: ['family-guess', 'bisect-guess'],
+        how: 'Right after the definitions, the class places trapezoids in the diagram of families: inside the quadrilaterals but outside the parallelograms, since a trapezoid has exactly one parallel pair; the isosceles trapezoids sit inside them. Later, that fact answers the diagonals question: if a trapezoid’s diagonals bisected each other, the Diagonals Test would make it a parallelogram. The trapezoid then changes shape (not isosceles) while a readout of the four pieces of the diagonals shows they never pair up.' },
+      { name: 'Finding parallel sides and angles with numbers', beats: ['your-turn', 'your-turn-solve', 'your-turn-x', 'your-turn-angles', 'your-turn-why'],
+        how: 'In BEST the angles along a leg add to 180°, which gives x = 18; setting opposite angles equal (x = 25) borrows a parallelogram property a trapezoid does not have.' },
+    ],
+    examples: [
+      { name: 'The triangle-and-trapezoid puzzle', beats: ['puzzle', 'remove-top', 'hook-guess', 'isosceles', 'resolve', 'resolve-why'],
+        onScreen: 'An equilateral triangle of side 8 cut at its midpoints into four triangles of side 4; without the top one, a trapezoid with bases 8 and 4, legs 4 and base angles 60° and 120°.',
+        predict: 'What shape four identical pieces of the trapezoid could be: a triangle, a smaller trapezoid or a rhombus.',
+        reveal: 'Four smaller trapezoids (bases 4 and 2, legs 2), each a half-size copy of the whole: one upright, one upside down, one along each leg.' },
+      { name: 'Isosceles trapezoid ABCD', beats: ['base-angles', 'base-guess', 'base-drag', 'proof-idea', 'proof-ce', 'proof-pgram', 'proof-iso', 'proof-corr', 'proof-top', 'proof-top-eq', 'diag-guess', 'diag-proof', 'diag-thm', 'bisect-guess'],
+        onScreen: 'A (−3.2, −1.6), B (3.2, −1.6), C (1.8, 1.6), D (−1.8, 1.6): legs 3.49, ∡A = ∡B ≈ 66°, ∡D = ∡C ≈ 114°, AC = DB = 5.9; E (0.4, −1.6) on AB with CE ∥ DA. D can be dragged; C follows as its mirror image.',
+        predict: 'How ∠A and ∠B compare; how the diagonals compare; whether the diagonals bisect each other.',
+        reveal: 'The base angles are equal in pairs; the diagonals are equal; they never bisect each other.' },
+      { name: 'Trapezoid BEST (your turn)', beats: ['your-turn', 'your-turn-solve', 'your-turn-x', 'your-turn-angles', 'your-turn-why'],
+        onScreen: 'Bases TS and BE; ∡B = 5(x − 4)°, ∡E = 4(x + 13)°, ∡S = 7(x − 10)°.',
+        predict: 'x: 18, 25 or 72.',
+        reveal: 'x = 18 (∡E + ∡S = 180°, so 4x + 52 + 7x − 70 = 180, 11x − 18 = 180, 11x = 198): ∡B = 70°, ∡E = 124°, ∡S = 56°, ∡T = 110°. 25 sets the opposite angles ∠B and ∠S equal; 72 sets the base angles ∠B and ∠E equal and makes each 340°.' },
+    ],
+    mistakes: [
+      { wrong: 'Calling the top and bottom sides “bases” when the parallel ones are tilted.', say: 'The bases are the parallel sides, wherever they sit on the page. Look for the arrowheads, not for the top and bottom.' },
+      { wrong: 'Treating every trapezoid as isosceles.', say: 'Only equal legs make it isosceles; nothing in the definition of a trapezoid makes them equal. In BEST, x = 72 comes from assuming ∡B = ∡E, and gives impossible 340° angles.' },
+      { wrong: 'Setting opposite angles of a trapezoid equal (x = 25 in BEST).', say: 'Equal opposite angles are a parallelogram property, and a trapezoid is never a parallelogram, so the rule does not apply. Only the two angles along a leg are tied: they add to 180°.' },
+      { wrong: 'Pairing the wrong angles as supplementary.', say: 'The two angles along a leg add to 180°, because the leg crosses the two parallel bases. The two angles along a base do not, in general.' },
+      { wrong: 'Thinking equal diagonals make a rectangle.', say: 'An isosceles trapezoid has equal diagonals too, and it is not a parallelogram at all.' },
+      { wrong: 'Thinking the reshaping proves the theorems.', say: 'The readout shows only the shapes tried; the proofs cover every isosceles trapezoid at once.' },
+    ],
+    screens: {
+      'puzzle': 'An equilateral triangle draws on, then the three segments joining the midpoints of its sides; each of the four small triangles flashes in turn.',
+      'remove-top': 'The top small triangle lifts away and fades; the three left behind (two gray inner cuts) form a trapezoid, whose outline flashes as the camera closes in.',
+      'hook-guess': 'Three answer boxes, each with a small white sketch (above it; beside it on a phone): A triangle, A smaller trapezoid, A rhombus. After the pick, a light runs around the trapezoid: the pick is saved.',
+      'bases': 'The boxes and the inner cuts fade. The bottom and top sides flash gold, get single gold arrowheads, and gold “base” labels.',
+      'legs': 'The two slanted sides flash pink and get pink “leg” labels.',
+      'isosceles': 'The puzzle trapezoid returns with the missing top triangle dashed in gray; its legs flash pink and get matching pink double ticks; each leg and the dashed piece above it flash together: half of a side of the big triangle.',
+      'base-angles': 'The diagram fades. A new isosceles trapezoid ABCD draws on, with pink double ticks on its equal legs and gold arrowheads on its bases AB and DC (they stay through the proofs); its corners are named; gray arcs at A and B as AB flashes gold, then at D and C as DC flashes.',
+      'base-guess': 'Gray arcs with “?” at A and B; three answer boxes: ∡A = ∡B, ∡A > ∡B, It depends on the trapezoid. After the pick, the blue frame on ∡A = ∡B and the arcs at A and B turn teal.',
+      'base-drag': 'Lavender double arcs at D and C; a white handle at D; a readout: ∡A, ∡B (teal), ∡D, ∡C (lavender), whole degrees, and “D moved: 0.0 of 1.0”. C moves as D’s mirror image.',
+      'proof-need': 'The trapezoid slides back to its start; in gray at the top, “∡A = ∡B ?”; the arcs at A and B flash, then AB.',
+      'proof-idea': 'A gray dashed copy of leg DA appears with a teal arc at its foot; it slides partway to the right along AB, its arc unchanged, and stops with a gray “?” at its top.',
+      'proof-ce': 'The copy slides on until its top reaches C; it becomes the white segment CE, with E named on AB; the teal arc now marks ∠CEB.',
+      'proof-pgram': 'AECD tints white; AE and DC flash gold and the bases’ gold arrowheads pulse; pink double arrowheads on DA and CE; pink double ticks on CE match DA’s; “CE = DA” at the top.',
+      'proof-iso': 'The tint moves to △CEB. “DA = CB” writes while the leg ticks pulse; the CB from it flies up into the first row: “CE = CB”. Then “∡CEB = ∡B” as the teal arcs at E and B flash.',
+      'proof-corr': 'Gray dashed lines along DA, CE and AB; the arcs at E and A flash together. “∡CEB = ∡A” writes, and its ∡A flies down into the second row in place of ∡CEB: “∡A = ∡B”.',
+      'proof-top': 'CE, E and the dashed lines fade. Each leg flashes with the arcs at its ends; rows “∡D + ∡A = 180°” and “∡C + ∡B = 180°”.',
+      'proof-top-eq': 'The first row becomes “∡D = ∡C” as the lavender arcs flash.',
+      'angles-thm': 'The rows fade; all four arcs flash; the Isosceles Trapezoid Angles Theorem card at the top.',
+      'diag-guess': 'The card goes; diagonal AC (violet) and DB (white) draw. Three answer boxes: AC = DB, AC is longer, It depends on the trapezoid. After the pick, a readout of AC and DB; the trapezoid changes shape twice and back while they stay equal.',
+      'diag-need': 'The boxes and readout fade; in gray at the top, “DB = AC ?”; both diagonals flash.',
+      'diag-proof': '△DAB tints white and △CBA violet, overlapping; the legs, the base-angle arcs and AB flash in turn; rows “DA = CB, ∡DAB = ∡CBA, AB = AB” (three rows on a phone) and “△DAB ≅ △CBA”.',
+      'diag-thm': 'The tints fade; DB and CA flash and “DB = CA” writes; then the Isosceles Trapezoid Diagonals Theorem card.',
+      'bisect-guess': 'A white dot named X where the diagonals cross; the lower pieces flash, then the upper ones. Three answer boxes: Yes, No, Only in some trapezoids. After the pick, the blue frame on No; the leg ticks and angle arcs fade, a readout shows AX, XC, BX, XD, and the trapezoid changes shape twice (bases kept parallel, legs unequal) and back: the pieces never pair up. Then the Diagonals Test card at the top, flashing.',
+      'family-guess': 'The puzzle figure fades. The diagram of families draws (quadrilaterals, parallelograms, rectangles, rhombuses, squares); a small trapezoid with a “?” waits outside it (above it on a phone). After the pick, the region outside the parallelograms shades blue, the Trapezoids circle and the Isosceles circle inside it draw, and the small trapezoid flies in.',
+      'your-turn': 'Trapezoid BEST draws with gold arrowheads on BE and TS and white arcs labeled 5(x − 4)°, 4(x + 13)° and 7(x − 10)° (on a phone the arcs stay bare and a key above the figure reads ∡B = 5(x − 4)°, ∡E = 4(x + 13)°, ∡S = 7(x − 10)°). Three answer boxes: 18, 25, 72. After the pick, the blue frame on 18 (a check, or a cross on a wrong pick); the leg ES and its two arcs flash.',
+      'your-turn-solve': '“∡E + ∡S = 180” writes at the top (under the key, on a phone); the two expressions fly in from the figure (from the key) in place of ∡E and ∡S. On a laptop the corner expressions then fade (they are in the equation now; the phone’s key stays) and the figure shrinks to make room; “4x + 52 + 7x − 70 = 180” and “11x − 18 = 180” write below.',
+      'your-turn-x': 'In the last row the −18 fades and 198 takes the place of 180: “11x = 198”; then “x = 18” writes below it.',
+      'your-turn-angles': 'The working (and the key, on a phone) fades except “x = 18”. “∡B = 5(x − 4)°” writes above it and the 18 flies in from “x = 18” in place of x: “∡B = 5(18 − 4)° = 70°”. The labels become 70°, 124°, 56°; the leg TB flashes and ∠T gets its arc and 110°.',
+      'your-turn-why': 'Gray dashed lines extend the legs beyond their corners (leaving a gap by each corner’s name): they are not parallel. The arcs at B and S pulse; “∡B = 70° ≠ 56° = ∡S”.',
+      'resolve': 'The puzzle trapezoid returns above the three boxes with the learner’s pick, locked; the blue frame on A smaller trapezoid (a check by a right pick). The four pieces slide in one by one and fit: gold (upright, middle), pink (upside down, top), teal and lavender (along the legs).',
+      'resolve-why': 'The boxes fade. A gold copy of the middle piece doubles in size and lands exactly on the whole trapezoid, then shrinks back. Teal arcs labeled 60° at the long base of the whole and of the middle piece, lavender arcs at the short base, with 120° labels just outside the figure, above and outward from D and C.',
+      'takeaway': 'Five items write on, each beside a small marked trapezoid: gold arrowheads on the bases, pink ticks on equal legs, teal and lavender base-angle arcs, equal diagonals, and diagonals with a dot where they cross.',
+      'teaser': 'A floor and a wall draw on; a person stands facing the wall, a mirror hangs on it, and a dashed reflection appears behind it.',
+    },
+    background: [
+      'The opening of this lesson is missing from our source copy, so the definitions of bases, legs and isosceles trapezoid are rebuilt from how the theorems and problems use them (“the bases” are the parallel sides; “the legs of an isosceles trapezoid are equal”), and the lesson opens with its own closing puzzle. That puzzle appears in Boris Kordemsky’s well-known collection of Russian puzzles (an English edition was edited by Martin Gardner). A shape that can be cut into smaller copies of itself is called a rep-tile. The lesson does not prove that no cut into four triangles or rhombuses exists, and nothing on screen claims it.',
+      'Proof order: the Isosceles Trapezoid Angles Theorem uses the Parallel Postulate (to draw CE ∥ DA), the Parallelogram Sides Property, the Isosceles Triangle Theorem, the Corresponding Angles Property, the Same-Side Interior Angles Property and the Supplement Theorem. The Isosceles Trapezoid Diagonals Theorem uses the Angles Theorem and S.A.S.',
+      'Follow-ups with answers. In isosceles trapezoid FINE with bases FI and EN: FI ∥ EN because bases are the parallel sides; FE = IN because the legs of an isosceles trapezoid are equal; ∡F = ∡I by the Isosceles Trapezoid Angles Theorem; ∠I and ∠N are supplementary because they are same-side interior angles between the parallel bases. In isosceles trapezoid PRIZ with diagonals PI and ZR: PI = ZR must be true (Diagonals Theorem); the two pairs of overlapping triangles across the bases must be congruent; the diagonals may be perpendicular; that they bisect each other appears false (it never happens).',
+      'True or false, with reasons: equal base angles in every trapezoid (false: only in an isosceles one); three equal sides (possible: half of a regular hexagon, as in the puzzle); four equal angles (impossible: that would be a rectangle, a parallelogram); three right angles (impossible: the fourth angle would be 90° too); diagonals that bisect each other in a trapezoid (impossible, as in the bisect question).',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

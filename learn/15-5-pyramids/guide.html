@@ -1,0 +1,1335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bcHJwn7a2APECNuDvfByZsAaaLsLdBL9W2EFG+kteOg=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-ZcCf14Lu/cnK67O3eTAltNSYr4+DLpmW/EjBOS8UYfw=' 'sha256-Vw2oDJq/aM8xLC/Kr8UF9Dc6h9xbIaIeRmZE1/VRIww=' 'sha256-dXY/4PwASeRNouaPEjj2jmG3nDWxghhWHLkb/HdKrro=' 'sha256-1fy2Gk4+nfTiZD/5cMHycfUmGh7O7+O0LSGEOJ/4YbA=' 'sha256-iNz8+nct8C43p8RdHVgapVbDhmLUOAfA6F0gzCn4KzM='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: Pyramids</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"We must give no small share of the credit to Democritus, who was the first to make the assertion with regard to the said figure, though without proof.","who":"Archimedes (c. 287–212 BC)","source":"The Method (letter to Eratosthenes), c. 250 BC (trans. T. L. Heath, 1912)","attributed":false,"ask":"The claim was that a pyramid is one third of the prism with the same base and height. Why is a third surprising?","answer":"Many expect half, since the pyramid tapers to a point. Three pyramids of equal volume, one with the prism’s base and height, exactly fill it."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script src="../../core/shared/859e6d789bc8ceea.js"></script>
+<script>/* src/figures.js */
+// Figures for "Pyramids": the colors, the worlds (3D coordinates, z up, x right, y away from the viewer at yaw 0) and the
+// lesson's own numbers: the stand-in for the Great Pyramid and its box, the three pyramids on different bases, plane A with the
+// pentagon R and the point P, the leaning pyramid whose altitude lands outside its base, the regular pentagonal pyramid, the
+// prism JKL-PMN cut into three pyramids, the square pyramid that leans at a fixed height, the cube of edge 6 made of six
+// pyramids, and the pyramids of the teaser. Pure numbers are also exported for Node (module.exports) so the tests can pin them.
+(function (root) {
+  const K = {
+    text: '#FFFFFF', muted: '#888888', light: '#BBBBBB',
+    pink: '#EE8FC6',   // volume: V, filled solids, the three pieces of the prism
+    teal: '#5CD0B3',   // a base, its area B, R, every cross section
+    gold: '#F0AC5F',   // the altitude and its length h (PO)
+    peri: '#8C93F5',   // the lateral faces and the lateral area (called violet in words)
+    guess: '#FFFF00', truth: '#58C4DD',
+  };
+  const RAD = Math.PI / 180;
+  const round = (x, dp = 2) => Math.round(x * 10 ** dp) / 10 ** dp;
+  // a regular n-gon of circumradius r in a horizontal plane (first corner at heading rot), as CH15.ngon draws it
+  const ngon = (n, r, rot = 90, c = [0, 0, 0]) => [...Array(n).keys()].map((i) => {
+    const a = (rot + 360 * i / n) * RAD;
+    return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a), c[2]];
+  });
+  const ngonArea = (n, r) => (n / 2) * r * r * Math.sin(2 * Math.PI / n);
+  const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+  // the volume of the pyramid with corners a, b, c, d (a triangular pyramid): a sixth of the box product
+  const tetVol = (a, b, c, d) => {
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], w = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+    return Math.abs(u[0] * (v[1] * w[2] - v[2] * w[1]) - u[1] * (v[0] * w[2] - v[2] * w[0]) + u[2] * (v[0] * w[1] - v[1] * w[0])) / 6;
+  };
+  const sq = (s, z = 0) => [[-s / 2, -s / 2, z], [s / 2, -s / 2, z], [s / 2, s / 2, z], [-s / 2, s / 2, z]];
+
+  // ---------------------------------------------------------------- the Great Pyramid (a stand-in) and a box around it
+  // a square base 6 on a side and a vertex 3.8 above its center: about the real proportions (some 756 feet on a side, 481 tall)
+  const GREAT = { side: 6, h: 3.8, rock: 91000000 };
+  GREAT.base = sq(GREAT.side);
+  GREAT.apex = [0, 0, GREAT.h];
+  GREAT.box = { corner: [-3, -3, 0], dims: [6, 6, GREAT.h] };
+  GREAT.notes = ['over 4,000 years old', 'as tall as a 40-story building', 'covers over 13 acres', 'over 2 million stone blocks', '2 to 150 tons each'];
+
+  // ---------------------------------------------------------------- pyramids on three kinds of base, all 2.6 high
+  const SHAPES = {
+    h: 2.6,
+    list: [
+      { n: 3, r: 1.4, rot: 90, c: [-4, 0, 0], word: 'triangle' },
+      { n: 4, r: 1.556, rot: 45, c: [0, 0, 0], word: 'square' },
+      { n: 5, r: 1.4, rot: 90, c: [4, 0, 0], word: 'pentagon' },
+    ],
+  };
+
+  // ---------------------------------------------------------------- the recipe: plane A, the pentagon R, the point P
+  // seen from yaw -5 and pitch 32, P leaning toward the viewer: the five lateral edges fan out on screen about 18 degrees apart
+  // or more, none lines up with the altitude, and the edge to the back corner is long enough to carry its number; on a phone the
+  // plane's patch hugs R, so the pyramid fills the stage's width
+  const REC = { R: ngon(5, 1.8, 90), P: [0.4, -0.8, 3.2], view: { yaw: -5, pitch: 32 }, patch: { a: [-2.7, 2.7], b: [-2.4, 2.4] },
+    patchN: { a: [-1.9, 1.9], b: [-1.8, 2.05] } };
+  REC.foot = [REC.P[0], REC.P[1], 0];
+  REC.h = REC.P[2];
+  // a pyramid on a pentagon: 5 edges around the base and 5 up to P; 5 + 1 vertices; 5 + 1 faces
+  const count = (n) => ({ edges: 2 * n, vertices: n + 1, faces: n + 1, lateral: n });
+  // the edges in the order the lesson counts them: around the base, then up to P (vertex 5)
+  const EDGES5 = [...[0, 1, 2, 3, 4].map((i) => [i, (i + 1) % 5]), ...[0, 1, 2, 3, 4].map((i) => [i, 5])];
+
+  // ---------------------------------------------------------------- a pyramid that leans far: its altitude lands outside the base
+  const OBL = { base: sq(3), P: [3, 0, 3], patch: { a: [-2.4, 4.4], b: [-2.4, 2.4] } };
+  OBL.foot = [OBL.P[0], OBL.P[1], 0];
+
+  // ---------------------------------------------------------------- a regular pentagonal pyramid, its altitude to the center O
+  // turned so that at yaw -30 no corner, front or back, sits straight below or above O: no lateral edge hides the altitude PO
+  const REG = { R: ngon(5, 1.8, 66), P: [0, 0, 3.4], O: [0, 0, 0] };
+  REG.edges = REG.R.map((p) => dist(p, REG.P));                 // all five the same, about 3.85
+
+  // ---------------------------------------------------------------- the prism JKL-PMN and its three pyramids
+  // P stands straight above J, so JP is the altitude of pyramid P-JKL; sliding JKL up along JP gives the prism, K going to M and
+  // L to N. The pieces, each named vertex first: P-JKL (the original), P-KLM and L-PMN.
+  const DIS = { J: [0, 0, 0], K: [3.2, 0, 0], L: [1.2, 2.4, 0], P: [0, 0, 3] };
+  DIS.M = [DIS.K[0], DIS.K[1], 3];
+  DIS.N = [DIS.L[0], DIS.L[1], 3];
+  DIS.h = 3;
+  DIS.B = round(Math.abs((DIS.K[0] - DIS.J[0]) * (DIS.L[1] - DIS.J[1]) - (DIS.L[0] - DIS.J[0]) * (DIS.K[1] - DIS.J[1])) / 2, 4);   // 3.84
+  DIS.prismV = round(DIS.B * DIS.h, 4);                                                                                           // 11.52
+  DIS.pieces = [
+    { id: 'PJKL', base: ['J', 'K', 'L'], apex: 'P', tex: 'P\\text{-}JKL', off: [-1.4, -0.8, 0], opacity: 0.15 },
+    { id: 'PKLM', base: ['K', 'L', 'M'], apex: 'P', tex: 'P\\text{-}KLM', off: [0, 0, 0], opacity: 0.3 },
+    { id: 'LPMN', base: ['P', 'M', 'N'], apex: 'L', tex: 'L\\text{-}PMN', off: [1.4, 0.8, 0.8], opacity: 0.45 },
+  ];
+  DIS.pieceVols = DIS.pieces.map((pc) => round(tetVol(...pc.base.map((k) => DIS[k]), DIS[pc.apex]), 4));   // 3.84 each
+
+  // ---------------------------------------------------------------- the square pyramid that leans at a fixed height
+  const LEAN = { side: 3, h: 4, cut: 2, disk: 2.5, need: 2, spots: { center: [0, 0], far: [2, 1] } };
+  LEAN.base = sq(LEAN.side);
+  LEAN.B = LEAN.side * LEAN.side;                     // 9
+  LEAN.V = LEAN.B * LEAN.h / 3;                       // 12
+  LEAN.cross = (LEAN.side * (1 - LEAN.cut / LEAN.h)) ** 2;   // 2.25: a square of side 1.5 at half height, wherever P is
+  LEAN.patch = { x: [-2.8, 2.8], y: [-2.8, 2.8] };
+
+  // ---------------------------------------------------------------- your turn: a cube of edge 6 made of six pyramids
+  const YT = { e: 6 };
+  YT.c = [YT.e / 2, YT.e / 2, YT.e / 2];
+  YT.cube = YT.e ** 3;                                // 216
+  YT.B = YT.e ** 2;                                   // 36
+  YT.h = YT.e / 2;                                    // 3: the vertices meet at the center, halfway up
+  YT.V = YT.B * YT.h / 3;                             // 36
+  YT.wrong = YT.B * YT.e / 3;                         // 72: the cube's edge taken as the height
+  YT.share = YT.cube / 6;                             // 36
+  YT.bottom = [[0, 0, 0], [YT.e, 0, 0], [YT.e, YT.e, 0], [0, YT.e, 0]];
+  YT.top = YT.bottom.map((p) => [p[0], p[1], YT.e]);
+
+  // ---------------------------------------------------------------- the teaser: more and more sides, then a cone
+  const TEASE = { sides: [4, 8, 16, 48], r: 2, h: 2.8 };
+
+  const FIG = { K, RAD, round, ngon, ngonArea, dist, tetVol, count, EDGES5, GREAT, SHAPES, REC, OBL, REG, DIS, LEAN, YT, TEASE };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = FIG; return; }
+  root.FIG = FIG;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* src/lesson.js */
+// "Pyramids": the opening quote, then the beats, written for someone meeting pyramids for the first time: every object is
+// on screen before it is named or asked about, one idea per beat, a reason after each reveal. Every beat carries its own
+// guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later beats reuse; the first real
+// beat (pyramid) resets it, so replaying the beats up to any step always rebuilds the same picture.
+// Colors by quantity: teal a base, its area B, R and every cross section; gold the altitude and its length h; violet the
+// lateral faces and the lateral area; pink the volume V. Edges, points and lengths white; planes and hidden edges gray. The
+// learner's guess yellow, the truth blue; green and red only mean right and wrong.
+(function (root) {
+  const { Text, FadeIn, FadeOut, LaggedStart, AnimGroup } = E;
+  const FIG = root.FIG, K = FIG.K, v3 = CH15.v3;
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const ins = (...is) => is.reduce((a, b) => E.mergeInsets(a, b || {}), {});
+  const T = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: 16, color: K.text, z: 30 }, o));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const centerX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
+  const pad = (ctx) => (ctx.narrow ? 10 : 20);
+  const cam = (ctx, box, extra, runTime = 1) => ctx.frame(box, { insets: extra, pad: pad(ctx), runTime });
+  const camNow = (ctx, box, extra) => ctx.frameNow(box, { insets: extra, pad: pad(ctx) });
+  const hasKid = (m) => m && m.scene;
+  const fadeOf = (mobs, runTime = 0.5) => { const list = [...new Set([mobs].flat(Infinity).filter(hasKid))]; return list.length ? FadeOut(list, { runTime }) : E.Wait(0.01); };
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+    if (S.sp) { S.sp.destroy(); S.sp = null; }
+    S.eq = null; S.opts = null; S.card = null;
+  }
+  const newSpace = (ctx, o = {}) => { if (S.sp) S.sp.destroy(); S.sp = CH15.space(ctx.scene, o); return S.sp; };
+  const P3 = (p) => (typeof p === 'function' ? p() : p);
+  // the box of some 3D points as the space's view projects them
+  const boxOf = (sp, pts, p = 0.5) => {
+    const v = sp.view();
+    const q = pts.map((x) => v.project(P3(x)));
+    return [Math.min(...q.map((a) => a[0])) - p, Math.min(...q.map((a) => a[1])) - p, Math.max(...q.map((a) => a[0])) + p, Math.max(...q.map((a) => a[1])) + p];
+  };
+  const boxPts = (c, d) => [0, 1].flatMap((i) => [0, 1].flatMap((j) => [0, 1].map((k) => [c[0] + i * d[0], c[1] + j * d[1], c[2] + k * d[2]])));
+  const col = (c, s) => `\\textcolor{${c}}{${s}}`;
+  const cV = col(K.pink, 'V'), cB = col(K.teal, 'B'), cH = col(K.gold, 'h');
+  const THIRD = `${cV} = \\tfrac13 ${cB} ${cH}`;
+  // the card's name does not wrap: where it would stick out of a narrow card, it leads the text instead
+  const cardOf = (ctx, name, text, o = {}) => {
+    const u = ctx.uiScale, width = ctx.narrow ? 360 : 560;
+    const w = Math.min(width * u, ctx.size.w - ctx.insets.left - ctx.insets.right - 16 * u);
+    if (W.measure(name, { size: 15 * u }).w > w - 36 * u) { text = `${name}. ${text}`; name = ''; }
+    return CH10.card(ctx.scene, { name, text }, Object.assign({ place: 'bottom', width }, o));
+  };
+  const eqsOf = (ctx, o = {}) => CH10.eqs(ctx.scene, Object.assign({ size: ctx.narrow ? 18 : 23, gap: ctx.narrow ? 6 : 10, width: 300, maxNarrow: 3 }, o));
+  // a gray counter just above the caption band, and lines at the top of the stage
+  const counterAt = (ctx) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 14 * ctx.uiScale];
+  const counterIns = (ctx) => ({ bottom: Math.round(30 * ctx.uiScale) });
+  const topAt = (ctx, k = 0) => [centerX(ctx), ctx.insets.top + (16 + 24 * k) * ctx.uiScale];
+  const topIns = (ctx, rows = 1) => ({ top: Math.round((8 + 24 * rows) * ctx.uiScale) });
+  // one press does it all: leaving an explore moves straight on to the next beat
+  async function moveOn(ctx) {
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+  const sayNow = (ctx, l, t) => { try { ctx.say(l, t); } catch (e) { /* moved on */ } };
+  // an instant step inside a Succession (it also runs when the Anim is only finished, in a replay)
+  const now = (fn) => new E.Anim({ runTime: 0.01 }, { begin: fn });
+  // a value that eases from its current number to `to` (S[key]), redrawing as it goes
+  const ease = (ctx, key, to, runTime = 1) => {
+    let a0 = null;
+    const an = new E.Anim({ runTime }, {
+      begin: () => { a0 = S[key]; },
+      update: (t) => { S[key] = a0 + (to - a0) * t; ctx.scene.requestRender(); },
+      finish: () => { S[key] = to; ctx.scene.requestRender(); },
+    });
+    an.scene = ctx.scene;
+    return an;
+  };
+  // a gray line at the top of the stage, its font made smaller until it fits the stage's width
+  const noteAt = (ctx, s, k = 0) => {
+    const u = ctx.uiScale, room = ctx.size.w - 16 * u;
+    let size = ctx.narrow ? 12 : 14;
+    while (size > 9 && W.measure(s, { size: size * u }).w > room) size -= 0.5;
+    return T(s, topAt(ctx, k), { size, color: K.muted });
+  };
+  const standIn = (ctx) => noteAt(ctx, ctx.narrow ? 'Standing in for a photo of the Great Pyramid' : 'A drawing standing in for a photograph of the Great Pyramid, Egypt');
+  const num = (v) => CH10.num(v, { dp: 2 });
+  // a dark halo around a label's text, so an edge or a fill behind it does not cross it
+  const halo = (lab) => {
+    const L = lab.label, set = (el) => { el.style.textShadow = '0 0 5px #000, 0 0 3px #000, 0 0 1px #000'; return el; };
+    if (L.el) set(L.el);
+    const make = L.createEl.bind(L);
+    L.createEl = () => set(make());
+    return lab;
+  };
+  // short tick marks across a segment's middle, as equal-length marks (horizontal, across the segment's own direction)
+  const tick = (sp, a, b, o = {}) => {
+    const m = v3.mid(a, b), d = v3.sub(b, a);
+    let c = v3.cross(d, [0, 0, 1]);
+    if (v3.len(c) < 1e-9) c = [1, 0, 0];
+    c = v3.scale(v3.norm(c), o.len || 0.16);
+    return sp.seg(v3.sub(m, c), v3.add(m, c), { color: o.color || K.text, width: 2 });
+  };
+
+  // the edges lit one by one, each numbered in gray with a dark halo. Each number takes the spot, along its edge and on either
+  // side of it, that stays farthest from every edge on screen, from the corners and the name P beside the last point, and from
+  // the numbers already placed; a spot over the base (where its back edges show through) counts as more crowded.
+  // `off` is how far (in world units) a number's middle sits from its edge: its gap and half its size, from the camera's scale
+  const countEdges = (sp, pts, order, runTime = 3, off = 0.3) => {
+    const each = runTime / order.length, v = sp.view(), q = pts.map((p) => v.project(p));
+    const base = q.slice(0, -1), top = q[q.length - 1];
+    const inBase = (c) => {
+      let inside = false;
+      for (let i = 0, j = base.length - 1; i < base.length; j = i++) {
+        const a = base[i], b = base[j];
+        if ((a[1] > c[1]) !== (b[1] > c[1]) && c[0] < ((b[0] - a[0]) * (c[1] - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
+      }
+      return inside;
+    };
+    const marks = [...q, [top[0] + 0.35, top[1]]];
+    const segDist = (c, a, b) => {
+      const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy;
+      const t = L < 1e-12 ? 0 : Math.max(0, Math.min(1, ((c[0] - a[0]) * dx + (c[1] - a[1]) * dy) / L));
+      return Math.hypot(c[0] - a[0] - t * dx, c[1] - a[1] - t * dy);
+    };
+    const placed = [];
+    const items = order.map(([i, j], n) => {
+      const a = q[i], b = q[j], len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nrm = [-(b[1] - a[1]) / len, (b[0] - a[0]) / len];
+      let best = null;
+      // a lateral edge's number stays off the crowded end at P
+      for (const t of (j === pts.length - 1 ? [0.45, 0.3, 0.6, 0.2] : [0.5, 0.35, 0.65, 0.22, 0.78])) for (const sg of [1, -1]) {
+        const m = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], c = [m[0] + sg * nrm[0] * off, m[1] + sg * nrm[1] * off];
+        const score = Math.min(...order.map(([x, y]) => segDist(c, q[x], q[y])), ...marks.map((pp) => Math.hypot(c[0] - pp[0], c[1] - pp[1]) * 0.7),
+          ...placed.map((pp) => Math.hypot(c[0] - pp[0], c[1] - pp[1]) * 0.6)) * (inBase(c) ? 0.6 : 1);
+        if (!best || score > best.score + 1e-9) best = { score, t, c, dir: Math.atan2(sg * nrm[1], sg * nrm[0]) / FIG.RAD };
+      }
+      placed.push(best.c);
+      const at = v3.lerp(pts[i], pts[j], best.t);
+      return { lit: sp.seg(pts[i], pts[j], { color: K.text, width: 3.5 }), lab: halo(sp.label(at, String(n + 1), { color: K.light, size: 15, dir: best.dir, gap: 7 })) };
+    });
+    return { mobs: items, show: () => E.Succession(items.map((it) => AnimGroup([it.lit.show({ runTime: each }), it.lab.show({ runTime: each })]))),
+      hide: () => AnimGroup(items.flatMap((it) => [it.lit.hide({ runTime: 0.4 }), it.lab.hide({ runTime: 0.4 })])) };
+  };
+
+  // ================================================================== the Great Pyramid (hook)
+  const GP = FIG.GREAT;
+  const greatWorld = (ctx) => {
+    const sp = newSpace(ctx);
+    S.gp = sp.pyramid(GP.base, GP.apex, { hidden: 'dash', fill: K.text, fillOpacity: 0.1 });
+    return sp;
+  };
+  const greatBox = (sp, extra = []) => boxOf(sp, [...GP.base, GP.apex, ...boxPts(GP.box.corner, GP.box.dims), ...extra], 0.6);
+  // the gray notes: a column right of the pyramid on a wide stage, rows under the stand-in line on a narrow one
+  const notesOf = (ctx) => {
+    const u = ctx.uiScale, n = ctx.narrow, size = n ? 13 : 15;
+    if (n) return { mobs: GP.notes.map((s, k) => T(s, topAt(ctx, k + 1), { size, color: K.muted })), inset: topIns(ctx, GP.notes.length + 1) };
+    const wMax = Math.max(...GP.notes.map((s) => W.measure(s, { size: size * u }).w));
+    const x = ctx.size.w - ctx.insets.right - wMax - 18 * u;
+    const mid = ctx.insets.top + (ctx.size.h - ctx.insets.top - ctx.insets.bottom) / 2, row = 26 * u;
+    const mobs = GP.notes.map((s, k) => T(s, [x, mid + (k - (GP.notes.length - 1) / 2) * row], { size, color: K.muted, align: 'left' }));
+    return { mobs, inset: ins(topIns(ctx), { right: Math.round(wMax + 36 * u) }) };
+  };
+
+  beat('pyramid', {
+    learn: 'The Great Pyramid in Egypt, over 4,000 years old and built of over 2 million stone blocks, is the largest geometric solid people have made.',
+    teach: 'The Great Pyramid in Egypt.',
+    ask: 'What is the Great Pyramid, and how big is it?',
+    answer: 'The largest geometric solid people have ever built, in Egypt, over 4,000 years old: as tall as a 40-story building, covering over 13 acres, made of over 2 million stone blocks of 2 to 150 tons each.',
+  }, async (ctx) => {
+    reset();
+    ctx.say();
+    const sp = greatWorld(ctx);
+    const nt = (S.notes = notesOf(ctx));
+    camNow(ctx, greatBox(sp), nt.inset);
+    S.note = standIn(ctx);
+    await ctx.play(S.gp.show({ runTime: 1.4, lag: 0.12 }));
+    await ctx.play(FadeIn(S.note, { runTime: 0.5 }));
+    await ctx.play(LaggedStart(nt.mobs.map((m) => FadeIn(m, { runTime: 0.5 })), { lagRatio: 0.6 }));
+  });
+
+  const BOX_OPTS = [{ id: 'third', text: 'One third' }, { id: 'half', text: 'One half' }, { id: 'twothirds', text: 'Two thirds' }];
+  beat('box-q', {
+    learn: 'Put it in a box with the same floor and height. What part of the box does the pyramid fill? Tap one of the three fractions below.',
+    teach: 'Tap one of the three fractions below.',
+    ask: 'Put the pyramid in a box with the same square floor and the same height. What fraction of the box does the pyramid fill?',
+    answer: 'Held until the end: one third. The box holds Bh and the pyramid ⅓Bh (the Pyramid Volume Theorem), so the space around it holds twice the pyramid.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(fadeOf(S.notes.mobs, 0.4));
+    S.box = sp.box(GP.box.corner, GP.box.dims, { names: false, color: K.muted, width: 1.5, hidden: 'dash' });
+    const w = (S.opts = options(ctx, BOX_OPTS));
+    await ctx.play(cam(ctx, greatBox(sp), ins(topIns(ctx), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(S.box.show({ runTime: 1 }));
+    await ctx.play(w.show());
+    S.boxGuess = await ctx.ask(w, { default: 'third' });
+    ctx.say('Your guess is saved; we’ll return to it at the end. To answer it, we first need to get to know pyramids.', 'Guess saved; we return to it at the end.');
+    await ctx.play(AnimGroup([w.hide(), cam(ctx, greatBox(sp), topIns(ctx), 2)]));
+    S.opts = null;
+  });
+
+  // ================================================================== pyramids on different bases
+  const SH = FIG.SHAPES;
+  beat('shapes', {
+    learn: 'The Egyptians always built on squares, but a pyramid can stand on any polygon: a triangle, a square, a pentagon and more.',
+    teach: 'Pyramids on three kinds of base.',
+    ask: 'Must a pyramid stand on a square?',
+    answer: 'No. The Egyptians always used squares, but a pyramid can stand on any polygon: a triangle, a square, a pentagon and so on.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const sp = newSpace(ctx);
+    const fill = { base: { color: K.teal, opacity: 0.35 } };
+    S.shapes = SH.list.map((s) => sp.pyramid(FIG.ngon(s.n, s.r, s.rot, s.c), [s.c[0], s.c[1], SH.h], { hidden: 'dash', faceFill: fill }));
+    S.words = SH.list.map((s) => sp.label([s.c[0], s.c[1] - s.r, 0], `\\text{${s.word}}`, { color: K.muted, size: 16, dir: -90, gap: 12 }));
+    const pts = SH.list.flatMap((s) => [...FIG.ngon(s.n, s.r, s.rot, s.c), [s.c[0], s.c[1], SH.h], [s.c[0], s.c[1] - s.r - 0.9, 0]]);
+    camNow(ctx, boxOf(sp, pts, 0.5));
+    await ctx.play(LaggedStart(S.shapes.map((p) => p.show({ runTime: 1 })), { lagRatio: 0.45 }));
+    await ctx.play(LaggedStart(S.words.map((l) => l.show({ runTime: 0.4 })), { lagRatio: 0.4 }));
+  });
+
+  // ================================================================== the recipe: plane A, R, P
+  const RC = FIG.REC;
+  // a phone frames a smaller patch of plane A, so the pyramid itself fills the stage's width
+  const recPatch = () => S.recPatch || RC.patch;
+  const recPts = () => { const pa = recPatch(); return [...pa.a.flatMap((a) => pa.b.map((b) => [a, b, 0])), RC.P, v3.add(RC.P, [0, 0, 0.5])]; };
+  const recBox = (sp) => boxOf(sp, recPts(), S.recPatch === RC.patchN ? 0.1 : 0.3);
+  const R_MID = [0, 0, 0];
+  beat('setup', {
+    learn: 'Here is how a pyramid is made. Start with plane A, a polygonal region R in it (a pentagon with its inside), and a point P not in plane A.',
+    teach: 'Plane A, a region R in it, a point P off it.',
+    ask: 'What do we start from to make a pyramid?',
+    answer: 'A plane (plane A), a polygonal region R in it (here a pentagon together with its inside), and a point P that is not in the plane.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const sp = newSpace(ctx, RC.view);
+    S.recPatch = ctx.narrow ? RC.patchN : RC.patch;
+    S.pA = sp.plane({ origin: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], a: S.recPatch.a, b: S.recPatch.b }, { name: 'A' });
+    S.R = sp.poly(RC.R, { color: K.teal, width: 2.5, fill: K.teal, fillOpacity: 0.3 });
+    S.Rname = sp.label(R_MID, 'R', { color: K.teal, size: 20, gap: 0 });
+    S.P = sp.point(RC.P, { name: 'P', dir: 0 });
+    camNow(ctx, recBox(sp));
+    await ctx.play(S.pA.show({ runTime: 0.8 }));
+    await ctx.play(S.R.show({ runTime: 0.9 }));
+    await ctx.play(S.Rname.show({ runTime: 0.4 }));
+    await ctx.play(S.P.show({ runTime: 0.5 }));
+  });
+
+  beat('recipe', {
+    learn: 'Now join P to every point of R with a segment: to each corner, to every point on the edges and to every point inside.',
+    teach: 'Join P to every point of R.',
+    ask: 'How do we build the pyramid from R and P?',
+    answer: 'Join P to every point of R with a segment: the corners, the points on the edges and the points inside.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(S.Rname.hide({ runTime: 0.3 }));
+    S.pyr = sp.pyramid(RC.R, RC.P, { hidden: 'dash' });
+    await ctx.play(S.pyr.sweep({ runTime: 2.2 }));
+    await ctx.play(AnimGroup([S.R.hide({ runTime: 0.5 }), S.pyr.fillFace('base', K.teal, { opacity: 0.3 })]));
+  });
+
+  const cR = col(K.teal, 'R');
+  const PYR_TEXT = `Take a plane, a polygonal region $${cR}$ in it, and a point $P$ not in that plane. All the segments joining $P$ to a point of $${cR}$ make up a pyramid.`;
+  beat('pyr-def', {
+    learn: 'All those segments together make up a pyramid. A prism slides R to another plane; a pyramid gathers R to a single point.',
+    teach: 'Pyramid: every point of R joined to P.',
+    ask: 'What is a pyramid, and how does it differ from a prism?',
+    answer: 'All the segments joining a point P to the points of a polygonal region R in a plane that does not contain P. A prism slides R to a parallel plane; a pyramid gathers R to one point.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    const c = (S.card = cardOf(ctx, 'Pyramid (definition)', PYR_TEXT));
+    await ctx.play(cam(ctx, recBox(sp), c.inset(), 0.8));
+    await ctx.play(c.show());
+  });
+
+  const LATS = [0, 1, 2, 3, 4].map((i) => 'lat' + i);
+  beat('base', {
+    learn: 'R becomes the pyramid’s base. Its other faces are its lateral faces, as on a prism: lateral means at the side.',
+    teach: 'The base and the lateral faces.',
+    ask: 'Which face of a pyramid is its base, and what are the others called?',
+    answer: 'The base is R, the face in the plane. The other faces are the lateral faces (lateral means at the side), as on a prism.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(S.card.hide());
+    S.card = null;
+    await ctx.play(cam(ctx, recBox(sp), null, 0.8));
+    S.baseWord = sp.label([0, -1.6, 0], '\\text{base}', { color: K.teal, size: 18, dir: -90, gap: 10 });
+    await ctx.play(AnimGroup([S.pyr.flashFace('base'), S.baseWord.show({ runTime: 0.5 })]));
+    await ctx.play(LaggedStart(LATS.map((f) => S.pyr.fillFace(f, K.peri, { opacity: 0.3, runTime: 0.5 })), { lagRatio: 0.5 }));
+  });
+
+  beat('lat-edges', {
+    learn: 'Where two lateral faces meet is a lateral edge. All the lateral edges meet at one point, P, the vertex of the pyramid.',
+    teach: 'Lateral edges meet at the vertex P.',
+    ask: 'What are the lateral edges of a pyramid, and where do they meet?',
+    answer: 'The edges where two lateral faces meet. They all meet at P, the vertex of the pyramid.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(LaggedStart([0, 1, 2, 3, 4].map((i) => S.pyr.flashEdge(i, 5)), { lagRatio: 0.35 }));
+    S.vWord = sp.label(RC.P, '\\text{vertex}', { color: K.muted, size: 16, dir: 180, gap: 14 });
+    await ctx.play(AnimGroup([S.P.flash(), S.vWord.show({ runTime: 0.5 })]));
+  });
+
+  const FACE_OPTS = [{ id: 'tri', text: 'Always a triangle' }, { id: 'para', text: 'A parallelogram' }, { id: 'depends', text: 'It depends on the base' }];
+  const FACE_SAY = {
+    tri: 'Yes. Each lateral face is one side of the base joined to the single point P: a triangle, whatever the base.',
+    para: 'That’s a prism’s lateral face. Here each one is a side of the base joined to the single point P: a triangle.',
+    depends: 'The base decides how many lateral faces there are, not their shape. Each is one side joined to P: a triangle.',
+  };
+  beat('faces-q', {
+    learn: 'The base can be any polygon. What shape is each lateral face, like the one lit up here? Tap one of the three boxes below.',
+    teach: 'Tap one of the three shape boxes below.',
+    ask: 'A pyramid can stand on any polygon. What shape is each lateral face?',
+    answer: 'Always a triangle: one side of the base joined to the single point P. The base decides how many lateral faces there are, not their shape.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(AnimGroup([S.vWord.hide({ runTime: 0.3 }), S.baseWord.hide({ runTime: 0.3 }), ...LATS.map((f) => S.pyr.fillFace(f, null, { runTime: 0.4 }))]));
+    await ctx.play(S.pyr.fillFace('lat2', K.light, { opacity: 0.3 }));
+    const w = (S.opts = options(ctx, FACE_OPTS));
+    await ctx.play(cam(ctx, recBox(sp), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'tri' });
+    ctx.say(FACE_SAY[g] || FACE_SAY.tri, 'Lateral faces: always triangles.');
+    await ctx.play(w.reveal('tri'));
+    // the lit face: one side of the base, then the two segments from its ends up to P
+    await ctx.play(S.pyr.flashEdge(2, 3));
+    await ctx.play(AnimGroup([S.pyr.flashEdge(2, 5), S.pyr.flashEdge(3, 5)]));
+  });
+
+  const EDGE_OPTS = [{ id: 'e10', text: '10' }, { id: 'e15', text: '15' }, { id: 'e6', text: '6' }];
+  const EDGE_SAY = {
+    e10: 'Yes. 5 edges around the base and 5 lateral edges up to P: 10.',
+    e15: '15 belongs to a pentagonal prism, which has a top base too. This pyramid has 5 around its base and 5 up to P: 10.',
+    e6: '6 counts the corners: 5 on the base and P. The edges: 5 around the base and 5 up to P, 10 in all.',
+  };
+  beat('edges-q', {
+    learn: 'This pyramid stands on a pentagon. How many edges does it have, hidden ones included? Tap one of the three boxes below.',
+    teach: 'Tap one of the three number boxes below.',
+    ask: 'A pyramid stands on a pentagon. How many edges does it have, hidden ones included?',
+    answer: '10: 5 edges around the base and 5 lateral edges up to P. (It has 6 vertices and 6 faces.)',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
+    await ctx.play(S.pyr.fillFace('lat2', null, { runTime: 0.4 }));
+    S.pyr.set({ color: K.muted });
+    const w = (S.opts = options(ctx, EDGE_OPTS));
+    await ctx.play(cam(ctx, recBox(sp), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'e10' });
+    ctx.say(EDGE_SAY[g] || EDGE_SAY.e10, '5 around the base + 5 up to P = 10 edges.');
+    await ctx.play(w.reveal('e10'));
+    S.count = countEdges(sp, [...RC.R, RC.P], FIG.EDGES5, 3, 14 * ctx.uiScale / ctx.scene.cam.s);
+    await ctx.play(S.count.show());
+  });
+
+  // ================================================================== the altitude
+  const ALT_TEXT = 'A pyramid’s altitude is the segment that drops from the vertex at right angles to the base’s plane and ends in that plane.';
+  beat('alt-def', {
+    learn: 'A pyramid’s height is measured by its altitude: the segment from the vertex perpendicular to the base’s plane. Its length is $h$.',
+    teach: 'Altitude: perpendicular from P.',
+    ask: 'What is the altitude of a pyramid, and what is its length called?',
+    answer: 'The segment that drops from the vertex at right angles to the base’s plane, ending in it. Its length is the pyramid’s height, h.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
+    if (S.count) { await ctx.play(S.count.hide()); S.count = null; }
+    S.pyr.set({ color: K.text });
+    S.alt = sp.seg(RC.P, RC.foot, { color: K.gold, width: 2.5 });
+    S.altMark = sp.right(RC.foot, [0, 0, 1], [1, 0, 0], { size: 0.3, color: K.gold });
+    S.footDot = sp.point(RC.foot, { size: 3.5, color: K.gold });
+    S.hLab = halo(sp.label(v3.lerp(RC.P, RC.foot, 0.45), 'h', { color: K.gold, size: 20, dir: 0, gap: 8 }));
+    const c = (S.card = cardOf(ctx, 'Altitude of a pyramid (definition)', ALT_TEXT));
+    await ctx.play(cam(ctx, recBox(sp), c.inset(), 0.8));
+    await ctx.play(S.alt.show({ runTime: 0.9 }));
+    await ctx.play(AnimGroup([S.altMark.show({ runTime: 0.4 }), S.footDot.show({ runTime: 0.3 }), S.hLab.show({ runTime: 0.5 })]));
+    await ctx.play(c.show());
+  });
+
+  const OB = FIG.OBL;
+  beat('oblique-alt', {
+    learn: 'When a pyramid leans far, its altitude can land outside the base. It still gives the height: how far P is from the base’s plane.',
+    teach: 'The altitude can land outside the base.',
+    ask: 'Must the altitude of a pyramid meet its base?',
+    answer: 'No. When the pyramid leans far, the altitude lands on the base’s plane outside the base. It still measures the height: the distance from P to that plane.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const sp = newSpace(ctx, { pitch: 22 });
+    S.oPlane = sp.plane({ origin: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], a: OB.patch.a, b: OB.patch.b });
+    S.ob = sp.pyramid(OB.base, OB.P, { hidden: 'dash', faceFill: { base: { color: K.teal, opacity: 0.35 } } });
+    S.oP = sp.point(OB.P, { name: 'P', dir: 45 });
+    S.oAlt = sp.seg(OB.P, OB.foot, { color: K.gold, width: 2.5 });
+    S.oMark = sp.right(OB.foot, [0, 0, 1], [-1, 0, 0], { size: 0.3, color: K.gold });
+    S.oFoot = sp.point(OB.foot, { size: 3.5, color: K.gold });
+    S.oh = halo(sp.label(v3.lerp(OB.P, OB.foot, 0.5), 'h', { color: K.gold, size: 20, dir: 0, gap: 10 }));
+    const pts = [...[OB.patch.a[0], OB.patch.a[1]].flatMap((a) => [OB.patch.b[0], OB.patch.b[1]].map((b) => [a, b, 0])), OB.P, v3.add(OB.P, [0.6, 0, 0.4])];
+    camNow(ctx, boxOf(sp, pts, 0.3));
+    await ctx.play(S.oPlane.show({ runTime: 0.6 }));
+    await ctx.play(AnimGroup([S.ob.show({ runTime: 1 }), S.oP.show({ runTime: 0.5 })]));
+    await ctx.play(S.oAlt.show({ runTime: 0.9 }));
+    await ctx.play(AnimGroup([S.oMark.show({ runTime: 0.4 }), S.oFoot.show({ runTime: 0.3 }), S.oh.show({ runTime: 0.5 })]));
+    await ctx.play(S.oFoot.flash());
+  });
+
+  // ================================================================== the regular pyramid
+  const RG = FIG.REG;
+  const regBox = (sp) => boxOf(sp, [...RG.R, RG.P, v3.add(RG.P, [0, 0, 0.4]), [0, -2.4, 0]], 0.5);
+  const REG_TEXT = 'A regular pyramid has a regular polygon for its base, and its lateral edges all have the same length.';
+  beat('regular', {
+    learn: 'If a pyramid’s base is a regular polygon and its lateral edges are all equal, it is a regular pyramid. The Great Pyramid is one.',
+    teach: 'Regular: regular base, equal lateral edges.',
+    ask: 'What is a regular pyramid?',
+    answer: 'One with a regular polygon for its base and lateral edges all of the same length. The Great Pyramid is one: its base is a square.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const sp = newSpace(ctx, { pitch: 22 });
+    S.rg = sp.pyramid(RG.R, RG.P, { hidden: 'dash', faceFill: { base: { color: K.teal, opacity: 0.35 } } });
+    S.rP = sp.point(RG.P, { name: 'P', dir: 90 });
+    S.ticks = RG.R.map((p) => tick(sp, p, RG.P));
+    const c = (S.card = cardOf(ctx, 'Regular pyramid (definition)', REG_TEXT));
+    camNow(ctx, regBox(sp), c.inset());
+    await ctx.play(AnimGroup([S.rg.show({ runTime: 1.1 }), S.rP.show({ runTime: 0.5 })]));
+    await ctx.play(LaggedStart(S.ticks.map((t) => t.show({ runTime: 0.3 })), { lagRatio: 0.4 }));
+    await ctx.play(c.show());
+  });
+
+  const CENTER_OPTS = [{ id: 'center', text: 'At the center of the base' }, { id: 'corner', text: 'At a corner of the base' }, { id: 'side', text: 'At the middle of one side' }];
+  const CENTER_SAY = {
+    center: 'Yes, at its center O. That follows from the equal lateral edges, but we won’t prove it here.',
+    corner: 'Then one lateral edge would stand straight up, shorter than the others. With all of them equal, it lands at the center O.',
+    side: 'Then the lateral edges near that side would be shorter than the rest. With all of them equal, it lands at the center O.',
+  };
+  beat('center-q', {
+    learn: 'Where does the altitude of a regular pyramid meet its base? Tap one of the three boxes below.',
+    teach: 'Tap one of the three boxes below.',
+    ask: 'Where does the altitude of a regular pyramid meet its base?',
+    answer: 'At the center O of the base. That follows from the equal lateral edges, but the lesson does not prove it.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(S.card.hide());
+    S.card = null;
+    const w = (S.opts = options(ctx, CENTER_OPTS));
+    await ctx.play(cam(ctx, regBox(sp), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'center' });
+    ctx.say(CENTER_SAY[g] || CENTER_SAY.center, 'It meets the base at its center O.');
+    await ctx.play(w.reveal('center'));
+    S.rAlt = sp.seg(RG.P, RG.O, { color: K.gold, width: 2.5 });
+    S.rO = sp.point(RG.O, { name: 'O', dir: -40, size: 4 });
+    S.radii = RG.R.map((p) => sp.seg(RG.O, p, { color: K.muted, width: 1.5 }));
+    await ctx.play(S.rAlt.show({ runTime: 0.9 }));
+    await ctx.play(S.rO.show({ runTime: 0.4 }));
+    await ctx.play(LaggedStart(S.radii.map((r) => r.show({ runTime: 0.3 })), { lagRatio: 0.3 }));
+    await ctx.play(AnimGroup(S.radii.map((r) => r.flash())));
+  });
+
+  // ================================================================== the volume: need, idea, the prism, three pieces
+  beat('vol-need', {
+    learn: 'The Great Pyramid holds over 91 million cubic feet of rock. How could anyone know that? We need a formula for a pyramid’s volume.',
+    teach: 'Goal: a formula for a pyramid’s volume.',
+    ask: 'The Great Pyramid holds over 91 million cubic feet of rock. What do we need in order to find such a volume?',
+    answer: 'A formula for a pyramid’s volume in terms of measurements we can take, as V = Bh is for a prism.',
+  }, async (ctx) => {
+    if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
+    await wipe(ctx);
+    ctx.say();
+    const sp = greatWorld(ctx);
+    S.rock = sp.label(GP.apex, '\\text{over } 91{,}000{,}000\\text{ ft}^3\\text{ of rock}', { color: K.muted, size: 17, dir: 90, gap: 12 });
+    camNow(ctx, greatBox(sp, [v3.add(GP.apex, [0, 0, 1.6])]), topIns(ctx));
+    S.note = standIn(ctx);
+    await ctx.play(S.gp.show({ runTime: 1.1 }));
+    await ctx.play(AnimGroup([FadeIn(S.note, { runTime: 0.4 }), S.rock.show({ runTime: 0.6 })]));
+  });
+
+  const DS = FIG.DIS;
+  const disPts = (extra = []) => [DS.J, DS.K, DS.L, DS.P, DS.M, DS.N, ...extra];
+  const disBox = (sp) => boxOf(sp, [...disPts(), ...DS.pieces.flatMap((pc) => [...pc.base, pc.apex].map((k) => v3.add(DS[k], pc.off))), [-1, 0, 3.6], [4, 0, 3.6]], 0.6);
+  beat('pjkl', {
+    learn: 'Take this pyramid, named P‑JKL: its vertex P first, then its base JKL. P stands straight above J, so JP is its altitude.',
+    teach: 'Pyramid P‑JKL: vertex P, base JKL.',
+    ask: 'How is pyramid P-JKL named, and what is its altitude?',
+    answer: 'By its vertex first, then its base: vertex P, base the triangle JKL. P stands straight above J, so JP is perpendicular to the base’s plane: JP is the altitude.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const sp = newSpace(ctx);
+    S.p1 = sp.pyramid([DS.J, DS.K, DS.L], DS.P, { hidden: 'dash', faceFill: { base: { color: K.teal, opacity: 0.35 } } });
+    S.pts = {};
+    const dirs = { J: 180, K: -30, L: 60, P: 135, M: 30, N: 60 };
+    for (const k of ['J', 'K', 'L', 'P']) S.pts[k] = sp.point(DS[k], { name: k, dir: dirs[k], size: 4 });
+    S.jp = sp.seg(DS.J, DS.P, { color: K.gold, width: 3 });
+    S.jpMark = sp.right(DS.J, [0, 0, 1], [1, 0, 0], { size: 0.3, color: K.gold });
+    camNow(ctx, disBox(sp));
+    await ctx.play(S.p1.show({ runTime: 1.1 }));
+    await ctx.play(LaggedStart(['J', 'K', 'L', 'P'].map((k) => S.pts[k].show({ runTime: 0.4 })), { lagRatio: 0.4 }));
+    await ctx.play(AnimGroup([S.jp.show({ runTime: 0.7 }), S.jpMark.show({ runTime: 0.4 })]));
+  });
+
+  beat('idea', {
+    learn: 'We already know every prism’s volume: ${V = B h}$. Could a prism with P‑JKL’s base area $B$ and height $h$ tell us its volume?',
+    teach: 'Idea: compare it with a prism.',
+    ask: 'Which solid’s volume do we already know, and how might it help with the pyramid?',
+    answer: 'A prism’s: V = Bh. A prism with the same base and the same height as the pyramid might hold a simple multiple of the pyramid’s volume.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    const q = (S.eq = eqsOf(ctx));
+    S.q = halo(sp.label([4.4, 1.2, 1.5], '?', { color: K.muted, size: 34, gap: 0 }));
+    await ctx.play(cam(ctx, disBox(sp), q.inset(), 0.8));
+    await ctx.play(q.add(`\\text{prism: } ${cV} = ${cB} ${cH}`, { id: 'prism' }).anim);
+    await ctx.play(S.q.show({ runTime: 0.5 }));
+    await ctx.wait(1.2);
+  });
+
+  beat('prism-idea', {
+    learn: 'Watch the base JKL slide straight up along JP: K lands on M and L on N. That makes a prism with the pyramid’s base and height.',
+    teach: 'JKL slides up along JP: a prism.',
+    ask: 'How do we build a prism with the same base and height as pyramid P-JKL?',
+    answer: 'Slide the base JKL up along JP until J reaches P: K lands on M and L on N, so KM and LN are parallel to JP and just as long. The prism JKL-PMN has the pyramid’s base and height.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(S.q.hide({ runTime: 0.3 }));
+    S.lift = 0;
+    const up = (p) => () => v3.add(p, [0, 0, S.lift]);
+    S.ghost = sp.poly([up(DS.J), up(DS.K), up(DS.L)], { color: K.teal, width: 2, dash: '6 5' });
+    S.km = sp.seg(DS.K, up(DS.K), { color: K.text, width: 2 });
+    S.ln = sp.seg(DS.L, up(DS.L), { color: K.text, width: 2 });
+    await ctx.play(AnimGroup([S.ghost.show({ runTime: 0.4 }), S.km.show({ runTime: 0.2 }), S.ln.show({ runTime: 0.2 })]));
+    await ctx.play(ease(ctx, 'lift', DS.h, 1.8));
+    S.pts.M = sp.point(DS.M, { name: 'M', dir: 30, size: 4 });
+    S.pts.N = sp.point(DS.N, { name: 'N', dir: 60, size: 4 });
+    // the prism itself takes over from the sliding copy
+    S.prism = sp.prism([DS.J, DS.K, DS.L], [0, 0, DS.h], { hidden: 'dash' });
+    await ctx.play(AnimGroup([S.pts.M.show({ runTime: 0.4 }), S.pts.N.show({ runTime: 0.4 }), S.prism.show({ runTime: 0.6 })]));
+    await ctx.play(AnimGroup([S.ghost.hide({ runTime: 0.4 }), S.km.hide({ runTime: 0.4 }), S.ln.hide({ runTime: 0.4 })]));
+    await ctx.play(AnimGroup([S.prism.flashEdge(1, 4), S.prism.flashEdge(2, 5)]));
+  });
+
+  const CUT_OPTS = [{ id: 'p3', text: '3' }, { id: 'p2', text: '2' }, { id: 'p4', text: '4' }];
+  const CUT_SAY = {
+    p3: 'Yes, three: the original P‑JKL, then P‑KLM, then L‑PMN, whose base is the prism’s top.',
+    p2: 'Cut off P‑JKL and the rest is a pyramid on the four-sided face KLNM. The plane through P, L and M splits it into P‑KLM and L‑PMN: three.',
+    p4: 'Three are enough: P‑JKL, P‑KLM and L‑PMN fill the prism exactly, with nothing left over.',
+  };
+  // the three pieces, each a pyramid of its own (P-JKL is the one already drawn)
+  const makePieces = (sp) => {
+    S.pieces = [S.p1, ...DS.pieces.slice(1).map((pc) => sp.pyramid(pc.base.map((k) => DS[k]), DS[pc.apex], { hidden: 'dash', fill: K.pink, fillOpacity: pc.opacity }))];
+    // P-JKL carries its corner letters, so its name sits below its edge JK; the other two names sit in their middles
+    S.pieceLabs = S.pieces.map((ph, i) => halo(i === 0
+      ? sp.label(() => v3.mid(ph.vertex3(0), ph.vertex3(1)), DS.pieces[i].tex, { color: K.text, size: 17, dir: -90, gap: 14 })
+      : sp.label(() => ph.center3(), DS.pieces[i].tex, { color: K.text, size: 17, gap: 0 })));
+  };
+  beat('cut-q', {
+    learn: 'The prism can be cut into pyramids on triangles, like P‑JKL. How many does it take? Tap one of the three boxes below.',
+    teach: 'Tap one of the three number boxes below.',
+    ask: 'The prism JKL-PMN can be cut into pyramids on triangular bases, one of them the original P-JKL. How many does it take?',
+    answer: 'Three: P-JKL, P-KLM and L-PMN (named vertex first). Cutting off P-JKL leaves a pyramid on the four-sided face KLNM, which the plane through P, L and M splits into the other two.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(AnimGroup([S.eq.clear(), S.jp.hide({ runTime: 0.4 }), S.jpMark.hide({ runTime: 0.4 })]));
+    S.eq = null;
+    S.prism.set({ fill: K.text, fillOpacity: 0.06 });
+    S.p1.set({ fill: K.pink, fillOpacity: DS.pieces[0].opacity });
+    await ctx.play(S.p1.flash());
+    const w = (S.opts = options(ctx, CUT_OPTS));
+    await ctx.play(cam(ctx, disBox(sp), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'p3' });
+    ctx.say(CUT_SAY[g] || CUT_SAY.p3, 'Three pyramids fill the prism.');
+    await ctx.play(w.reveal('p3'));
+    makePieces(sp);
+    // P-JKL carries its own letters J, K, L and P as it moves away; the prism's letters leave
+    const dirs = { J: 180, K: -30, L: 60, P: 135 };
+    S.p1Pts = ['J', 'K', 'L', 'P'].map((k, i) => sp.point(() => S.p1.vertex3(i), { name: k, dir: dirs[k], size: 4 }));
+    await ctx.play(AnimGroup([S.prism.hide({ runTime: 0.5 }), ...Object.values(S.pts).map((p) => p.hide({ runTime: 0.5 })), ...S.pieces.slice(1).map((ph) => ph.show({ runTime: 0.6 }))]));
+    await ctx.play(AnimGroup([...S.pieces.map((ph, i) => ph.moveBy(DS.pieces[i].off, { runTime: 1.4 })), ...S.p1Pts.map((p) => p.show({ runTime: 1 }))]));
+    await ctx.play(LaggedStart(S.pieceLabs.map((l) => l.show({ runTime: 0.4 })), { lagRatio: 0.5 }));
+  });
+
+  beat('equal', {
+    learn: 'It can be shown that these three pyramids have equal volumes; we won’t prove it here. So each one holds a third of the prism.',
+    teach: 'The three have equal volumes.',
+    ask: 'How do the volumes of the three pyramids compare, and what does that tell us?',
+    answer: 'They are equal (this can be shown, but the lesson does not prove it). So each holds one third of the prism’s volume.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
+    const q = (S.eq = eqsOf(ctx));
+    const note = q.add('\\text{3 equal pyramids}', { id: 'three', color: K.muted });
+    await ctx.play(cam(ctx, disBox(sp), q.inset(), 0.8));
+    await ctx.play(note.anim);
+    for (const ph of S.pieces) await ctx.play(ph.flash());
+  });
+
+  beat('third', {
+    learn: 'The prism holds ${V = B h}$. The pyramid P‑JKL is one of its three equal parts, so it holds ${V = \\tfrac13 B h}$.',
+    teach: 'Pyramid: ${V = \\tfrac13 B h}$.',
+    ask: 'What is the volume of the pyramid P-JKL, in terms of B and h?',
+    answer: 'V = ⅓Bh: the prism with the same base and height holds Bh, and P-JKL is one of its three equal parts.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.eq;
+    await ctx.play(AnimGroup(S.pieceLabs.map((l) => l.hide({ runTime: 0.3 }))));
+    await ctx.play(AnimGroup(S.pieces.map((ph, i) => ph.moveBy(v3.scale(DS.pieces[i].off, -1), { runTime: 1.2 }))));
+    await ctx.play(q.add(`${cV} = ${cB} ${cH}`, { id: 'v' }).anim);
+    // the other two pieces leave, so P-JKL stands alone with its letters
+    await ctx.play(AnimGroup(S.pieces.slice(1).map((ph) => ph.hide({ runTime: 0.6 }))));
+    // the 3 of "3 equal pyramids" flies down into the third, as the base B turns teal again and the altitude JP gold
+    await ctx.play(AnimGroup([q.replace('v', THIRD, { extra: ['three'], runTime: 1.3 }), S.p1.fillFace('base', K.teal, { opacity: 0.45 }),
+      S.jp.show({ runTime: 0.8 }), S.jpMark.show({ runTime: 0.5 })]));
+    await ctx.play(S.p1.flash());
+  });
+
+  const THM_TEXT = `Every pyramid has volume \${${THIRD}}$, with $${cB}$ the area of the base and $${cH}$ the length of the altitude.`;
+  beat('thm', {
+    learn: 'This holds for every pyramid, whatever its base. We call it the Pyramid Volume Theorem, though we haven’t proved it.',
+    teach: 'Pyramid Volume Theorem: ${V = \\tfrac13 B h}$.',
+    ask: 'What does the Pyramid Volume Theorem say?',
+    answer: 'Every pyramid has volume V = ⅓Bh, with B the area of the base and h the length of the altitude. It is stated here without a full proof.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    const c = (S.card = cardOf(ctx, 'Pyramid Volume Theorem', THM_TEXT));
+    await ctx.play(cam(ctx, disBox(sp), ins(c.inset(), S.eq.inset()), 0.8));
+    await ctx.play(c.show());
+  });
+
+  // ================================================================== lean it: the cross sections keep their areas
+  const LN = FIG.LEAN;
+  const apexOf = () => [S.ab[0], S.ab[1], LN.h];
+  const ring = () => [0, 45, 90, 135, 180, 225, 270, 315].map((d) => [LN.disk * Math.cos(d * FIG.RAD), LN.disk * Math.sin(d * FIG.RAD), LN.h]);
+  const leanBox = (sp) => boxOf(sp, [...LN.base, ...ring(), [0, 0, LN.h + 0.6], ...[LN.patch.x[0], LN.patch.x[1]].flatMap((x) => [LN.patch.y[0], LN.patch.y[1]].map((y) => [x, y, LN.cut]))], 0.4);
+  const leanText = (st) => `lean it far: ${st.far ? 'done' : 'not yet'}`;
+  beat('lean', {
+    learn: 'A gray plane cuts this pyramid at half its height. Drag the white dot at P sideways and watch the cross section’s area at the top.',
+    teach: 'Drag the white dot at the vertex P.',
+    ask: 'Slide the vertex of a pyramid sideways, keeping its height. What happens to its cross sections and its volume?',
+    answer: 'Each cross section slides sideways but keeps its area (here 2.25 at half height), so by Cavalieri’s Principle the volume stays ⅓Bh = ⅓ · 9 · 4 = 12.',
+  }, async (ctx) => {
+    if (S.card) { await ctx.play(S.card.hide()); S.card = null; }
+    await wipe(ctx);
+    ctx.say();
+    const sp = newSpace(ctx, { pitch: 24 });
+    const n = ctx.narrow;
+    S.ab = [0, 0];
+    S.lBase = sp.plane({ origin: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], a: LN.patch.x, b: LN.patch.y }, { fillOpacity: 0.05 });
+    S.lp = sp.pyramid(LN.base, apexOf, { hidden: 'dash', faceFill: { base: { color: K.teal, opacity: 0.3 } } });
+    S.lAlt = sp.seg(apexOf, () => [S.ab[0], S.ab[1], 0], { color: K.gold, width: 2.5 });
+    S.sl = sp.slicer({ solids: [S.lp], z: LN.cut, patch: LN.patch });
+    S.ro = CH10.readout(ctx.scene, [
+      { id: 'B', tex: cB, value: LN.B, dp: 0 },
+      { id: 'h', tex: cH, value: LN.h, dp: 0 },
+      { id: 'x', tex: `\\text{cross section's area}`, value: () => S.sl.areas()[0], dp: 2 },
+    ], { place: 'top', size: n ? 14 : 18 });
+    const st = { far: !!ctx.store.far };
+    S.counter = T(leanText(st), counterAt(ctx), { size: n ? 13 : 15, color: K.muted });
+    camNow(ctx, leanBox(sp), ins(S.ro.inset(), counterIns(ctx)));
+    await ctx.play(AnimGroup([S.lBase.show({ runTime: 0.6 }), S.lp.show({ runTime: 1 })]));
+    await ctx.play(AnimGroup([S.lAlt.show({ runTime: 0.6 }), S.sl.show({ runTime: 0.8 })]));
+    await ctx.play(AnimGroup([S.ro.show(), FadeIn(S.counter, { runTime: 0.4 })]));
+    const proj = sp.onPlane([0, 0, LN.h], [1, 0, 0], [0, 1, 0], { disk: LN.disk, snaps: [[0, 0]] });
+    sp.spot('center', [...LN.spots.center, LN.h]);
+    sp.spot('far', [...LN.spots.far, LN.h]);
+    const h = (S.handle = CH10.handle(ctx.scene, sp.view().project(apexOf()), { id: 'P', label: 'P', project: proj,
+      valueText: () => (Math.hypot(S.ab[0], S.ab[1]) < 1e-6 ? 'P above the center' : `P moved ${num(Math.hypot(S.ab[0], S.ab[1]))}`) }));
+    h.on('change', (v) => { S.ab = proj.ab(v.p); ctx.scene.requestRender(); });
+    const done = () => !!ctx.store.far;
+    h.on('release', () => {
+      if (Math.hypot(S.ab[0], S.ab[1]) >= LN.need - 1e-6) ctx.store.far = true;
+      ctx.store.ab = S.ab.slice();
+      S.counter.setContent(leanText(ctx.store));
+      if (done()) sayNow(ctx, 'Leaning slides each cross section sideways but keeps its area. By Cavalieri’s Principle, the volume stays ${\\tfrac13 B h = 12}$.', 'Leaning keeps ${V = \\tfrac13 B h}$.');
+      ctx.poke();
+    });
+    if (ctx.rebuilding) {
+      S.ab = (ctx.store.ab || LN.spots.far).slice();
+      h.setDraft(sp.view().project(apexOf()));
+      S.counter.setContent(leanText({ far: true }));
+      h.lock();
+      return;
+    }
+    await ctx.play(h.show());
+    await ctx.explore({ done });
+    h.lock();
+    await moveOn(ctx);
+  });
+
+  // ================================================================== your turn: six pyramids in a cube
+  const YT = FIG.YT;
+  const ytPts = () => [...boxPts([0, 0, 0], [YT.e, YT.e, YT.e]), [YT.e / 2, -1.2, 0]];
+  const YT_OPTS = [{ id: 'v36', text: '36' }, { id: 'v72', text: '72' }, { id: 'v216', text: '216' }];
+  const YT_SAY = {
+    v36: 'Yes. The cube holds $6^3 = 216$, shared by six pyramids: 36. Or: $B = 36$ and $h = 3$, so ${\\tfrac13 \\cdot 36 \\cdot 3 = 36}$.',
+    v72: '$\\tfrac13 \\cdot 36 \\cdot 6$ takes the cube’s edge as the height. The pyramids’ vertices meet at the center, only 3 above each base: 36.',
+    v216: '216 is the whole cube. Six identical pyramids share it: $216 \\div 6 = 36$.',
+  };
+  beat('your-turn', {
+    learn: 'Your turn. Six identical pyramids, one per face, fill this cube of edge 6. What is one pyramid’s volume? Tap one of the three boxes below.',
+    teach: 'Tap one of the three number boxes below.',
+    ask: 'A cube with edges 6 is made of six identical pyramids, each with a face of the cube as its base. What is the volume of one pyramid?',
+    answer: '36. The cube holds 6³ = 216, shared by six: 216 ÷ 6 = 36. Or by the formula: B = 36, and the vertices meet at the center, so h = 3: ⅓ · 36 · 3 = 36. (72 takes the edge 6 as the height.)',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const sp = newSpace(ctx);
+    S.cube = sp.box([0, 0, 0], [YT.e, YT.e, YT.e], { names: false, hidden: 'dash' });
+    S.cDot = sp.point(YT.c, { size: 4 });
+    S.spokes = YT.top.map((p) => sp.seg(YT.c, p, { color: K.muted, width: 1.5 }));
+    S.bot = sp.pyramid(YT.bottom, YT.c, { hidden: 'dash', fill: K.pink, fillOpacity: 0.3 });
+    S.edge6 = sp.dim([0, 0, 0], [YT.e, 0, 0], '6', { side: -1 });
+    const w = (S.opts = options(ctx, YT_OPTS, { markWrong: true }));
+    camNow(ctx, boxOf(sp, ytPts(), 0.5), { bottom: w.inset().bottom });
+    await ctx.play(S.cube.show({ runTime: 1 }));
+    await ctx.play(S.edge6.show({ runTime: 0.4 }));
+    await ctx.play(S.cDot.show({ runTime: 0.3 }));
+    await ctx.play(AnimGroup([S.bot.show({ runTime: 0.8 }), ...S.spokes.map((s) => s.show({ runTime: 0.8 }))]));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'v36' });
+    ctx.say(YT_SAY[g] || YT_SAY.v36, 'One pyramid: 36.');
+    await ctx.play(w.reveal('v36'));
+    // one face of the cube is this pyramid's base (teal, as every base), and its vertex is the cube's center
+    S.botRim = sp.poly(YT.bottom, { color: K.teal, width: 3, fill: null });
+    await ctx.play(AnimGroup([S.bot.flashFace('base'), S.bot.fillFace('base', K.teal, { opacity: 0.45 }), S.botRim.show({ runTime: 0.6 })]));
+    await ctx.play(E.Indicate(S.cDot.dot));
+  });
+
+  beat('your-turn-why', {
+    learn: '72 is tempting: the cube is 6 tall. But the pyramids’ vertices meet at the cube’s center, halfway up, so $h = 3$. Both ways give 36.',
+    teach: 'Height 3, not 6: both ways give 36.',
+    ask: 'Why is 72 a tempting answer, and why is it wrong?',
+    answer: '72 is ⅓ · 36 · 6, taking the cube’s edge as the height. The vertices of the six pyramids meet at the cube’s center, halfway up, so each height is 3: ⅓ · 36 · 3 = 36, the same as 216 ÷ 6.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
+    const foot = [YT.c[0], YT.c[1], 0];
+    S.yAlt = sp.seg(YT.c, foot, { color: K.gold, width: 2.5 });
+    S.yMark = sp.right(foot, [0, 0, 1], [1, 0, 0], { size: 0.4, color: K.gold });
+    S.yh = halo(sp.label(v3.lerp(YT.c, foot, 0.5), '3', { color: K.gold, size: 19, dir: 0, gap: 14 }));
+    const q = (S.eq = eqsOf(ctx));
+    await ctx.play(cam(ctx, boxOf(sp, ytPts(), 0.5), q.inset(), 0.6));
+    await ctx.play(S.yAlt.show({ runTime: 0.8 }));
+    await ctx.play(AnimGroup([S.yMark.show({ runTime: 0.4 }), S.yh.show({ runTime: 0.4 })]));
+    await ctx.play(AnimGroup([q.add(`${cB} = 6^2 = 36`, { id: 'b' }).anim, S.bot.flashFace('base')]));
+    await ctx.play(q.add(THIRD, { id: 'v' }).anim);
+    // 36 flies down from the line above, 3 from the altitude's label
+    await ctx.play(q.replace('v', `${cV} = \\tfrac13 \\cdot ${col(K.teal, '36')} \\cdot ${col(K.gold, '3')} = 36`, { extra: ['b', S.yh.label], runTime: 1.3 }));
+    await ctx.play(q.add('216 \\div 6 = 36', { id: 'cube', color: K.muted }).anim);
+  });
+
+  // ================================================================== back to the Great Pyramid (hook resolved)
+  const RESOLVE_SAY = {
+    third: 'You said one third, and it is. The box holds $B h$, and by the Pyramid Volume Theorem the pyramid holds ${\\tfrac13 B h}$.',
+    other: 'The pyramid fills one third of the box. The box holds $B h$, and by the Pyramid Volume Theorem the pyramid holds ${\\tfrac13 B h}$.',
+  };
+  beat('resolve', {
+    learn: RESOLVE_SAY.other,
+    teach: 'The pyramid fills one third of the box.',
+    ask: 'Back to the Great Pyramid in its box: what fraction of the box does it fill?',
+    answer: 'One third: the box, with the same base B and height h, holds Bh; the pyramid holds ⅓Bh by the Pyramid Volume Theorem.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    const g = S.boxGuess;
+    ctx.say(g === 'third' ? RESOLVE_SAY.third : RESOLVE_SAY.other, 'The pyramid fills one third of the box.');
+    const sp = greatWorld(ctx);
+    S.box = sp.box(GP.box.corner, GP.box.dims, { names: false, color: K.muted, width: 1.5, hidden: 'dash' });
+    const w = (S.opts = options(ctx, BOX_OPTS));
+    w.setDraft(g); w.lock();
+    // the lines start below the stand-in note, which runs across the top of the stage
+    const q = (S.eq = eqsOf(ctx, { offset: { top: topIns(ctx).top } }));
+    S.note = standIn(ctx);
+    camNow(ctx, greatBox(sp), ins(q.inset(), topIns(ctx), { bottom: w.inset().bottom }));
+    await ctx.play(AnimGroup([S.gp.show({ runTime: 1 }), S.box.show({ runTime: 1 }), w.show(), FadeIn(S.note, { runTime: 0.4 })]));
+    S.bh = sp.seg(GP.box.corner, [GP.box.corner[0], GP.box.corner[1], GP.h], { color: K.gold, width: 3 });
+    S.bhLab = sp.label([GP.box.corner[0], GP.box.corner[1], GP.h / 2], 'h', { color: K.gold, size: 20, dir: 180, gap: 10 });
+    S.bBLab = sp.label([0, -3, 0], 'B', { color: K.teal, size: 20, dir: -90, gap: 10 });
+    await ctx.play(AnimGroup([S.box.fillFace('bottom', K.teal, { opacity: 0.3 }), S.bh.show({ runTime: 0.6 }), S.bhLab.show({ runTime: 0.5 }), S.bBLab.show({ runTime: 0.5 })]));
+    await ctx.play(q.add(`\\text{box: } ${cV} = ${cB} ${cH}`, { id: 'box' }).anim);
+    S.gp.set({ fill: K.pink, fillOpacity: 0.35 });
+    // the pyramid's floor is the box's floor: it stays teal under the pink walls
+    S.floorRim = sp.poly(GP.base, { color: K.teal, width: 3, fill: null });
+    await ctx.play(AnimGroup([S.gp.flash(), S.gp.fillFace('base', K.teal, { opacity: 0.4 }), S.floorRim.show({ runTime: 0.6 }), q.add(`\\text{pyramid: } ${THIRD}`, { id: 'pyr' }).anim]));
+    await ctx.play(w.reveal('third'));
+  });
+
+  beat('resolve-space', {
+    learn: 'So the space between the pyramid’s walls and the box holds ${\\tfrac23 B h}$: twice as much as the pyramid itself.',
+    teach: 'The space around it: twice the pyramid.',
+    ask: 'How does the space between the pyramid and the box compare with the pyramid?',
+    answer: 'The space holds Bh − ⅓Bh = ⅔Bh, twice the pyramid’s ⅓Bh.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.eq;
+    S.box.set({ fill: K.pink, fillOpacity: 0.1 });
+    await ctx.play(S.box.flash());
+    await ctx.play(q.add(`\\text{space} = ${cB} ${cH} - \\tfrac13 ${cB} ${cH}`, { id: 'sp' }).anim);
+    await ctx.play(q.replace('sp', `\\text{space} = \\tfrac23 ${cB} ${cH}`, { runTime: 1.3 }));
+    await ctx.play(S.gp.flash());
+  });
+
+  // ================================================================== takeaway and teaser
+  const KEEP = [
+    'A pyramid: every point of a polygonal region joined to one point off its plane. Its lateral faces are triangles.',
+    'A regular pyramid has a regular polygon for its base and equal lateral edges; its altitude meets the base at its center.',
+    `Pyramid Volume Theorem: \${${THIRD}}$, one third of the prism with the same base and height.`,
+  ];
+  beat('takeaway', {
+    learn: 'Keep these: what a pyramid is, its parts, regular pyramids, and that a pyramid holds a third of the prism with its base and height.',
+    teach: 'Takeaway: pyramids and ${V = \\tfrac13 B h}$.',
+    ask: 'What are the things to keep from this lesson?',
+    answer: 'A pyramid joins every point of a polygonal region to one point off its plane, and its lateral faces are triangles. A regular pyramid has a regular base and equal lateral edges, and its altitude meets the base’s center. Every pyramid has V = ⅓Bh, one third of the prism with the same base and height.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.8);
+    ctx.say();
+    S.keep = CH8.list(ctx.scene, KEEP, { numbered: true });
+    await ctx.play(S.keep.show({ lag: 0.9 }));
+  });
+
+  const TZ = FIG.TEASE;
+  beat('teaser', {
+    learn: 'Give a pyramid more and more sides and it looks like a cone. Next: cones, and a painting by René Magritte with a cone-shaped roof.',
+    teach: 'Next: cylinders and cones.',
+    ask: 'What happens to a pyramid whose base has more and more sides?',
+    answer: 'It looks more and more like a cone. The next lesson defines cylinders and cones and finds their volumes.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const sp = newSpace(ctx, { pitch: 18 });
+    const apex = [0, 0, TZ.h];
+    const pts = [...FIG.ngon(16, TZ.r), apex, [0, 0, TZ.h + 0.4]];
+    camNow(ctx, boxOf(sp, pts, 0.8));
+    let prev = null;
+    for (const n of TZ.sides) {
+      const p = sp.pyramid(FIG.ngon(n, TZ.r, 90), apex, { hidden: 'hide', faceFill: { base: { color: K.teal, opacity: 0.3 } } });
+      await ctx.play(AnimGroup([prev ? prev.hide({ runTime: 0.4 }) : E.Wait(0.01), p.show({ runTime: 0.7, lag: 0.02 })]));
+      prev = p;
+      await ctx.wait(0.3);
+    }
+    S.cone = sp.cone({ c: [0, 0, 0], r: TZ.r, apex, baseFill: K.teal });
+    await ctx.play(AnimGroup([prev.hide({ runTime: 0.6 }), S.cone.show({ runTime: 0.8 })]));
+  });
+
+  root.LESSON = {
+    title: 'Pyramids', beats,
+    tint: [['V', K.pink, 'tex'], ['B', K.teal, 'tex'], ['h', K.gold, 'tex'], ['PO', K.gold, 'tex'], ['R', K.teal],
+      ['base', K.teal, 'text'], ['altitude', K.gold, 'text'], ['lateral faces', K.peri, 'text'], ['lateral area', K.peri, 'text'],
+      ['cross section', K.teal, 'text']],
+  };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the Great Pyramid in its box from the
+// opening and the end of the lesson: the square floor B (teal) first, then the box around it (gray) and its height h (gold),
+// then the pyramid on the same floor with the same height (pink), which fills one third of the box. "V", "B" and "h" fly
+// into the formula. The 3D points are the lesson's own (FIG.GREAT: a base 6 on a side, the vertex 3.8 above its center),
+// drawn in a parallel view turned like the lesson's (yaw −30°, pitch 20°).
+(function () {
+  const RAD = Math.PI / 180, yaw = -30 * RAD, pitch = 20 * RAD, s = 36, cx = 196, cy = 232;
+  const P = ([x, y, z]) => {
+    const xr = x * Math.cos(yaw) - y * Math.sin(yaw), yr = x * Math.sin(yaw) + y * Math.cos(yaw);
+    return [+(cx + s * xr).toFixed(1), +(cy - s * (z * Math.cos(pitch) + yr * Math.sin(pitch))).toFixed(1)];
+  };
+  const line = (q) => `M${q.map((p) => P(p).join(' ')).join(' L')}`;
+  const H = 3.8;
+  // the floor: A front left, Bf front, C right, D back (hidden behind the pyramid); the same corners up top
+  const A = [-3, -3, 0], Bf = [3, -3, 0], C = [3, 3, 0], D = [-3, 3, 0], up = (p) => [p[0], p[1], H], V = [0, 0, H], O = [0, 0, 0];
+  const box = [line([A, up(A), up(Bf), Bf]), line([up(A), up(D), up(C), up(Bf)]), line([up(C), C, Bf])].join(' ');
+  const boxHidden = line([D, up(D)]);
+  const rim = `${line([A, Bf, C, D])} Z`;
+  const pyr = [line([A, V, C]), line([V, Bf])].join(' ');
+  const pyrFill = `${line([A, Bf, C, V])} Z`;
+  const hx = P([-3.35, -3.35, 0]), hy = P([-3.35, -3.35, H]), hMid = P([-3.35, -3.35, H / 2]);
+  const bMid = P([0, -3, 0]), o = P(O), v = P(V);
+  const Wt = 'stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" fill="none"';
+  window.LESSON_SUMMARY = {
+    key: '<span data-fly="V"><span class="c-pink"><i>V</i></span></span> = <span class="s-frac"><span>1</span><span>3</span></span><span data-fly="B"><span class="c-teal"><i>B</i></span></span><span data-fly="h"><span class="c-gold"><i>h</i></span></span>',
+    keep: [
+      'A pyramid joins every point of a polygonal region, its <span class="c-teal">base</span>, to one point P off its plane, the vertex. Its <span class="c-peri">lateral faces</span> are always triangles, whatever the base: a pyramid on a pentagon has 5 of them and 10 edges.',
+      'The <span class="c-gold">altitude</span> drops from the vertex perpendicular to the base’s plane, and its length is the height <span class="c-gold"><i>h</i></span>, even when it lands outside the base. A regular pyramid has a regular base and equal lateral edges, and its altitude meets the base at its center.',
+      'A prism splits into 3 pyramids of equal volume, so a pyramid holds a third of the prism with the same <span class="c-teal">base</span> and <span class="c-gold">height</span>: <span class="c-pink"><i>V</i></span> = ⅓<span class="c-teal"><i>B</i></span><span class="c-gold"><i>h</i></span>. The Great Pyramid fills one third of its box.',
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<path data-a="floor" d="${rim}" fill="#5CD0B3" fill-opacity="0.22" stroke="none"/>
+        <path data-a="rim" pathLength="1" d="${rim}" stroke="#5CD0B3" stroke-width="3" stroke-linejoin="round" fill="none"/>
+        <text data-a="BL" x="${bMid[0]}" y="${+(bMid[1] + 30).toFixed(1)}" text-anchor="middle" fill="#5CD0B3"><tspan font-style="italic" data-fly-src="B">B</tspan></text>
+        <path data-a="boxH" d="${boxHidden}" stroke="#888888" stroke-width="1.5" stroke-dasharray="6 5" fill="none"/>
+        <path data-a="box" pathLength="1" d="${box}" stroke="#888888" stroke-width="1.5" stroke-linejoin="round" fill="none"/>
+        <path data-a="h" pathLength="1" d="M${hx.join(' ')} L${hy.join(' ')}" stroke="#F0AC5F" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <text data-a="hL" x="${hMid[0] - 10}" y="${hMid[1] + 6}" text-anchor="end" fill="#F0AC5F"><tspan font-style="italic" data-fly-src="h">h</tspan></text>
+        <path data-a="pfill" d="${pyrFill}" fill="#EE8FC6" fill-opacity="0.32" stroke="none"/>
+        <path data-a="pyrH" d="${line([V, D])}" stroke="#888888" stroke-width="1.5" stroke-dasharray="6 5" fill="none"/>
+        <path data-a="pyr" pathLength="1" d="${pyr}" ${Wt}/>
+        <path data-a="alt" d="M${v.join(' ')} L${o.join(' ')}" stroke="#F0AC5F" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
+        <circle data-a="vtx" cx="${v[0]}" cy="${v[1]}" r="4.5" fill="#FFFFFF"/>
+        <text data-a="third" x="462" y="50" text-anchor="end" fill="#EE8FC6"><tspan font-style="italic" data-fly-src="V">V</tspan> = ⅓ of the box</text>`,
+      steps: [
+        ['floor', 'fade', 0, 450], ['rim', 'draw', 0, 650], ['BL', 'fade', 450, 300],
+        ['box', 'draw', 750, 750], ['boxH', 'fade', 1050, 300],
+        ['h', 'draw', 1250, 500], ['hL', 'fade', 1550, 300],
+        ['vtx', 'pop', 1800, 300], ['pyr', 'draw', 1850, 650], ['pyrH', 'fade', 2150, 300], ['pfill', 'fade', 2250, 400], ['alt', 'fade', 2350, 300],
+        ['third', 'fade', 2500, 400],
+      ],
+      end: 2950,
+    },
+    strip: [
+      { svg: '<path d="M8 33 L38 38 L54 26" stroke="#5CD0B3"/><path d="M8 33 L30 4 L38 38 M30 4 L54 26"/>', value: 'triangle', label: '3 lateral faces', beat: 'shapes' },
+      { svg: '<path d="M6 31 L34 38 L56 29" stroke="#5CD0B3"/><path d="M6 31 L31 3 L34 38 M31 3 L56 29"/>', value: 'square', label: '4 lateral faces', beat: 'shapes' },
+      { svg: '<path d="M7 29 L20 38 L44 38 L56 28" stroke="#5CD0B3"/><path d="M31 3 L7 29 M31 3 L20 38 M31 3 L44 38 M31 3 L56 28"/>', value: 'pentagon', label: '5 lateral faces', beat: 'shapes' },
+    ],
+    parts: [
+      { title: 'The Great Pyramid in a box', beat: 'pyramid', still: 'box-q' },
+      { title: 'Base, lateral faces, vertex', beat: 'shapes', still: 'lat-edges' },
+      { title: 'Altitude and regular pyramids', beat: 'alt-def' },
+      { title: 'Three pyramids fill a prism', beat: 'vol-need', still: 'equal' },
+      { title: 'Leaning keeps the volume', beat: 'lean' },
+      { title: 'Your turn: six pyramids in a cube', beat: 'your-turn', still: 'your-turn-why' },
+      { title: 'Back to the box: one third', beat: 'resolve' },
+    ],
+    guesses: [
+      { beat: 'box-q', q: 'Part of the box the pyramid fills', opts: { third: 'One third', half: 'One half', twothirds: 'Two thirds' }, right: 'third', see: 'resolve' },
+      { beat: 'faces-q', q: 'Shape of each lateral face', opts: { tri: 'Always a triangle', para: 'A parallelogram', depends: 'It depends on the base' }, right: 'tri' },
+      { beat: 'edges-q', q: 'Edges of a pyramid on a pentagon', opts: { e10: '10', e15: '15', e6: '6' }, right: 'e10' },
+      { beat: 'center-q', q: 'Where a regular pyramid’s altitude lands', opts: { center: 'At the center of the base', corner: 'At a corner of the base', side: 'At the middle of one side' }, right: 'center' },
+      { beat: 'cut-q', q: 'Pyramids it takes to fill the prism', opts: { p3: '3', p2: '2', p4: '4' }, right: 'p3' },
+      { beat: 'your-turn', q: 'Your turn: one pyramid of the cube', opts: { v36: '36', v72: '72', v216: '216' }, right: 'v36', see: 'your-turn-why' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"pyramid":"data:image/jpeg;base64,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",
+"shapes":"data:image/jpeg;base64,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",
+"alt-def":"data:image/jpeg;base64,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",
+"vol-need":"data:image/jpeg;base64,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",
+"lean":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCADGAeADASIAAhEBAxEB/8QAGwABAAMBAQEBAAAAAAAAAAAAAAECAwQFBgf/xAAYAQEBAQEBAAAAAAAAAAAAAAAAAQIDBP/aAAwDAQACEAMQAAAB/N4mCyosqLKiyo0pAAAAAPT42cHq+U0duMuD0vNsPZk8V6lzyHu5njPT6DxHpchg9X0D5oAAAAAAEwAC1bERMAAAAAAAAAEwEwAEwEzUSgWiBM1EwEzUAAAAAAAAALVsREwAAAAAAAAAAAAAAAAAAAAAAAAAAAALVsREwAAAAAAAAAAAAAD0Ti9KnnFQAAAAAAAAAAAALVsREwAAAAAAAAAAADQprepj9B5XtQ+Z+u+dONatAAAAAAAAAAAALVsREwAAAAAAAAAAFtytoA0O/m1vGuevmrm6uOyayM8+i5yOmpgvQAAAAAAAAWrYiJgAAAAAAAAEkbXgmAAex5vus49fN0zz9fj+t5i7fN79d7+aGhJE0xLVAAAAAAAABatiImAAAAAAAABpmOieYddOfUva3SdXl9vGbXrMez896vlFOznmoy9jzCmE5gAAAAAAAAAC1bERMAAAAAAAAAA1KaxUenzaHF3RDG3Rw7SdleXrXgptnVJ26GvGvmW8VuZ0tUAAAAAAAAWrYiJgAAAAAAAATGhelpKL0Pbjxbp1Nrs8zrunF3cPenn9WvmNdfljabZl8QAAAAAAAAAWrYiJgAAAAAAAAAAa5DacB0Z56BaTt6fJgqWImuYAAAAAAAAAAAtWxETAAAAAAAAAAAAAadBxuqTkvroYZ9OJmAAAAAAAAAAABatiIAAAAAAAAAAAAAAAAAAAAAAAAAAAABYP/8QAKxAAAQQBAwMEAgIDAQAAAAAAAQACAwQREBITBSFQFCAiMRUjMzRAQWBw/9oACAEBAAEFAtPtYWFhYWFhYWfj4sHC+/8AJfCxtfj+HBH+PUkIFcx4Y6u0dOXoF+NchSJmfR2CShhPpenBpESnppapqZigMeGvrj0RpM8TnTPbXPZZK3FZKyVuKycZK3FZOmStx/8AZ48GS9FBC/zNGjN1CxcpT9OsucXu8sBk8TkQQukyy1ZesmaefyzWZX0E3eSXAT25Ix1Oas+GUtc3ygZhE51r/oigxydQ7n+zUBIWcrDCuNGNw8c1pchhvsjY6WS29peyGVslv5V4ZXQTWYmxya/S3FfArjCcwt8SGLPtqxvbDHGyBMJ9TId9cwwOTKokq+44aiS4+GAJIAb7oYnTzSWmlNkhLomF0oUj2QKSZ8j7P7magZRfjxLXlq3tXxK2HUNym4r001zsQkeohnkNvYSiCFWlax8sboZV2anOLvHcj1kBQsFmaw/nmIwuN3FE0tswHHV8YQcQtyw21V7BFjh44NLl2bp/XpYym/rXIoHjncQLVuENt8S4yBFYdFNZiEUgJC3lfArYEWlviQ1E6VoeaaVxsy9hrD/PP/PccfVchWSU0OlksGKKnr2aiS7w4BJ7NX3rXEXon1bHs+l/uz3jUUBe2W2AzQDK3Y8S1+1bmFYaVsdq17oyOoTr1NZ62Vnr0cxBBaX/AColkdVTWJLDtMYRdnx3I5bmr4FbCvrT6Lb9lo/JyCHQDKyG+UEjgt4XwK2ogjTHYu8yHOauREknykeN2IUOPLeMx/r34hQbHtft3f8ALf/EAB4RAAIBBAMBAAAAAAAAAAAAAAERAAIhMUAQMGBB/9oACAEDAQE/AeoF8L3Q3neHO5USrT7eHNpS1fcGYkdwmDMJjj2SIuQPUf/EABsRAAMBAAMBAAAAAAAAAAAAAAABMUARMGBw/9oACAECAQE/AexPn3TFtcFNrgptcFNrgp8H/8QAPBAAAQIDBAcECAUEAwAAAAAAAQACAxEhEiIxURATQVBhcZEEIDKBI0JSY3KhseEzYsHR8BRAU2BworL/2gAIAQEABj8C04rFYrFYrFYqVqg3ZT+6mW3g0dVOa1tbX6zw6aGvGO3zU5oRsXW5Y8NDvSeGXq0rxXj+XFPh2xdE+adOLOyZUCfZnJj3DCpFFrHnWNb4h5kY+ShsteMTwUjEka+rkJrW2rQnLDn+ynNMiCFEDjtzEqqzqXtcW+vsx/TdctnexWJWOKxWJWKxWOnFYn/mds6iaLIZvNe5pE502b61UGU5TJOxauJR2ILUXOJJO073os+Sqj2ljw3CHUTDp7EY0VwcWO1RAHhy3vkM1JugNbMk0ATIDA0tgmySNrian+ZKLrCdVHaLX7+SdDJaS3iqgjel7p3H9q2i5D+LPyUPPWBQnflI6OK97AHVn2VCqtBW0Kjh9F4d33cc+41jBNzjIIQoZnDhCy3jmVAmx0pg4cU0+zGiN+hTYjcR80DD/CeLTOWXcoqyPNeGXJUd1Vd0zcsh3XRWD0j7jOHtO/mau34ntbByQxF4KMHNa+zF2jmvA5nwlOgiJOs4doSvZeffrU5Ku55BZnvNhsxcZIQmwzqYd1tk48Sh6Wx8YkmkSdX1TNdrb5/9lfvP9j91accMJbEO1N9akTg7792Teu6eBVWy5KjuqpXlp4IvHjjXW/DtP6ddDtoltUO6PEMFHh6195sQVVCD5qokiyJ+FEFl3Dj5J0N+LdF7pu/GfNX21yCawOs8xQBTZKwLrBPAKqnnsUOYleH1TeMWXWilkqFVaCp1ESAK8WfZXHAlTIO77uOej3naPkz7n6aMbX0VQCmStNvBWrt2JPLao4k4XzJCTgfkrTgZIPaKD1c1NlYTxaYeCoZKsjzWBHJUf1Vd0zcpYDQGkyYKuOQTosrLcAMhkiG0B0w/iCifEUXA+NrXfJbD5aAA3WONJSmv6aesih1q6aMzHcrjkq7nkFme45oisEV7rwfS6NitGGSM21Hy73Z3ZwpdCRo1jnCHCGLz/KowuzAw2HFx8T/5l3LvXdJFKrAjkqP6rCfLTNji08DJekLYw9420r/Ziw5wn/oVc7TZ4RGy+imxoij3ZtKThI8V2fg5zfoVPtF6J/hB/wDX7KbzhgBg3lpvdFwy3dUz5qrei8UuYVK8lXRNS1peMn3vqrEOHChGc7TBX7dylTnvTFVaPKixIVCCqiWiZoFIUG+aEqoafJV3rewkjeTq02KRMl+WqxQtTnJXcP8AV//EACkQAQABAwIFAwUBAQAAAAAAAAERACExQVEQQGFxoYGRsSBQwdHw4fH/2gAIAQEAAT8h4WumGobfNQ2+aht81Db5qG3zUNvmobfNMg9QFLoY+1opUNKqVl+g5VFAkclzPxpRPopiKHdoky62YdMuFhQh5k8R712SnFAq5KlgXR34WxYokyvUHZfNWVjmIVORj0odWKXUVLQus6zfxbNACrwLgWQa5oBlAhEEwP5vV7qSRhBLTGUa1wJHo4qG7VYizY01+9KMpGSCmQ9y3SZqYC10kHMF9F9J5Q5VTlXhLI6o4TwlZLG3C1EoxmvVOtXllOV811mIzV2b3esSUbVeGUmL1hut1qQiWOFqJQdaz6xGdOUPvh98Pvhz4CMgEmKU1iiQbp3zzhz0AsgYBu0TjEHrJuVchspK84c2kAla2Q7g0jAR60GrmCYL8Cfbek2whQyWHRL+/OnNJfgyqkiINXV4OWl1MtE4JYoAL47Ugy2WTEhZ1RPvSkCi2WydK85hzZzIX5/29Jlpg243p+ZF/Q8pUFtld0ia7n9m/wBU5c3X9avD0rLh2afxVHxTpu3emef3oHKo3LnLnLoW0y6FdS/m30QlCDdaumGt/wCV8RUPa+TtOql/1I/0qABXDgaj0S1SJMofJ1G3p9AqlJ2qbHsqjIu5+6Vw+iKDEEOEZnkzlreA0NWmRAQYD6Z3smnDc0gYn8KjGHQew/NCUUuXvmrLQMTZh+CtUHd8NGZ3Mbzow8h9WaX/ABLvU4U8mcpGiWtj39ClVlZfp0Bs6daGXhIcg0N1l9aLpKcf8VQTsVQ1dKCkN0idh+68IDju07ZoNc9Adu1EDBOI93sL95+i4cBlcFbZ31P65U5QFCHIJQ+TufujaeyKlw9aaww8GvwMrTDIlZyeFPAMmLqBNqnTNms1oAmAl0MKQ6YrIkdrqyp3FMP/AJl3q/vRsE0MYep04ME+jV/lZSwYDByxzAVrW11aJ6mH1pAk8thXX0KBLbA4OP33aTAnegMgsiUSb0MOtcoUrCP1P5UyrzZWTCoPwUfFMUghq2H4dk2pPUO29pr3ouXOXYt6u1Duv5twM+AjsP4PbqoSgJqcyLSNx+6k++YaDKR6mtMxN61ant4KzSpurfClcAsSE0KqW6wdR7lqOqyQ8HqNntSNzsakx7KtzvE/NS4PRFHCLOEZOTOWsyQODVqUgdA4BGUdu3WoqJyVgsDsVIyc4nPfj/a3q4f5lojQwLua3TuUUKqrWPr1w0DRuKTrGs2xa30Ju/5vTk8mOUgRLQbe/ofulVKyvFgf0qOQli7fOhQB2vz3rK1jXiKhGEpVksrXYZ/A24K1HGHOwauhQISjzJ0OjzxXoDK4KTbn7/8AOVOUQQIyErUd4/daA7CKtSQb3cetZplJA2AXlnzQDvAHyfNGDrd+ciu+AD8b1OZtCGioCX4c+aPg24Ed2nZftRE0CDQGw04wM2bamntwMDljlxRktWnB6JqbR74qMD/hpU+jvTSKgI9eAsBhNSpL2HD8qlGnBRaGL+4pZZeCOAmn/LR2pVZWXlznAonGzcqbOon5GTV/j2PmsudxwMz+TtU5B0d+/Mn2DGLs1Jym7SVKXmjm0dCQx0r0xtdv4qyv/A9N6hBKFerNOn7mdtKRmG5jPX/KAkCTH9/Wq99Pmj74V//aAAwDAQACAAMAAAAQAAAAAAAAAANIMIEIEEMIAAAAAAAQAUAAAAAAAAAAAAgAgwQgAwAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAEgAAAAAAAAAAAAAUAAAAAAAAAAAAAMZlIAAAAAAAAAAAAUAAAAAAAAAAAMgAUkQAoMIAAAAAAAAUAAAAAAAAAEEgAEmCkAEYAAAAAAAAAUAAAAAAAAAAQEcMNY8oAAAAAAAAAAAUAAAAAAAAAAAAYbX3X8AAAAAAAAAAAUAAAAAAAAAQYIAGebaAQAAAAAAAAAAUAAAAAAAAAAAgAQQokQgAAAAAAAAAAUAAAAAAAAAAAAAMMIwAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAc//xAAfEQEAAgICAgMAAAAAAAAAAAABABExQBAhMGBRYaH/2gAIAQMBAT8Q8R9zhRn3oWhEprdAC2ZNwHTbC6uf3LdPzAe23cwRCUbnwzFEFg4W2bIuUnFuZjcr0v8A/8QAGxEAAgMAAwAAAAAAAAAAAAAAATEAEUAwYHD/2gAIAQIBAT8Q5AJ3oqBMKwDtdFbWRW10RtdFeD//xAApEAEAAQMCBgICAwEBAAAAAAABEQAhMUFREEBhcZGhgbHR8CBQ8cHh/9oACAEBAAE/EGphkzTMqVmS3qv8X8K/xfwr/F/Cv8X8K/xfwr/F/Cv8X8KQNWQDZYlx0KNAIGJ16/1YdhYRhpy5MqyvEzwPKOkVJktmWHGQTro0OH/YzUqrrKWsSIZGWZExwweDwsqZMxY+ChS/ZD/VIlDhFyETcSzuHCO5+oBBKLh2TbEtqLIFOEvRlaVGQzU9Aey0BAZjy3je1GSMCa14teW43MXi6qswmwsJvtDEuKNpIjBbje6ZtYdqQBbuNQIUZAZmKbDhwQHhJuoxum9rnwSTKEOdGWQblqNMIGLM/NSq5gDThgBLNC0KOxHkojCHBLGWLhyRngeUg7BuzwnNsYStO8cJJEsbTw6qZutPBWZYWSiNqUmcSbrxjxXTWKU929ZdWW7G3aoxYGZlMxH1SkqdZilWrDKUkYirivqS6zvSS2GBbcFQlsBKCrquSbr7O3TkzPA/3Rngf7ozwP8AdGeB56M6oXBQSdKKyMCAwiCG3BJYbTzZngedEx9RB0JAXKFjWmZQKsphLJcTREp6DShG6t15szwPNBmWgBK0sXsyKHwM10QUIajRsLDmQIgI0ZIoWm69wAKqpC3kOhzhngeZLWiowOxu9ChxDEL7djoe6gdKX8jqEwANrqFT+OQMQCzchbBvVpBKJEK8dCXgYWpbyUQCJkRKERMiV5QEDmjPA8uCsF2reTpDD8tO2e1KkiBAEA2DTjpSzJ2D3ZplSyBdYEnVlP1qe+W9frGnRhN09nqtHarZOjoHih8jZvMK1Q9QfDD7oPgI1e7e67UUewtyxngeWVBIuRgN1qDEtREPw0757fwWaY+ogo/8McST5NOgaU+kTwCKot4BvGlamqvQQfdDDkScsIFqhRs04WXciUU2S/lqfwnxd1D6p9UVfOfdOce854l91gc7P7ElSnGgghm5yRngeVIDrkj+4dX4mnAlxhHXq9X+KECtmEUIrABWq1pLgmu562Xq+AzSisFwTAZZvLNAZB44Be5D1JrNoaxvb911NDWAIlgIgcnekRRESyJCfxBQAq2A1rR20bdw+j52q+MiDQDYNDkjPA8mCW2hV1OwT2t3rjvmkSEZVZX+I3CRHG5dAleg1fHIWpuRlGS1MiTSUa5J8opK4+VxVZSfJTMVzC66bs6DQQ4hfC9HhSrTHsgyBND80vkjaAyWGll7On8FEhsl+m2aAMsrLbsbPfKGeB5M7oiCRjHWsim9vxL7pYlbP7ElQpAbl9aRgEdmzwCZDIwjp1ehUTpY9GO4QI0LnhNxTERIAYZnNNEdbPHa3qmbqJEtcLjiuuW1Hww0/HfgppBKQlEyR0HUQ1oZh8ydQTVCI6icCKUW42XfZ7+6RCGyX6b55UzwPLCjIwmtGSWwB9zQWduR9wO0T2o67JAhmWOAXF4oTYEJTwUzMXWyNJwrsE+6UQltCv4OSYig/RE0IU7rxYp6o5m4s6jD9UBA+w28YpT8xd8wolmOi+hZjNFUExvzt7LPme0U0wjdjI/PLGeB5ZgGxdGAbrpQkLcRCdmnfPas1c6Eb3B6WHc0pNmwmAmDerH1hKdYGy6xG29SZbc3J8n4qMMFBA22tFS0aERdWFsuN6j4BIgxUkr3MUoFTeTJsrb3U3ly8OwlvnFSbIyGkb8RXRtFHOZfFanYT1uoqUMbofVPmuM+SH3TrLvC8flT69Z+bnujeXwBIzCckZ4HlTC40h69jq+6cgCyYu7u9XgjchzH+VFjdQ1pFwpRbAusJ/3NATipJMd3uMcf1u2h1Aqrkf5CZ6+ZoTNblPr/ALWcuCuaybU95tF/nTeodVl5SMkcJFhN1niCoBK2Aq5nbDju/wCF+1SkmLAEAbBpyRngeTNJbQrA+W7e713py64VZXjNyKFLAZIuiFTJVdiP5QVq0MmpxcsgRGETDSpyJVZV1a76p6/WDhBIQr2tf/1EL1LcNhBsX1m7lxm0jIUdxo9m0KIXbZ7+uUM8DyZci1ymOufdGRu8p4/KjEq6p+bnukZHcA+ppsw2duBk5wwPkihzy0m8yPxSDOskD4T4FZgWF37WYpUOdPeGj5KZA+WF8N6dsdgSqoA+dWAomYbUcfk6tGMoXNtth2zll4xzsiQ/QOvgqLgbQB+Xq35UzwPLAkUajFEEDYL70Y+t19GStRG3/aX1R9D68Z9V00EIffAwp0iQnzRg72B2gQ+KUzTPOcihIAiPakRFVlXLwu3M9jd2KsyC1HgavV+DWkSEZVZXljPA83BD7j0NqPJaS9W9UYSXQj5IfVD1lgleINe94OBQm+GJexr3xT9vRl6lr9cwZ4Hn7ITsgeKztlAfUT80yYmrzJngeaSyEUsrqCOs03ktFgRmdzHuibkIlXO9daBpSHriJmVE22jzQkuhZfMBv0Sx50pTGLqCYhNse0s010rCgowMw2THXqoCZMDJdCc9eZM8D/dGeD//2Q==",
+"your-turn":"data:image/jpeg;base64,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",
+"resolve":"data:image/jpeg;base64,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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "Pyramids": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'A pyramid gathers a polygonal region R to one point P off its plane: all the segments from P to the points of R. R is its base, the other faces (always triangles) are its lateral faces, they meet in lateral edges at the vertex P, and its height is the length of its altitude, the perpendicular from P to the base\'s plane (which may land outside the base). A regular pyramid has a regular polygon for its base and equal lateral edges; its altitude meets the base at its center. A prism with the same base and height as a pyramid can be cut into three pyramids of equal volume, one of them the original, so every pyramid has V = ⅓Bh (the Pyramid Volume Theorem): one third of the prism with the same base and height.',
+      time: 'About 25 minutes in teaching mode, with a minute or two for each prediction and the drag. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'What a pyramid is', beats: ['shapes', 'setup', 'recipe', 'pyr-def'],
+        how: 'Pyramids stand on a triangle, a square and a pentagon. The recipe: plane A, a polygonal region R in it (a pentagon with its inside) and a point P not in plane A; segments from P to the points of R sweep in until they fill the solid. The card defines a pyramid. A prism slides R to another plane; a pyramid gathers R to one point.' },
+      { name: 'Base, lateral faces, lateral edges, vertex', beats: ['base', 'lat-edges', 'faces-q', 'edges-q'],
+        how: 'R becomes the base (teal); the other faces fill violet one by one, the lateral faces; the edges where they meet flash, the lateral edges, all meeting at the vertex P. The class predicts the shape of a lateral face (always a triangle: a side of the base joined to P) and the number of edges of the pentagonal pyramid (5 around the base and 5 up to P, counted in gray).' },
+      { name: 'The altitude of a pyramid', beats: ['alt-def', 'oblique-alt'],
+        how: 'A gold segment drops from P perpendicular to plane A, with a right-angle mark; its length is the height h. A pyramid that leans far has its altitude land on the base\'s plane outside the base; it still measures how far P is from that plane.' },
+      { name: 'The regular pyramid', beats: ['regular', 'center-q'],
+        how: 'A pentagonal pyramid on a regular pentagon with equal ticks on its five lateral edges; the card defines a regular pyramid (the Great Pyramid is one). The class predicts where its altitude meets the base: at the center O. That follows from the equal lateral edges, but the lesson does not prove it.' },
+      { name: 'The Pyramid Volume Theorem', beats: ['vol-need', 'pjkl', 'idea', 'prism-idea', 'cut-q', 'equal', 'third', 'thm'],
+        how: 'To find a pyramid\'s volume, compare it with a prism, whose volume V = Bh we know. Pyramid P-JKL (named vertex first) has P straight above J; sliding its base JKL up along JP gives the prism JKL-PMN with the same base and height. The class predicts how many pyramids on triangles it takes to fill the prism: three, P-JKL, P-KLM and L-PMN, which come apart (cutting off P-JKL leaves a pyramid on the four-sided face KLNM, which the plane through P, L and M splits in two). They have equal volumes (stated, not proved, as the lesson says plainly), so each is a third of the prism: V = Bh becomes V = ⅓Bh, the 3 flying in from the note "3 equal pyramids". The card states it for every pyramid.' },
+      { name: 'Leaning keeps the volume', beats: ['lean'],
+        how: 'A square pyramid (B = 9, h = 4) is cut by a gray plane at half its height. The class drags the vertex P sideways at the same height: the cross section slides but keeps its area 2.25, so by Cavalieri\'s Principle the volume stays ⅓ · 9 · 4 = 12 (said in the caption once P has moved far).' },
+      { name: 'Six pyramids in a cube', beats: ['your-turn', 'your-turn-why'],
+        how: 'A cube of edge 6 is made of six identical pyramids whose vertices meet at its center. One holds 216 ÷ 6 = 36, or ⅓ · 36 · 3 = 36 with the height 3 (halfway up), not 6.' },
+      { name: 'The Great Pyramid in its box', beats: ['pyramid', 'box-q', 'resolve', 'resolve-space'],
+        how: 'The guess made at the start is judged at the end: a box with the same base and height holds Bh, the pyramid ⅓Bh, so it fills one third of the box, and the space around it holds ⅔Bh, twice the pyramid.' },
+    ],
+    examples: [
+      { name: 'The Great Pyramid (hook and resolve)', beats: ['pyramid', 'box-q', 'vol-need', 'resolve', 'resolve-space'],
+        onScreen: 'A square pyramid about the Great Pyramid\'s proportions, gray notes on its age, height, area and blocks; then a gray box with the same base and height around it.',
+        predict: 'What fraction of the box does the pyramid fill?',
+        reveal: 'One third: the box holds Bh and the pyramid ⅓Bh; the space around it holds ⅔Bh. The real one holds about 91 million cubic feet.' },
+      { name: 'The pentagonal pyramid', beats: ['setup', 'recipe', 'pyr-def', 'base', 'lat-edges', 'faces-q', 'edges-q', 'alt-def'],
+        onScreen: 'A pentagon R in plane A, a point P above it, the segments from P sweeping in; the base teal, the lateral faces violet, the altitude gold.',
+        predict: 'What shape is each lateral face? How many edges?',
+        reveal: 'Always triangles; 5 + 5 = 10 edges (6 vertices, 6 faces).' },
+      { name: 'The leaning pyramid', beats: ['oblique-alt'],
+        onScreen: 'A pyramid on a square base, its vertex far to one side; the gold altitude lands on the gray plane outside the base.',
+        predict: 'Must the altitude meet the base?',
+        reveal: 'No; it still measures the height.' },
+      { name: 'The regular pentagonal pyramid', beats: ['regular', 'center-q'],
+        onScreen: 'A pyramid on a regular pentagon, equal ticks on its lateral edges; then its altitude to the center O and gray radii to the corners.',
+        predict: 'Where does the altitude meet the base?',
+        reveal: 'At the center O of the base.' },
+      { name: 'The prism JKL-PMN and its three pyramids', beats: ['pjkl', 'idea', 'prism-idea', 'cut-q', 'equal', 'third'],
+        onScreen: 'Pyramid P-JKL (B = 3.84, h = 3) inside the prism JKL-PMN; the prism comes apart into P-JKL, P-KLM and L-PMN in three shades of pink.',
+        predict: 'How many pyramids make up the prism?',
+        reveal: 'Three, of equal volume (3.84 each, the prism holding 11.52), so V = ⅓Bh.' },
+      { name: 'The leaning square pyramid', beats: ['lean'],
+        onScreen: 'A square pyramid, B = 9 and h = 4, a gray plane at half its height with a teal cross section; the vertex is dragged sideways.',
+        predict: 'Does the volume change when the vertex moves at the same height?',
+        reveal: 'No: the cross section keeps its area 2.25 and V = 12 by Cavalieri\'s Principle.' },
+      { name: 'The cube of six pyramids (your turn)', beats: ['your-turn', 'your-turn-why'],
+        onScreen: 'A cube of edge 6, its center joined to the top corners, the pyramid on the bottom face pink.',
+        predict: 'The volume of one pyramid?',
+        reveal: '36 = 216 ÷ 6 = ⅓ · 36 · 3; the tempting 72 takes the height as 6.' },
+    ],
+    mistakes: [
+      { wrong: 'Forgetting the one third (V = Bh for a pyramid: 108 for one of the six pyramids in the cube of edge 6).',
+        say: 'Bh is the prism, or the box, with the same base and height. Three pyramids like this one fill it, so one holds ⅓Bh: 36.' },
+      { wrong: 'Using a side of the base for B (⅓ · 6 · 3 = 6 for a pyramid in the cube).',
+        say: 'B is the area of the base: 6² = 36.' },
+      { wrong: 'Measuring a pyramid\'s height along a lateral edge.',
+        say: 'The height is the altitude, perpendicular to the base\'s plane. A lateral edge that slants is longer.' },
+      { wrong: 'Taking the cube\'s edge 6 as the height of the six pyramids in a cube (72).',
+        say: 'Their vertices meet at the center of the cube, halfway up: the height is 3. Check: 216 ÷ 6 = 36.' },
+      { wrong: 'Counting a pyramid\'s edges as if it had a top base (15 for a pentagonal pyramid).',
+        say: 'A pyramid has one base: 5 edges around it and 5 lateral edges up to the vertex, 10 in all.' },
+    ],
+    screens: {
+      'pyramid': 'A square pyramid with faint gray faces draws on, about the Great Pyramid\'s proportions; a gray line at the top says it stands in for a photograph; gray notes beside it (above it on a phone): over 4,000 years old, as tall as a 40-story building, covers over 13 acres, over 2 million stone blocks, 2 to 150 tons each.',
+      'box-q': 'The notes fade; a gray box with the same square floor and height draws around the pyramid. Three boxes: One third / One half / Two thirds. Nothing is revealed: after the tap the boxes fade and the pick is kept for the end.',
+      'shapes': 'A new picture: three pyramids, 2.6 high, on a teal triangle, square and pentagon, with gray words under them.',
+      'setup': 'A new picture: a gray plane with a framed A, a teal pentagon R in it, and a point P above the plane, leaning a little toward the class.',
+      'recipe': 'Segments from P to points of R (corners, edges, inside) draw in, then the solid fills faintly; R becomes the pyramid\'s teal base.',
+      'pyr-def': 'The card "Pyramid (definition)" writes under the pyramid.',
+      'base': 'The card leaves. The base pulses, labeled "base" in teal; the five lateral faces fill violet one after another.',
+      'lat-edges': 'The five lateral edges flash in turn; P pulses and the gray word "vertex" appears beside it.',
+      'faces-q': 'The words and violet fade; the front lateral face fills light gray. Three boxes: Always a triangle / A parallelogram / It depends on the base. After the tap the right box is framed blue, the face\'s base edge flashes, then its two edges up to P.',
+      'edges-q': 'The edges turn gray. Three boxes: 10 / 15 / 6. After the tap 10 is framed blue and the edges light white one by one with gray numbers 1 to 5 around the base, 6 to 10 up to P, each set off its edge with a dark halo.',
+      'alt-def': 'The numbers fade. A gold segment drops from P to plane A with a gold right-angle mark and a gold h; the card "Altitude of a pyramid (definition)" writes.',
+      'oblique-alt': 'A new picture: a pyramid on a teal square leans far to the right; its gold altitude, labeled h, lands on the gray plane outside the base, with a right-angle mark.',
+      'regular': 'A new picture: a pyramid on a teal regular pentagon, its vertex P straight above the middle, equal tick marks on its five lateral edges; the card "Regular pyramid (definition)" writes.',
+      'center-q': 'The card leaves. Three boxes: At the center of the base / At a corner of the base / At the middle of one side. After the tap the center is framed blue; the gold altitude drops from P to O (no lateral edge lies in front of it), and gray radii from O to the five corners draw and flash.',
+      'vol-need': 'A new picture: the Great Pyramid again, "over 91,000,000 ft³ of rock" in gray above it.',
+      'pjkl': 'A new picture: a pyramid on a teal triangle JKL with its vertex P straight above J; JP in gold with a right-angle mark.',
+      'idea': 'Beside the figure (above it on a phone) "prism: V = Bh" writes; a gray "?" stands beside the pyramid.',
+      'prism-idea': 'A dashed teal copy of JKL slides up along JP, KM and LN growing beside it, until it lands on P, M and N; the prism JKL-PMN takes over and KM and LN flash.',
+      'cut-q': 'The line and JP fade; the prism\'s faces go faintly gray and P-JKL fills pink. Three boxes: 3 / 2 / 4. After the tap 3 is framed blue; the prism comes apart into P-JKL, P-KLM and L-PMN in three shades of pink, each labeled. The prism\'s letters fade; P-JKL carries its own letters J, K, L and P, with its name under its edge JK.',
+      'equal': 'The boxes leave; "3 equal pyramids" writes in gray beside the pieces (above on a phone), and each piece pulses in turn.',
+      'third': 'The labels fade and the pieces slide back together; V = Bh writes. The other two pieces fade, leaving P-JKL with its letters; V = Bh turns into V = ⅓Bh, the 3 flying in from "3 equal pyramids", as the base JKL fills teal again and JP returns in gold.',
+      'thm': 'The card "Pyramid Volume Theorem" writes.',
+      'lean': 'A new picture: a square pyramid with a teal base on a faint gray plane and a gold altitude, cut at half height by a gray plane in a teal cross section. At the top: B = 9, h = 4 and the cross section\'s area (live). A white dot labeled P drags sideways at the same height; a gray counter "lean it far: not yet". Once P has moved far, the caption says the volume stays ⅓Bh = 12.',
+      'your-turn': 'A new picture: a cube of edge 6 (labeled), its center dot joined in gray to the top corners, the pyramid on the bottom face pink. Three boxes: 36 / 72 / 216. After the tap 36 is framed blue (a check by a right pick, a cross by a wrong one); then the bottom face flashes and turns teal with a teal rim, as a base, and the center dot pulses.',
+      'your-turn-why': 'The boxes leave. A gold altitude drops from the center to the bottom face, labeled 3; B = 6² = 36 writes as the teal base flashes, then V = ⅓Bh turns into V = ⅓ · 36 · 3 = 36; 216 ÷ 6 = 36 writes in gray.',
+      'resolve': 'The Great Pyramid returns in its gray box with the saved pick in yellow; the box\'s floor fills teal (B), a gold edge marks h; "box: V = Bh" writes, the pyramid fills pink over its floor, which keeps a teal rim, and "pyramid: V = ⅓Bh" writes; One third is framed blue.',
+      'resolve-space': 'The box\'s faces tint pale pink; "space = Bh − ⅓Bh" writes and turns into "space = ⅔Bh".',
+      'takeaway': 'Three numbered lines write on: what a pyramid is and its triangular lateral faces; the regular pyramid and its altitude to the center; the Pyramid Volume Theorem.',
+      'teaser': 'Pyramids with 4, 8, 16 and 48 sides replace one another until a cone stands in their place.',
+    },
+    background: [
+      'The Great Pyramid of Khufu at Giza (about 2560 BC) was about 481 feet tall on a base about 756 feet square, built of some 2.3 million blocks; its volume is about 91 million cubic feet. Of the ancient world\'s seven wonders, it is the last still standing. The lesson draws it as a plain square pyramid in place of the photograph.',
+      'An Egyptian papyrus of about 1850 BC (the Moscow Papyrus) already computes the volume of a frustum of a square pyramid. Democritus stated the one-third rule, and Eudoxus proved it in the fourth century BC by a limiting argument; Archimedes credits both. In 1900 Max Dehn showed that no proof by cutting pyramids into finitely many pieces and rearranging them can work for every pyramid, which is why the lesson says that the three pieces\' equal volumes "can be shown" and does not show it.',
+      'Follow-up with answer: two pyramids whose bases lie in one plane and whose cross sections at every height have equal areas have equal volumes (Cavalieri\'s Principle), but they need not have equal surface areas.',
+      'Follow-up with answer (the frustum): a triangular pyramid with a lateral edge GC that is also its altitude, with GF = 6, FC = 4 and base area 30, has volume ⅓ · 30 · 10 = 100. The small pyramid cut off by the plane through F parallel to the base has base area 30 · (6/10)² = 10.8 and volume ⅓ · 10.8 · 6 = 21.6, so the frustum between them holds 100 − 21.6 = 78.4.',
+      'A story for strong students: in October 1980 a high-school student showed that the expected answer to a national test question was wrong. Gluing a regular triangular pyramid onto a triangular face of a square pyramid with all edges equal leaves 5 exposed faces, not 7, because two pairs of faces lie in the same planes. Building the two models makes it plain.',
+      'The opening quote is from Archimedes\' Method: Democritus first stated that a pyramid is one third of the prism with the same base and height, "though without proof"; Eudoxus supplied the proof.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

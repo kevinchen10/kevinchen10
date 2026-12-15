@@ -1,0 +1,1393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-cEu4PZ3msWc05m09/k3kETkH6lpNnsQ22PgoiMZ/PB0=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-BdCgTN94JWgvcYe/oZhm8Pade8WvualpDZ64SPGqKF0=' 'sha256-wJbniYBwznZ5xBaJXnAWpkmcKapSvsUuA/bKM6Dm0Lg=' 'sha256-zMH7SIQHgnY8EOPA55xqXYg6swsM0UIzhJJjG47erfE=' 'sha256-cAeqZ42WPiMGWUf24TFJtjl8xSoQeENYBGQtFAQobPg=' 'sha256-hjHlY2C+7oKyh2QxBu8S8CshaaxoPg4JMT+dKCgBCCE='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: Ceva's Theorem</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"Magnitudes are in equilibrium at distances reciprocally proportional to their weights.","who":"Archimedes (c. 287–212 BCE)","source":"On the Equilibrium of Planes, Book I, Propositions 6 and 7 (paraphrase of the law of the lever)","attributed":true,"ask":"Put weights on the corners of a triangle so a cevian balances: how does a weight ratio become a length ratio?","answer":"The heavier end sits closer to the balance point, so the two segment lengths are in the inverse ratio of the weights. Multiplying such ratios around the triangle gives 1."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script src="../../core/shared/e7346e25fddbdb80.js"></script>
+<script src="../../core/shared/4c6f067fc6744a59.js"></script>
+<script>/* src/figures.js */
+// "Ceva's Theorem": colors, the world coordinates every beat shares, the pure geometry the beats and the tests use,
+// and two drawings of this lesson alone: a stack of equation lines beside the figure whose symbols can fly in from
+// labels on the figure, and the length labels set beside the pieces of a side. World units, y up.
+(function (root) {
+  const F = {};
+  const K = F.K = {
+    white: '#FFFFFF', muted: '#888888', guess: '#FFFF00', truth: '#58C4DD',
+    gold: '#F0AC5F',     // side AB: its pieces AX, XB and the ratio AX/XB (PE/EO in the your turn)
+    pink: '#EE8FC6',     // side BC: BY, YC and BY/YC (OR/RI)
+    lav: '#C08CE8',      // side CA: CZ, ZA and CZ/ZA (IA/AP)
+    teal: '#5CD0B3',     // live readouts: the product of the three ratios
+  };
+  F.mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  F.dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  F.lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  F.heading = (from, to) => Math.atan2(to[1] - from[1], to[0] - from[0]) * 180 / Math.PI;
+  F.tc = (color, s) => `\\textcolor{${color}}{${s}}`;
+  F.rm = (s) => `\\mathrm{${s}}`;
+  // where line pq meets line rs (null when parallel)
+  F.meet = (p, q, r, s) => {
+    const u = [q[0] - p[0], q[1] - p[1]], w = [s[0] - r[0], s[1] - r[1]], den = u[0] * w[1] - u[1] * w[0];
+    if (Math.abs(den) < 1e-12) return null;
+    const t = ((r[0] - p[0]) * w[1] - (r[1] - p[1]) * w[0]) / den;
+    return [p[0] + t * u[0], p[1] + t * u[1]];
+  };
+  // the point that cuts segment pq so that (piece at p) / (piece at q) = r
+  F.cut = (p, q, r) => F.lerp(p, q, r / (1 + r));
+  // a side's ratio for a point on it: (piece at p) / (piece at q)
+  F.ratioOf = (p, q, x) => F.dist(p, x) / F.dist(x, q);
+  // the three cevians' feet from the three ratios, read going around: AX/XB, BY/YC, CZ/ZA
+  F.feet = (T, r) => ({ X: F.cut(T.A, T.B, r[0]), Y: F.cut(T.B, T.C, r[1]), Z: F.cut(T.C, T.A, r[2]) });
+  F.product = (T, X, Y, Z) => F.ratioOf(T.A, T.B, X) * F.ratioOf(T.B, T.C, Y) * F.ratioOf(T.C, T.A, Z);
+  // where the three cevians AY, BZ, CX cross in pairs; spread = the longest side of that small triangle (0 when they meet)
+  F.gapOf = (T, X, Y, Z) => {
+    const p1 = F.meet(T.A, Y, T.B, Z), p2 = F.meet(T.B, Z, T.C, X), p3 = F.meet(T.C, X, T.A, Y);
+    const pts = [p1, p2, p3];
+    const spread = pts.every(Boolean) ? Math.max(F.dist(p1, p2), F.dist(p2, p3), F.dist(p3, p1)) : Infinity;
+    return { pts, spread };
+  };
+
+  // ------------------------------------------------------------ the world
+  const B = [-2.5, -2], C = [2.5, -2];
+  const ax = -1.3, ah = Math.sqrt(36 - 1.2 * 1.2);       // AB = 6, BC = 5, CA = 7
+  const A = [ax, -2 + ah];                                // (−1.3, 3.879)
+  const MAIN = { A, B, C, BOX: [-3.8, -2.8, 3.6, 4.4] };
+  MAIN.HOOK = [2, 2 / 3, 3 / 4];  // AX = 4, XB = 2; BY = 2, YC = 3; CZ = 3, ZA = 4: product 1, the cevians meet at P
+  MAIN.MISS = [2, 1, 3 / 4];      // Y at the middle of BC: product 1.5, they miss
+  MAIN.MEET2 = [2, 1, 1 / 2];     // and Z moved to CZ = 7/3: product 1 again, they meet
+  Object.assign(MAIN, F.feet(MAIN, MAIN.HOOK));           // X (−2.1, −0.040), Y (−0.5, −2), Z (0.871, 0.520)
+  MAIN.P = F.meet(A, MAIN.Y, C, MAIN.X);                  // (−0.685, −0.643)
+  const u = [MAIN.Y[0] - A[0], MAIN.Y[1] - A[1]];         // the direction of AY
+  MAIN.D = F.meet(C, MAIN.X, B, [B[0] + u[0], B[1] + u[1]]);   // (−2.808, 0.261): line CX meets the parallel through B
+  MAIN.E = F.meet(B, MAIN.Z, C, [C[0] + u[0], C[1] + u[1]]);   // (2.038, 1.392): line BZ meets the parallel through C
+  MAIN.GHOST = [0.3, -2];                                 // the gray stand-in for Y in the converse
+  MAIN.T = [0.12, 0.88];                                  // the drags keep each foot this far from the corners
+  const mm = F.feet(MAIN, MAIN.MEET2);
+  MAIN.P2 = F.meet(A, mm.Y, C, mm.X);                     // (−0.260, −0.824)
+
+  F.W = {
+    // three earlier figures, all theorems Euclid knew: a circumcircle, a cyclic quadrilateral, an incircle
+    EUCLID: {
+      WIDE: { centers: [[-4, 10], [0, 10], [4, 10]], BOX: [-5.8, 7.8, 5.8, 11.6] },
+      NARROW: { centers: [[0, 17], [0, 13], [0, 9]], BOX: [-1.9, 6.8, 1.9, 18.6] },
+      R: 1.25, NOTES: ['circumcircle', 'cyclic quadrilateral', 'incircle'],
+    },
+    MAIN,
+    // the your turn: PE = 2, EO = 4 (EO = 2·PE); OR : RI = 1 : 3; then IA = 6·AP
+    YT: { P: [-3, -2], O: [3, -2], I: [0.5, 3], BOX: [-4.0, -2.8, 4.0, 3.6] },
+    // the teaser: a stick resting on a support at its midpoint, and a triangle cut from a board
+    TEASE: { STICK: [[-2.6, 2.2], [2.6, 2.2]], A: [-2.3, -1.3], B: [2.5, -0.9], C: [-0.4, 1.0], BOX: [-3.4, -2.8, 3.4, 3.0] },
+  };
+  const Y = F.W.YT;
+  Y.E = F.lerp(Y.P, Y.O, 1 / 3);                          // (−1, −2)
+  Y.R = F.lerp(Y.O, Y.I, 1 / 4);                          // (2.375, −0.75)
+  Y.A = F.lerp(Y.I, Y.P, 6 / 7);                          // (−2.5, −1.286)
+  Y.M = F.meet(Y.P, Y.R, Y.O, Y.A);                       // (−0.85, −1.5): where the three cevians meet
+
+  // the rest of the file draws, so it needs the browser engine
+  if (typeof window === 'undefined' || !root.E) { if (typeof module !== 'undefined') module.exports = F; return; }
+  const { Label, Write } = E;
+
+  // ------------------------------------------------------------ equation lines beside the figure
+  // A stack of `slots` KaTeX lines: on a wide stage at the right of the figure, on a narrow one under it (or above it with
+  // place: 'top'). Each line is a HUD Label, set smaller when it would not fit the width; morph() runs
+  // TransformMatchingTex from a line to its new text in place, and `extra` may hold any labels (equation lines or labels
+  // on the figure) whose glyphs fly in as copies.
+  F.eqs = (ctx, o = {}) => {
+    const ui = ctx.uiScale, narrow = ctx.narrow, i = ctx.insets, slots = o.slots || 3;
+    const size = narrow ? (o.narrowSize || 15) : (o.size || 19), rowH = size * ui * (o.rowFactor || 2.6);
+    const width = narrow ? ctx.size.w - 40 : (o.width || 300) * ui;
+    const x0 = narrow ? 20 : ctx.size.w - i.right - width - 10 * ui;
+    const H = slots * rowH;
+    const top = narrow && o.place === 'top';
+    const y0 = narrow ? (top ? i.top + 6 * ui : ctx.size.h - i.bottom - H - 8 * ui) : (i.top + ctx.size.h - i.bottom) / 2 - H / 2;
+    const rows = {};
+    const at = (k) => [narrow ? ctx.size.w / 2 : x0, y0 + rowH * (k + 0.5)];
+    const fit = (tex) => {
+      const w = W.measure(tex, { tex: true, size: size * ui }).w;
+      return w > width ? Math.max(size * 0.6, size * width / w) : size;
+    };
+    const mk = (tex, k, color) => new Label(tex, { space: 'hud', at: at(k), size: fit(tex), color: color || K.white, align: narrow ? 'center' : 'left', z: 60 });
+    const Q = {};
+    Q.add = (id, tex, k, color) => { const lab = mk(tex, k, color); rows[id] = { lab, k, color }; return lab; };
+    Q.write = (id, tex, k, color) => Write(Q.add(id, tex, k, color), { runTime: 0.9 });
+    Q.line = (id) => rows[id] && rows[id].lab;
+    Q.morph = (id, tex, mo = {}) => {
+      const r = rows[id], from = r.lab, to = mk(tex, mo.slot ?? r.k, r.color);
+      r.lab = to; if (mo.slot !== undefined) r.k = mo.slot;
+      return E.TransformMatchingTex(from, to, { extra: mo.extra || [], key: mo.key || [], runTime: mo.runTime ?? 1.2 });
+    };
+    Q.drop = (id) => { const r = rows[id]; delete rows[id]; return r ? r.lab : null; };
+    Object.defineProperty(Q, 'mobs', { get: () => Object.values(rows).map((r) => r.lab) });
+    Q.inset = () => (narrow ? (top ? { top: Math.ceil(H + 14 * ui) } : { bottom: Math.ceil(H + 16 * ui) }) : { right: Math.ceil(width + 24 * ui) });
+    return Q;
+  };
+
+  root.FIG = F;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* src/lesson.js */
+// "Ceva's Theorem": the opening quote, then the beats, written for someone meeting the topic for the first time: every
+// figure and mark is on screen before it is named or asked about, one idea per beat, a reason after each reveal, and
+// before each proof trick (the parallels through B and C, the extra cevian AY′) a beat on what we need and a beat that
+// poses the idea. Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them.
+// S holds what later beats reuse; the first real beat (euclid-known) resets it, so replaying the beats up to any step
+// always rebuilds the same picture.
+// Colors, one per quantity: gold side AB's pieces and the ratio AX/XB, pink side BC's and BY/YC, lavender side CA's and
+// CZ/ZA (PE/EO, OR/RI and IA/AP in the your turn); teal the live product. Triangles, cevians, points, names, marks and
+// length labels white; the gap between missing cevians, the parallels and the earlier figures gray. The learner's guess
+// yellow, the truth blue; green and red only mean right and wrong.
+(function (root) {
+  const { Dot, Label, PathMob, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Indicate, ShowPassingFlash, Transform, Anim } = E;
+  const FIG = root.FIG, K = FIG.K, WD = FIG.W;
+  const { mid, dist, lerp, tc, rm, heading } = FIG;
+  const RAD = Math.PI / 180;
+  const S = {};
+  const beats = [];
+  // Every beat lasts at least MIN_BEAT seconds of animation time: on a phone, a tap on Continue that comes too soon
+  // after the one that started the beat reads as a double tap and is ignored.
+  const MIN_BEAT = 1.5;
+  // letter fractions in captions are set upright, like the point names and the equation lines: \tfrac{AX}{XB} becomes
+  // \tfrac{\mathrm{AX}}{\mathrm{XB}} (number fractions such as \tfrac42 are left alone)
+  const up = (s) => (typeof s === 'string' ? s.replace(/\\tfrac\{([A-Za-z']+)\}\{([A-Za-z']+)\}/g, (_, a, b) => `\\tfrac{\\mathrm{${a}}}{\\mathrm{${b}}}`) : s);
+  const beat = (id, guide, run) => beats.push({ id, guide: Object.assign({}, guide, { learn: up(guide.learn) }), run: async (ctx) => {
+    const t0 = performance.now();
+    await run(ctx);
+    if (ctx.rebuilding) return;
+    const spent = (performance.now() - t0) / 1000 / (ctx.scene.timeScale || 1);
+    if (spent < MIN_BEAT) await ctx.wait(MIN_BEAT - spent);
+  } });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const live = (...ms) => ms.flat(Infinity).filter((m) => m && m.scene);
+  const merge = (...is) => is.reduce((a, b) => E.mergeInsets(a, b || {}), {});
+  const at0 = (p) => (typeof p === 'function' ? p() : p);
+  const fn = (p) => (typeof p === 'function' ? p : () => p);
+  const lw = (ctx) => (ctx.narrow ? 1.8 : 2);
+  const say = (ctx, learn, teach) => { try { ctx.say(up(learn), teach); } catch (e) { /* the beat changed */ } };
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+    ctx.scene.clear();
+  }
+  const fadeAnim = (mobs, runTime = 0.6) => { const list = live(mobs); return list.length ? FadeOut(list, { runTime }) : null; };
+  const group = (anims) => AnimGroup(anims.filter(Boolean));
+  const kill = (...ms) => { const l = live(ms); if (l.length) l[0].scene.remove(...l); };
+  const segFlash = (p, q, color = K.white, runTime = 0.8) => ShowPassingFlash(new PathMob([at0(p), at0(q)], { stroke: color, width: 3 }), { color, strokeWidth: 6, runTime, width: 0.4 });
+  const camOpts = (ctx, ins, extra) => Object.assign({ insets: ins || {}, pad: ctx.narrow ? 10 : 20 }, extra);
+  const cam = (ctx, box, ins, runTime = 0.8) => ctx.frame(box, camOpts(ctx, ins, { runTime }));
+  const camNow = (ctx, box, ins) => ctx.frameNow(box, camOpts(ctx, ins));
+  // leave an explore: once Continue resolves it, move straight on to the next beat
+  async function leave(ctx) {
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+  // a tween of a point held in S[key]
+  const tweenS = (key, to, runTime = 1) => {
+    let from = null;
+    return new Anim({ runTime }, {
+      begin: () => { from = S[key].slice(); },
+      update: (a) => { S[key] = lerp(from, to, a); },
+      finish: () => { S[key] = to.slice(); },
+    });
+  };
+
+  // a named point: a dot and its name, pushed `dir` (a heading, or a function returning one) away from the point
+  function ptMob(ctx, p, name, o = {}) {
+    const P = fn(p), ui = ctx.uiScale, size = o.size || (ctx.narrow ? 17 : 19);
+    const dot = new Dot(P(), { r: o.r ?? 4.5, style: { fill: o.color || K.white, stroke: 'none' }, z: o.z ?? 16 });
+    dot.addUpdater((m) => { m.p = P(); });
+    let lab = null;
+    if (name) {
+      lab = new Label(name.replace(/^([A-Za-z]+)('*)$/, (_, a, p) => `\\mathrm{${a}}${p}`), { at: P, size, color: o.nameColor || K.white, z: 17 });
+      lab.addUpdater(() => {
+        const d = at0(o.dir ?? 90) * RAD, off = (11 + 0.42 * size + (o.off || 0)) * ui;
+        lab.dx = Math.cos(d) * off; lab.dy = -Math.sin(d) * off;
+      });
+    }
+    const mobs = [dot, lab].filter(Boolean);
+    return {
+      dot, lab, mobs, p: P,
+      show: (rt = 0.5) => AnimGroup([FadeIn(dot, { runTime: rt * 0.8 }), lab && Write(lab, { runTime: rt })].filter(Boolean)),
+      flash: () => Indicate(mobs, { scale: 1.5, runTime: 0.8 }),
+    };
+  }
+  function segMob(p, q, color = K.white, width = 2, z = 9, dash = null) {
+    const m = new PathMob([at0(p), at0(q)], { stroke: color, width, z, dash, cap: 'round' });
+    m.addUpdater(() => { m.pts = [at0(p), at0(q)]; });
+    return m;
+  }
+  function shade(pts, opacity = 0.16) {
+    const m = new PathMob(pts.map(at0), { closed: true, stroke: 'none', width: 0, z: 2, style: { fill: K.white, fillOpacity: opacity } });
+    m.addUpdater(() => { m.pts = pts.map(at0); });
+    return m;
+  }
+  // an angle mark of n nested arcs at v between the directions to p and q; a thin angle (under THIN degrees) gets bigger
+  // arcs, or its nested arcs would read as a tiny "="
+  const THIN = 27;
+  const angleAt = (v, p, q) => { const d = Math.abs(heading(at0(v), at0(p)) - heading(at0(v), at0(q))) % 360; return d > 180 ? 360 - d : d; };
+  const amark = (ctx, v, p, q, n = 1, rpx) => {
+    const r0 = rpx || (angleAt(v, p, q) < THIN ? (ctx.narrow ? 36 : 44) : (ctx.narrow ? 18 : 22));
+    return Array.from({ length: n }, (_, i) => AN.arc(ctx.scene, v, p, q, { rpx: r0 + 5 * i, color: K.white, width: 1.8, label: '', z: 13, right: false }));
+  };
+  const glabel = (ctx, tex, at, o = {}) => new Label(tex, Object.assign({ at, size: ctx.narrow ? 16 : 19, color: K.white, z: 18 }, o));
+  const words = (ctx, s, at, color = K.muted, o = {}) => E.Text(s, Object.assign({ at, size: ctx.narrow ? 13 : 15, color, z: 18 }, o));
+  const qmark = (ctx, at, color = K.muted, size) => new Label('?', { at, size: size || (ctx.narrow ? 20 : 24), color, z: 18 });
+  // a label beside the middle of segment pq, `off` world units out, on the side away from g
+  const besideAt = (p, q, g, off) => {
+    const P = at0(p), Q = at0(q), m = mid(P, Q), d = [Q[0] - P[0], Q[1] - P[1]], L = Math.hypot(d[0], d[1]) || 1;
+    const n = [d[1] / L, -d[0] / L], s = (m[0] - g[0]) * n[0] + (m[1] - g[1]) * n[1] > 0 ? 1 : -1;
+    return [m[0] + n[0] * off * s, m[1] + n[1] * off * s];
+  };
+
+  // ---- KaTeX bits: the three side ratios in their colors
+  const fr = (a, b) => `\\dfrac{${rm(a)}}{${rm(b)}}`;
+  const gold = (s) => tc(K.gold, s), pink = (s) => tc(K.pink, s), lav = (s) => tc(K.lav, s);
+  const R1 = gold(fr('AX', 'XB')), R2 = pink(fr('BY', 'YC')), R3 = lav(fr('CZ', 'ZA'));
+  const PRODUCT = `${R1}\\cdot${R2}\\cdot${R3}`;
+  const RP = `${fr("BY'", "Y'C")}`; // BY′/Y′C stays white
+
+  // ---- cards (our wording)
+  const CARD = { title: 'Ceva’s Theorem', text: 'Cevians AY, BZ and CX of △ABC are concurrent if and only if $\\tfrac{AX}{XB}\\cdot\\tfrac{BY}{YC}\\cdot\\tfrac{CZ}{ZA} = 1$.' };
+  function showCard(ctx, spec) {
+    const C = CH8.card(ctx.scene, Object.assign({ place: ctx.narrow ? 'bottom' : 'right' }, spec));
+    S.card = C;
+    return C;
+  }
+  const hideCard = () => { const c = S.card; S.card = null; return c ? c.hide() : null; };
+
+  // ---- tints: each side's ratio in its side's color
+  const TINT = [[up('\\tfrac{AX}{XB}'), K.gold, 'tex'], [up('\\tfrac{BY}{YC}'), K.pink, 'tex'], [up('\\tfrac{CZ}{ZA}'), K.lav, 'tex']];
+
+  // ================================================================== the hook: what Euclid knew, and what came later
+  const EU = WD.EUCLID;
+  const euLayout = (ctx) => (ctx.narrow ? EU.NARROW : EU.WIDE);
+  const polar = (c, r, deg) => [c[0] + r * Math.cos(deg * RAD), c[1] + r * Math.sin(deg * RAD)];
+  // one earlier figure: 0 a triangle and its circumcircle, 1 a cyclic quadrilateral, 2 a triangle and its incircle
+  function panel(ctx, i, c) {
+    const R = EU.R, st = {};
+    let pts, circle;
+    if (i === 0) { pts = [215, 330, 95].map((a) => polar(c, R, a)); circle = { c, r: R }; }
+    if (i === 1) { pts = [200, 285, 10, 125].map((a) => polar(c, R, a)); circle = { c, r: R }; }
+    if (i === 2) {
+      pts = [[-1.45, -1.0], [1.45, -1.0], [0.25, 1.3]].map((p) => [c[0] + p[0], c[1] + p[1]]);
+      circle = { c: CH13.incenter(...pts), r: CH13.inradius(...pts) };
+    }
+    st.sides = pts.map((p, k) => segMob(p, pts[(k + 1) % pts.length], K.white, lw(ctx), 9));
+    st.circ = CH13.circle(ctx.scene, circle, { color: K.white, width: lw(ctx), z: 4 });
+    st.note = words(ctx, EU.NOTES[i], [c[0], c[1] - 1.72]);
+    st.mobs = [...st.sides, st.circ.mob, st.note];
+    st.show = () => E.Succession([
+      LaggedStart(st.sides.map((m) => Create(m, { runTime: 0.45 })), { lagRatio: 0.3 }),
+      AnimGroup([st.circ.show({ runTime: 0.8 }), Write(st.note, { runTime: 0.6 })]),
+    ]);
+    return st;
+  }
+  beat('euclid-known', {
+    learn: 'Euclid knew most theorems so far, these three too, and wrote them in his *Elements*. Greek geometry grew from 600 to 200 B.C.',
+    teach: 'Look at the three earlier figures.',
+    ask: 'Who knew the theorems behind these three figures, and when did Greek geometry grow?',
+    answer: 'Euclid knew most of the theorems proved so far, these three among them (the circle through a triangle’s corners, the cyclic quadrilateral, the circle inside a triangle), and gathered them in his Elements; Greek geometry grew between about 600 and 200 B.C.',
+  }, async (ctx) => {
+    reset();
+    await wipe(ctx, 0.3);
+    ctx.say();
+    const L = euLayout(ctx);
+    camNow(ctx, L.BOX);
+    S.panels = L.centers.map((c, i) => panel(ctx, i, c));
+    await ctx.play(LaggedStart(S.panels.map((p) => p.show()), { lagRatio: 0.45 }));
+  });
+
+  // ================================================================== the main triangle
+  const M = WD.MAIN;
+  const fA = () => M.A, fB = () => M.B, fC = () => M.C;
+  const fX = () => S.pX, fY = () => S.pY, fZ = () => S.pZ;
+  const G = [(M.A[0] + M.B[0] + M.C[0]) / 3, (M.A[1] + M.B[1] + M.C[1]) / 3];
+  const away = (p) => () => heading(G, at0(p));
+  // on a phone the width limits the figure: a tighter box gives it more pixels
+  const mBox = (ctx) => (ctx.narrow ? [-3.4, -2.6, 3.2, 4.3] : M.BOX);
+  const setFeet = (r) => { const f = FIG.feet(M, r); S.pX = f.X; S.pY = f.Y; S.pZ = f.Z; };
+  const feetTween = (r, runTime = 1) => { const f = FIG.feet(M, r); return AnimGroup([tweenS('pX', f.X, runTime), tweenS('pY', f.Y, runTime), tweenS('pZ', f.Z, runTime)]); };
+  const SIDE_OUT = { X: 225, Y: -90, Z: -20 }; // outward from sides AB, BC, CA, turned off the dashed extensions past X and Z
+  // while the parallels and D, E are drawn (d-and-e to cancel-right) the names X and Z move into the free wedges at X
+  // (between XA and XD) and at Z (between ZA and ZE), clear of the four similar triangles' angle marks
+  const WEDGE = { X: 120, Z: 75 };
+  const footDir = (k) => () => S['dir' + k] ?? SIDE_OUT[k];
+  const tweenN = (key, from, to, runTime = 0.8) => new Anim({ runTime }, { update: (a) => { S[key] = from + (to - from) * a; }, finish: () => { S[key] = to; } });
+  // the triangle, its six colored pieces, the feet X, Y, Z, the three cevians, the gray gap and the meeting dot; nothing is shown yet
+  function mainFig(ctx) {
+    S.cor = { A: ptMob(ctx, M.A, 'A', { dir: away(M.A) }), B: ptMob(ctx, M.B, 'B', { dir: away(M.B) }), C: ptMob(ctx, M.C, 'C', { dir: away(M.C) }) };
+    S.sides = [segMob(fA, fB, K.white, lw(ctx), 9), segMob(fB, fC, K.white, lw(ctx), 9), segMob(fC, fA, K.white, lw(ctx), 9)];
+    const pw = ctx.narrow ? 3.5 : 4.5;
+    S.pieces = {
+      AX: segMob(fA, fX, K.gold, pw, 10), XB: segMob(fX, fB, K.gold, pw, 10),
+      BY: segMob(fB, fY, K.pink, pw, 10), YC: segMob(fY, fC, K.pink, pw, 10),
+      CZ: segMob(fC, fZ, K.lav, pw, 10), ZA: segMob(fZ, fA, K.lav, pw, 10),
+    };
+    S.feet = { X: ptMob(ctx, fX, 'X', { dir: footDir('X') }), Y: ptMob(ctx, fY, 'Y', { dir: SIDE_OUT.Y }), Z: ptMob(ctx, fZ, 'Z', { dir: footDir('Z') }) };
+    S.cev = { A: segMob(fA, fY, K.white, lw(ctx), 8), B: segMob(fB, fZ, K.white, lw(ctx), 8), C: segMob(fC, fX, K.white, lw(ctx), 8) };
+    const gap = () => FIG.gapOf(M, S.pX, S.pY, S.pZ);
+    S.gap = new PathMob([[0, 0], [0, 0], [0, 0]], { closed: true, stroke: 'none', width: 0, z: 6, style: { fill: K.muted, fillOpacity: 0.55 } });
+    S.gap.addUpdater((m) => { const g = gap(); if (g.spread >= 0.02 && Number.isFinite(g.spread)) { m.pts = g.pts; m.style.fillOpacity = 0.55; } else m.style.fillOpacity = 0; });
+    S.meet = new Dot([0, 0], { r: 5.5, style: { fill: K.white, stroke: 'none' }, z: 18 });
+    S.meet.addUpdater((m) => { const g = gap(); m.r = g.spread < 0.02 ? 5.5 : 0; if (g.pts[0]) m.p = g.pts[0]; });
+  }
+  const sidesShow = (rt = 0.5) => LaggedStart(S.sides.map((m) => Create(m, { runTime: rt })), { lagRatio: 0.3 });
+  const piecesOf = (keys) => keys.map((k) => S.pieces[k]);
+  const PIECES = ['AX', 'XB', 'BY', 'YC', 'CZ', 'ZA'];
+
+  beat('ceva-new', {
+    learn: 'New theorems were rare until the 1600s, when Italian mathematician and engineer Giovanni Ceva found one about lines like these.',
+    teach: 'Watch the three lines from the corners.',
+    ask: 'What happened after Greek geometry, and who found a new theorem in the 1600s?',
+    answer: 'Very few important new theorems appeared for many centuries. In the 1600s the Italian mathematician and engineer Giovanni Ceva found one about three lines drawn from the corners of a triangle to the sides across, like the three on screen.',
+  }, async (ctx) => {
+    ctx.say();
+    setFeet(M.MEET2);
+    mainFig(ctx);
+    const old = S.panels.flatMap((p) => p.mobs);
+    // the earlier figures turn gray and slide up out of view as the camera comes down to the new triangle (on a phone the tall frame would still show the last one, so they fade out)
+    await ctx.play(AnimGroup([cam(ctx, mBox(ctx), {}, 1.4), Transform(old, { opacity: ctx.narrow ? 0 : 0.35 }, { runTime: 1 })]));
+    await ctx.play(AnimGroup([sidesShow(), ...Object.values(S.cor).map((c) => FadeIn(c.dot, { runTime: 0.5 }))]));
+    await ctx.play(LaggedStart(['A', 'B', 'C'].map((k) => Create(S.cev[k], { runTime: 0.6 })), { lagRatio: 0.5 }));
+    ctx.scene.add(S.meet);
+    await ctx.play(Indicate(S.meet, { scale: 2, runTime: 0.8 }));
+  });
+
+  beat('cevian-word', {
+    learn: 'Ceva’s Theorem is about segments like AY, BZ and CX. Each is a *cevian*: it runs from a corner of a triangle to a point on the side across.',
+    teach: 'Watch the three cevians draw.',
+    ask: 'What is a cevian?',
+    answer: 'A segment from a corner (vertex) of a triangle to a point on the side across from that corner. Here AY, BZ and CX are cevians of △ABC.',
+  }, async (ctx) => {
+    ctx.say();
+    const old = S.panels.flatMap((p) => p.mobs); S.panels = null;
+    await ctx.play(group([fadeAnim([...old, ...Object.values(S.cev)], 0.5)]));
+    kill(old, Object.values(S.cev), S.meet);
+    setFeet(M.MISS);
+    S.cev = { A: segMob(fA, fY, K.white, lw(ctx), 8), B: segMob(fB, fZ, K.white, lw(ctx), 8), C: segMob(fC, fX, K.white, lw(ctx), 8) };
+    await ctx.play(AnimGroup(Object.values(S.cor).map((c) => Write(c.lab, { runTime: 0.6 }))));
+    for (const [k, f] of [['A', 'Y'], ['B', 'Z'], ['C', 'X']]) {
+      await ctx.play(AnimGroup([Create(S.cev[k], { runTime: 0.7 }), S.feet[f].show(0.6)]));
+    }
+  });
+
+  // ================================================================== six pieces; meeting and missing
+  beat('six-pieces', {
+    learn: 'The three cevians cut the sides of △ABC into six pieces. Going around from A: AX and XB, then BY and YC, then CZ and ZA.',
+    teach: 'Follow the colors around the triangle.',
+    ask: 'Into which six pieces do the cevians AY, BZ and CX cut the sides of △ABC?',
+    answer: 'Going around from A: AX and XB on side AB, BY and YC on side BC, CZ and ZA on side CA. Each piece runs from a corner or a foot to the next one around the triangle.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(LaggedStart(PIECES.map((k) => Create(S.pieces[k], { runTime: 0.5 })), { lagRatio: 0.6 }));
+  });
+
+  beat('meet-or-miss', {
+    learn: 'Often three cevians miss each other and leave a small gray triangle between them. Watch Z slide along its side: at one spot, all three meet.',
+    teach: 'Watch the gray triangle shrink.',
+    ask: 'Do three cevians always meet at one point?',
+    answer: 'No. Usually they cross in three different places, leaving a small triangle between them; as Z slides along CA, that triangle shrinks to a point at exactly one spot, where all three meet.',
+  }, async (ctx) => {
+    ctx.say();
+    ctx.scene.add(S.gap);
+    await ctx.play(FadeIn(S.gap, { runTime: 0.6 }));
+    await ctx.play(Indicate(S.gap, { scale: 1.6, runTime: 0.9 }));
+    ctx.scene.add(S.meet);
+    const f = FIG.feet(M, M.MEET2);
+    await ctx.play(tweenS('pZ', f.Z, 2));
+    await ctx.play(Indicate(S.meet, { scale: 2, runTime: 0.8 }));
+  });
+
+  // ================================================================== the hook: two triangles, the cevians missing in one and meeting in the other
+  const LENS = { AX: ['A', 'X', '4'], XB: ['X', 'B', '2'], BY: ['B', 'Y', '2'], YC: ['Y', 'C', '3'], CZ: ['C', 'Z', '3'], ZA: ['Z', 'A', '4'] };
+  const ptOf = (k) => (k === 'X' ? S.pX : k === 'Y' ? S.pY : k === 'Z' ? S.pZ : M[k]);
+  const lenOff = (ctx) => (ctx.narrow ? 0.5 : 0.42);
+  function lenLabels(ctx) {
+    const out = {};
+    for (const [k, [p, q, v]] of Object.entries(LENS)) out[k] = glabel(ctx, v, besideAt(ptOf(p), ptOf(q), G, lenOff(ctx)));
+    return out;
+  }
+  // a still copy of △ABC moved by `off`, with the cevians for the ratios r: the six colored pieces, the corners and feet
+  // named, the cevians, and the gray gap between them when they miss
+  // side by side on a wide stage; stacked on a phone, where the smaller figure needs the gray notes further under BC
+  const TWIN = { WIDE: { off: [-7.2, 0], BOX: [-11.0, -3.4, 3.6, 4.4], noteDy: 1.15 }, NARROW: { off: [0, 9.0], BOX: [-3.4, -4.1, 3.2, 13.3], noteDy: 1.75 } };
+  const twinLayout = (ctx) => (ctx.narrow ? TWIN.NARROW : TWIN.WIDE);
+  function twinFig(ctx, r, off) {
+    const sh = (p) => [p[0] + off[0], p[1] + off[1]];
+    const T = { A: sh(M.A), B: sh(M.B), C: sh(M.C) }, f = FIG.feet(T, r), g = sh(G);
+    const pw = ctx.narrow ? 3.5 : 4.5, st = {};
+    st.pieces = [[T.A, f.X, K.gold], [f.X, T.B, K.gold], [T.B, f.Y, K.pink], [f.Y, T.C, K.pink], [T.C, f.Z, K.lav], [f.Z, T.A, K.lav]].map(([p, q, c]) => segMob(p, q, c, pw, 10));
+    st.cev = [segMob(T.A, f.Y, K.white, lw(ctx), 8), segMob(T.B, f.Z, K.white, lw(ctx), 8), segMob(T.C, f.X, K.white, lw(ctx), 8)];
+    st.pts = [...['A', 'B', 'C'].map((k) => ptMob(ctx, T[k], k, { dir: heading(g, T[k]) })), ...['X', 'Y', 'Z'].map((k) => ptMob(ctx, f[k], k, { dir: SIDE_OUT[k] }))];
+    const gap = FIG.gapOf(T, f.X, f.Y, f.Z);
+    st.gap = new PathMob(gap.pts, { closed: true, stroke: 'none', width: 0, z: 6, style: { fill: K.muted, fillOpacity: 0.55 } });
+    st.note = words(ctx, 'they miss', [off[0], T.B[1] - twinLayout(ctx).noteDy]);
+    st.mobs = [...st.pieces, ...st.cev, ...st.pts.flatMap((p) => p.mobs), st.gap, st.note];
+    st.show = () => E.Succession([
+      AnimGroup([LaggedStart(st.pieces.map((m) => Create(m, { runTime: 0.3 })), { lagRatio: 0.3 }), ...st.pts.map((p) => p.show(0.5))]),
+      AnimGroup([...st.cev.map((m) => Create(m, { runTime: 0.6 })), FadeIn(st.gap, { runTime: 0.6 }), Write(st.note, { runTime: 0.6 })]),
+    ]);
+    return st;
+  }
+  const HOOK_ITEMS = [{ id: 'yes', text: 'Yes, the lengths decide' }, { id: 'no', text: 'No, angles matter too' }, { id: 'cant', text: 'Can’t tell without drawing' }];
+  const hookOptions = (ctx) => options(ctx, HOOK_ITEMS);
+  beat('hook-q', {
+    learn: 'In one triangle the cevians miss; in the other they meet. Could the six pieces on the sides alone tell which is which?',
+    teach: 'Tap one of the three answer boxes below.',
+    ask: 'In one triangle the three cevians miss; in the other they meet at one point. Could the six pieces on the sides alone tell which is which?',
+    answer: 'Held until the end of the lesson: yes. By Ceva’s Theorem the cevians meet exactly when AX/XB · BY/YC · CZ/ZA = 1. Measured, the drawing where they meet gives 4/2 · 2/3 · 3/4 = 1; the one where they miss gives 1.5.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeAnim([Object.values(S.cev), S.gap, S.meet], 0.5));
+    kill(Object.values(S.cev), S.gap, S.meet);
+    await ctx.play(feetTween(M.HOOK, 1));
+    const L = twinLayout(ctx);
+    S.twin = twinFig(ctx, M.MISS, L.off);
+    S.cev = { A: segMob(fA, fY, K.white, lw(ctx), 8), B: segMob(fB, fZ, K.white, lw(ctx), 8), C: segMob(fC, fX, K.white, lw(ctx), 8) };
+    S.meetNote = words(ctx, 'they meet', [0, M.B[1] - L.noteDy]);
+    await ctx.play(cam(ctx, L.BOX, {}, 1));
+    await ctx.play(S.twin.show());
+    ctx.scene.add(S.meet);
+    await ctx.play(AnimGroup([...Object.values(S.cev).map((m) => Create(m, { runTime: 0.6 })), FadeIn(S.meet, { runTime: 0.6 }), Write(S.meetNote, { runTime: 0.6 })]));
+    const w = (S.hookW = hookOptions(ctx));
+    await ctx.play(group([cam(ctx, L.BOX, w.inset(), 0.7), w.show()]));
+    S.hookPick = await ctx.ask(w, { default: 'yes' });
+    say(ctx, 'Saved. Your guess waits in its box. By the end, you’ll be able to tell from the six lengths alone.', 'Your guess is saved for later.');
+    await ctx.wait(1.5);
+  });
+
+  // ================================================================== the three ratios, then the live figure
+  // a zero-width strut keeps the stacked fractions of the readout from touching
+  const STRUT = '\\rule[-0.9em]{0pt}{2.45em}';
+  const ratioRows = () => [
+    { id: 'r1', label: fr('AX', 'XB') + STRUT, value: () => FIG.ratioOf(M.A, M.B, S.pX), dp: 2, color: K.gold },
+    { id: 'r2', label: fr('BY', 'YC') + STRUT, value: () => FIG.ratioOf(M.B, M.C, S.pY), dp: 2, color: K.pink },
+    { id: 'r3', label: fr('CZ', 'ZA') + STRUT, value: () => FIG.ratioOf(M.C, M.A, S.pZ), dp: 2, color: K.lav },
+  ];
+  beat('three-ratios', {
+    learn: 'On each side, divide the first piece by the second, going around: $\\tfrac{AX}{XB}$, $\\tfrac{BY}{YC}$ and $\\tfrac{CZ}{ZA}$. Each ratio tells how a cevian splits its side.',
+    teach: 'Read the three colored ratios.',
+    ask: 'Which three ratios describe how the cevians split the sides?',
+    answer: 'On each side, the first piece over the second, going around the triangle: AX/XB, BY/YC and CZ/ZA. For example, a ratio of 1 means the cevian hits the middle of its side.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = S.hookW; S.hookW = null;
+    const gone = [S.twin && S.twin.mobs, S.meetNote, Object.values(S.cev), S.meet];
+    await ctx.play(group([w && w.hide(), fadeAnim(gone, 0.5), cam(ctx, mBox(ctx), {}, 0.8)]));
+    kill(gone); S.twin = null; S.meetNote = null;
+    S.cev = { A: segMob(fA, fY, K.white, lw(ctx), 8), B: segMob(fB, fZ, K.white, lw(ctx), 8), C: segMob(fC, fX, K.white, lw(ctx), 8) };
+    await ctx.play(feetTween(M.MISS, 0.8));
+    ctx.scene.add(S.gap, S.meet);
+    await ctx.play(AnimGroup([...Object.values(S.cev).map((m) => Create(m, { runTime: 0.6 })), FadeIn(S.gap, { runTime: 0.6 })]));
+    const R = (S.read = CH7.readout(ctx.scene, ratioRows()));
+    await ctx.play(group([cam(ctx, mBox(ctx), R.inset(), 0.7), R.show()]));
+    for (const [k, id] of [[['AX', 'XB'], 'r1'], [['BY', 'YC'], 'r2'], [['CZ', 'ZA'], 'r3']]) {
+      await ctx.play(AnimGroup([R.flash(id), ...piecesOf(k).map((m) => Indicate(m, { scale: 1.02, runTime: 0.7 }))]));
+    }
+  });
+
+  const MEET_TOL = 0.01;
+  const handleTs = { X: [M.A, M.B], Y: [M.B, M.C], Z: [M.C, M.A] };
+  // the spot on handle k's side that makes the product exactly 1, given the other two feet (null when it is too near a corner)
+  const exactSpot = (k) => {
+    const r = { X: FIG.ratioOf(M.A, M.B, S.pX), Y: FIG.ratioOf(M.B, M.C, S.pY), Z: FIG.ratioOf(M.C, M.A, S.pZ) };
+    const others = Object.keys(r).filter((j) => j !== k).reduce((a, j) => a * r[j], 1), need = 1 / others, t = need / (1 + need);
+    if (t < M.T[0] || t > M.T[1]) return null;
+    return lerp(handleTs[k][0], handleTs[k][1], t);
+  };
+  const product = () => FIG.product(M, S.pX, S.pY, S.pZ);
+  const meets = () => Math.abs(product() - 1) < MEET_TOL;
+  const sameSet = (a, b) => ['X', 'Y', 'Z'].reduce((s, k) => s + dist(a[k], b[k]), 0) < 0.6;
+  const EXPLORE_SAY = {
+    one: 'They meet, and the product reads 1.00. Now make them meet a second, different way.',
+    done: 'Each time they met, the product of the ratios was exactly 1. When they missed, it wasn’t.',
+  };
+  beat('ratio-explore', {
+    learn: 'Drag the white dots X, Y and Z along the sides until the three cevians meet, and watch the product. Do it twice, in two different ways.',
+    teach: 'Drag the white dots so cevians meet.',
+    ask: 'What is the product of the three ratios whenever the three cevians meet?',
+    answer: 'Exactly 1, every time they meet, wherever the meeting point is; whenever they miss, the product is not 1.',
+  }, async (ctx) => {
+    ctx.say();
+    const st = ctx.store;
+    if (!st.meets) st.meets = [];
+    const old = S.read; S.read = null;
+    await ctx.play(group([old && old.hide(), AnimGroup(Object.values(S.feet).map((f) => FadeOut(f.mobs, { runTime: 0.4 })))]));
+    kill(Object.values(S.feet).map((f) => f.mobs));
+    if (st.pts) { S.pX = st.pts.X.slice(); S.pY = st.pts.Y.slice(); S.pZ = st.pts.Z.slice(); }
+    const hs = (S.handles = {});
+    for (const k of ['X', 'Y', 'Z']) {
+      const [p, q] = handleTs[k];
+      hs[k] = CH13.handle(ctx.scene, S['p' + k], { id: k, label: k, labelDir: SIDE_OUT[k], project: CH13.onSegment(p, q, { t0: M.T[0], t1: M.T[1] }),
+        magnet: [{ onto: () => exactSpot(k), within: ctx.narrow ? 0.4 : 0.3 }], aria: `Drag point ${k} along its side` });
+    }
+    const R = (S.read = CH7.readout(ctx.scene, [...ratioRows(),
+      { id: 'prod', label: '\\text{product}', value: product, dp: 2, color: K.teal },
+      { id: 'meets', text: () => `meetings: ${st.meets.length} of 2`, color: K.muted }]));
+    await ctx.play(group([cam(ctx, mBox(ctx), R.inset(), 0.6), R.show(), ...Object.values(hs).map((h) => h.show())]));
+    const done = () => st.meets.length >= 2;
+    if (done()) say(ctx, EXPLORE_SAY.done, 'Two meetings found.');
+    else if (st.meets.length === 1) say(ctx, EXPLORE_SAY.one, 'Now a second, different meeting.');
+    if (ctx.rebuilding) { Object.values(hs).forEach((h) => h.lock()); return; }
+    for (const k of ['X', 'Y', 'Z']) {
+      hs[k].on((e) => {
+        if (e.restored) return;
+        S['p' + k] = e.p.slice();
+        st.pts = { X: S.pX.slice(), Y: S.pY.slice(), Z: S.pZ.slice() };
+        if (e.released && !done() && meets()) {
+          const now = { X: S.pX.slice(), Y: S.pY.slice(), Z: S.pZ.slice() };
+          if (!st.meets.length || !sameSet(st.meets[0], now)) {
+            st.meets.push(now);
+            say(ctx, done() ? EXPLORE_SAY.done : EXPLORE_SAY.one, done() ? 'Two meetings found.' : 'Now a second, different meeting.');
+          }
+        }
+        ctx.poke(); ctx.scene.requestRender();
+      });
+    }
+    await ctx.explore({ done });
+    Object.values(hs).forEach((h) => h.lock());
+    await leave(ctx);
+  });
+
+  beat('ceva-card', {
+    learn: 'That’s Ceva’s Theorem: three cevians meet at one point exactly when the product of the three ratios, read going around, is 1.',
+    teach: 'Read the theorem card.',
+    ask: 'What does Ceva’s Theorem say?',
+    answer: 'Cevians AY, BZ and CX of △ABC are concurrent (meet at one point) if and only if AX/XB · BY/YC · CZ/ZA = 1, the ratios read going around the triangle.',
+  }, async (ctx) => {
+    ctx.say();
+    const R = S.read; S.read = null;
+    const hs = Object.values(S.handles); S.handles = null;
+    mainFeet(ctx);
+    await ctx.play(group([R && R.hide(), FadeOut(hs.flatMap((h) => h.mobs), { runTime: 0.4 }), ...Object.values(S.feet).map((f) => FadeIn(f.mobs, { runTime: 0.4 }))]));
+    kill(hs.flatMap((h) => h.mobs));
+    const C = showCard(ctx, CARD);
+    await ctx.play(group([cam(ctx, mBox(ctx), C.inset(), 0.7), C.show()]));
+  });
+  // the white feet X, Y, Z where they are now
+  function mainFeet(ctx) {
+    S.feet = { X: ptMob(ctx, fX, 'X', { dir: footDir('X') }), Y: ptMob(ctx, fY, 'Y', { dir: SIDE_OUT.Y }), Z: ptMob(ctx, fZ, 'Z', { dir: footDir('Z') }) };
+    for (const f of Object.values(S.feet)) ctx.scene.add(...f.mobs);
+  }
+
+  const PROMISES = ['If the three cevians meet, the product is 1.', 'If the product is 1, the three cevians meet.'];
+  beat('two-ways', {
+    learn: '“If and only if” makes two promises, one in each direction. To prove the theorem, we prove both, starting with the first.',
+    teach: 'Read the two promises.',
+    ask: 'What two things does the “if and only if” in Ceva’s Theorem promise?',
+    answer: 'If the three cevians meet, the product of the ratios is 1; and if the product is 1, the three cevians meet. A proof of the theorem has to prove both.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(hideCard());
+    const L = (S.promises = CH8.list(ctx.scene, PROMISES, { numbered: true, width: ctx.narrow ? (ctx.size.w - 112) / ctx.uiScale : 460 }));
+    await ctx.play(cam(ctx, mBox(ctx), L.inset(), 0.7));
+    await ctx.play(L.show({ lag: 0.8 }));
+  });
+
+  // ================================================================== the first promise: parallels and similar triangles
+  const fP = () => M.P;
+  const P_DIR = 120;
+  beat('proof-need', {
+    learn: 'First promise: say the cevians meet at P. Why must the product be 1? Its three ratios lie on three different sides and share no lengths at all.',
+    teach: 'Look at the three colored sides.',
+    ask: 'Why is it not obvious that the product is 1 when the cevians meet?',
+    answer: 'The three ratios sit on three different sides of the triangle and share no lengths, so nothing yet ties them together. The proof needs a way to connect them.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = S.promises; S.promises = null;
+    await ctx.play(group([L && L.hide(), cam(ctx, mBox(ctx), {}, 0.7), fadeAnim([S.gap], 0.4), feetTween(M.HOOK, 1)]));
+    kill(S.gap);
+    S.P = ptMob(ctx, fP, 'P', { dir: P_DIR, z: 19 });
+    await ctx.play(S.P.show());
+    for (const k of [['AX', 'XB'], ['BY', 'YC'], ['CZ', 'ZA']]) {
+      await ctx.play(AnimGroup(piecesOf(k).map((m) => Indicate(m, { scale: 1.03, runTime: 0.7 }))));
+    }
+  });
+
+  const IDEA_ITEMS = [{ id: 'sim', text: 'Similar triangles' }, { id: 'cong', text: 'Congruent triangles' }, { id: 'pyth', text: 'The Pythagorean Theorem' }];
+  const IDEA_SAY = {
+    sim: 'Right. Similar triangles have proportional sides, so they turn one ratio of lengths into another.',
+    cong: 'Congruent triangles give equal lengths, not ratios. Similar triangles have proportional sides, which is what we need.',
+    pyth: 'The Pythagorean Theorem gives squares of lengths, not ratios. Similar triangles have proportional sides.',
+  };
+  beat('proof-idea', {
+    learn: 'We need a tool that ties lengths on different lines together through equal ratios. Which tool does that?',
+    teach: 'Tap one of the three answer boxes below.',
+    ask: 'Which tool ties lengths on different lines together through equal ratios?',
+    answer: 'Similar triangles: their matching sides are proportional, so a ratio of two sides of one equals the ratio of the matching sides of the other. Congruent triangles give equal lengths and the Pythagorean Theorem gives squares, not ratios.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.ideaW = options(ctx, IDEA_ITEMS));
+    await ctx.play(group([cam(ctx, mBox(ctx), w.inset(), 0.7), w.show()]));
+    const g = await ctx.ask(w, { default: 'sim' });
+    say(ctx, IDEA_SAY[g] || IDEA_SAY.cong, 'Read the idea in the caption.');
+    await ctx.play(w.reveal('sim'));
+    await ctx.wait(1.2); // a moment with the answer before Continue
+  });
+
+  // the two parallels to AY: through B (to beyond D) and through C (to beyond E)
+  const UA = (() => { const d = [M.Y[0] - M.A[0], M.Y[1] - M.A[1]], L = Math.hypot(d[0], d[1]); return [d[0] / L, d[1] / L]; })();
+  const along = (p, s) => [p[0] + UA[0] * s, p[1] + UA[1] * s];
+  beat('parallels', {
+    learn: 'Parallel lines make equal angles. A line through B parallel to AY copies △AXP’s angles at X; one through C does the same at Z.',
+    teach: 'Watch the two parallel lines draw.',
+    ask: 'Why draw lines through B and C parallel to AY?',
+    answer: 'Similar triangles need equal angles, and parallel lines give them (alternate interior and corresponding angles). A line through B parallel to AY makes a triangle at X with the same angles as △AXP; a line through C does the same with △AZP at Z.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = S.ideaW; S.ideaW = null;
+    await ctx.play(group([w && w.hide(), cam(ctx, mBox(ctx), {}, 0.7)]));
+    await ctx.play(segFlash(fA, fY, K.white, 0.9));
+    const sB = dist(M.B, M.D), sC = dist(M.C, M.E);
+    S.parB = segMob(along(M.B, 0.35), along(M.B, -(sB + 0.6)), K.muted, lw(ctx), 5, '7 6');
+    S.parC = segMob(along(M.C, 0.35), along(M.C, -(sC + 0.6)), K.muted, lw(ctx), 5, '7 6');
+    await ctx.play(LaggedStart([Create(S.parB, { runTime: 0.9 }), Create(S.parC, { runTime: 0.9 })], { lagRatio: 0.5 }));
+    S.arrows = [CH7.par(ctx.scene, M.A, M.Y, 1, { at: 0.3, color: K.white, len: 9 }),
+      CH7.par(ctx.scene, along(M.B, -sB), M.B, 1, { at: 0.5, color: K.white, len: 9 }),
+      CH7.par(ctx.scene, along(M.C, -sC), M.C, 1, { at: 0.5, color: K.white, len: 9 })];
+    await ctx.play(AnimGroup(S.arrows.map((a) => a.show())));
+  });
+
+  beat('d-and-e', {
+    learn: 'Extend CX past X to meet the line through B at a point D. Likewise, extend BZ past Z to meet the line through C at E.',
+    teach: 'Watch CX reach D and BZ reach E.',
+    ask: 'Where are the points D and E?',
+    answer: 'D is where line CX, extended past X, meets the line through B parallel to AY; E is where line BZ, extended past Z, meets the line through C parallel to AY.',
+  }, async (ctx) => {
+    ctx.say();
+    const small = { r: 4, size: ctx.narrow ? 16 : 18 };
+    S.extD = segMob(fX, () => M.D, K.white, 1.6, 7, '5 5');
+    S.extE = segMob(fZ, () => M.E, K.white, 1.6, 7, '5 5');
+    S.D = ptMob(ctx, M.D, 'D', Object.assign({ dir: 150 }, small));
+    S.E = ptMob(ctx, M.E, 'E', Object.assign({ dir: 20 }, small));
+    await ctx.play(AnimGroup([Create(S.extD, { runTime: 0.8 }), S.D.show(0.8), tweenN('dirX', SIDE_OUT.X, WEDGE.X)]));
+    await ctx.play(AnimGroup([Create(S.extE, { runTime: 0.8 }), S.E.show(0.8), tweenN('dirZ', SIDE_OUT.Z, WEDGE.Z)]));
+  });
+
+  // the four proportions, each from a pair of similar triangles
+  const SIM = {
+    1: { tris: [['A', 'X', 'P'], ['B', 'X', 'D']], eq: `${R1} = ${fr('AP', 'BD')}` },
+    2: { tris: [['C', 'Z', 'E'], ['A', 'Z', 'P']], eq: `${R3} = ${fr('CE', 'AP')}` },
+    3: { tris: [['B', 'Y', 'P'], ['B', 'C', 'E']], eq: `${fr('BY', 'BC')} = ${fr('YP', 'CE')}` },
+    4: { tris: [['B', 'C', 'D'], ['Y', 'C', 'P']], eq: `${fr('BC', 'YC')} = ${fr('BD', 'YP')}` },
+  };
+  const PT = (k) => () => (k === 'X' ? S.pX : k === 'Y' ? S.pY : k === 'Z' ? S.pZ : M[k]);
+  const eqsOpts = (ctx) => ({ slots: 4, width: 330, size: 19, narrowSize: 15 });
+  async function simStep(ctx, n, marks) {
+    const old = [S.sh, S.marks]; S.sh = null; S.marks = null;
+    if (!S.eqs) S.eqs = FIG.eqs(ctx, eqsOpts(ctx));
+    const Q = S.eqs;
+    S.sh = [shade(SIM[n].tris[0].map(PT), 0.2), shade(SIM[n].tris[1].map(PT), 0.12)];
+    await ctx.play(group([fadeAnim(old, 0.4), cam(ctx, mBox(ctx), Q.inset(), 0.7), LaggedStart(S.sh.map((m) => FadeIn(m, { runTime: 0.6 })), { lagRatio: 0.5 })]));
+    S.marks = [];
+    for (const pair of marks) {
+      const ms = pair.flatMap(([v, p, q, k]) => amark(ctx, PT(v), PT(p), PT(q), k));
+      S.marks.push(...ms);
+      await ctx.play(AnimGroup(ms.map((m) => m.show())));
+      await ctx.play(AnimGroup(ms.map((m) => m.flash())));
+    }
+    await ctx.play(Q.write('l' + n, SIM[n].eq, n - 1));
+  }
+  beat('sim-1', {
+    learn: '△AXP ∼ △BXD by the A.A. Similarity Theorem: vertical angles at X, and alternate interior angles at A and B. So ${\\tfrac{AX}{XB} = \\tfrac{AP}{BD}}$.',
+    teach: 'Watch the matching angles flash.',
+    ask: 'Why is △AXP ∼ △BXD, and which proportion follows?',
+    answer: 'The angles at X are vertical angles, and ∠XAP = ∠XBD are alternate interior angles of the parallels AP and BD, so the triangles are similar (A.A.). Matching sides are proportional: AX/XB = AP/BD.',
+  }, async (ctx) => {
+    ctx.say();
+    await simStep(ctx, 1, [[['X', 'A', 'P', 1], ['X', 'B', 'D', 1]], [['A', 'X', 'P', 2], ['B', 'X', 'D', 2]]]);
+  });
+  beat('sim-2', {
+    learn: 'Likewise △CZE ∼ △AZP: vertical angles at Z, and alternate interior angles at C and A. So ${\\tfrac{CZ}{ZA} = \\tfrac{CE}{AP}}$.',
+    teach: 'Watch the second pair of triangles.',
+    ask: 'Why is △CZE ∼ △AZP, and which proportion follows?',
+    answer: 'The angles at Z are vertical angles, and ∠ZCE = ∠ZAP are alternate interior angles of the parallels CE and AP, so the triangles are similar (A.A.): CZ/ZA = CE/AP.',
+  }, async (ctx) => {
+    ctx.say();
+    await simStep(ctx, 2, [[['Z', 'C', 'E', 1], ['Z', 'A', 'P', 1]], [['C', 'Z', 'E', 2], ['A', 'Z', 'P', 2]]]);
+  });
+  beat('sim-3', {
+    learn: '△BYP ∼ △BCE: they share $\\angle B$, and since YP ∥ CE, the corresponding angles at Y and C are equal. So ${\\tfrac{BY}{BC} = \\tfrac{YP}{CE}}$.',
+    teach: 'Watch the shared angle at B.',
+    ask: 'Why is △BYP ∼ △BCE, and which proportion follows?',
+    answer: 'They share ∠B, and because YP ∥ CE the corresponding angles ∠BYP and ∠BCE are equal, so the triangles are similar (A.A.): BY/BC = YP/CE.',
+  }, async (ctx) => {
+    ctx.say();
+    await simStep(ctx, 3, [[['B', 'Y', 'P', 1]], [['Y', 'B', 'P', 2], ['C', 'B', 'E', 2]]]);
+  });
+  beat('sim-4', {
+    learn: '△BCD ∼ △YCP: they share $\\angle C$, and BD ∥ YP makes corresponding angles B and Y equal. So ${\\tfrac{BC}{YC} = \\tfrac{BD}{YP}}$.',
+    teach: 'Watch the shared angle at C.',
+    ask: 'Why is △BCD ∼ △YCP, and which proportion follows?',
+    answer: 'They share ∠C, and because BD ∥ YP the corresponding angles ∠CBD and ∠CYP are equal, so the triangles are similar (A.A.): BC/YC = BD/YP. That makes four proportions.',
+  }, async (ctx) => {
+    ctx.say();
+    await simStep(ctx, 4, [[['C', 'B', 'P', 1]], [['B', 'C', 'D', 2], ['Y', 'C', 'P', 2]]]);
+  });
+
+  const PROD_LONG = `${R1}\\cdot${fr('BY', 'BC')}\\cdot${fr('BC', 'YC')}\\cdot${R3} = ${fr('AP', 'BD')}\\cdot${fr('YP', 'CE')}\\cdot${fr('BD', 'YP')}\\cdot${fr('CE', 'AP')}`;
+  const PROD_LEFT = `${R1}\\cdot${R2}\\cdot${R3} = ${fr('AP', 'BD')}\\cdot${fr('YP', 'CE')}\\cdot${fr('BD', 'YP')}\\cdot${fr('CE', 'AP')}`;
+  beat('multiply', {
+    learn: 'Multiply the four left sides together, and the four right sides together. Equal numbers times equal numbers give equal products.',
+    teach: 'Watch the four lines gather into one.',
+    ask: 'How are the four proportions combined?',
+    answer: 'Their left sides are multiplied together and their right sides are multiplied together; since each left side equals its right side, the two products are equal.',
+  }, async (ctx) => {
+    ctx.say();
+    const old = [S.sh, S.marks]; S.sh = null; S.marks = null;
+    await ctx.play(fadeAnim(old, 0.5));
+    const Q = S.eqs, ls = ['l2', 'l3', 'l4'].map((id) => Q.drop(id));
+    await ctx.play(AnimGroup([Q.morph('l1', PROD_LONG, { slot: 1, extra: ls, runTime: 1.5 }), FadeOut(ls, { runTime: 0.8 })]));
+    kill(ls);
+  });
+
+  beat('cancel-left', {
+    learn: 'On the left, BC is on top once and on the bottom once, so it cancels. What’s left is exactly the product in Ceva’s Theorem.',
+    teach: 'Watch the two BC cancel.',
+    ask: 'What cancels on the left, and what remains?',
+    answer: 'BC appears once in a numerator and once in a denominator, so it cancels, leaving AX/XB · BY/YC · CZ/ZA, the product in Ceva’s Theorem.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.eqs.morph('l1', PROD_LEFT, { runTime: 1.3 }));
+  });
+
+  beat('cancel-right', {
+    learn: 'On the right, AP, BD, YP and CE are each on top once and on the bottom once. They all cancel, leaving 1. The first promise holds.',
+    teach: 'Watch the right side cancel to 1.',
+    ask: 'What is left on the right side, and what does that prove?',
+    answer: 'Each of AP, BD, YP and CE appears once on top and once on the bottom, so the right side is 1. So AX/XB · BY/YC · CZ/ZA = 1 whenever the cevians meet: the first promise.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.eqs.morph('l1', `${PRODUCT} = 1`, { runTime: 1.3 }));
+    await ctx.play(Indicate(S.eqs.line('l1'), { scale: 1.06, runTime: 0.8 }));
+  });
+
+  // ================================================================== the second promise: the extra cevian AY′
+  const fYp = () => M.Y; // Y′, where AP meets BC
+  beat('converse-need', {
+    learn: 'Second promise: say the product is 1. CX and BZ cross at P. Must AY pass through P too? Y is gray: we can’t trust its spot yet.',
+    teach: 'Watch two cevians cross at P.',
+    ask: 'In the second promise, what do we know and what must we show?',
+    answer: 'We know the product AX/XB · BY/YC · CZ/ZA is 1 (Y is a given point). Two of the cevians, CX and BZ, cross at a point P; we must show that the third, AY, passes through P too. Y is drawn gray only because the drawing cannot yet show where Y must sit.',
+  }, async (ctx) => {
+    ctx.say();
+    const Q = S.eqs; S.eqs = null;
+    const gone = [Q && Q.mobs, S.parB, S.parC, S.arrows && S.arrows.map((a) => a.mobs), S.extD, S.extE, S.D && S.D.mobs, S.E && S.E.mobs,
+      Object.values(S.cev), S.P && S.P.mobs, S.feet.Y.mobs];
+    await ctx.play(group([fadeAnim(gone, 0.6), cam(ctx, mBox(ctx), {}, 0.7), tweenN('dirX', WEDGE.X, SIDE_OUT.X, 0.6), tweenN('dirZ', WEDGE.Z, SIDE_OUT.Z, 0.6)]));
+    kill(gone);
+    for (const k of ['parB', 'parC', 'arrows', 'extD', 'extE', 'D', 'E', 'P']) S[k] = null;
+    // the given Y stands in gray away from where AP will land
+    S.pY = M.GHOST.slice();
+    S.ghost = ptMob(ctx, fY, 'Y', { dir: -90, color: K.muted, nameColor: K.muted });
+    await ctx.play(S.ghost.show());
+    S.cev = { B: segMob(fB, fZ, K.white, lw(ctx), 8), C: segMob(fC, fX, K.white, lw(ctx), 8) };
+    await ctx.play(LaggedStart([Create(S.cev.C, { runTime: 0.7 }), Create(S.cev.B, { runTime: 0.7 })], { lagRatio: 0.6 }));
+    S.P = ptMob(ctx, fP, 'P', { dir: P_DIR, z: 19 });
+    await ctx.play(S.P.show());
+    await ctx.play(S.P.flash());
+  });
+
+  beat('converse-idea', {
+    learn: 'Which cevian from A surely passes through P? The one we draw through it: extend AP to BC, call that point Y′. Is Y′ the point Y?',
+    teach: 'Watch AP reach side BC at Y′.',
+    ask: 'Which cevian from A surely passes through P, and what must we then show?',
+    answer: 'The one drawn from A through P to side BC; its end is called Y′. Then AY′, BZ and CX meet at P, and it remains to show that Y′ is the same point as Y.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.wait(1);
+    S.cev.A = segMob(fA, fYp, K.white, lw(ctx), 8);
+    S.Yp = ptMob(ctx, fYp, "Y'", { dir: -90 });
+    await ctx.play(Create(S.cev.A, { runTime: 1.1 }));
+    await ctx.play(S.Yp.show());
+    await ctx.play(AnimGroup([S.Yp.flash(), S.ghost.flash()]));
+  });
+
+  const LINE_YP = `${R1}\\cdot${RP}\\cdot${R3} = 1`;
+  beat('two-products', {
+    learn: 'AY′, BZ and CX do meet, at P, so by the first promise their product is 1. Our product is 1 too: that’s what we assumed.',
+    teach: 'Read the two products.',
+    ask: 'Which two products are both equal to 1, and why?',
+    answer: 'AX/XB · BY′/Y′C · CZ/ZA = 1 by the first promise, because the cevians AY′, BZ and CX meet at P; and AX/XB · BY/YC · CZ/ZA = 1 because that is the assumption of the second promise.',
+  }, async (ctx) => {
+    ctx.say();
+    const Q = (S.eqs = FIG.eqs(ctx, { slots: 2, width: 300, size: 19, narrowSize: 15 }));
+    await ctx.play(cam(ctx, mBox(ctx), Q.inset(), 0.7));
+    await ctx.play(Q.write('a', LINE_YP, 0));
+    await ctx.play(Q.write('b', `${PRODUCT} = 1`, 1));
+  });
+
+  beat('divide', {
+    learn: 'So the two products are equal. Divide both by $\\tfrac{AX}{XB}$ and by $\\tfrac{CZ}{ZA}$, which they share, and what’s left is ${\\tfrac{BY\'}{Y\'C} = \\tfrac{BY}{YC}}$.',
+    teach: 'Watch the shared ratios drop out.',
+    ask: 'Why is BY′/Y′C = BY/YC?',
+    answer: 'Both products equal 1, so they equal each other; they share the factors AX/XB and CZ/ZA, and dividing both sides by those leaves BY′/Y′C = BY/YC.',
+  }, async (ctx) => {
+    ctx.say();
+    const Q = S.eqs, b = Q.drop('b');
+    await ctx.play(AnimGroup([Q.morph('a', `${RP} = ${R2}`, { extra: [b], runTime: 1.3 }), FadeOut(b, { runTime: 0.7 })]));
+    kill(b);
+  });
+
+  beat('add-one', {
+    learn: 'Each top lacks its bottom piece to make all of BC. So add 1 to each side: $\\tfrac{Y\'C}{Y\'C}$ on the left, $\\tfrac{YC}{YC}$ on the right.',
+    teach: 'Watch each 1 join its fraction.',
+    ask: 'Why add 1 to each side, and what does it give?',
+    answer: 'Each numerator is missing its denominator piece to make the whole side BC, and adding 1 supplies it: BY′/Y′C + Y′C/Y′C = (BY′ + Y′C)/Y′C on the left and BY/YC + YC/YC = (BY + YC)/YC on the right, and the two sides stay equal.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.eqs.morph('a', `\\dfrac{${rm("BY' + Y'C")}}{${rm("Y'C")}} = ${pink(`\\dfrac{${rm('BY + YC')}}{${rm('YC')}}`)}`, { runTime: 1.2 }));
+  });
+
+  beat('bc', {
+    learn: 'Y′ and Y both lie between B and C, so BY′ + Y′C and BY + YC are each the whole side BC. So ${\\tfrac{BC}{Y\'C} = \\tfrac{BC}{YC}}$.',
+    teach: 'Watch BC fly in from the side.',
+    ask: 'Why do both numerators become BC?',
+    answer: 'Y′ and Y both lie between B and C, so the two pieces of each add up to the whole side: BY′ + Y′C = BC and BY + YC = BC. The equation becomes BC/Y′C = BC/YC.',
+  }, async (ctx) => {
+    ctx.say();
+    S.bcLab = glabel(ctx, rm('BC'), [1.45, -2.5]);
+    await ctx.play(Write(S.bcLab, { runTime: 0.6 }));
+    await ctx.play(AnimGroup([segFlash(fB, fC, K.white, 0.8), Indicate(S.bcLab, { scale: 1.3, runTime: 0.8 })]));
+    await ctx.play(S.eqs.morph('a', `\\dfrac{${rm('BC')}}{${rm("Y'C")}} = \\dfrac{${rm('BC')}}{${rm('YC')}}`, { extra: [S.bcLab], runTime: 1.3 }));
+  });
+
+  beat('means-extremes', {
+    learn: 'By the Means-Extremes Property, the product of the extremes equals the product of the means: BC · YC = BC · Y′C.',
+    teach: 'Watch YC and Y′C cross over.',
+    ask: 'What does the Means-Extremes Property turn BC/Y′C = BC/YC into?',
+    answer: 'In a proportion the product of the extremes equals the product of the means, so BC/Y′C = BC/YC gives BC · YC = BC · Y′C: each bottom crosses over to multiply the other side’s top.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.eqs.morph('a', `${rm('BC')}\\cdot${rm('YC')} = ${rm('BC')}\\cdot${rm("Y'C")}`, { runTime: 1.3 }));
+  });
+
+  beat('same-length', {
+    learn: 'BC is a length, so it isn’t 0, and we may divide both sides by it. That leaves Y′C = YC.',
+    teach: 'Watch the two BC drop out.',
+    ask: 'How does BC · YC = BC · Y′C give Y′C = YC?',
+    answer: 'BC is a length, so it is not 0, and both sides can be divided by it: BC · YC = BC · Y′C becomes YC = Y′C.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.eqs.morph('a', `${rm("Y'C")} = ${rm('YC')}`, { runTime: 1.2 }));
+    await ctx.play(AnimGroup([segFlash(fYp, fC, K.white, 0.8), segFlash(fY, fC, K.muted, 0.8)]));
+  });
+
+  beat('same-point', {
+    learn: 'Y′ and Y lie on BC at the same distance from C. By the Ruler Postulate that’s one point: Y′ is Y, so AY passes through P.',
+    teach: 'Watch Y slide onto Y′.',
+    ask: 'Why are Y′ and Y the same point, and what does that prove?',
+    answer: 'They lie on the same side of C along BC at the same distance from C; by the Ruler Postulate each distance belongs to exactly one point, so Y′ = Y. Then AY is the segment AY′, which passes through P: the three cevians meet, the second promise.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(tweenS('pY', M.Y, 1.4));
+    S.feet.Y = ptMob(ctx, fY, 'Y', { dir: SIDE_OUT.Y });
+    await ctx.play(AnimGroup([fadeAnim([S.ghost.mobs, S.Yp.mobs], 0.6), S.feet.Y.show(0.6)]));
+    kill(S.ghost.mobs, S.Yp.mobs); S.ghost = null; S.Yp = null;
+    await ctx.play(AnimGroup([segFlash(fA, fY, K.white, 0.9), S.P.flash()]));
+  });
+
+  // ================================================================== the hook resolved
+  const HOOK_SAY = {
+    yes: 'Right. Measured where the cevians meet, the product is 1; where they missed, it was 1.5. The lengths decide.',
+    other: 'The lengths decide it. Measured where the cevians meet, the product is 1; where they missed, it was 1.5.',
+  };
+  beat('hook-resolved', {
+    learn: 'Now measure the drawing where the cevians meet: 4, 2, 2, 3, 3, 4, going around from A. The product is ${\\tfrac42 \\cdot \\tfrac23 \\cdot \\tfrac34 = 1}$, as Ceva’s Theorem says.',
+    teach: 'Compare your guess with the answer.',
+    ask: 'Can the six pieces alone tell whether three cevians meet? (The guess from the start is judged here.)',
+    answer: 'Yes. Measuring the drawing where the cevians meet gives AX = 4, XB = 2, BY = 2, YC = 3, CZ = 3, ZA = 4, and 4/2 · 2/3 · 3/4 = 1; where they missed (BY = YC = 2.5) the product was 1.5. By Ceva’s Theorem the product alone decides.',
+  }, async (ctx) => {
+    ctx.tint([['\\tfrac42', K.gold], ['\\tfrac23', K.pink], ['\\tfrac34', K.lav]]);
+    ctx.say();
+    const Q = S.eqs; S.eqs = null;
+    const gone = [Q && Q.mobs, S.bcLab];
+    await ctx.play(fadeAnim(gone, 0.6));
+    kill(gone); S.bcLab = null;
+    // the drawing where the cevians meet at P stays; its six pieces are measured
+    S.lens = lenLabels(ctx);
+    const w = (S.hookW = hookOptions(ctx));
+    w.setDraft(S.hookPick || 'yes');
+    w.lock();
+    const E2 = (S.eqs = FIG.eqs(ctx, { slots: 1, width: 300, size: 20, narrowSize: 16, place: 'top' }));
+    await ctx.play(group([cam(ctx, mBox(ctx), merge(w.inset(), E2.inset()), 0.7), w.show(), LaggedStart(Object.values(S.lens).map((m) => Write(m, { runTime: 0.4 })), { lagRatio: 0.3 })]));
+    await ctx.play(E2.write('h', PRODUCT, 0));
+    const L = S.lens;
+    // the numbers fly in from their labels, and "= 1" writes on the same row
+    await ctx.play(E2.morph('h', `${gold('\\dfrac{4}{2}')}\\cdot${pink('\\dfrac{2}{3}')}\\cdot${lav('\\dfrac{3}{4}')} = 1`, { extra: [L.AX, L.XB, L.BY, L.YC, L.CZ, L.ZA], runTime: 1.4 }));
+    say(ctx, S.hookPick === 'yes' ? HOOK_SAY.yes : HOOK_SAY.other, 'Compare your guess with the blue answer.');
+    await ctx.play(w.reveal('yes'));
+  });
+
+  // ================================================================== your turn: △POI
+  const YT = WD.YT;
+  const YG = [(YT.P[0] + YT.O[0] + YT.I[0]) / 3, (YT.P[1] + YT.O[1] + YT.I[1]) / 3];
+  const YT_ITEMS = [{ id: 'n5', text: '5' }, { id: 'n6', text: '6' }, { id: 'n16', text: '1/6' }, { id: 'n15', text: '1.5' }];
+  const YT_SAY = {
+    n6: 'Right: IA = 6 · AP. The next step shows why.',
+    n5: '5 comes from adding 2 and 3. But Ceva’s Theorem multiplies the ratios, so the 2 and the 3 multiply.',
+    n16: 'That’s $\\tfrac{AP}{IA}$, upside down. Read each ratio going around in one direction, and $\\tfrac{IA}{AP}$ comes out 6.',
+    n15: 'That divides 3 by 2. Ceva’s Theorem multiplies: ${\\tfrac12 \\cdot \\tfrac13 \\cdot \\tfrac{IA}{AP} = 1}$, so ${\\tfrac{IA}{AP} = 6}$.',
+  };
+  const ytBox = (ctx) => (ctx.narrow ? [-3.6, -2.7, 3.6, 3.5] : YT.BOX);
+  beat('your-turn', {
+    learn: 'Your turn. Cevians PR, OA and IE of △POI meet at one point. EO = 2 · PE and RI = 3 · OR. IA is how many times AP?',
+    teach: 'Tap one of the four number boxes below.',
+    ask: 'Cevians PR, OA and IE of △POI meet at one point; EO = 2 · PE and RI = 3 · OR. IA is how many times AP?',
+    answer: '6. Going around, PE/EO = 1/2 and OR/RI = 1/3; by Ceva’s Theorem 1/2 · 1/3 · IA/AP = 1, so IA/AP = 6. The tempting 5 adds 2 and 3, but the ratios multiply.',
+  }, async (ctx) => {
+    ctx.tint([[up('\\tfrac{PE}{EO}'), K.gold], [up('\\tfrac{OR}{RI}'), K.pink], [up('\\tfrac{IA}{AP}'), K.lav]]);
+    ctx.say();
+    await wipe(ctx, 0.6);
+    for (const k of ['cor', 'sides', 'pieces', 'feet', 'cev', 'gap', 'meet', 'P', 'eqs', 'lens', 'hookW']) S[k] = null;
+    camNow(ctx, ytBox(ctx));
+    const away2 = (p) => heading(YG, p);
+    S.yP = { P: ptMob(ctx, YT.P, 'P', { dir: away2(YT.P) }), O: ptMob(ctx, YT.O, 'O', { dir: away2(YT.O) }), I: ptMob(ctx, YT.I, 'I', { dir: 90 }) };
+    const small = { r: 4, size: ctx.narrow ? 16 : 18 };
+    S.yF = { E: ptMob(ctx, YT.E, 'E', Object.assign({ dir: -90 }, small)), R: ptMob(ctx, YT.R, 'R', Object.assign({ dir: 60 }, small)), A: ptMob(ctx, YT.A, 'A', Object.assign({ dir: 160 }, small)) };
+    const pw = ctx.narrow ? 3.5 : 4.5;
+    S.yPieces = [segMob(YT.P, YT.E, K.gold, pw, 10), segMob(YT.E, YT.O, K.gold, pw, 10), segMob(YT.O, YT.R, K.pink, pw, 10),
+      segMob(YT.R, YT.I, K.pink, pw, 10), segMob(YT.I, YT.A, K.lav, pw, 10), segMob(YT.A, YT.P, K.lav, pw, 10)];
+    S.yCev = [segMob(YT.P, YT.R, K.white, lw(ctx), 8), segMob(YT.O, YT.A, K.white, lw(ctx), 8), segMob(YT.I, YT.E, K.white, lw(ctx), 8)];
+    S.yMeet = new Dot(YT.M, { r: 5, style: { fill: K.white, stroke: 'none' }, z: 18 });
+    await ctx.play(AnimGroup([LaggedStart(S.yPieces.map((m) => Create(m, { runTime: 0.4 })), { lagRatio: 0.3 }), ...Object.values(S.yP).map((p) => p.show())]));
+    await ctx.play(AnimGroup([LaggedStart(S.yCev.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.4 }), ...Object.values(S.yF).map((p) => p.show())]));
+    await ctx.play(FadeIn(S.yMeet, { runTime: 0.4 }));
+    const off = ctx.narrow ? 0.5 : 0.42;
+    S.yL = {
+      PE: glabel(ctx, rm('PE'), besideAt(YT.P, YT.E, YG, off)), EO: glabel(ctx, `2\\cdot${rm('PE')}`, besideAt(YT.E, YT.O, YG, off)),
+      OR: glabel(ctx, rm('OR'), (([x, y]) => [x + 0.08, y - 0.12])(besideAt(YT.O, YT.R, YG, off))), RI: glabel(ctx, `3\\cdot${rm('OR')}`, besideAt(YT.R, YT.I, YG, off + 0.3)),
+      IA: glabel(ctx, '?', besideAt(YT.I, YT.A, YG, off)),
+    };
+    await ctx.play(LaggedStart(Object.values(S.yL).map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.4 }));
+    const w = (S.ytW = options(ctx, YT_ITEMS, { layout: 'row', markWrong: true }));
+    await ctx.play(group([cam(ctx, ytBox(ctx), w.inset(), 0.7), w.show()]));
+    const g = await ctx.ask(w, { default: 'n6' });
+    say(ctx, YT_SAY[g] || YT_SAY.n5, g === 'n6' ? 'IA is 6 times AP.' : 'Compare your pick with the blue answer.');
+    await ctx.play(w.reveal('n6'));
+    await ctx.wait(1.2); // a moment with the answer before Continue
+  });
+
+  const fry = (a, b) => `\\dfrac{${rm(a)}}{${rm(b)}}`;
+  beat('your-turn-why', {
+    learn: 'Going around: ${\\tfrac{PE}{EO} = \\tfrac12}$ and ${\\tfrac{OR}{RI} = \\tfrac13}$. Their product with $\\tfrac{IA}{AP}$ is 1, so ${\\tfrac{IA}{AP} = 2 \\cdot 3 = 6}$. Ratios multiply; they don’t add.',
+    teach: 'Watch 1/2 and 1/3 fly into the product.',
+    ask: 'How does Ceva’s Theorem give IA = 6 · AP?',
+    answer: 'Read the ratios going around △POI: PE/EO = 1/2 (since EO = 2 · PE) and OR/RI = 1/3 (since RI = 3 · OR). The cevians meet, so 1/2 · 1/3 · IA/AP = 1, and IA/AP = 6. Adding 2 and 3 to get 5 treats the ratios as if they added; they multiply.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = S.ytW; S.ytW = null;
+    const Q = (S.eqs = FIG.eqs(ctx, { slots: 2, width: 280, size: 19, narrowSize: 15 }));
+    await ctx.play(group([w && w.hide(), cam(ctx, ytBox(ctx), Q.inset(), 0.7)]));
+    for (const [a, b, c] of [['P', 'E', 'O'], ['O', 'R', 'I'], ['I', 'A', 'P']]) {
+      await ctx.play(LaggedStart([segFlash(YT[a], YT[b], K.white, 0.5), segFlash(YT[b], YT[c], K.white, 0.5)], { lagRatio: 0.7 }));
+    }
+    await ctx.play(Q.write('y', `${gold(fry('PE', 'EO'))}\\cdot${pink(fry('OR', 'RI'))}\\cdot${lav(fry('IA', 'AP'))} = 1`, 0));
+    await ctx.play(Q.morph('y', `${gold('\\dfrac{1}{2}')}\\cdot${pink('\\dfrac{1}{3}')}\\cdot${lav(fry('IA', 'AP'))} = 1`, { extra: [S.yL.EO, S.yL.RI], runTime: 1.3 }));
+    await ctx.play(Q.write('six', `${lav(fry('IA', 'AP'))} = 2 \\cdot 3 = 6`, 1));
+  });
+
+  // ================================================================== takeaway and teaser
+  const KEEP = [
+    'A cevian runs from a corner of a triangle to a point on the side across from it.',
+    'Three cevians meet exactly when the three side ratios, read going around, multiply to 1.',
+    'The proof: parallels make similar triangles, and the lengths cancel.',
+    'So you can test whether cevians meet from lengths alone.',
+  ];
+  beat('takeaway', {
+    learn: 'Keep these four. Ceva’s Theorem turns a question about lines meeting into a little arithmetic.',
+    teach: 'Read the four points to keep.',
+    ask: 'What are the four things to keep from this lesson?',
+    answer: 'A cevian runs from a corner to a point on the side across from it; three cevians meet exactly when the three side ratios, read going around, multiply to 1 (Ceva’s Theorem); the proof uses parallels to make similar triangles whose lengths cancel; so concurrency can be tested from lengths alone.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.7);
+    for (const k of ['yP', 'yF', 'yPieces', 'yCev', 'yMeet', 'yL', 'eqs']) S[k] = null;
+    S.keep = CH8.list(ctx.scene, KEEP, { numbered: true, width: ctx.narrow ? (ctx.size.w - 112) / ctx.uiScale : undefined }); // on a phone, clear of the edge zones
+    await ctx.play(S.keep.show({ lag: 0.6 }));
+  });
+
+  const TZ = WD.TEASE;
+  beat('teaser', {
+    learn: 'A stick rests on a support at its midpoint. Where would a triangle cut from a board balance? Where three special cevians meet.',
+    teach: 'Next: the balance point of a triangle.',
+    ask: 'Where would a triangle cut from a board balance on a support?',
+    answer: 'The next lesson answers it: at the point where three special cevians of the triangle meet.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.6);
+    S.keep = null;
+    camNow(ctx, TZ.BOX);
+    const [s0, s1] = TZ.STICK, m = mid(s0, s1);
+    const stick = new PathMob([s0, s1], { stroke: K.muted, width: ctx.narrow ? 5 : 7, z: 6, cap: 'round' });
+    const wedge = (tip) => new PathMob([[tip[0] - 0.3, tip[1] - 0.5], [tip[0] + 0.3, tip[1] - 0.5], tip], { closed: true, stroke: K.muted, width: 1.8, z: 5 });
+    const sup = wedge([m[0], m[1] - 0.08]);
+    await ctx.play(Create(sup, { runTime: 0.6 }));
+    await ctx.play(Create(stick, { runTime: 0.8 }));
+    const tri = new PathMob([TZ.A, TZ.B, TZ.C], { closed: true, stroke: K.muted, width: 2, z: 6, style: { fill: K.muted, fillOpacity: 0.15 } });
+    const below = wedge([0, -1.85]);
+    const q = qmark(ctx, [0, -1.45], K.muted);
+    await ctx.play(Create(tri, { runTime: 0.9 }));
+    await ctx.play(AnimGroup([Create(below, { runTime: 0.6 }), FadeIn(q, { runTime: 0.6 })]));
+  });
+
+  root.LESSON = { title: 'Ceva\'s Theorem', beats, tint: TINT };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the hook resolved: the drawing of
+// △ABC whose three cevians meet at P, its sides colored by side (AB gold, BC pink, CA lavender), then its six pieces
+// measured, 4, 2, 2, 3, 3, 4, the three ratios read going around, and their product 4/2 · 2/3 · 3/4 = 1 in teal. The six
+// names of the ratios fly into the theorem.
+(function () {
+  // the lesson's world (figures.js MAIN): B (−2.5, −2), C (2.5, −2), A (−1.3, 3.879); the feet of the hook's cevians
+  const s = 42, ox = 160, oy = 272;
+  const at = (p) => [+(ox + s * p[0]).toFixed(1), +(oy - s * (p[1] + 2)).toFixed(1)];
+  const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const meet = (p, q, r, u) => {
+    const a = [q[0] - p[0], q[1] - p[1]], b = [u[0] - r[0], u[1] - r[1]], den = a[0] * b[1] - a[1] * b[0];
+    const t = ((r[0] - p[0]) * b[1] - (r[1] - p[1]) * b[0]) / den;
+    return [p[0] + t * a[0], p[1] + t * a[1]];
+  };
+  const wA = [-1.3, -2 + Math.sqrt(36 - 1.44)], wB = [-2.5, -2], wC = [2.5, -2];
+  const wX = lerp(wA, wB, 4 / 6), wY = lerp(wB, wC, 2 / 5), wZ = lerp(wC, wA, 3 / 7), wP = meet(wA, wY, wC, wX);
+  const [A, B, C, X, Y, Z, P] = [wA, wB, wC, wX, wY, wZ, wP].map(at);
+  const G = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3];
+  // a label beside the middle of piece pq, pushed away from the triangle's middle
+  const beside = (p, q, d) => {
+    const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    let n = [-(q[1] - p[1]) / L, (q[0] - p[0]) / L];
+    if (n[0] * (m[0] - G[0]) + n[1] * (m[1] - G[1]) < 0) n = [-n[0], -n[1]];
+    return [+(m[0] + n[0] * d).toFixed(1), +(m[1] + n[1] * d + 6).toFixed(1)];
+  };
+  const GOLD = '#F0AC5F', PINK = '#EE8FC6', LAV = '#C08CE8', TEAL = '#5CD0B3', W = '#FFFFFF';
+  const seg = (a, p, q, color, w) => `<path data-a="${a}" pathLength="1" d="M${p} L${q}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
+  const txt = (a, p, t, color, o = '') => `<text data-a="${a}" x="${+p[0].toFixed(1)}" y="${+p[1].toFixed(1)}" text-anchor="middle" fill="${color}"${o}>${t}</text>`;
+  const dot = (a, p, r = 4.5) => `<circle data-a="${a}" cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${W}"/>`;
+  // the right column: the three ratios by name (they fly into the theorem), then by number, and the product 1
+  const cols = [330, 376, 422], r1 = 116, r2 = 178;
+  const frac = (a, x, y, top, bot, color, fly) => `<g data-a="${a}" fill="${color}" font-size="17">
+      <text x="${x}" y="${y - 6}" text-anchor="middle"${fly ? ` data-fly-src="${top}"` : ''}>${top}</text>
+      <path d="M${x - 15} ${y} H${x + 15}" stroke="${color}" stroke-width="1.4"/>
+      <text x="${x}" y="${y + 17}" text-anchor="middle"${fly ? ` data-fly-src="${bot}"` : ''}>${bot}</text></g>`;
+  const cdot = (a, x, y) => `<circle data-a="${a}" cx="${x}" cy="${y}" r="1.8" fill="${W}"/>`;
+  const name = (n, c) => `<span data-fly="${n}" class="${c}">${n}</span>`;
+  const sf = (a, b, c) => `<span class="s-frac">${name(a, c)}${name(b, c)}</span>`;
+  window.LESSON_SUMMARY = {
+    key: `${sf('AX', 'XB', 'c-gold')} · ${sf('BY', 'YC', 'c-pink')} · ${sf('CZ', 'ZA', 'c-lav')} = <span class="c-teal">1</span>`,
+    keep: [
+      'A <b>cevian</b> runs from a corner of a triangle to a point on the side across. Three cevians may miss each other, leaving a small triangle between them, or meet at one point.',
+      'Read the ratios going around: <span class="c-gold">AX/XB</span>, <span class="c-pink">BY/YC</span>, <span class="c-lav">CZ/ZA</span>. The three cevians meet exactly when their product is <span class="c-teal">1</span>. Measured where they meet, the pieces are 4, 2, 2, 3, 3, 4: <span class="c-gold">4/2</span> · <span class="c-pink">2/3</span> · <span class="c-lav">3/4</span> = 1.',
+      'The proof goes both ways. Lines through B and C parallel to AY make four pairs of similar triangles whose lengths cancel; for the converse, the cevian AY′ through P lands on Y itself.',
+      'Ratios multiply; they don’t add. In △POI, <span class="c-gold">1/2</span> · <span class="c-pink">1/3</span> · <span class="c-lav">IA/AP</span> = 1 gives IA = 6 · AP, not 5 · AP.',
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `${seg('ab', A, X, GOLD, 4)}${seg('ab', X, B, GOLD, 4)}
+        ${seg('bc', B, Y, PINK, 4)}${seg('bc', Y, C, PINK, 4)}
+        ${seg('ca', C, Z, LAV, 4)}${seg('ca', Z, A, LAV, 4)}
+        ${seg('cev', A, Y, W, 2)}${seg('cev', B, Z, W, 2)}${seg('cev', C, X, W, 2)}
+        ${dot('corner', A)}${dot('corner', B)}${dot('corner', C)}
+        ${txt('cornerL', [A[0], A[1] - 11], 'A', W)}${txt('cornerL', [B[0] - 12, B[1] + 18], 'B', W)}${txt('cornerL', [C[0] + 13, C[1] + 18], 'C', W)}
+        ${dot('foot', X, 4)}${dot('foot', Y, 4)}${dot('foot', Z, 4)}
+        ${txt('footL', [X[0] - 14, X[1] + 4], 'X', W, ' font-size="16"')}${txt('footL', [Y[0], Y[1] + 21], 'Y', W, ' font-size="16"')}${txt('footL', [Z[0] + 14, Z[1] + 2], 'Z', W, ' font-size="16"')}
+        ${txt('lenAB', beside(A, X, 15), '4', W, ' font-size="17"')}${txt('lenAB', beside(X, B, 15), '2', W, ' font-size="17"')}
+        ${txt('lenBC', [(B[0] + Y[0]) / 2, B[1] + 21], '2', W, ' font-size="17"')}${txt('lenBC', [(Y[0] + C[0]) / 2, C[1] + 21], '3', W, ' font-size="17"')}
+        ${txt('lenCA', beside(C, Z, 15), '3', W, ' font-size="17"')}${txt('lenCA', beside(Z, A, 15), '4', W, ' font-size="17"')}
+        ${frac('r1', cols[0], r1, 'AX', 'XB', GOLD, true)}${cdot('r2', 353, r1 + 2)}${frac('r2', cols[1], r1, 'BY', 'YC', PINK, true)}${cdot('r3', 399, r1 + 2)}${frac('r3', cols[2], r1, 'CZ', 'ZA', LAV, true)}
+        ${txt('eq', [304, r2 + 8], '=', W)}${frac('n1', cols[0], r2, '4', '2', GOLD)}${cdot('n2', 353, r2 + 2)}${frac('n2', cols[1], r2, '2', '3', PINK)}${cdot('n3', 399, r2 + 2)}${frac('n3', cols[2], r2, '3', '4', LAV)}
+        <text data-a="one" x="444" y="${r2 + 8}" fill="${TEAL}">= 1</text>
+        <circle data-a="P" cx="${P[0]}" cy="${P[1]}" r="5.5" fill="${W}"/>${txt('P', [P[0] - 12, P[1] - 9], 'P', W, ' font-size="16"')}`,
+      steps: [
+        ['ab', 'draw', 0, 420], ['corner', 'pop', 0, 300], ['cornerL', 'fade', 100, 300],
+        ['bc', 'draw', 300, 400], ['ca', 'draw', 600, 400], ['foot', 'pop', 350, 300], ['footL', 'fade', 450, 300],
+        ['cev', 'draw', 900, 500], ['P', 'pop', 1350, 250],
+        ['lenAB', 'fade', 1550, 250], ['lenBC', 'fade', 1680, 250], ['lenCA', 'fade', 1810, 250],
+        ['r1', 'fade', 2000, 250], ['r2', 'fade', 2100, 250], ['r3', 'fade', 2200, 250],
+        ['eq', 'fade', 2350, 200], ['n1', 'fade', 2400, 250], ['n2', 'fade', 2480, 250], ['n3', 'fade', 2560, 250], ['one', 'pop', 2700, 280],
+      ],
+      end: 3000,
+    },
+    parts: [
+      { title: 'A new theorem in the 1600s', beat: 'euclid-known', still: 'ceva-new' },
+      { title: 'What a cevian is', beat: 'cevian-word' },
+      { title: 'Meet or miss?', beat: 'six-pieces', still: 'hook-q' },
+      { title: 'Three ratios, one product', beat: 'three-ratios', still: 'ceva-card' },
+      { title: 'If they meet, the product is 1', beat: 'two-ways', still: 'sim-4' },
+      { title: 'If the product is 1, they meet', beat: 'converse-need', still: 'two-products' },
+      { title: 'Measuring the drawing', beat: 'hook-resolved' },
+      { title: 'Your turn', beat: 'your-turn', still: 'your-turn-why' },
+    ],
+    guesses: [
+      { beat: 'hook-q', q: 'Can six pieces tell meet from miss?', opts: { yes: 'Yes, the lengths decide', no: 'No, angles matter too', cant: 'Can’t tell without drawing' }, right: 'yes', see: 'hook-resolved' },
+      { beat: 'proof-idea', q: 'Tool that ties lengths by equal ratios', opts: { sim: 'Similar triangles', cong: 'Congruent triangles', pyth: 'The Pythagorean Theorem' }, right: 'sim' },
+      { beat: 'your-turn', q: 'Your turn: IA is how many times AP?', opts: { n5: '5', n6: '6', n16: '1/6', n15: '1.5' }, right: 'n6', see: 'your-turn-why' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"euclid-known":"data:image/jpeg;base64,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",
+"cevian-word":"data:image/jpeg;base64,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",
+"six-pieces":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCADGAeADASIAAhEBAxEB/8QAGwABAAIDAQEAAAAAAAAAAAAAAAQFAQIDBgf/xAAYAQEBAQEBAAAAAAAAAAAAAAAAAQIDBP/aAAwDAQACEAMQAAAB+b4zg2ajZqNmo2ajppgAAAEuIAAAAAAACWRAAAAAAAAAZwADbXYxjOAAAAAAAAC1q/TxloAgAAAAAC2qfoEvz9242AAAAAAAAAANtdjGM4AAAAAAAAL2fAi46QeV9Q9cBmAAAAAPYeW9Dz3FoZUrvmrGIAAAAAAAAA212MYzgAAAAAAAFhLMjceubwkVl32lI30xAAAAALqvs6LnuZO4VnXPTnfUNBmAAAAAAAANtdjGM4AAAAAAAF7RXvPdFvo6YnwbKsL6hnbbteMQAAAC9or2i57s6yzrOmJvSuvN2jba4gAAAAAAADbXYxjOAAAAAAABe0l1z3RjpizrLOsHpqaRUbh6Pz6xxIAAkxrzGo1ZnFlnWWdZqM4tS387ZdtXzozAAAAAAAG2uxjGcAAAAAADONj1Ebv5fGrKtzcbzDm2tWVsYLHnCvt2hGIABN9L5O9xqv4wu+8zIXrdSlqsYF9Q76uuLyjgJAAAAAAG2uxjGcAAAAAAAF7RXsfnvhvHjdMPQefszPGD3OHSxwd6S1ibsUYgC9rpfPdRa7VPTEmTWWRnNWO/Cb3McNrHdoBiAAAAAANtdjGM4AAAAAAEmP6E9J5aiN3akVd2/jZ6WPKp5Ld5ox6+z+ek6c7WqmRaFvtRV81dqRq3d34m0k7qRbdqQeisfGD13ltJ8xXAAAAAAba7GMZwAAAAAAAAAOvbUj4mcjgAAAAAB20kkNK2IbpzAAAAAAAAG2uxjGcAAAAABcacLVLVVUtRVLUVS1FUtRVJOO0jpAjpAjpAjpAjpG5ESBHSBHSBHSBHSBHSMkYAAAADbXYxjOAAAAAC0k9Yvk1wsIzpM9OWSVC3wd9eQ07aSuapsazHrkqfTbFrEhizzViWiDHbXcmbVYm9K4WfWnFkrRZK0XFNvsQgAAAANtdjGAAAAAAldTmCAAAEc0wNgAAANNgyAAAABqHMAAAADYP/xAAvEAABBAEBBgYCAgIDAAAAAAADAAECBBMFERIUFSMkECAhIjBQMUAGNCYyM0Rg/9oACAEBAAEFAvD8rYti2LYti2LYtvt+rZ9i/P64q7lD+gWu4hfVVCWHd2dpfPOdk9T6rQSvXu6sB42/noT/AMfMKQDfU1+npDkiUpRyCX5i+0cu+pfU2enpJPfpxO+p/KAeWxIjE/kNc8q1i6CI5/T/AJWq+2yD30q1h6x7tdhE+TSY9+Mu7btwx3aU4lgSEhE+moDy37hM12h621TmxxTg45/HS6dBah620fvan02l+wqhJ4EvRaF5vR7He1fjn0tEVv3CVSw9Y92uwC/Sh6ejeFr3BVSxwx7lfhzfFqfs8Ce7TPCpJrIJReEvpLXT0vwb36X4acJ9SFOqWFkg5in56w8trUSZdRUPdpngzvFzUp39PHWKWP0UYvKWrel3wp+5kGs5Y8a4VKQjI82Ibz6RHvXfekqvuD4RrwrxDqZYlIwqTfQts20q/CavcuhvW3pSkypkxXJ1YU5msTPJUrDALbrvWP5qtfiS6fbfT6HaHRahRR0/1tiFMxN8VNSk8pKs/GVXbY/0EX2So2ZzZM7s4jktTAOkKerDlC/4g72p5hlcStld9LQjEBLScNi1qAN0n4fwhJ4TuRawH6EfS0RBrOSJbLY1xRI6b2h0WoUUVCchkuwiYfm1T2TTAhXY1iZ5X/TUONea4cBkUJASVKwwSWq71j/QXOnpzAhWYx5nl4A99FCMQEuIAZcC82pGYJLIJVj+SoPNcttO5qmQdNO7ydXfXxFbKKPaHRahRRF31P8AfriY1nUAgBYeiOT8vEuXiXLxLTdOFK0TTRQJy8S5eJcANn3YzadGpcoRHOTeP8frQNcMETx5eJcvEuXiVjSw8s5eJcvEuXiXLxIdXDIcK+TWaIBDcRIx/cb/AG1Eg5w8tUMLDk3MnlidsHhRk0SXXg9nyGAGAPNF9krJokn9GMkxT/L/ADSJNx/VMWO7OcXjlgpzjJvkg+7JyxdZIsTLBTlvf+cYNWFXsF2C7BdguwXYLsF2C7BdgjVws3RXRXRXRXRXRXRXRXRXRUowxyiKEuiuiuiuiuiuiuiuiuiuiuit0bw/Ysf0RzCUJRCxTjUlGDAywBVI+5XC5R1WU41ZR3a+y4wFL+tXk0LTtUmwwCTVa8lOFSZgwrY3DUjFxUsgo15QMOswv+t7GvNGBFsqxmCFaQzTFg3akHnGpJYqmwDV42MdNblWLtWryhD/AIv2HrOfT+XSXLpLl0ly6S5fJk9Cbvy6S5dJcukuXSVgWITh9cKwphuzYVhWFYVhWFSju1yi2mwrCsKwrCsKwrCsKwrHJm3N0P7ELVgUeOtrjra462uOtrjra462uOtrjra462uOtohilfMRZSLKRZSLKRZSLKRZSLKRZSJ5ykspFlIspFlIspFlIspFlIspFlIspFlInJOTfJ//xAAkEQACAQMEAgIDAAAAAAAAAAABEQAgQFECECExEjIwUEFCYf/aAAgBAwEBPwH6dcP4AHbauFDWPUzu0AZmoswYrPqIIbPR29zzzVr7WwxZjo0GjSGYSy9/7ZEcUd8UaRQIbHXik53/AFp74sfIfkRjEYxGMRjEYxuDmMYjGIxiMYnkMfWqKKKKK5UUUUUVy44447T/xAApEQABAwEHAwQDAAAAAAAAAAABAAIRIQMQEyAiQFEUQWESMTJQMLHB/9oACAECAQE/AfpxWfwd421kYlycIzmrgjqE7QmBKYIaE2unOPkSgYThGztPaLzUerNZ+03Nrp2bvkLwYREZHmGkpogRea6tkDqOQVEZHH2yNMIiNizucrq6rzV4yjUI2IgUyzfAmcso1+sxuAsXwVi+CsXwVi+Cha1iNzZ2zGggnuf2uos+V1Fnyuos+V1Fnyjate9oHP8ADucNh7LCZwsJnCwmcLCZwgxoqBs//8QARBAAAQICBQYJCgUEAgMAAAAAAQACAxEEEiExkRAiMjNBURM0QlBSYXGS0RQgIzBARIGhosFDU2Kx4QUkcvCCshVg8f/aAAgBAQAGPwLLer1er1er1epVrBzZZ7RFiA6sTlv9hhRCZiIMOaxCgQuEMjmgTnPeiCJEbPYHOMGcEPnWAsbzXEizk1sM1k+MDNsRxx2+wOgxHyZEJHZbL906G/SbzVSYnTIhhcDFPo6Uxrwei7/6nQ3iTm+vbRd1FJ+Ol9lX/HgDO/U3mqiw+mTEKgP6DnM+/iuG/Hg2P6xv9cyH0nAI7i7g/lJCI3ZeN6EWFqYtrerq5pZBH4UMNVJh7pRB8LPuhEFu8bwg+HbBiZzD61rzdDBemxTsfWUZm55CdQ4pzX6B6LkWOEnNs5ngs/Uor97igzZFBh4jI6hxDpWwzuci1wkR6ymRv0hg+OQv6bWuxGTyga6FZE6xv5njRvyoZORrxe0zUWVxNYdhtU15U3WMsij7+shN2xYhdhkoz98KWBIyB97bnDeFNlsJ+cw8zUh+2I8My0aLvZVPws/aWStew2OG8LNthvzmHq9XR4H5cIYnJBPRe5v7HKaG823wjuO5FrhIjmWiQulOIcp3wok8R/GV1B5Tc+G47E+BLPhzmqjxVcNnqIcPpOAUZ2ytLJGHQiNd++WYsIX/AJFlUFo9IN8tqrMZMcxhoEyVwX5TAzLHhdOGcRb9shiOdwcIXvP+2qrQ60Fo5XKd2+Cb/UC0u2RWjpbPgi4FxneXbT6jhZWQWl5RJ25KUzfDngRlD6VOZ0YQvPbuCk8/27s10IaMuxPhmuREtDhtZu5itMgqNViVzOsM2yrvUR8eFUJNj4f3CrUdwjt/TpYZITzcHW9id5VaQc2EDae3cEC64aLRc3JJ9sJ+a8dSLL23tO8efwdaTzo2Xncqa6HKI2YaKwvKsnR3dec3xCrltZnTbaFU6bXN+SDIbazivRERY/T5Lezf2oucZk7TkNEdrGWwj9lI8wgyB7VGiPl6GG4j45JgyKEOJBFJO+53e8UfJ4zXR9nCXDs2FFzhLhAH+PmeTHWw7YfX1eeaspnbuUIkAOjxDEMslaG8tPUmRqTCbCDDZFBqAu3KJA/p1V0IabWGb59fmBzTIhCmwxfZEG53MUZ22LEDcMnCPdwcEXvP23rgYDeDhbd7+3JAlJzGucwteJjf91toz+8zxHzVeVaH02GYyB7TJwtTaZCFj7Hjou8+BA/KhAZK9K0tkIXnt3IF1gbotFzVEc3aa+NqlSWCON50sV/bxqruhFs+dyqxGFh68hZEtgxM14Rhm0bDvHMNDhbwYh+Kr0q12yDt+O5TebBcBcMtIh9GUQft98laG8sPUv7iDVd04VnyuU6M9scbm6WCdBjaqJmvG5Ohu2XHf5sKHvcFF4NtYly9CRFj/mbG9nipkzJyQH9KE35WfbLUnWh9B1oW2jP7zPEfNV5B8PpstC4A66DazrG7mCHDLwwPdKsdiHB0qCIrWhoLzodimafAJPWuPUfFceo+K49R8UWeXQSHMc0ht6c3y+j2GV649R8Vx6j4rj9HxVWkUui0gfqJrYp1WmNnRxYTu3FTa0nsHmOiPith8EJiaMKDTYDIZvttf2rj1HxXHqPiuPUfFUZ/l0GYmOo2zXHqPiuPUfFceo+K49R8VWh/1KCw9Tig+JSaO14/EhWHC5MpcGO13DHRCrFjgOz20J8ntceFm2RnZL5ec6GSREIzNyPBzq9fnQAHmG6CTdtyxJuA9GZTMrVNhGiJy3y81sVrnEPGb27fPBlOSiva93pXVqu7mSuw1XDb7A2G45rbhzXKqjIBaCsbL1s1o270TVBC0ELJWf8ArkKJG4UuiTObLevefpXvP0r3n6V7z9K95+le8/SvefpXvP0r3n6V7z9Ko7oRfVi9LtXLXLXLXLXLXLXLXLXLXLVZs75Wotz7Fy1y1y1y1y1y1y1y1y1y1y04trWb/aaH/i7/ALJnCVWutBlZOV3+9Sa+G7/IE2qpWDWhxkQZ2TH8qKwuqwyBtntCqgmsT0usfyrgDI3vvzfFNqxOXbtsQm+RaJZp6zb1oiu3NMwK1/xRfCdMucdvWqB2u/7IONWyelchnyFW7o347FFEWI2s27OTnQ5vlZKt2/wqxfpPM5G5EvM3TPKlu/laYcc7lYLSza/SuCNbNNbpdXincG+Z7du7+V/yXpNCtaiI0WFZOrVsTWiqWusdN3VZ816QydM8rD7plodItmBfcjVizsM0GlwAabw7ZWU6914rdn8qI6s3NdJonZJONbRlZWv/ANtRDYs5i3EJ72AvkLq3b/Cidn39pop4SGyQdpH9S18DvHwWvgd4+C4xB7x8FxiB3j4LjEHvFTNIgn/kVxiB3j4LjEDvHwXGIPePgtfA7x8FQWVmutNrf8lpsxWmzFabMVIRW29a024rTZitNmK024rTZitNmKvBztidntvWm3FabMVpsxWmzFabMVptxWmzFabMVpsxWmzFS4Vsj1qJnA9ntNWHHiMbuDpLjUbvlcajd8rjUbvlcajd8rjUbvlcajd8rjUbvlcajd8rjUbvlcajd8oGJEe8i6ZmtY7Fax2K1jsVrHYrWOxWsditY7Fax2K1jsVrHYrOcT2rWOxWsditY7Fax2K1jsVrHYrWOxWsditY7Fax2K1jsVrHYqReT8fW/wD/xAAqEAEAAQIDBwQDAQEAAAAAAAABEQAhMUFRQGFxgZHw8RAwocEgsdHhUP/aAAgBAQABPyH0tdMNQ0/NQ0/NQ0/NQ0/NQ0/NQ0/NQ0/NMg8wFLkYf8tFKhpVSsv4GxjQINS68cMdhLigwZjJ5Q89oNjxXwphEMOFMmZCiI98YZiab5cNkiIHIw2g2MYhZIykqZpxdJ2bBDFrGLhFAxQkOzmx79fvjUIRuBMT0NSwBCe/DMlChht4mrU5bObHvb+iFWhizwsf3S3Fwh6fvECJ/cUYTeHg04mj4DMq+OH3OTZjYgUBdaZgjncS/utYJ5xL4+NF7At1gq1+f4OXug4xzkUuJgfWaiAgK61GwWV5HWpRwkbKbFo8leBet6eOE0xdhBzA+YpIYcaLMCk916S8uEcvc3seZL+i0zpK0MMlCPDA+hss2K8cD+OB6YaIHEow/no+GkgGEwaIJYRM9Pc6UUcBHp2cv6SPSFknEmJQl4/AactkNi0wL4F31845voHBEXfzGju428+2s76dR9Jf7fAffqW4V72ppKCoRy2M2LfrqjB62WJDyRfs9fVOIE4BrHden+VBFtbFmna8QvYsVP7CoiwQ8C316T/2SA/XqZZRImVIzVDsSyKSsv34EvxsRsKIkQBnTiNiK4H++vHuDk/29ChPjAzoGbdTGkSYN7VfS3GrRRmW8TUxNYk54jMevsSpJbIwgp8RKX07o5X6n1sRiVRv/IfmsM4wEbtFXtriYkGbSxPDYjYCiNJdCYqwp9QRtizOlJUgE3gsSY/FIg68YXF36TSIwkJQYIn6n4qXk4QW9X+j802IDAYLQPRWEXedVSsm4kwfzBjGMbvqVIX1Y8QbaRUYjTyXn/SoOFwWfmUIv9aw+aXJkCsDmaM/beGtJgdKkq+gMMZmetUQISyOwmwYEBmMDQFRZhccvDd6CkBgmVPmWaya+QoFHN1vF4k5sbqeO79qn2n8GOttdyZ1RGEhPysVAjVwaUDblMDFvSevYyx461DlXcTIweUUc7LEwYmZDdakUEhMT1XYuRMqOQTj9bnsJsOkRPC70dgbAc9Bm3fqpRS5nnP6w/foLrtGeAs4YrmleTJQn45XzMw5+k6owajCND7L/nYGZcW76HxVEujeaXy7saSosAwWgZU59EQTcPtQcwuwTwN+s1iOAT5Y3OK3NcETw9Cpg8BrypPMzpjsBsO8PNC1DQVuTC3vJuxd2NHwQQaB0DL11U9GZfHx9N/XVE1gR3G+eNyilYqvgHi79JoSXHHQ8qulYtBk/juSzwmglkADQtO4tWDzJCfvvhrTlyJVZX0gg9coeOcfxuHKtbrEocWwvnMOdX9wpevTD3zYATIeBLOsUrIwNBnveVOXxKrlrySvJK8kpVIQLpItPXlQFaaUq8krySgBATBlQKK2kg4G/WaUlNUCkMTM30iDmLJ+CeSMzLJPApDHZ/Gf1hXkleSV5JWooq2FWZ2mvJK8krySvJKLfqkqR25Evb8T4rF8ZHGEqd51vgi2e8e/OwwzZq6nEA39Td/PykMFcgkvDymrZb4TlfyljQYXmzJvyvp63lMYGBaJzqdCOikE3zZz/GCtcKSHC7j7Pzs6kmHOkJiQiOB4T7xssMTFqNrwAq+BL76RJVQwnHZjZTBSIBLb/wC1AiVta4Utl6FRGdMz7oyiSE+KlbbIEFaOREb7/dFi3fY0oGixDYz/ALh7rKEwWiEZ1w9VOHqpw9VOHqpw9VOHqpw9VOHqpw9VOHqpeL0SMkQypgp9a7bV22rttXbau21dtq7bV22rttUbrwhpTUkqMq7bV22rttXbau21dtq7bV22rttXbau21MGjFwa+4e73jVQQ0FmghyzLfOFBGoRnBaSNzzY4G9qFPlZgs6HrQAiOBN6G/op53wRXhuei1KWQxus18qOyDjLBnI3LUFFFbmWmi2dJZDbFgStHT0wkBEkGVZs0/wBhLKyZG8fCiwyzDE9Kg6EwMbMb8lwmko24AGKLaYfNWEiLOCzLOiBI6Bb+nH4pFkVC2lvhx4UnQlwOWUH9UmIOHEvCMIp28qUiZJ5ZvVlMLk4MDDC3GhwJNwwCpi2I5ULgCfBJBD+t1JGFgBDFlURioJYwTC2ZztQDvolbjC9mZrIE8wyFr1VAEgnIN5i+XWrSWWBfhnLf0UQzVEsTBaZ3aEkIAz+K4NfBe4PdFUBXibt34kCAgAKENOzClSRzf4fiAACCCMQLpJS51vUiJADEDv8AmyIyJH4zM3VMYZzPtsiIjIiIIAMQHeicwRi3+4e6ZJMFiu4vuu4vuu4vuu4vuu4vuu4vuu4vuu4vuu4vuu4vusVqB0V5XXnded153Xnded153Xnded153RYQeqa87rzuvO687rzuvO687rzuvO687rzuvO6iCtFPuFf/2gAMAwEAAgADAAAAEAAAAAAAAACAAAAAAABAAAAAAAAAEAFAAAAAAAAAEQAAAAAAMygAAAAAAAAAFAAAAAAAAABqAAAAAACLwAAAAAAAAAFAAAAAAAAEBLwAAAAAAFgAAAAAAAAAFAAAAAAAAAEIDwAAAAAAFwAAAAAAAAFAAAAAAAAAAADbgAAFqgELwAAAAAAAFAAAAAAAECfFINyAAHYAAAAgAAAAAAFAAAAAAAADAAIBDwABFFMDAwAAAAAAFAAAAAAADAcMUMIyAK8N8MAVwAAAAAFAAAAAAAAAAJDAAAAAACCCAAAAAAAAFAAAAAABhCABBgAAAAACBAAAAAAAAAFAAAAAAINGLDE4MIMEEAAIEMAAAAAAFAAAAAAIwwwwwQAAAAPAAAAAAAAAAAHP/8QAKREAAgECBQIFBQAAAAAAAAAAAREAIUAQIFHB8DFxMEFQYbGBkdHh8f/aAAgBAwEBPxD0d/ACsp0tSYNB813gLpnoJqhvDQ7RANY5IlQzqQdzttCRcBGzo9quNDMo9hDCoWak3059sQVARyIQY41YmosgAJ8y8goyAFk+Q/WQkYCNjQRoA/O+WoJiKEdTzbKKLEyrDOYmE4p8oP7jOYmFSCYhAQMTmJhMlHMTOYmcRMJZfprundO6d10JGNGjRoCALuWjaxtY2sbWMmz/AP/EACkRAAECAgkEAwEAAAAAAAAAAAEAESFRIDFAQWFxkcHwEIHR4TBQobH/2gAIAQIBAT8Q+nuFzP3+BwyYsiCCxsrqYTpVsnUKjVThUnO3lZiK/NkeiuTQMlBd2z9qqlHLMN90/dOoVGqxxYzDU9asrv8ANKLGJPO3SC7tn7scQcztv1JUT9qBAEkxSdQI/rmNiIQXBteNQz27xQMGC8+9qDqNV6ftYYxMJ8bUAWigYzvn76wCQJ280c5u8WEQgAnEk4knEk4kg0EC/qAEyKcSTiScSTiSACICIk5+sAF3CxIqkWP6uILiC4guIIBEyD1OMCf4LTGAYky4AVwArgBXACjSuXWkJjkXyCwegWD0CwegWD0CPsAchY//xAAqEAEAAQMBBQkBAQEAAAAAAAABEQAhMVEQQWFx8DBAgZGhscHR4SDxUP/aAAgBAQABPxBqYZM0zKlZkt6V/i/Sv8X6V/i/Sv8AF+lf4v0r/F+lf4v0pA1ZANliXHAo0AgYnfx/5YdhYRhpy5Mqyu0zsPcrn8mMMDwDLh3GGxNLsvxpco93M7D3KzTF6mUG4YYinQkUJDCI3E7eBQAzDhqdhYmsXxIARy4d3M7D3J4qTINoPjD4U7CLnGxdLynB4dwcCjzXdTpInnUwuS3OicEuc+7Gdh7lo584T7dcjwAt+Mb/ALSEEeONODnt5PtxOUXj8605BeD43e4d2M7D3LRR9wn26kAv3vE+p8uiWWZM+uph/wA7aZQgeYKieTLcJj6tENMRMLZeCVmk7N7eaK9O6mdh7iZSiAN7TkY2bh7ikHBG3H3QaFckNw1k5nrFJDycDl8Vby7X0ux3j1SmivJxCqCCDHAcelDX8+hcsH9pbbK9yd0M7D3EGSRTiS9BppORh4B6BXjHhnlJLwpnBAwjua4VR22OWH+00R+eQwnaXFZK4/EK31ABAd1VvVaQkRGRMlAaEA5xfE/ndDOw9xMCuZoz5GlllzS4wx6IJ6lQizIsQnotKiUIMI60NiMZcYi44fztLQse1ifWjNJjrEnpENgLxizFsnWSuFpNr92Hl3MzsPcdWlddpFjS2mzhO7Bdy2Ea7yjRDo7jYJ1MP72dh6Hp+FseoJ5epHbZsb4yS093hTjFZ5DCdyM7D3HQBi8R8h2kKQQ6OW0p4E1WEI15Q86EW0HA3xBHFoX5DAkkExwR7BSrmHBE+k0amUeS9jhIHL1dtgbAhCi4lTejMCE2YwkinDiDOJghOLFli50O4mdh7gFIx0qWACiKI2iIRX12oNK8SkPGgPHZGCsy7yNeHc5qF6ZcMUMWA7tLDivUTY4UCS6JMgJvEb2nyECgYSwKEygnEdgoDxEkkJd130poJY2qsuwsjuRx9pUc7AChIhMi776gGm4jAzloC0kzN13qs0sUxUIggSEMMEMvcTOw9u3gglA3oST50j5rzBDZZXkgiVxp8VJ7vSYcBcXR2cVIDyR5gcaVIRCJCNP6BcsKYfM0tNHAAUDZshiwA05TL1Jdg9XKrfZcNurie4yeNWgWHxfB7PE/ubv5YCJukkgw62qbe/JYQhm42XylpJde8W5LHM56LIKBfNQPBh4UkjaD1Tnoq4Dw3ZvVbAZVgDNY4uqugcOog3G1EQycIZVbrsClAs5ptHJ+UnB6BCJke4Gdh7cXQlCmDcmlNdwrVoCzvzG5eNjNhlEK1HdRRyssUXgvBlYBUThjixM4BkaQRvplNQN0+W+27+AXLHXyzep+UjQiESEf6mhDBm+mXN26dKtUhwxFji32LBZCjDoMDgyUMk0DI3rMqxwvZqdSwwksG/YJCJb3p4yoQhHR2j2bnkMjQ6kuhBlz59wM7D3C8LhtSn67Jh2CI5b5wWMqL1NVhaMWA5N4bOLdULDXch7xZkHVUY1G5lOeCksmYAfnmcIPDYy8se5KBr58D4ZH7/Rmr8WAaF8hsP5KOZJEy9rYsAaH7jUEA7D1cqt6RxblhIlGpUOAdJ4pyi4UjgphUuhe48KmOpIuDVYTiSbOTYkLB4q/nUdIgmGuHM9Z7czsPcJl2BOMHoGi1iOiNwV/80aDMQvaf7D1cst9sFphTSf0x2JToQrg0TCcGSo0gZJLq3uPGiqsqYvinOLjUFkRML0XCqz8EDC4OCfywBIQ5C+g1gddoZxbASVgDNYUFrpaF8yQbmKP+4+Q3VXLRmpKSrXVCtue1shvytLjB40I2O3kpywUUibgH4+RwA8KQolXZ9ZTJ/tIpEhNz2xnYe3xTaRUCuVAc77BoISDu5iSA3pBNF1G6ql2uj/iuj/iuj/imzfFRexAkUoHwiIFhibCeS10f8V0f8U0cpA0dS1EBQBT4LywcKngVNwQCXCAA8NUR+CAHRj+FjhfJJkJqPMqQvhKOOCXJuGzRbvR/wAV0f8AFdH/ABUxGA4kJDclMm/dv6P+K6P+K6P+K6P+KtTiFgmjBc4NqjKs5jcOF3wN1q67dikqDW0lxw0NrQIwuxfju17UzsPbMJHi5EM5ndUvBmAEGECFC7KzbL+XqoyJSUUkQZLgb6IughhxFgzmI/q5wTEkJgiyHZYZxteZn00rKsuxUy24iwIotEZFlX+DN6BQ6W+gIaEJE86P6BoArFBmHhVjIMC5TcOAjdpjtTOw9vP83s0GFi01KvAgSSQ54NA6EksB28ZRnScJTE3g8jupnYe6YG9CDAJxO4zm1Q+pCAgXmCHdDzqyoBiB14cahsjQRiITz7UZhwgcom9rTNHNkyEjETa+G+aDaBAAmCiTDYcEq7sgy8jZOLXvGGjlQEABJvt3IzsP/aM7D2kmmMk42yd01PWvap6x7VPWvap617VPWPap617VPWPap617VPWvap617UZY8wuNuDrQgljGa8nmrOjzVnR5qzo81Z0eas6PNWdHmrOjzVnR5qoRPrEkinJmREi1yeas6PNWdHmryeas6PNWdHmrOjzVnR5qzo81Z0eas6PNVTS4JBEG7n2ZnYe1DnmukhVJiHBeIZVEFIlQiIghsOITTeyQzGqBOU5icI8mfDRyUiI0OQmZxT1QESgYIgyKM7ni/WJW1EDalyDmEoqUEZyd4UQE5FyVLTLENqK7xZBIHWhtwfhHU2RuUN3MC1CYdZDoREYiY4u8joWmjkagCrAORYPGg0jBKMmaL4Bqh1gVxgYghbMhLRO5S1FiMXjfIgukT1IAlg0dpsRFhKSNzMFLFgRI7gz3ruGCofamQUJbZDYRh5qwIKNuCEmTIptcBzBW4IG+xQiAdwfGokgM5uHeBkm8hrGwqWREJmLA4VNeXaEoGCXEFCEoq8pHwQZeKkTd5kuNoTktwgHzAOaO8omKWFTKwLrehcncJQgCpGkwJXovyE1E7vEi4GLRSaYwM9umqWMJ4HCU/Qk4TFK1jFt7lAN30c2NpgDidb2Rgr0gEqwDwgg4RFPKeU2IoSw01IvEdZ0dmZ2HtDvkEhvJCt/NCgogPWCRCRrnR0kvj/OAAUUG1KJCyMKD6U0sF29ryqX6Pqpfo+qDQ0EAcSL1L9X1Uv0fVS/R9VL9X1Uv0fVS/R9UoNWox5SnvJGFk9Kl+r6qX6Pqpfo+ql+j6qX6Pqpfq+ql+j6qX6Pqpfo+ql+j6rEeSBzEXp7uzhFLeHZmdh7RiAKNZZYBjs1SpUqVKlSpUqs03u4zZW1dAfNdQfNdQfNdQfNdQfNdQfNdQfNdQfNdQfNdQfNGBLgWHnQQAAWD9K6g+a6g+a6g+a6g+a6g+a6g+a6g+a6g+a6g+a6g+a6g+aWo90R5L2ZnY//Z",
+"three-ratios":"data:image/jpeg;base64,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",
+"two-ways":"data:image/jpeg;base64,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",
+"converse-need":"data:image/jpeg;base64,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",
+"hook-resolved":"data:image/jpeg;base64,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",
+"your-turn":"data:image/jpeg;base64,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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "Ceva's Theorem": the summary content lives here; the script table is read from window.LESSON, so
+// it cannot drift from the lesson.
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'A cevian is a segment from a corner of a triangle to a point on the side across from that corner. Three cevians AY, BZ and CX cut the sides into six pieces; they meet at one point exactly when the three ratios AX/XB, BY/YC and CZ/ZA, read going around the triangle, multiply to 1 (Ceva’s Theorem). The lesson finds the rule by dragging, proves the first direction with two parallels and four pairs of similar triangles whose lengths cancel, and the second with an extra cevian AY′ that turns out to be AY. It opens with the history (Euclid knew most earlier theorems; Ceva’s came in the 1600s) and two triangles, the cevians missing in one and meeting in the other, with a held guess: could the six pieces alone tell them apart? It is answered at the end by measuring the drawing where they meet.',
+      time: 'About 15 minutes in teaching mode, with a minute for each prediction and for the drag. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'History: from Euclid to Ceva', beats: ['euclid-known', 'ceva-new'],
+        how: 'Three small figures from earlier in the chapter (a circumcircle, a cyclic quadrilateral, an incircle), all theorems Euclid knew, draw on; the narration says Euclid knew most theorems proved so far, gives the 600 to 200 B.C. growth of Greek geometry, and the long pause until Giovanni Ceva, an Italian mathematician and engineer, in the 1600s. The figures turn gray and slide away as a triangle with three meeting lines draws on.' },
+      { name: 'Cevian', beats: ['cevian-word'],
+        how: 'Three segments AY, BZ, CX draw from the corners of △ABC to the opposite sides; then the word: a cevian runs from a corner to a point on the side across from it.' },
+      { name: 'Six pieces; meeting and missing', beats: ['six-pieces', 'meet-or-miss', 'hook-q'],
+        how: 'The cevians cut the sides into six pieces, colored by side and read going around from A. Usually the three cevians miss and leave a small gray triangle; as Z slides along CA it shrinks to a point where all three meet. Then two triangles side by side, the cevians missing in one and meeting in the other; a held guess: could the six pieces on the sides alone tell which is which?' },
+      { name: 'Ceva’s Theorem, found by dragging', beats: ['three-ratios', 'ratio-explore', 'ceva-card', 'two-ways'],
+        how: 'Each side’s ratio is its first piece over its second, going around. The learner drags X, Y and Z until the cevians meet, twice, while a readout shows the three ratios and their product: 1.00 at every meeting. The card states the theorem; “if and only if” is read as two promises.' },
+      { name: 'Proof of the first promise (parallels, A.A. similarity, canceling)', beats: ['proof-need', 'proof-idea', 'parallels', 'd-and-e', 'sim-1', 'sim-2', 'sim-3', 'sim-4', 'multiply', 'cancel-left', 'cancel-right'],
+        how: 'The need: the three ratios share no lengths. The idea (a guess): similar triangles turn one ratio into another. Lines through B and C parallel to AY meet CX extended at D and BZ extended at E. Four pairs of similar triangles (vertical and alternate interior angles; shared and corresponding angles) give four proportions; multiplying them and canceling BC on the left and AP, BD, YP, CE on the right leaves AX/XB · BY/YC · CZ/ZA = 1.' },
+      { name: 'Proof of the second promise (the extra cevian AY′)', beats: ['converse-need', 'converse-idea', 'two-products', 'divide', 'add-one', 'bc', 'means-extremes', 'same-length', 'same-point'],
+        how: 'Assume the product is 1. CX and BZ cross at P; the cevian from A through P meets BC at Y′ (the given Y is drawn gray until the end). By the first promise the product with Y′ is 1 too, so BY′/Y′C = BY/YC; adding 1 to each side (to make each top the whole side) and using BY′ + Y′C = BY + YC = BC gives BC/Y′C = BC/YC, then BC · YC = BC · Y′C (Means-Extremes Property), Y′C = YC after dividing by BC, and by the Ruler Postulate Y′ is Y.' },
+      { name: 'Using the theorem', beats: ['hook-resolved', 'your-turn', 'your-turn-why'],
+        how: 'Measuring the drawing where the cevians meet gives 4, 2, 2, 3, 3, 4 and 4/2 · 2/3 · 3/4 = 1 (where they missed, the product was 1.5), so the six lengths decide (the held guess is judged). Your turn: in △POI with EO = 2 · PE and RI = 3 · OR, the meeting cevians force IA = 6 · AP; the tempting 5 adds the 2 and the 3.' },
+      { name: 'What to keep, and what comes next', beats: ['takeaway', 'teaser'],
+        how: 'Four rows to keep; then a stick resting on a support at its midpoint and a triangle cut from a board ask where the triangle would balance.' },
+    ],
+    examples: [
+      { name: 'The earlier figures', beats: ['euclid-known', 'ceva-new'],
+        onScreen: 'Three small white figures, each in a 3 × 3 panel (side by side at x = −4, 0, 4, y = 10 on a wide stage; stacked at y = 17, 13, 9 on a phone): a triangle on its circumcircle (radius 1.25), a quadrilateral on a circle, a triangle with its incircle; gray words under each: circumcircle, cyclic quadrilateral, incircle.',
+        predict: 'Nothing to predict; the history is told over them.',
+        reveal: 'All three are theorems Euclid knew; after Greek geometry few new theorems came until Ceva’s, in the 1600s.' },
+      { name: 'The main triangle △ABC', beats: ['cevian-word', 'six-pieces', 'meet-or-miss', 'hook-q', 'three-ratios', 'ratio-explore', 'ceva-card', 'two-ways', 'proof-need', 'parallels', 'd-and-e', 'sim-1', 'sim-2', 'sim-3', 'sim-4', 'converse-need', 'converse-idea', 'same-length', 'same-point', 'hook-resolved'],
+        onScreen: 'B (−2.5, −2), C (2.5, −2), A (−1.3, 3.879): AB = 6, BC = 5, CA = 7. For the hook a still copy with the missing set sits 7.2 to the left (9 above on a phone), with gray notes “they miss” and “they meet” 1.15 under the two sides BC (1.75 on a phone). Meeting set: X (−2.1, −0.040), Y (−0.5, −2), Z (0.871, 0.519), so AX = 4, XB = 2, BY = 2, YC = 3, CZ = 3, ZA = 4, meeting at P (−0.685, −0.643). Missing set: Y at (0, −2) (product 1.5). With Y at (0, −2) and Z at (1.233, −0.040) (CZ = 7/3) they meet again, at (−0.260, −0.824). Parallels to AY: D (−2.808, 0.261) on line CX, E (2.038, 1.392) on line BZ. In the converse the gray stand-in for Y sits at (0.3, −2). The drags keep each foot between 12% and 88% of its side and pull it onto the spot that makes the product 1 within 0.3 (0.4 on a phone).',
+        predict: 'Whether the six pieces alone could tell the missing cevians from the meeting ones (held); where the product lands when they meet.',
+        reveal: 'Yes: measured, the drawing where they meet gives 4/2 · 2/3 · 3/4 = 1, the one where they miss 2 · 1 · 3/4 = 1.5. At every meeting the product reads 1.00.' },
+      { name: 'Your turn: △POI', beats: ['your-turn', 'your-turn-why'],
+        onScreen: 'P (−3, −2), O (3, −2), I (0.5, 3); E (−1, −2) on PO (PE = 2, EO = 4), R (2.375, −0.75) on OI (OR : RI = 1 : 3), A (−2.5, −1.286) on IP; cevians PR, OA, IE meet at (−0.85, −1.5). Labels PE and 2·PE on PO, OR and 3·OR on OI, “?” on IA.',
+        predict: 'IA is how many times AP: 5, 6, 1/6 or 1.5 (5, adding 2 and 3, is the tempting wrong answer).',
+        reveal: 'Going around: PE/EO = 1/2, OR/RI = 1/3, so IA/AP = 6.' },
+    ],
+    mistakes: [
+      { wrong: 'Calling any segment inside a triangle a cevian.',
+        say: 'A cevian must start at a corner and end on the opposite side. A perpendicular bisector usually starts on a side, so it is not one.' },
+      { wrong: 'Reading the ratios in a jumbled order, such as AX/XB but YB/CY.',
+        say: 'Always go around the triangle one way, each piece over the next one: AX/XB, BY/YC, CZ/ZA. Then every point appears once on top and once on the bottom.' },
+      { wrong: 'Adding the ratios instead of multiplying (5 in the your turn).',
+        say: 'Ceva’s Theorem multiplies: 1/2 · 1/3 · IA/AP = 1 gives IA/AP = 2 · 3 = 6.' },
+      { wrong: 'Turning the last ratio upside down (1/6 in the your turn).',
+        say: 'Read the third side the same way as the others: from I to A, then from A to P, so the ratio is IA/AP.' },
+      { wrong: 'Thinking the parallels through B and C are part of the theorem.',
+        say: 'They are only a tool for the proof: they create similar triangles that link the three sides. The theorem itself mentions only the cevians and the six pieces.' },
+    ],
+    screens: {
+      'euclid-known': 'Three small white figures draw on one after another (side by side; stacked on a phone): a triangle on its circumcircle, a quadrilateral on a circle, a triangle with its incircle, each with a gray name under it.',
+      'ceva-new': 'The figures dim and slide up out of view as the camera comes down; a white triangle draws on, then three white segments from its corners to the opposite sides, meeting at a white dot that pulses.',
+      'cevian-word': 'The earlier figures and the three segments fade; the corners are named A, B, C; then AY, BZ and CX draw on one at a time, each foot named as it lands.',
+      'six-pieces': 'The six pieces of △ABC light up in turn going around from A: AX and XB gold, BY and YC pink, CZ and ZA lavender.',
+      'meet-or-miss': 'The small gray triangle between the three cevians fades in and pulses; Z slides along CA and the gray triangle shrinks to nothing; a white dot pulses where the three meet.',
+      'hook-q': 'The cevians fade; Y and Z slide to new places; the camera pulls back and a second copy of △ABC draws on at the left (above on a phone) with its pieces colored, its cevians missing around a gray gap and a gray note “they miss”; the cevians of △ABC return and meet at a white dot, with “they meet” under it; three boxes. After the tap the pick stays yellow, unjudged.',
+      'three-ratios': 'The boxes, the second triangle and the cevians fade as the camera returns to △ABC; Y slides back to the middle of BC and the cevians return with their gray gap; a readout writes AX/XB (gold), BY/YC (pink), CZ/ZA (lavender), each row flashing with its side’s pieces.',
+      'ratio-explore': 'X, Y and Z become big white dots that slide along the sides; the readout adds “product” (teal) and “meetings: n of 2” (gray). Dragging moves the cevians, the gray gap and the readout live; near the right spot a handle clicks into place, the gap closes to a white dot and the product reads 1.00.',
+      'ceva-card': 'The readout and handles go; the feet are named again; the card “Ceva’s Theorem” appears beside the figure (below it on a phone).',
+      'two-ways': 'The card fades; two numbered rows: if the cevians meet, the product is 1; if the product is 1, the cevians meet.',
+      'proof-need': 'The rows fade; the feet slide to AX = 4, BY = 2, CZ = 3 and the cevians meet at P, which is named; each side’s two colored pieces pulse in turn.',
+      'proof-idea': 'Three boxes. After the tap the blue frame marks “Similar triangles”.',
+      'parallels': 'AY glows; dashed gray lines through B and C parallel to it draw on, with matching white arrowheads on AY and halfway along each line, all pointing down the same way as A to Y.',
+      'd-and-e': 'Thin dashed white extensions run from X to D on the line through B and from Z to E on the line through C; D and E are named, and the names X and Z move into the open space above each point, clear of the angle marks to come.',
+      'sim-1': '△AXP and △BXD shade; one arc marks the vertical angles at X, two wider arcs the thin alternate interior angles at A and B; each pair flashes; “AX/XB = AP/BD” writes at the right (below on a phone).',
+      'sim-2': 'The shading moves to △CZE and △AZP with their marks; “CZ/ZA = CE/AP” writes on the second line.',
+      'sim-3': '△BYP and △BCE shade; one arc at the shared ∠B, two arcs at Y and C; “BY/BC = YP/CE” writes.',
+      'sim-4': '△BCD and △YCP shade; one arc at the shared ∠C, two arcs at B and Y; “BC/YC = BD/YP” writes.',
+      'multiply': 'The shading fades; the four lines gather into one long equation, each fraction flying in from its line, the products joined by raised dots.',
+      'cancel-left': 'On the left, the two BC fade and YC slides over, leaving AX/XB · BY/YC · CZ/ZA.',
+      'cancel-right': 'The whole right side folds into 1; the line AX/XB · BY/YC · CZ/ZA = 1 pulses.',
+      'converse-need': 'The equations, parallels, D, E, P and the cevians fade and the names X and Z return beside their sides; Y is replaced by a gray Y at another spot on BC; CX and BZ draw on and cross at P, which is named and pulses.',
+      'converse-idea': 'After a pause, a white segment runs from A through P to BC, where Y′ is named; Y′ and the gray Y pulse.',
+      'two-products': 'Two lines write at the right: AX/XB · BY′/Y′C · CZ/ZA = 1 and AX/XB · BY/YC · CZ/ZA = 1.',
+      'divide': 'The shared ratios and the 1s drop out; the lines become one: BY′/Y′C = BY/YC.',
+      'add-one': 'Each Y′C and YC is copied up into its numerator with a plus: (BY′ + Y′C)/Y′C = (BY + YC)/YC.',
+      'bc': 'A white label BC writes under the side, which glows; both numerators fold into BC, flying from the label: BC/Y′C = BC/YC.',
+      'means-extremes': 'YC and Y′C cross over: the line becomes BC · YC = BC · Y′C.',
+      'same-length': 'The two BC drop out, leaving Y′C = YC; the two segments from C glow.',
+      'same-point': 'The gray Y slides along BC onto Y′; the two names give way to one white Y; AY and P pulse.',
+      'hook-resolved': 'The equation and the label BC fade; the drawing where the cevians meet at P stays; its six pieces are measured, the labels 4, 2, 2, 3, 3, 4 writing beside them, and the three boxes return with the earlier pick; AX/XB · BY/YC · CZ/ZA writes (at the top on a phone) and turns into 4/2 · 2/3 · 3/4 = 1 on the same row, each number flying in from its label; the blue frame marks “Yes, the lengths decide”.',
+      'your-turn': '△POI with its pieces colored (PO gold, OI pink, IP lavender), cevians PR, OA, IE meeting at a white dot, labels PE, 2·PE, OR, 3·OR (set out from the side) and “?”; four boxes 5, 6, 1/6, 1.5. After the tap a blue frame on 6 (check or cross).',
+      'your-turn-why': 'The boxes fade; each side flashes going around; PE/EO · OR/RI · IA/AP = 1 writes and turns into 1/2 · 1/3 · IA/AP = 1, the 2 and the 3 flying in from their labels; “IA/AP = 2 · 3 = 6” writes below.',
+      'takeaway': 'The stage clears; four numbered rows to keep.',
+      'teaser': 'A gray stick rests level on a small support at its midpoint; below it a gray triangle, a small support under it and a gray “?” between them.',
+    },
+    background: [
+      'Ceva published the theorem in 1678. It had been proved centuries earlier by Yusuf al-Mu’taman ibn Hud, an Arab mathematician and king of Zaragoza in the 1000s.',
+      'A quick check that the theorem is believable: the three medians give 1 · 1 · 1 = 1, and the three angle bisectors give (b/a)(c/b)(a/c) = 1 by the ratio theorem for angle bisectors from the similarity chapter. The next lesson uses the first of these.',
+      'Gergonne, a French mathematician of the 1800s, showed that the cevians to the points where the incircle touches the sides always meet: by equal tangent segments each piece matches a piece on the next side, so the product is 1. Good follow-ups: the midpoints of a triangle’s sides, a check of the theorem on a drawing of the class’s own, and Gergonne’s point.',
+      'Some books write the ratios with the pieces reversed (BX, AZ). The lesson always writes XB and ZA, so the order around the triangle never changes and every point appears once on top and once on the bottom.',
+      'Numbers used on screen. Main triangle AB = 6, BC = 5, CA = 7; pieces 4, 2, 2, 3, 3, 4 (product 1); missing set with BY = YC = 2.5 (product 1.5); meeting set with BY = YC and CZ = 7/3 (product 2 · 1 · 1/2 = 1). Your turn: PE = 2, EO = 4, OR : RI = 1 : 3, IA : AP = 6 : 1.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

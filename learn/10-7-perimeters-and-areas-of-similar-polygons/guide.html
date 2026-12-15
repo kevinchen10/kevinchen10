@@ -1,0 +1,1623 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-n37rvpKFSlXio70us7kc8lCl+2xGI1froseUFLlDhAs=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-Mp8NyGMPV9I1RrslW1oT04isI0lTZDT8JZ9Tmx7bTG8=' 'sha256-RKeJKGYVptTrH8jEvm57/KpEdhDX1RthjsEkgIRwpGQ=' 'sha256-+Xum552eY/uyddEV0l7+LCAyJOoVBkRiDLTjRRZxEuY=' 'sha256-KmDB6jjH8YwV4PdEJAzrGdyzpfRSpXDeK3v6Ynykdog=' 'sha256-JEC9wdvYRHvjQTReSdyN5J5JpXclWlwb+N7aLoFw4pQ=' 'sha256-yIogrp8FD8glRecO/uVcUeIuk5xjrQ2cc0DeUDRYGqk='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: Perimeters and Areas of Similar Polygons</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"And is not that four times four? … And four times is not double? — No, indeed. — But how much? — Four times as much.","who":"Plato (c. 428–348 BC)","source":"Meno, c. 380 BC (trans. Benjamin Jowett, 1871), Socrates and the boy doubling a square","attributed":false,"ask":"Doubling each side of a square gave the boy a square four times as large. What does that say about the area of any similar polygon whose sides are doubled?","answer":"Its perimeter doubles, but its area is multiplied by 2 × 2 = 4. Areas of similar polygons go with the square of the ratio of their sides."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script>/* src/areas.js */
+// The numbers and shapes of "Perimeters and Areas of Similar Polygons" (window.PA; also require()-able in Node for the tests).
+// World units, y up. Every coordinate the lesson draws lives here, with the small geometry it needs: polygon areas and
+// perimeters, the ball diamonds (1 unit = 15 ft), the tiling of a triangle grown k times by k² copies, the proof triangles and
+// their altitudes, the trapezoids (perimeter 46, area 108, then 2.5 times as long), and the shapes on the sides of the 3-4-5
+// right triangle (square, equilateral triangle, a bearded head in profile, morphing into one another).
+(function (root) {
+  const PA = {};
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+  const mul = (a, s) => [a[0] * s, a[1] * s];
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  PA.sub = sub; PA.add = add; PA.mul = mul; PA.lerp = lerp; PA.dist = dist;
+
+  // the shoelace area (always positive) and the perimeter of a closed polygon
+  PA.area = (pts) => {
+    let s = 0;
+    for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; s += p[0] * q[1] - q[0] * p[1]; }
+    return Math.abs(s) / 2;
+  };
+  PA.perim = (pts) => pts.reduce((s, p, i) => s + dist(p, pts[(i + 1) % pts.length]), 0);
+  PA.centroid = (pts) => mul(pts.reduce((s, p) => add(s, p), [0, 0]), 1 / pts.length);
+  PA.box = (pts, pad = 0) => {
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    return [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad];
+  };
+  PA.union = (...bs) => [Math.min(...bs.map((b) => b[0])), Math.min(...bs.map((b) => b[1])), Math.max(...bs.map((b) => b[2])), Math.max(...bs.map((b) => b[3]))];
+  PA.shift = (pts, d) => pts.map((p) => add(p, d));
+  // the point at fraction t of the way round a closed polygon, starting at its first corner
+  PA.around = (pts, t) => {
+    const n = pts.length, L = PA.perim(pts);
+    let s = ((t % 1) + 1) % 1 * L;
+    for (let i = 0; i < n; i++) {
+      const p = pts[i], q = pts[(i + 1) % n], d = dist(p, q);
+      if (s <= d || i === n - 1) return lerp(p, q, Math.min(1, s / d));
+      s -= d;
+    }
+    return pts[0].slice();
+  };
+  // the foot of the perpendicular from p to line ab
+  PA.foot = (p, a, b) => {
+    const ab = sub(b, a), t = ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1]) / (ab[0] * ab[0] + ab[1] * ab[1]);
+    return add(a, mul(ab, t));
+  };
+
+  // ---------------------------------------------------------------- the ball diamonds: squares turned 45°, 1 unit = 15 ft
+  PA.FT = 15;
+  PA.BALL = { side: 90, run: 360, area: 8100 };
+  PA.SOFT = { side: 60, run: 240, area: 3600 };
+  // the corners, home plate first, then first, second and third base (counterclockwise, as a runner goes)
+  PA.diamond = (c, s) => { const h = s / Math.SQRT2; return [[c[0], c[1] - h], [c[0] + h, c[1]], [c[0], c[1] + h], [c[0] - h, c[1]]]; };
+  PA.DIAMONDS = {
+    wide: { ball: [-4.5, 0], soft: [4.5, 0], box: [-9.3, -4.8, 7.9, 4.8] },
+    narrow: { ball: [0, 3.2], soft: [0, -5.0], box: [-4.8, -8.2, 4.8, 7.8] },
+  };
+
+  // ---------------------------------------------------------------- the explore: △DEF grown k times from D into △ABC (A = D)
+  PA.EXP = {
+    D: [0, 0], E: [2, 0], F0: [0.6, 1.2], Fbounds: [-0.4, 0.6, 2.4, 1.6],
+    kMin: 1, kMax: 3, k0: 1.5, kStep: 0.25,
+    track: [[2, 0], [6, 0]],                                     // B rides here: k = B's x / 2
+    box: [-1.6, -0.7, 6.6, 5.2],
+  };
+  PA.kOf = (B) => B[0] / 2;
+  PA.grown = (F, k) => ({ A: [0, 0], B: [2 * k, 0], C: mul(F, k) });
+  // k² copies of the triangle (0, e, f) that tile it grown k times from 0 (k a whole number): k(k + 1)/2 upright, k(k − 1)/2 turned
+  PA.tiles = (e, f, k) => {
+    const up = [], down = [];
+    for (let i = 0; i < k; i++) for (let j = 0; i + j < k; j++) {
+      const o = add(mul(e, i), mul(f, j));
+      up.push([o, add(o, e), add(o, f)]);
+      if (i + j < k - 1) down.push([add(o, e), add(o, add(e, f)), add(o, f)]);
+    }
+    return { up, down };
+  };
+
+  // ---------------------------------------------------------------- the proof triangles: △ABC ∼ △DEF with r = 1.6
+  PA.R = 1.6;
+  PA.PROOF = {
+    D: [-6.34, 1.687], E: [-7.5, -1.5], F: [-4.5, -1.5],
+    A: [-0.544, 3.599], B: [-2.4, -1.5], C: [2.4, -1.5],
+    box: [-8, -2.2, 3, 4.2],
+    narrowShift: [5.1, 6.9], narrowBox: [-3, -2.2, 3, 9.2],
+  };
+  PA.PROOF.G = PA.foot(PA.PROOF.C, PA.PROOF.A, PA.PROOF.B);
+  PA.PROOF.H = PA.foot(PA.PROOF.F, PA.PROOF.D, PA.PROOF.E);
+
+  // ---------------------------------------------------------------- the confession's pentagons (the similar-polygons lesson's shape)
+  PA.PENT = [[0, 0], [3.0, 0.9], [2.9, 2.3], [1.6, 3.0], [0.5, 2.2]];
+
+  // ---------------------------------------------------------------- the trapezoids: isosceles, height 9, legs 11, perimeter 46, area 108
+  PA.trapezoid = (h, leg, perimeter) => {
+    const off = Math.sqrt(leg * leg - h * h), sum = perimeter - 2 * leg;
+    return { long: sum / 2 + off, short: sum / 2 - off, h, leg, off };
+  };
+  PA.TRAP = { perim: 46, area: 108, k: 2.5, unit: 5 };
+  {
+    const t = PA.trapezoid(9, 11, 46), u = PA.TRAP.unit;
+    const shape = (o, s) => [[o[0], o[1]], [o[0] + s * t.long / u, o[1]], [o[0] + s * (t.off + t.short) / u, o[1] + s * t.h / u], [o[0] + s * t.off / u, o[1] + s * t.h / u]];
+    PA.TRAP.dims = t;
+    PA.TRAP.small = shape([-7, -2], 1);
+    PA.TRAP.big = shape([-1.5, -2], PA.TRAP.k);
+    PA.TRAP.box = [-7.5, -2.6, 8.2, 3.1];
+    PA.TRAP.narrowShift = [7.2, 5.6];                             // on a phone the small one sits above the big one's left half, its labels at its right
+    PA.TRAP.narrowBox = [-2, -2.6, 8.2, 6.0];
+    // the stretch: across about the big one's lower left corner, then up
+    PA.TRAP.across = (pts, s) => pts.map((p) => [PA.TRAP.big[0][0] + (p[0] - pts[0][0]) * s, PA.TRAP.big[0][1] + (p[1] - pts[0][1])]);
+  }
+
+  // ---------------------------------------------------------------- the 3-4-5 right triangle and the similar shapes on its sides
+  PA.TRI = { P: [0, 0], Q: [4, 0], R: [0, 3] };
+  PA.SIDES = [['P', 'Q', 4], ['R', 'P', 3], ['Q', 'R', 5]];          // each directed so its shape lies on its right, outside
+  // a regular n-gon on the unit base (0, 0)–(1, 0), lying below it: its corners after the base, from (1, 0) round to (0, 0)
+  PA.ngon = (n) => {
+    const out = [];
+    let p = [1, 0], d = [1, 0];
+    for (let i = 0; i < n - 1; i++) {
+      const a = -2 * Math.PI / n, c = Math.cos(a), s = Math.sin(a);
+      d = [d[0] * c - d[1] * s, d[0] * s + d[1] * c];
+      p = add(p, d);
+      out.push(i === n - 2 ? [0, 0] : p);
+    }
+    return [[1, 0], ...out];
+  };
+  // the same path resampled at m + 1 points evenly spaced along it (the base stays fixed, so a morph never leaves it)
+  PA.resample = (path, m = 60) => {
+    const L = path.slice(1).reduce((s, p, i) => s + dist(path[i], p), 0), out = [];
+    let i = 0, acc = 0;
+    for (let k = 0; k <= m; k++) {
+      const s = L * k / m;
+      while (i < path.length - 2 && acc + dist(path[i], path[i + 1]) < s) { acc += dist(path[i], path[i + 1]); i++; }
+      const d = dist(path[i], path[i + 1]);
+      out.push(lerp(path[i], path[i + 1], d ? Math.min(1, (s - acc) / d) : 0));
+    }
+    return out;
+  };
+  // a bearded head in profile standing on the unit base (the cut of its neck), facing toward (0, 0): our own stand-in for the
+  // famous pictures of Pythagoras's head; from (1, 0) up the curls at the back of the head, over the top, down the forehead,
+  // nose, lips and pointed beard to (0, 0)
+  PA.HEAD = [[1, 0], [0.95, -0.25], [1.1, -0.42], [1.2, -0.52], [1.14, -0.62], [1.22, -0.74], [1.15, -0.86], [1.18, -0.98],
+    [1.06, -1.08], [1, -1.22], [0.84, -1.3], [0.55, -1.4], [0.25, -1.36], [0.02, -1.2], [-0.07, -1.02], [-0.09, -0.9], [0, -0.84],
+    [-0.3, -0.66], [-0.05, -0.6], [-0.1, -0.54], [-0.04, -0.5], [-0.13, -0.45], [-0.22, -0.32], [-0.28, -0.16], [-0.05, -0.1], [0, 0]];
+  PA.TEMPLATES = { sq: PA.resample(PA.ngon(4)), tri: PA.resample(PA.ngon(3)), head: PA.resample(PA.HEAD) };
+  // the template at stage s: 0 square, 1 equilateral triangle, 2 head, in between a blend; a closed outline starting at (0, 0)
+  PA.template = (s) => {
+    const T = PA.TEMPLATES, a = s <= 1 ? T.sq : T.tri, b = s <= 1 ? T.tri : T.head, t = s <= 1 ? s : s - 1;
+    return [[0, 0], ...a.map((p, i) => lerp(p, b[i], Math.max(0, Math.min(1, t))))];
+  };
+  // a template laid on the side from p to q (a similarity: scale |pq|, turned to pq), below the base = right of p→q
+  PA.onSide = (tpl, p, q) => {
+    const u = sub(q, p);
+    return tpl.map(([x, y]) => [p[0] + x * u[0] - y * u[1], p[1] + x * u[1] + y * u[0]]);
+  };
+  PA.shapes = (s) => PA.SIDES.map(([a, b]) => PA.onSide(PA.template(s), PA.TRI[a], PA.TRI[b]));
+  PA.TRI_BOX = [-3.6, -4.4, 6.2, 6.2];
+  PA.triBox = (s) => PA.union(PA.box([PA.TRI.P, PA.TRI.Q, PA.TRI.R]), ...PA.shapes(s).map((p) => PA.box(p)));
+
+  // ---------------------------------------------------------------- the teaser: a right triangle and the altitude to its hypotenuse
+  PA.TEASE = { A: [0, 3], B: [4, 0], C: [0, 0] };
+  PA.TEASE.D = PA.foot(PA.TEASE.C, PA.TEASE.A, PA.TEASE.B);
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = PA;
+  else root.PA = PA;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* src/figures.js */
+// Line art for "Perimeters and Areas of Similar Polygons" (window.FIG): live polygons and labels that follow moving points, names
+// pushed off their corner, side labels pushed off their side, the ball diamonds with their bases, and the gray tiling copies.
+// All new drawings: white strokes for what the geometry uses, gray for scenery; the quantity colors are passed in by the lesson.
+(function (root) {
+  const { Poly, Label, Dot, Create, FadeIn, FadeOut, AnimGroup, LaggedStart, Succession } = E;
+  const K = {
+    text: '#FFFFFF', muted: '#888888', dim: '#555555', gold: '#F0AC5F', pink: '#EE8FC6', vio: '#8C93F5', teal: '#5CD0B3', lav: '#C08CE8',
+    guess: '#FFFF00', truth: '#58C4DD', black: '#000000',
+  };
+  const F = { K };
+  const ui = (ctx) => ctx.uiScale;
+  const pt = (p) => (typeof p === 'function' ? p() : p);
+  F.pt = pt;
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+  const unit = (v) => { const L = Math.hypot(v[0], v[1]) || 1; return [v[0] / L, v[1] / L]; };
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const onStage = (list) => list.filter((m) => m && m.scene);
+  F.fade = (list, runTime = 0.5) => { const l = onStage([...new Set([list].flat(Infinity))]); return l.length ? FadeOut(l, { runTime }) : E.Wait(0.01); };
+
+  // a polyline (or, with closed, a polygon) whose points are re-read every frame: an array of points or functions, or one
+  // function returning the whole list
+  F.live = (pts, o = {}) => {
+    const read = () => (typeof pts === 'function' ? pts() : pts.map(pt));
+    const m = Poly(read(), Object.assign({ stroke: K.text, width: 2, z: 8 }, o));
+    m.addUpdater(() => { m.pts = read(); });
+    return m;
+  };
+  // a filled region (no outline)
+  F.region = (pts, color, opacity, z = 3) => F.live(pts, { closed: true, stroke: 'none', width: 0, fill: color, fillOpacity: opacity, z });
+
+  // a label with a thin black halo, so it stays readable over lines and fills
+  const halo = (lab) => {
+    const orig = lab.createEl.bind(lab);
+    lab.createEl = () => { const el = orig(); el.style.textShadow = '0 0 3px #000, 0 0 3px #000, 0 0 2px #000'; return el; };
+    return lab;
+  };
+  F.halo = halo;
+  F.wlab = (tex, at, o = {}) => halo(new Label(tex, Object.assign({ at, size: 17, color: K.text, z: 22 }, o)));
+
+  // a name beside a point, pushed gap px along the heading head (degrees, y up), clear of its own box
+  F.name = (ctx, p, tex, head, o = {}) => {
+    const u = ui(ctx), size = o.size || (ctx.narrow ? 16 : 19);
+    const lab = halo(new Label(tex, { at: () => pt(p), size, color: o.color || K.text, z: o.z || 22 }));
+    lab.addUpdater(() => {
+      const h = (typeof head === 'function' ? head() : head) * Math.PI / 180, ux = Math.cos(h), uy = Math.sin(h);
+      const m = W.measure(lab.content, { tex: true, size: lab.size * u });
+      const off = (o.gap ?? 6) * u + Math.min(Math.abs(m.w / 2 / (ux || 1e-9)), Math.abs(m.h / 2 / (uy || 1e-9)));
+      lab.dx = ux * off; lab.dy = -uy * off;
+    });
+    return lab;
+  };
+  // a label beside segment pq at fraction `at`, pushed gap px off it on the side away from the point `away`
+  F.sideLabel = (ctx, p, q, tex, away, o = {}) => {
+    const u = ui(ctx);
+    const lab = halo(new Label(tex, { at: () => lerp(pt(p), pt(q), o.at ?? 0.5), size: o.size || (ctx.narrow ? 15 : 17), color: o.color || K.text, z: o.z || 22 }));
+    lab.addUpdater(() => {
+      const a = pt(p), b = pt(q), d = unit(sub(b, a)), m = lerp(a, b, o.at ?? 0.5), w = pt(away);
+      let nn = [-d[1], d[0]];
+      if ((w[0] - m[0]) * nn[0] + (w[1] - m[1]) * nn[1] > 0) nn = [-nn[0], -nn[1]];
+      const ext = W.measure(lab.content, { tex: true, size: lab.size * u });
+      const off = (o.gap ?? 7) * u + Math.min(Math.abs(ext.w / 2 / (nn[0] || 1e-9)), Math.abs(ext.h / 2 / (nn[1] || 1e-9)));
+      lab.dx = nn[0] * off; lab.dy = -nn[1] * off;
+    });
+    return lab;
+  };
+  // a small white dot at a point
+  F.dot = (p, o = {}) => {
+    const d = new Dot(pt(p), { r: o.r || 3.5, style: { fill: o.color || K.text, stroke: 'none', width: 0 }, z: o.z || 15 });
+    d.addUpdater((m) => { m.p = pt(p); });
+    return d;
+  };
+
+  // ---------------------------------------------------------------- a ball diamond: a square turned 45° (corners from PA.diamond,
+  // home plate first), small gray squares at the three bases and a gray home plate, a faint fill (hidden until fill()), the game's
+  // name in gray at its center
+  F.diamond = (ctx, corners, color, word, o = {}) => {
+    const u = ui(ctx), b = o.base || 0.22;
+    const edge = Poly(corners, { closed: true, stroke: color, width: 2.5, z: 6 });
+    const fill = Poly(corners, { closed: true, stroke: 'none', width: 0, fill: o.fillColor || K.teal, fillOpacity: 0.22, z: 2 });
+    const bases = corners.slice(1).map((p) => Poly([[p[0], p[1] - b], [p[0] + b, p[1]], [p[0], p[1] + b], [p[0] - b, p[1]]], { closed: true, stroke: K.muted, width: 1.4, fill: K.muted, fillOpacity: 0.5, z: 7 }));
+    const h = corners[0];
+    const home = Poly([[h[0], h[1] - b * 0.9], [h[0] + b, h[1] - b * 0.1], [h[0] + b, h[1] + b * 0.6], [h[0] - b, h[1] + b * 0.6], [h[0] - b, h[1] - b * 0.1]], { closed: true, stroke: K.muted, width: 1.4, fill: K.muted, fillOpacity: 0.5, z: 7 });
+    const c = [(corners[1][0] + corners[3][0]) / 2, (corners[0][1] + corners[2][1]) / 2];
+    const name = F.wlab(`\\text{${word}}`, [c[0], c[1]], { size: ctx.narrow ? 13 : 15, color: K.muted, dy: -14 * u });
+    const mobs = [edge, ...bases, home, name];
+    return {
+      edge, fill, bases, home, name, c, corners, mobs,
+      show: (runTime = 1) => Succession([Create(edge, { runTime }), AnimGroup([LaggedStart([home, ...bases].map((m) => FadeIn(m, { runTime: 0.3 })), { lagRatio: 0.4 }), E.Write(name, { runTime: 0.5 })])]),
+      showFill: (runTime = 0.6) => FadeIn(fill, { runTime }),
+      all: () => [fill, ...mobs],
+    };
+  };
+
+  // ---------------------------------------------------------------- gray copies of a triangle that tile it when grown a whole
+  // number of times: n slots whose corners come from tri() (a list of triangles, or null to hide them all)
+  F.tiling = (n, tris, o = {}) => {
+    const mobs = [];
+    for (let i = 0; i < n; i++) {
+      const m = Poly([[0, 0], [0, 0], [0, 0]], { closed: true, stroke: o.color || K.muted, width: o.width || 1.4, fill: K.muted, fillOpacity: 0.12, z: o.z || 4 });
+      m.addUpdater(() => {
+        const list = tris() || [];
+        if (i < list.length) { m.pts = list[i]; m.style.opacity = 1; } else { m.pts = [[0, 0], [0, 0], [0, 0]]; m.style.opacity = 0; }
+      });
+      mobs.push(m);
+    }
+    return { mobs, show: () => AnimGroup(mobs.map((m) => FadeIn(m, { runTime: 0.3 }))) };
+  };
+
+  root.FIG = F;
+})(window);
+
+</script>
+<script>/* src/lesson.js */
+// "Perimeters and Areas of Similar Polygons": the opening quote, then the beats, written for someone meeting the idea for the first
+// time: every object is on screen before it is named or asked about, one idea per beat, a reason after each reveal. Every beat
+// carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later beats reuse; the
+// first real beat (diamonds) resets it, so replaying the beats up to any step always rebuilds the same picture.
+// Colors by quantity, for the whole lesson: gold the larger figure's sides (the 90-foot diamond, △ABC, the big trapezoid),
+// pink the smaller figure's (the 60-foot diamond, △DEF, the small trapezoid), violet the perimeter ρ and its values (360,
+// 240, 46, 115), teal the area α, its values (8,100, 3,600, 108, 270, 675) and the area fills, lavender the ratio of the sides
+// (r, k, 2.5). White letters, the altitudes (dashed) and the 3-4-5 triangle; gray the bases, the tiling copies and the notes.
+// The learner's guess yellow, the truth blue; green and red only mean right and wrong. On a stage narrower than 700 px two
+// figures side by side stack top to bottom.
+(function (root) {
+  const { Label, Text, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, ShowPassingFlash } = E;
+  const PA = root.PA, FIG = root.FIG, K = FIG.K;
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const ins = (...is) => is.reduce((acc, x) => E.mergeInsets(acc, x || {}), {});
+  const T = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: 16, color: K.text, z: 30 }, o));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const centerX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
+  const pad = (ctx) => (ctx.narrow ? 10 : 20);
+  const cam = (ctx, box, extra, runTime = 1) => ctx.frame(box, { insets: extra, pad: pad(ctx), runTime });
+  const camNow = (ctx, box, extra) => ctx.frameNow(box, { insets: extra, pad: pad(ctx) });
+  const fadeOf = (mobs, runTime = 0.5) => FIG.fade(mobs, runTime);
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+  }
+  const begin = (ctx) => { S.nw = ctx.narrow; };
+  // TeX colored like the figure
+  const col = (c, s) => `\\textcolor{${c}}{${s}}`;
+  const gold = (s) => col(K.gold, s), pink = (s) => col(K.pink, s), vio = (s) => col(K.vio, s), teal = (s) => col(K.teal, s), lav = (s) => col(K.lav, s), gray = (s) => col(K.muted, s);
+  const RHO = vio('\\rho'), ALPHA = teal('\\alpha');
+  // the caption tints of one beat: every earlier entry is cleared first, so each caption carries only its own colors
+  // (at most three tinted symbols in any caption)
+  const PATTERNS = ['90', '60', '360', '240', '8,100', '3,600', '\\rho', '\\alpha', 'r', 'k', '46', '115', '108', '270', '675', '2.5', '1.5'];
+  const paint = (ctx, list = []) => ctx.tint([...PATTERNS.map((p) => [p, null]), ...list]);
+  const TG = (p) => [p, K.gold], TP = (p) => [p, K.pink], TV = (p) => [p, K.vio], TT = (p) => [p, K.teal], TL = (p) => [p, K.lav, 'tex'];
+  // the side ratios written as numbers (2.5, 1.5, √2) are lavender in words and formulas alike, as on screen
+  const TN = (p) => [p, K.lav];
+  const TRHO = [`\\rho`, K.vio, 'tex'], TALPHA = [`\\alpha`, K.teal, 'tex'];
+  // the explore counter, just above the caption band
+  const counterAt = (ctx) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 14 * ctx.uiScale];
+  const counterIns = (ctx) => ({ bottom: Math.round(30 * ctx.uiScale) });
+  // one press does it all: leaving an explore moves straight on to the next beat
+  async function moveOn(ctx) {
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+  // the equation column beside a figure (right on a laptop, above it on a phone)
+  const eqsOf = (ctx, o = {}) => CH10.eqs(ctx.scene, Object.assign({ size: ctx.narrow ? 19 : 23, gap: ctx.narrow ? 6 : 10, width: 300 }, o));
+  // the card's name does not wrap: where it would stick out of a narrow card, it leads the text instead
+  const cardOf = (ctx, name, text, o = {}) => {
+    const u = ctx.uiScale, width = o.width || (ctx.narrow ? 360 : 600);
+    const w = Math.min(width * u, ctx.size.w - ctx.insets.left - ctx.insets.right - 16 * u);
+    if (W.measure(name, { size: 15 * u }).w > w - 36 * u) { text = `${name}. ${text}`; name = ''; }
+    return CH10.card(ctx.scene, { name, text }, Object.assign({ place: 'bottom', width }, o));
+  };
+  const flash = (mob, color = K.text) => ShowPassingFlash(mob, { color, strokeWidth: 7, runTime: 0.9 });
+  const fmt = (v, dp = 2) => CH10.num(v, { dp });
+
+  // ================================================================== the hook: two ball diamonds
+  const diamondsAt = (ctx) => (ctx.narrow ? PA.DIAMONDS.narrow : PA.DIAMONDS.wide);
+  // both diamonds, with their side labels (made once per visit, not yet on stage)
+  const makeDiamonds = (ctx) => {
+    const at = diamondsAt(ctx), d = {};
+    d.ball = FIG.diamond(ctx, PA.diamond(at.ball, 6), K.gold, 'baseball');
+    d.soft = FIG.diamond(ctx, PA.diamond(at.soft, 4), K.pink, 'softball');
+    const lab = (dm, tex, color) => FIG.sideLabel(ctx, dm.corners[0], dm.corners[1], tex, dm.c, { color, gap: 10 });
+    d.l90 = lab(d.ball, '90\\text{ ft}', K.gold);
+    d.l60 = lab(d.soft, '60\\text{ ft}', K.pink);
+    d.box = at.box;
+    return d;
+  };
+  // the words inside a diamond, a row under its name
+  const inside = (ctx, dm, tex, color, row = 1) => FIG.wlab(tex, dm.c, { size: ctx.narrow ? 14 : 17, color, dy: (row * 22 - 14) * ctx.uiScale });
+
+  beat('diamonds', {
+    learn: 'Baseball began in the 1830s; softball about 50 years later. Both use a square "diamond": 90-foot sides in baseball, 60 in softball.',
+    teach: 'Watch the two diamonds draw on.',
+    ask: 'What shapes are baseball and softball played on, and how long are their sides?',
+    answer: 'Both are played on a square called a diamond: a baseball diamond has sides of 90 feet, a softball diamond sides of 60 feet. Baseball has been played since the 1830s; softball came about 50 years later.',
+  }, async (ctx) => {
+    reset();
+    begin(ctx);
+    paint(ctx, [TG('90'), TP('60')]);
+    ctx.say();
+    const d = (S.dia = makeDiamonds(ctx));
+    camNow(ctx, d.box);
+    await ctx.play(d.ball.show(1.2));
+    await ctx.play(Write(d.l90, { runTime: 0.5 }));
+    await ctx.play(d.soft.show(1));
+    await ctx.play(Write(d.l60, { runTime: 0.5 }));
+  });
+
+  beat('run', {
+    learn: 'To score, a runner circles all four bases: the perimeter. That\'s 4 · 90 = 360 feet in baseball and 4 · 60 = 240 feet in softball.',
+    teach: 'Watch the runners circle the bases.',
+    ask: 'How far does a runner go to score in each game?',
+    answer: 'All the way around the diamond, its perimeter: 4 · 90 = 360 feet in baseball and 4 · 60 = 240 feet in softball.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TV('360'), TV('240')]);
+    ctx.say();
+    const d = S.dia;
+    S.run = { t: 0 };
+    // each runner goes round just inside its diamond, leaving a violet trail
+    const path = (dm) => dm.corners.map((p) => PA.lerp(dm.c, p, 0.88));
+    const trail = (dm) => FIG.live(() => {
+      const P = path(dm), n = 48, out = [];
+      for (let i = 0; i <= n; i++) out.push(PA.around(P, S.run.t * i / n));
+      return out;
+    }, { stroke: K.vio, width: 2.5, z: 5 });
+    const runner = (dm) => FIG.dot(() => PA.around(path(dm), S.run.t), { r: 5, z: 16 });
+    S.trails = [trail(d.ball), trail(d.soft)];
+    S.runners = [runner(d.ball), runner(d.soft)];
+    await ctx.play(AnimGroup([...S.trails.map((m) => FadeIn(m, { runTime: 0.1 })), ...S.runners.map((m) => FadeIn(m, { runTime: 0.3 }))]));
+    await ctx.play(E.tween(S.run, { t: 0.9999 }, { runTime: 3 }));
+    S.lRun = [inside(ctx, d.ball, '360\\text{ ft}', K.vio), inside(ctx, d.soft, '240\\text{ ft}', K.vio)];
+    await ctx.play(AnimGroup([fadeOf(S.runners, 0.4), ...S.lRun.map((m) => Write(m, { runTime: 0.6 }))]));
+  });
+
+  beat('ratio-sides', {
+    learn: 'Compare the two runs by dividing. Each run is 4 sides, so the 4s cancel: the runs have the same ratio as the sides, $\\tfrac{90}{60}$.',
+    teach: 'Watch the 4s cancel.',
+    ask: 'How does the ratio of the runs compare with the ratio of the sides?',
+    answer: 'They are equal: 360/240 = (4 · 90)/(4 · 60) = 90/60, because each run is 4 sides and the 4s cancel.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TG('90'), TP('60')]);
+    ctx.say();
+    const eq = (S.eqs = eqsOf(ctx));
+    await ctx.play(cam(ctx, S.dia.box, eq.inset(), 0.6));
+    await ctx.play(eq.add(`\\dfrac{${vio('360')}}{${vio('240')}} = \\dfrac{4 \\cdot ${gold('90')}}{4 \\cdot ${pink('60')}}`, { id: 'runs' }).anim);
+    await ctx.wait(0.4);
+    await ctx.play(eq.replace('runs', `\\dfrac{${vio('360')}}{${vio('240')}} = \\dfrac{${gold('90')}}{${pink('60')}}`, { runTime: 1.2 }));
+    await ctx.play(AnimGroup([Indicate(S.dia.l90, { scale: 1.3, runTime: 0.8 }), Indicate(S.dia.l60, { scale: 1.3, runTime: 0.8 })]));
+  });
+
+  beat('squares-similar', {
+    learn: 'Both diamonds are squares: all their corners are right angles, and every pair of matching sides has ratio $\\tfrac{90}{60}$. So the squares are similar.',
+    teach: 'Watch the corners and sides light up.',
+    ask: 'Why are the two diamonds similar polygons?',
+    answer: 'Their corresponding angles are all equal (every corner of a square is a right angle) and their corresponding sides are proportional (every pair has ratio 90/60). That is the definition of similar polygons; any two squares are similar.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TG('90'), TP('60')]);
+    ctx.say();
+    const d = S.dia;
+    // the gray bases and home plates sit on the corners: they step aside while the right-angle marks are shown
+    S.baseMarks = [d.ball.bases, d.ball.home, d.soft.bases, d.soft.home].flat();
+    await ctx.play(fadeOf([S.trails, S.lRun, S.baseMarks], 0.5));
+    const sq = (dm, color) => dm.corners.map((v, i) => AN.arc(ctx.scene, v, dm.corners[(i + 3) % 4], dm.corners[(i + 1) % 4], { color, rpx: ctx.narrow ? 11 : 14, width: 1.8, label: '', z: 9 }));
+    S.rightMarks = [...sq(d.ball, K.text), ...sq(d.soft, K.text)];
+    await ctx.play(LaggedStart(S.rightMarks.map((m) => m.show()), { lagRatio: 0.12 }));
+    await ctx.play(AnimGroup([flash(d.ball.edge, K.gold), flash(d.soft.edge, K.pink)]));
+  });
+
+  const AREA_OPTS = [{ id: 'a15', text: '1.5 times' }, { id: 'a225', text: '2.25 times' }, { id: 'a3', text: '3 times' }];
+  beat('area-guess', {
+    learn: 'Their sides have ratio $\\tfrac{90}{60} = 1.5$. The baseball diamond\'s area is how many times the softball diamond\'s? Tap 1.5, 2.25 or 3 times below.',
+    teach: 'Tap 1.5, 2.25 or 3 times below.',
+    ask: 'The sides have ratio 90/60 = 1.5. How many times the softball diamond\'s area is the baseball diamond\'s area?',
+    answer: 'Held until the end: 2.25 times. The areas are 8,100 and 3,600 square feet, and 8,100/3,600 = (90/60)² = 1.5² = 2.25.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TG('90'), TP('60'), TL('1.5')]);
+    ctx.say();
+    const d = S.dia, eq = S.eqs;
+    await ctx.play(AnimGroup([...S.rightMarks.map((m) => m.hide()), ...S.baseMarks.map((m) => FadeIn(m, { runTime: 0.4 })), d.ball.showFill(), d.soft.showFill()]));
+    await ctx.play(eq.add(`\\dfrac{${gold('90')}}{${pink('60')}} = ${lav('1.5')}`, { id: 'r15' }).anim);
+    const w = (S.opts = options(ctx, AREA_OPTS));
+    await ctx.play(cam(ctx, d.box, ins(eq.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    S.areaGuess = await ctx.ask(w, { default: 'a225' });
+    ctx.say('Saved. Your guess waits in its box until the end of the lesson.', 'Guess saved for the end.');
+    await ctx.play(AnimGroup([Indicate(d.ball.fill, { scale: 1.04, runTime: 0.8 }), Indicate(d.soft.fill, { scale: 1.04, runTime: 0.8 })]));
+    await ctx.wait(1);
+  });
+
+  // ================================================================== the simplest case: the diamonds' own areas
+  beat('simplest', {
+    learn: 'Start with the diamonds. A square\'s area is side times side: 90 · 90 = 8,100 and 60 · 60 = 3,600 square feet.',
+    teach: 'Read the two diamonds\' areas.',
+    ask: 'What are the areas of the baseball and softball diamonds?',
+    answer: 'A square\'s area is its side times itself: 90 · 90 = 8,100 square feet for baseball and 60 · 60 = 3,600 square feet for softball.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TT('8,100'), TT('3,600')]);
+    ctx.say();
+    const d = S.dia, eq = S.eqs;
+    await ctx.play(AnimGroup([S.opts.hide(), eq.clear()]));
+    await ctx.play(cam(ctx, d.box, eq.inset(), 0.6));
+    S.lArea = [inside(ctx, d.ball, `${teal('8{,}100')}\\text{ sq ft}`, K.text), inside(ctx, d.soft, `${teal('3{,}600')}\\text{ sq ft}`, K.text)];
+    await ctx.play(eq.add(`${gold('90')} \\cdot ${gold('90')} = ${teal('8{,}100')}`, { id: 'b2' }).anim);
+    await ctx.play(Write(S.lArea[0], { runTime: 0.5 }));
+    await ctx.play(eq.add(`${pink('60')} \\cdot ${pink('60')} = ${teal('3{,}600')}`, { id: 's2' }).anim);
+    await ctx.play(Write(S.lArea[1], { runTime: 0.5 }));
+    await ctx.play(cam(ctx, d.box, eq.inset(), 0.4));
+  });
+
+  // ================================================================== the triangle grown k times: live
+  const X = PA.EXP;
+  const xP = {
+    D: () => X.D, E: () => X.E, F: () => S.F,
+    A: () => [0, 0], B: () => [2 * S.k, 0], C: () => [S.F[0] * S.k, S.F[1] * S.k],
+  };
+  const ratios = () => {
+    const small = [X.D, X.E, S.F], big = [xP.A(), xP.B(), xP.C()];
+    return { p: PA.perim(big) / PA.perim(small), a: PA.area(big) / PA.area(small) };
+  };
+  const rayDeg = () => Math.atan2(S.F[1], S.F[0]) * 180 / Math.PI;
+  const makeGrow = (ctx) => {
+    const g = {};
+    g.abcFill = FIG.region([xP.A, xP.B, xP.C], K.teal, 0.1, 2);
+    g.defFill = FIG.region([xP.D, xP.E, xP.F], K.teal, 0.16, 3);
+    g.abc = FIG.live([xP.A, xP.B, xP.C], { closed: true, stroke: K.gold, width: 2.5, z: 7 });
+    g.def = FIG.live([xP.D, xP.E, xP.F], { closed: true, stroke: K.pink, width: 2.5, z: 8 });
+    g.tiles = FIG.tiling(9, () => {
+      const k = S.k, n = Math.round(k);
+      if (Math.abs(k - n) > 1e-6 || n < 2) return null;
+      const t = PA.tiles(X.E, S.F, n);
+      return [...t.up, ...t.down];
+    });
+    g.names = {
+      AD: FIG.name(ctx, xP.A, 'A,\\,D', 225),
+      E: FIG.name(ctx, xP.E, 'E', 270),
+      B: FIG.name(ctx, xP.B, 'B', 300),
+      F: FIG.name(ctx, xP.F, 'F', () => rayDeg() + 90),
+      C: FIG.name(ctx, xP.C, 'C', () => rayDeg() + 40),
+    };
+    return g;
+  };
+  const growRows = () => [
+    { id: 'k', tex: lav('k'), value: () => S.k, dp: 2 },
+    { id: 'p', tex: `\\dfrac{${RHO}\\triangle ABC}{${RHO}\\triangle DEF}`, value: () => ratios().p, dp: 2 },
+    { id: 'a', tex: `\\dfrac{${ALPHA}\\triangle ABC}{${ALPHA}\\triangle DEF}`, value: () => ratios().a, dp: 2 },
+  ];
+
+  beat('scale-setup', {
+    learn: 'Now triangles. Pink △DEF grows from D into gold △ABC: same angles, each side $k$ times as long, so △ABC ∼ △DEF. Here $k = 1.5$.',
+    teach: 'Watch △DEF grow into △ABC.',
+    ask: 'How is △ABC made from △DEF, and what is k?',
+    answer: '△ABC is △DEF grown from the corner D (which is also A): every side of △ABC is k times as long as the matching side of △DEF. Here k = 1.5, so the two triangles are similar with sides in the ratio k.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TL('k'), TL('1.5')]);
+    await wipe(ctx);
+    ctx.say();
+    S.F = X.F0.slice(); S.k = 1;
+    const g = (S.grow = makeGrow(ctx));
+    const ro = (S.ro = CH10.readout(ctx.scene, [growRows()[0]], { size: ctx.narrow ? 16 : 19, place: ctx.narrow ? 'top' : 'right' }));
+    camNow(ctx, X.box, ins(ro.inset(), counterIns(ctx)));
+    await ctx.play(AnimGroup([Create(g.def, { runTime: 0.8 }), FadeIn(g.defFill, { runTime: 0.6 })]));
+    await ctx.play(LaggedStart(['AD', 'E', 'F'].map((k) => Write(g.names[k], { runTime: 0.4 })), { lagRatio: 0.3 }));
+    ctx.scene.add(...g.tiles.mobs);
+    await ctx.play(AnimGroup([FadeIn(g.abc, { runTime: 0.3 }), FadeIn(g.abcFill, { runTime: 0.3 }), ro.show()]));
+    await ctx.play(E.tween(S, { k: X.k0 }, { runTime: 1.6 }));
+    await ctx.play(AnimGroup(['B', 'C'].map((k) => Write(g.names[k], { runTime: 0.4 }))));
+    await ctx.play(ro.flash('k'));
+  });
+
+  const dot = (on) => (on ? '●' : '○');
+  const steps = (s) => `${dot(s.whole)} k = 2 or 3     ${dot(s.another)} one more k     ${dot(s.reshape)} reshape`;
+  const exploreState = () => {
+    const seen = S.seen || [];
+    return { whole: seen.some((k) => Math.abs(k - 2) < 1e-6 || Math.abs(k - 3) < 1e-6), another: seen.length >= 2, reshape: !!S.reshaped };
+  };
+  const exploreDone = () => { const s = exploreState(); return s.whole && s.another && s.reshape; };
+  const DONE_SAY = 'Every time, the perimeters\' ratio was $k$ and the areas\' ratio $k^2$. At $k = 2$, 4 gray copies of △DEF fill △ABC: 2 · 2. At $k = 3$, 9: 3 · 3.';
+  beat('scale-explore', {
+    learn: 'Drag the white dot at B to $k$ = 2 or 3, then to one more $k$, and drag the dot at F to reshape. Watch the $\\rho$ and $\\alpha$ ratios in the readout.',
+    teach: 'Drag the white dots at B and F.',
+    ask: 'As k and the shape change, how do the perimeters\' ratio and the areas\' ratio compare with k?',
+    answer: 'The perimeters\' ratio always equals k, and the areas\' ratio always equals k², whatever the shape. At k = 2, four copies of △DEF tile △ABC; at k = 3, nine.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TL('k'), TRHO, TALPHA]);
+    ctx.say();
+    const n = ctx.narrow, ro = S.ro;
+    S.seen = []; S.reshaped = false;
+    S.counter = T(steps(exploreState()), counterAt(ctx), { size: n ? 13 : 16, color: K.muted });
+    const rows = growRows();
+    await ctx.play(AnimGroup([ro.add(rows[1]), ro.add(rows[2]), FadeIn(S.counter, { runTime: 0.4 })]));
+    await ctx.play(cam(ctx, X.box, ins(ro.inset(), counterIns(ctx)), 0.5));
+    const proj = CH10.onSegment(X.track[0], X.track[1], { snapT: 0.125 });
+    const hB = (S.hB = CH10.handle(ctx.scene, xP.B(), { id: 'B', project: proj, valueText: (p) => `k = ${fmt(PA.kOf(p))}` }));
+    const hF = (S.hF = CH10.handle(ctx.scene, S.F.slice(), { id: 'F', bounds: X.Fbounds, snap: 0.05, valueText: (p) => `F at ${fmt(p[0], 1)}, ${fmt(p[1], 1)}` }));
+    let told = false;
+    const update = () => {
+      S.counter.setContent(steps(exploreState()));
+      ctx.store.k = S.k; ctx.store.F = S.F.slice(); ctx.store.seen = S.seen.slice(); ctx.store.reshaped = S.reshaped;
+      if (exploreDone() && !told) {
+        told = true;
+        try {
+          paint(ctx, [TL('k')]);
+          ctx.say(DONE_SAY, 'Perimeters: ratio k. Areas: ratio k².');
+        } catch (e) { /* moved on */ }
+      }
+      ctx.poke();
+    };
+    hB.on('change', (v) => { S.k = PA.kOf(v.p); ctx.scene.requestRender(); });
+    hF.on('change', (v) => { S.F = v.p.slice(); ctx.scene.requestRender(); });
+    hB.on('release', () => {
+      const last = hB.releases[hB.releases.length - 1];
+      if (last && last.moved !== false && !S.seen.some((k) => Math.abs(k - S.k) < 1e-6) && Math.abs(S.k - X.k0) > 1e-6) S.seen.push(S.k);
+      update();
+    });
+    hF.on('release', () => {
+      if (PA.dist(S.F, X.F0) >= 0.3) S.reshaped = true;
+      update();
+    });
+    if (ctx.rebuilding) {
+      if (ctx.store.F) { S.F = ctx.store.F.slice(); hF.setDraft(S.F); }
+      if (ctx.store.k) { S.k = ctx.store.k; hB.setDraft(xP.B()); }
+      S.seen = (ctx.store.seen || []).slice(); S.reshaped = !!ctx.store.reshaped;
+      S.counter.setContent(steps(exploreState()));
+      if (exploreDone()) { paint(ctx, [TL('k')]); ctx.say(DONE_SAY, 'Perimeters: ratio k. Areas: ratio k².'); }
+      hB.lock(); hF.lock();
+      return;
+    }
+    await ctx.play(AnimGroup([hB.show(), hF.show()]));
+    await ctx.explore({ done: exploreDone, progress: () => { const s = exploreState(); return [s.whole, s.another, s.reshape].filter(Boolean).length; } });
+    hB.lock(); hF.lock();
+    await moveOn(ctx);
+  });
+
+  const PERIM_CARD = { name: 'Perimeter Ratio Theorem', text: 'For two similar polygons, the ratio of their perimeters equals the ratio of their corresponding sides.' };
+  const AREA_CARD = { name: 'Area Ratio Theorem', text: 'For two similar polygons, the ratio of their areas equals the square of the ratio of their corresponding sides.' };
+  beat('perimeter-theorem', {
+    learn: 'The perimeters\' ratio always equaled $k$, the sides\' ratio. That is the *Perimeter Ratio Theorem*, and it holds for any two similar polygons.',
+    teach: 'Read the theorem card.',
+    ask: 'What does the Perimeter Ratio Theorem say?',
+    answer: 'For two similar polygons, the ratio of their perimeters equals the ratio of their corresponding sides: grow the sides k times and the perimeter grows k times.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TL('k')]);
+    ctx.say();
+    S.lastK = S.k;
+    const c = (S.card = cardOf(ctx, PERIM_CARD.name, PERIM_CARD.text));
+    await ctx.play(AnimGroup([fadeOf([S.hB.mobs, S.hF.mobs, S.counter], 0.4)]));
+    await ctx.play(cam(ctx, X.box, ins(S.ro.inset(), c.inset()), 0.6));
+    await ctx.play(AnimGroup([S.ro.flash('k'), S.ro.flash('p')]));
+    await ctx.play(c.show());
+  });
+
+  // ================================================================== why the perimeters go with r
+  const PF = PA.PROOF;
+  const proofPts = (narrow) => {
+    const sh = narrow ? PF.narrowShift : [0, 0], m = (p) => PA.add(p, sh);
+    return { A: PF.A, B: PF.B, C: PF.C, G: PF.G, D: m(PF.D), E: m(PF.E), F: m(PF.F), H: m(PF.H) };
+  };
+  const proofBox = (ctx) => (ctx.narrow ? PF.narrowBox : PF.box);
+  const makeProof = (ctx) => {
+    const f = {}, P = (f.P = proofPts(ctx.narrow)), sc = ctx.scene;
+    const tri = (ids, color) => CH10.poly(sc, ids.map((id) => ({ id, p: P[id] })), { color, width: 2.5, names: false, z: 7 });
+    f.abc = tri(['A', 'B', 'C'], K.gold); f.def = tri(['D', 'E', 'F'], K.pink);
+    const nm = (id, deg) => FIG.name(ctx, P[id], id, deg);
+    f.names = { A: nm('A', 90), B: nm('B', 225), C: nm('C', 315), D: nm('D', 90), E: nm('E', 225), F: nm('F', 315), G: nm('G', 160), H: nm('H', 160) };
+    f.CG = FIG.live([P.C, P.G], { stroke: K.text, width: 2, dash: '6 5', z: 9 });
+    f.FH = FIG.live([P.F, P.H], { stroke: K.text, width: 2, dash: '6 5', z: 9 });
+    const r = ctx.narrow ? 9 : 12;
+    f.rG = AN.arc(sc, P.G, P.C, P.A, { color: K.text, rpx: r, width: 1.6, label: '', z: 10 });
+    f.rH = AN.arc(sc, P.H, P.F, P.D, { color: K.text, rpx: r, width: 1.6, label: '', z: 10 });
+    f.dG = FIG.dot(P.G); f.dH = FIG.dot(P.H);
+    return f;
+  };
+  const showTris = (f, rt = 0.8) => AnimGroup([f.abc.show({ runTime: rt }), f.def.show({ runTime: rt }),
+    ...['A', 'B', 'C', 'D', 'E', 'F'].map((k) => Write(f.names[k], { runTime: 0.4 }))]);
+
+  beat('perim-setup', {
+    learn: 'Why? Similar triangles △ABC ∼ △DEF have proportional sides: all three side ratios are one number. Call it $r$, as $k$ was in the drag.',
+    teach: 'Read the three ratios equal to r.',
+    ask: 'In similar triangles △ABC ∼ △DEF, what is r?',
+    answer: 'The common value of the three side ratios: AB/DE = BC/EF = CA/FD = r. Similar polygons have proportional corresponding sides, so the three ratios are one number (here 1.6).',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TL('r'), TL('k')]);
+    await wipe(ctx);
+    ctx.say();
+    const eq = (S.eqs = eqsOf(ctx, { width: 420 }));
+    camNow(ctx, proofBox(ctx), eq.inset());
+    const f = (S.pf = makeProof(ctx));
+    await ctx.play(showTris(f));
+    await ctx.play(eq.add('\\triangle ABC \\sim \\triangle DEF', { id: 'sim' }).anim);
+    await ctx.play(eq.add(`\\dfrac{AB}{DE} = \\dfrac{BC}{EF} = \\dfrac{CA}{FD} = ${lav('r')}`, { id: 'rat' }).anim);
+    await ctx.play(cam(ctx, proofBox(ctx), eq.inset(), 0.4));
+    await ctx.play(LaggedStart([['AB', 'DE'], ['BC', 'EF'], ['CA', 'FD']].map(([a, b]) => AnimGroup([
+      flash(f.abc.side(a).line, K.gold), flash(f.def.side(b).line, K.pink)])), { lagRatio: 0.6 }));
+  });
+
+  beat('perim-times', {
+    learn: 'Multiply both sides of $\\tfrac{AB}{DE} = r$ by DE: $AB = r \\cdot DE$. In the same way, $BC = r \\cdot EF$ and $CA = r \\cdot FD$.',
+    teach: 'Watch DE cross the equals sign.',
+    ask: 'How do we get AB = r · DE from AB/DE = r?',
+    answer: 'Multiply both sides by DE (the multiplication property of equality). The same step gives BC = r · EF and CA = r · FD.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TL('r')]);
+    ctx.say();
+    const eq = S.eqs, f = S.pf;
+    await ctx.play(eq.remove('sim'));
+    await ctx.play(eq.add(`\\dfrac{AB}{DE} = ${lav('r')}`, { id: 't1' }).anim);
+    await ctx.play(cam(ctx, proofBox(ctx), eq.inset(), 0.4));
+    await ctx.wait(0.3);
+    await ctx.play(eq.replace('t1', `AB = ${lav('r')} \\cdot DE`, { runTime: 1.3 }));
+    await ctx.play(AnimGroup([flash(f.abc.side('AB').line, K.gold), flash(f.def.side('DE').line, K.pink)]));
+    await ctx.play(eq.add(`BC = ${lav('r')} \\cdot EF`, { id: 't2' }).anim);
+    await ctx.play(eq.add(`CA = ${lav('r')} \\cdot FD`, { id: 't3' }).anim);
+    await ctx.play(cam(ctx, proofBox(ctx), eq.inset(), 0.4));
+  });
+
+  beat('perim-add', {
+    learn: 'A perimeter is the sum of the sides: $\\rho\\triangle ABC = AB + BC + CA$. Now substitute the three products for AB, BC and CA.',
+    teach: 'Watch the three products move in.',
+    ask: 'What is ρ△ABC in terms of the sides of △DEF?',
+    answer: 'ρ△ABC = AB + BC + CA, and substituting AB = r · DE, BC = r · EF and CA = r · FD gives ρ△ABC = r · DE + r · EF + r · FD.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TRHO]);
+    ctx.say();
+    const eq = S.eqs, f = S.pf;
+    await ctx.play(eq.remove('rat'));
+    await ctx.play(eq.add(`${RHO}\\triangle ABC = AB + BC + CA`, { id: 'P' }).anim);
+    await ctx.play(cam(ctx, proofBox(ctx), eq.inset(), 0.4));
+    await ctx.play(f.abc.flash());
+    // on a phone the long line takes two rows, so it keeps its full size
+    const sum = ctx.narrow
+      ? `\\begin{aligned}${RHO}\\triangle ABC &= ${lav('r')} \\cdot DE + ${lav('r')} \\cdot EF\\\\ &\\quad + ${lav('r')} \\cdot FD\\end{aligned}`
+      : `${RHO}\\triangle ABC = ${lav('r')} \\cdot DE + ${lav('r')} \\cdot EF + ${lav('r')} \\cdot FD`;
+    await ctx.play(eq.replace('P', sum, {
+      extra: ['t1', 't2', 't3'],
+      key: [['AB', null], ['BC', null], ['CA', null], [null, 'r \\cdot DE'], [null, 'r \\cdot EF'], [null, 'r \\cdot FD']], runTime: 1.5,
+    }));
+    await ctx.play(cam(ctx, proofBox(ctx), eq.inset(), 0.4));   // the two-row line on a phone needs room
+  });
+
+  beat('perim-factor', {
+    learn: 'Every term has the factor $r$, so the distributive property, read backward, puts $r$ once in front of a bracket.',
+    teach: 'Watch r move out front.',
+    ask: 'How does r · DE + r · EF + r · FD become r(DE + EF + FD)?',
+    answer: 'Each term has the factor r; the distributive property, read backward, writes the sum as r times (DE + EF + FD).',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TL('r'), TRHO]);
+    ctx.say();
+    const eq = S.eqs;
+    await ctx.play(AnimGroup([eq.remove('t1'), eq.remove('t2'), eq.remove('t3')]));
+    await ctx.play(cam(ctx, proofBox(ctx), eq.inset(), 0.4));
+    await ctx.wait(0.3);
+    await ctx.play(eq.replace('P', `${RHO}\\triangle ABC = ${lav('r')}(DE + EF + FD)`, { runTime: 1.4 }));
+  });
+
+  beat('perim-sub', {
+    learn: 'But DE + EF + FD is the perimeter of △DEF. So $\\rho\\triangle ABC = r \\cdot \\rho\\triangle DEF$; dividing, $\\tfrac{\\rho\\triangle ABC}{\\rho\\triangle DEF} = r$.',
+    teach: 'Watch the bracket become ρ△DEF.',
+    ask: 'Why is ρ△ABC / ρ△DEF = r?',
+    answer: 'DE + EF + FD is the perimeter of △DEF, so by substitution ρ△ABC = r · ρ△DEF; dividing both sides by ρ△DEF gives ρ△ABC / ρ△DEF = r, the ratio of the sides.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TL('r'), TRHO]);
+    ctx.say();
+    const eq = S.eqs, f = S.pf;
+    await ctx.play(eq.note(`DE + EF + FD = ${RHO}\\triangle DEF`, { id: 'nd', near: 'P' }).anim);
+    await ctx.play(cam(ctx, proofBox(ctx), eq.inset(), 0.4));
+    await ctx.play(f.def.flash());
+    await ctx.play(eq.replace('P', `${RHO}\\triangle ABC = ${lav('r')} \\cdot ${RHO}\\triangle DEF`, {
+      extra: ['nd'], key: [['(DE + EF + FD)', null], [null, '\\rho\\triangle DEF']], runTime: 1.4,
+    }));
+    await ctx.play(eq.remove('nd'));
+    await ctx.play(eq.add(`\\dfrac{${RHO}\\triangle ABC}{${RHO}\\triangle DEF} = ${lav('r')}`, { id: 'P2' }).anim);
+    await ctx.play(cam(ctx, proofBox(ctx), eq.inset(), 0.4));
+  });
+
+  // ================================================================== why the areas go with r²
+  beat('area-theorem', {
+    learn: 'And the areas\' ratio was always $k^2$, the square of the sides\' ratio. That is the *Area Ratio Theorem*, again for any similar polygons.',
+    teach: 'Read the theorem card.',
+    ask: 'What does the Area Ratio Theorem say?',
+    answer: 'For two similar polygons, the ratio of their areas equals the square of the ratio of their corresponding sides: grow the sides k times and the area grows k² times.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TL('k')]);
+    ctx.say();
+    const k = S.lastK || X.k0;
+    const ro = (S.ro2 = CH10.readout(ctx.scene, [
+      { id: 'k', tex: `${gray('\\text{last }')}${lav('k')}`, value: k, dp: 2 },
+      { id: 'a', tex: `\\dfrac{${ALPHA}\\triangle ABC}{${ALPHA}\\triangle DEF}`, value: k * k, dp: 2 },
+    ], { size: ctx.narrow ? 16 : 19, place: 'top' }));
+    const c = (S.card = cardOf(ctx, AREA_CARD.name, AREA_CARD.text));
+    await ctx.play(AnimGroup([S.eqs.clear(), S.pf.abc.fill(K.teal, { opacity: 0.18 }), S.pf.def.fill(K.teal, { opacity: 0.22 })]));
+    await ctx.play(AnimGroup([cam(ctx, proofBox(ctx), ins(ro.inset(), c.inset()), 0.6), ro.show()]));
+    await ctx.play(ro.flash('a'));
+    await ctx.play(c.show());
+  });
+
+  beat('area-need', {
+    learn: 'Why the square? A triangle\'s area is ½ · base · altitude. The bases AB and DE have ratio $r$. What about the altitudes to them?',
+    teach: 'Watch the bases, then the altitudes.',
+    ask: 'An area is ½ · base · altitude. We know the bases AB and DE have ratio r. What else do we need?',
+    answer: 'The ratio of the altitudes to those bases, CG and FH. Areas use both a base and an altitude, so we need both ratios.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TL('r')]);
+    ctx.say();
+    const f = S.pf, eq = (S.eqs = eqsOf(ctx, { width: 420 }));
+    await ctx.play(AnimGroup([S.card.hide(), S.ro2.hide()]));
+    await ctx.play(eq.add(`\\dfrac{${ALPHA}\\triangle ABC}{${ALPHA}\\triangle DEF} = \\;?`, { id: 'A0', color: K.muted }).anim);
+    await ctx.play(cam(ctx, proofBox(ctx), eq.inset(), 0.6));
+    await ctx.play(AnimGroup([flash(f.abc.side('AB').line, K.gold), flash(f.def.side('DE').line, K.pink)]));
+    await ctx.wait(0.3);
+    await ctx.play(AnimGroup([Create(f.CG, { runTime: 0.8 }), Create(f.FH, { runTime: 0.8 })]));
+    await ctx.play(AnimGroup([f.rG.show(), f.rH.show(), FadeIn(f.dG, { runTime: 0.3 }), FadeIn(f.dH, { runTime: 0.3 }), Write(f.names.G, { runTime: 0.4 }), Write(f.names.H, { runTime: 0.4 })]));
+  });
+
+  const ALT_OPTS = [{ id: 'same', text: 'Ratio r' }, { id: 'eq', text: 'They\'re equal' }, { id: 'sq', text: 'Ratio r²' }];
+  const ALT_SAY = {
+    same: ['Ratio $r$. The Corresponding Altitudes Theorem: matching altitudes of similar triangles have the ratio of matching sides.', [TL('r')]],
+    eq: ['△ABC is taller too: $\\tfrac{CG}{FH} = \\tfrac{AB}{DE} = r$, by the Corresponding Altitudes Theorem.', [TL('r')]],
+    sq: ['$r^2$ is what we hope to find for the areas. An altitude is a length: by the Corresponding Altitudes Theorem, $\\tfrac{CG}{FH} = r$.', [TL('r')]],
+  };
+  beat('area-idea', {
+    learn: 'The altitudes CG and FH are drawn dashed, each meeting its base at a right angle. How does CG compare with FH? Tap a box below.',
+    teach: 'Tap ratio r, equal or ratio r² below.',
+    ask: 'CG and FH are matching altitudes in the two similar triangles. How do their lengths compare?',
+    answer: 'CG/FH = AB/DE = r, by the Corresponding Altitudes Theorem: in similar triangles, corresponding altitudes have the same ratio as corresponding sides.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
+    const f = S.pf, eq = S.eqs;
+    await ctx.play(AnimGroup([flash(f.CG), flash(f.FH)]));
+    const w = (S.opts = options(ctx, ALT_OPTS));
+    await ctx.play(cam(ctx, proofBox(ctx), ins(eq.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'same' });
+    const a = ALT_SAY[g] || ALT_SAY.same;
+    paint(ctx, a[1]);
+    ctx.say(a[0], 'Same ratio as the sides: r.');
+    await ctx.play(w.reveal('same'));
+    await ctx.play(eq.add('\\dfrac{CG}{FH} = \\dfrac{AB}{DE}', { id: 'alt' }).anim);
+    await ctx.play(cam(ctx, proofBox(ctx), ins(eq.inset(), { bottom: w.inset().bottom }), 0.4));
+    await ctx.wait(1);
+  });
+
+  const HALF = '\\tfrac12';
+  beat('area-divide', {
+    learn: '△ABC\'s area is ½ · AB · CG, and △DEF\'s is ½ · DE · FH. To compare them, divide the first by the second.',
+    teach: 'Watch the two area formulas merge.',
+    ask: 'What is α△ABC / α△DEF, written with the bases and altitudes?',
+    answer: 'α△ABC = ½ · AB · CG and α△DEF = ½ · DE · FH, so α△ABC / α△DEF = (½ · AB · CG)/(½ · DE · FH).',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
+    const eq = S.eqs;
+    await ctx.play(AnimGroup([S.opts.hide(), eq.remove('A0')]));
+    await ctx.play(eq.add(`${ALPHA}\\triangle ABC = ${HALF} \\cdot AB \\cdot CG`, { id: 'fA' }).anim);
+    await ctx.play(eq.add(`${ALPHA}\\triangle DEF = ${HALF} \\cdot DE \\cdot FH`, { id: 'fD' }).anim);
+    await ctx.play(cam(ctx, proofBox(ctx), eq.inset(), 0.5));
+    await ctx.wait(0.4);
+    await ctx.play(eq.merge(['fA', 'fD'], `\\dfrac{${ALPHA}\\triangle ABC}{${ALPHA}\\triangle DEF} = \\dfrac{${HALF} \\cdot AB \\cdot CG}{${HALF} \\cdot DE \\cdot FH}`, { id: 'A1', runTime: 1.4 }));
+    await ctx.play(cam(ctx, proofBox(ctx), eq.inset(), 0.4));
+  });
+
+  beat('area-cancel', {
+    learn: 'The ½s cancel, and what is left splits into two ratios: $\\tfrac{AB}{DE}$ times $\\tfrac{CG}{FH}$.',
+    teach: 'Watch the ½s cancel.',
+    ask: 'What is left of (½ · AB · CG)/(½ · DE · FH) once the ½s cancel?',
+    answer: '(AB · CG)/(DE · FH), which is the product of two ratios: (AB/DE) · (CG/FH).',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
+    const eq = S.eqs;
+    await ctx.wait(0.3);
+    await ctx.play(eq.replace('A1', `\\dfrac{${ALPHA}\\triangle ABC}{${ALPHA}\\triangle DEF} = \\dfrac{AB}{DE} \\cdot \\dfrac{CG}{FH}`, { runTime: 1.4 }));
+    await ctx.play(cam(ctx, proofBox(ctx), eq.inset(), 0.4));
+  });
+
+  beat('area-swap', {
+    learn: 'The Corresponding Altitudes Theorem says $\\tfrac{CG}{FH} = \\tfrac{AB}{DE}$, so $\\tfrac{AB}{DE}$ can take the place of $\\tfrac{CG}{FH}$.',
+    teach: 'Watch AB/DE replace CG/FH.',
+    ask: 'Why may we put AB/DE in place of CG/FH?',
+    answer: 'The two ratios are equal by the Corresponding Altitudes Theorem, so the substitution property lets either replace the other.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
+    const eq = S.eqs, f = S.pf;
+    await ctx.play(AnimGroup([flash(f.CG), flash(f.FH)]));
+    await ctx.play(eq.replace('A1', `\\dfrac{${ALPHA}\\triangle ABC}{${ALPHA}\\triangle DEF} = \\dfrac{AB}{DE} \\cdot \\dfrac{AB}{DE}`, {
+      extra: ['alt'], key: [['\\dfrac{AB}{DE}', '\\dfrac{AB}{DE}'], ['\\dfrac{CG}{FH}', null], [null, '\\dfrac{AB}{DE}']], runTime: 1.4,
+    }));
+  });
+
+  beat('area-sq', {
+    learn: 'A number times itself is its square: $\\tfrac{\\alpha\\triangle ABC}{\\alpha\\triangle DEF} = \\left(\\tfrac{AB}{DE}\\right)^2 = r^2$. That proves the Area Ratio Theorem.',
+    teach: 'Watch the product become a square.',
+    ask: 'How does (AB/DE) · (AB/DE) become r²?',
+    answer: 'A number multiplied by itself is its square, so (AB/DE) · (AB/DE) = (AB/DE)², and AB/DE = r, so the areas have ratio r².',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TL('r'), TALPHA]);
+    ctx.say();
+    const eq = S.eqs;
+    await ctx.play(eq.remove('alt'));
+    await ctx.play(eq.replace('A1', `\\dfrac{${ALPHA}\\triangle ABC}{${ALPHA}\\triangle DEF} = \\Bigl(\\dfrac{AB}{DE}\\Bigr)^2`, { runTime: 1.3 }));
+    await ctx.play(eq.add(`\\phantom{\\dfrac{A}{A}} = ${lav('r')}^2`, { id: 'A2' }).anim);
+    await ctx.play(cam(ctx, proofBox(ctx), eq.inset(), 0.4));
+    await ctx.play(AnimGroup([S.pf.abc.flash(), S.pf.def.flash()]));
+  });
+
+  // ================================================================== the confession: only triangles were proved
+  const pentAt = (ctx) => (ctx.narrow
+    ? { small: PA.PENT.map((p) => [0.7 + 0.6 * p[0], 4.3 + 0.6 * p[1]]), big: PA.PENT.map((p) => [p[0], p[1] - 0.2]), q: [1.6, 3.55], box: [-0.6, -0.8, 3.6, 6.6] }
+    : { small: PA.PENT.map((p) => [0.6 * p[0], 0.6 + 0.6 * p[1]]), big: PA.PENT.map((p) => [4.6 + p[0], p[1]]), q: [3.0, 1.5], box: [-0.6, -0.6, 8.2, 3.6] });
+  beat('confess', {
+    learn: 'I have to confess: we proved both theorems only for triangles. They do hold for every pair of similar polygons, but that proof is longer.',
+    teach: 'Watch the two pentagons appear.',
+    ask: 'What did the two proofs actually cover?',
+    answer: 'Only triangles. Both theorems are true for any two similar polygons (pentagons, hexagons, ...), but that longer proof is skipped here.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    await wipe(ctx);
+    ctx.say();
+    const at = pentAt(ctx);
+    camNow(ctx, at.box);
+    const pent = (pts, color) => E.Poly(pts, { closed: true, stroke: color, width: 2.5, fill: K.teal, fillOpacity: 0.15, z: 7 });
+    S.pents = [pent(at.small, K.pink), pent(at.big, K.gold)];
+    S.pq = FIG.wlab('?', at.q, { size: ctx.narrow ? 30 : 38, color: K.muted });
+    await ctx.play(LaggedStart(S.pents.map((m) => Create(m, { runTime: 0.9 })), { lagRatio: 0.5 }));
+    await ctx.play(Write(S.pq, { runTime: 0.5 }));
+    await ctx.play(Indicate(S.pq, { scale: 1.3, runTime: 0.8 }));
+  });
+
+  // ================================================================== the trapezoid
+  const TR = PA.TRAP;
+  const trapAt = (ctx) => (ctx.narrow
+    ? { small: PA.shift(TR.small, TR.narrowShift), big: TR.big, box: TR.narrowBox }
+    : { small: TR.small, big: TR.big, box: TR.box });
+  const makeTrap = (ctx) => {
+    const at = trapAt(ctx), t = { at }, sc = ctx.scene;
+    const poly = (pts, color) => CH10.poly(sc, pts.map((p, i) => ({ id: 'abcd'[i], p })), { color, width: 2.5, names: false, fill: null, z: 7 });
+    t.small = poly(at.small, K.pink); t.big = poly(at.big, K.gold);
+    const c = (pts) => PA.centroid(pts), sz = ctx.narrow ? 14 : 17, u = ctx.uiScale;
+    // inside the big one; the small one is too small for them, so they sit above it (at its right on a phone)
+    const two = (pts, rho, alpha, where) => {
+      if (where === 'above') {
+        const top = [c(pts)[0], pts[2][1]];
+        return [
+          FIG.wlab(`${RHO} = ${rho}`, top, { size: sz, color: K.vio, valign: 'bottom', dy: -32 * u }),
+          FIG.wlab(`${ALPHA} = ${alpha}`, top, { size: sz, color: K.teal, valign: 'bottom', dy: -9 * u }),
+        ];
+      }
+      const at = where === 'right' ? [pts[1][0], c(pts)[1]] : c(pts), o = where === 'right' ? { align: 'left', dx: 10 * u } : {};
+      return [
+        FIG.wlab(`${RHO} = ${rho}`, at, Object.assign({ size: sz, color: K.vio, dy: -11 * u }, o)),
+        FIG.wlab(`${ALPHA} = ${alpha}`, at, Object.assign({ size: sz, color: K.teal, dy: 11 * u }, o)),
+      ];
+    };
+    t.sl = two(at.small, vio('46'), teal('108'), ctx.narrow ? 'right' : 'above');
+    t.bl = two(at.big, '{?}', '{?}');                 // braced, so KaTeX spaces "= ?" like an equation
+    const b = at.big;
+    t.times = FIG.wlab(`${gray('\\text{sides }')}${lav('\\times 2.5')}`, [(b[0][0] + b[1][0]) / 2, b[0][1]], { size: ctx.narrow ? 14 : 16, color: K.text, valign: 'top', dy: 8 * u });
+    return t;
+  };
+  const trapBox = (ctx, extra = 0) => { const b = trapAt(ctx).box; return [b[0], b[1] - extra, b[2], b[3]]; };
+
+  beat('trap', {
+    learn: 'A trapezoid has perimeter 46 and area 108. A similar trapezoid has every side 2.5 times as long.',
+    teach: 'Read the perimeter and the area.',
+    ask: 'What do we know about the two trapezoids?',
+    answer: 'The small one has perimeter 46 and area 108. The big one is similar to it, with every side 2.5 times as long.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TV('46'), TT('108'), TN('2.5')]);
+    await wipe(ctx);
+    ctx.say();
+    const eq = (S.eqs = eqsOf(ctx, { maxNarrow: 3 }));
+    camNow(ctx, trapBox(ctx, 0.6), eq.inset());
+    const t = (S.trap = makeTrap(ctx));
+    await ctx.play(t.small.show({ runTime: 0.8 }));
+    await ctx.play(LaggedStart(t.sl.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.4 }));
+    await ctx.play(t.big.show({ runTime: 1 }));
+    await ctx.play(AnimGroup([Write(t.times, { runTime: 0.5 }), ...t.bl.map((m) => Write(m, { runTime: 0.5 }))]));
+  });
+
+  beat('trap-perim', {
+    learn: 'By the Perimeter Ratio Theorem, the big perimeter is 2.5 times the small one: 2.5 · 46 = 115.',
+    teach: 'Read the big trapezoid\'s perimeter.',
+    ask: 'What is the big trapezoid\'s perimeter?',
+    answer: '115: by the Perimeter Ratio Theorem the perimeters have the ratio of the sides, 2.5, and 2.5 · 46 = 115.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TV('46'), TV('115'), TN('2.5')]);
+    ctx.say();
+    const t = S.trap, eq = S.eqs;
+    await ctx.play(eq.add(`${RHO} = ${lav('2.5')} \\cdot ${vio('46')} = ${vio('115')}`, { id: 'tp' }).anim);
+    await ctx.play(cam(ctx, trapBox(ctx, 0.6), eq.inset(), 0.4));
+    t.bl[0].setContent(`${RHO} = ${vio('115')}`);
+    await ctx.play(Indicate(t.bl[0], { scale: 1.3, runTime: 0.8 }));
+  });
+
+  const YT_OPTS = [{ id: 'a270', text: '270' }, { id: 'a675', text: '675' }, { id: 'a115', text: '115' }];
+  const YT_SAY = {
+    a675: ['675. By the Area Ratio Theorem the areas\' ratio is $2.5^2$, which is 6.25, and 6.25 · 108 = 675.', [TT('675'), TT('108'), TN('2.5')]],
+    a270: ['270 = 2.5 · 108 grows the area like a length. Areas take the square of the ratio: $2.5^2$ · 108 = 675.', [TT('108'), TT('675'), TN('2.5')]],
+    a115: ['115 is the perimeter, a length. The area takes the square of the ratio: $2.5^2$ · 108 = 675.', [TV('115'), TT('675'), TN('2.5')]],
+  };
+  beat('your-turn', {
+    learn: 'Your turn: what is the big trapezoid\'s area? Tap 270, 675 or 115 below.',
+    teach: 'Tap 270, 675 or 115 below.',
+    ask: 'A trapezoid has perimeter 46 and area 108. A similar trapezoid has sides 2.5 times as long. What is its area?',
+    answer: '675. By the Area Ratio Theorem the areas have the ratio 2.5² = 6.25, and 6.25 · 108 = 675.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
+    const t = S.trap, eq = S.eqs;
+    const w = (S.opts = options(ctx, YT_OPTS, { markWrong: true }));
+    await ctx.play(cam(ctx, trapBox(ctx, 0.6), ins(eq.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'a675' });
+    const s = YT_SAY[g] || YT_SAY.a675;
+    paint(ctx, s[1]);
+    ctx.say(s[0], 'The big trapezoid\'s area is 675.');
+    await ctx.play(w.reveal('a675'));
+    await ctx.play(eq.add(`${ALPHA} = ${lav('2.5')}^2 \\cdot ${teal('108')} = ${teal('675')}`, { id: 'ta' }).anim);
+    await ctx.play(cam(ctx, trapBox(ctx, 0.6), ins(eq.inset(), { bottom: w.inset().bottom }), 0.4));
+    t.bl[1].setContent(`${ALPHA} = ${teal('675')}`);
+    await ctx.play(Indicate(t.bl[1], { scale: 1.3, runTime: 0.8 }));
+    await ctx.wait(1);
+  });
+
+  // the gray copy of the small trapezoid that is stretched onto the big one: S.st.go moves it to the big one's lower left corner,
+  // S.st.sx and S.st.sy stretch it across and up from there
+  const stretched = () => {
+    const sm = S.trap.at.small, big = S.trap.at.big, o = sm[0], st = S.st;
+    const anchor = PA.lerp(o, big[0], st.go);
+    return sm.map((p) => [anchor[0] + (p[0] - o[0]) * st.sx, anchor[1] + (p[1] - o[1]) * st.sy]);
+  };
+  const STRETCH_ACROSS = `${gray('\\text{across }')}${lav('\\times 2.5')}`;
+  const stretchArea = () => `${ALPHA} = ${teal(fmt(108 * S.st.sx * S.st.sy, 0))}`;
+  beat('your-turn-why', {
+    learn: 'Why the square? Stretch the small trapezoid 2.5 times across: both bases grow 2.5 times, the height doesn\'t, so ½ · h(a + b) is 2.5 · 108 = 270.',
+    teach: 'Watch the copy stretch across.',
+    ask: 'Stretched 2.5 times across only, what does the small trapezoid\'s area become?',
+    answer: '2.5 · 108 = 270: by the Trapezoid Area Theorem the area is ½ · h(a + b); the bases a and b each grow 2.5 times and the height h stays, so the area grows 2.5 times. But this shape is not yet similar to the big one: it is only as tall as the small one.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TT('108'), TT('270'), TN('2.5')]);
+    ctx.say();
+    const t = S.trap, eq = S.eqs, u = ctx.uiScale;
+    await ctx.play(AnimGroup([S.opts.hide(), eq.remove('tp'), eq.remove('ta')]));
+    await ctx.play(cam(ctx, trapBox(ctx, 0.6), eq.inset(), 0.5));
+    S.st = { go: 0, sx: 1, sy: 1 };
+    S.copy = FIG.live(stretched, { closed: true, stroke: K.muted, width: 2, fill: K.teal, fillOpacity: 0.2, z: 9 });
+    S.copyLab = FIG.wlab(stretchArea(), () => PA.centroid(stretched()), { size: ctx.narrow ? 14 : 17, color: K.teal, dy: 11 * u });
+    S.copyLab.addUpdater(() => { const s = stretchArea(); if (s !== S.copyLab.content) S.copyLab.setContent(s); });
+    await ctx.play(AnimGroup([fadeOf([t.bl, t.times], 0.4), FadeIn(S.copy, { runTime: 0.4 })]));
+    await ctx.play(E.tween(S.st, { go: 1 }, { runTime: 1.2 }));
+    await ctx.play(FadeIn(S.copyLab, { runTime: 0.3 }));
+    await ctx.play(E.tween(S.st, { sx: TR.k }, { runTime: 1.6 }));
+    const big = t.at.big;
+    S.stretchLab = FIG.wlab(STRETCH_ACROSS, [(big[0][0] + big[1][0]) / 2, big[0][1]], { size: ctx.narrow ? 14 : 16, color: K.text, valign: 'top', dy: 8 * u });
+    await ctx.play(Write(S.stretchLab, { runTime: 0.4 }));
+  });
+
+  beat('your-turn-up', {
+    learn: 'Now stretch it 2.5 times up: the height grows 2.5 times, so the area grows 2.5 times again: 2.5 · 270 = 675. That\'s $2.5^2$ in all.',
+    teach: 'Watch the copy stretch up.',
+    ask: 'Stretched 2.5 times up as well, what does the area become, and why is that 2.5²?',
+    answer: '2.5 · 270 = 675. In ½ · h(a + b) the height h grows 2.5 times and the bases stay, so the area is multiplied by 2.5 again: 2.5 · 2.5 · 108 = 2.5² · 108 = 675. A length gets only one of the two stretches, which is why the perimeter is only 2.5 times as long.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TT('270'), TT('675'), TN('2.5')]);
+    ctx.say();
+    const t = S.trap;
+    await ctx.play(E.tween(S.st, { sy: TR.k }, { runTime: 1.6 }));
+    S.stretchLab.setContent(`${STRETCH_ACROSS}${gray(',\\;\\text{up }')}${lav('\\times 2.5')}`);
+    await ctx.play(Indicate(S.stretchLab, { scale: 1.2, runTime: 0.6 }));
+    await ctx.play(AnimGroup([t.big.flash(), Indicate(S.copyLab, { scale: 1.3, runTime: 0.8 })]));
+  });
+
+  // ================================================================== similar shapes on the sides of a right triangle
+  const TRI = PA.TRI;
+  const shapeArea = (i) => PA.area(PA.shapes(S.shape.s)[i]);
+  const makeRight = (ctx) => {
+    const r = {}, sc = ctx.scene;
+    r.tri = E.Poly([TRI.P, TRI.Q, TRI.R], { closed: true, stroke: K.text, width: 2.5, z: 8 });
+    r.right = AN.arc(sc, TRI.P, TRI.Q, TRI.R, { color: K.text, rpx: ctx.narrow ? 10 : 13, width: 1.6, label: '', z: 9 });
+    const cen = [4 / 3, 1];
+    // spread along their sides so the three stay apart even when the triangle is small on a phone
+    r.side = [FIG.sideLabel(ctx, TRI.P, TRI.Q, '4', cen, { gap: 4, at: 0.3 }), FIG.sideLabel(ctx, TRI.R, TRI.P, '3', cen, { gap: 4, at: 0.55 }), FIG.sideLabel(ctx, TRI.Q, TRI.R, '5', cen, { gap: 4, at: 0.35 })];
+    // the side lengths sit inside the triangle, so the shapes outside keep their area labels to themselves
+    r.side.forEach((m) => { m.addUpdater(() => { m.dx = -m.dx; m.dy = -m.dy; }); });
+    r.shapes = [0, 1, 2].map((i) => FIG.live(() => PA.shapes(S.shape.s)[i], { closed: true, stroke: K.text, width: 2, fill: K.teal, fillOpacity: 0.2, z: 6 }));
+    r.areas = [0, 1, 2].map((i) => {
+      const lab = FIG.wlab('', () => PA.centroid(PA.shapes(S.shape.s)[i].slice(1)), { size: ctx.narrow ? 13 : 16, color: K.teal });
+      const text = () => fmt(shapeArea(i), 1);
+      lab.setContent(text());
+      lab.addUpdater(() => { const s = text(); if (s !== lab.content) lab.setContent(s); });
+      return lab;
+    });
+    return r;
+  };
+
+  beat('pythagoras-squares', {
+    learn: 'Squares on a right triangle\'s sides 3, 4 and 5 have areas 9, 16 and 25: 9 + 16 = 25, the Pythagorean Theorem.',
+    teach: 'Watch the three squares draw on.',
+    ask: 'Squares stand on the sides of a 3-4-5 right triangle. How do their areas compare?',
+    answer: 'The areas are 9, 16 and 25, and 9 + 16 = 25: the squares on the legs add up to the square on the hypotenuse (the Pythagorean Theorem).',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    await wipe(ctx);
+    ctx.say();
+    S.shape = { s: 0 };
+    const r = (S.right = makeRight(ctx));
+    camNow(ctx, PA.triBox(0));
+    await ctx.play(Create(r.tri, { runTime: 0.9 }));
+    await ctx.play(AnimGroup([r.right.show(), ...r.side.map((m) => Write(m, { runTime: 0.4 }))]));
+    await ctx.play(LaggedStart(r.shapes.map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.4 }));
+    await ctx.play(LaggedStart(r.areas.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.4 }));
+  });
+
+  const PY_OPTS = [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }, { id: 'sq', text: 'Only squares do that' }];
+  const PY_SAY = {
+    yes: 'Yes. By the Area Ratio Theorem they are 3², 4² and 5² times the triangle on a side of 1, and 9 + 16 = 25.',
+    no: 'They do. By the Area Ratio Theorem they are 3², 4² and 5² times the triangle on a side of 1, and 9 + 16 = 25.',
+    sq: 'Not only squares. By the Area Ratio Theorem they are 3², 4² and 5² times the triangle on a side of 1, and 9 + 16 = 25.',
+  };
+  beat('pythagoras-guess', {
+    learn: 'Now put equilateral triangles on the sides. Do the two smaller areas still add up to the biggest? Tap a box below.',
+    teach: 'Tap Yes, No or Only squares below.',
+    ask: 'Equilateral triangles stand on the three sides of a 3-4-5 right triangle. Do the two smaller ones\' areas add up to the biggest one\'s?',
+    answer: 'Yes. All equilateral triangles are similar: compared with the one on a side of 1, by the Area Ratio Theorem the three are 3², 4² and 5² times its area (about 3.9, 6.9 and 10.8), and 9 + 16 = 25.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
+    const r = S.right;
+    await ctx.play(fadeOf(r.areas, 0.4));
+    await ctx.play(AnimGroup([E.tween(S.shape, { s: 1 }, { runTime: 1.6 }), cam(ctx, PA.TRI_BOX, {}, 1.6)]));
+    const w = (S.opts = options(ctx, PY_OPTS));
+    await ctx.play(cam(ctx, PA.TRI_BOX, { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'yes' });
+    ctx.say(PY_SAY[g] || PY_SAY.yes, 'Yes: 9 + 16 = 25 (Area Ratio Theorem).');
+    await ctx.play(w.reveal('yes'));
+    await ctx.play(AnimGroup(r.areas.map((m) => Write(m, { runTime: 0.5 }))));
+    await ctx.wait(1);
+  });
+
+  beat('pythagoras-why', {
+    learn: 'Any similar shapes work, even heads like the famous pictures of Pythagoras\'s head: 9, 16 and 25 times one on a side of 1.',
+    teach: 'Watch the triangles become heads.',
+    ask: 'Why do the two smaller areas keep adding up to the biggest as the shapes change?',
+    answer: 'At every moment the three shapes are similar, so by the Area Ratio Theorem each is its side squared (9, 16 and 25) times the same shape on a side of 1, and 9 + 16 = 25 by the Pythagorean Theorem. Squares are just the case where the shape on a side of 1 has area 1.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    ctx.say();
+    const n = ctx.narrow;
+    const ro = (S.ro = CH10.readout(ctx.scene, [
+      { id: 'sum', tex: `${ALPHA}\\text{ on 3} + ${ALPHA}\\text{ on 4}`, value: () => shapeArea(0) + shapeArea(1), dp: 1 },
+      { id: 'big', tex: `${ALPHA}\\text{ on 5}`, value: () => shapeArea(2), dp: 1 },
+    ], { size: n ? 16 : 19, place: n ? 'top' : 'right' }));
+    const all = PA.union(PA.triBox(1), PA.triBox(2));
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, all, ro.inset(), 0.8), ro.show()]));
+    await ctx.play(E.tween(S.shape, { s: 2 }, { runTime: 2.4 }));
+    await ctx.play(AnimGroup([ro.flash('sum'), ro.flash('big')]));
+  });
+
+  // ================================================================== back to the diamonds
+  const BACK_SAY = {
+    a225: ['You guessed 2.25 times: right. The sides\' ratio, 1.5, is used twice: 1.5 · 1.5 = 2.25.', [TN('1.5')]],
+    a15: ['1.5 is the ratio of the sides and of the perimeters. Areas take that ratio twice: 1.5 · 1.5 = 2.25.', [TN('1.5')]],
+    a3: ['3 is 1.5 + 1.5. Areas multiply the ratio by itself instead: 1.5 · 1.5 = 2.25.', [TN('1.5')]],
+  };
+  beat('resolve', {
+    learn: 'Back to the diamonds: 8,100 = 90² and 3,600 = 60² square feet, so their ratio is $\\tfrac{90^2}{60^2}$.',
+    teach: 'Watch the areas become squares.',
+    ask: 'What are the diamonds\' areas, and their ratio?',
+    answer: 'A square\'s area is its side squared: 90² = 8,100 and 60² = 3,600 square feet. Their ratio 8,100/3,600 can be written 90²/60².',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TT('8,100'), TT('3,600')]);
+    await wipe(ctx);
+    ctx.say();
+    const eq = (S.eqs = eqsOf(ctx));
+    const d = (S.dia = makeDiamonds(ctx));
+    camNow(ctx, d.box, eq.inset());
+    await ctx.play(AnimGroup([d.ball.show(0.8), d.soft.show(0.8), Write(d.l90, { runTime: 0.4 }), Write(d.l60, { runTime: 0.4 }), d.ball.showFill(), d.soft.showFill()]));
+    S.lArea = [inside(ctx, d.ball, `${teal('8{,}100')}\\text{ sq ft}`, K.text), inside(ctx, d.soft, `${teal('3{,}600')}\\text{ sq ft}`, K.text)];
+    await ctx.play(AnimGroup(S.lArea.map((m) => Write(m, { runTime: 0.5 }))));
+    await ctx.play(eq.add(`${gold('90')}^2 = ${teal('8{,}100')}`, { id: 'b2' }).anim);
+    await ctx.play(eq.add(`${pink('60')}^2 = ${teal('3{,}600')}`, { id: 's2' }).anim);
+    await ctx.play(eq.add(`\\dfrac{${teal('8{,}100')}}{${teal('3{,}600')}}`, { id: 'q' }).anim);
+    await ctx.play(cam(ctx, d.box, eq.inset(), 0.4));
+    await ctx.wait(0.3);
+    await ctx.play(eq.replace('q', `\\dfrac{${gold('90')}^2}{${pink('60')}^2}`, {
+      extra: ['b2', 's2'], key: [['8{,}100', null], ['3{,}600', null], [null, '90^2'], [null, '60^2']], runTime: 1.4,
+    }));
+  });
+
+  beat('resolve-square', {
+    learn: 'That\'s $\\left(\\tfrac{90}{60}\\right)^2 = 1.5^2 = 2.25$: the baseball diamond has 2.25 times the softball diamond\'s area. Now your guess.',
+    teach: 'Watch your saved guess return.',
+    ask: 'How many times the softball diamond\'s area is the baseball diamond\'s area, and how did your guess compare?',
+    answer: '2.25 times: 90²/60² = (90/60)² = 1.5² = 2.25. The sides and the perimeters have ratio 1.5; the areas have its square.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TG('90'), TP('60'), TL('1.5')]);
+    ctx.say();
+    const eq = S.eqs, d = S.dia;
+    await ctx.play(AnimGroup([eq.remove('b2'), eq.remove('s2')]));
+    await ctx.play(eq.replace('q', `\\Bigl(\\dfrac{${gold('90')}}{${pink('60')}}\\Bigr)^2`, { runTime: 1.3 }));
+    await ctx.play(eq.replace('q', `\\Bigl(\\dfrac{${gold('90')}}{${pink('60')}}\\Bigr)^2 = ${lav('1.5')}^2 = 2.25`, { runTime: 0.8 }));
+    const w = (S.opts = options(ctx, AREA_OPTS));
+    w.setDraft(S.areaGuess); w.lock();
+    await ctx.play(cam(ctx, d.box, ins(eq.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    const a = BACK_SAY[S.areaGuess] || BACK_SAY.a225;
+    paint(ctx, a[1]);
+    ctx.say(a[0], 'Baseball: 2.25 times the area.');
+    await ctx.play(w.reveal('a225'));
+  });
+
+  // ================================================================== takeaway and teaser
+  const KEEP_NARROW = [
+    `\\begin{aligned}&\\text{Similar polygons with sides in}\\\\ &\\text{ratio } ${lav('r')} \\text{ have perimeters in}\\\\ &\\text{ratio } ${lav('r')}\\text{: } \\dfrac{${RHO}_{\\text{big}}}{${RHO}_{\\text{small}}} = ${lav('r')}\\end{aligned}`,
+    `\\begin{aligned}&\\text{and areas in ratio } ${lav('r')}^2\\text{:}\\\\ &\\dfrac{${ALPHA}_{\\text{big}}}{${ALPHA}_{\\text{small}}} = ${lav('r')}^2\\end{aligned}`,
+  ];
+  const KEEP_WIDE = [
+    `\\text{Similar polygons with sides in ratio } ${lav('r')} \\text{ have perimeters in ratio } ${lav('r')}\\text{.}`,
+    `\\text{Their areas are in ratio } ${lav('r')}^2 \\text{, the square of the sides' ratio.}`,
+  ];
+  beat('takeaway', {
+    learn: 'Keep this: when similar polygons have sides in ratio $r$, their perimeters are in ratio $r$ and their areas in ratio $r^2$.',
+    teach: 'Read the two lines on screen.',
+    ask: 'What is the one thing to keep from this lesson?',
+    answer: 'For similar polygons with sides in ratio r, the perimeters are in ratio r (the Perimeter Ratio Theorem) and the areas in ratio r² (the Area Ratio Theorem).',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx, [TL('r')]);
+    await wipe(ctx, 0.8);
+    ctx.say();
+    const i = ctx.insets, n = ctx.narrow, u = ctx.uiScale;
+    const avail = ctx.size.w - i.left - i.right, width = n ? avail - 16 * u : Math.min(avail - 80 * u, 760 * u);
+    const left = n ? i.left + 8 * u : i.left + (avail - width) / 2;
+    const numW = (n ? 24 : 34) * u, base = n ? 19 : 25;
+    const keep = n ? KEEP_NARROW : KEEP_WIDE;
+    const fit = keep.map((s) => { const m = W.measure(s, { tex: true, size: base * u }); return m.w > width - numW ? base * (width - numW) / m.w : base; });
+    const size = Math.min(...fit);
+    const hs = keep.map((s) => W.measure(s, { tex: true, size: size * u }).h);
+    const gap = (n ? 18 : 24) * u;
+    const total = hs.reduce((a, b) => a + b, 0) + gap * (keep.length - 1);
+    let y = Math.max(i.top + 10 * u, (i.top + ctx.size.h - i.bottom) / 2 - total / 2);
+    const rows = keep.map((s, k) => {
+      const r = [
+        T(`${k + 1}`, [left, y + hs[k] / 2], { align: 'left', size: base - 2, color: K.muted }),
+        new Label(s, { space: 'hud', at: [left + numW, y + hs[k] / 2], align: 'left', size, color: K.text, z: 30 }),
+      ];
+      y += hs[k] + gap;
+      return r;
+    });
+    S.keep = rows.flat();
+    await ctx.play(LaggedStart(rows.map((r) => AnimGroup([FadeIn(r[0], { runTime: 0.5 }), Write(r[1], { runTime: 1.0 })])), { lagRatio: 0.6 }));
+  });
+
+  beat('teaser', {
+    learn: 'Next: in a right triangle, the altitude to the hypotenuse makes two smaller triangles. Are they similar to the big one, and to each other?',
+    teach: 'Next: Proportions in a Right Triangle',
+    ask: 'The altitude to the hypotenuse of a right triangle cuts it into two smaller triangles. Are they similar to it and to each other?',
+    answer: 'The next lesson shows that they are: all three triangles are similar, and that gives a set of proportions in a right triangle.',
+  }, async (ctx) => {
+    begin(ctx);
+    paint(ctx);
+    await wipe(ctx);
+    ctx.say();
+    const P = PA.TEASE, sc = ctx.scene;
+    camNow(ctx, [-0.8, -0.8, 4.8, 3.8]);
+    S.tz = {
+      tri: E.Poly([P.A, P.B, P.C], { closed: true, stroke: K.text, width: 2.5, z: 8 }),
+      right: AN.arc(sc, P.C, P.B, P.A, { color: K.text, rpx: 13, width: 1.6, label: '', z: 9 }),
+      alt: E.Line(P.C, P.D, { stroke: K.text, width: 2, dash: '6 5', z: 8 }),
+      rD: AN.arc(sc, P.D, P.C, P.B, { color: K.text, rpx: 11, width: 1.6, label: '', z: 9 }),
+      f1: FIG.region([P.A, P.C, P.D], K.muted, 0.25, 3), f2: FIG.region([P.D, P.C, P.B], K.text, 0.12, 3),
+    };
+    await ctx.play(AnimGroup([Create(S.tz.tri, { runTime: 1 }), S.tz.right.show()]));
+    await ctx.play(AnimGroup([Create(S.tz.alt, { runTime: 0.8 }), S.tz.rD.show()]));
+    await ctx.play(LaggedStart([FadeIn(S.tz.f1, { runTime: 0.6 }), FadeIn(S.tz.f2, { runTime: 0.6 })], { lagRatio: 0.5 }));
+  });
+
+  root.LESSON = { title: 'Perimeters and Areas of Similar Polygons', beats, tint: [] };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the drag from the lesson at k = 3: pink △DEF
+// first, then gold △ABC grown 3 times from the shared corner A, D (110 px to DE), then the 8 gray copies that fill it with △DEF
+// (9 in all), then the readout: r = 3, the perimeters' ratio 3 (periwinkle ρ) and the areas' ratio 9 (teal α). "r", "ρ" and "α"
+// fly into the two formulas.
+(function () {
+  const O = [30, 262], e = [110, 0], f = [76.4, -54.5];
+  const P = (i, j) => [+(O[0] + i * e[0] + j * f[0]).toFixed(1), +(O[1] + i * e[1] + j * f[1]).toFixed(1)];
+  const tri = (p, q, r) => `M${p} L${q} L${r} Z`;
+  const A = P(0, 0), E = P(1, 0), F = P(0, 1), B = P(3, 0), C = P(0, 3);
+  // the 9 copies of △DEF in △ABC: 6 pointing up, 3 pointing down; the first up one is △DEF itself. They pop in row by row
+  // from the bottom, left to right, as [row, along, path].
+  const cells = [];
+  for (let i = 0; i <= 2; i++) for (let j = 0; i + j <= 2; j++) if (i || j) cells.push([j, 2 * i, tri(P(i, j), P(i + 1, j), P(i, j + 1))]);
+  for (let i = 0; i <= 1; i++) for (let j = 0; i + j <= 1; j++) cells.push([j, 2 * i + 1, tri(P(i + 1, j), P(i, j + 1), P(i + 1, j + 1))]);
+  const tiles = cells.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((c) => c[2]);
+  const grid = [];
+  for (let x = 10; x <= 460; x += 20) grid.push(`M${x} 10 V290`);
+  for (let y = 10; y <= 290; y += 20) grid.push(`M10 ${y} H460`);
+  const lav = (s) => `<span class="c-lav">${s}</span>`, peri = (s) => `<span class="c-peri">${s}</span>`, teal = (s) => `<span class="c-teal">${s}</span>`;
+  const nw = (s) => `<span style="white-space:nowrap">${s}</span>`;
+  const r = `<span data-fly="r">${lav('<i>r</i>')}</span>`;
+  const frac = (top, bot) => `<span class="s-frac"><span>${top}</span><span>${bot}</span></span>`;
+  const rho = (sub, fly) => `${fly ? `<span data-fly="rho">${peri('<i>ρ</i>')}</span>` : peri('<i>ρ</i>')}${peri(`<sub>${sub}</sub>`)}`;
+  const alpha = (sub, fly) => `${fly ? `<span data-fly="alpha">${teal('<i>α</i>')}</span>` : teal('<i>α</i>')}${teal(`<sub>${sub}</sub>`)}`;
+  window.LESSON_SUMMARY = {
+    key: `${nw(`${frac(rho('big', true), rho('small'))} = ${r}`)}<span class="c-gray" style="margin:0 .6em">and</span>${nw(`${frac(alpha('big', true), alpha('small'))} = ${lav('<i>r</i>')}<sup>2</sup>`)}`,
+    keep: [
+      'When similar polygons have sides in ratio <span class="c-lav"><i>r</i></span>, their <span class="c-peri">perimeters</span> are in ratio <span class="c-lav"><i>r</i></span> too. The baseball diamond’s sides are <span class="c-lav">1.5</span> times softball’s, and so is its run around the bases: <span class="c-peri">360</span> feet against <span class="c-peri">240</span>.',
+      'Their <span class="c-teal">areas</span> are in ratio <span class="c-lav"><i>r</i></span>², because an area grows both across and up. The diamonds’ areas, <span class="c-teal">8,100</span> and <span class="c-teal">3,600</span> square feet, are in ratio <span class="c-lav">1.5</span>² = 2.25, not 1.5.',
+      'A trapezoid with perimeter <span class="c-peri">46</span> and area <span class="c-teal">108</span>, grown <span class="c-lav">2.5</span> times, has perimeter <span class="c-lav">2.5</span> · 46 = <span class="c-peri">115</span> and area <span class="c-lav">2.5</span>² · 108 = <span class="c-teal">675</span>, not 270.',
+      'Any similar shapes on the sides of a 3-4-5 right triangle have areas in ratio 9 : 16 : 25, so the two smaller areas add up to the biggest, just as squares do.',
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<path data-a="grid" d="${grid.join('')}" stroke="#161616" stroke-width="1" fill="none"/>
+        <path data-a="abcFill" d="${tri(A, B, C)}" fill="#5CD0B3" fill-opacity="0.1" stroke="none"/>
+        <path data-a="defFill" d="${tri(A, E, F)}" fill="#5CD0B3" fill-opacity="0.22" stroke="none"/>
+        ${tiles.map((d, k) => `<path data-a="t${k}" d="${d}" stroke="#888888" stroke-width="1.5" stroke-linejoin="round" fill="#5CD0B3" fill-opacity="0.08"/>`).join('')}
+        <path data-a="abc" pathLength="1" d="${tri(A, B, C)}" stroke="#F0AC5F" stroke-width="3" stroke-linejoin="round" fill="none"/>
+        <path data-a="def" pathLength="1" d="${tri(A, E, F)}" stroke="#EE8FC6" stroke-width="3" stroke-linejoin="round" fill="none"/>
+        <g data-a="namesS" fill="#FFFFFF" font-size="15" font-style="italic" text-anchor="middle"><text x="${A[0] + 4}" y="${A[1] + 22}">A, D</text>
+          <text x="${E[0]}" y="${E[1] + 22}">E</text><text x="${F[0] - 14}" y="${F[1] - 8}">F</text></g>
+        <g data-a="namesB" fill="#FFFFFF" font-size="15" font-style="italic" text-anchor="middle"><text x="${B[0]}" y="${B[1] + 22}">B</text>
+          <text x="${C[0]}" y="${C[1] - 12}">C</text></g>
+        <text data-a="rL" x="322" y="62" fill="#FFFFFF"><tspan fill="#C08CE8" font-style="italic" data-fly-src="r">r</tspan> = 3</text>
+        <text data-a="pL" x="322" y="94" fill="#FFFFFF"><tspan fill="#8C93F5" font-style="italic" data-fly-src="rho">ρ</tspan> ratio = 3</text>
+        <text data-a="aL" x="322" y="126" fill="#FFFFFF"><tspan fill="#5CD0B3" font-style="italic" data-fly-src="alpha">α</tspan> ratio = 9</text>`,
+      steps: [['grid', 'fade', 0, 500], ['def', 'draw', 150, 500], ['defFill', 'fade', 450, 300], ['namesS', 'fade', 550, 250],
+        ['abc', 'draw', 850, 700], ['abcFill', 'fade', 1350, 300], ['namesB', 'fade', 1400, 250], ['rL', 'fade', 1500, 300],
+        ...tiles.map((d, k) => [`t${k}`, 'pop', 1650 + k * 90, 280]),
+        ['pL', 'fade', 2400, 300], ['aL', 'fade', 2650, 300]],
+      end: 2950,
+    },
+    parts: [
+      { title: 'Two diamonds, 90 and 60 feet', beat: 'diamonds', still: 'run' },
+      { title: 'Grow a triangle k times', beat: 'scale-setup', still: 'scale-explore' },
+      { title: 'Why perimeters go with r', beat: 'perim-setup', still: 'perim-sub' },
+      { title: 'Why areas go with r²', beat: 'area-theorem', still: 'area-sq' },
+      { title: 'Your turn: the big trapezoid', beat: 'trap', still: 'your-turn-up' },
+      { title: 'Similar shapes on a right triangle', beat: 'pythagoras-squares', still: 'pythagoras-why' },
+      { title: 'The diamonds: 2.25 times the area', beat: 'resolve', still: 'resolve-square' },
+    ],
+    guesses: [
+      { beat: 'area-guess', q: 'Baseball diamond’s area vs softball’s', opts: { a15: '1.5 times', a225: '2.25 times', a3: '3 times' }, right: 'a225', see: 'resolve-square' },
+      { beat: 'area-idea', q: 'How altitude CG compares with FH', opts: { same: 'Ratio r', eq: 'They\'re equal', sq: 'Ratio r²' }, right: 'same' },
+      { beat: 'your-turn', q: 'Your turn: the big trapezoid’s area', opts: { a270: '270', a675: '675', a115: '115' }, right: 'a675', see: 'your-turn-why' },
+      { beat: 'pythagoras-guess', q: 'Equilateral triangles: do the areas add up?', opts: { yes: 'Yes', no: 'No', sq: 'Only squares do that' }, right: 'yes', see: 'pythagoras-why' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"diamonds":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCADGAeADASIAAhEBAxEB/8QAGwABAAIDAQEAAAAAAAAAAAAAAAEEAgMFBgf/xAAXAQEBAQEAAAAAAAAAAAAAAAAAAQID/9oADAMBAAIQAxAAAAH5vEwAAAAAAAAAAAAAAAAAAAAAAAAAATAAMsciImAAAAAAAAABaw7ub5taq2BQAAAAAAAAAAAAAAADLHIiJgAAAAAAAAb1zNMOf0nTq7NuLzVmsgUAAAAAANpqAAAAAAAAyxyIiYAAAAAAAG9czWDn7gQu0ldOrs3ZvMWayBQAAAA2D0tDRu09Hb5WWkSAAAAAAMsciImAAAAAABvXM1rnn7gQAAu0ldOrs3ZvMWayBQAA2DrufvSoZzZ6XEs1hp7fKl0iQAAAABljkREwAAAAAN03M1rnn7gQAXYKa9TMQLtJZ06uzdnXMWqqBQ2DrufvSoZyWd0UF2kWelxLOmGnt8qXSJAAAAGWORETAAAAAtVR6Xm1rMvMXqOshKBYyxnUVt+iAlAdOvY0u87Glzoam30vld63OZ2+buVhhu2a9mpFbfogb5bPZo83eormMgAAAMsciImAAAAABZrI6erVaXmL1HWQlAAAW1jRoU+eg1kADd1OLutzrdvm2VhkN46jm7qsYgAAAADLHIiJgAAAAAAWayOnq1Wl5i9R1kJQFud+jRlU56wGsgAAAbupxd1udbt1NSt1HMXfPPnFu0csUBAAAAGWORETAAAAAAAAs1kdPVqtLzF6jrK3O62dCnz10IoDfoLkKAAAA3ei8vYXOoIAAAAAAAyxyIiYAAAAAAAAFmsjpqvVWpoyoyhrIAAAAAAAAAAAAAAADLHIiJgAAAAAAAAAXqIAAAAAAAAAAAAAAAAAAZY5EQAAAAAAAAAAAAAAAAAAAAAAAAAAAADIP//EACcQAAMAAQIGAwACAwAAAAAAAAECAwQAExASICIwQBEUUAUhMWBw/9oACAEBAAEFAv1gfjX+f9WGPQy/alJrP96KavIzf9iUms7Nza+MZdKxxzaJi360pNZ2bm07rBNTorIrHHNomLehtuZ/hyk1nZubTusE4zorIrHHNomLeZEaji2MotNpU/BlJrOzc2ndYJ0zorIrHHNomLeREarqoVftBddm3WTRp78pNZ2bm07rFOudFZFY45tExbxIjVdVCrWoYajbb12bdZNGnuyk1nZvnTusE8M6KyKxxzaBi3gRGq6qEWtgw4xtt67NusmjT25Sazs3Np3WKeOdFZFY45vAxPUiNV1UItahh0xtt67NusmjT2ZSazs3zp3WCdJxzr65GhjHTD4bonRWRWOObwMT0JNquFCLWoYcBBiDjj5GP/XCNtvXZt1k0aevjhDXO7cUduF1JN6AycBpOk+qXdifxvcuWEFOEuQ0uAmFldq8QjMjRoumk6T44nMXxQrY9wgr68btJmUwNJqydM7NMG7lTUlemUgVAbLa1+fpnZ5P2bdo7fFalUbId9GpK8JSNWAQytdqv7MbGLMpgaTVk8cpAqActr35x1Sq0adm3aO31SkasAhlaxs3txsYsymBpNWTwykCoBy2vfc8MqtGnZt2jt9EpGrAIZWsbN7sbGLMpgaTVk65SBABymvfc8cqtGnZt2jt8JSNW+EMuc5eQ+OFnWCpL3Y2MWZdg0mrJ0ykCoDZbWruDkYt45VaNPlNv6jFwEMrWNm18nXMT78bGLMuwaTV04ykCADlte+5qGQIrvrzWcUt45VaNPqTJyamlfw42MWZdg0mrJqUgVAbLa9+f0Regn+LGxizLsHbg+gDlte/P+zGxix/jfmmTX5P7Qy6Cf8Ax7//xAAhEQEAAQQDAQADAQAAAAAAAAABEQAgITEQQEEwElBRYP/aAAgBAwEBPwH9RHdD1pZoZw9sPWlnkZw/DVJ6dAPWlm0Zw3a4GKT0+wetLN4zhs1qwYpPT6ufhungqItMZ+yTku3WsFg+NJHIRl6CTks3WsFw+NOKCMtT/aegk5ON1rBX5N89SJ1WsH+P/8QAJREAAgIABQQCAwAAAAAAAAAAAREAAhAgISIxEjBAQTJRUGBh/9oACAECAQE/AfxDgL8x+hAqS1VurAX5R+hF0aDAFS1VurAXnA+4QvA/gnw0GQFS1VurAXlAWphLgPowhd5+hPhoMwKlqrdWAvEBamEvEH0YQu7U9JRhCx2wr1i+kMwY211w2wr1OYeF3SHK2W20IWXSoZmtizkBUI9jDmcd/mVsttoQsdKhmclnMCp0viceDzK2W20IU0qGZqSzOkeVzBbp0M1JZ/T/AP/EADoQAAECAwMFDgcBAAMAAAAAAAECAwASIRExQRMgMmHBBBAiMDNAQlBRUoGhsdEUY3GRsvDx4SNgcP/aAAgBAQAGPwLran/V57PDruVPiTcIksKwOlZfri22ZKqpUMeuZU+JNwj4bcwJSbzis+0ZJVTi6MD7QWHxM0qtPyECsyFVSoY9byp8SbhHw25gSk3nFZ9oLTRtUdNewb2Re0OiruwWHxM0qtPyECsyFVSoY8xnl4Pb1JKnxOAj4bcwJSbzis+0Fpo2qOmvYMzIvaPRV3YLD4maVWn5CBWZCqpUMePCEC1RiQqFooSLv5BSoWfTqKVPicBHw25gSk3nFZ9oLTRtUdNewZ2Re0OiruwWHxM0qtPyECsyFVSoY8aEIFqjCmmlD5r2wftYyaUf8HdOOv6wELVMweTcxRqiRd/r1BKnxOAj4bcwJSbzis+0Fpo2k6a9g4jIvaPRV3YLD4maVWn5CBWZCqpUMeLCEC1RhTTSh817YP2sBtsStJuHbrO8QRMhWkmA24qZg8m53IkXf68+lT4k3CPhtzAlJvOKz7QWmjao6a9g4rIvaGCu7BYfEzSq0/IQKzIVVKhjxIQgWqMKZZUPmvbB+1gNtiVoees5hBEzatJMBtxUzB5NzuRIu/155KnxPZHw25gSk3nFZ9oLTRtJ017BxmRe0eiruwWHxM0qtPyECsyFVSoY54QgWqMKZZUPmvbB+1jJtiVoees5xBEyFaSYDbipmDybmKNUSLv9edSp8TgI+G3MCUm84rPtBaaNqjpr2DOMt0VMcLygjNyL2hgruwWHxM0qtPyECsyFVSoY5oQgWqMKaaUPmvbB+1gNtiVoYdus74NKwQD+2xwrfDfIImQrSTAbcVMweTcxRqiRd/rzjh+ECSgUeFYL/rFrN5o4cR/mfan6QTbAXhnqyvJp0Djb2CFpXVsVrgfeODpYjfE5sTBKKGyxRSMPaEJb5C9J7frrzCoG6DbhAVhmFNlrZ07brIVbapKSQ2VCsHJ3c4PTSqiknGA+wZmjSvoYyzOj0k93O4Nn1izC6JbBhnZRyjQ89QiZVjbLf2SICGxI0jRG365oUk6qwVoEzCuUbxQYBBmQrRV275SAPrGES2DDfsFAKknCMUblSfFwxbogUSkYDnRpMlVFJOMB9gzNGlfQxlmdHpJ7v+cZlHDK0PPUImNjbLf2SICECRpNydpz5k/2CtCZmDyjeKDAIMyFaKs6wUAqScIxRuZJ8XDHYkUSkXDnhpMlVFJOMB9gzNGlfQxlmdHpJ7vFZRyjQ89QiZVjbLf2SICECRpNydp4mZP9grQmZhXKN4oMAgzIVoqzLBQCpJwjFG5UnxcMdiRRKRcOfGkyVUUk4wH2DM0aV9DGWZ0eknu/5xGUc4LQ89QiZVjbLf2SICECRpNydp4uZP8AYK20zMK5RvFBgEGZCtFW9YKAXk4RincqT4uGEpPATcALkiJrcJvT3gKB7Lftbz40mSqiknGA+wZmjSvoYyzOj0k93OyjlGx56hEyrG2W/skRK2kpZRcNp1xLKbezjJk/2CtCZmFco3igxwSC2a5TCyMU7mSfFwxaaAUSkXDevi88/NJkqopJxgPsGZo0r6GMszo9JPd/zMyjnBaHnqETKsbZb+yRAQgSNJuTtMVE1box0JYUsXHjJk/2KOqS0TaW4wCU0SBcB1IaTJVRSTjAfYMzRpX0MZZnR6Se7/m9lHKNjz1CJlWNst/ZIgIQJGk3J2nmMk1OpjSZKqKScYD7BmaNK+hjKzyt4ox+giZVjbLf2SICECRpNydp65NJkKopJxiZLgDPabxGSSJW0GidvXdmPe/8f//EACoQAQAABQEHBAMBAQAAAAAAAAEAESFBUTEwYYGRsdHwIEBxwRBQoeHx/9oACAEBAAE/If2yKakwqprN9B+8PbOjRqXJn9Me1p/0miQXVxBbNDKHd4+IPSccj5b9Ke0p/wBJokF1cQYHJoyynGBGpp24bovCwZxcl8nFMBLMe+79Iezl/NJ0AXVxBgcmjLKcYHGAAlkF/o6/gwjxC+2SNQzAtML5OKYCWY+W9iMFSMn2Q9lL+aTSgXVxBgcmjLKcYHGAAEkN/o6+g2nOL7ZIyGcaYXycUwEsx8tt34tkBAt2QWpd2dU4HktSxLJu9iexl/NJpQLq4gwOTRllOMDjAASSC/0dfUYTmF9skZDMNML5OKYCWY+W2r2WyAgM4DdB0PFImqvS62+fBCTemaNTL7OJCQJColQZHHsD2Ev5pNKBdXEGByaMspxgcYBCaQ3+jrsDac4vtkjIZBphfJxTASzHy2zey2QECnAboOh4pDkEVNV1PxM6Nkv2d8JNixarD9nEh8EhUSoMjc25t5fzSaJBdXEGRyaMspxgcYACSQX+jrsp4Hil9skZDMNML5OKQCWY+W2L2WyAjQAt0HQ8UhiiZg6rqdPRM6NEvv3O+EmxM0arD9nEh8EhUSoMjc2xtpfzKMgXVxBgcmnLKcYHGAQGkN/o67Q2nOL7ZIyGcaYXycUCEsx77vW9lsgIkQUt0HQ8UgyhMwdV1OnqR6Nkv2d8JNixamX2cSHwSFRKgsjc2ptZfzSaUC6uIMjk0ZZW7A4wAAkgv9HX1LUpjOukTjK0ZS+IK6pQ3EMvTPA8UvtkjUO4LTC+TigQlmPfd6WstkBBRxLdB0PFIcgmi1XU/IkZBOJwW6eaIUTYmc35R6Nkv2d8InCdGrl9nEh8EhUSoLI3NobQ+Oljou+DSUSeRNLTCViKituEWPln1uUGSSTrr/sVYJV1xKfWEBqlpaenrotM7C/sMxqogoUyH0vFvlpaH+/kBtMqkAfOFYE2ndE+qNBfd+i3oMhIVJ1lM7kCJFFn4n1ISKzBwnp6HIYUy5DKdktHQY8Ebs4guU/5HdszaqSSVlPl4RfYk5ZPycOw5xfbf6pCAdytu0aSkkm4p2id0mQ0x/31OnWyU1fU6QhQaryRlf7FdCNWs8swWbN9FdoFFQmExAzfUVPlH08GEeoYPEnd+ajCzoqQQjJMlQ+OxE/pEhpj8z+ALMcsTI6idPPygdoegmI2htqcBWI+XhF9iTlk/Jw7DnV+Ndo6cmSmr6nSEqjVeSMr/YDjO56j6zz10RqC4lyBm8vU+UfTwYR6pgv2d3qfoAsxyxMjwN5+UH1AtgcG1NvTgKxHy8IvsScsn5OHQc4vtv2Tp1slNX4fEJUGq8kZX+wA8d2R2J566I1BcS5AzeUVPlH08GEerYL9nd6H6BrMcsTI8BeflB9QLYHBtj2FOArEfLwi+xJyyfk4dhzq/Guwdupkpq+p0hOg1XkjK/2AHjuyOzPPXRGoLiXIGbiip8g+ngwj1bBfs7vxP4AnpjlgmjwV5+RCjTosCG4U6Vd9EGPLRRkfbansacBWI+XhH+xJyyfk4dBzi+2/1OnXyZavw+IQoNV5Iyv9hz51PJlBICbqu0PPXRGoLiXIAfKKnyj6eDCTLKVUG9h3RMjwd5+UHwD2BwQMmZC05pnVrCKSx87U9lTgKxHy8I32JOWT8nDkOdX419Dt1MlNX1OkJUGq8kZX+wA5u7qMS7NExZWU+kANlIMshm5grUWckltDj10RqC4lyFxAIWq7u8JR+hsexPZ0wCsR8vCN9iTlk/Jw7DnF+Nfw+dfKmr8PiEKDVeSMr/YA83d1H2Mk11hifsj2lMArEfLwmLyTlk/Jxpslfpf6Dm0JUGq8kZX+wB4u56j+kPa04AsR8vGsIV5D89Y1H8TNW6y/pT22mratSFVms1/Sn7w/eEf/2gAMAwEAAgADAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAEAFAAAAAAAAAABiwAAAAAAAAAAAAAAAAFAAAAAAAAAAQHywAAAAAAAAAAAAAAAFAAAAAAAAAQgEGywAAAAAGQwAAAAAAFAAAAAAAA0gAAEGywAAABAJzwAAAAAFAAAAAAE0gABAAEWwwASACCN7wAAAAFAAAAAAOwQAAwQAGkQJwwOwRtIAAAAFAAAAAAEywQAAAGAAAANwwBoQQAAAAFAAAAAAAEywQAEAAAAAAN5RXogAAAAFAAAAAAAAEywVAMAwAAAAJgQAAAAAAFAAAAAAAAAE3yAAAAAAAAAAAAAAAAAFAAAAAAAAAAEIAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHP/8QAIxEBAAIBBAIBBQAAAAAAAAAAAQARIRAgMUEwQLFQYJGh8P/aAAgBAwEBPxD6QWLYiNPuBXREdsoQRGn2groiO3UBBEadwXgimPL/AGIFdHoBXREdu0BBEadgXgi8Tn40RWQK6PMFdER27qgQIjToF4IvHl8bEVkCujyilnUHXOwFURHBo6cxTp0zDQUt315RRs0AN7QVRFBsAroiKnUP0CKrb5hRsgQDeoKojhuArogVTAH4CVRpmIXB5xRsgQDcBVEUEMFRbb3GFMVW30hRsiMoUH2ef//EACcRAQACAgAEBgMBAQAAAAAAAAEA8BFBECAhYTAxQLHR8ZGh4VBg/9oACAECAQE/EP8AIcXBAGT1il3wBg6u7e07A2WsAZPVJXfADZtt0cEWSdgbLWAMnOOMrERYfQKrvgA2bbdHIiyTsDZawBk5QEEWWAlPqIsPjKXfABs226OZFknYGy1gDJxAQRZeIJT6iLD4pps3d+5EWHidHXz5AD9VbmF6qYzfzwIPL+v59cDo6+c6kArBGA82L+PFAYZ2BptYiw8tHfmUd+ORFkgJT64ArBFDgv8APfx0BhnYGm794iw8aO/My2y/rmRZI+Zf8rFDgv8APeZj46AwzsDTaxFhlHfmVd+J1lgYMHMKejQGGPsmrcyrvx/x/wD/xAAoEAEAAgIABAUFAQEAAAAAAAABESExQQBRYXEQMIGxwSBAkaHwUOH/2gAIAQEAAT8Qf9YOwsIw8OXJlWV8TPgf9oz4H7UG1ZDWyDYf2H/FM+B+0MgEUQPsw5/PBwWJjIIs0itzMS8PkelROtDSNKsa5f4hnwP2ZkAyiB9mHP54AwPEDRotTGW8Zsz6ugarC5cmCUDpEJiTkUx6Cno8EbF3pyGFWP8AhmfA/ZGwGTEH2Ybfngjw8QPwFqYyvExgF0Nt+77M8HwSUCXyht/IXlA6gA2ORTHoKej4RsXenJMKsfsXOeWA/wBvqfYmfA/YmQGTMH2YbfngDw8QPwFqYyvH7xYptrnfZnxeBFUSWyht/IXlA6RBNjkUx6Cno+EbF3pyTCrHz97pDL8HXXFfwVI4GNpltJrjOfMpdadow/YGfA/YGwGTMH2YbfngjA4oBo0ZTGV4mMC+jtv3fZn6X4WUCXyht/IXlA6hBNjkUx6Cno+EbF35yTCrGvN3lkMvwddcbX8e7bZZVVrhHkgrO3MbCVgVMufnkF2ia/kyekAhIWApRYnnmfA+eZkJMwfZht+eAPDxA/AZTGV4/eqNNtc77M/W8AKoktlDb+QvKB3iCbHIpj0FPR8IyLvzkmFWNeXvLIZfg664/dPD1s3qrXCdAhHLKGV+Ao68NCbEIDpHRk07KcTlCxzzUzU/ySEkAhKWEpCxPOM+B84zISiB9mG354BwOKAaNGdGV41GBedt+77M+SfsCkS+UNv5C8oHUIJscimPQU9GwjYu/OSYVY+TvLoZfg664CTDv7bZvVWuExITcuoZXLAo5vi4OESgOg6NadlOFLzyz7TNfyZCSAQlLCUhYnmmfA+aZlIYk/Zht+eAPDwA/AWpjK8fvVmm2ud9mfLeAFUSWyht/IXlA6RBNjkUx6CnonkbF35yGFWP17y6GX4OuuAExv3bbN6q1w7Y4TZQyuWBR1+kAIxKAmEdGtOynCXZucu0TX8mQkgEJS8IhYnmGfA+YZlJMwfZht+eAfDigGxoymMrxrOi87b932Z+mOkJLSopjl+Y4KDxZZVEzjHGQ1zdEe2EniBJutmn6T9gUiX2c38heXRpATY5FMegp6L5Gxd+chhVj9O4uhl+Drrgn837tvllVWuE6BTOWUMr8BR18IKgC+i+w/rnwZjYhlCEo169N8FRJqKKSNcw/PiDEYlAdI6NadpOEsmzE2ia/kyfkAhKXhELE8sz4HywPVsRri0f1cV81MRyIfYG24459vbzSaokZaYofqVGYDUgD8j98nh+gTcKWCV8o/nhLGNMncy1YLXCqy2v1BqJk5d9Q0wZpyYUnwW8Ds6wDCZxQmdhJCa7LZr9Hgp4/wAmjrxC3wCbQumc1sDngHQB0XhHJhWFFW+L7HRMDHKe5rHCvEi2yQ4drv8AnExxrC4Flqw19CVp8Bb+oC5q5hMEUkgMUsyhk4lqbhOESDOwLYc/fPlGfA+YPoJJeXdiZBY44RqKEE05JMegs6PgAgrJe7cehvP0r1dmUxaie47XGXhQ2ZIM4EO8MzwrmMgtVBzmF9XfnqD9TmcC3QmRWALMoNrBlW1KCJ9g2bOZOesEBwiIq2r9E1dyufLKVs4Nn9CRQ7r+TINwoUA2JowrHaHxLGTntGIZj9beI7TXoICHcm7deGYLkFiKDnMN+KaRwoLlP5Wi+EaagCGDr+i7W4Dk7D/1hlyqrnyzPgfN9tHE7yTILGzhCIoQTTkkx6Czo+ACTMl12nHobz5ffkAC2Z5nAt0J03gCzKDewZUrUoi5DdKOU27dYID6wjhEOV6IhScQPOykUO6/kyDMaFAdiaMKx2h+qXBwoLlPjK0XwjS6NCGDr+i7W8NfB6YftW1t8wz4HzvbRxO8kyCxs4RiKEE05JMegs6PxAgrJe7cehvPk9+foPZl5uBboTopAFmUW1gypWpRDyG6VXKbdusEB5IRwiHK9EQpOBS5Bkih3X8mQIjQoDsTRvTtD9GPBJt1PYytHCN7k0IYOv6LtbwV8Hph+1ysr5pnwPn+2jid5JkFjZwjEUIJpyaY9BZ0fABBmS9049Defr79kQWzPM4FuhPi8AWRRbWDKlalEPIbpVcpt26wQHlhHCIcrWEQpOBDEFkqh3X8mRWjQoDsTRvTtD4JpHKguU/laL4mbnVCmDr+m2thqlRAJYPnKss8HMwghAQFRaS1iI4JFIirZzFaR08wz4H7D208TvJMgsbOEwihBNOSTHoLNw/ECCsl7tx6G8/TPPYdXs3zcC3QmRWALMotrBlStSiPjgLtUDPM1go4mqujfwzwiMJD5YBwiFKdEQpOCPMLJFDuv5MpKtoEy8phymAmSUKXxoQwf0F2t4KPDHgP2uVlb4QERGRNcDgZQKZeb14YKESKSqPx5hnwP2Pto4neSZBY2cJRNCCacmmPQWdFgASZlvdOPQ3nx79sQWzPM4FuhOisAWRRbWDKlalEPIbpU5Tbt1go4mYTYRslnMVEffgWolGJMIWi43Rw6JZBCdQV5gLwiDK1hEMnDWqHOiTbEWEMGb4k3BqhLAP2uVZfsDPgfsvbzxO8kyCxs4SuKEE05JMegs6PhAgrJe6cehvPE4/h6vZvm4FuhMisAWZQbWDKlalEfIbpU5Tbt1go+xTDKiuoGQPL7Ez4H7P288TvJMgsbOE5rQgmnJpj0FnTEty7rydgsJmyzorAFmUW1gypWpRHyG6Ucpt26wUf4ZnwP2ntpwneSZBY2cTkGc8qlgQiYIjatPXuaSDCdsZ0UQH+IZ8D9rZIoJiXsvJbPZGhEqsq/wCIZ8D/ALRnwP8AtGfB/9k=",
+"scale-setup":"data:image/jpeg;base64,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",
+"perim-setup":"data:image/jpeg;base64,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",
+"area-theorem":"data:image/jpeg;base64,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",
+"trap":"data:image/jpeg;base64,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",
+"pythagoras-squares":"data:image/jpeg;base64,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",
+"resolve":"data:image/jpeg;base64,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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "Perimeters and Areas of Similar Polygons": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'When two polygons are similar with sides in the ratio r, their perimeters are in the ratio r and their areas in the ratio r². A baseball diamond (90 ft sides) and a softball diamond (60 ft sides) show it: the runs around them, 360 and 240 feet, are in the ratio 1.5, but their areas, 8,100 and 3,600 square feet, are in the ratio 1.5² = 2.25.',
+      time: 'About 16 minutes in teaching mode, with a minute for each of the four predictions and two for the drag. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'Perimeters of similar figures', beats: ['diamonds', 'run', 'ratio-sides', 'scale-setup', 'scale-explore', 'perimeter-theorem'],
+        how: 'The two diamonds are squares with sides 90 and 60 feet. A runner who scores circles the perimeter: 4 · 90 = 360 feet and 4 · 60 = 240 feet. Dividing, 360/240 = (4 · 90)/(4 · 60) = 90/60: the 4s cancel. Then pink △DEF grows from its corner D into gold △ABC with the same angles and every side k times as long, so the two are similar; the class drags B to change k and F to reshape both triangles, and a readout shows the perimeters\' ratio always equal to k. The card names the Perimeter Ratio Theorem.' },
+      { name: 'Areas of similar figures', beats: ['squares-similar', 'area-guess', 'simplest', 'scale-explore', 'area-theorem'],
+        how: 'The diamonds are similar (right angles everywhere, every side pair in the ratio 90/60). The class guesses how many times the softball diamond\'s area the baseball diamond\'s is (held to the end). The simplest case is the diamonds themselves: a square\'s area is side times side, 90 · 90 = 8,100 and 60 · 60 = 3,600 square feet. In the drag, the areas\' ratio is always k², and at k = 2 or 3 gray copies of △DEF tile △ABC: 2 · 2 = 4 or 3 · 3 = 9 of them. The card names the Area Ratio Theorem.' },
+      { name: 'The proofs, for triangles', beats: ['perim-setup', 'perim-times', 'perim-add', 'perim-factor', 'perim-sub', 'area-need', 'area-idea', 'area-divide', 'area-cancel', 'area-swap', 'area-sq', 'confess'],
+        how: 'Perimeter: △ABC ∼ △DEF, so AB/DE = BC/EF = CA/FD = r; multiplying gives AB = r · DE, BC = r · EF, CA = r · FD; substituting into ρ△ABC = AB + BC + CA and factoring out r gives ρ△ABC = r(DE + EF + FD) = r · ρ△DEF, so ρ△ABC/ρ△DEF = r. Area: an area is ½ · base · altitude; the bases have ratio r, and the class predicts the altitudes CG and FH have it too (the Corresponding Altitudes Theorem). Writing α△ABC = ½ · AB · CG and α△DEF = ½ · DE · FH and dividing, the ½s cancel: α△ABC/α△DEF = (AB/DE) · (CG/FH) = (AB/DE) · (AB/DE) = (AB/DE)² = r². The confession: both proofs cover triangles only; the theorems hold for all similar polygons, but that proof is longer.' },
+      { name: 'Using the theorems: the trapezoid', beats: ['trap', 'trap-perim', 'your-turn', 'your-turn-why', 'your-turn-up'],
+        how: 'A trapezoid has perimeter 46 and area 108; a similar one has sides 2.5 times as long. Its perimeter is 2.5 · 46 = 115; its area (your turn) is 2.5² · 108 = 6.25 · 108 = 675. A gray copy of the small trapezoid is stretched 2.5 times across (both bases grow 2.5 times, so by the Trapezoid Area Theorem, ½ · h(a + b), the area is 270, the tempting wrong answer) and then 2.5 times up onto the big one (the height grows 2.5 times, area 675): the area takes the ratio twice.' },
+      { name: 'Similar figures on the sides of a right triangle', beats: ['pythagoras-squares', 'pythagoras-guess', 'pythagoras-why'],
+        how: 'Squares on the sides of a 3-4-5 right triangle have areas 9, 16 and 25, and 9 + 16 = 25 (the Pythagorean Theorem). They turn into equilateral triangles, and the class predicts whether the two smaller areas still add up to the biggest: they do, because by the Area Ratio Theorem each is 3², 4² or 5² times the equilateral triangle on a side of 1. The triangles then turn into similar heads, a stand-in for the famous pictures of Pythagoras\'s head; a readout of "α on 3 + α on 4" and "α on 5" stays equal throughout.' },
+      { name: 'Back to the diamonds', beats: ['resolve', 'resolve-square'],
+        how: 'The areas are 90² = 8,100 and 60² = 3,600 square feet, and 8,100/3,600 = 90²/60² = (90/60)² = 1.5² = 2.25. The saved guess is judged.' },
+    ],
+    examples: [
+      { name: 'The ball diamonds (hook and resolve)', beats: ['diamonds', 'run', 'ratio-sides', 'squares-similar', 'area-guess', 'resolve', 'resolve-square'],
+        onScreen: 'Two squares turned 45°: a baseball diamond with 90 ft sides and a softball diamond with 60 ft sides, with their bases.',
+        predict: 'How many times the softball diamond\'s area the baseball diamond\'s is: 1.5, 2.25 or 3 times (held to the end).',
+        reveal: 'Runs 360 and 240 ft (ratio 1.5); areas 8,100 and 3,600 sq ft (ratio 2.25 = 1.5²).' },
+      { name: 'Growing a triangle k times', beats: ['scale-setup', 'scale-explore', 'perimeter-theorem', 'area-theorem'],
+        onScreen: '△DEF with D at the origin and E 2 units along; △ABC has A = D, B = (2k, 0) and C = k · F, for k from 1 to 3 in steps of 0.25.',
+        predict: 'Explore: drag B to k = 2 or 3, then to one more k, and drag F to reshape.',
+        reveal: 'The perimeters\' ratio always equals k and the areas\' ratio k² (2.25 at k = 1.5, 4 at k = 2, 9 at k = 3).' },
+      { name: 'The proof triangles', beats: ['perim-setup', 'perim-times', 'perim-add', 'perim-factor', 'perim-sub', 'area-need', 'area-idea', 'area-divide', 'area-cancel', 'area-swap', 'area-sq'],
+        onScreen: '△ABC ∼ △DEF with r = 1.6 (DE ≈ 3.39, EF = 3, FD ≈ 3.68; AB ≈ 5.43, BC = 4.8, CA ≈ 5.89), the altitudes CG ≈ 4.51 and FH ≈ 2.82.',
+        predict: 'How the altitudes CG and FH compare: in ratio r, equal, or in ratio r².',
+        reveal: 'CG/FH = r, so the areas (about 12.24 and 4.78) have ratio r² = 2.56.' },
+      { name: 'The trapezoid (your turn)', beats: ['trap', 'trap-perim', 'your-turn', 'your-turn-why', 'your-turn-up'],
+        onScreen: 'An isosceles trapezoid with perimeter 46 and area 108 (drawn with height 9, legs 11, bases about 5.68 and 18.32), and a similar one 2.5 times as large.',
+        predict: 'The big one\'s area: 270, 675 or 115 (a red cross marks a wrong pick).',
+        reveal: 'Perimeter 2.5 · 46 = 115; area 2.5² · 108 = 675. Stretching across gives 270, stretching up as well gives 675.' },
+      { name: 'Shapes on a 3-4-5 right triangle', beats: ['pythagoras-squares', 'pythagoras-guess', 'pythagoras-why'],
+        onScreen: 'Squares on the sides 3, 4 and 5, then equilateral triangles, then similar heads (our stand-in for the famous pictures of Pythagoras\'s head).',
+        predict: 'Do the two smaller areas add up to the biggest: yes, no, or only for squares.',
+        reveal: 'Yes: 9 + 16 = 25 for the squares, about 3.9 + 6.9 = 10.8 for the triangles, about 14.2 + 25.2 = 39.4 for the heads.' },
+    ],
+    mistakes: [
+      { wrong: 'Scaling an area by the sides\' ratio instead of its square (270 for the trapezoid; 1.5 times for the diamonds).',
+        say: 'An area stretches in two directions, across and up, and each stretch multiplies it by the ratio. Show the trapezoid stretched across (270), then up (675).' },
+      { wrong: 'Adding instead of multiplying (3 times for the diamonds, as 1.5 + 1.5).',
+        say: 'The ratio is used twice as a factor: 1.5 · 1.5 = 2.25. Check with the areas themselves: 8,100 ÷ 3,600 = 2.25.' },
+      { wrong: 'Going backward from areas: thinking an area twice as big means sides twice as long.',
+        say: 'Doubling the sides makes the area 4 times as big. To find the sides\' ratio from an area ratio, take the square root: √2 for 2.' },
+      { wrong: 'Using the theorems for figures that are not similar.',
+        say: 'Two rectangles with equal perimeters need not have equal areas: a 1-by-5 and a 3-by-3 rectangle both have perimeter 12, but areas 5 and 9. The theorems need similar figures.' },
+    ],
+    screens: {
+      'diamonds': 'A large gold diamond (a square turned 45°, "baseball" in gray at its center, "90 ft" on a side) and a smaller pink one ("softball", "60 ft") draw on beside each other (stacked on a phone), with gray bases and home plates.',
+      'run': 'A white runner circles each diamond just inside it, leaving a violet trail; "360 ft" and "240 ft" write in violet inside the diamonds.',
+      'ratio-sides': 'Beside the diamonds (above on a phone): 360/240 = (4 · 90)/(4 · 60); the 4s fade and the line becomes 360/240 = 90/60; the side labels pulse.',
+      'squares-similar': 'The trails, run labels, bases and home plates fade; small right-angle marks appear at all eight corners; both outlines flash.',
+      'area-guess': 'The marks go, the bases and home plates return, and both diamonds fill faint teal; 90/60 = 1.5 writes (1.5 in lavender). Three boxes: 1.5 times, 2.25 times, 3 times. After the tap the pick stays yellow; nothing is revealed.',
+      'simplest': 'The boxes go; 90 · 90 = 8,100 writes and 8,100 sq ft appears inside the baseball diamond, then 60 · 60 = 3,600 and 3,600 sq ft inside the softball diamond.',
+      'scale-setup': 'The screen clears; pink △DEF (D at the lower left, E to the right, F above) draws on; gold △ABC grows from the shared corner A, D until k = 1.5; a readout shows k = 1.5.',
+      'scale-explore': 'The readout adds ρ△ABC/ρ△DEF and α△ABC/α△DEF; white drag dots at B and F; a gray checklist (k = 2 or 3, one more k, reshape) fills in. When it is full the caption counts the copies: 2 · 2 = 4 at k = 2, 3 · 3 = 9 at k = 3. At whole k, gray copies of △DEF tile △ABC.',
+      'perimeter-theorem': 'The dots and checklist go; the k and perimeter rows flash; the card "Perimeter Ratio Theorem" appears.',
+      'perim-setup': 'The screen clears; gold △ABC and pink △DEF (one above the other on a phone); beside them △ABC ∼ △DEF and AB/DE = BC/EF = CA/FD = r; matching sides flash in pairs.',
+      'perim-times': 'The ∼ line goes; AB/DE = r morphs into AB = r · DE as DE crosses the equals sign; BC = r · EF and CA = r · FD write below.',
+      'perim-add': 'The ratio line goes; ρ△ABC = AB + BC + CA writes; △ABC flashes; AB, BC and CA fade as the three products fly in from the lines above (on a phone the long line takes two rows).',
+      'perim-factor': 'The three product lines go; the line becomes ρ△ABC = r(DE + EF + FD): one r moves out front, the others fade.',
+      'perim-sub': 'A gray note DE + EF + FD = ρ△DEF; △DEF flashes; the bracket fades and ρ△DEF flies in from the note; ρ△ABC/ρ△DEF = r writes.',
+      'area-theorem': 'The lines go; both triangles fill teal; a small readout recalls the last k from the drag and its area ratio k²; the card "Area Ratio Theorem" appears.',
+      'area-need': 'The card goes; a gray line α△ABC/α△DEF = ?; the bases AB and DE glow; the altitudes CG and FH draw dashed with right-angle marks and the feet G and H.',
+      'area-idea': 'The altitudes flash. Three boxes: Ratio r, They\'re equal, Ratio r². After the tap CG/FH = AB/DE writes.',
+      'area-divide': 'The boxes and the gray line go; α△ABC = ½ · AB · CG and α△DEF = ½ · DE · FH write, then merge into one line, α△ABC/α△DEF = (½ · AB · CG)/(½ · DE · FH).',
+      'area-cancel': 'The ½s fade as the line becomes α△ABC/α△DEF = (AB/DE) · (CG/FH).',
+      'area-swap': 'The altitudes flash; CG/FH fades and AB/DE flies in from the line CG/FH = AB/DE.',
+      'area-sq': 'That line goes; the product becomes (AB/DE)²; = r² writes; both triangles flash.',
+      'confess': 'The screen clears; a small pink pentagon and a larger gold one (filled faint teal) with a large gray question mark between them.',
+      'trap': 'The screen clears; a small pink trapezoid with ρ = 46 (violet) and α = 108 (teal) above it (at its right on a phone); a gold trapezoid 2.5 times as large with ρ = ? and α = ? inside, and "sides × 2.5" under it (2.5 in lavender).',
+      'trap-perim': 'ρ = 2.5 · 46 = 115 writes beside the figure (above on a phone); the big one\'s ρ = ? becomes ρ = 115.',
+      'your-turn': 'Three boxes: 270, 675, 115 (a red cross marks a wrong pick). After the tap α = 2.5² · 108 = 675 writes and the big one\'s α = ? becomes α = 675.',
+      'your-turn-why': 'The boxes and lines go; a gray copy of the small trapezoid slides to the big one\'s lower left corner and stretches 2.5 times across; its teal area label climbs from 108 to 270; under it, "sides × 2.5" gives way to "across × 2.5".',
+      'your-turn-up': 'The copy stretches 2.5 times up until it covers the big trapezoid; its area climbs from 270 to 675; the label under it becomes "across × 2.5, up × 2.5".',
+      'pythagoras-squares': 'The screen clears; a white right triangle with sides 3, 4 and 5 (a right-angle mark); squares draw on outside its sides, filled faint teal, with their areas 9, 16 and 25 in teal.',
+      'pythagoras-guess': 'The areas fade and the squares turn into equilateral triangles. Three boxes: Yes, No, Only squares do that. After the tap each triangle shows its area in teal.',
+      'pythagoras-why': 'The view widens; a readout of α on 3 + α on 4 and α on 5; the triangles turn into three similar bearded heads in profile, each standing on its side, the two rows always equal.',
+      'resolve': 'The screen clears; the filled diamonds return with 8,100 sq ft and 3,600 sq ft inside; 90² = 8,100 and 60² = 3,600 write, then 8,100/3,600, which becomes 90²/60² as the squares fly in.',
+      'resolve-square': 'The two lines go; 90²/60² becomes (90/60)², then the line grows to (90/60)² = 1.5² = 2.25; the three boxes return with the saved guess in yellow and 2.25 times framed blue.',
+      'takeaway': 'Two numbered lines: similar polygons with sides in ratio r have perimeters in ratio r; their areas are in ratio r².',
+      'teaser': 'A right triangle; the dashed altitude from the right angle to the hypotenuse, with its right-angle mark; the two smaller triangles fill faintly.',
+    },
+    background: [
+      'Shrinking works the same way: the trapezoid at one fifth the size has perimeter 46 ÷ 5 = 9.2 and area 108 ÷ 25 = 4.32.',
+      'A problem to try, going backward: similar rectangles LING and HURD, with LING\'s area twice HURD\'s. The sides\' ratio squared is 2, so LING\'s sides are √2 (about 1.41) times HURD\'s, not 2 times; if LING\'s perimeter is 6, HURD\'s is 6 ÷ √2 = 3√2, about 4.24.',
+      'The proof for polygons: draw the diagonals from one corner to cut two similar polygons into matching similar triangles. Each pair of triangles has sides in ratio r, so areas in ratio r², and so do their sums. The perimeters need no cutting: every side is r times its match, so their sums are too.',
+      'Volumes of similar solids go with r³: a statue twice as tall weighs 8 times as much, which is why a giant cannot simply be a scaled-up person.',
+      'The next chapter opens with the altitude to the hypotenuse of a right triangle: the two triangles it makes are similar to the whole triangle and to each other.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

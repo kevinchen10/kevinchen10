@@ -1,0 +1,1554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/jKn48BKhOsvs/UutqbllPTa+7GO24JB4GfJ3coGUQ4=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-hi35TSSvoTG2/6V3L1ur6OmwPYAjVK8x5RHsKeIOvlA=' 'sha256-kbY0LnhtHbbNpzoOEZPxl0lG0KB23MBZ4OoY4LXWDps=' 'sha256-lALx8tBgBNkkq7JBpnf4RHYque1rE/Cfed1++JKJcm0=' 'sha256-fjYi2wSDbTX8CH5K27BorOjhXt9YTp6BkbmvhdRsips=' 'sha256-zvxbboyee5hYmm2muRPLQ2sLB9XMsTm4bR1ibY3T9NE='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: Line Segments</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"There is no geometrician that does not believe space divisible ad infinitum.","who":"Blaise Pascal (1623–1662)","source":"“Of the Geometrical Spirit” (De l'esprit géométrique), c. 1658 (trans. O. W. Wight; Pascal, Minor Works, Harvard Classics vol. 48, 1910)","attributed":false,"ask":"Pascal says every geometer believes space can be divided forever. How many midpoints does a segment have, and can you keep halving?","answer":"Exactly one (the Midpoint Postulate). Each half is a segment with its own midpoint, so the halving never has to stop."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script>/* src/net.js */
+// The net of the hook: rows of straight pieces that zigzag where the picture is dark, so the subject shows in the
+// changing spacing. The subject is the desert bird, drawn as a handful of fat capsules in a 10 x 9.4 box, y up.
+// Every row is a list of points; the piece between two neighbors is one straight segment. rows(...) returns them top row first.
+(function (root) {
+  // [from, to, radius]: a body, a neck, a head, a beak, a crest, a tail, two legs with feet
+  const CAPS = [
+    [[3.6, 4.4], [5.9, 4.5], 1.5],
+    [[6.1, 5.3], [7.4, 6.6], 0.75],
+    [[7.7, 7.0], [7.7, 7.0], 0.95],
+    [[8.5, 7.0], [9.8, 6.6], 0.2],
+    [[7.3, 7.8], [6.7, 8.8], 0.2],
+    [[2.9, 5.0], [0.3, 6.9], 0.5],
+    [[4.6, 3.0], [4.2, 0.9], 0.17],
+    [[5.4, 3.0], [5.9, 0.9], 0.17],
+    [[3.8, 0.9], [4.7, 0.9], 0.14],
+    [[5.6, 0.9], [6.5, 0.9], 0.14],
+  ];
+  const near = (p, a, b) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy;
+    const t = L2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2)) : 0;
+    return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+  };
+  // signed distance to the bird: negative inside
+  const sdf = (x, y) => Math.min(...CAPS.map(([a, b, r]) => near([x, y], a, b) - r));
+  // 1 inside the bird, 0 outside, a soft edge between
+  const ink = (x, y) => { const t = Math.max(0, Math.min(1, (0.22 - sdf(x, y)) / 0.44)); return t * t * (3 - 2 * t); };
+
+  // o: rows (36), top, bottom (y of the first and last row), x0, x1 (the row's ends), tooth (0.25: x step of the zigzag), amp (0.55: zigzag height as a share of the gap)
+  function rows(o = {}) {
+    const n = o.rows ?? 36, top = o.top ?? 9.4, bottom = o.bottom ?? 0.1, x0 = o.x0 ?? -0.6, x1 = o.x1 ?? 10.6, tooth = o.tooth ?? 0.25;
+    const gap = (top - bottom) / (n - 1), amp = (o.amp ?? 0.55) * gap;
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const y = top - i * gap;
+      const xs = [];
+      for (let x = x0; x < x1 - 1e-9; x += tooth) xs.push(Math.round(x * 1e6) / 1e6);
+      xs.push(x1);
+      const raw = xs.map((x, k) => [x, y + (k % 2 ? 1 : -1) * amp * ink(x, y), ink(x, y)]);
+      // outside the bird the row is one straight run: drop a vertex whose neighbors and itself carry no ink
+      const keep = raw.filter((p, k) => k === 0 || k === raw.length - 1 || p[2] > 0.005 || raw[k - 1][2] > 0.005 || raw[k + 1][2] > 0.005);
+      out.push(keep.map((p) => [p[0], p[1]]));
+    }
+    return out;
+  }
+  const midpoint = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  // every straight piece of a row set, as [p, q], row by row from the top, left to right
+  const pieces = (rs) => rs.flatMap((r) => r.slice(1).map((q, k) => [r[k], q]));
+  const api = { rows, pieces, midpoint, ink, sdf, CAPS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.NET = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* src/lesson.js */
+// "Line Segments": the opening quote, then 36 beats. Every beat carries its own guide {learn, teach, ask, answer};
+// the teacher's guide is built from them. S holds what later beats reuse; the first real beat (net) resets it, so
+// replaying the beats up to any step always rebuilds the same picture.
+// Written for a first-time learner: every object is drawn before it is named or asked about, each name (endpoint,
+// segment, length, equal segments, midpoint, bisect, trisect) gets its own beat, the proof is walked one step per beat,
+// and a takeaway beat lists what to keep before the teaser. The three symbols are guessed (the JO cards) right after the
+// line with arrowheads is drawn and before any is explained; notation and length then confirm them on A and B.
+// The net of the hook is our own bird; the caption names the famous computer net of Marilyn Monroe it stands in for.
+// Colors: coordinates teal, the parts (halves, thirds) gold, the whole segment's length pink, bisectors periwinkle,
+// the net white; the learner's guess is yellow and the truth blue; green and red only mean right and wrong.
+// The captions use the same colors (tints(), called by every beat): a quantity drawn in color is that color in the words while
+// its picture is up, never more than three tinted names in one caption.
+// Before the Midpoint Theorem the learner drags C and watches each gold part stay half the pink whole; before step 3 the
+// lesson asks which earlier result ties the parts to the whole. One line turns all the way around M to show that every
+// line through it bisects. Each rewritten equation of the proof moves its symbols (TransformMatchingTex): AB flies down from
+// step 2 to take the place of BC, the two AB's become 2 AB, the 2 moves under the 1 as the sides are halved, and BC flies
+// down from step 2 to take the place of AB.
+(function (root) {
+  const { Dot, Label, Text, Poly, Line, Create, Write, FadeIn, FadeOut, Transform, LaggedStart, AnimGroup, Indicate, Anim, TransformMatchingTex } = E;
+  const K = { text: '#ffffff', muted: '#888888', coord: '#5cd0b3', part: '#f0ac5f', whole: '#ee8fc6', bis: '#8c93f5', guess: '#ffff00', truth: '#58c4dd' };
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; S.dyn = []; };
+  const dyn = (...ms) => { S.dyn.push(...ms.flat(Infinity).filter(Boolean)); return ms[0]; };
+  const tc = (color, s) => `\\textcolor{${color}}{${s}}`;
+  const co = (s) => tc(K.coord, s);    // a coordinate
+  const gd = (s) => tc(K.part, s);     // a part: half or third
+  const pk = (s) => tc(K.whole, s);    // the whole segment's length
+  const T = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: 16, color: K.text, z: 30 }, o));
+  const M = (tex, at, o = {}) => new Label(tex, Object.assign({ space: 'hud', at, size: 20, z: 30 }, o));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const hasKid = (m) => m && m.scene;
+  const merge = (...is) => E.mergeInsets(...is.map((x) => x || {}));
+  const dot = (p, r = 6, color = K.text, z = 15) => new Dot(p, { r, style: { fill: color, stroke: 'none' }, z });
+  const live = (...ms) => ms.flat(Infinity).filter(hasKid);
+
+  // ---------------------------------------------------------------- caption tints
+  // Each list is a quantity the figure draws in color; tints(ctx, ...lists) turns exactly those on for this beat and the rest
+  // off, so a caption is tinted only while its picture is up. Every beat after the quote calls it, so replays always agree.
+  const TT = {
+    len: [['AB', K.whole, 'tex']],
+    mid: [['AM', K.part, 'tex'], ['MB', K.part, 'tex']],
+    amyC: [['7', K.coord], ['15', K.coord]],
+    AY: [['AY', K.whole, 'tex']],
+    bis: [['bisector', K.bis, 'text']],
+    halv: [['9', K.coord], ['8', K.coord], ['7.5', K.coord]],
+    IA: [['IA', K.whole, 'tex']],
+    parts: [['AB', K.part, 'tex'], ['BC', K.part, 'tex']],
+    whole: [['AC', K.whole, 'tex']],
+    lisaC: [['30', K.coord], ['6', K.coord]],
+    LA: [['LA', K.whole, 'tex']],
+  };
+  const ALLT = Object.values(TT).flat();
+  function tints(ctx, ...lists) {
+    const on = lists.flat(), keep = new Set(on.map(([p]) => p));
+    ctx.tint([...ALLT.filter(([p]) => !keep.has(p)).map(([p]) => [p, null]), ...on]);
+  }
+  // a copy of a label, put on the stage over it: the copy is what a TransformMatchingTex carries away, so the original stays
+  function ghost(ctx, lab) {
+    const g = new Label(lab.content, { space: lab.space, at: lab.at, dx: lab.dx, dy: lab.dy, align: lab.align, valign: lab.valign, size: lab.size, color: lab.color, z: lab.z });
+    ctx.scene.add(g);
+    return g;
+  }
+  // an unseen copy of one fragment of a table cell, laid exactly over it (after the cell's `prefix`): the glyphs a
+  // TransformMatchingTex should take from that fragment, and from no other place in the row, fly in from here
+  function overlay(ctx, cell, prefix, frag) {
+    const w = W.measure(prefix, { tex: true, size: cell.size * ctx.uiScale }).w;
+    const o = new Label(frag, { space: 'hud', at: [cell.at[0] + w, cell.at[1]], align: 'left', valign: 'top', size: cell.size, color: cell.color, z: cell.z });
+    o.style.opacity = 0;
+    ctx.scene.add(o);
+    return o;
+  }
+  // the label of one cell of a statements-and-reasons table ('n' its number, 's' the statement, 'r' the reason)
+  const cellOf = (tbl, id, part) => tbl.mobs.find((m) => m.attrs && m.attrs['data-row'] === id && m.attrs['data-cell'] === part);
+  // the length or name written over a number-line bar (the label the bar made right after itself)
+  const barLab = (nl, bar) => nl.mobs[nl.mobs.indexOf(bar) + 1];
+
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    S.dyn = []; S.opts = null;
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+  }
+  // a HUD row's tex, shrunk until it fits the width
+  function fitTex(tex, ctx, size, maxW) {
+    let px = size;
+    while (px > 11 && W.measure(tex, { tex: true, size: px * ctx.uiScale }).w > maxW) px -= 1;
+    return px;
+  }
+  const stageW = (ctx) => ctx.size.w - ctx.insets.left - ctx.insets.right - 16;
+  const centerX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
+  function line(ctx, tex, y, size = 20, o = {}) {
+    const px = fitTex(tex, ctx, ctx.narrow ? Math.min(size, 17) : size, o.maxW || stageW(ctx));
+    return M(tex, [o.x ?? centerX(ctx), y], Object.assign({ size: px }, o));
+  }
+
+  // The camera region for a picture whose extent is x0..x1, y0..y1 in world units plus `topPx`/`botPx` screen pixels of labels,
+  // so the labels always have room whatever the zoom. `ins` are extra insets (an options band, rows of text).
+  function fitBox(ctx, o) {
+    const i = ctx.insets, ui = ctx.uiScale, pad = ctx.narrow ? 10 : 20, ex = o.ins || {};
+    const bw = ctx.size.w - i.left - i.right - 2 * pad - (ex.left || 0) - (ex.right || 0);
+    const bh = ctx.size.h - i.top - i.bottom - 2 * pad - (ex.top || 0) - (ex.bottom || 0);
+    const tp = (o.topPx || 0) * ui, bp = (o.botPx || 0) * ui;
+    const s = Math.max(4, Math.min(bw / (o.x1 - o.x0), (bh - tp - bp) / Math.max(1e-6, o.y1 - o.y0)));
+    return [o.x0, o.y0 - bp / s, o.x1, o.y1 + tp / s];
+  }
+  const camOpts = (ctx, o, extra) => Object.assign({ insets: o.ins, pad: ctx.narrow ? 10 : 20 }, extra);
+  const camNow = (ctx, o) => ctx.frameNow(fitBox(ctx, o), camOpts(ctx, o));
+  const cam = (ctx, o, extra) => ctx.frame(fitBox(ctx, o), camOpts(ctx, o, extra));
+  // the world box the camera shows right now, minus a margin in px (what a line through a point is clipped to)
+  function visible(ctx, margin = 10, extra = {}) {
+    const i = merge(ctx.scene.baseInsets, extra), c = ctx.scene.cam;
+    const a = c.toWorld([i.left + margin, i.top + margin]), b = c.toWorld([ctx.size.w - i.right - margin, ctx.size.h - i.bottom - margin]);
+    return [a[0], b[1], b[0], a[1]];
+  }
+  const viaPts = (p, deg, box) => { const t = deg * Math.PI / 180; return G.clipLine(p, [p[0] + Math.cos(t), p[1] + Math.sin(t)], box); };
+  const lineVia = (p, deg, box, o = {}) => { const [a, b] = viaPts(p, deg, box); return Line(a, b, Object.assign({ stroke: K.bis, width: 2, z: 6 }, o)); };
+  // a tick mark across the middle of the segment pq (world units; h is half its length)
+  const tick = (p, q, h = 0.17, o = {}) => {
+    const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+    return Line([m[0] - nx * h, m[1] - ny * h], [m[0] + nx * h, m[1] + ny * h], Object.assign({ stroke: K.text, width: 2.5, z: 9 }, o));
+  };
+  // a curly brace in HUD pixels from x - w/2 to x + w/2 at height y: tips down and cusp up, or (flip) tips up and cusp down
+  function braceHud(x, y, w, color, minHalf = 0, flip = false) {
+    const r = 5, h = 8, n = 6, pts = [], lerp = (a, b, t) => a + (b - a) * t;
+    const arc = (cx, cy, a0, a1) => { for (let i = 0; i <= n; i++) { const a = lerp(a0, a1, i / n); pts.push([cx + r * Math.cos(a), cy - r * Math.sin(a)]); } };
+    const half = Math.max(w / 2, 2 * r + 2, minHalf);
+    pts.push([0, 0]);
+    arc(r, h - r, Math.PI, Math.PI / 2);
+    arc(half - r, h + r, -Math.PI / 2, 0);
+    pts.push([half, h + r]);
+    const left = pts.slice(1).map((p) => [2 * half - p[0], p[1]]).reverse();
+    const all = [...pts, ...left.slice(1), [2 * half, 0]];
+    return Poly(all.map((p) => [x - half + p[0], flip ? y + p[1] : y - p[1]]), { space: 'hud', stroke: color, width: 2, z: 30 });
+  }
+
+  // ---------------------------------------------------------------- the net
+  const NETBOX = [-0.8, -0.3, 11, 9.8];
+  const NETROWS = () => (S.netRows = S.netRows || NET.rows({ tooth: 0.3 }));
+  const CREDIT = 'Our bird stands in for a famous net portrait of Marilyn Monroe by the Computer Technique Group of Japan.';
+  const creditSize = (ctx) => (ctx.narrow ? 12 : 13);
+  const creditH = (ctx) => W.measure(CREDIT, { size: creditSize(ctx) * ctx.uiScale, width: stageW(ctx) }).h;
+  // the camera of the hook: the net, with room under it for the gray credit
+  const netCam = (ctx) => ctx.frameNow(NETBOX, { insets: { bottom: Math.ceil(creditH(ctx) + 10 * ctx.uiScale) }, pad: ctx.narrow ? 10 : 16 });
+  const netStrokes = (ctx, bent = true) => NETROWS().map((pts) => Poly(bent ? pts : [pts[0], pts[pts.length - 1]], { stroke: K.text, width: ctx.narrow ? 1 : 1.2, z: 3, join: 'miter', cap: 'butt' }));
+
+  // ---------------------------------------------------------------- the number lines
+  const AMY = { A: 7, Y: 15, M: 11 };
+  const amyLine = (ctx, id) => NL.line(ctx.scene, { at: 0, unit: 1, span: [0, 20], ticks: { every: 1, label: [0, 5, 10, 20] }, id });
+  const amySpec = (o = {}) => Object.assign({ x0: -1, x1: 21, y0: 0, y1: 0, topPx: 70, botPx: 74 }, o);
+  const amyZoom = (o = {}) => Object.assign({ x0: 4.6, x1: 17.4, y0: 0, y1: 0, topPx: 118, botPx: 118 }, o);
+  const tag = (ctx, at, tex, color, dy, o = {}) => new Label(tex, Object.assign({ at, dy: dy * ctx.uiScale, size: ctx.narrow ? 16 : 18, color, z: 25 }, o));
+  const bigName = (ctx, at, n, dy = -22) => tag(ctx, at, `\\mathit{${n}}`, K.text, dy, { size: ctx.narrow ? 20 : 24 });
+
+  // ================================================================== net
+  beat('net', {
+    learn: 'A 1960s computer drew a famous portrait, named below, as a net of straight strokes. Ours is a bird. What is one stroke, exactly?',
+    teach: 'Our bird stands in for a famous net.',
+    ask: 'What is the whole picture made of?',
+    answer: 'Only straight strokes, each with two ends: line segments, as this lesson will call them.',
+  }, async (ctx) => {
+    reset();
+    tints(ctx);
+    ctx.say();
+    // a gray credit under the picture names the original it stands in for (teaching mode shows no subtitle); the caption
+    // points to it and asks the hook's question instead of repeating it
+    const ui = ctx.uiScale, ch = creditH(ctx);
+    netCam(ctx);
+    S.credit = dyn(Text(CREDIT, { space: 'hud', at: [centerX(ctx), ctx.size.h - ctx.insets.bottom - 6 * ui - ch / 2], size: creditSize(ctx), width: stageW(ctx), color: K.muted, z: 30 }));
+    const flat = netStrokes(ctx, false);
+    // rows of plain strokes first, then each row bends where the picture is dark
+    flat.forEach((m, k) => { m.pts = NETROWS()[k].map((p) => [p[0], NETROWS()[k][0][1]]); });
+    await ctx.play(LaggedStart(flat.map((m) => Create(m, { runTime: 0.9 })), { lagRatio: 0.05 }));
+    await ctx.wait(0.3);
+    S.net = flat;
+    await ctx.play(LaggedStart(flat.map((m, k) => Transform(m, { pts: NETROWS()[k] }, { runTime: 1.2 })), { lagRatio: 0.05 }));
+    await ctx.play(FadeIn(S.credit, { runTime: 0.8 }));
+  });
+
+  // ================================================================== stroke
+  beat('stroke', {
+    learn: 'One stroke lifts out and grows. It is straight and stops at two ends, points $A$ and $B$: its *endpoints*.',
+    teach: 'One stroke, enlarged: endpoints $A$ and $B$.',
+    ask: 'What are the endpoints of the stroke?',
+    answer: 'The two points where it stops, here A and B.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    const all = NET.pieces(NETROWS());
+    let best = all[0], bd = 1e9;
+    for (const [p, q] of all) { const m = NET.midpoint(p, q), d = Math.hypot(m[0] - 5.2, m[1] - 4.6); if (d < bd) { bd = d; best = [p, q]; } }
+    const A = (S.pA = [1.3, best[0][1]]), B = (S.pB = [9.3, best[0][1]]);
+    S.seg = dyn(Line(best[0], best[1], { stroke: K.text, width: 3, z: 12 }));
+    S.dyn = S.dyn.filter((m) => m !== S.credit);
+    await ctx.play(AnimGroup([Transform(S.net, { opacity: 0.12 }, { runTime: 0.8 }), FadeOut(live(S.credit), { runTime: 0.6 }), Create(S.seg, { runTime: 0.6 })]));
+    await ctx.play(Transform(S.seg, { pts: [A, B], width: 2.5 }, { runTime: 1.6 }));
+    S.dA = dot(A); S.dB = dot(B);
+    S.nA = bigName(ctx, A, 'A'); S.nB = bigName(ctx, B, 'B');
+    dyn(S.dA, S.dB, S.nA, S.nB);
+    await ctx.play(LaggedStart([FadeIn(S.dA, { runTime: 0.5 }), Write(S.nA, { runTime: 0.6 }), FadeIn(S.dB, { runTime: 0.5 }), Write(S.nB, { runTime: 0.6 })], { lagRatio: 0.3 }));
+    await ctx.play(Indicate([S.dA, S.dB], { scale: 1.6, runTime: 0.8 }));
+  });
+
+  // ================================================================== endpoints: the points between, and the name
+  beat('endpoints', {
+    learn: 'Between $A$ and $B$ lie endlessly many points. The two endpoints and all the points between them make a *line segment*.',
+    teach: 'Definition: a line segment.',
+    ask: 'What is a line segment?',
+    answer: 'Two points, its endpoints, and all the points between them.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    const A = S.pA, B = S.pB;
+    const mk = (n, w) => Array.from({ length: n }, (_, k) => dot([A[0] + (B[0] - A[0]) * (k + 0.5) / n, A[1]], w, K.text, 14));
+    S.fill = [];
+    // more and more points between the endpoints, until they merge into the stroke
+    for (const [n, r] of [[3, 4], [9, 3.6], [27, 3.2], [81, 2.8]]) {
+      const ds = mk(n, r);
+      S.fill.push(...ds);
+      await ctx.play(LaggedStart(ds.map((d) => FadeIn(d, { runTime: 0.3 })), { lagRatio: n > 20 ? 0.02 : 0.1 }));
+    }
+    S.segWord = dyn(Text('line segment', { at: [(A[0] + B[0]) / 2, A[1]], dy: 34 * ctx.uiScale, size: ctx.narrow ? 18 : 22, color: K.text, z: 30 }));
+    await ctx.play(Write(S.segWord, { runTime: 0.9 }));
+  });
+
+  // ================================================================== seg-line: the line through A and B runs on
+  beat('seg-line', {
+    learn: 'The *line* through $A$ and $B$ goes on forever both ways, as its arrowheads show. The segment is only the piece from $A$ to $B$.',
+    teach: 'Line $AB$ runs on; segment $AB$ stops.',
+    ask: 'How is segment AB different from line AB?',
+    answer: 'The segment stops at A and B; the line goes on forever both ways. The segment is part of the line.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    const A = S.pA, B = S.pB;
+    S.seg.set({ width: 4 });
+    // the line through A and B runs past both ends, gray, with arrowheads; the segment stays white on top
+    const [p, q] = G.clipLine(A, B, visible(ctx, 6));
+    S.lnEnds = [p, q];
+    S.ln = dyn(Line(p, q, { stroke: K.muted, width: 2, z: 8 }));
+    S.heads = dyn([W.chevron(q, [1, 0], { stroke: K.muted, width: 2, z: 8 }), W.chevron(p, [-1, 0], { stroke: K.muted, width: 2, z: 8 })]);
+    await ctx.play(AnimGroup([FadeOut(live(S.fill), { runTime: 0.8 }), Create(S.ln, { runTime: 1.2 }), FadeIn(S.heads, { runTime: 1 })]));
+    await ctx.play(Indicate(S.heads, { scale: 1.5, runTime: 0.8 }));
+  });
+
+  // ================================================================== symbols (guess)
+  const SYM = [
+    { id: 's1', text: '\\overleftrightarrow{JO}', tex: true },
+    { id: 's2', text: '\\overline{JO}', tex: true },
+    { id: 's3', text: 'JO', tex: true },
+  ];
+  const SYM_KEY = { s1: 'line', s2: 'seg', s3: 'num' };
+  beat('symbols', {
+    learn: 'Two new points, $J$ and $O$. Each card names something made from them. Guess: drag each card onto a line, a segment or a number.',
+    teach: 'Guess: drag each $JO$ card onto a box.',
+    ask: 'What does JO, with no mark over it, stand for?',
+    answer: 'A number: the distance from J to O, which the next steps call the length of segment JO.',
+  }, async (ctx) => {
+    // line and segment AB step aside for the two new points; notation brings them back
+    S.ab = ctx.scene.mobs.filter((m) => m !== S.segWord);
+    await wipe(ctx);
+    tints(ctx);
+    ctx.say();
+    const ui = ctx.uiScale;
+    const w = (S.sorter = W.sorter(ctx.scene, SYM.map((c) => Object.assign({}, c)), [{ id: 'line', text: 'a line' }, { id: 'seg', text: 'a segment' }, { id: 'num', text: 'a number' }], { size: ctx.narrow ? 14 : 16, counter: true }));
+    const band = Math.ceil(w.inset().bottom + 74 * ui);
+    ctx.frameNow([-2.4, -0.8, 2.4, 0.8], { insets: { bottom: band }, pad: 10 });
+    S.J = dot([-1.6, 0]); S.O = dot([1.6, 0]);
+    S.JL = bigName(ctx, [-1.6, 0], 'J'); S.OL = bigName(ctx, [1.6, 0], 'O');
+    dyn(S.J, S.O, S.JL, S.OL);
+    await ctx.play(LaggedStart([FadeIn(S.J, { runTime: 0.5 }), Write(S.JL, { runTime: 0.6 }), FadeIn(S.O, { runTime: 0.5 }), Write(S.OL, { runTime: 0.6 })], { lagRatio: 0.25 }));
+    await ctx.play(w.show());
+    await ctx.ask(w, { default: Object.assign({}, SYM_KEY) });
+    ctx.say('Arrowheads, like the line we drew: a line. A bar that stops: a segment. No mark: the distance from $J$ to $O$, a number.', 'Each card in its box.');
+    await ctx.play(w.reveal(SYM_KEY));
+    // a tiny picture above each bin
+    const svg = ctx.scene.svg.getBoundingClientRect();
+    const rect = (id) => { const r = document.querySelector(`[data-bin="${id}"]`).getBoundingClientRect(); return { x: r.left - svg.left, y: r.top - svg.top, w: r.width, h: r.height }; };
+    const cardTop = ctx.size.h - ctx.insets.bottom - 6 * ui - (w.inset().bottom - 14 * ui);
+    const y = cardTop - 30 * ui;
+    const c = (id) => rect(id).x + rect(id).w / 2;
+    const hw = Math.min(rect('line').w * 0.34, 70 * ui);
+    const arrow = (x, d) => Poly([[x - d * 9 * ui, y - 6 * ui], [x, y], [x - d * 9 * ui, y + 6 * ui]], { space: 'hud', stroke: K.text, width: 2, z: 30 });
+    const pics = [
+      Line([c('line') - hw, y], [c('line') + hw, y], { space: 'hud', stroke: K.text, width: 2, z: 30 }),
+      arrow(c('line') + hw, 1), arrow(c('line') - hw, -1),
+      Line([c('seg') - hw, y], [c('seg') + hw, y], { space: 'hud', stroke: K.text, width: 2, z: 30 }),
+      new Dot([c('seg') - hw, y], { space: 'hud', r: 5, style: { fill: K.text, stroke: 'none' }, z: 31 }),
+      new Dot([c('seg') + hw, y], { space: 'hud', r: 5, style: { fill: K.text, stroke: 'none' }, z: 31 }),
+      ...(ctx.narrow
+        ? [Line([c('num') - hw, y], [c('num') + hw, y], { space: 'hud', stroke: K.whole, width: 2, z: 30 }),
+          ...[-1, 1].map((d) => Line([c('num') + d * hw, y - 6 * ui], [c('num') + d * hw, y + 6 * ui], { space: 'hud', stroke: K.whole, width: 2, z: 30 }))]
+        : [braceHud(c('num'), y + 6 * ui, 2 * hw, K.whole)]),
+      T('distance', [c('num'), y - 22 * ui], { size: ctx.narrow ? 14 : 16, color: K.whole }),
+    ];
+    dyn(pics);
+    await ctx.play(AnimGroup([FadeOut(live(S.J, S.O, S.JL, S.OL), { runTime: 0.6 }), LaggedStart(pics.map((m) => (m instanceof Label ? Write(m, { runTime: 0.6 }) : Create(m, { runTime: 0.7 }))), { lagRatio: 0.12 })]));
+  });
+
+  // ================================================================== notation: a bar for the segment, arrows for the line
+  beat('notation', {
+    learn: 'Back to $A$ and $B$. As the cards showed, a bar, $\\overline{AB}$, names the segment: it stops. Arrows, $\\overleftrightarrow{AB}$, name the line: it runs on.',
+    teach: 'Bar: the segment. Arrows: the line.',
+    ask: 'Why a bar for the segment and arrows for the line?',
+    answer: 'The bar stops at both ends, like the segment; the arrows keep going, like the line.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx);
+    ctx.say();
+    // the figure of A and B comes back as it was, in the hook's camera
+    netCam(ctx);
+    dyn(S.ab);
+    await ctx.play(FadeIn(S.ab, { runTime: 0.8 }));
+    const ui = ctx.uiScale, A = S.pA, B = S.pB, [p, q] = S.lnEnds;
+    S.lnLab = dyn(new Label('\\overleftrightarrow{AB}', { at: ctx.narrow ? [p[0] + 0.9, A[1]] : [q[0] - 1.2, A[1]], dy: (ctx.narrow ? 34 : -40) * ui, size: ctx.narrow ? 20 : 24, color: K.muted, z: 30 }));
+    S.segLab = dyn(new Label('\\overline{AB}', { at: [(A[0] + B[0]) / 2, A[1]], dy: 34 * ui, size: ctx.narrow ? 20 : 24, color: K.text, z: 30 }));
+    S.dyn = S.dyn.filter((m) => m !== S.segWord);
+    await ctx.play(AnimGroup([FadeOut(live(S.segWord), { runTime: 0.5 }), Write(S.segLab, { runTime: 0.8 })]));
+    await ctx.play(Write(S.lnLab, { runTime: 0.8 }));
+  });
+
+  // ================================================================== length: a number, written with no mark
+  beat('length', {
+    learn: 'The segment is the points themselves. Its *length* is one number, the distance from $A$ to $B$: $AB$ with no mark, like the third card.',
+    teach: 'Length $AB$: a number, no mark.',
+    ask: 'What is the difference between segment AB and AB with no mark?',
+    answer: 'The segment (with a bar) is a set of points; AB with no mark is its length, a number: the distance between the endpoints.',
+  }, async (ctx) => {
+    tints(ctx, TT.len);
+    ctx.say();
+    const ui = ctx.uiScale, c = ctx.scene.cam;
+    const a = c.toScreen(S.pA), b = c.toScreen(S.pB);
+    const y = a[1] + 58 * ui;
+    S.lenBrace = dyn(braceHud((a[0] + b[0]) / 2, y, b[0] - a[0], K.whole, 0, true));
+    S.lenLab = dyn(M('\\text{length }AB', [(a[0] + b[0]) / 2, y + 34 * ui], { size: ctx.narrow ? 18 : 22, color: K.whole }));
+    await ctx.play(Create(S.lenBrace, { runTime: 0.9 }));
+    await ctx.play(Write(S.lenLab, { runTime: 0.8 }));
+  });
+
+  // ================================================================== equal segments and tick marks
+  // JO level and OY slanted, sharing the point O: the same length, pointing different ways
+  const EQ = { J: [-3.6, -0.8], O: [0, -0.8], Y: [3.6 * Math.cos(0.7), -0.8 + 3.6 * Math.sin(0.7)] };
+  beat('equal', {
+    learn: '$\\overline{JO}$ and $\\overline{OY}$ point different ways, but $JO = OY$: *equal segments*. Matching tick marks, small dashes across them, show it.',
+    teach: 'Equal segments: matching tick marks.',
+    ask: 'What do matching tick marks on two segments tell you?',
+    answer: 'That the two segments have the same length: they are equal segments, whichever way they point, like JO and OY.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx);
+    ctx.say();
+    ctx.frameNow([-4.2, -1.5, 3.4, 2.1], { pad: ctx.narrow ? 14 : 24 });
+    const pairs = [[EQ.J, EQ.O], [EQ.O, EQ.Y]];
+    const segs = pairs.map(([p, q]) => Line(p, q, { stroke: K.text, width: 2.5, z: 8 }));
+    const ends = [EQ.J, EQ.O, EQ.Y].map((p) => dot(p, 5));
+    const names = [tag(ctx, EQ.J, '\\mathit{J}', K.text, 24), tag(ctx, EQ.O, '\\mathit{O}', K.text, 24), tag(ctx, EQ.Y, '\\mathit{Y}', K.text, -22, { dx: 12 * ctx.uiScale })];
+    const ticks = pairs.map(([p, q]) => tick(p, q));
+    dyn(segs, ends, names, ticks);
+    await ctx.play(LaggedStart([...segs.map((m) => Create(m, { runTime: 0.9 })), FadeIn(ends, { runTime: 0.5 }), Write(names, { runTime: 0.6 })], { lagRatio: 0.4 }));
+    await ctx.play(LaggedStart(ticks.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.5 }));
+    await ctx.play(Indicate(ticks, { scale: 1.8, runTime: 0.8 }));
+  });
+
+  // ================================================================== the midpoint, on a plain segment
+  const MIDSEG = { A: [-4, 0], M: [0, 0], B: [4, 0] };
+  beat('midpoint', {
+    learn: 'A point that cuts a segment into two equal segments is called its *midpoint*. Here $M$ is the midpoint of $\\overline{AB}$: $AM = MB$.',
+    teach: 'The midpoint $M$: $AM = MB$.',
+    ask: 'What does it mean for M to be the midpoint of segment AB?',
+    answer: 'M cuts AB into two equal segments, AM and MB. (A few steps on, the full definition adds that M lies between A and B.)',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, TT.mid);
+    ctx.say();
+    ctx.frameNow([-4.8, -1.2, 4.8, 1.0], { pad: ctx.narrow ? 14 : 24 });
+    const seg = Line(MIDSEG.A, MIDSEG.B, { stroke: K.text, width: 2.5, z: 8 });
+    const ends = [dot(MIDSEG.A), dot(MIDSEG.B)];
+    const names = [bigName(ctx, MIDSEG.A, 'A'), bigName(ctx, MIDSEG.B, 'B')];
+    dyn(seg, ends, names);
+    await ctx.play(AnimGroup([Create(seg, { runTime: 0.8 }), FadeIn(ends, { runTime: 0.5 }), Write(names, { runTime: 0.6 })]));
+    const m = dot(MIDSEG.M, 6.5), mn = bigName(ctx, MIDSEG.M, 'M');
+    const ticks = [tick(MIDSEG.A, MIDSEG.M, 0.17, { z: 11 }), tick(MIDSEG.M, MIDSEG.B, 0.17, { z: 11 })];
+    const eq = tag(ctx, MIDSEG.M, `${gd('AM')}=${gd('MB')}`, K.text, 52, { size: ctx.narrow ? 20 : 24 });
+    const halves = [Line(MIDSEG.A, MIDSEG.M, { stroke: K.part, width: 5, z: 10 }), Line(MIDSEG.M, MIDSEG.B, { stroke: K.part, width: 5, z: 10 })];
+    dyn(m, mn, ticks, eq, halves);
+    await ctx.play(AnimGroup([FadeIn(m, { runTime: 0.5 }), Write(mn, { runTime: 0.6 })]));
+    await ctx.play(LaggedStart([...halves.map((h) => Create(h, { runTime: 0.7 })), ...ticks.map((t) => Create(t, { runTime: 0.4 }))], { lagRatio: 0.3 }));
+    await ctx.play(Write(eq, { runTime: 0.8 }));
+  });
+
+  // ================================================================== amy-line: the segment on a number line
+  beat('amy-line', {
+    learn: 'Now a segment on a number line. $A$ is at 7 and $Y$ at 15, their *coordinates*, as in the Ruler Postulate. The pink bar is $\\overline{AY}$.',
+    teach: 'Segment $AY$: from 7 to 15.',
+    ask: 'What are the coordinates of A and Y?',
+    answer: '7 and 15.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, TT.amyC, TT.AY);
+    ctx.say();
+    camNow(ctx, amySpec());
+    S.nl = amyLine(ctx, 'amy');
+    S.A = S.nl.point('A', { c: AMY.A }, { coord: true });
+    S.Y = S.nl.point('Y', { c: AMY.Y }, { coord: true });
+    S.whole = S.nl.bar(AMY.A, AMY.Y, { color: K.whole, width: 6 });
+    // the numbers 0 and 20 at the ends: they leave when the camera zooms in, where they would sit under the edge buttons
+    S.endNums = S.nl.mobs.filter((m) => m instanceof Label && (m.content === '0' || m.content === '20'));
+    await ctx.play(S.nl.show());
+    await ctx.play(LaggedStart([S.A.show(), S.Y.show()], { lagRatio: 0.3 }));
+    await ctx.play(S.whole.grow());
+  });
+
+  // ================================================================== amy (guess)
+  beat('amy', {
+    learn: 'Where is the midpoint $M$ of $\\overline{AY}$? Tap the number line there, or slide the gray marker along it.',
+    teach: 'Slide the gray marker to where $M$ goes.',
+    ask: 'Find AY, AM and the coordinate of M.',
+    answer: 'AY = 8, AM = 4, and M is at 11.',
+  }, async (ctx) => {
+    tints(ctx, TT.AY, TT.amyC);
+    ctx.say();
+    const w = (S.marker = S.nl.marker({ id: 'm', range: [0, 20], snap: 1, start: 10, label: 'Your guess for M: slide along the line' }));
+    const g = await ctx.ask(w, { default: 11 });
+    ctx.say(g === 11 ? '$M$ is at 11. $AY = 15 - 7 = 8$, so each half is 4, and $7 + 4 = 11$.'
+      : g === 4 ? '4 is the length of each half, not where $M$ sits. Count 4 from $A$ at 7: $M$ is at 11.'
+        : `$M$ is at 11. $AY = 15 - 7 = 8$, so each half is 4, and $7 + 4 = 11$. You tapped ${NL.fmt(g)}.`, '$A$, $M$ and $Y$.');
+    const before = new Set(S.nl.mobs);
+    await ctx.play(w.reveal(11, { label: '\\mathit{M}=11' }));
+    S.truth = S.nl.mobs.filter((m) => !before.has(m)).slice(0, 2);
+    S.guessMobs = w.mobs.concat(S.nl.mobs.filter((m) => !before.has(m)).slice(2));
+    // on a phone the halves are short, so they read just 4 and 4 (the names would run into each other)
+    S.halves = [S.nl.bar(AMY.A, AMY.M, { color: K.part, width: 6, lift: 62, label: ctx.narrow ? '4' : '\\mathit{AM}=4' }), S.nl.bar(AMY.M, AMY.Y, { color: K.part, width: 6, lift: 62, label: ctx.narrow ? '4' : '\\mathit{MY}=4' })];
+    S.brace = S.nl.brace(AMY.A, AMY.Y, { side: 'below', color: K.whole, gap: 66, label: '\\mathit{AY}=8' });
+    // frame the zoom so the learner's yellow guess stays on screen next to the truth
+    const zx0 = Math.min(4.6, g - 1.2), zx1 = Math.max(17.4, g + 1.2);
+    await ctx.play(AnimGroup([cam(ctx, amyZoom({ x0: zx0, x1: zx1 }), { runTime: 1.4 }), FadeOut(live(S.endNums), { runTime: 0.6 })]));
+    await ctx.play(LaggedStart([S.halves[0].grow(), S.halves[1].grow()], { lagRatio: 0.4 }));
+    await ctx.play(S.brace.show());
+  });
+
+  // ================================================================== bisect: one line through M, and the words
+  const FAN = [68, 80, 92, 104, 116, 128, 140, 152, 56, 44, 32, 20];
+  const bisAt = (ctx) => (ctx.narrow ? [centerX(ctx), ctx.insets.top + 14 * ctx.uiScale] : [ctx.insets.left + 90 * ctx.uiScale, ctx.insets.top + 120 * ctx.uiScale]);
+  beat('bisect', {
+    learn: 'This line crosses $\\overline{AY}$ at its midpoint $M$, cutting it into two equal parts. To *bisect* means just that; the line is a *bisector*.',
+    teach: 'A line through $M$ bisects $\\overline{AY}$.',
+    ask: 'Why does this line bisect AY?',
+    answer: 'It crosses AY at its midpoint M, so the two parts, AM and MY, are equal.',
+  }, async (ctx) => {
+    tints(ctx, TT.AY, TT.bis);
+    ctx.say();
+    const gone = live(S.halves, S.brace, S.guessMobs, S.truth[1]);
+    S.mName = tag(ctx, [AMY.M, 0], '\\mathit{M}', K.truth, 24, { dx: 14 * ctx.uiScale, size: ctx.narrow ? 16 : 18 });
+    await ctx.play(AnimGroup([FadeOut(gone, { runTime: 0.6 }), cam(ctx, amyZoom({ topPx: 40, botPx: 40 }), { runTime: 1.2 }), Write(S.mName, { runTime: 0.8 })]));
+    S.fan0 = lineVia([AMY.M, 0], FAN[0], visible(ctx, 8, ctx.narrow ? { top: 30 * ctx.uiScale } : {}));
+    await ctx.play(Create(S.fan0, { runTime: 1 }));
+    S.bisWord = T('bisector', bisAt(ctx), { size: ctx.narrow ? 18 : 24, color: K.bis });
+    await ctx.play(Write(S.bisWord, { runTime: 0.9 }));
+  });
+
+  // ================================================================== bisectors (guess)
+  beat('bisectors', {
+    learn: 'How many different lines bisect $\\overline{AY}$? Tap 1, 2 or Infinitely many below.',
+    teach: 'Tap the number of bisectors below.',
+    ask: 'How many bisectors does a segment have?',
+    answer: 'Infinitely many: every line through its midpoint (and every segment through it too). One line turning all the way around M shows it.',
+  }, async (ctx) => {
+    tints(ctx, TT.AY);
+    ctx.say();
+    const w = (S.opts = options(ctx, [{ id: 'one', text: '1' }, { id: 'two', text: '2' }, { id: 'many', text: 'Infinitely many' }]));
+    await ctx.play(cam(ctx, amyZoom({ topPx: 40, botPx: 40, ins: w.inset() }), { runTime: 1 }));
+    const M0 = [AMY.M, 0];
+    const box = visible(ctx, 8, ctx.narrow ? merge(w.inset(), { top: 30 * ctx.uiScale }) : w.inset());
+    await ctx.play(AnimGroup([Transform(S.fan0, { pts: viaPts(M0, FAN[0], box) }, { runTime: 0.5 }), w.show()]));
+    const g = await ctx.ask(w, { default: 'many' });
+    ctx.say(g === 'many' ? 'Infinitely many: any line through $M$ cuts $\\overline{AY}$ at $M$, into two equal parts. Watch one turn around ${M.}$ Every position works.'
+      : 'Infinitely many. Watch one line turn around ${M.}$ In every position it still cuts $\\overline{AY}$ at $M$, into two equal parts.', 'One line turns around $M$.');
+    await ctx.play(w.reveal('many'));
+    // a brighter line turns half a turn about M, back onto itself, so it passes through every line through M; a faint
+    // copy stays wherever it passes one of the fan's angles
+    const rest = FAN.slice(1).map((deg) => lineVia(M0, deg, box));
+    for (const m of rest) { m.style.opacity = 0; ctx.scene.add(m); }
+    S.fan = [S.fan0, ...rest];
+    const turn = Line(...viaPts(M0, FAN[0], box), { stroke: K.bis, width: 3.5, z: 7 });
+    ctx.scene.add(turn);
+    const past = (deg) => (deg < FAN[0] ? deg + 180 : deg);
+    await ctx.play(new Anim({ runTime: 4.5, rateFunc: (t) => t }, {
+      update: (a) => {
+        const d = FAN[0] + 180 * a;
+        turn.pts = viaPts(M0, d, box);
+        rest.forEach((m, k) => { m.style.opacity = Math.max(0, Math.min(1, (d - past(FAN[k + 1])) / 8)); });
+      },
+      finish: () => { if (turn.scene) turn.scene.remove(turn); },
+    }));
+    // the fan dims so the blue M and the coordinates read clearly through it
+    await ctx.play(AnimGroup([Transform(S.fan, { opacity: 0.45 }, { runTime: 0.6 }), Indicate(S.mName, { scale: 1.5, runTime: 0.7 })]));
+  });
+
+  // ================================================================== midpoints (guess)
+  beat('midpoints', {
+    learn: 'Lots of bisectors. Now how many midpoints does $\\overline{AY}$ have? Tap 1, 2 or Infinitely many below.',
+    teach: 'Tap the number of midpoints below.',
+    ask: 'How many midpoints does a segment have?',
+    answer: 'Only one. Away from it, one part is longer than the other.',
+  }, async (ctx) => {
+    tints(ctx, TT.AY);
+    ctx.say();
+    const old = S.opts.hide();
+    const w = (S.opts = options(ctx, [{ id: 'one', text: '1' }, { id: 'two', text: '2' }, { id: 'many', text: 'Infinitely many' }]));
+    await ctx.play(AnimGroup([FadeOut(live(S.fan, S.bisWord), { runTime: 0.6 }), old]));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'one' });
+    ctx.say(g === 'one' ? 'Just one. Slide a point away from 11 and one part grows while the other shrinks: they are equal only at 11.'
+      : 'Only one, unlike the bisectors. Slide a point away from 11 and one part grows while the other shrinks.', 'One midpoint: only 11 works.');
+    await ctx.play(w.reveal('one'));
+    // a white point slides along AY; the gold parts on either side show their lengths
+    const P = (S.P = S.nl.point('P', { c: AMY.M }, { name: '', r: 6 }));
+    const len = (ca, cb) => `${NL.fmt(Math.abs(cb - ca))}`;
+    S.parts = [S.nl.bar(S.A, P, { color: K.part, width: 6, lift: 34, label: len }), S.nl.bar(P, S.Y, { color: K.part, width: 6, lift: 34, label: len })];
+    await ctx.play(AnimGroup([P.show(), ...S.parts.map((b) => b.grow())]));
+    for (const c of [9, 14, AMY.M]) await ctx.play(P.moveTo(c, { runTime: 1.1 }));
+  });
+
+  // ================================================================== one-midpoint: the postulate
+  const HALVES = [9, 8, 7.5, 7.25, 7.125];
+  const halfSpec = (hi) => { const L = hi - AMY.A; return amyZoom({ x0: AMY.A - 0.35 * L, x1: hi + 0.35 * L, topPx: 96, botPx: 60 }); };
+  beat('one-midpoint', {
+    learn: 'The sliding makes it believable, but we don’t prove it. We accept it as a *postulate*, a starting rule: the *Midpoint Postulate*.',
+    teach: 'Midpoint Postulate: one midpoint.',
+    ask: 'How many midpoints does a segment have, and why do we not prove it?',
+    answer: 'One, and only one. We accept it as a postulate, a starting rule, because it is so plain: the Midpoint Postulate.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    const boxes = S.opts ? S.opts.hide() : null;
+    S.opts = null;
+    await ctx.play(AnimGroup([FadeOut(live(S.P && S.P.mobs, S.parts), { runTime: 0.6 }), boxes, cam(ctx, amyZoom({ topPx: 96, botPx: 60 }), { runTime: 1.2 })].filter(Boolean)));
+    const ui = ctx.uiScale;
+    S.post = [
+      T('Midpoint Postulate', [centerX(ctx), ctx.insets.top + 16 * ui], { size: ctx.narrow ? 17 : 20 }),
+      T('Every segment has one midpoint, and only one.', [centerX(ctx), ctx.insets.top + 42 * ui], { size: ctx.narrow ? 15 : 18, color: K.text, width: stageW(ctx) }),
+    ];
+    await ctx.play(Indicate(S.truth[0], { scale: 1.8, runTime: 0.8 }));
+    await ctx.play(LaggedStart(S.post.map((m) => Write(m, { runTime: 0.9 })), { lagRatio: 0.5 }));
+  });
+
+  // ================================================================== halving, again and again
+  beat('halving', {
+    learn: '$\\overline{AM}$ is a segment too, so it has its own midpoint, at 9. Its left half, 7 to 9, has one at 8; then 7.5, and so on, never stopping.',
+    teach: 'Halving, again and again.',
+    ask: 'Can you keep halving a segment forever?',
+    answer: 'Yes: every half is a segment again, and every segment has one midpoint, and only one.',
+  }, async (ctx) => {
+    tints(ctx, TT.halv);
+    ctx.say();
+    await ctx.play(FadeOut(live(S.post), { runTime: 0.5 }));
+    S.cut = S.nl.bar(AMY.A, AMY.M, { color: K.part, width: 6, lift: 34 });
+    await ctx.play(S.cut.grow());
+    let hi = AMY.M;
+    // a teal row at the top keeps the whole sequence in view, one entry more per step
+    const rowTex = (n) => ['11', ...HALVES.slice(0, n).map((v) => NL.fmt(v))].map(co).join('\\,\\rightarrow\\,');
+    const row = (S.row = M(rowTex(0), [centerX(ctx), ctx.insets.top + 18 * ctx.uiScale], { size: fitTex(rowTex(HALVES.length), ctx, 18, stageW(ctx)) }));
+    await ctx.play(FadeIn(row, { runTime: 0.6 }));
+    for (const m of HALVES) {
+      const d = dot([m, 0], 5, K.coord, 16);
+      const lab = tag(ctx, [m, 0], co(NL.fmt(m)), K.coord, -22, { size: ctx.narrow ? 15 : 17 });
+      await ctx.play(AnimGroup([cam(ctx, halfSpec(m === 9 ? hi : m), { runTime: 1.1 }), FadeIn(d, { runTime: 0.6 }), Write(lab, { runTime: 0.7 })]));
+      await ctx.play(S.cut.moveTo({ b: m }, { runTime: 0.8 }));
+      row.setContent(rowTex(HALVES.indexOf(m) + 1));
+      hi = m;
+    }
+  });
+
+  // ================================================================== ina (guess)
+  const INA = { I: [-4, 0], N: [0, 1.6], A: [4, 0] };
+  beat('ina', {
+    learn: '$I$, $N$ and $A$ are not on one line, and the tick marks say $IN = NA$. Is $N$ the midpoint of ${\\overline{IA}?}$ Tap Yes or No below.',
+    teach: 'Tap Yes or No: is $N$ the midpoint of $\\overline{IA}$?',
+    ask: 'IN = NA here. Why is N still not the midpoint of IA?',
+    answer: 'A midpoint must be between the endpoints, so on the segment. Here I, N and A are not collinear.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx);
+    ctx.say();
+    const w = (S.opts = options(ctx, [{ id: 'yes', text: 'Yes.' }, { id: 'no', text: 'No.' }]));
+    ctx.frameNow([-5, -0.3, 5, 2.1], { insets: w.inset(), pad: ctx.narrow ? 14 : 24 });
+    const dots = Object.fromEntries(['I', 'N', 'A'].map((k) => [k, dot(INA[k])]));
+    const labs = { I: tag(ctx, INA.I, '\\mathit{I}', K.text, 24), N: tag(ctx, INA.N, '\\mathit{N}', K.text, -24), A: tag(ctx, INA.A, '\\mathit{A}', K.text, 24) };
+    const sides = [Line(INA.I, INA.N, { stroke: K.text, width: 2.5, z: 8 }), Line(INA.N, INA.A, { stroke: K.text, width: 2.5, z: 8 })];
+    const tk = [tick(INA.I, INA.N), tick(INA.N, INA.A)];
+    // segment IA, thin and gray, so the question is about something on screen
+    const iaGray = Line(INA.I, INA.A, { stroke: K.muted, width: 1.5, z: 6 });
+    S.ina = [...Object.values(dots), ...Object.values(labs), ...sides, ...tk, iaGray];
+    dyn(S.ina);
+    await ctx.play(LaggedStart([...Object.keys(dots).map((k) => AnimGroup([FadeIn(dots[k], { runTime: 0.5 }), Write(labs[k], { runTime: 0.6 })])), Create(sides[0], { runTime: 0.9 }), Create(sides[1], { runTime: 0.9 }), Create(tk[0], { runTime: 0.4 }), Create(tk[1], { runTime: 0.4 }), Create(iaGray, { runTime: 0.8 })], { lagRatio: 0.35 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'no' });
+    tints(ctx, TT.IA); // segment IA turns pink with the reveal
+    ctx.say(g === 'no' ? 'No. $N$ is the same distance from $I$ and $A$, but it isn’t on segment $IA$ at all. The midpoint is down here.'
+      : 'Tempting, with $IN = NA$. But $N$ isn’t on segment $IA$, so it doesn’t cut it at all. The midpoint is down here.', '$I$, $N$, $A$ and segment $IA$.');
+    await ctx.play(w.reveal('no'));
+    const ia = Line(INA.I, INA.A, { stroke: K.whole, width: 5, z: 7 });
+    const mid = dot([0, 0], 7, K.truth, 16);
+    const ml = tag(ctx, [0, 0], '\\mathit{M}', K.truth, 26);
+    dyn(ia, mid, ml);
+    await ctx.play(Create(ia, { runTime: 1.2 }));
+    await ctx.play(AnimGroup([FadeIn(mid, { runTime: 0.6 }), Write(ml, { runTime: 0.6 })]));
+  });
+
+  // ================================================================== confess: every midpoint so far sat on a straight line
+  const DEFN = 'M is a midpoint of segment AB when M lies between A and B and AM\u00a0=\u00a0MB.';
+  const defSize = (ctx) => (ctx.narrow ? 18 : 22);
+  const defWidth = (ctx) => Math.min(stageW(ctx), 640 * ctx.uiScale);
+  const defH = (ctx) => W.measure(DEFN, { size: defSize(ctx) * ctx.uiScale, width: defWidth(ctx) }).h;
+  beat('confess', {
+    learn: 'I have to confess: I never said a midpoint must lie on its segment. Every one I drew did, so it never mattered until $N$.',
+    teach: 'Every midpoint so far was on its segment.',
+    ask: 'Why did it never matter, before N, that a midpoint must lie on its segment?',
+    answer: 'Every midpoint we drew already lay on its segment, between the endpoints, so nothing went wrong until N.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx);
+    ctx.say();
+    const narrow = ctx.narrow;
+    // three small pictures from this lesson, each a straight run of points
+    const rows = [
+      { pts: [['A', 0], ['M', 4], ['B', 8]] },
+      { pts: [['A', 0], ['M', 4], ['Y', 8]] },
+      { pts: [['A', 0], ['', 4], ['', 2], ['', 1], ['', 0.5], ['', 0.25]] },
+    ];
+    const off = (k) => (narrow ? [0, -k * 2.6] : [(k - 1) * 11, 0]);
+    const x0 = -4;
+    const mobs = [];
+    rows.forEach((r, k) => {
+      const [ox, oy] = off(k);
+      mobs.push(Line([x0 + ox, oy], [x0 + 8 + ox, oy], { stroke: K.text, width: 2, z: 8 }));
+      r.pts.forEach(([n, x], j) => {
+        mobs.push(dot([x0 + x + ox, oy], 4.5, j === 1 ? K.truth : K.text, 10));
+        if (n) mobs.push(tag(ctx, [x0 + x + ox, oy], `\\mathit{${n}}`, j === 1 ? K.truth : K.text, 22, { size: narrow ? 15 : 17 }));
+      });
+    });
+    S.mini = dyn(mobs);
+    // room at the top for the definition of the next step
+    const ins = { top: Math.ceil(defH(ctx) + 24 * ctx.uiScale) };
+    const spec = narrow ? { x0: -4.6, x1: 4.6, y0: -5.4, y1: 0, topPx: 18, botPx: 36, ins } : { x0: -15.5, x1: 15.5, y0: 0, y1: 0, topPx: 28, botPx: 36, ins };
+    camNow(ctx, spec);
+    await ctx.play(LaggedStart(mobs.map((m) => (m instanceof Label ? Write(m, { runTime: 0.5 }) : m instanceof E.PathMob ? Create(m, { runTime: 0.8 }) : FadeIn(m, { runTime: 0.4 }))), { lagRatio: 0.03 }));
+    await ctx.wait(0.3);
+    await ctx.play(Indicate(mobs.filter((m) => m instanceof E.PathMob), { scale: 1.05, runTime: 0.8 }));
+  });
+
+  beat('midpoint-def', {
+    learn: 'The missing word is “between”. *Definition of midpoint:* $M$ lies between $A$ and $B$, and $AM = MB$. $N$ is not between $I$ and $A$.',
+    teach: 'The full definition of midpoint.',
+    ask: 'Which word in the definition of midpoint rules out N?',
+    answer: '“Between”: the midpoint has to lie between the two endpoints, and the two pieces have to be equal.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    const top = ctx.insets.top + 14 * ctx.uiScale;
+    S.def = dyn(Text(DEFN, { space: 'hud', at: [centerX(ctx), top + defH(ctx) / 2], size: defSize(ctx), width: defWidth(ctx), color: K.text, z: 30 }));
+    await ctx.play(Write(S.def, { runTime: 2.4 }));
+    await ctx.play(LG.highlight(S.def, 'between', { color: K.text, runTime: 0.8 }));
+    await ctx.play(Indicate(S.def, { scale: 1.04, runTime: 0.7 }));
+  });
+
+  // ================================================================== the Midpoint Theorem and its proof, one step per beat
+  const LIFT = { part: 28, whole: 62 };
+  // step 2's statement up to its AB, and up to its BC: where the AB and BC of "AB = BC" sit in the row
+  const S2PRE_AB = `A\\text{-}B\\text{-}C\\text{ and }`;
+  const S2PRE_BC = `${S2PRE_AB}${gd('AB')}=\;`;
+  const PROOF = () => [
+    { id: 's1', s: `B\\text{ is the midpoint of }${pk('\\overline{AC}')}`, r: 'Given' },
+    { id: 's2', s: `${S2PRE_AB}${gd('AB')}=${gd('BC')}`, r: 'Definition of midpoint' },
+    { id: 's3', s: `${gd('AB')}+${gd('BC')}=${pk('AC')}`, r: 'Betweenness of Points Theorem' },
+    { id: 's4', s: `${gd('AB')}+${gd('AB')}=${pk('AC')}\\text{, so }2\\,${gd('AB')}=${pk('AC')}`, r: 'Substitution property (steps 2 and 3)' },
+    { id: 's5', s: `${gd('AB')}=\\tfrac{1}{2}\\,${pk('AC')}`, r: 'Multiplication property (both sides by ½)' },
+    { id: 's6', s: `${gd('BC')}=\\tfrac{1}{2}\\,${pk('AC')}`, r: 'Substitution property (steps 2 and 5)' },
+  ];
+  // step 4 before the two AB's are added up
+  const S4A = `${gd('AB')}+${gd('AB')}=${pk('AC')}`;
+  // the theorem's two rows (if-part, then-part), and the same rows as where the proof starts and where it must arrive: only
+  // the words around each row's core change
+  const CORE = [`B\\text{ is the midpoint of }${pk('\\overline{AC}')}`, `${gd('AB')}=\\tfrac{1}{2}\\,${pk('AC')}\\text{ and }${gd('BC')}=\\tfrac{1}{2}\\,${pk('AC')}`];
+  const THM_AROUND = [['\\text{If }', '\\text{, then}'], ['', '']];
+  const GP_AROUND = [['\\text{Given: }', ''], ['\\text{Prove: }', '']];
+  const THM = CORE.map((c, k) => THM_AROUND[k][0] + c + THM_AROUND[k][1]);
+  const GP = CORE.map((c, k) => GP_AROUND[k][0] + c + GP_AROUND[k][1]);
+  // Where each row of the theorem and of given-prove starts (left-aligned HUD x), so that a row's core sits at the same place
+  // in both: the morph then moves only the words around it. The two versions of a row share the room of the wider of them,
+  // centered on the box. Returns { fs, thm: [x0, x1], gp: [x0, x1] }.
+  function thmLayout(ctx, box) {
+    const unions = CORE.map((c, k) => [THM_AROUND[k][0], GP_AROUND[k][0]].sort((a, b) => b.length - a.length)[0] + c + [THM_AROUND[k][1], GP_AROUND[k][1]].sort((a, b) => b.length - a.length)[0]);
+    const fs = Math.min(...unions.map((t) => fitTex(t, ctx, ctx.narrow ? 17 : 20, box.w)));
+    const wd = (t) => (t ? W.measure(t, { tex: true, size: fs * ctx.uiScale }).w : 0);
+    const out = { fs, thm: [], gp: [] };
+    CORE.forEach((c, k) => {
+      const core = wd(c);
+      const preT = wd(THM[k]) - wd(c + THM_AROUND[k][1]), preG = wd(GP[k]) - wd(c + GP_AROUND[k][1]);
+      const post = Math.max(wd(c + THM_AROUND[k][1]), wd(c + GP_AROUND[k][1])) - core;
+      const pre = Math.max(preT, preG);
+      const x = box.cx - (pre + core + post) / 2 + pre; // where the core starts
+      out.thm.push(x - preT);
+      out.gp.push(x - preG);
+    });
+    return out;
+  }
+  // tight: only the room the bars, their labels and the point names need (a phone with answer boxes under the figure)
+  const thmSpec = (ctx, ins, tight = false) => ({ x0: -0.5, x1: 8.5, y0: 0, y1: 0, topPx: tight ? LIFT.whole + 46 : LIFT.whole + 90, botPx: tight ? 48 : 52, ins });
+
+  // ---------------------------------------------------------------- stretch: drag C, and B stays the midpoint
+  // A stays at 0; C follows the white handle (S.live.c, a whole number from 3 to 8) and B sits halfway, at c / 2. The bars
+  // read the points every frame; while S.names is false their labels are the lengths, from the theorem on their names.
+  // The number line itself stays black (unseen): a plain white segment from A to C, with no arrowheads, carries the points.
+  const LIVE = { start: 8, lo: 3, hi: 8 };
+  const setX = (pt, x) => pt.moveTo(x, { runTime: 0 }).finish(); // put a point of the unseen line at x at once
+  const barText = (name) => (ca, cb) => (S.names ? `\\mathit{${name}}` : NL.fmt(Math.abs(cb - ca)));
+  function buildThm(ctx) {
+    const ui = ctx.uiScale;
+    // the table is made now (and written step by step later) so the camera keeps its room from the start
+    const p = (S.proof = W.proof(ctx.scene, PROOF(), { size: ctx.narrow ? 14 : 16 }));
+    const ins = p.inset();
+    // on a wide stage the table will sit at the left: until the theorem is stated, the figure has the whole stage
+    S.wideThm = !!ins.left;
+    camNow(ctx, thmSpec(ctx, S.wideThm ? {} : ins));
+    const nl = (S.nl = NL.line(ctx.scene, { at: 0, unit: 1, span: [0, 8], arrows: false, color: '#000000', ticks: { every: 100, label: 0 }, id: 'thm' }));
+    const pts = (S.pts = [['A', 0], ['B', 4], ['C', 8]].map(([n, x]) => nl.point(n, { x }, { name: n, nameSide: 'below' })));
+    S.acSeg = dyn(Line([0, 0], [8, 0], { stroke: K.text, width: 2, z: 11 }));
+    S.acSeg.addUpdater((m) => { m.pts = [[0, 0], [pts[2].x(), 0]]; });
+    S.whole = nl.bar(pts[0], pts[2], { color: K.whole, width: 7, lift: LIFT.whole, label: barText('AC') });
+    S.halfA = nl.bar(pts[0], pts[1], { color: K.part, width: 7, lift: LIFT.part, label: barText('AB') });
+    S.halfB = nl.bar(pts[1], pts[2], { color: K.part, width: 7, lift: LIFT.part, label: barText('BC') });
+    // the theorem's words sit where the table will write: beside the figure on a wide stage, above it on a phone
+    const i = ctx.insets;
+    const box = ins.left ? { x: i.left + 12 * ui, w: ins.left - 24 * ui, y: i.top + 30 * ui } : { x: i.left + 8, w: ctx.size.w - i.left - i.right - 16, y: i.top + 14 * ui };
+    S.box = Object.assign(box, { cx: box.x + box.w / 2 });
+  }
+  beat('stretch', {
+    learn: 'Now $B$ is the midpoint of $\\overline{AC}$. Drag the white dot at $C$ to make $AC$ three new lengths. Compare each gold part with the pink whole.',
+    teach: 'Drag the white dot at $C$ to new lengths.',
+    ask: 'As C moves and B stays the midpoint, how does each gold part compare with the pink whole?',
+    answer: 'Each gold part is always half of the pink whole: AC = 6 gives parts of 3, AC = 5 gives parts of 2.5.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, TT.parts, TT.whole);
+    ctx.say();
+    S.names = false;
+    buildThm(ctx);
+    await ctx.play(AnimGroup([S.nl.show(), Create(S.acSeg, { runTime: 0.8 }), ...S.pts.map((q) => q.show())]));
+    await ctx.play(S.whole.grow());
+    await ctx.play(LaggedStart([S.halfA.grow(), S.halfB.grow()], { lagRatio: 0.4 }));
+    const st = (S.live = { c: LIVE.start, tried: [] });
+    const count = () => `${Math.min(st.tried.length, 3)} of 3 lengths tried`;
+    S.counter = dyn(T(count(), [S.wideThm ? centerX(ctx) : S.box.cx, S.box.y], { size: ctx.narrow ? 15 : 17, color: K.muted }));
+    const w = (S.drag = W.dragPoint(ctx.scene, [LIVE.start, 0], { bounds: [LIVE.lo, 0, LIVE.hi, 0], label: 'The white dot at C: drag it along the line to make AC longer or shorter',
+      onRelease: () => place() }));
+    dyn(w.mobs);
+    await ctx.play(AnimGroup([FadeIn(S.counter, { runTime: 0.6 }), Indicate(w.mobs[1], { scale: 1.6, runTime: 0.8 })]));
+    let told = false;
+    const place = () => {
+      if (st.c === LIVE.start || st.tried.includes(st.c)) return;
+      st.tried.push(st.c);
+      S.counter.setContent(count());
+      try {
+        if (st.tried.length >= 3 && !told) {
+          told = true;
+          ctx.say('Every time, each gold part is half the pink whole. The definition promised only that the two parts are equal.', 'Each part: half the whole.');
+        }
+      } catch (e) { /* the beat changed */ }
+      ctx.poke();
+    };
+    w.on((v) => {
+      // C snaps to whole numbers: the handle is put back on the snapped place, and B follows to halfway
+      const c = NL.snap(v[0], 1, [LIVE.lo, LIVE.hi]);
+      if (Math.abs(c - v[0]) > 1e-9) { w.setDraft([c, 0]); return; }
+      st.c = c;
+      setX(S.pts[2], c);
+      setX(S.pts[1], c / 2);
+      ctx.scene.requestRender();
+      ctx.poke();
+    });
+    if (ctx.rebuilding) { w.lock(); return; }
+    await ctx.explore({ done: () => st.tried.length >= 3, progress: () => st.tried.length });
+    w.lock();
+    // one press does it all: leaving the explore moves straight on to the next beat
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  });
+
+  beat('theorem2', {
+    learn: 'This is the *Midpoint Theorem*: the midpoint cuts a segment into halves. A few lengths tried are no proof, so we will prove it.',
+    teach: 'The Midpoint Theorem.',
+    ask: 'State the Midpoint Theorem.',
+    answer: 'If B is the midpoint of AC, then AB = ½ AC and BC = ½ AC.',
+  }, async (ctx) => {
+    tints(ctx, TT.parts, TT.whole);
+    ctx.say();
+    const ui = ctx.uiScale, box = S.box;
+    if (S.drag) S.drag.lock();
+    const gone = [S.counter, ...(S.drag ? S.drag.mobs : [])].filter(hasKid);
+    S.dyn = S.dyn.filter((m) => !gone.includes(m));
+    // C glides back to 8 (B to 4), and the lengths over the bars give way to the bars' names
+    let f = LIVE.start;
+    const glide = new Anim({ runTime: 1 }, { begin: () => { f = S.live ? S.live.c : LIVE.start; }, update: (k) => { const c = f + (LIVE.start - f) * k; setX(S.pts[2], c); setX(S.pts[1], c / 2); } });
+    const labs = [S.whole, S.halfA, S.halfB].map((b) => barLab(S.nl, b));
+    // on a wide stage the figure slides right, out of the way of the words that come at the left
+    const slide = S.wideThm ? cam(ctx, thmSpec(ctx, S.proof.inset()), { runTime: 1 }) : null;
+    await ctx.play(AnimGroup([FadeOut(gone, { runTime: 0.5 }), glide, Transform(labs, { opacity: 0 }, { runTime: 0.5 }), slide].filter(Boolean)));
+    S.names = true;
+    if (S.live) S.live.c = LIVE.start;
+    await ctx.play(Transform(labs, { opacity: 1 }, { runTime: 0.5 }));
+    const lay = (S.thmLay = thmLayout(ctx, box)), fs = lay.fs;
+    S.thmY = [box.y + 36 * ui, box.y + (36 + fs * 1.7) * ui];
+    S.thm = dyn([
+      T('Midpoint Theorem', [box.cx, box.y], { size: ctx.narrow ? 18 : 22 }),
+      ...THM.map((t, k) => M(t, [lay.thm[k], S.thmY[k]], { size: fs, align: 'left' })),
+    ]);
+    await ctx.play(LaggedStart(S.thm.map((m) => Write(m, { runTime: 1 })), { lagRatio: 0.5 }));
+  });
+
+  beat('given-prove', {
+    learn: 'The if-part, $B$ is the midpoint of $\\overline{AC}$, is the *given*: where we start. The then-part is what we must *prove*.',
+    teach: 'What is given, and what we must prove.',
+    ask: 'In the Midpoint Theorem, what is given and what must be proved?',
+    answer: 'Given: B is the midpoint of AC (the hypothesis, the if-part). Prove: AB = ½ AC and BC = ½ AC (the conclusion, the then-part).',
+  }, async (ctx) => {
+    tints(ctx, TT.whole);
+    ctx.say();
+    const old = S.thm.slice(1), lay = S.thmLay;
+    const rows = GP.map((t, k) => M(t, [lay.gp[k], S.thmY[k]], { size: lay.fs, align: 'left' }));
+    S.dyn = S.dyn.filter((m) => !old.includes(m));
+    dyn(rows);
+    S.thm = [S.thm[0], ...rows];
+    // each row keeps its middle still: "If" and ", then" fade, "Given:" and "Prove:" fade in
+    await ctx.play(AnimGroup(old.map((m, k) => TransformMatchingTex(m, rows[k], { runTime: 1.3 }))));
+    await ctx.play(Indicate(S.pts[1].mobs, { scale: 1.5, runTime: 0.8 }));
+    await ctx.play(Indicate([S.halfA, S.halfB], { scale: 1.1, runTime: 0.8 }));
+  });
+
+  beat('proof-1', {
+    learn: 'A proof is a list of statements, each with its reason. Step 1 is the given, where we start: $B$ is the midpoint of $\\overline{AC}$.',
+    teach: 'Step 1, given: $B$ is the midpoint of $\\overline{AC}$.',
+    ask: 'Why is step 1 true?',
+    answer: 'It is given: the theorem starts by supposing that B is the midpoint of AC.',
+  }, async (ctx) => {
+    tints(ctx, TT.whole);
+    ctx.say();
+    S.dyn = S.dyn.filter((m) => !S.thm.includes(m));
+    await ctx.play(FadeOut(live(S.thm), { runTime: 0.6 }));
+    await ctx.play(S.proof.show({ from: 's1', upTo: 's1' }));
+    await ctx.play(Indicate(S.pts[1].mobs, { scale: 1.5, runTime: 0.8 }));
+  });
+
+  beat('proof-2', {
+    learn: 'Step 2, by the definition of midpoint: $B$ is between $A$ and $C$, written $A\\text{-}B\\text{-}C$, and ${AB = BC}$.',
+    teach: 'Step 2: $A\\text{-}B\\text{-}C$ and $AB = BC$.',
+    ask: 'What two facts does the definition of midpoint give in step 2?',
+    answer: 'B is between A and C (A-B-C), and AB = BC.',
+  }, async (ctx) => {
+    tints(ctx, TT.parts);
+    ctx.say();
+    await ctx.play(S.proof.show({ from: 's2', upTo: 's2' }));
+    await ctx.play(Indicate([S.halfA, S.halfB], { scale: 1.1, runTime: 0.8 }));
+  });
+
+  // ---------------------------------------------------------------- proof-idea: what ties the parts to the whole?
+  const IDEA = [{ id: 'btw', text: 'Betweenness of Points Theorem' }, { id: 'post', text: 'Midpoint Postulate' }, { id: 'refl', text: 'Reflexive property' }];
+  beat('proof-idea', {
+    learn: 'Step 2 says nothing of the pink whole $AC$. Which earlier result ties the gold parts to a whole? Tap one of the three names below.',
+    teach: 'Tap one of the three names below.',
+    ask: 'Step 2 gives AB = BC. Which earlier result connects AB and BC to AC?',
+    answer: 'The Betweenness of Points Theorem: since B is between A and C (step 2), AB + BC = AC.',
+  }, async (ctx) => {
+    tints(ctx, TT.whole);
+    ctx.say();
+    const w = (S.opts = options(ctx, IDEA));
+    // on a phone the boxes stack under the figure, so the figure keeps clear only of the two rows written so far, not of
+    // the room the whole table will need
+    const r2 = S.proof.rowBox('s2');
+    const top = ctx.narrow ? { top: Math.ceil(r2.y + r2.h + 20 * ctx.uiScale - ctx.insets.top) } : S.proof.inset();
+    await ctx.play(AnimGroup([cam(ctx, thmSpec(ctx, merge(top, w.inset()), ctx.narrow), { runTime: 0.8 }), w.show()]));
+    await ctx.play(Indicate(S.whole, { scale: 1.06, runTime: 0.8 }));
+    const g = await ctx.ask(w, { default: 'btw' });
+    ctx.say(g === 'btw' ? 'Yes. Step 2 says $B$ is between $A$ and $C$, and that theorem adds the two parts into the whole.'
+      : g === 'post' ? 'The Midpoint Postulate only says there is one midpoint, not how long the parts are. The Betweenness of Points Theorem adds them up.'
+        : 'The reflexive property only says a number equals itself. The Betweenness of Points Theorem adds the two parts into the whole.', 'The Betweenness of Points Theorem.');
+    await ctx.play(w.reveal('btw'));
+    await ctx.play(Indicate([S.halfA, S.halfB, S.whole], { scale: 1.08, runTime: 0.8 }));
+  });
+
+  beat('proof-3', {
+    learn: 'Step 3: $A\\text{-}B\\text{-}C$, so the Betweenness of Points Theorem gives ${AB + BC = AC}$. The gold parts cover the pink whole.',
+    teach: 'Step 3: ${AB + BC = AC}$.',
+    ask: 'Which earlier theorem does step 3 use?',
+    answer: 'The Betweenness of Points Theorem: A-B-C gives AB + BC = AC.',
+  }, async (ctx) => {
+    tints(ctx, TT.parts, TT.whole);
+    ctx.say();
+    const boxes = S.opts ? S.opts.hide() : null;
+    S.opts = null;
+    await ctx.play(AnimGroup([boxes, cam(ctx, thmSpec(ctx, S.proof.inset()), { runTime: 0.8 })].filter(Boolean)));
+    await ctx.play(S.proof.show({ from: 's3', upTo: 's3' }));
+    // the two gold halves lay end to end over the pink whole
+    await ctx.play(AnimGroup([S.halfA.moveTo({ lift: LIFT.whole + 46 }, { runTime: 1.2 }), S.halfB.moveTo({ lift: LIFT.whole + 46 }, { runTime: 1.2 })]));
+  });
+
+  beat('proof-4', {
+    learn: 'Step 4: to keep only $AB$ and $AC$, swap $BC$ for $AB$. Step 2 says they are equal (substitution): ${AB + AB = AC}$.',
+    teach: 'Step 4: $AB$ takes the place of $BC$.',
+    ask: 'Why may AB replace BC in step 4?',
+    answer: 'Step 2 says AB = BC, and the substitution property lets equal numbers take each other’s place.',
+  }, async (ctx) => {
+    tints(ctx, TT.parts, TT.whole);
+    ctx.say();
+    const p = S.proof, st = cellOf(p, 's4', 's');
+    st.setContent(S4A);
+    await ctx.play(Write(cellOf(p, 's4', 'n'), { runTime: 0.4 }));
+    // step 3 comes down a row; its BC fades, and the AB of step 2's "AB = BC" flies down into the gap
+    const from = ghost(ctx, cellOf(p, 's3', 's'));
+    const ab = overlay(ctx, cellOf(p, 's2', 's'), S2PRE_AB, gd('AB'));
+    await ctx.play(TransformMatchingTex(from, st, { extra: [ab], key: [['BC', null]], runTime: 1.4 }));
+    ctx.scene.remove(ab);
+    await ctx.play(Write(cellOf(p, 's4', 'r'), { runTime: 0.8 }));
+    await ctx.play(AnimGroup([p.flash('s2'), p.flash('s3')]));
+  });
+
+  beat('proof-double', {
+    learn: '$AB$ plus $AB$ is twice $AB$, so step 4 ends: ${2\\,AB = AC}$. The pink whole is two gold parts.',
+    teach: 'Step 4 ends: ${2\\,AB = AC}$.',
+    ask: 'Why is AB + AB the same as 2 AB?',
+    answer: 'Adding a number to itself doubles it: AB + AB = 2 AB. So 2 AB = AC: the whole is two of the equal parts.',
+  }, async (ctx) => {
+    tints(ctx, TT.parts, TT.whole);
+    ctx.say();
+    const p = S.proof, st = cellOf(p, 's4', 's');
+    // the row keeps "AB + AB = AC" where it is; a copy of its AB = AC slides right, and ", so 2" joins it
+    const from = ghost(ctx, st), src = ghost(ctx, st);
+    src.style.opacity = 0;
+    st.setContent(PROOF()[3].s);
+    await ctx.play(TransformMatchingTex(from, st, { extra: [src], runTime: 1.3 }));
+    ctx.scene.remove(src);
+    await ctx.play(AnimGroup([p.flash('s4'), Indicate([S.halfA, S.halfB], { scale: 1.1, runTime: 0.8 })]));
+  });
+
+  beat('proof-5', {
+    learn: 'Step 5: multiply both sides by ½, the multiplication property. Half of $2\\,AB$ is $AB$, so $AB = \\tfrac12 AC$.',
+    teach: 'Step 5: $AB = \\tfrac12 AC$.',
+    ask: 'Why may we multiply both sides of 2 AB = AC by ½?',
+    answer: 'By the multiplication property of equality: multiplying equal numbers by the same number gives equal results. Half of 2 AB is AB.',
+  }, async (ctx) => {
+    tints(ctx, TT.parts, TT.whole);
+    ctx.say();
+    const p = S.proof;
+    await ctx.play(Write(cellOf(p, 's5', 'n'), { runTime: 0.4 }));
+    // the end of step 4, 2 AB = AC, comes down a row: the 2 moves across to stand under a 1, as AC's half
+    const from = ghost(ctx, cellOf(p, 's4', 's'));
+    await ctx.play(TransformMatchingTex(from, cellOf(p, 's5', 's'), { key: [['AB+AB=AC', null]], runTime: 1.4 }));
+    await ctx.play(Write(cellOf(p, 's5', 'r'), { runTime: 0.8 }));
+    await ctx.play(Indicate([S.halfA, S.whole], { scale: 1.08, runTime: 0.8 }));
+  });
+
+  beat('proof-6', {
+    learn: 'Step 6: step 2 says $AB = BC$, so $BC$ may take $AB$’s place in step 5 (substitution): ${BC = \\tfrac12 AC}$. Proved.',
+    teach: 'Step 6: $BC = \\tfrac12 AC$. Proved.',
+    ask: 'Why is BC = ½ AC in step 6?',
+    answer: 'BC = AB (step 2) and AB = ½ AC (step 5), so substitution gives BC = ½ AC.',
+  }, async (ctx) => {
+    tints(ctx, TT.parts, TT.whole);
+    ctx.say();
+    const p = S.proof;
+    await ctx.play(Write(cellOf(p, 's6', 'n'), { runTime: 0.4 }));
+    // step 5 comes down a row; its AB fades, and the BC of step 2's "AB = BC" flies down into its place
+    const from = ghost(ctx, cellOf(p, 's5', 's'));
+    const bc = overlay(ctx, cellOf(p, 's2', 's'), S2PRE_BC, gd('BC'));
+    await ctx.play(TransformMatchingTex(from, cellOf(p, 's6', 's'), { extra: [bc], key: [['AB', null]], runTime: 1.4 }));
+    ctx.scene.remove(bc);
+    await ctx.play(Write(cellOf(p, 's6', 'r'), { runTime: 0.8 }));
+    await ctx.play(Indicate([S.halfA, S.halfB, S.whole], { scale: 1.08, runTime: 0.8 }));
+  });
+
+  // ================================================================== your turn: trisecting LA
+  const LISA = { L: 30, A: 6, I: 22, S: 14 };
+  const lisaLine = (ctx, id) => NL.line(ctx.scene, { at: LISA.L, dir: -1, unit: 1, span: [4, 32], ticks: { every: 1, label: [12, 18, 24] }, id });
+  const lisaSpec = (o = {}) => Object.assign({ x0: -3, x1: 27, y0: 0, y1: 0, topPx: 118, botPx: 118 }, o);
+  beat('lisa-line', {
+    learn: 'A new number line, and this one counts backwards: $L$ is at 30 on the left, $A$ at 6 on the right. The pink bar is $\\overline{LA}$.',
+    teach: 'Segment $LA$: from 30 down to 6.',
+    ask: 'Which way do the numbers grow on this line?',
+    answer: 'To the left: L at 30 is on the left and A at 6 on the right.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, TT.lisaC, TT.LA);
+    ctx.say();
+    camNow(ctx, lisaSpec());
+    S.nl = lisaLine(ctx, 'lisa');
+    S.L = S.nl.point('L', { c: LISA.L }, { coord: true });
+    S.A = S.nl.point('A', { c: LISA.A }, { coord: true });
+    S.whole = S.nl.bar(LISA.L, LISA.A, { color: K.whole, width: 6 });
+    await ctx.play(S.nl.show());
+    await ctx.play(LaggedStart([S.L.show(), S.A.show()], { lagRatio: 0.3 }));
+    await ctx.play(S.whole.grow());
+  });
+
+  beat('trisect', {
+    learn: 'To *trisect* is to cut into three equal parts. Two points, $I$ and $S$, trisect $\\overline{LA}$: $LI = IS = SA$, with $I$ next to $L$.',
+    teach: '$I$ and $S$ trisect $\\overline{LA}$: three equal parts.',
+    ask: 'What does trisect mean?',
+    answer: 'To divide into three equal parts.',
+  }, async (ctx) => {
+    tints(ctx, TT.LA);
+    ctx.say();
+    S.note = line(ctx, `\\mathit{I}\\text{ and }\\mathit{S}\\text{ trisect }${pk('\\overline{LA}')}`, ctx.insets.top + 20 * ctx.uiScale, 22);
+    await ctx.play(Write(S.note, { runTime: 1.2 }));
+  });
+
+  beat('your-turn', {
+    learn: 'Your turn. Where does $I$ go? Tap the number line there, or slide the gray marker along it.',
+    teach: 'Slide the gray marker to where $I$ goes.',
+    ask: 'Find LA, LI, and the coordinates of I and S.',
+    answer: 'LA = 24, LI = 8, I is at 22 and S at 14.',
+  }, async (ctx) => {
+    tints(ctx, TT.LA, TT.lisaC);
+    ctx.say();
+    const ui = ctx.uiScale;
+    const w = (S.marker = S.nl.marker({ id: 'i', range: [6, 30], snap: 1, start: 18, label: 'Your guess for I: slide along the line' }));
+    const g = await ctx.ask(w, { default: 22 });
+    ctx.say(g === 22 ? '$I$ is at 22. $LA = 30 - 6 = 24$, so each third is 8: from 30 count down 8 to 22, then 8 more to $S$ at 14.'
+      : g === 8 ? '8 is how long each third is, not where $I$ sits. From $L$ at 30, count down 8: $I$ is at 22, and $S$ at 14.'
+        : g === 14 ? '14 is $S$, the point next to $A$: 8 up from 6. $I$ is next to $L$: from 30 count down 8, to 22.'
+        : '$I$ is at 22. $LA = 24$, so each third is 8: count down from 30 to 22, then on to 14 for $S$.', '$L$, $I$, $S$ and $A$.');
+    const seen = new Set(S.nl.mobs);
+    const rv = w.reveal(22, { markWrong: true, label: '22' });
+    // a guess near A: put the cross on the far side so it does not land on A's name
+    const mark = S.nl.mobs.filter((m) => !seen.has(m))[2];
+    if (mark && Math.abs(g - LISA.A) <= 3) mark.dx = -28 * ui;
+    await ctx.play(rv);
+    const xs = LISA.L - LISA.S;
+    const sd = dot([xs, 0], 7, K.truth, 20);
+    const sl = new Label('14', { at: [xs, 0], dy: 36 * ui, size: 18, color: K.truth, z: 25 });
+    const nI = tag(ctx, [LISA.L - LISA.I, 0], '\\mathit{I}', K.truth, -52);
+    const nS = tag(ctx, [xs, 0], '\\mathit{S}', K.truth, -52);
+    const thirds = [[LISA.L, LISA.I, 'LI'], [LISA.I, LISA.S, 'IS'], [LISA.S, LISA.A, 'SA']].map(([a, b, n]) => [a, b, ctx.narrow ? '8' : `\\mathit{${n}}=8`]).map(([a, b, lab]) => S.nl.bar(a, b, { color: K.part, width: 6, lift: 66, label: lab }));
+    const brace = S.nl.brace(LISA.L, LISA.A, { side: 'below', color: K.whole, gap: 70, label: '\\mathit{LA}=24' });
+    S.thirds = [sd, sl, nI, nS, ...thirds, brace];
+    await ctx.play(AnimGroup([FadeIn(sd, { runTime: 0.6 }), Write(sl, { runTime: 0.7 }), Write(nI, { runTime: 0.6 }), Write(nS, { runTime: 0.6 })]));
+    await ctx.play(LaggedStart(thirds.map((b) => b.grow()), { lagRatio: 0.4 }));
+    await ctx.play(brace.show());
+  });
+
+  // ================================================================== resolve
+  beat('resolve', {
+    learn: 'Back to our bird. Each straight stroke is a line segment, so by the Midpoint Postulate it has one midpoint. Here they all are.',
+    teach: 'The bird’s segments and their midpoints.',
+    ask: 'What is one stroke of the net, and how many midpoints does the whole net have?',
+    answer: 'Each straight stroke is a line segment: two endpoints and the points between. There is one midpoint for each segment, no more.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx);
+    ctx.say();
+    const ui = ctx.uiScale;
+    const top = ctx.insets.top + 4 * ui;
+    ctx.frameNow(NETBOX, { insets: { top: Math.ceil(26 * ui) }, pad: ctx.narrow ? 10 : 14 });
+    const strokes = netStrokes(ctx, true);
+    S.net = strokes;
+    const pcs = NET.pieces(NETROWS());
+    const dots = pcs.map(([p, q]) => dot(NET.midpoint(p, q), ctx.narrow ? 1.6 : 2.2, K.truth, 20));
+    S.mids = dots;
+    const n = pcs.length;
+    const count = (S.count = T(`${n} segments, ${n} midpoints`, [centerX(ctx), top + 8 * ui], { size: ctx.narrow ? 16 : 18, color: K.truth }));
+    await ctx.play(LaggedStart(strokes.map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.03 }));
+    await ctx.wait(0.3);
+    await ctx.play(AnimGroup([LaggedStart(dots.map((d) => FadeIn(d, { runTime: 0.4 })), { lagRatio: 0.004 }), Write(count, { runTime: 1.6 })]));
+  });
+
+  // ================================================================== takeaway
+  const KEEP = [
+    ['A line segment is two endpoints and all the points between them.', `\\overline{AB}\\text{: the segment; }AB\\text{: its length}`],
+    ['Definition of midpoint', `M\\text{ is between }A\\text{ and }B\\text{, and }${gd('AM')}=${gd('MB')}`],
+    ['Midpoint Postulate: every segment has one midpoint, and only one.', null],
+    ['Midpoint Theorem: if B is the midpoint of segment AC, it cuts AC into halves.', `${gd('AB')}=${gd('BC')}=\\tfrac{1}{2}\\,${pk('AC')}`],
+  ];
+  beat('takeaway', {
+    learn: 'Four things to keep: what a segment is, the definition of midpoint, the Midpoint Postulate and the Midpoint Theorem.',
+    teach: 'What to keep from this lesson.',
+    ask: 'State the definition of midpoint, the Midpoint Postulate and the Midpoint Theorem.',
+    answer: 'M is the midpoint of AB when M is between A and B and AM = MB. Every segment has one midpoint, and only one. If B is the midpoint of AC, then AB = BC = ½ AC.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.8);
+    tints(ctx);
+    ctx.say();
+    const i = ctx.insets, n = ctx.narrow, ui = ctx.uiScale;
+    const left = i.left + (n ? 12 : 40) * ui, width = ctx.size.w - i.right - left - 12;
+    const ind = (n ? 24 : 34) * ui, nameW = width - ind;
+    const nameFs = n ? 15 : 18, lawFs = n ? 16 : 20;
+    // each row: its name (which may wrap), then its formula just under the name's measured height; on a phone the formula
+    // starts at the row's left edge, so it keeps a readable size
+    const lawX = n ? left : left + ind, lawW = n ? width : nameW;
+    const spec = KEEP.map(([nm, law]) => {
+      const nameH = W.measure(nm, { size: nameFs * ui, width: nameW }).h;
+      const px = law ? fitTex(law, ctx, lawFs, lawW) : 0;
+      const lawH = law ? W.measure(law, { tex: true, size: px * ui }).h : 0;
+      return { nm, law, nameH, px, h: nameH + (law ? 6 * ui + lawH : 0) };
+    });
+    const avail = ctx.size.h - i.top - i.bottom - 24 * ui;
+    const sum = spec.reduce((t, r) => t + r.h, 0);
+    const between = Math.max(10 * ui, Math.min((n ? 30 : 20) * ui, (avail - sum) / (spec.length - 1)));
+    const total = sum + between * (spec.length - 1);
+    let y = Math.max(i.top + 12 * ui, (i.top + ctx.size.h - i.bottom - total) / 2);
+    const rows = spec.map((r, k) => {
+      const y0 = y;
+      y += r.h + between;
+      return [
+        dyn(T(`${k + 1}`, [left, y0], { align: 'left', valign: 'top', size: n ? 18 : 20, color: K.muted })),
+        dyn(Text(r.nm, { space: 'hud', at: [left + ind, y0], align: 'left', valign: 'top', width: nameW, size: nameFs, color: K.text, z: 30 })),
+        r.law ? dyn(M(r.law, [lawX, y0 + r.nameH + 6 * ui], { align: 'left', valign: 'top', size: r.px })) : null,
+      ].filter(Boolean);
+    });
+    await ctx.play(LaggedStart(rows.map((r) => AnimGroup(r.map((m) => Write(m, { runTime: 0.9 })))), { lagRatio: 0.6 }));
+  });
+
+  // ================================================================== teaser
+  // the next lesson's 33 points, which some see as a rabbit and some as a duck (the same points as its own figure; each
+  // lesson is its own page, so they are copied here)
+  const RABBIT_DUCK = [
+    [1.4, -5.0], [3.8, -5.0], [3.9, -3.8], [5.5, -3.3], [6.9, -2.4], [7.8, -1.1], [6.9, 0.0], [8.2, 0.9],
+    [8.1, 2.5], [7.2, 3.9], [5.6, 4.9], [3.6, 5.3], [1.4, 5.0], [-1.0, 4.5], [-3.6, 4.2], [-6.2, 3.8],
+    [-8.3, 3.1], [-9.0, 2.3], [-8.4, 1.6], [-6.0, 1.9], [-3.6, 1.8], [-1.2, 1.3], [-3.6, 0.9], [-6.0, 0.8],
+    [-8.3, 0.4], [-9.0, -0.4], [-8.4, -1.2], [-6.0, -1.2], [-3.6, -1.7], [-1.6, -2.4], [-0.2, -3.2], [1.0, -3.7],
+    [1.3, -4.4],
+  ];
+  beat('teaser', {
+    learn: 'Next: 33 points joined in order by segments, the last back to the first. The shape they make looks like two different animals.',
+    teach: 'Next: Polygons.',
+    ask: 'What do we call a figure made by joining points in order?',
+    answer: 'A polygon. The next lesson names them by their number of sides.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx);
+    ctx.say();
+    camNow(ctx, { x0: -9.5, x1: 8.6, y0: -5.2, y1: 5.6, topPx: 10, botPx: 30 });
+    const P = RABBIT_DUCK;
+    const dots = P.map((p) => dot(p, ctx.narrow ? 3 : 4));
+    // the first three names: two under the bottom edge, the third just inside, up and to the left, clear of the other points
+    const nOff = [[-10, 22], [6, 22], [-12, -14]];
+    const names = [0, 1, 2].map((k) => tag(ctx, P[k], `P_{${k + 1}}`, K.muted, nOff[k][1], { size: ctx.narrow ? 14 : 16, dx: nOff[k][0] * ctx.uiScale }));
+    await ctx.play(LaggedStart(dots.map((d) => FadeIn(d, { runTime: 0.3 })), { lagRatio: 0.05 }));
+    await ctx.play(LaggedStart(names.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.3 }));
+    // the drawing stops about halfway: the next lesson finishes it
+    const sides = [];
+    for (let k = 0; k < 16; k++) sides.push(Line(P[k], P[k + 1], { stroke: K.text, width: 2, z: 8 }));
+    await ctx.play(LaggedStart(sides.map((s, k) => Create(s, { runTime: Math.max(0.25, 0.7 - 0.03 * k) })), { lagRatio: 0.5 }));
+  });
+
+  root.LESSON = { title: 'Line Segments', beats };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the Midpoint Theorem's figure from the
+// stretch beat: segment AC of length 8, its midpoint B with matching tick marks (the given), then the gold parts AB = 4 and
+// BC = 4 lifted above it, then the pink whole AC = 8 above them, and 4 = ½ · 8. "AB", "BC" and "AC" fly into the theorem.
+(function () {
+  const U = 40, Y = 214, x = (c) => 75 + c * U;                 // px per unit, the segment's height, a length's x
+  const A = x(0), B = x(4), C = x(8), GOLD = 152, PINK = 96;     // the points, the heights of the gold and pink bars
+  const pt = (px, name) => `<circle data-a="pts" cx="${px}" cy="${Y}" r="5.5" fill="#FFFFFF"/>
+    <text data-a="names" x="${px}" y="${Y + 30}" text-anchor="middle" font-style="italic" fill="#FFFFFF">${name}</text>`;
+  const tick = (p) => `M${p} ${Y - 10} V${Y + 10}`;
+  const bar = (a, p, q, y, color) => `<path data-a="${a}" pathLength="1" d="M${p} ${y} H${q}" stroke="${color}" stroke-width="7" fill="none"/>`;
+  const tag = (a, p, q, y, color, src, n) => `<text data-a="${a}" x="${(p + q) / 2}" y="${y - 13}" text-anchor="middle" fill="${color}" style="font-size:15px"><tspan data-fly-src="${src}" font-style="italic">${src}</tspan> = ${n}</text>`;
+  const gold = (s) => `<span class="c-gold"><i>${s}</i></span>`, pink = (s) => `<span class="c-pink"><i>${s}</i></span>`;
+  const bar1 = (s) => `<span style="text-decoration:overline">${s}</span>`;
+  const nw = (s) => `<span style="white-space:nowrap">${s}</span>`;
+  const half = '<span class="s-frac"><span>1</span><span>2</span></span>';
+  window.LESSON_SUMMARY = {
+    key: `If <i>B</i> is the midpoint of <span class="c-pink">${bar1('<i>AC</i>')}</span>, then ${nw(`<span data-fly="AB">${gold('AB')}</span> = <span data-fly="BC">${gold('BC')}</span> = ${half}<span data-fly="AC">${pink('AC')}</span>`)}`,
+    keep: [
+      `A line segment ${bar1('<i>AB</i>')} is its two endpoints and every point between them; the line through <i>A</i> and <i>B</i> runs on forever both ways. With no mark, <span class="c-pink"><i>AB</i></span> is a number: the segment’s length.`,
+      `<i>M</i> is the midpoint of ${bar1('<i>AB</i>')} when <i>M</i> is between <i>A</i> and <i>B</i> and ${nw(`${gold('AM')} = ${gold('MB')}`)}. <i>N</i> had ${nw('<i>IN</i> = <i>NA</i>')} but was off segment <i>IA</i>, so it was not the midpoint.`,
+      `Midpoint Postulate: every segment has one midpoint, and only one. For ${pink('AY')} from <span class="c-teal">7</span> to <span class="c-teal">15</span> it sits at <span class="c-teal">11</span>, yet <span class="c-peri">infinitely many lines</span> bisect it: every line through that point.`,
+      `Midpoint Theorem: each <span class="c-gold">part</span> is half the <span class="c-pink">whole</span>. In your turn, <i>I</i> and <i>S</i> trisect ${pink('LA')} from <span class="c-teal">30</span> to <span class="c-teal">6</span>: ${nw('<span class="c-pink">24</span> ÷ 3 = <span class="c-gold">8</span>')}, so <i>I</i> is at <span class="c-teal">22</span> and <i>S</i> at <span class="c-teal">14</span>.`,
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<path data-a="seg" pathLength="1" d="M${A} ${Y} H${C}" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        ${pt(A, 'A')}${pt(C, 'C')}
+        <circle data-a="mid" cx="${B}" cy="${Y}" r="6" fill="#FFFFFF"/>
+        <text data-a="midN" x="${B}" y="${Y + 30}" text-anchor="middle" font-style="italic" fill="#FFFFFF">B</text>
+        <path data-a="ticks" d="${tick((A + B) / 2)}${tick((B + C) / 2)}" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
+        ${bar('ab', A, B - 1, GOLD, '#F0AC5F')}${bar('bc', B + 1, C, GOLD, '#F0AC5F')}${bar('ac', A, C, PINK, '#EE8FC6')}
+        ${tag('abL', A, B, GOLD, '#F0AC5F', 'AB', 4)}${tag('bcL', B, C, GOLD, '#F0AC5F', 'BC', 4)}${tag('acL', A, C, PINK, '#EE8FC6', 'AC', 8)}
+        <text data-a="sum" x="${B}" y="286" text-anchor="middle"><tspan fill="#F0AC5F">4</tspan><tspan fill="#FFFFFF"> = ½ · </tspan><tspan fill="#EE8FC6">8</tspan></text>`,
+      steps: [['seg', 'draw', 0, 600], ['pts', 'pop', 350, 300], ['names', 'fade', 500, 300], ['mid', 'pop', 850, 300], ['midN', 'fade', 950, 300],
+        ['ticks', 'fade', 1100, 350], ['ab', 'draw', 1450, 400], ['abL', 'fade', 1650, 250], ['bc', 'draw', 1750, 400], ['bcL', 'fade', 1950, 250],
+        ['ac', 'draw', 2150, 500], ['acL', 'fade', 2450, 250], ['sum', 'fade', 2600, 300]],
+      end: 2950,
+    },
+    strip: [
+      { svg: '<path d="M8 21 H54"/><circle cx="8" cy="21" r="3.5" fill="#FFFFFF" stroke="none"/><circle cx="54" cy="21" r="3.5" fill="#FFFFFF" stroke="none"/>', value: 'segment', label: 'a bar: stops at both ends', beat: 'endpoints' },
+      { svg: '<path d="M4 21 H58 M10 15 L4 21 L10 27 M52 15 L58 21 L52 27"/>', value: 'line', label: 'arrows: runs on forever', beat: 'seg-line' },
+      { svg: '<path d="M8 27 H54" stroke="#EE8FC6"/><path d="M8 13 V19 M54 13 V19" stroke="#EE8FC6"/>', value: 'length', label: 'no mark: a number', beat: 'length' },
+    ],
+    parts: [
+      { title: 'One stroke of a net', beat: 'net', still: 'stroke' },
+      { title: 'Segment, line and length', beat: 'endpoints', still: 'notation' },
+      { title: 'Equal segments and the midpoint', beat: 'equal', still: 'midpoint' },
+      { title: 'The midpoint of AY, at 11', beat: 'amy-line', still: 'amy' },
+      { title: 'Many bisectors, one midpoint', beat: 'bisect', still: 'bisectors' },
+      { title: 'Equal, but not between', beat: 'ina' },
+      { title: 'The Midpoint Theorem, proved', beat: 'stretch', still: 'proof-6' },
+      { title: 'Your turn: trisect LA', beat: 'lisa-line', still: 'your-turn' },
+    ],
+    guesses: [
+      { beat: 'bisectors', q: 'How many lines bisect AY?', opts: { one: '1', two: '2', many: 'Infinitely many' }, right: 'many' },
+      { beat: 'midpoints', q: 'How many midpoints does AY have?', opts: { one: '1', two: '2', many: 'Infinitely many' }, right: 'one' },
+      { beat: 'ina', q: 'IN = NA: is N the midpoint of IA?', opts: { yes: 'Yes.', no: 'No.' }, right: 'no', see: 'midpoint-def' },
+      { beat: 'proof-idea', q: 'What ties AB and BC to AC?', opts: { btw: 'Betweenness of Points Theorem', post: 'Midpoint Postulate', refl: 'Reflexive property' }, right: 'btw', see: 'proof-3' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"net":"data:image/jpeg;base64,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",
+"endpoints":"data:image/jpeg;base64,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",
+"equal":"data:image/jpeg;base64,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",
+"amy-line":"data:image/jpeg;base64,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",
+"bisect":"data:image/jpeg;base64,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",
+"ina":"data:image/jpeg;base64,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",
+"stretch":"data:image/jpeg;base64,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",
+"lisa-line":"data:image/jpeg;base64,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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "Line Segments": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+// Step numbers in the summary come from beat ids (GUIDE.render turns them into numbers).
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'A line segment is two endpoints and all the points between them, and its length is the distance between the endpoints. Every segment has one midpoint, and only one (the Midpoint Postulate): the point between the endpoints that makes two equal segments. It cuts the segment into halves: the Midpoint Theorem, the first theorem about segments.',
+      time: 'About 20–25 minutes in teaching mode, with a minute or two for each prediction. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'Segment versus line, set versus number', beats: ['stroke', 'endpoints', 'seg-line', 'symbols', 'notation', 'length'],
+        how: 'One stroke of the net is enlarged and its ends named A and B: the endpoints. Points fill in between until they merge, and that set is named a line segment. The line through A and B then runs past both ends. Before any symbol is explained, the class guesses from the shapes of the marks: three cards for J and O (arrows, a bar, no mark) go into the boxes a line, a segment and a number. Then each symbol gets its own step on A and B, with the sort as the reason: a bar stops like the segment, arrows run on like the line, and no mark is a distance, as in the Betweenness of Points lesson.' },
+      { name: 'Equal segments and the midpoint', beats: ['equal', 'midpoint', 'amy-line', 'amy'],
+        how: 'JO and OY, the same length but pointing different ways, carry matching tick marks: equal segments. On a plain segment AB, the point M with AM = MB is named the midpoint. Then the same question on a number line: A at 7, Y at 15. The class taps where M goes and finds AY = 8, AM = 4, and M at 11, not at 4.' },
+      { name: 'Bisectors: infinitely many', beats: ['bisect', 'bisectors'],
+        how: 'One slanted line through M cuts AY into equal parts: the words bisect and bisector are named. After the prediction, a brighter line turns half a turn about M, back onto itself, passing through every line through M and leaving eleven faint copies in a fan: a segment has infinitely many bisectors.' },
+      { name: 'The Midpoint Postulate: exactly one midpoint', beats: ['midpoints', 'one-midpoint', 'halving'],
+        how: 'After many bisectors, the class predicts how many midpoints. A point sliding off 11 makes one gold part longer than the other, so only one point works; the sliding makes it believable, but it is assumed, not proved: the Midpoint Postulate. Halving the half again and again, with the camera zooming in, shows that each half has its own midpoint and that the halving never stops.' },
+      { name: '"Between" in the definition of midpoint', beats: ['ina', 'confess', 'midpoint-def'],
+        how: 'I, N and A are not on one line, and IN = NA. N is the same distance from both, yet it is not the midpoint. The lesson admits that it never said a midpoint must lie on its segment: every midpoint it drew did, so it never mattered until N. The full definition, with the word "between", follows.' },
+      { name: 'The Midpoint Theorem and its proof', beats: ['stretch', 'theorem2', 'given-prove', 'proof-1', 'proof-2', 'proof-idea', 'proof-3', 'proof-4', 'proof-double', 'proof-5', 'proof-6'],
+        how: 'First the class drags C to make AC longer or shorter while B stays the midpoint, and watches the lengths: each gold part is always half the pink whole, which the definition never promised. That is the Midpoint Theorem (the midpoint is now called B, the caption says so); trying lengths is no proof, so it is split into the given (its if-part, the hypothesis) and what to prove (its then-part, the conclusion), then proved one step per screen. Step 4 says why it substitutes: to leave an equation in AB and AC alone, which can be solved for AB. After step 2 the class predicts which earlier result ties the parts to the whole (the Betweenness of Points Theorem), so step 3 has its reason before it appears. Each rewriting moves on screen: AB flies down from step 2 to replace BC, AB + AB becomes 2 AB, the 2 moves across as both sides are halved, and BC flies down from step 2 to replace AB.' },
+      { name: 'Trisecting a segment', beats: ['lisa-line', 'trisect', 'your-turn'],
+        how: 'L is at 30 and A at 6, on a number line that counts backwards. The word trisect is named; I and S cut LA into three equal parts. The class finds LA = 24, each third 8, and the coordinates 22 and 14.' },
+    ],
+    examples: [
+      { name: 'The computer net (hook and resolve)', beats: ['net', 'stroke', 'resolve'],
+        onScreen: 'Rows of straight strokes bend where a bird is dark, until the bird shows in the changing spacing. The bird is our stand-in for a famous computer net of Marilyn Monroe by the Computer Technique Group of Japan; a gray line under the picture names it, and the narration asks what one stroke is, exactly. One stroke is enlarged into segment AB. At the end every piece of the net gets its midpoint.',
+        predict: 'What one stroke of the picture is, exactly.',
+        reveal: 'A line segment: two endpoints and the points between. Each has one midpoint, and only one.' },
+      { name: 'J and O, three symbols', beats: ['symbols'],
+        onScreen: 'Three cards, a JO with arrows, a JO with a bar and a plain JO, to sort into the boxes "a line", "a segment" and "a number", right after the line AB with arrowheads is drawn and before any symbol is explained. Afterward a tiny picture sits above each box.',
+        predict: 'Which symbol names which thing, guessed from the shapes of the marks.',
+        reveal: 'Arrows both ways: the line. A bar: the segment. No mark: the length, a number.' },
+      { name: 'A-M-Y at 7 and 15', beats: ['amy-line', 'amy', 'bisect', 'bisectors', 'midpoints'],
+        onScreen: 'A number line from 0 to 20 with A at 7, Y at 15 and a pink bar over AY. A gray marker waits at 10 for the tap.',
+        predict: 'Where the midpoint M sits; how many lines bisect AY; how many midpoints it has.',
+        reveal: 'M is at 11; AY = 8 (pink), AM = MY = 4 (gold). Then a fan of lines through M, and a point sliding off 11 that makes the two parts unequal.' },
+      { name: 'Repeated halving', beats: ['halving'],
+        onScreen: 'The midpoint of AM appears at 9, then of the left half at 8, then 7.5, 7.25 and 7.125, each a small teal dot with its number, while the camera zooms in.',
+        predict: 'Whether the halving ever has to stop.',
+        reveal: 'Never: each half is a segment, with exactly one midpoint of its own.' },
+      { name: 'I, N and A off one line', beats: ['ina', 'confess', 'midpoint-def'],
+        onScreen: 'Three points like a shallow tent, with equal tick marks on IN and NA and a thin gray segment IA. After the tap, IA draws in pink and its true midpoint appears in blue, well below N.',
+        predict: 'Whether N is the midpoint of IA.',
+        reveal: 'No. N is equally far from I and A but not on segment IA, so it is not between them.' },
+      { name: 'L-I-S-A at 30 and 6', beats: ['lisa-line', 'trisect', 'your-turn'],
+        onScreen: 'A number line numbered backwards, L at 30 on the left and A at 6 on the right, and a gray marker at 18.',
+        predict: 'Where I goes, next to L.',
+        reveal: 'I is at 22 and S at 14; LI = IS = SA = 8 (gold) and LA = 24 (pink).' },
+    ],
+    mistakes: [
+      { wrong: 'Giving the half-length as the midpoint\'s coordinate (4 instead of 11).',
+        say: 'Ask where the segment starts. A is at 7, so count 4 from there: 7 + 4 = 11. The same slip, 8 instead of 22, appears in the last problem: from L at 30 count down 8. A tap on 14 finds S, next to A, instead of I, next to L.' },
+      { wrong: 'Calling any point that is equally far from both endpoints a midpoint (N in the tent).',
+        say: 'Point to the word "between" in the definition. N is equally far, but it is not on the segment, so it is not between I and A.' },
+      { wrong: 'Thinking a segment has only one bisector, or infinitely many midpoints.',
+        say: 'Turn the periwinkle line about M and ask whether it still cuts AY into equal parts. Any line through M does. Only the midpoint is unique: slide a point off it and the parts become unequal.' },
+      { wrong: 'Giving the Midpoint Postulate as the reason for AB + BC = AC in the proof.',
+        say: 'The postulate only says there is one midpoint; it says nothing about lengths. Step 2 says B is between A and C, and the Betweenness of Points Theorem is the result about a point between two others.' },
+      { wrong: 'Writing JO when they mean the segment, or a bar over JO when they mean its length.',
+        say: 'No mark is a number, the length. A bar means the segment, a set of points, and arrows mean the whole line.' },
+    ],
+    // What is on screen at each step, keyed by beat id (a test checks that no step is left blank).
+    screens: {
+      'net': 'Rows of straight white strokes draw on top to bottom, then each row bends where a bird is dark, so the bird shows in the changing spacing. A gray line under it says the bird stands in for a famous net portrait of Marilyn Monroe by the Computer Technique Group of Japan; the narration asks what one stroke is, exactly.',
+      'stroke': 'The net dims and the gray line fades. One stroke lifts out and grows across the stage; its ends become the dots A and B, which pulse.',
+      'endpoints': 'More and more points fill in between A and B until they merge into the stroke, and "line segment" writes under it.',
+      'seg-line': 'The points fade; a gray line with arrowheads runs past both ends of the white stroke, and the arrowheads pulse.',
+      'notation': 'The cards fade and the dimmed net, the white segment AB and the gray line with arrowheads come back; "AB" with a bar writes under the stroke, and "AB" with a two-headed arrow by the gray line.',
+      'length': 'A pink brace opens under the segment from A to B, labeled "length AB".',
+      'symbols': 'The figure of A and B fades; dots J and O. Three boxes, "a line", "a segment" and "a number", and a dealt card with a symbol on it. After the sort, a tiny picture appears above each box: a line with arrowheads, a segment with two endpoints, a pink brace labeled "distance" (on a phone, a pink bar with end ticks).',
+      'equal': 'Two white segments of the same length sharing the point O: JO level and OY slanted up to the right. A tick mark draws across the middle of each, and the ticks pulse.',
+      'midpoint': 'Segment AB; the point M appears in its middle, the halves AM and MB turn gold with a tick mark on each, and "AM = MB" writes underneath.',
+      'amy-line': 'A number line from 0 to 20 with A at 7 and Y at 15 in teal and a pink bar over AY.',
+      'amy': 'A gray marker waits at 10. After the tap, the camera zooms in (the end numbers 0 and 20 fade), the blue M at 11 stands beside the yellow guess, gold halves AM = 4 and MY = 4 (on a phone, 4 and 4) sit above, and a pink brace AY = 8 below.',
+      'bisect': 'The gold bars fade; AY and the blue M stay, one periwinkle line crosses AY at a slant through M, and "bisector" writes on.',
+      'bisectors': 'Three boxes: 1, 2, Infinitely many. After the tap, a brighter periwinkle line turns half a turn about M, back onto itself; a faint copy stays at each of eleven places it passes, making a fan; the fan dims and M pulses.',
+      'midpoints': 'The fan fades. Three boxes again: 1, 2, Infinitely many. After the tap a white point at 11 grows two gold bars to A and to Y, labeled 4 and 4; it slides to 9 (2 and 6), to 14 (7 and 1) and back to 11.',
+      'one-midpoint': 'The boxes and the sliding point fade; the blue M flashes, and "Midpoint Postulate: Every segment has one midpoint, and only one." writes at the top.',
+      'halving': 'The postulate fades. A gold bar covers AM; the midpoints 9, 8, 7.5, 7.25 and 7.125 appear one after another as small teal dots with their numbers, the bar halving each time, as the camera zooms in and a teal row at the top lists them.',
+      'ina': 'Points I and A on a level line and N high above the middle, joined by two white segments with equal tick marks, and a thin gray segment IA. Two boxes: yes or no. After the tap, segment IA draws in pink and the real midpoint appears in blue, well below N.',
+      'confess': 'Three small pictures from this lesson (A, M, B; A, M, Y; the halving), every midpoint in blue on its own segment; the segments pulse.',
+      'midpoint-def': 'The definition of midpoint writes on above the pictures, and the word "between" is underlined.',
+      'stretch': 'New letters: a segment AC with its midpoint B, the figure centered on the stage, a pink bar over AC and two gold bars over AB and BC, each labeled with its length (8, 4 and 4). A white dot sits on C, and a gray counter reads "0 of 3 lengths tried". As the class drags C between 3 and 8, B stays halfway and the lengths change (AC = 6 gives 3 and 3; AC = 5 gives 2.5 and 2.5).',
+      'theorem2': 'The counter and the white dot fade, C glides back to 8, the figure slides right on a wide stage, and the lengths on the bars become their names AC, AB and BC; beside the figure (above it on a phone) "Midpoint Theorem: If B is the midpoint of AC, then AB = ½ AC and BC = ½ AC" writes on.',
+      'given-prove': 'The two rows of the theorem change only their first and last words: "If" and ", then" fade and "Given:" comes in before "B is the midpoint of AC", and "Prove:" comes in before "AB = ½ AC and BC = ½ AC". Then B pulses, and the gold halves pulse.',
+      'proof-1': 'The given and the prove fade; row 1 of a table of statements and reasons writes on (B is the midpoint of AC; Given), and B pulses.',
+      'proof-2': 'Row 2 writes on (A-B-C and AB = BC; Definition of midpoint), and the gold halves pulse.',
+      'proof-3': 'The three boxes go away. Row 3 writes on (AB + BC = AC; Betweenness of Points Theorem), and the gold halves lift and lie end to end over the pink whole.',
+      'proof-idea': 'Three boxes: Betweenness of Points Theorem, Midpoint Postulate, Reflexive property; the pink whole pulses. After the tap, all three bars pulse.',
+      'proof-4': 'Row 3 comes down a row: its BC fades, and the AB of row 2 flies down into the gap, giving AB + AB = AC; the reason (Substitution property, steps 2 and 3) writes, and rows 2 and 3 flash.',
+      'proof-double': 'Row 4 stays put while a copy of its "AB = AC" slides right and ", so 2" joins it: AB + AB = AC, so 2AB = AC. Row 4 flashes and the gold halves pulse.',
+      'proof-5': 'The end of row 4 comes down: 2AB = AC becomes AB = ½ AC, the 2 moving across to stand under a 1; the reason (Multiplication property) writes, and the bars pulse.',
+      'proof-6': 'Row 5 comes down: its AB fades, and the BC of row 2 flies down into its place, giving BC = ½ AC; the reason (Substitution property, steps 2 and 5) writes, and all three bars pulse.',
+      'lisa-line': 'A number line counting backwards, L at 30 on the left and A at 6 on the right, with a pink bar over LA.',
+      'trisect': '"I and S trisect LA" writes at the top.',
+      'your-turn': 'A gray marker waits at 18. After the tap, the blue I at 22 and S at 14 appear, gold thirds LI, IS and SA = 8 sit above and a pink brace LA = 24 below.',
+      'resolve': 'The net returns. A small blue dot pops in at the midpoint of every straight piece, from top to bottom, and the count of segments and midpoints writes at the top.',
+      'takeaway': 'Four numbered items: a line segment (AB with a bar is the segment, AB its length); the definition of midpoint (M between A and B, and AM = MB); the Midpoint Postulate (every segment has one midpoint, and only one); and the Midpoint Theorem (AB = BC = ½ AC).',
+      'teaser': 'The 33 white dots of the next lesson\'s rabbit-duck; segments join them in order, P1 to P2 to P3 and on along the bottom, up the right side and across the top, and the drawing stops about halfway, before the animal can be told.',
+    },
+    background: [
+      'With the Ruler Postulate the midpoint of a segment from a to c has coordinate (a + c)/2, so its existence and uniqueness could be proved. This course assumes them instead, which is simpler at this stage. Dividing a segment into any number of equal parts is easy with straightedge and compass (a later construction), unlike trisecting an angle, which Pierre Wantzel proved impossible in 1837.',
+      'The net technique was developed by the Computer Technique Group in Tokyo (1966–1969), among the first computer artists; their best-known net turns a photograph of Marilyn Monroe into rows of straight segments. The lesson shows a bird drawn the same way instead of redrawing that portrait. The opening quote is Blaise Pascal, in his essay on the geometrical spirit, saying that every geometer takes space to be divisible without end: every segment has a midpoint, and so does each half.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

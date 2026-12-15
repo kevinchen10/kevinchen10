@@ -1,0 +1,1250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8z/mR148cafwnMplJlcp0D43CXJceb+3jsXfHxyGxw8=' 'sha256-jOjWfR3S6fTQDySscbtAfFOlNkisodWO/RE8HhRTnXo=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-yBrqfrDC1X5bn+vpj8ktjl9SB9LxtOQ9xE88a+hrEA8=' 'sha256-N9GOD0QY9ahxqRZJYlanDLu8Pa+5HY0D06A9BJw2VK0=' 'sha256-Aq32cJZEEaPg+G0hcqa9ujXOdA8EAGpxVi7PrVxWoZ0=' 'sha256-5t0RScxXZ/EmINAFgAw2wKGBhlMrjnxRLqUa2aQxVvA='; style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'sha256-S0nRW077BIh3Rv1ElxhpOIjdqUtm9vVnsUL7v3iB+Hc='; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>Similar Solids</title>
+<link rel="stylesheet" href="../../core/shared/6126bf3eeff8a5b9.css">
+<script>try{var m=new URLSearchParams(location.search).get('mode');if(m==='teach'||m==='learn')document.documentElement.setAttribute('data-skip-chooser','')}catch(e){}</script>
+<style id="quantl-home-css">
+#quantl-home{position:absolute;top:10px;right:calc(var(--zone) + 8px);z-index:21;width:68px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0;
+  font-family:var(--text-serif);font-size:15px;letter-spacing:.02em;color:var(--muted);text-decoration:none;-webkit-tap-highlight-color:transparent}
+#quantl-home:hover{color:var(--text)}
+#quantl-home:focus-visible{outline:2px solid var(--text);outline-offset:0}
+#mode-label{right:calc(var(--zone) + 8px + 68px)}
+@media (max-width: 699px){#quantl-home{right:calc(var(--zone) + 4px)}#mode-label{right:calc(var(--zone) + 4px + 68px)}}
+</style>
+<link rel="stylesheet" href="../../turn.css">
+</head>
+<body>
+<div id="app" data-next-href="../16-1-geometry-on-a-sphere/" data-next-title="Geometry on a Sphere">
+  <a id="quantl-home" href="../../#/learn/geometry/15" aria-label="QuantL: back to the lessons">QuantL</a>
+  <main class="stage-wrap" id="stage-wrap">
+    <svg id="stage" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Lesson stage">
+      <g id="world"></g>
+      <g id="hud"></g>
+    </svg>
+    <div id="labels"></div>
+    <p id="direction" aria-live="polite"></p>
+    <p id="caption" aria-live="polite"></p>
+  </main>
+  <button id="back" class="zone" inert type="button" aria-label="Back" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 L7 12 L15 20"/></svg></button>
+  <button id="next" class="zone" inert type="button" aria-label="Continue" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 L17 12 L9 20"/></svg><span class="check"></span></button>
+  <div id="progress" aria-hidden="true"><i></i></div>
+  <button id="mode-label" type="button" hidden inert></button>
+  <section id="chooser" aria-label="Choose a mode">
+    <div class="chooser-in">
+      <h1>Similar Solids</h1>
+      <div class="choices">
+        <button type="button" class="k" data-mode="teach"><span class="kl"><b>Teach</b><span>project it and click through with your class</span></span></button>
+        <button type="button" class="k" data-mode="learn"><span class="kl"><b>Learn</b><span>work through it on your own</span></span></button>
+      </div>
+      <a id="guide-link" href="guide.html">Teacher's guide</a>
+    </div>
+  </section>
+</div>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"If one wishes to maintain in a great giant the same proportion of limb as in an ordinary man, he must find a harder and stronger material for the bones.","who":"Galileo Galilei (1564–1642)","source":"Two New Sciences, 1638 (trans. Stillman Drake, 1974; Crew and de Salvio, 1914)","attributed":false,"ask":"Why can't a person scaled up ten times in every direction just walk around as before?","answer":"Weight grows with volume (ten cubed) but bone strength with cross-section area (ten squared), so the scaled-up bones carry far more load per area."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/b48274d8e9a84bc5.js"></script>
+<script src="../../core/shared/3c4adf7df4c25dd1.js"></script>
+<script src="../../core/shared/859e6d789bc8ceea.js"></script>
+<script>/* src/figures.js */
+// Figures for "Similar Solids": the colors, the worlds (3D coordinates, z up, x right, y away from the viewer at yaw 0) and the
+// lesson's own numbers: Gulliver and a Lilliputian as plain block figures 12 to 1, two spheres, a thin and a wide cylinder,
+// boxes A (2 by 1 by 1.5) and B (twice as big), two similar cones, box A grown k = 1 to 4 times and two similar cans of dog
+// food (8 and 12 inches tall, 24 and 72 cents).
+// Pure numbers and helpers are also exported for Node (module.exports) so the tests can pin them.
+(function (root) {
+  const K = {
+    text: '#FFFFFF', muted: '#888888', light: '#BBBBBB', dim: '#555555',
+    teal: '#5CD0B3',   // the ratio k of corresponding dimensions
+    pink: '#EE8FC6',   // volume V: copies of box A, food in a can
+    peri: '#8C93F5',   // surface area: faces, cloth (called violet in words)
+    lav: '#C08CE8',    // a radius r
+    gold: '#F0AC5F',   // a height h
+    guess: '#FFFF00', truth: '#58C4DD',
+  };
+  const RAD = Math.PI / 180;
+  const round = (x, dp = 3) => Math.round(x * 10 ** dp) / 10 ** dp;
+  const boxArea = ([l, w, h]) => 2 * (l * w + w * h + l * h);
+  const boxVol = ([l, w, h]) => l * w * h;
+  const times = (d, k) => d.map((x) => x * k);
+
+  // ---------------------------------------------------------------- Gulliver and a Lilliputian: block figures, 12 to 1
+  const GUL = { k: 12, H: 6, x: 0, lx: 3.4 };
+  // a block figure of height H standing on z = 0, centered on x (and on y = 0): [corner3, dims3] for the legs, body, arms and head
+  GUL.blocks = (x, H) => {
+    const u = H / 6;
+    return [
+      [[x - 0.55 * u, -0.25 * u, 0], [0.47 * u, 0.5 * u, 2.6 * u]],          // left leg
+      [[x + 0.08 * u, -0.25 * u, 0], [0.47 * u, 0.5 * u, 2.6 * u]],          // right leg
+      [[x - 0.7 * u, -0.4 * u, 2.6 * u], [1.4 * u, 0.8 * u, 2.2 * u]],       // body
+      [[x - 1.05 * u, -0.15 * u, 2.7 * u], [0.3 * u, 0.3 * u, 2 * u]],       // left arm
+      [[x + 0.75 * u, -0.15 * u, 2.7 * u], [0.3 * u, 0.3 * u, 2 * u]],       // right arm
+      [[x - 0.45 * u, -0.45 * u, 4.9 * u], [0.9 * u, 0.9 * u, 1.1 * u]],     // head
+    ];
+  };
+  GUL.BODY = 2;
+  GUL.food = GUL.k ** 3;       // 1,728 Lilliputians' food: volume
+  GUL.cloth = GUL.k ** 2;      // 144 times the cloth: surface area
+  GUL.choices = { f12: GUL.k, f144: GUL.cloth, f1728: GUL.food };
+
+  // ---------------------------------------------------------------- two spheres; a thin and a wide cylinder
+  const SPH = { r1: 1, r2: 2, c1: [0, 0, 0], c2: [4, 0, 0] };
+  const CYL = { thin: { c: [0, 0, 0], r: 0.8, h: 4 }, wide: { c: [5, 0, 0], r: 2, h: 1.5 }, to: [2.0, 0, 0] };
+  CYL.k = CYL.thin.r / CYL.wide.r;                      // 0.4: shrink the wide one to the thin one's radius
+  CYL.shrunkH = CYL.wide.h * CYL.k;                      // 0.6, far shorter than 4
+
+  // ---------------------------------------------------------------- boxes A and B
+  const BOX = { A: [2, 1, 1.5], k: 2, a: [0, 0, 0], b: [4.5, 0, 0] };
+  BOX.B = times(BOX.A, BOX.k);                           // 4 by 2 by 3
+  BOX.ratios = BOX.B.map((x, i) => x / BOX.A[i]);        // 2, 2, 2
+  BOX.volA = boxVol(BOX.A); BOX.volB = boxVol(BOX.B);    // 3 and 24: 8 times
+  BOX.areaA = boxArea(BOX.A); BOX.areaB = boxArea(BOX.B); // 13 and 52: 4 times
+  BOX.copies = BOX.k ** 3;                               // 8 copies of A fill B
+  BOX.netShift = 3;                                      // B slides right before the nets open, so the two nets stay apart
+
+  // ---------------------------------------------------------------- cones: (r, h) = (1, 2) and (1.5, 3) are similar
+  const CONE = { list: [{ r: 1, h: 2, x: 0 }, { r: 1.5, h: 3, x: 3.6 }] };
+  CONE.ratio = (i, j) => ({ r: CONE.list[j].r / CONE.list[i].r, h: CONE.list[j].h / CONE.list[i].h });
+  CONE.similar = (i, j) => { const q = CONE.ratio(i, j); return Math.abs(q.r - q.h) < 1e-9; };
+
+  // ---------------------------------------------------------------- grow: box A made k times as long, wide and tall
+  const GROW = { values: [1, 2, 3, 4], start: 2, at: BOX.b };
+  GROW.copies = (k) => k ** 3;                            // 1, 8, 27, 64
+  GROW.faces = (k) => k ** 2;                             // 1, 4, 9, 16 of A's faces on each face
+  GROW.dims = (k) => times(BOX.A, k);
+
+  // ---------------------------------------------------------------- the cans: similar, 8 and 12 inches tall, 24 and 72 cents
+  const CAN = { large: { h: 8, r: 3, price: 24, x: 0 }, colossal: { h: 12, r: 4.5, price: 72, x: 9.5 } };
+  CAN.k = CAN.colossal.h / CAN.large.h;                   // 1.5
+  CAN.food = CAN.k ** 3;                                  // 3.375 times the food
+  CAN.priceRatio = CAN.colossal.price / CAN.large.price;  // 3 times the price
+  CAN.centsPerLargeCan = CAN.colossal.price / CAN.food;   // 21.33 cents for a large can's worth of food, against 24
+  CAN.better = CAN.food > CAN.priceRatio ? 'colossal' : CAN.food < CAN.priceRatio ? 'large' : 'same';
+
+  // ---------------------------------------------------------------- the teaser: a sphere and two great circles
+  const TEASE = { r: 2, tilt: 60 };
+  TEASE.normal = [0, Math.sin(TEASE.tilt * RAD), Math.cos(TEASE.tilt * RAD)];
+  TEASE.meet = [[TEASE.r, 0, 0], [-TEASE.r, 0, 0]];      // where the equator and the tilted circle cross
+
+  const FIG = { K, RAD, round, boxArea, boxVol, times, GUL, SPH, CYL, BOX, CONE, GROW, CAN, TEASE };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = FIG; return; }
+  root.FIG = FIG;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* src/lesson.js */
+// "Similar Solids": the opening quote, then the beats, written for someone meeting similar solids for the first time: every object
+// is on screen before it is named or asked about, one idea per beat, a reason after each reveal. Every beat carries its own guide
+// {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later beats reuse; the first real beat
+// (gulliver) resets it, so replaying the beats up to any step always rebuilds the same picture.
+// Colors by quantity: teal the ratio k of corresponding dimensions; pink volume V (copies of box A,
+// food); violet surface area (faces, cloth); lavender a radius r; gold a height h. Edges, points and names white; the ground and
+// hidden edges gray. The learner's guess yellow, the truth blue; green and red only mean right and wrong.
+(function (root) {
+  const { FadeIn, FadeOut, LaggedStart, AnimGroup } = E;
+  const FIG = root.FIG, K = FIG.K, v3 = CH15.v3;
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const ins = (...is) => is.reduce((a, b) => E.mergeInsets(a, b || {}), {});
+  const T = (s, at, o = {}) => E.Text(s, Object.assign({ space: 'hud', at, size: 16, color: K.text, z: 30 }, o));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const centerX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
+  const pad = (ctx) => (ctx.narrow ? 10 : 20);
+  const cam = (ctx, box, extra, runTime = 1) => ctx.frame(box, { insets: extra, pad: pad(ctx), runTime });
+  const camNow = (ctx, box, extra) => ctx.frameNow(box, { insets: extra, pad: pad(ctx) });
+  // on a phone the Back and Continue zones sit at the sides of the stage: keep side labels clear of them
+  const navIns = (ctx, extra) => ins(extra, ctx.narrow ? { left: Math.round(40 * ctx.uiScale), right: Math.round(40 * ctx.uiScale) } : {});
+  const hasKid = (m) => m && m.scene;
+  const fadeOf = (mobs, runTime = 0.5) => { const list = [...new Set([mobs].flat(Infinity).filter(hasKid))]; return list.length ? FadeOut(list, { runTime }) : E.Wait(0.01); };
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+    if (S.sp) { S.sp.destroy(); S.sp = null; }
+    S.eq = null; S.opts = null; S.card = null; S.ro = null; S.step = null;
+  }
+  const newSpace = (ctx, o = {}) => { if (S.sp) S.sp.destroy(); S.sp = CH15.space(ctx.scene, o); return S.sp; };
+  const P3 = (p) => (typeof p === 'function' ? p() : p);
+  // the box of some 3D points as a view projects them (the space's own view unless another is given)
+  const boxOf = (sp, pts, p = 0.5, view) => {
+    const v = view || sp.view();
+    const q = pts.map((x) => v.project(P3(x)));
+    return [Math.min(...q.map((a) => a[0])) - p, Math.min(...q.map((a) => a[1])) - p, Math.max(...q.map((a) => a[0])) + p, Math.max(...q.map((a) => a[1])) + p];
+  };
+  const viewAs = (sp, o) => { const v = sp.view(); return CH15.view({ yaw: o.yaw, pitch: o.pitch, scale: v.scale, at: v.at }); };
+  const corners = (c, d) => [0, 1].flatMap((i) => [0, 1].flatMap((j) => [0, 1].map((k) => [c[0] + i * d[0], c[1] + j * d[1], c[2] + k * d[2]])));
+  const col = (c, s) => `\\textcolor{${c}}{${s}}`;
+  const cK = col(K.teal, 'k'), cV = col(K.pink, 'V');
+  // the card's name does not wrap: where it would stick out of a narrow card, it leads the text instead
+  const cardOf = (ctx, name, text, o = {}) => {
+    const u = ctx.uiScale, width = ctx.narrow ? 360 : 560;
+    const w = Math.min(width * u, ctx.size.w - ctx.insets.left - ctx.insets.right - 16 * u);
+    if (W.measure(name, { size: 15 * u }).w > w - 36 * u) { text = `${name}. ${text}`; name = ''; }
+    return CH10.card(ctx.scene, { name, text }, Object.assign({ place: 'bottom', width }, o));
+  };
+  const eqsOf = (ctx, o = {}) => CH10.eqs(ctx.scene, Object.assign({ size: ctx.narrow ? 18 : 23, gap: ctx.narrow ? 6 : 10, width: 300, maxNarrow: 3 }, o));
+  // a gray counter just above the caption band (or above a stepper), and lines at the top of the stage
+  const counterAt = (ctx, above = 0) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 14 * ctx.uiScale - above];
+  const topAt = (ctx, k = 0) => [centerX(ctx), ctx.insets.top + (16 + 24 * k) * ctx.uiScale];
+  const topIns = (ctx, rows = 1) => ({ top: Math.round((8 + 24 * rows) * ctx.uiScale) });
+  // one press does it all: leaving an explore moves straight on to the next beat
+  async function moveOn(ctx) {
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+  const sayNow = (ctx, l, t) => { try { ctx.say(l, t); } catch (e) { /* moved on */ } };
+  // a gray line at the top of the stage, its font made smaller until it fits the stage's width
+  const noteAt = (ctx, s, k = 0, color = K.muted) => {
+    const u = ctx.uiScale, room = ctx.size.w - 16 * u;
+    let size = ctx.narrow ? 12 : 14;
+    while (size > 9 && W.measure(s, { size: size * u }).w > room) size -= 0.5;
+    return T(s, topAt(ctx, k), { size, color });
+  };
+  // a dark halo around a label's text, so an edge or a fill behind it does not cross it
+  const halo = (lab) => {
+    const L = lab.label, set = (el) => { el.style.textShadow = '0 0 5px #000, 0 0 3px #000, 0 0 1px #000'; return el; };
+    if (L.el) set(L.el);
+    const make = L.createEl.bind(L);
+    L.createEl = () => set(make());
+    return lab;
+  };
+  const FACES = ['bottom', 'top', 'front', 'back', 'left', 'right'];
+  // every face of a box filled with one color (null clears them)
+  const paintBox = (ph, color, opacity = 0.25, runTime = 0.6) => AnimGroup(FACES.map((f) => ph.fillFace(f, color, { opacity, runTime })));
+  // a value that eases from its current number to `to` (S[key]), redrawing as it goes
+  const ease = (ctx, key, to, runTime = 1) => {
+    let a0 = null;
+    const an = new E.Anim({ runTime }, {
+      begin: () => { a0 = S[key]; },
+      update: (t) => { S[key] = a0 + (to - a0) * t; ctx.scene.requestRender(); },
+      finish: () => { S[key] = to; ctx.scene.requestRender(); },
+    });
+    an.scene = ctx.scene;
+    return an;
+  };
+  const lerp3 = (a, b, t) => v3.lerp(a, b, t);
+
+  // ================================================================== Gulliver and a Lilliputian (the hook)
+  const GL = FIG.GUL;
+  const GROUND = { a: [-2.4, 4.2], b: [-1.2, 1.2] };
+  const gulPts = () => [...corners([GROUND.a[0], GROUND.b[0], 0], [GROUND.a[1] - GROUND.a[0], GROUND.b[1] - GROUND.b[0], 0]), [0, 0, GL.H + 0.2], [-1.9, 0, GL.H + 0.2]];
+  const gulBox = (sp) => boxOf(sp, gulPts(), 0.3);
+  const STAND_IN = 'Plain block figures: Gulliver and a Lilliputian';
+  // the ground, the two block figures and the gold heights: twelve Lilliputian heights stacked beside Gulliver
+  function gulWorld(ctx) {
+    const sp = newSpace(ctx, { yaw: 0, pitch: 12 });
+    S.ground = sp.plane({ origin: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], a: GROUND.a, b: GROUND.b }, { fillOpacity: 0.06 });
+    S.gul = GL.blocks(GL.x, GL.H).map(([c, d]) => sp.box(c, d, { hidden: 'hide' }));
+    S.lil = GL.blocks(GL.lx, GL.H / GL.k).map(([c, d]) => sp.box(c, d, { hidden: 'hide', width: 1.2 }));
+    const step = GL.H / GL.k, hx = -1.6;
+    S.stack = [...Array(GL.k).keys()].map((i) => sp.seg([hx, 0, i * step + 0.05], [hx, 0, (i + 1) * step - 0.05], { color: K.gold, width: 3 }));
+    S.lilH = sp.seg([GL.lx + 0.25, 0, 0.03], [GL.lx + 0.25, 0, step - 0.03], { color: K.gold, width: 3 });
+    S.stackLab = halo(sp.label([hx, 0, GL.H / 2], '12', { color: K.text, size: 19, dir: 180, gap: 10 }));
+    return sp;
+  }
+  const gulShow = (runTime = 1) => E.Succession([
+    S.ground.show({ runTime: 0.4 }),
+    LaggedStart(S.gul.map((b) => b.show({ runTime })), { lagRatio: 0.25 }),
+    AnimGroup(S.lil.map((b) => b.show({ runTime: 0.5 }))),
+  ]);
+  const gulPlace = () => { S.ground.place(); for (const b of [...S.gul, ...S.lil]) b.place(); };
+
+  beat('gulliver', {
+    learn: 'In *Gulliver’s Travels*, Gulliver lands in Lilliput. Its people, Lilliputians, are under six inches tall; he is 12 times as tall.',
+    teach: 'Gulliver, 12 times as tall as a Lilliputian.',
+    ask: 'In the story, how does Gulliver’s height compare with a Lilliputian’s?',
+    answer: 'He is 12 times as tall: twelve Lilliputian heights stacked up reach his height. (The Lilliputians are under six inches tall.)',
+  }, async (ctx) => {
+    reset();
+    ctx.say();
+    const sp = gulWorld(ctx);
+    S.note = noteAt(ctx, STAND_IN);
+    camNow(ctx, gulBox(sp), topIns(ctx, 1));
+    await ctx.play(AnimGroup([gulShow(0.8), FadeIn(S.note, { runTime: 0.5 })]));
+    await ctx.play(S.lilH.show({ runTime: 0.4 }));
+    await ctx.play(LaggedStart(S.stack.map((s) => s.show({ runTime: 0.25 })), { lagRatio: 0.5 }));
+    await ctx.play(S.stackLab.show({ runTime: 0.4 }));
+  });
+
+  const FOOD_OPTS = [{ id: 'f12', text: '12 Lilliputians' }, { id: 'f144', text: '144 Lilliputians' }, { id: 'f1728', text: '1,728 Lilliputians' }];
+  beat('food-q', {
+    learn: 'Lilliput’s emperor ordered food for Gulliver. Enough to feed how many Lilliputians? Tap 12, 144 or 1,728 below.',
+    teach: 'Tap 12, 144 or 1,728 Lilliputians below.',
+    ask: 'Gulliver is 12 times as tall as a Lilliputian. The emperor gave him enough food for how many Lilliputians: 12, 144 or 1,728?',
+    answer: 'Held until the end: 1,728 = 12³. His mathematicians reasoned that a body of the same shape, 12 times as tall, holds 12³ = 1,728 times as much.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, FOOD_OPTS));
+    await ctx.play(cam(ctx, gulBox(S.sp), ins(topIns(ctx, 1), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    S.foodGuess = await ctx.ask(w, { default: 'f1728' });
+    ctx.say('Your guess is saved; we’ll come back to it at the end. The emperor’s mathematicians worked it out from the shape of the bodies.', 'Guess saved; we return to it at the end.');
+    await ctx.play(AnimGroup([w.hide(), cam(ctx, gulBox(S.sp), topIns(ctx, 1), 1)]));
+    S.opts = null;
+    // the clue they used: twelve Lilliputian heights make one Gulliver
+    await ctx.play(E.Indicate(S.stackLab.label, { scale: 1.25, runTime: 1.2 }));
+  });
+
+  // ================================================================== the same shape: spheres yes, cylinders not always
+  const SP2 = FIG.SPH;
+  const sphPts = () => [SP2.c1, SP2.c2].flatMap((c, i) => { const r = i ? SP2.r2 : SP2.r1; return [[c[0] - r, c[1], c[2]], [c[0] + r, c[1], c[2]], [c[0], c[1], c[2] - r], [c[0], c[1], c[2] + r]]; });
+  beat('same-shape', {
+    learn: 'Grown, the small sphere fits the big one exactly. Solids of the same shape, of any size, are called similar, like similar polygons.',
+    teach: 'Same shape, any size: similar solids.',
+    ask: 'When are two solids similar? Why are two spheres similar?',
+    answer: 'Solids are similar when they have the same shape, whatever their sizes, as similar polygons do. Any sphere enlarged or shrunk fits any other sphere exactly, so all spheres are similar.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const sp = newSpace(ctx);
+    S.s1 = sp.sphere({ c: SP2.c1, r: SP2.r1 });
+    S.s2 = sp.sphere({ c: SP2.c2, r: SP2.r2 });
+    camNow(ctx, boxOf(sp, sphPts(), 0.6));
+    await ctx.play(AnimGroup([S.s1.show({ runTime: 0.9 }), S.s2.show({ runTime: 0.9 })]));
+    // a light copy of the small sphere slides over and grows onto the big one
+    S.g = { c: SP2.c1.slice(), r: SP2.r1 };
+    const ghost = (S.ghost = sp.sphere({ c: () => S.g.c, r: () => S.g.r, color: K.light, equator: false }));
+    ghost.place();
+    const grow = new E.Anim({ runTime: 1.6 }, {
+      update: (t) => { S.g.c = lerp3(SP2.c1, SP2.c2, t); S.g.r = SP2.r1 + (SP2.r2 - SP2.r1) * t; ctx.scene.requestRender(); },
+      finish: () => { S.g.c = SP2.c2.slice(); S.g.r = SP2.r2; ctx.scene.requestRender(); },
+    });
+    grow.scene = ctx.scene;
+    await ctx.play(grow);
+    await ctx.play(S.s2.flash());
+  });
+
+  const CY = FIG.CYL;
+  const cylPts = () => [...corners([CY.thin.c[0] - CY.thin.r, -CY.thin.r, 0], [2 * CY.thin.r, 2 * CY.thin.r, CY.thin.h]),
+    ...corners([CY.wide.c[0] - CY.wide.r, -CY.wide.r, 0], [2 * CY.wide.r, 2 * CY.wide.r, CY.wide.h])];
+  const CYL_OPTS = [{ id: 'yes', text: 'Yes, always' }, { id: 'no', text: 'No, not always' }];
+  const CYL_SAY = {
+    no: 'Right. Shrink the wide one to the thin one’s radius and it is far too short: these two don’t have the same shape.',
+    yes: 'Shrink the wide one to the thin one’s radius and it is far too short. These two don’t have the same shape, so not all are similar.',
+  };
+  beat('cyl-q', {
+    learn: 'A sphere has only its radius to set, so any two are similar. Are any two cylinders similar, like these two? Tap Yes or No below.',
+    teach: 'Tap Yes or No below.',
+    ask: 'A sphere has only its radius to set, so any two spheres are similar. Are any two cylinders similar?',
+    answer: 'No. Shrink the wide cylinder (radius 2, height 1.5) to the thin one’s radius 0.8 and its height becomes 0.6, far shorter than the thin one’s 4: different shapes.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.5);
+    ctx.say();
+    const sp = newSpace(ctx);
+    S.thin = sp.cylinder({ c: CY.thin.c, r: CY.thin.r, h: CY.thin.h });
+    S.wide = sp.cylinder({ c: CY.wide.c, r: CY.wide.r, h: CY.wide.h });
+    const w = (S.opts = options(ctx, CYL_OPTS));
+    camNow(ctx, boxOf(sp, cylPts(), 0.5), { bottom: w.inset().bottom });
+    await ctx.play(AnimGroup([S.thin.show({ runTime: 0.9 }), S.wide.show({ runTime: 0.9 })]));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'no' });
+    ctx.say(CYL_SAY[g] || CYL_SAY.no, 'Not all cylinders are similar.');
+    await ctx.play(w.reveal('no'));
+    // a light copy of the wide cylinder shrinks by one ratio until its radius is the thin one's, between the two
+    S.cg = { c: CY.wide.c.slice(), k: 1 };
+    const copy = (S.cCopy = sp.cylinder({ c: () => S.cg.c, r: () => CY.wide.r * S.cg.k, h: () => CY.wide.h * S.cg.k, color: K.light }));
+    copy.place();
+    const shrink = new E.Anim({ runTime: 1.6 }, {
+      update: (t) => { S.cg.c = lerp3(CY.wide.c, CY.to, t); S.cg.k = 1 + (CY.k - 1) * t; ctx.scene.requestRender(); },
+      finish: () => { S.cg.c = CY.to.slice(); S.cg.k = CY.k; ctx.scene.requestRender(); },
+    });
+    shrink.scene = ctx.scene;
+    await ctx.play(shrink);
+    await ctx.play(AnimGroup([S.thin.flash(), copy.flash()]));
+  });
+
+  // ================================================================== boxes A and B: every dimension times k
+  const BX = FIG.BOX;
+  const fmt = (x) => CH10.num(x, { dp: 2 });
+  const boxPts = (shift = 0) => [...corners(BX.a, BX.A), ...corners([BX.b[0] + shift, BX.b[1], BX.b[2]], BX.B)];
+  const boxesBox = (sp, shift = 0) => boxOf(sp, boxPts(shift), 0.9);
+  // the middle of the top face's back edge (largest y), so a name above it clears the box
+  const topMid = (ph) => () => { const t = [4, 5, 6, 7].map((i) => ph.vertex3(i)).sort((p, q) => q[1] - p[1]); return v3.mid(t[0], t[1]); };
+  // the two boxes, their names, and their dimensions as labels that can change (numbers, then letters)
+  function boxesOf(sp, o = {}) {
+    S.aBox = sp.box(BX.a, BX.A, o);
+    S.bBox = sp.box(BX.b, BX.B, o);
+    S.aName = halo(sp.label(topMid(S.aBox), 'A', { color: K.text, size: 20, dir: 90, gap: 12 }));
+    S.bName = halo(sp.label(topMid(S.bBox), 'B', { color: K.text, size: 20, dir: 90, gap: 12 }));
+    // explicit sides: 'auto' measures from the centroid of the whole space, which puts the small box's labels inside it.
+    // The heights sit on the outer edges (A's left, B's right), so no label stands in the gap between the boxes.
+    const dims = (ph, d, left) => [
+      sp.dim(() => ph.vertex3(0), () => ph.vertex3(1), fmt(d[0])),
+      sp.dim(() => ph.vertex3(1), () => ph.vertex3(2), fmt(d[1]), { side: -1 }),
+      left ? sp.dim(() => ph.vertex3(0), () => ph.vertex3(4), fmt(d[2]), { side: 1 }) : sp.dim(() => ph.vertex3(2), () => ph.vertex3(6), fmt(d[2]), { side: -1 }),
+    ];
+    S.aDims = dims(S.aBox, BX.A, true);
+    S.bDims = dims(S.bBox, BX.B, false);
+  }
+  const boxesShow = () => E.Succession([
+    AnimGroup([S.aBox.show({ runTime: 0.9 }), S.bBox.show({ runTime: 0.9 })]),
+    AnimGroup([S.aName.show({ runTime: 0.4 }), S.bName.show({ runTime: 0.4 })]),
+    LaggedStart([...S.aDims, ...S.bDims].map((d) => d.show({ runTime: 0.4 })), { lagRatio: 0.3 }),
+  ]);
+  const dimsTo = (list, texs) => list.forEach((d, i) => d.setTex(texs[i]));
+
+  beat('similar-def', {
+    learn: 'Box A is 2 by 1 by 1.5; box B is 4 by 2 by 3. For boxes, the same shape means B’s dimensions are A’s, each times the same number.',
+    teach: 'Box A: 2 by 1 by 1.5. Box B: 4 by 2 by 3.',
+    ask: 'What does “the same shape” mean for two boxes?',
+    answer: 'Every dimension of one is the matching dimension of the other times one and the same number. Box A is 2 by 1 by 1.5 and box B is 4 by 2 by 3.',
+  }, async (ctx) => {
+    if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
+    await wipe(ctx);
+    ctx.say();
+    const sp = newSpace(ctx);
+    boxesOf(sp);
+    camNow(ctx, boxesBox(sp), navIns(ctx, {}));
+    await ctx.play(boxesShow());
+  });
+
+  beat('ratio-k', {
+    learn: 'Divide each of B’s dimensions by A’s corresponding (matching) one: always 2. Call this common ratio $k$. Here ${k = 2}$.',
+    teach: 'One ratio for every dimension: ${k = 2}$.',
+    ask: 'Divide each of box B’s dimensions by box A’s matching one. What do you get each time?',
+    answer: '4 ÷ 2 = 2 ÷ 1 = 3 ÷ 1.5 = 2. Every pair of corresponding dimensions has the same ratio, called k; here k = 2.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    const q = (S.eq = eqsOf(ctx));
+    await ctx.play(cam(ctx, boxesBox(sp), navIns(ctx, q.inset()), 0.7));
+    for (let i = 0; i < 3; i++) await ctx.play(AnimGroup([S.aDims[i].flash(), S.bDims[i].flash()]));
+    await ctx.play(q.add(`\\tfrac{4}{2} = \\tfrac{2}{1} = \\tfrac{3}{1.5} = ${col(K.teal, '2')}`, { id: 'r' }).anim);
+    await ctx.play(q.add(`${cK} = 2`, { id: 'k' }).anim);
+  });
+
+  beat('faces-sim', {
+    learn: 'So each face of B is A’s corresponding face with both sides doubled: corresponding faces of similar boxes are similar rectangles.',
+    teach: 'Corresponding faces are similar.',
+    ask: 'How do the corresponding faces of two similar boxes compare?',
+    answer: 'They are similar rectangles: each face of B has both sides k = 2 times as long as A’s matching face.',
+  }, async (ctx) => {
+    ctx.say();
+    for (const f of ['front', 'top', 'right']) {
+      await ctx.play(AnimGroup([S.aBox.fillFace(f, K.peri, { opacity: 0.35, runTime: 0.5 }), S.bBox.fillFace(f, K.peri, { opacity: 0.35, runTime: 0.5 })]));
+      await ctx.play(AnimGroup([S.aBox.fillFace(f, null, { runTime: 0.4 }), S.bBox.fillFace(f, null, { runTime: 0.4 })]));
+    }
+  });
+
+  // ================================================================== cones: height and radius in one ratio
+  const CN = FIG.CONE;
+  const coneU = [Math.cos(30 * FIG.RAD), Math.sin(30 * FIG.RAD), 0]; // the floor direction the default view shows straight to the right
+  const backU = [-Math.sin(30 * FIG.RAD), Math.cos(30 * FIG.RAD), 0]; // the floor direction straight away from the viewer
+  const conePts = () => CN.list.flatMap((c) => [[c.x - c.r, 0, 0], [c.x + c.r, 0, 0], [c.x, -c.r, 0], [c.x, c.r, 0], [c.x, 0, c.h]]);
+  function coneOf(sp, i, o = {}) {
+    const c = CN.list[i], base = [c.x, 0, 0], color = o.color || K.text;
+    const g = {};
+    g.cone = sp.cone({ c: base, r: c.r, apex: [c.x, 0, c.h], color });
+    g.r = sp.seg(base, v3.add(base, v3.scale(coneU, c.r)), { color: o.color || K.lav, width: 2.5 });
+    // the radius label below the front of the base, the height label left of the cone's outline, so neither crosses an edge
+    g.rLab = halo(sp.label(v3.add(base, v3.scale(coneU, c.r / 2)), fmt(c.r), { color: o.color || K.lav, size: 18, dir: -90, gap: 14 }));
+    g.h = sp.seg(base, [c.x, 0, c.h], { color: o.color || K.gold, width: 2.5 });
+    g.hLab = halo(sp.label(v3.add([c.x, 0, c.h * 0.45], v3.scale(coneU, -c.r * 0.6)), fmt(c.h), { color: o.color || K.gold, size: 18, dir: 180, gap: 8 }));
+    g.show = () => E.Succession([g.cone.show({ runTime: 0.8 }), AnimGroup([g.r.show({ runTime: 0.5 }), g.rLab.show({ runTime: 0.4 }), g.h.show({ runTime: 0.5 }), g.hLab.show({ runTime: 0.4 })])]);
+    return g;
+  }
+  beat('cones-sim', {
+    learn: 'Right cones, like right cylinders, are similar when height and radius share one ratio: ${' + col(K.gold, '3 \\div 2') + ' = ' + col(K.lav, '1.5 \\div 1') + '}$. So here ${k = 1.5}$.',
+    teach: 'Similar cones: $h$ and $r$ share one ratio $k$.',
+    ask: 'When are two right cones (or two right cylinders) similar?',
+    answer: 'When their heights have the same ratio as their radii. Cones with (r, h) = (1, 2) and (1.5, 3): 3 ÷ 2 = 1.5 ÷ 1 = 1.5, so they are similar with k = 1.5.',
+  }, async (ctx) => {
+    if (S.eq) { await ctx.play(S.eq.clear()); S.eq = null; }
+    await wipe(ctx);
+    ctx.tint([['r', K.lav, 'tex'], ['h', K.gold, 'tex']]);
+    ctx.say();
+    const sp = newSpace(ctx);
+    S.cones = [coneOf(sp, 0), coneOf(sp, 1)];
+    const q = (S.eq = eqsOf(ctx));
+    camNow(ctx, boxOf(sp, conePts(), 0.6), q.inset());
+    await ctx.play(S.cones[0].show());
+    await ctx.play(S.cones[1].show());
+    await ctx.play(q.add(`${col(K.gold, '\\tfrac{3}{2}')} = ${col(K.lav, '\\tfrac{1.5}{1}')} = ${cK} = 1.5`, { id: 'c' }).anim);
+  });
+
+  // ================================================================== volumes: copies of A inside B
+  beat('double-need', {
+    learn: 'Similar solids, different sizes: how do their volumes compare? Start simply, with boxes A and B, where ${k = 2}$.',
+    teach: 'Goal: compare the volumes.',
+    ask: 'Box B is similar to box A with k = 2. What do we want to find out about them?',
+    answer: 'How their volumes compare: how many times A’s volume B’s volume is.',
+  }, async (ctx) => {
+    ctx.tint([['r', null], ['h', null]]);
+    if (S.eq) { await ctx.play(S.eq.clear()); S.eq = null; }
+    await wipe(ctx);
+    ctx.say();
+    const sp = newSpace(ctx);
+    boxesOf(sp);
+    S.kLab = noteAt(ctx, 'k = 2', 0, K.teal);
+    camNow(ctx, boxesBox(sp), navIns(ctx, topIns(ctx, 1)));
+    await ctx.play(AnimGroup([boxesShow(), FadeIn(S.kLab, { runTime: 0.5 })]));
+    S.vq = halo(sp.label(() => v3.mid(S.bBox.vertex3(0), S.bBox.vertex3(1)), `${cV} = \\,?`, { color: K.muted, size: 22, dir: -90, gap: 34 }));
+    await ctx.play(S.vq.show({ runTime: 0.5 }));
+  });
+
+  const COPY_OPTS = [{ id: 'c2', text: '2 copies' }, { id: 'c4', text: '4 copies' }, { id: 'c8', text: '8 copies' }];
+  const COPY_SAY = {
+    c8: 'Yes, 8: two copies along B’s length, two across its width, and two layers up.',
+    c2: 'Twice as long fits 2 copies along, but B is also twice as wide and twice as tall: ${2 \\cdot 2 \\cdot 2 = 8}$.',
+    c4: '4 copies cover B’s floor, two by two, but B is twice as tall too: two layers of 4 make 8.',
+  };
+  beat('double-q', {
+    learn: 'A pink copy of box A slides into B’s corner. How many copies of A fill box B exactly? Tap 2, 4 or 8 copies below.',
+    teach: 'Tap 2, 4 or 8 copies below.',
+    ask: 'How many copies of box A fit exactly inside box B, whose dimensions are twice A’s?',
+    answer: '8: two along the length, two across the width, two layers up, 2 · 2 · 2 = 8. (2 counts only the length; 4 only the floor.)',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    S.copy = sp.box(BX.a, BX.A, { fill: K.pink, fillOpacity: 0.35, color: K.pink, hidden: 'hide' });
+    const w = (S.opts = options(ctx, COPY_OPTS));
+    await ctx.play(AnimGroup([S.vq.hide({ runTime: 0.4 }), cam(ctx, boxesBox(sp), navIns(ctx, ins(topIns(ctx, 1), { bottom: w.inset().bottom })), 0.6)]));
+    await ctx.play(S.copy.show({ runTime: 0.6 }));
+    await ctx.play(S.copy.moveBy(v3.sub(BX.b, BX.a), { runTime: 1.2 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'c8' });
+    ctx.say(COPY_SAY[g] || COPY_SAY.c8, '${2 \\cdot 2 \\cdot 2 = 8}$ copies.');
+    await ctx.play(w.reveal('c8'));
+    // B fills with copies of A, one at a time
+    S.cubes = sp.cubes({ origin: BX.b, cell: BX.A, n: [2, 2, 2], gridOpacity: 0.45 });
+    await ctx.play(AnimGroup([S.copy.hide({ runTime: 0.4 }), S.cubes.fill({ by: 'cell', runTime: 2.4 })]));
+  });
+
+  const L3 = ['l', 'w', 'h'], L3B = ['2l', '2w', '2h'];
+  beat('double', {
+    learn: 'Name A’s dimensions $l$, $w$, $h$; then B’s are $2l$, $2w$, $2h$. By the Box Volume Postulate, A’s volume is ${V = lwh}$.',
+    teach: 'Box Volume Postulate: ${V = lwh}$.',
+    ask: 'Box A is l by w by h. What are box B’s dimensions, and what is A’s volume?',
+    answer: 'B is 2l by 2w by 2h. By the Box Volume Postulate, A’s volume is V = lwh.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
+    dimsTo(S.aDims, L3); dimsTo(S.bDims, L3B);
+    const q = (S.eq = eqsOf(ctx));
+    await ctx.play(AnimGroup([fadeOf(S.kLab, 0.3), cam(ctx, boxesBox(sp), navIns(ctx, q.inset()), 0.7)]));
+    await ctx.play(LaggedStart([...S.aDims, ...S.bDims].map((d) => E.Indicate(d.label, { scale: 1.25, runTime: 0.6 })), { lagRatio: 0.2 }));
+    await ctx.play(q.add(`\\text{A: } ${cV} = lwh`, { id: 'a' }).anim);
+  });
+
+  beat('double-b', {
+    learn: 'B’s volume is ${(2l)(2w)(2h)}$. The three 2’s multiply to 8 in front: ${8lwh}$, 8 times A’s volume, and 8 is ${2^3}$.',
+    teach: '${2^3 = 8}$ times the volume.',
+    ask: 'Box B is 2l by 2w by 2h. How does its volume compare with A’s, lwh?',
+    answer: 'B’s volume is (2l)(2w)(2h) = 8lwh, 8 = 2³ times A’s.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.eq;
+    await ctx.play(q.add(`\\text{B: } ${cV} = (2l)(2w)(2h)`, { id: 'b' }).anim);
+    // the three 2's gather into one 8 in front
+    await ctx.play(q.replace('b', `\\text{B: } ${cV} = 8lwh`, { runTime: 1.3 }));
+    await ctx.play(q.note('8 = 2^3', { id: 'n', near: 'b' }).anim);
+  });
+
+  // ================================================================== grow: k = 1 to 4
+  const GW = FIG.GROW;
+  const growPts = () => [...corners(BX.a, BX.A), ...corners(GW.at, GW.dims(4))];
+  const growBox = (sp) => boxOf(sp, growPts(), 0.6);
+  const kText = (s) => `k = 3: ${s.k3 ? 'seen' : 'not yet'}  ·  k = 4: ${s.k4 ? 'seen' : 'not yet'}`;
+  const stepAbove = (ctx) => (S.step ? ctx.size.h - ctx.insets.bottom - S.step.rect().y + 6 * ctx.uiScale : 0);
+  beat('grow', {
+    learn: 'The arrows below set $k$. Tap the right arrow to make B 3, then 4 times as long, wide and tall as A, and count the copies of A.',
+    teach: 'Tap the right arrow below the picture.',
+    ask: 'Box B is box A with every dimension multiplied by k. How many copies of A fill it for k = 1, 2, 3 and 4?',
+    answer: '1, 8, 27 and 64: k layers, each k rows of k copies, so k · k · k = k³ copies, and k³ times A’s volume.',
+  }, async (ctx) => {
+    ctx.tint([['copies of A', K.pink, 'text']]);
+    ctx.say();
+    const sp = S.sp, n = ctx.narrow;
+    if (S.eq) { await ctx.play(S.eq.clear()); S.eq = null; }
+    // B's own outline and labels leave: the filled box of copies stands in for it
+    await ctx.play(fadeOf([S.bBox.mobs, S.bName.mobs, ...S.aDims.map((d) => d.mobs), ...S.bDims.map((d) => d.mobs)], 0.4));
+    S.k = GW.start;
+    const copiesTex = () => `${S.k} \\cdot ${S.k} \\cdot ${S.k} = ${GW.copies(S.k)}`;
+    S.ro = CH10.readout(ctx.scene, [
+      { id: 'k', tex: cK, value: () => String(S.k) },
+      { id: 'c', tex: col(K.pink, '\\text{copies of A}'), value: copiesTex },
+    ], { place: 'top', size: n ? 15 : 18 });
+    const st = (S.step = CH15.stepper(ctx.scene, { id: 'k', values: GW.values, start: GW.start, label: 'k' }));
+    S.counter = T(kText(ctx.store), counterAt(ctx, stepAbove(ctx)), { size: n ? 13 : 15, color: K.muted });
+    await ctx.play(cam(ctx, growBox(sp), ins(S.ro.inset(), { bottom: st.inset().bottom + Math.round(22 * ctx.uiScale) }), 0.8));
+    const apply = (k) => { S.k = k; S.cubes.setN([k, k, k]); S.cubes.setFilled(GW.copies(k)); ctx.scene.requestRender(); };
+    const done = () => !!(ctx.store.k3 && ctx.store.k4);
+    const DONE_SAY = ['With ${k = 3}$, B holds 27 copies of A; with ${k = 4}$, 64. Always ${k^3}$, so B has ${k^3}$ times A’s volume.', '${k^3}$ copies of A.'];
+    if (ctx.rebuilding) {
+      st.place(); st.setDraft(4); st.lock();
+      apply(4);
+      S.counter.setContent(kText({ k3: true, k4: true }));
+      S.ro.show().finish();
+      ctx.say(...DONE_SAY);
+      return;
+    }
+    await ctx.play(AnimGroup([S.ro.show(), st.show(), FadeIn(S.counter, { runTime: 0.4 })]));
+    st.on((e) => {
+      apply(e.value);
+      if (e.value === 3) ctx.store.k3 = true;
+      if (e.value === 4) ctx.store.k4 = true;
+      S.counter.setContent(kText(ctx.store));
+      if (done()) sayNow(ctx, ...DONE_SAY);
+      ctx.poke();
+    });
+    await ctx.explore({ done });
+    st.lock();
+    await moveOn(ctx);
+  });
+
+  const VOL_TEXT = `If $${cK}$ is the ratio of two corresponding dimensions of two similar solids, then their volumes are in the ratio $${cK}^3$.`;
+  beat('vol-thm', {
+    learn: 'The same holds for all similar solids: their volumes are in the ratio ${k^3}$. This is the Similar Solids Volume Theorem.',
+    teach: 'Similar Solids Volume Theorem: ratio ${k^3}$.',
+    ask: 'What does the Similar Solids Volume Theorem say?',
+    answer: 'If k is the ratio of two corresponding dimensions of two similar solids, their volumes are in the ratio k³, the cube of k.',
+  }, async (ctx) => {
+    ctx.tint([['copies of A', null]]);
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(AnimGroup([S.step.hide(), fadeOf(S.counter, 0.4), S.ro.hide()]));
+    S.step = null; S.ro = null;
+    const c = (S.card = cardOf(ctx, 'Similar Solids Volume Theorem', VOL_TEXT));
+    await ctx.play(cam(ctx, growBox(sp), c.inset(), 0.8));
+    await ctx.play(c.show());
+  });
+
+  // ================================================================== surface areas: the tailors, and the nets
+  const AREA_TINT = [['surface area', K.peri, 'text'], ['surface areas', K.peri, 'text']];
+  beat('suit-need', {
+    learn: 'The emperor’s tailors also made Gulliver a suit. Cloth covers the outside of a body, so now compare the solids’ surface areas.',
+    teach: 'Goal: compare the surface areas.',
+    ask: 'Why do the tailors need to compare surface areas rather than volumes?',
+    answer: 'Cloth covers the outside of a body, its surface, so the cloth needed goes with surface area.',
+  }, async (ctx) => {
+    if (S.card) { await ctx.play(S.card.hide()); S.card = null; }
+    await wipe(ctx);
+    ctx.tint(AREA_TINT);
+    ctx.say();
+    const sp = newSpace(ctx);
+    boxesOf(sp);
+    dimsTo(S.aDims, L3); dimsTo(S.bDims, L3B);
+    S.kLab = noteAt(ctx, 'k = 2', 0, K.teal);
+    camNow(ctx, boxesBox(sp), navIns(ctx, topIns(ctx, 1)));
+    await ctx.play(AnimGroup([boxesShow(), FadeIn(S.kLab, { runTime: 0.5 })]));
+    await ctx.play(AnimGroup([paintBox(S.aBox, K.peri, 0.25, 0.8), paintBox(S.bBox, K.peri, 0.25, 0.8)]));
+  });
+
+  // the nets, seen from straight above: A's around its bottom at the left, B's (slid right first) at the right
+  const NET_VIEW = { yaw: 0, pitch: 90 };
+  const netPts = () => {
+    const [l, w, h] = BX.A, [L, Wd, H] = BX.B, bx = BX.b[0] + BX.netShift;
+    return [[-h, -(h + w), 0], [l + h, w + h, 0], [bx - H, -(H + Wd), 0], [bx + L + H, Wd + H, 0], [bx + L / 2, -(H + Wd) - 0.9, 0]];
+  };
+  // where the names A and B go once the boxes lie flat: under each net
+  const netNameAt = () => { const [l, w, h] = BX.A, [L, Wd, H] = BX.B, bx = BX.b[0] + BX.netShift; return [[l / 2, -(h + w), 0], [bx + L / 2, -(H + Wd), 0]]; };
+  const netsBox = (sp) => boxOf(sp, netPts(), 0.5, viewAs(sp, NET_VIEW));
+  const AREA_OPTS = [{ id: 'a2', text: '2 times' }, { id: 'a4', text: '4 times' }, { id: 'a8', text: '8 times' }];
+  const AREA_SAY = {
+    a4: 'Yes. Each face of B is twice as long and twice as wide as A’s matching face, so it covers 4 of them.',
+    a8: '8 is for volume, with three dimensions. A face has only two: twice as long and twice as wide, ${2 \\cdot 2 = 4}$ times.',
+    a2: 'Each face is twice as long and also twice as wide, so it covers ${2 \\cdot 2 = 4}$ of A’s matching faces.',
+  };
+  beat('area-q', {
+    learn: 'B’s dimensions are twice A’s. How many times A’s surface area is B’s surface area? Tap 2, 4 or 8 times below.',
+    teach: 'Tap 2, 4 or 8 times below.',
+    ask: 'Box B’s dimensions are twice box A’s. How many times A’s surface area is B’s?',
+    answer: '4 times: each face of B is twice as long and twice as wide as A’s matching face, so it covers 2 · 2 = 4 of them. (8 is the volume ratio.)',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    const w = (S.opts = options(ctx, AREA_OPTS));
+    await ctx.play(cam(ctx, boxesBox(sp), navIns(ctx, ins(topIns(ctx, 1), { bottom: w.inset().bottom })), 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'a4' });
+    ctx.say(AREA_SAY[g] || AREA_SAY.a4, '${2 \\cdot 2 = 4}$ times the surface area.');
+    await ctx.play(w.reveal('a4'));
+    // B slides right; both boxes open into flat nets, seen from above; each of B's faces is ruled into 4 of A's
+    await ctx.play(AnimGroup([fadeOf([S.aName.mobs, S.bName.mobs, ...S.aDims.map((d) => d.mobs), ...S.bDims.map((d) => d.mobs)], 0.4),
+      S.bBox.moveBy([BX.netShift, 0, 0], { runTime: 0.8 }), cam(ctx, boxesBox(sp, BX.netShift), ins(topIns(ctx, 1), { bottom: w.inset().bottom }), 0.8)]));
+    S.netA = sp.net(S.aBox, { root: 'bottom', view: NET_VIEW });
+    S.netB = sp.net(S.bBox, { root: 'bottom', view: NET_VIEW });
+    await ctx.play(AnimGroup([S.netA.unfold({ runTime: 2.4 }), S.netB.unfold({ runTime: 2.4, turnView: false }),
+      cam(ctx, netsBox(sp), ins(topIns(ctx, 1), { bottom: w.inset().bottom }), 2.4)]));
+    // the names come back, under the nets
+    const [pa, pb] = netNameAt();
+    S.netNames = [pa, pb].map((p, i) => halo(sp.label(p, i ? 'B' : 'A', { color: K.text, size: 20, dir: -90, gap: 12 })));
+    await ctx.play(AnimGroup(S.netNames.map((x) => x.show({ runTime: 0.4 }))));
+    await ctx.play(AnimGroup(FACES.map((f) => S.netB.rule(f, 2, 2, { runTime: 0.8 }))));
+  });
+
+  const AREA_A = '2lw + 2wh + 2lh';
+  beat('area-net', {
+    learn: 'Laid flat, all six faces show at once. A’s surface area is ${2lw + 2wh + 2lh}$: two faces of each size.',
+    teach: 'A’s surface area: ${2lw + 2wh + 2lh}$.',
+    ask: 'Why lay the boxes flat? What is the surface area of A, which is l by w by h?',
+    answer: 'Laid flat, every face shows at once. A: 2lw + 2wh + 2lh, two faces of each size.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
+    const q = (S.eq = eqsOf(ctx));
+    await ctx.play(AnimGroup([fadeOf(S.kLab, 0.3), cam(ctx, netsBox(sp), q.inset(), 0.7)]));
+    await ctx.play(q.add(`\\text{A: } ${AREA_A}`, { id: 'a' }).anim);
+  });
+
+  beat('area-b', {
+    learn: 'Each of B’s faces has both sides doubled, so it has 4 times the area of its match in A: ${(2l)(2w) = 4lw}$, and so on.',
+    teach: 'Each face of B: 4 times the area.',
+    ask: 'What is the surface area of B, which is 2l by 2w by 2h?',
+    answer: 'B: 2(2l)(2w) + 2(2w)(2h) + 2(2l)(2h) = 2 · 4lw + 2 · 4wh + 2 · 4lh, each face 4 times as big as its match in A.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.eq;
+    await ctx.play(q.add('\\text{B: } 2(2l)(2w) + 2(2w)(2h) + 2(2l)(2h)', { id: 'b' }).anim);
+    // each (2l)(2w) gathers into 4lw
+    await ctx.play(q.replace('b', '\\text{B: } 2 \\cdot 4lw + 2 \\cdot 4wh + 2 \\cdot 4lh', { runTime: 1.4 }));
+  });
+
+  beat('area-factor', {
+    learn: 'By the distributive property, read backward, the 4 comes out: B’s surface area is ${4(2lw + 2wh + 2lh)}$, 4 times A’s, and 4 is ${2^2}$.',
+    teach: '${2^2 = 4}$ times the surface area.',
+    ask: 'How many times A’s surface area is B’s?',
+    answer: '2 · 4lw + 2 · 4wh + 2 · 4lh = 4(2lw + 2wh + 2lh), 4 = 2² times A’s surface area.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.eq;
+    await ctx.play(q.replace('b', `\\text{B: } 4(${AREA_A})`, { runTime: 1.3 }));
+    await ctx.play(q.note('4 = 2^2', { id: 'n', near: 'b' }).anim);
+  });
+
+  // ================================================================== grow again: every face of B ruled into copies of A's face
+  const faceText = (s) => `k = 3: ${s.f3 ? 'seen' : 'not yet'}  ·  k = 4: ${s.f4 ? 'seen' : 'not yet'}`;
+  beat('area-grow', {
+    learn: 'The nets fold back into boxes. Tap the right arrow below the picture to grow B, and count A’s faces on each face of B.',
+    teach: 'Tap the right arrow below the picture.',
+    ask: 'Box B is box A with every dimension multiplied by k. How many copies of A’s matching face cover each face of B?',
+    answer: 'k · k = k²: 4, 9 and 16 for k = 2, 3 and 4. So B’s surface area is k² times A’s.',
+  }, async (ctx) => {
+    ctx.tint([['A’s faces', K.peri, 'text']]);
+    ctx.say();
+    const sp = S.sp, n = ctx.narrow;
+    if (S.eq) { await ctx.play(S.eq.clear()); S.eq = null; }
+    if (S.netNames) { await ctx.play(fadeOf(S.netNames.map((x) => x.mobs), 0.3)); S.netNames = null; }
+    // the nets fold back into boxes and B returns to its place
+    const back = { yaw: -30, pitch: 20 };
+    await ctx.play(AnimGroup([S.netA.fold({ runTime: 2, view: back }), S.netB.fold({ runTime: 2, turnView: false }), cam(ctx, boxesBox(sp, BX.netShift), topIns(ctx, 1), 2)]));
+    ctx.scene.remove(...[...S.netA.mobs, ...S.netB.mobs].filter((m) => m.scene));
+    S.aBox.place(); S.bBox.place();
+    await ctx.play(S.bBox.moveBy([-BX.netShift, 0, 0], { runTime: 0.7 }));
+    // B becomes a box of k by k by k cells the size of A, its faces violet and ruled
+    S.k = GW.start;
+    S.fcells = sp.cubes({ origin: GW.at, cell: BX.A, n: [S.k, S.k, S.k], gridOpacity: 0.55 });
+    S.fbox = sp.box(GW.at, GW.dims(S.k), { fill: K.peri, fillOpacity: 0.25 });
+    ctx.scene.remove(...S.bBox.mobs.filter((m) => m.scene));
+    S.fcells.place(); S.fbox.place();
+    const facesTex = () => `${S.k} \\cdot ${S.k} = ${GW.faces(S.k)}`;
+    S.ro = CH10.readout(ctx.scene, [
+      { id: 'k', tex: cK, value: () => String(S.k) },
+      { id: 'f', tex: col(K.peri, '\\text{A’s faces on each face}'), value: facesTex },
+    ], { place: 'top', size: n ? 15 : 18 });
+    const st = (S.step = CH15.stepper(ctx.scene, { id: 'k', values: GW.values, start: GW.start, label: 'k' }));
+    S.counter = T(faceText(ctx.store), counterAt(ctx, stepAbove(ctx)), { size: n ? 13 : 15, color: K.muted });
+    await ctx.play(AnimGroup([fadeOf(S.kLab, 0.3), cam(ctx, growBox(sp), ins(S.ro.inset(), { bottom: st.inset().bottom + Math.round(22 * ctx.uiScale) }), 0.8)]));
+    const apply = (k) => { S.k = k; S.fcells.setN([k, k, k]); S.fbox.setDims(GW.dims(k)); ctx.scene.requestRender(); };
+    const done = () => !!(ctx.store.f3 && ctx.store.f4);
+    const DONE_SAY = ['With ${k = 3}$, each face of B holds 9 of A’s faces; with ${k = 4}$, 16. Always ${k^2}$, so B has ${k^2}$ times A’s surface area.', '${k^2}$ times the surface area.'];
+    if (ctx.rebuilding) {
+      st.place(); st.setDraft(4); st.lock();
+      apply(4);
+      S.counter.setContent(faceText({ f3: true, f4: true }));
+      S.ro.show().finish();
+      ctx.say(...DONE_SAY);
+      return;
+    }
+    await ctx.play(AnimGroup([S.ro.show(), st.show(), FadeIn(S.counter, { runTime: 0.4 })]));
+    st.on((e) => {
+      apply(e.value);
+      if (e.value === 3) ctx.store.f3 = true;
+      if (e.value === 4) ctx.store.f4 = true;
+      S.counter.setContent(faceText(ctx.store));
+      if (done()) sayNow(ctx, ...DONE_SAY);
+      ctx.poke();
+    });
+    await ctx.explore({ done });
+    st.lock();
+    await moveOn(ctx);
+  });
+
+  const AREA_TEXT = `If $${cK}$ is the ratio of two corresponding dimensions of two similar solids, then their surface areas are in the ratio $${cK}^2$.`;
+  beat('area-thm', {
+    learn: 'For all similar solids, the surface areas are in the ratio ${k^2}$, just as similar polygons’ areas were: the Similar Solids Area Theorem.',
+    teach: 'Similar Solids Area Theorem: ratio ${k^2}$.',
+    ask: 'What does the Similar Solids Area Theorem say, and what earlier result does it echo?',
+    answer: 'If k is the ratio of two corresponding dimensions of two similar solids, their surface areas are in the ratio k², just as the Area Ratio Theorem says for the areas of similar polygons.',
+  }, async (ctx) => {
+    ctx.tint([['A’s faces', null]]);
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(AnimGroup([S.step.hide(), fadeOf(S.counter, 0.4), S.ro.hide()]));
+    S.step = null; S.ro = null;
+    const c = (S.card = cardOf(ctx, 'Similar Solids Area Theorem', AREA_TEXT));
+    await ctx.play(cam(ctx, growBox(sp), c.inset(), 0.8));
+    await ctx.play(c.show());
+  });
+
+  // ================================================================== the suit
+  const CLOTH_OPTS = [{ id: 'c12', text: '12 times' }, { id: 'c144', text: '144 times' }, { id: 'c1728', text: '1,728 times' }];
+  const CLOTH_SAY = {
+    c144: 'Yes. Cloth covers surface area, which is multiplied by ${k^2 = 12^2 = 144}$.',
+    c12: '12 compares heights. Cloth covers surface area, which is multiplied by the square: ${k^2 = 12^2 = 144}$.',
+    c1728: '1,728 is ${12^3}$, for volume. Cloth covers surface area, which is multiplied by ${k^2 = 12^2 = 144}$.',
+  };
+  beat('suit-q', {
+    learn: 'Back to the tailors, with ${k = 12}$. How many times a Lilliputian’s cloth does Gulliver’s suit take? Tap 12, 144 or 1,728 below.',
+    teach: 'Tap 12, 144 or 1,728 times below.',
+    ask: 'Gulliver is 12 times as tall as a Lilliputian and the same shape. How many times as much cloth does his suit take?',
+    answer: '144 times: cloth covers surface area, which is multiplied by k² = 12² = 144. (12 compares heights; 1,728 = 12³ is for volume.)',
+  }, async (ctx) => {
+    if (S.card) { await ctx.play(S.card.hide()); S.card = null; }
+    await wipe(ctx);
+    ctx.say();
+    const sp = gulWorld(ctx);
+    S.kLab = noteAt(ctx, 'k = 12', 0, K.teal);
+    const w = (S.opts = options(ctx, CLOTH_OPTS));
+    camNow(ctx, gulBox(sp), ins(topIns(ctx, 1), { bottom: w.inset().bottom }));
+    await ctx.play(AnimGroup([gulShow(0.6), FadeIn(S.kLab, { runTime: 0.5 })]));
+    await ctx.play(AnimGroup(S.lil.map((b) => paintBox(b, K.peri, 0.5, 0.6))));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'c144' });
+    ctx.say(CLOTH_SAY[g] || CLOTH_SAY.c144, 'Cloth: ${12^2 = 144}$ times.');
+    await ctx.play(w.reveal('c144'));
+    const q = (S.eq = eqsOf(ctx));
+    await ctx.play(cam(ctx, gulBox(sp), ins(topIns(ctx, 1), q.inset(), { bottom: w.inset().bottom }), 0.6));
+    // on a phone the equation takes the top row: the k = 12 note above it leaves
+    await ctx.play(AnimGroup([q.add(`${cK}^2 = 12^2`, { id: 'c' }).anim, ...S.gul.map((b) => paintBox(b, K.peri, 0.25, 0.8)), ctx.narrow ? fadeOf(S.kLab, 0.3) : E.Wait(0.01)]));
+    await ctx.play(q.replace('c', `${cK}^2 = 144`, { runTime: 1.2 }));
+  });
+
+  // ================================================================== your turn: the two cans of dog food
+  const CN2 = FIG.CAN;
+  const canC = (c) => [c.x, 0, 0];
+  const cansPts = () => [CN2.large, CN2.colossal].flatMap((c) => [...corners([c.x - c.r, -c.r, 0], [2 * c.r, 2 * c.r, c.h]), v3.add([c.x, 0, c.h / 2], v3.scale(coneU, (c === CN2.large ? -1 : 1) * (c.r + 3.2)))]);
+  const cansBox = (sp) => boxOf(sp, cansPts(), 0.8);
+  function cansOf(sp) {
+    const g = {};
+    for (const [key, c] of [['large', CN2.large], ['colossal', CN2.colossal]]) {
+      const sgn = key === 'large' ? -1 : 1, base = canC(c), side = v3.add(base, v3.scale(coneU, sgn * (c.r + 1)));
+      g[key] = sp.cylinder({ c: base, r: c.r, h: c.h });
+      g[key + 'H'] = sp.seg(side, v3.add(side, [0, 0, c.h]), { color: K.gold, width: 2.5 });
+      g[key + 'HLab'] = halo(sp.label(v3.add(side, [0, 0, c.h / 2]), `${c.h}\\text{ in}`, { color: K.gold, size: 18, dir: sgn < 0 ? 180 : 0, gap: 8 }));
+      g[key + 'Price'] = halo(sp.label([c.x, -c.r, 0], `${c.price}¢`, { color: K.text, size: 20, dir: -90, gap: 14 }));
+      g[key + 'Name'] = halo(sp.label(v3.add([c.x, 0, c.h], v3.scale(backU, c.r)), `\\text{${key}}`, { color: K.text, size: 17, dir: 90, gap: 10 })); // above the back of the top rim
+    }
+    g.all = () => ['large', 'colossal'].flatMap((k) => [g[k], g[k + 'H'], g[k + 'HLab'], g[k + 'Price'], g[k + 'Name']]);
+    return g;
+  }
+  beat('cans', {
+    learn: 'Two similar cans of dog food: a large can, 8 inches tall, sells for 24¢; a colossal can, 12 inches tall, sells for 72¢.',
+    teach: 'Similar cans: 8 in for 24¢, 12 in for 72¢.',
+    ask: 'What do we know about the two cans of dog food?',
+    answer: 'They are similar. The large can is 8 inches tall and sells for 24¢; the colossal can is 12 inches tall and sells for 72¢.',
+  }, async (ctx) => {
+    if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
+    if (S.eq) { await ctx.play(S.eq.clear()); S.eq = null; }
+    await wipe(ctx);
+    ctx.tint(AREA_TINT.map(([p]) => [p, null]));
+    ctx.say();
+    const sp = newSpace(ctx, { pitch: 16 });
+    const g = (S.cans = cansOf(sp));
+    camNow(ctx, cansBox(sp), navIns(ctx, {}));
+    await ctx.play(AnimGroup([g.large.show({ runTime: 1 }), g.colossal.show({ runTime: 1 })]));
+    await ctx.play(AnimGroup([g.largeName.show({ runTime: 0.4 }), g.colossalName.show({ runTime: 0.4 })]));
+    await ctx.play(AnimGroup([g.largeH.show({ runTime: 0.5 }), g.largeHLab.show({ runTime: 0.4 }), g.colossalH.show({ runTime: 0.5 }), g.colossalHLab.show({ runTime: 0.4 })]));
+    await ctx.play(AnimGroup([g.largePrice.show({ runTime: 0.4 }), g.colossalPrice.show({ runTime: 0.4 })]));
+  });
+
+  const YT_OPTS = [{ id: 'large', text: 'The large can' }, { id: 'colossal', text: 'The colossal can' }, { id: 'same', text: 'Equally good buys' }];
+  const YT_SAY = {
+    colossal: 'Yes. ${k = 12 \\div 8 = 1.5}$, so the colossal can holds ${1.5^3 = 3.375}$ times the food, for only 3 times the price.',
+    large: 'The price triples while the height grows only 1.5 times. But food fills a volume: ${1.5^3 = 3.375}$ times as much, for 3 times the price.',
+    same: 'The price grows 3 times, but the food ${1.5^3 = 3.375}$ times: the colossal can gives more food for each cent.',
+  };
+  beat('your-turn', {
+    learn: 'Your turn: which can is the better buy, giving more food for each cent? Tap one of the three can answers below.',
+    teach: 'Tap one of the three can answers below.',
+    ask: 'Two similar cans of dog food are 8 and 12 inches tall and sell for 24¢ and 72¢. Which is the better buy?',
+    answer: 'The colossal can: k = 12 ÷ 8 = 1.5, so it holds 1.5³ = 3.375 times the food for 3 times the price. (Comparing heights, 1.5, makes the large can look better.)',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    const w = (S.opts = options(ctx, YT_OPTS, { markWrong: true }));
+    await ctx.play(cam(ctx, cansBox(sp), navIns(ctx, { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'colossal' });
+    ctx.say(YT_SAY[g] || YT_SAY.colossal, '3.375 times the food for 3 times the price.');
+    await ctx.play(w.reveal('colossal'));
+    // point at the better buy: the colossal can and its price
+    await ctx.play(AnimGroup([E.Indicate(S.cans.colossalName.label, { scale: 1.25, runTime: 1.2 }), E.Indicate(S.cans.colossalPrice.label, { scale: 1.25, runTime: 1.2 })]));
+  });
+
+  beat('your-turn-why', {
+    learn: 'The trap: the height grows only 1.5 times, so 72¢ looks steep. But food fills a volume, which is multiplied by ${k^3}$: 3.375 times.',
+    teach: 'Volume: times ${k^3}$, not times $k$.',
+    ask: 'Why is “the large can” a tempting answer, and why is it wrong?',
+    answer: 'The height grows only 1.5 times while the price triples, so the colossal can looks overpriced. But the food fills a volume, which is multiplied by k³ = 1.5³ = 3.375: more than 3 large cans’ worth for the price of 3 (about 21.3¢ per large can’s worth instead of 24¢).',
+  }, async (ctx) => {
+    ctx.tint([['volume', K.pink, 'text']]);
+    ctx.say();
+    const sp = S.sp, g = S.cans;
+    if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
+    const q = (S.eq = eqsOf(ctx, { maxNarrow: 3 }));
+    await ctx.play(cam(ctx, cansBox(sp), navIns(ctx, q.inset()), 0.7));
+    await ctx.play(AnimGroup([E.Transform(g.large.parts.latFill, { fill: K.pink, fillOpacity: 0.3 }, { runTime: 0.6 }), E.Transform(g.colossal.parts.latFill, { fill: K.pink, fillOpacity: 0.3 }, { runTime: 0.6 })]));
+    await ctx.play(q.add(`${cK} = 12 \\div 8 = 1.5`, { id: 'k' }).anim);
+    await ctx.play(q.add(`\\text{food: } ${cK}^3 = 1.5^3`, { id: 'f' }).anim);
+    await ctx.play(q.replace('f', `\\text{food: } ${cK}^3 = 3.375`, { runTime: 1.2 }));
+    await ctx.play(q.add('\\text{price: } 72 \\div 24 = 3', { id: 'p' }).anim);
+  });
+
+  // ================================================================== back to Gulliver's food (hook resolved)
+  const RESOLVE_SAY = {
+    f1728: 'You picked 1,728, the emperor’s number. Food fills a body’s volume, and volumes are multiplied by ${k^3 = 12^3 = 1{,}728}$.',
+    other: 'The emperor ordered food for 1,728. Food fills a body’s volume, and volumes are multiplied by ${k^3 = 12^3 = 1{,}728}$.',
+  };
+  beat('resolve', {
+    learn: RESOLVE_SAY.other,
+    teach: '${12^3 = 1{,}728}$ Lilliputians’ food.',
+    ask: 'How many Lilliputians’ food did the emperor give Gulliver, and why that number?',
+    answer: '1,728: Gulliver is 12 times as tall and the same shape, so his volume, which the food must fill, is 12³ = 1,728 times a Lilliputian’s.',
+  }, async (ctx) => {
+    if (S.eq) { await ctx.play(S.eq.clear()); S.eq = null; }
+    await wipe(ctx);
+    ctx.tint([['volume', null]]);
+    ctx.say(S.foodGuess === 'f1728' ? RESOLVE_SAY.f1728 : RESOLVE_SAY.other, '${12^3 = 1{,}728}$ Lilliputians’ food.');
+    const sp = gulWorld(ctx);
+    S.kLab = noteAt(ctx, 'k = 12', 0, K.teal);
+    const w = (S.opts = options(ctx, FOOD_OPTS));
+    w.setDraft(S.foodGuess || 'f1728'); w.lock();
+    const q = (S.eq = eqsOf(ctx));
+    camNow(ctx, gulBox(sp), ins(topIns(ctx, 1), q.inset(), { bottom: w.inset().bottom }));
+    await ctx.play(AnimGroup([gulShow(0.6), FadeIn(S.kLab, { runTime: 0.5 }), w.show()]));
+    // on a phone the equation takes the top row: the k = 12 note above it leaves
+    await ctx.play(AnimGroup([q.add(`${cK}^3 = 12^3`, { id: 'v' }).anim, ctx.narrow ? fadeOf(S.kLab, 0.3) : E.Wait(0.01)]));
+    await ctx.play(q.replace('v', `${cK}^3 = 1{,}728`, { runTime: 1.2 }));
+  });
+
+  // Gulliver's body block, filled with 12 by 12 by 12 copies of the Lilliputian's
+  const BODY = GL.blocks(GL.x, GL.H)[GL.BODY];
+  const bodyView = { yaw: -28, pitch: 18 };
+  const bodyBox = (sp, low = 0.6) => boxOf(sp, [...corners(BODY[0], BODY[1]), [GL.x, 0, GL.H], [GL.x, 0, low]], 0.4, viewAs(sp, bodyView));
+  beat('resolve-fill', {
+    learn: 'His body block holds 12 along, 12 across and 12 up: 1,728 copies of the Lilliputian’s, as the emperor’s mathematicians reasoned.',
+    teach: '${12 \\cdot 12 \\cdot 12 = 1{,}728}$ body blocks.',
+    ask: 'How many copies of a Lilliputian’s body block fit in Gulliver’s?',
+    answer: '12 along, 12 across and 12 up: 12 · 12 · 12 = 1,728, each a copy of the Lilliputian’s body block, which is Gulliver’s shrunk 12 times.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp, w = S.opts, q = S.eq;
+    if (q) { await ctx.play(q.clear()); S.eq = null; }
+    // the camera turns and closes in on Gulliver's body; his other blocks turn gray
+    for (const b of S.gul) if (b !== S.gul[GL.BODY]) b.set({ color: K.muted });
+    // the ground and the Lilliputian leave (they would run into the answer boxes); the frame keeps his feet in view, clear of the boxes
+    await ctx.play(AnimGroup([sp.turnTo(bodyView, { runTime: 1.4 }), fadeOf([S.ground.mobs, S.lil.map((x) => x.mobs)], 0.6),
+      cam(ctx, bodyBox(sp, 0), ins(topIns(ctx, 1), { bottom: w.inset().bottom + Math.round(16 * ctx.uiScale) }), 1.4)]));
+    const [c, d] = BODY;
+    S.fill = sp.cubes({ origin: c, cell: d.map((x) => x / GL.k), n: [GL.k, GL.k, GL.k], gridOpacity: 0.35 });
+    await ctx.play(S.fill.fill({ by: 'layer', runTime: 3 }));
+    await ctx.play(w.reveal('f1728'));
+  });
+
+  // ================================================================== takeaway and teaser
+  const KEEP = [
+    `Similar solids have the same shape: every dimension of one is $${cK}$ times the corresponding dimension of the other.`,
+    `Similar Solids Area Theorem: their surface areas are in the ratio $${cK}^2$.`,
+    `Similar Solids Volume Theorem: their volumes are in the ratio $${cK}^3$.`,
+  ];
+  beat('takeaway', {
+    learn: 'Keep these: similar solids share one ratio $k$ for all corresponding dimensions; surface areas are in the ratio ${k^2}$, volumes ${k^3}$.',
+    teach: 'Takeaway: lengths $k$, areas ${k^2}$, volumes ${k^3}$.',
+    ask: 'What are the things to keep from this lesson?',
+    answer: 'Similar solids have the same shape: all corresponding dimensions in one ratio k. Their surface areas are in the ratio k² (Similar Solids Area Theorem) and their volumes in the ratio k³ (Similar Solids Volume Theorem).',
+  }, async (ctx) => {
+    await wipe(ctx, 0.8);
+    ctx.say();
+    S.keep = CH8.list(ctx.scene, KEEP, { numbered: true });
+    await ctx.play(S.keep.show({ lag: 0.9 }));
+  });
+
+  const TZ = FIG.TEASE;
+  beat('teaser', {
+    learn: 'Next: a sphere’s straightest paths are great circles, its biggest circles, and any two of them meet. What becomes of parallel lines?',
+    teach: 'Next: geometry on a sphere.',
+    ask: 'On a sphere, the straightest paths run along great circles, and any two great circles meet. What could parallel lines be there?',
+    answer: 'The next lesson takes this up: if great circles play the part of lines, no two “lines” on a sphere are parallel.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const sp = newSpace(ctx);
+    S.ts = sp.sphere({ c: [0, 0, 0], r: TZ.r });
+    S.tilt = sp.circle3([0, 0, 0], TZ.normal, TZ.r, { sphere: { c: [0, 0, 0], r: TZ.r } });
+    S.meet = TZ.meet.map((p) => sp.point(p, { size: 5 }));
+    camNow(ctx, boxOf(sp, [[-TZ.r, 0, 0], [TZ.r, 0, 0], [0, 0, -TZ.r], [0, 0, TZ.r], [0, -TZ.r, 0], [0, TZ.r, 0]], 0.8));
+    await ctx.play(S.ts.show({ runTime: 1 }));
+    await ctx.play(S.tilt.show({ runTime: 1 }));
+    await ctx.play(AnimGroup(S.meet.map((m) => m.show({ runTime: 0.4 }))));
+    await ctx.play(AnimGroup(S.meet.map((m) => m.flash())));
+  });
+
+  root.LESSON = { title: 'Similar Solids', beats, tint: [['k', K.teal, 'tex'], ['V', K.pink, 'tex']] };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the lesson's boxes A (2 by 1 by 1.5) and
+// B (4 by 2 by 3), drawn at 40 px a unit with the depth slanting up to the right: A, then B and its dimensions, k = 2 (teal);
+// a pink copy of A slides into B's corner and B fills with 2 · 2 · 2 = 8 copies (volume, pink); last, the front faces turn
+// periwinkle and B's covers 2 · 2 = 4 of A's (surface area). "area" and "volume" fly into the formula.
+(function () {
+  const WHITE = '#FFFFFF', GRAY = '#888888', TEAL = '#5CD0B3', PINK = '#EE8FC6', PERI = '#8C93F5';
+  const s = 40, dx = 0.42, dy = 0.26, base = 232;
+  // a point of a box whose front-bottom-left corner is at (ox, oy): x right, y back, z up
+  const pr = (ox, oy, x, y, z) => [+(ox + s * (x + y * dx)).toFixed(1), +(oy - s * (z + y * dy)).toFixed(1)];
+  const box = (ox, [l, w, h], oy = base) => {
+    const p = (x, y, z) => pr(ox, oy, x, y, z);
+    const P = { a: p(0, 0, 0), b: p(l, 0, 0), c: p(l, w, 0), d: p(0, w, 0), e: p(0, 0, h), f: p(l, 0, h), g: p(l, w, h), k: p(0, w, h) };
+    const poly = (...q) => `M${q.map((n) => P[n]).join(' L')} Z`;
+    return {
+      P,
+      edges: `M${P.a} L${P.b} L${P.f} L${P.e} Z M${P.e} L${P.k} L${P.g} L${P.f} M${P.b} L${P.c} L${P.g}`,
+      hidden: `M${P.d} L${P.a} M${P.d} L${P.c} M${P.d} L${P.k}`,
+      front: poly('a', 'b', 'f', 'e'), top: poly('e', 'f', 'g', 'k'), right: poly('b', 'c', 'g', 'f'),
+      // B cut in halves along each dimension: the lines on its three visible faces
+      halves: (() => {
+        const m = (x, y, z) => p(x, y, z).join(' ');
+        return [
+          `M${m(l / 2, 0, 0)} L${m(l / 2, 0, h)} L${m(l / 2, w, h)}`, `M${m(0, 0, h / 2)} L${m(l, 0, h / 2)} L${m(l, w, h / 2)}`,
+          `M${m(0, w / 2, h)} L${m(l, w / 2, h)} L${m(l, w / 2, 0)}`,
+        ].join(' ');
+      })(),
+    };
+  };
+  const A = box(40, [2, 1, 1.5]), B = box(190, [4, 2, 3]);
+  const copy = box(0, [2, 1, 1.5], 0); // drawn at its own corner (0, 0): the move carries it from A to B's corner
+  const line = (a, d, color, width, extra = '') => `<path data-a="${a}" d="${d}" stroke="${color}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round" fill="none"${extra}/>`;
+  const txt = (a, x, y, body, o = '', fill = WHITE) => `<text data-a="${a}" x="${x}" y="${y}" fill="${fill}" ${o}>${body}</text>`;
+  const it = (t, c) => `<tspan font-style="italic" fill="${c}">${t}</tspan>`;
+  const k = '<span class="c-teal"><i>k</i></span>';
+  const nw = (t) => `<span style="white-space:nowrap">${t}</span>`;
+  const V = (t) => `<span class="c-pink">${t}</span>`, SA = (t) => `<span class="c-peri">${t}</span>`;
+  window.LESSON_SUMMARY = {
+    key: `${nw(`<span data-fly="area"><span class="c-peri">area</span></span> <span class="c-gray">ratio</span> = ${k}<sup>2</sup>`)} &nbsp; ${nw(`<span data-fly="vol"><span class="c-pink">volume</span></span> <span class="c-gray">ratio</span> = ${k}<sup>3</sup>`)}`,
+    keep: [
+      `Similar solids have the same shape: every dimension of one is the matching dimension of the other times one number, the ratio ${k}. Box B (4 by 2 by 3) is box A (2 by 1 by 1.5) with ${k} = 2. All spheres are similar; cylinders and cones only when height and radius share one ratio.`,
+      `${V('Volumes')} are in the ratio ${k}<sup>3</sup>: B holds 2 · 2 · 2 = 8 copies of A, and growing B to ${k} = 3 or 4 fills it with 27 or 64.`,
+      `${SA('Surface areas')} are in the ratio ${k}<sup>2</sup>: each face of B is twice as long and twice as wide, so it covers 4 of A’s matching faces.`,
+      `Gulliver, 12 times as tall, eats like 12<sup>3</sup> = 1,728 Lilliputians, yet his suit takes only 12<sup>2</sup> = 144 times the cloth. The 12 in can holds 1.5<sup>3</sup> ≈ 3.4 times the 8 in can’s food for 3 times the price: the better buy.`,
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<path data-a="bfill" d="${B.front} ${B.top} ${B.right}" fill="${PINK}" fill-opacity="0.28" stroke="none"/>
+        <path data-a="afront" d="${A.front}" fill="${PERI}" fill-opacity="0.45" stroke="none"/>
+        <path data-a="bfront" d="${B.front}" fill="${PERI}" fill-opacity="0.42" stroke="none"/>
+        ${line('ahid', A.hidden, GRAY, 1.2, ' stroke-dasharray="4 4"')}
+        ${line('bhid', B.hidden, GRAY, 1.3, ' stroke-dasharray="5 4"')}
+        ${line('halves', B.halves, PINK, 1.4, ' stroke-opacity="0.9"')}
+        ${line('aBox', A.edges, WHITE, 2, ' pathLength="1"')}
+        ${line('bBox', B.edges, WHITE, 2.2, ' pathLength="1"')}
+        <g data-a="copy" data-from="${A.P.a.join(' ')}" data-to="${B.P.a.join(' ')}" data-leave style="opacity:0"><path d="${copy.front} ${copy.top} ${copy.right}" fill="${PINK}" fill-opacity="0.45" stroke="${PINK}" stroke-width="1.8" stroke-linejoin="round"/></g>
+        ${txt('aName', 88, 152, it('A', WHITE), 'text-anchor="middle" style="font-size:18px"')}
+        ${txt('bName', 287, 82, it('B', WHITE), 'text-anchor="middle" style="font-size:18px"')}
+        ${txt('aDims', 80, 252, '2', 'text-anchor="middle" style="font-size:15px"')}
+        ${txt('aDims', 134, 238, '1', 'style="font-size:15px"')}
+        ${txt('aDims', 32, 208, '1.5', 'text-anchor="end" style="font-size:15px"')}
+        ${txt('bDims', 270, 252, '4', 'text-anchor="middle" style="font-size:15px"')}
+        ${txt('bDims', 372, 238, '2', 'style="font-size:15px"')}
+        ${txt('bDims', 392, 166, '3', 'style="font-size:15px"')}
+        ${txt('kL', 40, 44, `${it('k', TEAL)}<tspan fill="${TEAL}"> = 2</tspan><tspan dx="12" fill="${GRAY}" style="font-size:14px">4 ÷ 2 = 2 ÷ 1 = 3 ÷ 1.5</tspan>`)}
+        ${txt('volL', 455, 290, `<tspan data-fly-src="vol">volume</tspan> × 2³ = 8`, 'text-anchor="end" style="font-size:17px"', PINK)}
+        ${txt('areaL', 20, 290, `<tspan data-fly-src="area">area</tspan> × 2² = 4`, 'style="font-size:17px"', PERI)}`,
+      steps: [
+        ['aBox', 'draw', 0, 550], ['ahid', 'fade', 250, 300], ['aName', 'fade', 350, 250], ['aDims', 'fade', 450, 300],
+        ['bBox', 'draw', 550, 650], ['bhid', 'fade', 850, 300], ['bName', 'fade', 950, 250], ['bDims', 'fade', 1050, 300],
+        ['kL', 'fade', 1200, 350],
+        ['copy', 'move', 1350, 650], ['bfill', 'fade', 1900, 350], ['halves', 'fade', 1900, 350], ['volL', 'fade', 2050, 300],
+        ['afront', 'fade', 2300, 300], ['bfront', 'fade', 2350, 300], ['areaL', 'fade', 2500, 300],
+      ],
+      end: 2850,
+    },
+    parts: [
+      { title: 'Gulliver’s food', beat: 'gulliver', still: 'food-q' },
+      { title: 'Same shape, any size', beat: 'same-shape', still: 'cyl-q' },
+      { title: 'One ratio k for every dimension', beat: 'similar-def', still: 'ratio-k' },
+      { title: 'Similar cones: one ratio', beat: 'cones-sim' },
+      { title: '8 copies of A: volumes by k³', beat: 'double-need', still: 'double-q' },
+      { title: 'The suit: surface areas by k²', beat: 'suit-need', still: 'area-b' },
+      { title: 'Your turn: the better can', beat: 'cans', still: 'your-turn-why' },
+    ],
+    guesses: [
+      { beat: 'food-q', q: 'Gulliver’s food: enough for how many?', opts: { f12: '12 Lilliputians', f144: '144 Lilliputians', f1728: '1,728 Lilliputians' }, right: 'f1728', see: 'resolve' },
+      { beat: 'cyl-q', q: 'Are any two cylinders similar?', opts: { yes: 'Yes, always', no: 'No, not always' }, right: 'no' },
+      { beat: 'double-q', q: 'Copies of A that fill B', opts: { c2: '2 copies', c4: '4 copies', c8: '8 copies' }, right: 'c8' },
+      { beat: 'area-q', q: 'B’s surface area, times A’s', opts: { a2: '2 times', a4: '4 times', a8: '8 times' }, right: 'a4' },
+      { beat: 'suit-q', q: 'Cloth for Gulliver’s suit, times', opts: { c12: '12 times', c144: '144 times', c1728: '1,728 times' }, right: 'c144' },
+      { beat: 'your-turn', q: 'Your turn: the better buy', opts: { large: 'The large can', colossal: 'The colossal can', same: 'Equally good buys' }, right: 'colossal', see: 'your-turn-why' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"gulliver":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCADGAeADASIAAhEBAxEB/8QAGwABAAIDAQEAAAAAAAAAAAAAAAECAwQFBgf/xAAWAQEBAQAAAAAAAAAAAAAAAAAAAgH/2gAMAwEAAhADEAAAAfm8TBZUWVFlRZUZKQAAAAADbk024NNu1NRsZDTb2E122NRt3NFuVNUAAAAAAAEwAC1bERMAAAAAAAAAAAAAAAAAAAAAAAAAAAAC1bERMAAAAAAAAAABs483ENzoX3NIpod/gAAAAAAAAAAAAAAC1bERMAAAAAAAAAAG3iyY4rCLnpc3pc06fM6nLAAAAAAAAAAAAAAFq2IiYAAAAAAAAAANzFfHFdDucHoXPUr4ke3w+O9GaHL6XNAAAAAAAAAAAAAFq2IiYAAAAAAAAAANrHmxRW70Of0LnzYHo/OejOdzelzQAAAAAAAAAAAABatiImAAAAAAAAAAdY1MXV5UVvdDn9C582B6Pznoznc3pc0AAAAAAAAAAAAAWrYiJgAAAAAAAAAA2sebFFbHf8j0bnv5PGelN3W87kJ0gAAAAAAAAAAAAAWrYiJgAAAAAAAAAA2seTHFYejzujc8/wBL5r0pwMuLKaYAAAAAAAAAAAAAFq2IiYAAAAAAAAAANvFmxRWDo87o3PP9L5r0pwMuLKaYAAAAAAAAAAAAAFq2IiYAAAAAAAAAJvaDZxXpO4uhob9Zz/Sc7qnnsu5pGokQkQkb3Q5+/O8GmSazCAAAAAAAABatiImAAAAAAAAAC98IzMIzMIzMIzMIzMIzMIzMIzMIzUoAAAAAAAAAFq2IgAAAAAAAAAAAAAAAAAAAAAAAAAAAAFg//8QALBAAAAUCBAUDBQEAAAAAAAAAAAECAwQREjM0NVAFEBMUNhUhQSIkMTJwQP/aAAgBAQABBQLl+RQUFBQUFBQV+nayOg/P+sunaaWgXStJLVUJQojQ2QUlsio2YPpUNLdtjVDS2ZpJAtbULWiCkNkn+UJgS1p9OmBcGU2jdYySXKdIkvcpKopHdCDBxja3WLXvHsflNxBD/XdYpkmY8dX+U3EEP9d1iZ1/MRIBymuxTDhG/EWV8EdeKhB8PKXCmQTiJ3OKVZj2MWkv+Pcy8ac03c4p0mPYxaS/49zLxpzTdziZ17HLSX/HuZeNOabucVP3r3s+Wkv+Pcy8ac03cmXSTFUvqcTexy0l/wAe5l405pu5xTpMe93mZJNsx1NT2O1hD02KTyYcI1yHG4UV+QTre5w88/mBw/UfleCxmJme3SKV0t0qPDh+o/K8FjMTM9ukWvdvYw4fqPyvBYzEzPbpFMkzHvd8cP1H5XgsZiZnt0iZ1/MDh+o/K8FjMTM9uREZixYitr7t1tfWsWICFeo2KqtKuiyhXcS0K72xYsWLFixYsWLFiFG6sp6GjrWLBkZbS2KhlzpvrXc5UQVWz+yeCiqGobxPSVVl1FRUVFRUQ3uhNkTErm1Dm0pVaL0i9IvSL0i9IuSLki5IvSL0i9IvSL0i9IvSL0i9IvSFKu/hv//EABoRAQEAAgMAAAAAAAAAAAAAAEBBAWARIDH/2gAIAQMBAT8B0fh0dHR0dHR0dO+PdI//xAAcEQACAgIDAAAAAAAAAAAAAABAQhEhAmAgMUH/2gAIAQIBAT8B0ebg5jmOY5jmOY5jveeXVaR//8QAQRAAAQICBQcHCQYHAAAAAAAAAQACAxEEITEychASE1BzobEgIkF0kbLBFDNRUmFxk8LRNEBCYnCBQ4KS0uHw8v/aAAgBAQAGPwLLarVarVarVapZ1Q1ZV98AMpytV9CZlUr3+FmzrV79kZOmrQArQr01fV6UmppJbYrbPQryqfM/pSHNo8Qg1g5q+zRP6UXvgRGtFplraE11Yc4Ap4FgOWFpIcUu0TLrwPw+5eZj/FH9qpOihxWu0RvPB9Hs1tBlbnhPn6xyw9kzu5KTsT4a2gkmQDwnkescsPZM7uSk7E+GtoGMcVExFOiaVkMNMucg8xKI8vfU59abn+TZwaBV/wAqyj/7/Kn6PyYOc2VdndTYoi0Vma8tJZUDYobtKyIHzu60gicueK0/prKdthwKo20dyD1jwUDG/wCXWkEynzxUn9FZTtsOBVG2juQeseCgY3/LrSDjHFRMRTtsOBVG2juQeseCgY3/AC60gtcPxir90/EU7bDgVRto7kHrHgoGN/y6za3ShrhFDhMTl7VB0bw6RaA6SfP1inbYcCqNtHcg9Y8FAxv+XWkE+h4Tz+YownwWRWk51c/BQKOdFBa2NczjWCvOUP4z/onHSQdHog7zplP6IDSUSs9EZ30RosoUcaZzpZxqslYmMbCbDayZ5s+n360gYxxUTEclHxjI7qje8FDxBR8buOtYIPS8J49pyUfGMjuqN7wUPEFHxu461gytzwnztmclHxjI7qje8FDxBR8buOtYJNQDwnn8xyUfGMjuqN7wUPEFHxu461gYxxUTEclHxjI7qje8FDxBR8buOs6ldPYoNThzxWn1ONZ6FdPYoHNN8K6exOqP2RveCh803h0KNzTfPR7VdPYrp7FdPYrp7FdPYrp7E0RAcwTcavRWopa05hg6VlUpK6exV6pd7skN5nJrgU53pM8kAl0hni0q9C+M36p0IPZneTNbfEpzHSmEuhSDh/Fb9VGIMwXnjy4UQvLQ11ZVLfnue2I3Nacjfdqmyaub1c3q5vVzerm9XN6ub1c3q5vVzerm9XN6ub1c3q5vVzerm9XN6sl+hv8A/8QAKRABAAEDAwQBAwUBAAAAAAAAAREAIVExQPAQQWGRoSBQcYGx0eHxwf/aAAgBAQABPyHpa6Yahj81DH5qGPzUMfmoY/NQx+ahj80yD7gKXsafa0UqGlVKy/QbdwyRzg3/AKrRksNFQCYNEutS893O9T8BreafZRGV6uhj5rR6RGdO9Bgi7Sa9v7oKRKNPNEGb09NQWA1MtWIDUeZpMsA1en90Xl/5pJoFtsffD74bsTpwFcr/AH1AxGUcG/NuPUKMk0IUJD31IrukTR2n01GGoImJ7Ab828UEbEWO9Ssobkfnrz+HTkc78bcwyFXtegSSKD+vXn8OnI5342/N4VwGahV7fiVF/wCUwJEAiA0IM02FIVWsRaaf7hSF65fMaxdpTbsLNhAv3191IRoFzER/O9NugCaMNS9CDVhee9/qLG4PjXLY3o26AJiw1b0pdJNp7X+osbg+Nctjejcfcxn6ixuD41y2N6NuDIBNRQAQgLH6/UWNwfGuWxvRtr9fQQQjoo33YxeIJZhWpXUtz39RY3B8a5bG9G3BkUTYl1patfU/NCYPBiEE7jNAmCsJ1ELPTrIsIo3BCZidVTaIDV1kDt9kgJKL60rXgEpYTqcb02/B4VwGenF56unEZrgst8bcZVAWGO9ENoF89OLz1dOIzXBZb428EUbUWCZqVsF1H56cXnq6cRmuCy3xt3DEKva9ICZFB/XpxeerpxGa4LLfG35vCuAz04vPV04jNcFlvjaowFfHSyCwUaXr8yl3X6WKr+H89NvjM0H/ANMU1z+XPrta1rWi1Dd2QKO2sUOICApGLd/PfpZGAj52htf3dSy+6v6KQcNRQoNq81LL7oYSZmAL1doEn8byGS6KBKQfzUvbhEdSVSy+6ll91LL7qWX3UsvupZfdREcQnTvR5Q7rxGuhapZfdfs9obWY6CQlcCrgVcCrgVcarx/avH9q8f2rgVcCrgVcCrgVcCrgVcCrgVcCqYaAQG0Pvh98K//aAAwDAQACAAMAAAAQAAAAAAAAAAAMMEIEAMAAAAAAAAAQAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAEAgIAAAAAAAAAAAAAAUAAAAAAAAAAAKAAgAAAAAAAAAAAAAAUAAAAAAAAAAAKgAkgAAAAAAAAAAAAAUAAAAAAAAAAAiAAUAAAAAAAAAAAAAAUAAAAAAAAAAEyAAUAAAAAAAAAAAAAAUAAAAAAAAAAAqEkEgAAAAAAAAAAAAAUAAAAAAAAAAAqAU8AAAAAAAAAAAAAAUAAAAAAAAAAACAU8AAAAAAAAAAAAAAUAAAAAAAAAAEZY4EMMMlIAAAAAAAAAUAAAAAAAAAAwwwAQwwwwwAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAc//xAAbEQACAgMBAAAAAAAAAAAAAABAwRExASBgIf/aAAgBAwEBPxDh6Sc5znOc5znOc50487xtxH//xAAbEQACAgMBAAAAAAAAAAAAAABAwRFgASAhYf/aAAgBAgEBPxCjwOEOQ5DkOQ5DkOjPfm8qQf/EACoQAQABAwMDBAEEAwAAAAAAAAERACExEEBhQVHxUHHR8LGBkaHBIDDh/9oACAEBAAE/EGphkzTMqVmS38V4X4V4X4V4X4V4X4V4X4V4X4V4X4UgasgGyxLjgo0AgYnrz6WHYWEYacuTKsrqZ0O2eVzBOSHux+ijLEEwWf1telQ6xEwzdiLOPeahxLxXWDFr3/4o4hJ7BEXSxEs/xUkkkkUQx0I5piRSAsQghLfxaohPGWE70r9bYzilKABDwzj3fv3qdNaSDIIx7vtUvSKsYgVtF8B+tQm6QGY1jp1tTEkRYVZMkdoqBNxxwWzcvmzuc1AAJhusCOSM4tSW0Ng2m0mPfamdDuhRkYT/AEy99uZ0PrRnQ7oiH0AYkR6iaSRySHDMSvQlN8Z0O2ur1yJCJJw1EmPTMAg1vEyr8MJD99KHObPSiSnmacu9M6HbJkXaosYFhg5ik0BYCkGUw/5YfTl3pnQ7ZIhXQAKq9qDAcDIiodAaLioYezRcdEkO9M6Hb7Pou+mpfLcIOmFSqRB+0Zi+VAPt1OOQVC1iWMaCwJMCsgUYA8E0RDY2LtAkX+wpE3khLw/t3hnQ7YkcyGVNyZJOaR1BME3LsaYvr+al71L3qXvV029wQzodsSMYoLGxNpeaRxRME3LMaYvv+fQfqhnQ7ZgqgF99lOWMf3dMX3/PoP1QzodqC9KBDYGkgIjRhhACAJW0xff8+g/VDOh2sOi8cbAkIKMXWMUPBH1kwh2IVt2LA0CADICBZTbppi+/59B+qGdDtnQRBkA4C68FCYAQAhJWRxQfQq+cB6JZmni+IHr0tVYs1f6VBF2H6E0XXIkylJkyAlSxacqlncOyQw4UZxVgdmXFKrpxvDOh24z6Lv0+y7KV6utNo1OTxd9IM6HbZqFAoSWS57lTMQyVWBdXOn2XZT+Wk37Lt3wgzods2i16iGBTBSbIIikGUw6fZdlP5aTfsu3fCDOh2yGQggAZWhxCBhFX0+y7Kfy0m/Zdu+EGdDt9n0Xfp9l2U/lpN+y7d8IM6HacJqEteZfFXQcsm3cki3NEG0Kam5exXmXxRqQSK+yn3z3fFIIe3nmlqQM0u2nEhjRUeZfFeZfFeZfFeZfFeZfFeZfFQa5DYeI3CGTNZ91bFjFlE2S97V5l8VwmoQ7Mzodo0EKPS9yvLqk3dACAoT7Ug1GG4FJ+a8uoBzWMHUrYKu21NKW1HyKINwgLmkZAU8AFaHeFaxEE4ivLq8ury6vLq8ury6lRwnScRdI6daT6DjBYoghKrv8AepqJVet7uzM6HaC9CbFLPJ7Vw6uHVw6uHVwNJi1FjSY4dXDq4dXDq4dXDq4dXDq4dXDqF4AyK2OX32ZnQ+tGdD60Z0f/2Q==",
+"same-shape":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCADGAeADASIAAhEBAxEB/8QAGwABAAMBAQEBAAAAAAAAAAAAAAECBQQDBgf/xAAYAQEBAQEBAAAAAAAAAAAAAAAAAgEDBP/aAAwDAQACEAMQAAAB/N4mCyosqLKiyo9KQAAAAAAAAAAAAAAAAAAAAAJgAFq2IiYAAAAAAAAADRsZjTky3r5AAAAAAAAAAAAAAAAC1bERMAAAAAAAAAH0mdOWabMGxj6WaAAAAAAAAAAAAAAAALVsREwAAAAAAAAAaeZp5gBpZulmgAAAAAAAAAAAAAAAC1bERMAAAAAAAAAGnmaeYAaWbpZoAAAAAAAAAAAAAAAAtWxETAAAAAAAAABp5mnmAGlm6WaAHX0md304TSZg04zR6eff6GY7OMAAAAAAAAAWrYiJgAAAAAAAAA08zYzTxeknb57WAek8Njaw/scIy3VygAB09Z6Y/wBB8+AAAAAAAAALVsREwAAAAAAAAAalc0aNswbOf59JasDW+d+gwTr6cgazJGtbHHbyV9DvzNfIAAAAAAAAAFq2IiYAAAAAAAAAAAAANfIvoGY0xmO2pyO32Mxpj0yPTzAAAAAAAAAFq2IiYAAAAAAAAAAAAAAAPT15h6eYAAAAAAAAAAALVsREwAAAAAAAAAAHrc53QOd0Dnde7M/Lvo0vnH0Y+cfRjHp9ByZmEOtgAAAAAAAALVsREwAAAAAAAAAAe/v4yaXlxDTZkl9XL3eM5vh7Mv18LD2pSxwa/L2ZPzY9GgAAAAAAAALVsRAAAAAAAAAAAT6gAA0DM9xOAAM81xCqAAAAAAAAAWD/xAAuEAABBAAFAwMDAwUAAAAAAAADAAECBBETFBVQBRASIzM0ICExIiQwMjVAYHD/2gAIAQEAAQUC7flYLBYLBYLBYLH9PFs+C/P/ABGFT9H7GKxorIrERRTCTl7wwGubed1t1paSMF1B4O3L9R+f3te1y/Ufn97Xtcv1H5/e17XL9R+f3te1y/Ufn97Xtcv1H5/e17X0whIjt0+1hoZrRLQyW32sJwmN+L6j8/va9ruCvI6zawVO9Zm2OP0wvWYNm1zI9eQeK6j8/va9rSEWRBabFXREBT/hqRkSnxPUfHW+cfLy+2MHXjgAgSw7NF5PHEYdMIyJWMH6h1jGWmEJBsZg+JzxHbIrutMJlhTGs5ziieQlr7Ke7YlH7SkzO6GQwH103WrE61VZasTLXSZylMZpReL0/wCnjRkkKXlXmvCusKzK0Vo13m7x+uM3iqmGXyMoPZp/wji9apyMJyHPUBMtMGa2+w6elaZaWwmpWnW32GWmDBagIUQkyz5ViTitQZOScv8Aeh1TFRojgTjBxaU/RXor0V6K9FRiKU4RrCoaqgtVQWqoLVUFqqC1VBRvU4R6mIY+ND7lSUWP41iIIRRlONSTyDVZYRjdP/Za8wsEwhZeVSxYdZ7Dxqzdg1XgeImXVfxxgPuXJWSslZKy3wEL1shz9I26S26S26S26S26S0E2bbpLq7ePGs7s+aRZpFmkWaRZpFmkQuomCPd7K3eyt3srd7K3eyt3srd7KsWp2f8AH//EAB0RAAICAgMBAAAAAAAAAAAAAAARASESQAIwQYD/2gAIAQMBAT8B+Opkssscu9r2BCEcvNqYZiYmIuz/xAAiEQABAwMDBQAAAAAAAAAAAAABAAJRAxETEjFAIjBhgMH/2gAIAQIBAT8B9OnODRcrIIKyCCsggpr7m3KrENbc+Fnpys9OVnpym1GvqdMH5yt1obC0NhaGwgANh3P/xABCEAABAgIDCgsFBwUBAAAAAAABAAIDERIhMQQTIjNQUXGBkdEgIzJBYXOSobHC4SRCUmJyEBQwNIKD8EBgcKLB0v/aAAgBAQAGPwL7bVarVarVarVKlUMmVf4SD48VsFrqxOsnUrY79jd65N0D9Q3LirponNFbLvRZEbRcMsO429RKhJ/JNWdYFB/0vBWKlpIU410Q2dDTTPcrmvYIbeqp22nLETV4cC5eq8xyxE1eHAuXqvMcsRNXhwLl6rzHLETV4cC5eq8xyxE1eHAuXqvMcsRNXhwLl6rzHhSY0uPQpmCWfXg+KriwG/uhfmbn7aqiwD+6FMQi/wCjC8FJ7S09IyZE1eHAuXqvMeATMMY3lPdYFxUK/H44lmxSvpa34W4I7uFK+ktzOwh3rjYV6PxwtyDph8N3Je2w5KiavDgXL1XmKw6MP63SX5mF37lgxoTv1S8VcrSJMc0u0unul+FdYOLaylodOr/uSok5zqq1Kpg1oCiKkaiM0lDNMMcLnFF2bDKm9h0/ZIAlQocaV6MCuEbScLZpU7njCfwRcE7bFhwnNGeXC4uE52gKd0Rh9EPCO5R2NaIcJsIyaNIryUPvLXUwJXxlp0hYN1tH1sI8Jqu7IOoO3Kt0SOcwFEKOXCi0NaAG8wmje5tn0rGdwRBiGRUA2ezO8yqRoxzC0OQplkTPShNRnckI5rQh7BD6cNyMrjhDNaVgFkLRCapvjmJ0Fyk4SV09SfEZOm3X0quG6GflMwsc8ft+q5UV2oBXPRYGsdCz1ms86o82b8DeroozxJntGUobodboDaL29E5z7/wokR9TozaLG5xnykHscWuFhC9og4Xxw6jssXFXU3REFH0WA0RB8jg5V3NF7BWIidkqq54vYKwmiGPncGrjbqZohil6LiIM3fHFr7rEXvcXOPOcrYLiNaxr+0sJ7jr/AL6aWsmHGQKow3UwOfPk2RsXvr317699e+g3DrTIsWHOwVDSsQ7shYh3ZCxDuyFiHdkLEO7IWId2QnNbDiAOtEhWod7aBPolzDfk3UfBUYkr2/BdPmQc50i5szXYdCffIjQ5hqrTnU8Imzmt/hU5ktmBb/OlAMM20qlD+pvmTWxKIM3EGXcVShOstrXL/wBtHqmCkBDo1mkgHxAJACYQM+Yk12fysJl6Nra+hQdHlbk3UfBctm1ctm1ctm1ctm1SvjZaUzDbamAPa2tvK/UsfB2ncsfB2ncsfB7R3LHwe0dyx8HtHciPvEGv5isfB7R3KEM3/luTZgyKxjtqxjtqxjtqxjtqxjtqxjtqDWyqq516u3r1dvXq7evV29ert69Xb16u3oUwKs39P//EACoQAQABAgMHBAMBAQAAAAAAAAERACExUWFAQXGBkaHwULHB8RAgMOHR/9oACAEBAAE/Ifxa6Yahl71DL3qGXvUMveoZe9Qy96hl70yD3gKXcYelopUNKqVl/Q9cPXDZYDjQzHmDdqxUBEvMKgmPOdOhH21J1ikSYgfQzZSEJDA4DAYcE50YMOfz1ZnIXzRYO+g2dUpUgslmzH9DNl87R6P6bL52j0f02XztHo/psvnaPR/TZfO0ej+my+do/l7o2Qy0uAtR8FHuc/s14/8AFPs+Pu02zNR7jWibonZzZfO0fw9Uxl2n+uhelMQP0j8rXgaJaFKUrLr+goyMNQL52Eip8TvA5u3RK8W6HJ0dlNl87R+gUS7RDBiuQumNRY8idM5sv8FL9ccpI8bP5DmU7yAHNDyTspsoDJTwN0N9QJhpglio75sd7UiWtLHWiIzocE7zdlO6lrC33x5/ibNyCajSlK7JQmY8NYI80cnE7cKv2dFjzw/a9BZpHWt9PPOrg6vCpPw3TfEO912U2VOCBYwBBJZ42q15oXZT5SdRsiMxc2XtQUwSrHhKvHmpSUpEzjP/AIUwfyPamJE5IxmiECVo9aMRL9KZOZ3knPGnjng6sNfcR3oNKs3ytAMVF0yc8aVihiV7NSYrJNm4G0zmLkBJBklY7ykD/wBqXskUMXwvzWrCwkuLCcnSrkROYYfwlohEiBJQb3LV3bKG23msBjeBzMDlGv8ALFZvYoi8NoM502U21+SyiEqZgLGFuOJ2qUYveH1v3VCnNnszSNj+CbEXRCnPnuzUiyjeH8d1SsIwgZwwOc1iElSV2U9B7S6Ktxb4q7+KdpPXD0UBpbcJMZypisUO6t8abMbOTVIKxoTXjavG1eNq8bV42otQVG6iezwVVZSzw/d111110QLwUdLDWTaRJCdmGz+Nqo8eNNxmO5Kbp0QAZFIlqZa486s8osc0yyTkatMiYY5CYdI6ig0zMjeTXlMqOYW5yMdB7NW/udiLQ8Zm2lTboGI3zemNeipHGXGLv4OlPPT75gl7brTxoGuUonbDDbf1IplS3DMyrs+zBs4hLE4nF+qIiTm2XCVRtLB31YM2lQYfsOHDBgwEBGIxO34MTnRhEmGzBs4JAbyvvdfe6+9197r73X3ujXIbhCmsOtaxU1iprFTWKmsVNYqaxUbib3Fec5dNmK//2gAMAwEAAgADAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAEAFAAAAAAAAAADACAAAAAAAAAAAAAAAAFAAAAAAAAAAIIAAAAAAAAAAAAAAAAAFAAAAAAAAAAKAAAAAAAAAAAAAAAAAAFAAAAAAAAAAKAAAAAAAAAAAAAAAAAAFAAAAAAAAAAKAAAAOEFDAAAAAAAAAAFAAAAAAAAAAIDIJAAAACIAAAAAAAAAFAAAAAAAAAAAIGMPEAAMKAAAAAAAAAFAAAAAAAAAAAAAADACCBIAAAAAAAAAFAAAAAAAAAAAAAAAAIIAAAAAAAAAAAFAAAAAAAAAAAAAABwQQZgAAAAAAAAAFAAAAAAAAAAAGMBL7POLAAAAAAAAAAFAAAAAAAAAAAAAAAgwwwwAAAAAAAAAHP/8QAIxEAAgEBBwUAAAAAAAAAAAAAAREAUSExQGGRocEwgIGx8f/aAAgBAwEBPxDs6ICABfHTvHTvHTvEglh+8Yo2+b1GjRoBFqvBxQL0TPUxM9TEz1MAt9T/xAAlEQEAAQEHAwUAAAAAAAAAAAABABEhMWGR0fDxQHGxMEGAocH/2gAIAQIBAT8Q+HXYB92TgJwE4CBXVLK2lPcP06oRcD5E3Bm4M3BhAVaeTqqAolSYfI0mHyNJh8jSXPHYD1P/xAAqEAEAAQMBBgYDAQEAAAAAAAABEQAhMVEQQEFhcaFQgZHB0fCx4fEwIP/aAAgBAQABPxBqYZM0zKlZkt2r+L8K/i/Cv4vwr+L8K/i/Cv4vwr+L8KQNWQDZYlxyKNAIGJ48/Cw7CwjDTlyZVldpnYfGjOw+NGdh3QYMgHAoSyi0B4LV8GcKvQVUlAmp2cKDQ7sQN5Dn1g6VDQKUNkkRLIiIkiMngRnYdzKf08tCYlW0MA4QsILweXfSfaoyYmo/qijwGydeRJKkW9lmwKUWliYLFgx4EZ2Hcyu6pzU+CJmdh3MrvNrM+Bpmdh3MrvNrM+Bpmdh3MrvNrM+Bpmdh3MrvNrM+Bpmdh3MrvNrM/wDaYVrw1vIoQocfy6guHZGjySo0S+L4lnyCjIM404VmOWek7sZ2Hcyu82sz/wAplMkJI3EpKrgCuBZqSZeGE6qgP1ChSKIBDNIh2pqpMqlampdamhSgwlkqYrEMSnS7FF0mwWuqpH6rR5SNcpGS8ISSQkloRdzM7DuZXebWZoFFIgZWtMjJD1vfxpbBX6JKEd6Yu30Cn/yhClRRRATk83/JgCMkoYaIHNaKc7mZ2HcysH4eBkzqeRWC9DrFMl6vp7jBB0UfxU9cSyZI4lyPW3Oil6zWHcL0XqMZp9pIX/EMj61ejqjhSfIoR63kHUS5lha2SVCUq8EOiflVAHgovysnk1FQ6bIdKigNR2j1wPNoGDm8t8k/lCiP71JMVd3LSwWALU5dzM7Dug2dLIBYigBBSBMt6RKevAz0Hes6Noj+B3qx/CH65oegeZUBalwiBXmsqqqqrTBKwEVGoh2pFMxBK/N1I0CUGR0sg5Yq0xXZCmd25xb0LagACZXFEGURw9ImPnUoX+GRgnnJRRQ9wBH6RVzEDmUcOG/Wrn1uJBzyvPtRWwuUOEAV1mSo8ayzmycLpVnjzZMa7Nrl3MzsO8Lr4Flcosj9vTz7ifkXz1UX4bUHtVS8nA182D0ofwktsYknEgSxwsElFC0F/Pn/AII5MSMdHHlVuIhEijkdGccOdOXczOw74CSIq2A2biDgLb/JI/AVDEzISY5WSKuO5mdh3yTTQ6NRKbE5CU1gk6Ddabst0f8AL4ChoEwcfWe1PCA1+Cr8X9P1UgErp8VJnHg4ek+WaHpoTN/KaJJH3iYST+tIvqXkc13QzsO/zT0/WizXYtb/ADX2AzVqd3M7D40Z2HfoqKioqKigNCVI3JNBe8WvRhJJIDkObE347qZ2HdpUkaMwlk9K6PVWdHqrOj1VnR6qzo9VYsplVxLE1rFyd0j0JBX0H3r6D719B96+g+9fQfevoPvURsEoaJNJIPkBAYCkki26mdh3eSGArIK6RUAidGy1FyJE0tESAkCZIb3KxJmig6IFkefClxPcg4zJZYoIg8pU+pPLJywgWDORdWgiLSoga/eudjqEcoQxixe+GbDYmhyOZEq8YoIanwkubAgUZplw8KhAcU9F/sOKxztkmMMXvTfwJkygcQayllLPNaih2CIZMHMlg0SbPdkXH6iQd2gmdh3ZwWByoDUqX7HxUv2PipfsfFS/Y+KUBVUxCxKEZYPSkvKMDlucqU85npYggb3/AOvnzx48HDoCIEzDx3Brj1hHRlrKgJOW6mdh3bGyBITzr7B719g96+we9fYPevsHvX2D3oI+QTCpZjEuH+D169evXr1RYRMioSpFw9N1M7H/2Q==",
+"similar-def":"data:image/jpeg;base64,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",
+"cones-sim":"data:image/jpeg;base64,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",
+"double-need":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCADGAeADASIAAhEBAxEB/8QAGwABAAIDAQEAAAAAAAAAAAAAAAIEAQMFBgf/xAAYAQEBAQEBAAAAAAAAAAAAAAAAAQIDBP/aAAwDAQACEAMQAAAB+b4zgkiJIiSIkiNkMAAAAAAAAAWkqrNYBQAAAAAAAAAM4ABKMjGM4AAAAAAAAAAAAAAAAAAAAAAAAAAAAEoyMYzgAAAAAAAAAAAAAAAAAO3yzQAAAAAAAAABKMjGM4AAAAAAAAAADq8oAAHozh+g3QvTGjdhqnU7E2fM6vZ1k8q9HomeG6XNQAAAAAAABKMjGM4AAAAAAAAFi/dOVRt7ipo6Q5rrckAex8d667nLnTvW6o5L9OFwrYtipm7FJ1dOqZ88JyAAAAAAASjIxjOAAAAAAAA6Vg0UL9I3b+YOpY4fTNvH6fMAHrvI+wu6M8ZvWMsZI4zgA6FC9RJ6tuqZ88uU5xAAAAAAASjIxjOAAAAAAAADp07sjnQ6FI1dOh1DVzO3xAB67yPrrurPVO9c5hkzHGSKYuUejQJ6dmqZ5lEnEAAAAAABKMjGM4AAAAAAAAAJXt/IOnY4gnDoc8Aeu8j7Bqpm3T12zLTMlGODbrSLlHpUBqsapnzYnEAAAAAABKMjGM4AAAAAAAAAAAAAAM9HmjuWPN2F9Fu8euvT6ubbXraI8Y6/n56pjWEAAAAAAASjIxjOAAAAAAAAAAAAAAABdpAAACxpiAAAAAAAAEoyMYzgAAAAAAAAAGTC3ArrArrcCusCusCu63Txnyz0aPOdDp2svKR6PO7AaAAAAAAAASjIxjOAAAAAAAAABKMizcrajra+dg2at0TftoDr1KmC+2WeEo2NEms6Z2+ahy+py/XzBsAAAAAAABKMjGAAAAAAAAAAA3AAQCYANnTJkMgOToN0FAAAAAAAASD/xAAwEAABBAAEAwcEAQUAAAAAAAACAAEDBBESExQFMlAQFSAiIzE1ISQ0QTNAQ0RgcP/aAAgBAQABBQLs91gsFgsFgsFgsfL0tnwXv0Imjyiw5f8AutKAZIZ2FrHVIYZLEkVSvXchqGnpVDT8LkdSULUSaSQR6bJWaPh/ir8JN4XncRE/O+THKK0ydBqxIrhkz7U09OmafhhOpOHW4l7dGhgknI6NkG+ou80hD4pSIFvJ008RFhUJ9sxIqc0bPIbPnWILKK0ydBFtVxSd7NLolOtDJG8VqUnCxVff2HW4hJYUzUlAwq+Cf2Q87+48zE4FvbC3EZL7QkNQDW4GFHz2/jeiN8UGGpHbsRLfES1KZo9vTEJTmreCf2Q837Hm/fbW5EfPb+N6FEDFQeLCg3xUWOr22/46/wCH4JmxHB2Qc7+48377a3Ij57fxu3fa9Db4qIcT03TiQ9lv+Ov+H4J+XF2TF5sRxHDNl+uDt21uRFgx3Hx4buftehwSwbUq4Su/D7OHqRFnfC1ldtLa0vBP7Ied/ceb94uyzOsWVbLkd0fPb+N6M2LIb9oW3YkpOINl8x+Gf2y/TNgs5IS83kzYNhkLFVuRHz2/jejVpGCp21TEG8DS1po9pMaICB0PN++zMWFYsR8qNmzXgcOG9Q9lHxG3EzcTJ0N2mTttZE1SUkcZxuq3JHCcqluwQFLKc0nU4oSm7Y79uJNxSR1HxOsA2LktlQRNNJIGnL1OvaKBvFDM8Bk+Yv8Ac46ZuRZc3Sm9yaIT9FeivRQtERiI5PRXor0V6KqxxlNNLRhn3VBbqgt1QUVqpM94RCz0oeb/ACzaE7IQVHThVccAG7/YjeDYDFVRRVolNHWaOjzT5W4ybQHYGCq6cKrjCwDxbiH5XSh5pIvV0VpuzaKii9YRzQ6K0U8butFVByncoEV7u4lsDZd3EqlAhu8Q/K6XrSLVkWrItWRasiYyFasi1ZFqyLVkUdg45O97K73srveyu97K73sqaV5pP6X/xAAhEQABBAMAAQUAAAAAAAAAAAAAAQIRMRIgQDAhIlBRYP/aAAgBAwEBPwHzT+bRn2YoYGCkL0svZ1dDL2dXQy9nV0N2dXVKmamZmTPzEnqe4RZTrS1IEQbXXBiYleP/xAAjEQABAgUDBQAAAAAAAAAAAAABAAIDERJAURMhUDAxYGHB/9oACAECAQE/AfK5KV0L4Xw5+amp8y54bstQYKdEkLyI9rHir38WvDyokeHQd7wgHuqG4VDcdT//xAA+EAABAgIECwYFAwIHAAAAAAABAAIDEQQSITEQIjNBUFFhcXORsRMgIzJy0UKBgqHhUmKSssEkNEBTYGNw/9oACAEBAAY/AsN6vV6vV6vV6lWsGjLNBskfUn3bJ/8AuxL2ibntY0kH5qIGCTQ4yE56VqQmF7tiHakR4moeRvzzrGotXbDeR1msSPEh+tk+i8KNAi7nyP3U30eIBrlYqoe4DVPRzYhyleRt2d9tIpAeIbrQ1gm53suzhNEGH+luffrQmxrrdS8pG4qx/MKyTtxU2udC2zkpOqxtsVgcseiAbYbi1YsaNC9Ta3ReFSIET6qp+6m6jvlrAmNDyhtnK/YpmA+WsCYU7iEWl7iHGsdp78AtcWnsGXHYsZ/aD94DkK9HYNrCWrzxYe8By8OkQnbCavVT7Fz9otCtcVa1p+S8pG4qx/MKyTtxVaNEdCP6GHG/ChPcAJPLRukM+hXRY8Wo1pDQP1HfmTWwuxfCBshwniXuplsSCfmFjuEUf9jQ5eJRGfQ4tVj4sPeA5GkNe18L5g8j3YHAZ0wDfgG9TaS3cpOiVx+8Vuqx6LD+glqvjQuTkS2lQy1ombCCBuUqM2R/3Heb8IqHxXdBoV/Gb0KEzILEjPaNU14sKDF3sl0WNR3w/Q/3UN0NpiviNrAxBY35Z1THxHFzi1tp9Q7sDgM6YBgG/u0nhHqMBUPiu6DQcc1RMFsiiCGtczPZMmcpJ/Gb0KbK/uUXg/3Kpfpb/UO7A4DOiuQlrwDf3aTwj1GAqHxXdAu3rtldLQj+M3oUKxk3WjIgy2q0EYKLwf7lUv0t/qHdgcBnRXoTtVyFudWSKuw0nhHqMBzqHxXdAjBDGid516EfBjVxNwcHNE1iUyG7Y+bVNsPtBrhmt0VtZpCIst2Kizacjm9RUYRTViRQAIZvvn3YHAZ0wN34BvwWLWrlSL8keoVliKh8V3QaHmMyl2znDU7GH3XiUWC7cKvRMFHgiC5ratedZ3y1Im05z3YHAZ0U8yIbchbcvKL1nH3XmCunutwUnhHqMBUPiu6DQ8WcVgsIDDnn3Iwc+rWZV7sEtpDGxGw2tLYgIuCmwCLthuDlJ7S3eJYBv7kp2KkzAyR6hZxrTsZQa1laI4jdIaSk2kPlqJmF4tHgRNtWqfssaDFhel1bqsSltGyI0tXh1IvDeHLHY5m8SwUnhHqEatwvcbAEewHbRP1uGKNw90XxHl7jnOlHSlitLsOJSIgGqdi8WDAi72SP2T/8I6bm1ZCJYpONVguY2xoVUuq/Kc05kwaplMaUcAA4OBFvfrBrXWSxhNE6/wDmniYkOVYu2I1Z1c09GFuPYvjXxr40G49qLnTsMrF8a+NfGvjTTKsMax25PhGC4lhl5Qsg7+IWQd/ELIO/iFDo/ZvqudYJCSk0AWC7RYRtaMa91yiEll1gBkCnGc2t/dmmLUCXk3C+SAhmba1id6lFBPi2ZkJvzC2tzUi6oS3XPME/s3YwNls5pv1/0qIXyq9qZz3pxmJVRITvO9EgzDRPzZpj8qfaEyAF8lCEMzb2rZc19I0WE/HbevOzmso23avOzmmY7b060DGF687Oa87OatiNPzXnZzTLQfPd6VGd20ETebysvB/kfZf5iDb+4rLwf5H2UF3bQTJ4z7V9I0ZlHc1lHc1lHc1lHc1lHc1iuI3LKO5rKO5rKO5rKO5oPnWl+pfl3uvy73X5d7r8u91+Xe6rkAZrP9N//8QAKRABAAIBAQYGAwEBAAAAAAAAAQARITFAQVFhcaEQIIGRsfBQwfHR4f/aAAgBAQABPyHwxldMpw95Th7ynD3lOHvKcPeU4e8pw942D3gIu40/ForVMVVrb5DbmqIoAN01O/QdtPzh+cPzh+FWyWQznc9JRhxoBfHfsxt4xg3fLlG67a3ufpxziTnfxlE9ucj7r9T0ADsVYf1AX3GJyQAQbObPflbkA2CuPnAiWFj4HN9pxXlrdRz6ojaFOC/aJq8viS3ROsTdHQGPBbmf3KklxA/5Br+/8Y2TVo4GPdHxL7kJ8SsC+mVZiIqkp2I2Rc9i1oDirg9Z9MmFmIIRaPaVSwq+p184mtRQgYouB85NaM14c95FKlXuXtTN+PiH2SweRa/U1lNG8H/Jd/UPiW6+rPmW7j0viaT0k9paNZSs+v8AvPKPJN/HiFl2I2MJ2VEsFpA0xwhJ2L3ILs82cyiVGoAjd3FLmfkcWP2dpvx8t9yviGHlZys1dBZ08/V8JbTE1Os7NEiy9VUKugihvU5o/wCdpWmjmD+mZLobxQwzESzSdb0/znnFbuVdj9myU9ZrMpugNcOHXtMrLbzXvRneZeewfmYh0aotNN2xvxymaCgec6pmaLMx1Ts0dXm0dzsfs2Fytx5Nb/Uub1Wq3q9/Twp6VG2L8naPNqHo082HWI9JbRXSpq9Z2aOrzaO58PekIEVsi3jri64VsJsnMFUWVNTUha0iszmlmvh2jz6io0iPWXVQWXjMUWZ0YHWzDUilW6DHWI9PJopWgthsMr0NI1mHcwWhmaKnrnXYTY9I/EUQTJZxgTDFAKe5XeZI8AH5RweBmxJYgVrty94sckYfyxFI5TEDZ4YN/n6vi1pVy174zs0dUNQTpLta6iW616M3n0UMKCk7nY/ZsqbOcRun1PUxad/bPuDtBZgKqFrl1decpK11NfV83QqvF6uI3g3us4i7g5gIu1GdKjbc98ZiamjhmkLKv+Hk0dzsfs2UhsLRujXTOmOefJltMFLbjh5QU6aLo1qplF3+BZch8G+Xh2aOrxCFtG63SxK4RUMww29rFODDvxcLR6hanYjbxUI0k+kHqnE+oCb6wKpDeMewPmJs6/8AWFkBur9AG5QmOd8vHRYQGdvq3dCQrv3l16+yaualt2I/BZzAwvIuvE2uIDfY4nuCdyrLpHLG+jvL3cZXE0e9j+3MK5qgqxKFB6zUIm4NO7Yj8FRtqDSyr87F1alCWqAq6CjYj84fhgtKi/IcvHpOdTmVspswsHGZ9LJun1xPrifXEPVLhul9cQe7/J9cT64n1xPriBJoYNllyJpC0y0+R110CiMSsrVykFuoUXWymzdxPWvgM6sxDxbo4vIa7+spV0FcdBbGHLjlG4oVVQe0akc29Z8P4ZZgXRZznQb95RAOTQw8FanDfLRuV1KU0rXLiMmAg0nLwYsWr0WVGDcZaaFlDXV0zD2bg4mBbjDnDlC6SAVQW8pWZ7Hon3eWymzdxL2pz38/BBwCNRbPglKW47+cr/8Agj4oi9qc14JTszeRkVHS2Z6eBgIgRq3nbwMZVR0O3DlPu8tlNn/q5/dz+7n93P7uXeR1tU/u5/dz+7n93MtEJSUyUzmEnOJOcSc4k5hJbkUU0YNlJ//aAAwDAQACAAMAAAAQAAAAAAAAAAAAAAEBAAAAAAAAAAAQAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAEAAAAAAAAAAUAAAAAAAAAAAAAABt+1gDMAAAAAAAAUAAAAAAAAAEQIAAEMg8Ut3AAAAAAAAUAAAAAAAAIAQAgAUnj9/IWAAAAAAAAUAAAAAAAAAEUIIAEfx59w2AAAAAAAAUAAAAAAAAAAYgAAX0L9HgWAAAAAAAAUAAAAAAAAAAAAAAAQXAdhIAAAAAAAAUAAAAAAAAAAAAAAAAQAAAgAAAAAAAAUAAAAAAAAAAAAAAAAPBUhAAAAAAAAAUAAAAAAAAAAAg4QwI4o/BAAAAAAAAAUAAAAAAAAAAAAAAAABDDhAAAAAAAAAc//xAAkEQEAAgAEBQUAAAAAAAAAAAABABEhMUBBMFFhkaEQIFBgwf/aAAgBAwEBPxDjNIN/WQXAlGMKbRGzGCW2qKlTH0vlDm1oa7DUzBxgj7DVwW8AgdyIMorN8wq0CXy+Y2wDzKh1YWjp+y0SyZerStynXuynXuwAUcP/xAAnEQEAAQMBBQkAAAAAAAAAAAABEQAxQNEhQWFxkRAgMFBRYLHw8f/aAAgBAgEBPxD3SFQdiVRnm2cbZxtkHebZU+eBAUqzYm0a1+BQyQhyq2WoqNnyp9g04Tcdz6ZmxQPMGuH6GlcP0NKWfD//xAAqEAEAAQMCBAUFAQEAAAAAAAABEQAhMUFREEBhoXGBkbHwIFDB0eHxMP/aAAgBAQABPxBqYZM0zKlZkt2r/F/Sv8X9K/xf0r/F/Sv8X9K/xf0r/F/SkDVkA2WJcdCjQCBidev2sOwsIw05cmVZXiZ4HnRGkCy94i/j21oMsciZW9k9MdecM8D96M8D96M8D96M8D9kCIlhFKxmDupyzBBAgId3KmeB54TVzFg1TgGqwFIJYF5eyUKNodSg0GU8Iz5xpSUrad6NWXnVsreQ5puPkxivO7qRH660ZtPLGeB5YxrHwSy5csVneNPrKR1wwSMgq8TZUp/eob59GwVjQgMtxaYVK9ymAl9k/NdiHcSSoFg+STPakkDYSKdiIV0KDnLL4ClJHnPWmlywmzp7FRB6Ie3DNJV15N5HvqWrvvc+6nCgsiQnImeB5O51RDfGB6oKmUwmV3vup6QiOFFT6jFTc79X1ntFxOOo0NJNK+pXvUwPGbhDCbGcVOllfMcyu1QkH2EnpBE+dWWwn3afYeNJAO0yR0lYOkU+odm9YVqQ3Eeg/NaN6F7pFDwVWARXbV2poDB0Z7GB18Cl94GphwkLKsu+nImeB5JDxiiELADlk6EZoh4nOe6+BK+1aXFE31tRurwDzXoavwF+tlrWguyCfMfdSwNgQBECEiEyOv184usCYFktUr5DKQ0vXwG5RACrt53IohQWl+xe9Fk/r6RC0a1m2/Me1QLRjZEGTUSw6lRUsgDuxwPNQyxRVWVd3kqRngeTxspEGqG5R403b4yh9KzwZKvzs0NBLXvzKEj8PlFJBK2U4XVKm6lMWg2DQLH18wK1yGQnJUbCpLC63r4jcrvH3+kS613TkqRngeQZZowRLCO0XeVGFwaCMhuISAsicPDHo9cMV68TJ9fbE97QhPlrvVIpZZaHEyRNSuxMpjxr4jcrvH3+kW613ThCbEVFTBMIYNBkS15AzwPJwysM0QMxqvQvShcmAJImQYX0oFmmZRDc3oz/AMO2KntFop8mMcU3hLzUwElhf2ZrZgDrmpWcGcM+jFY7t1RWeIsm0mAqbZrizxdfA9aQYWIAgDQKhzwyROowSg5IBvP/AHM8DyWOZpN51Ezs6a0iKECTQJDQT/PI19CIpSBlM2azp4JB6ZVGMJL8dC6fCgT4gSBmOhBVsRf6+cxDpCZIojDZT618BuV3jXfFJWg+FvfNe6TnZmhJI7gifFmkQi5DL4uvtXcOSpGeB5SYDoznqMVtIEx6AO1WxvtXwhFhKsGUC53Ci2DTDUS3Tx1fq5YnNoFd4MsUAFLMIs2nQ1g9aDgh2UaYakCKAHKYBjyinhXEpLuha1KNiQCUJziO9PjtEs3ypEyR48BLrXdOSpGeB5SEVqpAjahAAKAsIvxjZ46DqBg7N2nP0EymIQWSO97p4UyuRWXXzDPautiUdhWSTFfEbld4+/AUZGE1KEiQDZD4NAmza7E+WpQXAAgeoW96CjGQKhGmTvUkMTUlih0kSdx5EzwPPOWRIjCNHFxYT3PsqPN3ka257aKPCWX7hQAociY6PuVLiDq1if4FPj3T2wUXJLnTgLZBOGh3e3udBrrKal6z5HdSfhl1OnQ6YORM8D9hmKLbAjQbrDBWKFGRhNaBHv8AarsqN6yVvMdOqmaQLcsydGHrRLVT48DW+ItWpUeJQQARLlksNMix9ZnCVqMW5EzwP2FWAkzKeHMwvT636uwYOUJsxaerTtm3CJZgDB05EzwP3ozwP2GKioqGl5rytMKLJwC823rqY4c1pi0xtyhngeVubEgpYTOs3wxU7PVWdnqrOz1VlghVXEsVJ8BUbyKWaTs9VZ2eqs7PVWdnqqKQlJcRBE3cdKMEPWJBS+LV8B/NfAfzXwH80/ZuYdYnrSlfdfAyhpLflDPA8r2T3pJMSjFN1YhsZw4pV4PGKEoAyWBFwdYUFsJMqZou1GZhBauOqbcS5EulruaIIbOYSG/zq54WhbKfDBRdAhmzbMVAWKDIhL0Hsd7WCCTMo/lWyAGTW0t9zqIhuwPO/qJD3fsVZtMsgTCGjigwA0SIHiMLgBHklsci6HbJOlhnUnCLuiN7nEl0nLoP6MKsnU9NfFzWT4W8oZ4Hleye9NdMsLku6VL+j9UQ6oIgdbXqX9H6prdngctnSmsXSUg+TUv6P1Uv6P1Vp6BKmCwXKl/R+qbJMlELOhRrKSXI2E18PB34ghAzDr4eEASb+BIDXWT4W8oZ4HlcNq+AfmvkH5r5B+a+QfmvkH5rxgwy8Yr5B+a+QfmvkH5r5B+aSEM4yYInZ0oMg+nr169+v4WxoAAyrg35Qzwf/9k=",
+"suit-need":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCADGAeADASIAAhEBAxEB/8QAGwABAAIDAQEAAAAAAAAAAAAAAAECAwQFBgf/xAAXAQEBAQEAAAAAAAAAAAAAAAAAAQID/9oADAMBAAIQAxAAAAH5vEwWVFlRZUWVGSkAAAAAAAAAAAAAAAdA57a3jjs1Cjo4TUdDSKN7cOKvQmAAWrYiJgAAAAAAAAAA382xg3ITNVXqRizbEcEYoAAAFurys5l2eXQ3mnY3M3JHSxa2M38vMuZtVJC8FWxri1bERMAAAAAAAAAAHdwbGLrmk2mq1y1KbGLPHnxy0AAABf1Pkx19PUHorebG3bSHd0uePUU80N6NIdfLwx6PkaYWrYiJgAAANjvWeZehV553+BmgAAAd3BmwdczNbaTWak7Gts5cEctAAAAAAAAAAAAALVsREwAAG1cp08PS3OY3W5h4XqeHyuk3daWnrPJ+l1KW079Jnao7Wjl5xuTpSbtdWpub3F6Bhao3K4KHR813eHzuEZoAAAAAAAAAC1bERMAAHotbar0kxsZbOW3lX5vb5ka9dvSzeX6PznqY5d9i+5ottWfm97TObboSc6vUqc3ozuHBbYwY96kRxfRecxcQzQAAAAAAAAAFq2IiYAAANrp8zp7mAdJn4Xd4XGhKAAB3cGfB1ymJ0mtqw2NfYjgjloAAAAAAAAAAAABatiImAAADa9H5zp7m05zc6Hme7wuVCUAADvYsmDrm845rJWKl8+rsRwRy0AAAAAAAAAAAAAtWxETAAABbq8gdZi1TZ54AAAAdzB0bdZzJ6U2c2vVqczZ2kvlxyoAAAAAAAAAAAAC1bERMAAAAF6wAAAAAO9ivh65vOOayVipfPq7EcEctAAAAAAAAAAAAALVsREwAAAAAAAAAAd63n1noJ89nrtRyNY9BHAQEoAAAAAAAAAAAAC1bERMAAAAAAAAAAADc0xuaYAAAAAAAAAAAAAAALVsRAAAAAAAAAAAAAAAAAAAAAAAAAAAAALB//8QALBAAAQQAAwYHAQEBAQAAAAAAAgABAwQREhQQExUxNVAFIjAyNEBFITMjcP/aAAgBAQABBQLZzWCwWCwWCwWCx8va2fBc+3TVHjhjhxkl8PKNFDIIZH3derqG0s+M1UooGB3GrXaxIFDMZgUZ/dipyzRcOlXDpVw6ZcOmXDpVw6VS0pYovSHBikvvLFBOENjX4PYs79auXcwWQhhe87wyXN5EFqQIq1gYDe75bE2on+6HTNjcy92z870hFyKSvNCgApCTCTsYFGewozDY7OJNGTxpmxcgICEXJ2glL7QdM2NzL3bPzvSD+nZmhJ6T4TTGJzVjrvRcq0xGUTz2njee8f8AwgKIbUmkknjlrZKrxtYhdmtWzjex4ZJDHM0sUat7vV/Yjw4Z5V5U2XEsubyryp8OHd0DpmxuZe7Z+d2aAWOzJJGMu+Bb4FNu5KHoh0zY3Mvds/O7NV+XN8jYXTdrc7M5R29VImtGtVItVIitSN4frZlrZk1ybF7k2bWzLWzKO1I9HVSLVSJ7JrVSKCwZ2ZWwm+8FWeQdFaVanZa1NTsvPo7S0dpFUs8P0VpaK0jjOIm53BLXZSQiSykspIxfhuUllJMJYkJZspLKSiF+H5SWUkQlhlJVhLVzf7/eInarnJVzLVTmeo3hreGozLhuclnJeIf1253fnodp9N2NzL3bIun7C5Kt8ub/AH+8zBLV3DKCFmszVMZ9GtGmrsHh+4ZbhlfcXNudgAltbhk0IrcMtwyeux+H6NaNNT/r0/No1o0NfJQ3DLcMnhFbhlDGAWJXxl7BV+XN8jYXTfRDpmxuZe7Z+d2ar8ub5Gwum+iHTNjcy92z87s1X5cx09/nprPTU5Qv4Z6MeHDPKvKmy4llzeVeVPhw7s1X5c3yNhdN9EOmbG5l7tn53ZhJwN/EZHfiBriBqW5JLF6I9MxZYsmdsSds2LLFl+d2ilA0ticN3Y9KtYlg8M4haXELSbxC1i/iFrNxC0uIWlNZln8N7QxkzO7k/pRs7+GZCWQkwFiQFmyEshJ2dvDu6B0zY3Mvds/O7pA8R0d3Et3Et3Fi8cWO7iW7iUrxR0e7wxFPNLCUQ96qzNXlsT79/wDxn//EABQRAQAAAAAAAAAAAAAAAAAAAID/2gAIAQMBAT8BQ3//xAAfEQABBAIDAQEAAAAAAAAAAAACAAEQMRFAEiAhUGD/2gAIAQIBAT8B+SwriuKcdsakq1GbK4v2GpKtQYK4FeLzr4vEWgz+LMZRIVllluuWWWRaIwV9RqSrUGCvqNSVbbVL1tjUlW3lcnXJ1y/Gf//EAEIQAAECAgQHDQcDBAMBAAAAAAEAAgMRBBIhMRAyNHKTsdETIjNBQlBRYXFzkZLBICMkMEBDohRSoVNigeFjcMLw/9oACAEBAAY/AsN6vV6vV6vV6lWsHNlnN8B4NbdeLoPR/ITmxHbnVv6U5oNeIIphybxyVcsIb0qvxTkuFAdbIdgmpbk63qUKLaQ9szZd/wDSTnftVUxAyZDR0mahNL7X15yE7G8aquEj9dujagbOW+eAseDpWrHg6VqxoOlasaDpWrHg6Vqx4OlajENQtFhqvB+WJiY6E6G9kwX1xbi9SMTcq3QKx3qZVhBtQu4+lCTags/gSVSu6/pT2GCHl3HWIVSoJ2Wz6BJPZuYFar/iQkiwPd1W3JznQ90J/uIkpCG1vuzD8SjEqhs+IfXQu8dqHsHtw0jOZ6/LAAmSveQ3NtlaFJjS49WAkAyCLHtLXDiOEVmkTumMBBEiEXhpqi84JBVXNLT0FSaCT1JsobjWExZf9VC7x2oewe3DSM5nr8seqpEnwveUgPEpycLcZOnFZDZfImVa1RnO3znGYLbr06E6JUm5kweO21RXPMOvXeb+qz+dScau84qtiduc7+lMZu8OKaxe4t6Sp75o5JNslHNZjpxHuBJvss/lFh3Oq8kn/DbPEkpted985JhhP3H+51slDBcHw2MDd4eLtR3R1QkG3qkmkPYasCoB1m/WVE3KVSdkvqYU58I7UFylylykcZcpcpR5TxmevOsLvHah7B7cNIzmevM8NpuLgE9oosCQcRinaslo/lO1ZLR/Kdqe/cYbHNe21o7flQu8dqb7B7cNIzmevM8LPGtRM868MbPZ6+zFY1sINa8ge6bsV0LRN2I72Fd/SbsV0LRN2K6Fom7FCI3OZiO+23q6l9vRN2L7eibsX29E3YjweibsX29E3Yvt6JuxUgnc7HM+23r6ldC0TdiuhaJuxDewrv6TdiuhaJuxQ2lsIguAPum7E8Dp+vrMgRHN6Q0rJo3kKhE0eLjjkFRPh4uMeQelZNG8hWTRvIVFH6eLOu3kHrWTRvIVk0byFVYjHMPQRLBHsPCHWsUo2G5YpWKVBsPCP9FilYpWKUd6VilYpVJsOMz1WKVilNsNyxSoNhxxrT84/X0WRI93/wCisZ3ioW+OOOPrUXfuxzx9ax3eKx3eKj752Ozj7VjO8VjO8VR+5Hrgj94deA9mGD3j/T2D24aTnM9cLezBBzxrT84/X0eUeE0tZIhzpcZWU0fzqF8RAxxy+tRD+po2MfudaymjaRZTRtIowNIo9r2cvtWU0fzrKaP51Ca17X1YYBLcEWI2kwJOcSN+spo/nR+Jo9371lNH86ymj+dQgKRR7IjuX2LKaNpFlNG0iymjaRH4mjaRZTRtIspo2kUcfqKPa5lz+1ZTR/Ospo/nQ+Jo/nWU0fzqG80mjya4HHTiOM8wws8a1Ezzrwxs9nr8qF3jtQ9g9uGkZzPXmeFnjWomedeGNns9flQu8dqHsHtw0jOZ68zws8a1EnAi4x+719iyeNpf9LJ42l/0ou5Q3s37Z1nT6flQp/1Hagrj4q4+KuPijYfFXHxVx8VHl+5nrzPCzxrUTPOvDGz2evyoXeO1D2D24aRnM9eZw4Xi1TMKBM/8QXA0fRBcDR9EFudWG1s571gHyoXeO1NV6vV6NvGr1eqRnM9eaWmJwYcJ2yn1KIz9riPls3N9WcR3F1BcL+IXC/iFwv4hH3v4hcL+IXC/iFG3R9aTmcXbzTIOI41MmZ+XDkPuO1BYpWKVilHelYpWKVHmOUz151hd47UPYPbhpGcz151awx2Q3Ne4ydPqWVwPy2LK4H5bFlcD8tiPxcD8tiyuB+WxZXA/LYorBHZEc8tkGz6+eGw2ym6y1McSC19xHPe6EEmRAkZSTLJVG1bTMn/pr//EACoQAQACAAQEBgIDAQAAAAAAAAEAESExUfBBYXGhEDBAkcHxgdEgUOGx/9oACAEBAAE/IfDDFdMpp7ymnvKae8pp7ymnvKae8pp7xsHxAReBl/VorVMVVrb/AAP6qxPCIN6k/MC7GUlpuqDi/qWzHRWUWvcgNUqkYYlnaaBAa1TNeoXQ5wQC0CdV1/x9oYAqzgStEEyqpf5gZoMq0VZaaw1+/AgcBjiYPtFDz4P8z096LYtilXm8ybW+Ztb5mzvmUO+95tb5m1vmJi4JQ3lk8vLSFU42q4Ts218lOVf8IoSMcM6hzwmJnIAeXzNeRMAEAUN5A7H/AGK8/XoqqnEAnwGlGZeMM0iZ7ijD8r1Y1CsBFwVCHoDRTgMEuOhU6sTWMlYARcCz5T8zhhRoV/M9UNyes7t4vlwRMigOMMsfQMdOs5MvNsyitVFoYEw8AIUniAjzeAuZscMikTEYkw4UYC5eCACrkEZCPApnI9QuHK4K8gzfE9UNyes7t4vlwNOwxMckDKQFK1i0GPDHFh00I0ClgulMYh9zgSczWkxrSc4W/AxlxWVF8HpbZhcZkD92NxTBx4pR6US28TgqkW5FGB3ZTeLylurlG9UohVT70e3OVaAS3p9FhKMOjQA7kzQCr/yZQnjnOpfEZ/iICkb1VmV+VIPiTrHHz9OzAbOL068D0/YDj0+4nT7iYLDNqTg2Z4k6fcTp9xO/h64eqG5PWd28X10DySFt4crlbGjkPiYMKiOgowS3HkeWMs1lmsRXHjEZ/FLNZZrH1wDydt0TfdXjtWn8OT1h24TLB8F5uLBT469eL4AuVlw+IIKk5ouuD4oIIOk0Oc+JevHK4tvDXjF3meLBAKBgfn1B/MK7ZLDN9fEHjBVdTpEocXHmOU3F8TcXxDY8OGI4Tvr4m+vicYA2lMvrHe3MfUTqt4T6ifUSr/iOU/UT6iUmppOah4T6ifUTsaecfUT6if8AETnPqJ21fJNk19QfzKhLZNR+2TvfWid1D1T7XPtcSqzrp+2T7ZGoVXi9Yy+sTmxW6xPHxy3WW6x8f6pt1lusTTHjE5/FLdZbrFxvti3WW6xOZsst1jc7602TX1B/O9iVyDdpzm0/qPVtLRjycpgoW9OLNym//mb/APmMcXLLhXTNp/U2n9S+0eLLtmATHAeqYL0m0/qGxYiN6m0/qbT+oBxdtqYnLN//ADN//MwWvvlOubvhN/8AzN//ADDSTOWhTmwm0/qbT+o44QreptP6l6JTlHpAeWKnv6g8nbdE33V47Vp5sbkdZ3bxfXQPJ23RN91eO1aebG5PWd28X10Dydt0TFDcehqn6xP1idLIzfDlPKyAum1G958S958RVa22UXNTthL3nxL3nxMrJqN+uHk7bom+6vHatPNjcnrO7eL66B5Lj04HnF6KWuf2m8/ibz+I7awZcpdZdXymFiEzkPech7yhwZ6zIbNxnIe85D3ljQj64HlhIVF6LPFMPawHo+XxdnwN9Wb/AOmb/wCmU3Ptwh+ZdtTf/TN/9MLalTAdh648sMCHAPHWOVJmrfl2qPjqJRak5mHxRL3D1wPVDcnrO7eL66B6dH1TNCUyHR8aKAwyEtnPiUUcoDEWLMNfXHqmPD0tRBAYrM6af6E9VTTM5hKvLhcv1wBcwOK/n+hP7w/vCf/aAAwDAQACAAMAAAAQAAAAAAAAAAAAAAAAAAAAEEMAEEIQAUAAAAAAAAAAABUgEAAAAAAYIAwIAAAUAAAAAAAAAAANfPdAAAAAgwwQAgwgwUAAAABDKAAAANZNbAAAAAAAAAAAAAAUAAAEkPnMLBBxzR1Bh/AAAAAAAAAAAUAAAef/AP8Aafv1WvX31fsAAAAAAAAAABQAAADrGsAAABHXPcAAAAAAAAAAAAABQAAADz+sAAADHfPUAAAAAAAAAAAAABQAAACI6AAAACw88wAAAAAAAAAAAAABQAAAADAAAAADnPPUAAAAAAAAAAAAABQAAAAAAAAAABOHHMAAAAAAAAAAAAABQAAAAAAAAAAABAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAABz//EABwRAAIDAQEBAQAAAAAAAAAAAAERABBAIDFQYP/aAAgBAwEBPxD5JMcces+2Mjj6PtjIaFGOM8sxwYDwIYouVFBhNDk+2Mhocn2xrNjWfbGtRRRfjP/EACARAQACAQQDAQEAAAAAAAAAAAEAETEQICFAQVFhUGD/2gAIAQIBAT8Q/JBLlZWAF9vBrk6iYaSU07cGuTqecs1CLzK9JXpAJRKIhK9JXpCFV0CBzKLLJQiE4iB5n0n0gkslkUn0n0jGq6Pnpk24NcnU85W4wa5OpdS3deOZzL27eDXJ2xhRrCkp/jP/xAAqEAEAAQMCBAUFAQEAAAAAAAABEQAhMUFREGGR8TBAcbHwIIGhwdHhUP/aAAgBAQABPxBqYZM0zKlZkt+K7L/Fdl/iuy/xXZf4rsv8V2X+K7L/ABSBqyAbLEuORRoBAxOvP/lh2FhGGnLkyrK8TPA/8kOFweBGfN6V0qE2WyoW9LrMSWVBRICSY2ZshCa72pLziAT+QEnKkBKRRm8gPS9TecQlieZvAhBJGYzT+RMK4F1HXbUPmXALzCyJIUMxpSMCYFvdBFYRBxyEkSG6Lglmjyg4AjchIjpSLUK5oQR9ERHUfqM8D5YoyRGwgBLB1OKFCIwTNFYEkYTiUKFSh49yuGSZX5eHHXRmQakmKFytgsMAJVjN/QpD9neJbBbhYX1yVdB/qgIkquCFLKaXRI0my1XoYN3dYQpJqWFCx9qmtWLAhZpAYHKEyFDomBtLL7PWTrFLxIUTBre0vqvKA/zaAJLFXh6CA3CzIsuyxmruYORGg4t9wdoduAkFAAAnQADYD6jPA+Zi/ivevgN3j8jv4cKxMsnBV59GsA5W3JmpdgTNi9CkUiIlkaQA4cZWCXSdKV0t2DNzjM8QIDuTmgQAVbAU+fz4AwiOEoMK1lKQXRYY9HgmFoBKuwVFSiVhJJZ5UOQBRiQJbGwL9qEDPkbuLcIZ2h4GeB8zV/Fe9fAbvH5Hfw4rHZkgX1dqhiWQiaC5k8JWGyFTwvMhkCAzmDekZwtXZSCZEwWST0qDvMpLIlGUEaaxMtARtX1cThgbBH1PduCpAIQsYWOdJ1F2+S1hH5qwlSBy0haALqJFgmmETWlIexgltrFqQdVpBk6mzRnEqi02AgTZrzII0xS6TAMm6J+qWyIQYmIqMIcQ1eJoiLIYDfLgTBYpQJUobirI6Bg0FqGB4qCOhGQ3oMzRq3MF2on5ejPA+WxlYZh1Sp+Q9qn5D2pcuOp6Urn9kPKp+Q9qn5D2rEw3ZjrtPEl3qfqmeEvgGeB8GHaodqh2qPFq/ivevgN3j8jv52Z4HwOfHikROjVz9AVhQ6DjChFXk62FMsT2PCQSJ6tHIda5DrWIsNedYA9Tm1yHWuQ60hiT1efnZngfIeKlkiKSIolqnSRAllg4Ny5iE3bcbdvANxrIi0Bu3CXXBxIIUe11KGMxL7nEQQLU2UMSJLHGpbTi3brQGRqsv68G6DhgECJ9jQcBYwAreXM8D9U3hbIzDCEN+AIJPgQAZVoI8oMIoJxcuSEN0wBIhFwk6nEECekIWIOGEGvw3vTEOKiPdXfdAOvPKu+677pd1DpOvvuu+65LWvekdVu7Xfdd90MGZiJ3p77rvukQY+vdXfdARMNXR85u8uZ4H6TNYtM1H2mvnX7pAqiaPvFDIMBAsfcr4T+6+E/uhsgBWS3NXzr90T/K60ppSqledX4b3rIHq81cx1qBe9T0rmOtcx1ps71a+Y61zHWsjYa86yB6nNrmOtcx1pM716eY61zHWsgY60cx1rIXq0fObvLmeB+rkQY9SS0D9+G2vHwlCQGTWnSxglITBqf+ak/81HCgluFi4LNt4duGxPTOJ428qgwTkpi3AjT27ZKUpJgw44baDIczHFtsoUSnuEOSRc0k3qf+ak/81EH0WjejLwS0I3pP/NSf+aksdBcgXYTpvDx22BjLuaV93DYxZHJIFbZWKl+JNxSeXM8D9UtS703LUNy0ku9S703LUy71Lvxl3qXepd6l3qXem5KWXepd6Tn0e9JydxqXepd6bk7tZd6l3qXepd6l38wZ4HzPipZq/ivevgN3j8jv52Z4HwNDUAMLICLcQwvxjRpkYnaaoiLXfwmdBn9Ba7Tp2nTktad6Xb6M3adp07To3qs81ynnTPA+DYLhpIdqh28azV/Fe9fAbvH5HfzszwPgWsVlMBkepTD8MlSyr6uKJEuM5aQSQLGDn4XOEFijtKu0q5ZWjevwhG7XaVdpU8hgs6+dmeB8JlK+kQA7kl3gYqCkZwREp+vDA2xWzQ4O7XO0edoqNdx1KkYgCPUrztHnaKXmRs1Z4NvOmeB8I2ZSkA4ga86SJsrJea+HbkZYMU9ortFcljTnSl+xc2u0V2inkFhkzfzszwPlgNmlg2Kg2KJhMPegYD/RqDYqDYoBY7vnZngfLGe0gwdCbNXfKe+UsCARzSbYES+pr3ynvlKwqwNCZMILPOmeB8vNTQpCrALu6HOpegnwpYYSE1Kmp88Z4HzKVPAKXvqvInMKiSBSAJZEuBAQAaT/AMAzwP8A2jPA/wDaM8H/2Q==",
+"cans":"data:image/jpeg;base64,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"};
+
+</script>
+<script src="../../core/shared/3195b1a35c8a8d83.js"></script>
+<script src="../../turn.js" data-turn="lesson" defer></script>
+</body>
+</html>

@@ -1,0 +1,1805 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-GA9x8VbItYYNAAhJQTID5o3pE3L0+Ce3RW1RgnL/ykg=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-9K11Beu4dcQ+v2teTSmuH4ie4tjQGGSE6jL4paJkd58=' 'sha256-TFSYDI6Lr8srfGUxQdd+3yeFiNxOx/GznIcTVrRZ7Po=' 'sha256-HaQCe7J5r7qw5EAoknfV4WT50U46mcF3buzI8TepZBc=' 'sha256-uB2Koef7DArzngy2cnzV+tB2SDJaPM5dimSN7q1nJG0=' 'sha256-6PAGrj1vTiEO2KpfLZ7x4yHKpKk8sSJAABw0uIs4rf8=' 'sha256-iHsfeeGmq7TDHg9/EM5V5iq8Dl8I8us9RiUxhM2Q3a8='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: The Exterior Angle Theorem</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"In any triangle, if one of the sides be produced, the exterior angle is greater than either of the interior and opposite angles.","who":"Euclid (fl. 300 BC)","source":"Elements, Book I, Proposition 16 (trans. T. L. Heath, 1908)","attributed":false,"ask":"Two observers watch a flying object. Which angle is the exterior angle, and which two angles are the remote interior ones it beats?","answer":"At B: the angle between the ground beyond B and the line of sight is greater than the angle at A and the angle at the object, wherever it flies."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script>/* src/exterior.js */
+// The numbers of "The Exterior Angle Theorem" and the little bit of angle arithmetic the beats rely on.
+// Pure: loads in the page (window.EXT) and in Node (require) for the unit tests.
+(function (root) {
+  const EXT = {};
+  const RAD = Math.PI / 180;
+  const heading = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]) / RAD;
+  // the angle at v between the rays toward a and toward b, in degrees (0..180)
+  EXT.angleAt = (v, a, b) => {
+    let d = Math.abs(heading(v, a) - heading(v, b)) % 360;
+    if (d > 180) d = 360 - d;
+    return d;
+  };
+  EXT.round = (d) => Math.round(d);
+
+  // ---------------------------------------------------------------- the sky: two watchers and a flying object
+  // The watchers stand at A and B on the ground (y = 0); the object C flies along y = H; D is on the ground beyond B.
+  EXT.SKY = { A: [-3, 0], B: [3, 0], D: [6.5, 0], H: 5, stops: [6, 1, -5], start: 6 };
+  // ∠1 at A (between ray AB and ray AC), ∠2 at B (between ray BD and ray BC), ∠C at the object, for the object at x
+  EXT.sky = (x) => {
+    const { A, B, D, H } = EXT.SKY, C = [x, H];
+    return { a1: EXT.angleAt(A, B, C), a2: EXT.angleAt(B, D, C), c: EXT.angleAt(C, A, B), abc: EXT.angleAt(B, A, C) };
+  };
+  // the three places of the explore: left of A, between the watchers, right of B
+  EXT.region = (x) => (x < EXT.SKY.A[0] ? 'left' : x > EXT.SKY.B[0] ? 'right' : 'between');
+
+  // ---------------------------------------------------------------- the proof figure
+  EXT.PROOF = {
+    A: [-4.5, 0], B: [1.5, 0], D: [5.5, 0], C: [-2, 4.4], M: [-0.25, 2.2], P: [4, 4.4],
+  };
+  EXT.mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  // the point past m on ray pm with m in the middle: the "go on the same distance again" step
+  EXT.double = (p, m) => [2 * m[0] - p[0], 2 * m[1] - p[1]];
+  // a half turn about m
+  EXT.halfTurn = (p, m) => [2 * m[0] - p[0], 2 * m[1] - p[1]];
+  EXT.proofAngles = () => {
+    const { A, B, C, D, M, P } = EXT.PROOF;
+    return {
+      C: EXT.angleAt(C, A, B), A: EXT.angleAt(A, B, C), ABC: EXT.angleAt(B, A, C),
+      CBD: EXT.angleAt(B, C, D), CBP: EXT.angleAt(B, C, P), PBD: EXT.angleAt(B, P, D),
+      AMC: EXT.angleAt(M, A, C), PMB: EXT.angleAt(M, P, B),
+    };
+  };
+
+  // ---------------------------------------------------------------- one triangle to reshape: A and B fixed, C dragged in a box
+  // AB is extended past B to D. The box keeps C above AB with every angle at least 7°, so the triangle stays a real one.
+  EXT.RESHAPE = { A: [-3, 0], B: [2, 0], D: [5, 0], C: [-0.6, 3.6], box: [-5.5, 1, 4, 4.0] };
+  // the kind of a triangle from its three angles, read in whole degrees as the readouts show them
+  EXT.kindOf = (angles) => { const m = Math.round(Math.max(...angles)); return m === 90 ? 'right' : m > 90 ? 'obtuse' : 'acute'; };
+  EXT.reshape = (C) => {
+    const { A, B, D } = EXT.RESHAPE;
+    const a = EXT.angleAt(A, B, C), abc = EXT.angleAt(B, A, C), c = EXT.angleAt(C, A, B);
+    return { a, abc, c, cbd: EXT.angleAt(B, C, D), kind: EXT.kindOf([a, abc, c]) };
+  };
+
+  // ---------------------------------------------------------------- triangle JUD
+  EXT.JUD = { U: [-4, 0], D: [2, 0], E: [5.5, 0], J: [0.98, 4.08] };
+  // ∡JDE = 104° and ∡JDU = 76°: a linear pair
+  // J slid t units from D along ray DJ: the angle at U changes, the exterior angle at D does not
+  EXT.judAt = (t) => {
+    const { U, D, E, J } = EXT.JUD, L = Math.hypot(J[0] - D[0], J[1] - D[1]);
+    const Jt = [D[0] + (J[0] - D[0]) * t / L, D[1] + (J[1] - D[1]) * t / L];
+    return { J: Jt, U: EXT.angleAt(U, D, Jt), JDE: EXT.angleAt(D, Jt, E), JDU: EXT.angleAt(D, Jt, U) };
+  };
+  EXT.DJ = Math.hypot(EXT.JUD.J[0] - EXT.JUD.D[0], EXT.JUD.J[1] - EXT.JUD.D[1]);
+  EXT.SLIDE = [0.6, 14];
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = EXT;
+  else root.EXT = EXT;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* src/figures.js */
+// Line art for "The Exterior Angle Theorem": the ground, the two watchers, the flying object and its path, and the
+// stretched portrait of the teaser. Everything is stroke-only and new; shapes that move read their
+// position from a small state object every frame, so a beat can move them with a plain Anim.
+// Colors, one per quantity for the whole lesson: gold ∠1 = ∠A (and ∠U), pink every exterior angle, periwinkle the
+// interior angle beside it, teal ∠C (and its copy ∠CBP, and ∠J), lavender ∠PBD. Line art white, muted gray.
+(function (root) {
+  const { PathMob, Line, Create, FadeIn, AnimGroup, LaggedStart } = E;
+  const K = {
+    text: '#ffffff', muted: '#888888', gold: '#f0ac5f', pink: '#ee8fc6', peri: '#8c93f5', teal: '#5cd0b3', lav: '#c08ce8',
+    guess: '#ffff00', truth: '#58c4dd',
+  };
+  const F = { K };
+  const tc = (color, s) => `\\textcolor{${color}}{${s}}`;
+  F.tc = tc;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  F.lerp = lerp;
+  // the ground: a white line, short gray hatching under it, left open around the points named below it
+  F.ground = (ctx, x0, x1, gaps = []) => {
+    const line = Line([x0, 0], [x1, 0], { stroke: K.text, width: ctx.narrow ? 1.6 : 2, z: 6 });
+    const hatch = [];
+    for (let x = x0 + 0.3; x < x1; x += 0.8) {
+      if (gaps.some((g) => Math.abs(x - g) < 0.75)) continue;
+      hatch.push(Line([x, 0], [x - 0.3, -0.35], { stroke: K.muted, width: 1, z: 2 }));
+    }
+    return { line, hatch, mobs: [line, ...hatch] };
+  };
+  F.drawGround = (g) => AnimGroup([Create(g.line, { runTime: 1 }), LaggedStart(g.hatch.map((h) => Create(h, { runTime: 0.3 })), { lagRatio: 0.04 })]);
+
+  // ---------------------------------------------------------------- a standing watcher: one closed outline, head and body together
+  const HR = 0.55;
+  const personPts = (x, y0, h) => {
+    const hc = y0 + h - HR, sh = y0 + h - 2 * HR - 0.15, nh = 0.17;
+    const a0 = Math.atan2(-Math.sqrt(HR * HR - nh * nh), -nh) * 180 / Math.PI + 360;
+    const a1 = Math.atan2(-Math.sqrt(HR * HR - nh * nh), nh) * 180 / Math.PI;
+    const head = [];
+    for (let i = 0; i <= 24; i++) { const d = (a0 + (a1 - a0) * i / 24) * Math.PI / 180; head.push([x + HR * Math.cos(d), hc + HR * Math.sin(d)]); }
+    const crotch = y0 + 0.42 * (sh - y0);
+    return [
+      [x - 0.62, y0], [x - 0.72, sh - 0.55], [x - 0.62, sh - 0.1], [x - 0.42, sh], [x - nh, sh + 0.03],
+      ...head,
+      [x + nh, sh + 0.03], [x + 0.42, sh], [x + 0.62, sh - 0.1], [x + 0.72, sh - 0.55], [x + 0.62, y0],
+      [x + 0.1, y0], [x, crotch], [x - 0.1, y0],
+    ];
+  };
+  // a watcher whose feet are at x, s times the size of a 3.6-unit man
+  F.watcher = (ctx, x, s = 0.5) => new PathMob(personPts(0, 0, 3.6).map((p) => [x + p[0] * s, p[1] * s]),
+    { closed: true, stroke: K.text, width: ctx.narrow ? 1.5 : 1.8, z: 8 });
+
+  // ---------------------------------------------------------------- the flying object: a flat disc with a dome, centered at (st.x, st.y)
+  const discPts = (cx, cy, k) => Array.from({ length: 33 }, (_, i) => { const t = Math.PI * 2 * i / 32; return [cx + 1.3 * k * Math.cos(t), cy + 0.32 * k * Math.sin(t)]; });
+  const domePts = (cx, cy, k) => Array.from({ length: 17 }, (_, i) => { const t = Math.PI * i / 16; return [cx + 0.62 * k * Math.cos(t), cy + 0.2 * k + 0.5 * k * Math.sin(t)]; });
+  F.saucer = (ctx, st, k = 0.8) => {
+    const w = ctx.narrow ? 1.6 : 2;
+    const disc = new PathMob(discPts(st.x, st.y, k), { closed: true, stroke: K.text, width: w, z: 9, style: { fill: '#000000', fillOpacity: 1 } });
+    disc.addUpdater((m) => { m.pts = discPts(st.x, st.y, k); });
+    const dome = new PathMob(domePts(st.x, st.y, k), { stroke: K.text, width: w, z: 9, style: { fill: '#000000', fillOpacity: 1 } });
+    dome.addUpdater((m) => { m.pts = domePts(st.x, st.y, k); });
+    return { disc, dome, mobs: [dome, disc], show: () => LaggedStart([Create(disc, { runTime: 0.7 }), Create(dome, { runTime: 0.5 })], { lagRatio: 0.5 }) };
+  };
+  // the object's path: a gray dotted line at its height
+  F.path = (ctx, x0, x1, y) => Line([x0, y], [x1, y], { stroke: K.muted, width: 1.5, dash: '2 7', z: 3 });
+
+  // ---------------------------------------------------------------- the teaser: a portrait seen from the front, then from near its edge
+  // The face is drawn as it should look, then stretched sideways by `sx`; the view from near the edge squeezes it back.
+  const oval = (cx, cy, rx, ry, n = 36) => Array.from({ length: n + 1 }, (_, i) => { const t = Math.PI * 2 * i / n; return [cx + rx * Math.cos(t), cy + ry * Math.sin(t)]; });
+  F.portraitParts = () => [
+    { pts: [[-0.75, -1.15], [0.75, -1.15], [0.75, 1.15], [-0.75, 1.15]], closed: true, frame: true },
+    { pts: oval(0, 0.05, 0.42, 0.62), closed: true },                               // the face
+    { pts: [[-0.46, 0.5], [-0.3, 0.78], [0.3, 0.78], [0.46, 0.5]] },                  // the cap
+    { pts: oval(-0.16, 0.18, 0.08, 0.05, 16), closed: true },                         // eyes
+    { pts: oval(0.16, 0.18, 0.08, 0.05, 16), closed: true },
+    { pts: [[0, 0.12], [-0.04, -0.12], [0.04, -0.14]] },                               // nose
+    { pts: [[-0.14, -0.3], [0, -0.34], [0.14, -0.3]] },                                // mouth
+    { pts: [[-0.5, -0.92], [-0.2, -0.62], [0.2, -0.62], [0.5, -0.92]] },               // collar
+  ];
+  // t = 0: the front view (stretched sideways by sx); t = 1: seen from near the right edge, foreshortened in perspective
+  F.portraitView = (p, t, sx) => {
+    const x = p[0] * sx, k = lerp(1, 1 / sx, t);
+    // the near (left) edge looks taller, the far (right) edge shorter: a hint of perspective
+    const across = (p[0] + 0.75) / 1.5, shrink = lerp(1, lerp(1.15, 0.7, across), t);
+    return [x * k, p[1] * shrink];
+  };
+
+  root.FIG = F;
+})(window);
+
+</script>
+<script>/* src/lesson.js */
+// "The Exterior Angle Theorem": the opening quote, then 43 beats, written for someone meeting the topic for the first time:
+// every angle is on screen before it is named or asked about, one idea per beat, a reason after each reveal.
+// Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
+// beats reuse; the first real beat (ufo) resets it, so replaying the beats up to any step always rebuilds the same picture.
+// Colors, one per quantity: gold ∠1 = ∠A (and ∠U), pink every exterior angle, periwinkle the interior angle beside it,
+// teal ∠C (and its copy ∠CBP), lavender ∠PBD; the learner's guess yellow, the truth blue; green and red only mean right and wrong.
+(function (root) {
+  const { Dot, Label, Text, Line, PathMob, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, ShowPassingFlash, Anim, TransformMatchingTex } = E;
+  const FIG = root.FIG, K = FIG.K, X = root.EXT, SK = X.SKY, PF = X.PROOF;
+  const { tc, lerp } = FIG;
+  // Colors in the words: each angle named in a caption or direction takes the color its arc has on screen (matched as whole
+  // tokens, inside $...$ TeX). Points, sides and triangles are white on screen, so they stay white in the words.
+  const TINT = [
+    ['\\angle 1', K.gold], ['\\measuredangle 1', K.gold], ['\\angle A', K.gold], ['\\measuredangle A', K.gold],
+    ['\\angle U', K.gold], ['\\measuredangle U', K.gold],
+    ['\\angle 2', K.pink], ['\\measuredangle 2', K.pink], ['\\angle CBD', K.pink], ['\\measuredangle CBD', K.pink],
+    ['\\angle ABE', K.pink], ['\\measuredangle ABE', K.pink], ['\\angle JDE', K.pink], ['\\measuredangle JDE', K.pink],
+    ['\\angle ABC', K.peri], ['\\measuredangle ABC', K.peri], ['\\angle JDU', K.peri], ['\\measuredangle JDU', K.peri],
+    ['\\angle C', K.teal], ['\\measuredangle C', K.teal], ['\\angle CBP', K.teal], ['\\measuredangle CBP', K.teal],
+    ['\\angle PBD', K.lav], ['\\measuredangle PBD', K.lav],
+  ];
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const hasKid = (m) => m && m.scene;
+  const live = (...ms) => ms.flat(Infinity).filter(hasKid);
+  const merge = (...is) => E.mergeInsets(...is.map((x) => x || {}));
+  const T = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: 16, color: K.text, z: 30 }, o));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const stageW = (ctx) => ctx.size.w - ctx.insets.left - ctx.insets.right - 16;
+  const centerX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
+  const say = (ctx, learn, teach) => { try { ctx.say(learn, teach); } catch (e) { /* the beat changed */ } };
+
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+  }
+  async function fadeAway(ctx, mobs, runTime = 0.6) {
+    const list = live(mobs);
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+  }
+  const hideAll = (...ms) => AnimGroup(ms.flat(Infinity).filter(Boolean).map((m) => (m.hide ? m.hide() : FadeOut(m, { runTime: 0.5 }))));
+
+  // The camera region for a picture whose extent is x0..x1, y0..y1 in world units plus `topPx`/`botPx` screen pixels of
+  // labels, so the labels always have room whatever the zoom. `ins` are extra insets (an options band, rows of text).
+  function fitBox(ctx, o) {
+    const i = ctx.insets, ui = ctx.uiScale, pad = ctx.narrow ? 10 : 20, ex = o.ins || {};
+    const bw = ctx.size.w - i.left - i.right - 2 * pad - (ex.left || 0) - (ex.right || 0);
+    const bh = ctx.size.h - i.top - i.bottom - 2 * pad - (ex.top || 0) - (ex.bottom || 0);
+    const tp = (o.topPx || 0) * ui, bp = (o.botPx || 0) * ui;
+    let s = Math.max(4, Math.min(bw / (o.x1 - o.x0), (bh - tp - bp) / Math.max(1e-6, o.y1 - o.y0)));
+    if (o.maxS) s = Math.min(s, o.maxS * ui);
+    return [o.x0, o.y0 - bp / s, o.x1, o.y1 + tp / s];
+  }
+  const camOpts = (ctx, o, extra) => Object.assign({ insets: o.ins, pad: ctx.narrow ? 10 : 20 }, extra);
+  const camNow = (ctx, o) => ctx.frameNow(fitBox(ctx, o), camOpts(ctx, o));
+  const cam = (ctx, o, extra) => ctx.frame(fitBox(ctx, o), camOpts(ctx, o, extra));
+
+  // ---- rows of text at the top of the stage. lines: [[item, ...], ...]; item { tex | text, color, size, key }.
+  // A line too wide for the stage puts each of its items on a line of its own; an item still too wide shrinks.
+  const lineH = (ctx) => Math.round((ctx.narrow ? 30 : 36) * ctx.uiScale);
+  function rowsPlan(ctx, lines, o = {}) {
+    const ui = ctx.uiScale, base = o.size || (ctx.narrow ? 17 : 21), gap = 30 * ui, maxW = stageW(ctx);
+    const phys = [];
+    const one = (it) => {
+      let size = it.size || base, w = W.measure(it.tex || it.text, { tex: !!it.tex, size: size * ui }).w;
+      if (w > maxW) { size = size * maxW / w; w = maxW; }
+      return { it, w, size };
+    };
+    for (const line of lines) {
+      const ms = line.map(one);
+      const total = ms.reduce((s, m) => s + m.w, 0) + gap * (ms.length - 1);
+      if (total <= maxW) phys.push({ items: ms, total });
+      else for (const m of ms) phys.push({ items: [m], total: m.w });
+    }
+    return { phys, gap, height: phys.length * lineH(ctx) + 8 };
+  }
+  function rowsMake(ctx, plan, yTop = ctx.insets.top + 4) {
+    const lh = lineH(ctx), cx = centerX(ctx), out = [];
+    plan.phys.forEach((pl, k) => {
+      let x = cx - pl.total / 2;
+      const y = yTop + (k + 0.5) * lh;
+      for (const m of pl.items) {
+        const op = { space: 'hud', at: [x + m.w / 2, y], size: m.size, color: m.it.color || K.text, z: 30 };
+        x += m.w + plan.gap;
+        const mob = m.it.tex ? new Label(m.it.tex, op) : Text(m.it.text, op);
+        mob.key = m.it.key;
+        mob.rowW = m.w;
+        out.push(mob);
+      }
+    });
+    out.by = (key) => out.filter((m) => m.key === key);
+    return out;
+  }
+  const writeRows = (ms, lag = 0.5) => LaggedStart(ms.map((m) => Write(m, { runTime: 0.9 })), { lagRatio: lag });
+
+  // ---- KaTeX bits
+  const mA = (s) => `\\measuredangle ${s}`;
+  const gd = (s) => tc(K.gold, s), pk = (s) => tc(K.pink, s), pr = (s) => tc(K.peri, s), tl = (s) => tc(K.teal, s), lv = (s) => tc(K.lav, s), bl = (s) => tc(K.truth, s);
+  const nm = (s) => `\\mathrm{${s}}`;
+  const deg = (v) => `${Math.round(v)}^{\\circ}`;
+
+  // ---- points, names, arcs
+  const pdot = (p, color = K.text) => new Dot(p, { r: 4, style: { fill: color, stroke: 'none' }, z: 15 });
+  // a name `gap` px from a point (or a function returning one), on a heading in degrees
+  const pname = (ctx, p, s, hd = -90, gap = 22, o = {}) => new Label(nm(s), Object.assign({ at: p, dx: Math.cos(hd * Math.PI / 180) * gap * ctx.uiScale, dy: -Math.sin(hd * Math.PI / 180) * gap * ctx.uiScale, size: ctx.narrow ? 16 : 19, color: K.text, z: 25 }, o));
+  // slide a point name to a new heading and gap around its point
+  const nudge = (ctx, m, hd, gap, runTime = 0.6) => {
+    let f = [0, 0];
+    const to = [Math.cos(hd * Math.PI / 180) * gap * ctx.uiScale, -Math.sin(hd * Math.PI / 180) * gap * ctx.uiScale];
+    return new Anim({ runTime }, { begin: () => { f = [m.dx, m.dy]; }, update: (t) => { m.dx = lerp(f[0], to[0], t); m.dy = lerp(f[1], to[1], t); } });
+  };
+  const arc = (ctx, v, p, q, color, o = {}) => AN.arc(ctx.scene, v, p, q, Object.assign({ color, rpx: ctx.narrow ? 26 : 38, width: 2.5, fill: 0.16, label: '', size: ctx.narrow ? 15 : 17, labelGap: 8 }, o));
+  const dimArc = (a, k) => new Anim({ runTime: 0.6 }, { update: (t) => { const v = lerp(1, k, t); a.style.opacity = v; a.parts.wedge.style.opacity = v; a.parts.label.style.opacity = v; } });
+  const fadeTo = (m, k, runTime = 0.8) => { let from = 1; return new Anim({ runTime }, { begin: () => { from = m.style.opacity; }, update: (t) => { m.style.opacity = lerp(from, k, t); } }); };
+  const flashLine = (p, q, color = K.text, w = 5) => ShowPassingFlash(Line(p, q, { stroke: color, width: 3 }), { color, strokeWidth: w, runTime: 0.9 });
+  const glide = (st, to, runTime = 1.6) => { let from = st.x; return new Anim({ runTime }, { begin: () => { from = st.x; }, update: (a) => { st.x = lerp(from, to, a); }, finish: () => { st.x = to; } }); };
+
+  // ---- readouts of live measures, in a row at the top of the stage: [{ name, color, val: () => degrees }]
+  const RH = (ctx) => lineH(ctx);
+  function readouts(ctx, list, yTop = ctx.insets.top + 4) {
+    const ui = ctx.uiScale, size = ctx.narrow ? 16 : 19;
+    const tmpl = (r) => `${mA(r.name)} = 188^{\\circ}`;
+    const ws = list.map((r) => W.measure(tmpl(r), { tex: true, size: size * ui }).w);
+    const gap = 26 * ui, total = ws.reduce((a, b) => a + b, 0) + gap * (list.length - 1);
+    let x = centerX(ctx) - total / 2;
+    const y = yTop + RH(ctx) / 2;
+    return list.map((r, i) => {
+      const content = () => `${mA(r.name)} = ${deg(r.val())}`;
+      const lab = new Label(content(), { space: 'hud', at: [x + ws[i] / 2, y], size, color: r.color, z: 30 });
+      x += ws[i] + gap;
+      lab.addUpdater(() => lab.setContent(content()));
+      return lab;
+    });
+  }
+
+  // ================================================================== the sky: two watchers and a flying object
+  const NARROW_X = 7.4, WIDE_X = 12.5;
+  const skyBox = (ctx) => (ctx.narrow ? { x0: -NARROW_X, x1: NARROW_X } : { x0: -WIDE_X, x1: WIDE_X });
+  const skySpec = (ctx, ins) => Object.assign({}, skyBox(ctx), { y0: -0.2, y1: 6.0, topPx: 8, botPx: 34, ins: merge({ top: RH(ctx) + 6 }, ins), maxS: 70 });
+  const dragX = (ctx) => (ctx.narrow ? NARROW_X - 0.8 : 11);
+  function buildSky(ctx, x) {
+    const st = { x, y: SK.H };
+    const Cf = () => [st.x, st.y];
+    const b = skyBox(ctx);
+    const sky = { st, Cf };
+    sky.ground = FIG.ground(ctx, b.x0 - 1, b.x1 + 1, [SK.A[0], SK.B[0], SK.D[0]]);
+    sky.wA = FIG.watcher(ctx, SK.A[0]);
+    sky.wB = FIG.watcher(ctx, SK.B[0]);
+    sky.saucer = FIG.saucer(ctx, st, ctx.narrow ? 0.95 : 0.8);
+    sky.dots = [pdot(SK.A), pdot(SK.B)];
+    sky.names = [pname(ctx, SK.A, 'A', -90, 20), pname(ctx, SK.B, 'B', -90, 20)];
+    const off = ctx.narrow ? 1.6 : 1.35;
+    sky.cName = new Label(nm('C'), { at: () => [st.x + off, st.y + 0.3], size: ctx.narrow ? 16 : 19, color: K.text, z: 25 });
+    sky.AC = CH5.seg(ctx.scene, SK.A, Cf, { color: K.text, width: 2, z: 7 });
+    sky.BC = CH5.seg(ctx.scene, SK.B, Cf, { color: K.text, width: 2, z: 7 });
+    sky.a1 = arc(ctx, SK.A, SK.B, Cf, K.gold, { label: '1' });
+    sky.a2 = arc(ctx, SK.B, SK.D, Cf, K.pink, { label: '2' });
+    sky.ac = arc(ctx, Cf, SK.A, SK.B, K.teal, { label: '', rpx: ctx.narrow ? 30 : 42, z: 12 });
+    sky.watchers = [sky.wA, sky.wB];
+    return sky;
+  }
+  const skyVals = (sky) => ({ a1: () => X.sky(sky.st.x).a1, a2: () => X.sky(sky.st.x).a2, c: () => X.sky(sky.st.x).c });
+  const skyRead = (ctx, sky, keys) => {
+    const v = skyVals(sky);
+    const all = { a1: { name: '1', color: K.gold, val: v.a1 }, a2: { name: '2', color: K.pink, val: v.a2 }, c: { name: 'C', color: K.teal, val: v.c } };
+    return readouts(ctx, keys.map((k) => all[k]));
+  };
+  // once the arcs show, the watchers fade almost away, so the arc names 1 and 2 never sit on a watcher's outline
+  const WATCH_DIM = 0.12;
+  // the whole sky at once (with the arcs, readouts and dimmed watchers), for the beats that come back to it
+  async function skyAgain(ctx, x, { c = false } = {}) {
+    const sky = (S.sky = buildSky(ctx, x));
+    camNow(ctx, skySpec(ctx));
+    // with ∠C on screen only ∡2 and ∡C are read out, so the three measures never sit side by side
+    S.read = skyRead(ctx, sky, c ? ['a2', 'c'] : ['a1', 'a2']);
+    sky.wA.style.opacity = WATCH_DIM; sky.wB.style.opacity = WATCH_DIM;
+    await ctx.play(AnimGroup([
+      FIG.drawGround(sky.ground),
+      FadeIn([sky.wA, sky.wB, ...sky.dots, ...sky.names], { runTime: 0.8 }),
+    ]));
+    await ctx.play(AnimGroup([sky.saucer.show(), sky.AC.show(), sky.BC.show(), Write(sky.cName, { runTime: 0.6 })]));
+    await ctx.play(LaggedStart([sky.a1.show(), sky.a2.show(), ...(c ? [sky.ac.show()] : []), ...S.read.map((m) => Write(m, { runTime: 0.7 }))], { lagRatio: 0.3 }));
+    return sky;
+  }
+
+  // ================================================================== 2. ufo: the hook
+  beat('ufo', {
+    learn: 'A strange object, C, flies over two watchers standing at A and B. Each follows it with a line of sight, AC or BC, that turns as it moves.',
+    teach: 'Two watchers follow a flying object, C.',
+    ask: 'What changes as the object flies?',
+    answer: 'The lines of sight AC and BC turn, so the angles they make with the ground change.',
+  }, async (ctx) => {
+    reset();
+    ctx.say();
+    const enter = ctx.narrow ? 7.0 : 10, b = skyBox(ctx);
+    const sky = (S.sky = buildSky(ctx, b.x1 + 2.5));
+    camNow(ctx, skySpec(ctx));
+    await ctx.play(FIG.drawGround(sky.ground));
+    await ctx.play(LaggedStart([Create(sky.wA, { runTime: 0.8 }), Create(sky.wB, { runTime: 0.8 })], { lagRatio: 0.5 }));
+    await ctx.play(LaggedStart([...sky.dots.map((d) => FadeIn(d, { runTime: 0.4 })), ...sky.names.map((n) => Write(n, { runTime: 0.5 }))], { lagRatio: 0.25 }));
+    ctx.scene.add(...sky.saucer.mobs);
+    await ctx.play(glide(sky.st, enter, 1.6));
+    await ctx.play(AnimGroup([Write(sky.cName, { runTime: 0.6 }), LaggedStart([sky.AC.show(), sky.BC.show()], { lagRatio: 0.5 })]));
+    await ctx.play(glide(sky.st, SK.start, 1.6));
+  });
+
+  // ================================================================== 3. sight-angles: ∠1 and ∠2, and their measures
+  beat('sight-angles', {
+    learn: 'Each line of sight makes an angle with the ground to its right: $\\angle 1$ at A and $\\angle 2$ at B. Above: their measures, $\\measuredangle 1$ and $\\measuredangle 2$.',
+    teach: '$\\angle 1$ at A, $\\angle 2$ at B, and their measures.',
+    ask: 'Where are ∠1 and ∠2? What does ∡1 mean?',
+    answer: '∠1 is at A, between the ground toward B and the line of sight AC; ∠2 is at B, between the ground beyond B and BC. ∡1 is the measure of ∠1, in degrees.',
+  }, async (ctx) => {
+    ctx.say();
+    const sky = S.sky;
+    // the watchers step back, so the angles at their feet read clearly
+    await ctx.play(AnimGroup([fadeTo(sky.wA, WATCH_DIM), fadeTo(sky.wB, WATCH_DIM)]));
+    await ctx.play(LaggedStart([sky.a1.show(), sky.a2.show()], { lagRatio: 0.6 }));
+    S.read = skyRead(ctx, sky, ['a1', 'a2']);
+    await ctx.play(LaggedStart(S.read.map((m) => Write(m, { runTime: 0.8 })), { lagRatio: 0.5 }));
+  });
+
+  // ================================================================== 4. stops: three places, ∠2 bigger each time
+  beat('stops', {
+    learn: 'Now the object glides on and stops twice more. At each stop, compare the two measures above: $\\measuredangle 2$ is the bigger one every time.',
+    teach: 'Three stops: $\\measuredangle 2 > \\measuredangle 1$ each time.',
+    ask: 'At each of the three stops, which angle is bigger?',
+    answer: '∠2 every time: 59° > 29°, then 112° > 51°, then 148° > 112°.',
+  }, async (ctx) => {
+    ctx.say();
+    const sky = S.sky;
+    await ctx.play(AnimGroup(S.read.map((m) => Indicate(m, { scale: 1.12, runTime: 0.8 }))));
+    for (const x of SK.stops.slice(1)) {
+      await ctx.play(glide(sky.st, x, 1.8));
+      await ctx.play(AnimGroup([sky.a2.flash(), Indicate(S.read[1], { scale: 1.15, runTime: 0.8 })]));
+      await ctx.wait(0.4);
+    }
+  });
+
+  // ================================================================== 5. always: the held guess, judged at the end
+  const ALWAYS_ITEMS = [
+    // plain text, so a key can wrap onto two lines on a narrow screen (a TeX label cannot)
+    { id: 'yes', text: 'Yes, ∠2 stays bigger' },
+    { id: 'catch', text: 'No, ∠1 catches up' },
+    { id: 'equal', text: 'No, they become equal' },
+  ];
+  beat('always', {
+    learn: 'Will $\\angle 2$ stay bigger than $\\angle 1$ until the object flies out of sight? Tap one of the three boxes below. We’ll check at the end.',
+    teach: 'Tap one of the three boxes below.',
+    ask: 'Will ∡2 > ∡1 stay true wherever the object flies?',
+    answer: 'Answered at the end of the lesson: yes, always, because ∠2 is an exterior angle of triangle ABC and ∠1 a remote interior angle.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = options(ctx, ALWAYS_ITEMS);
+    await ctx.play(cam(ctx, skySpec(ctx, { bottom: w.inset().bottom }), { runTime: 0.8 }));
+    await ctx.play(w.show());
+    S.always = await ctx.ask(w, { default: 'yes' });
+    ctx.say('Saved. Keep your guess in mind: the answer needs a reason, and it comes at the end. First, fly the object yourself.', 'Guess saved for the end.');
+    await ctx.wait(0.6);
+    await ctx.play(AnimGroup([w.hide(), cam(ctx, skySpec(ctx), { runTime: 0.8 })]));
+  });
+
+  // ================================================================== 6. fly: explore the three places
+  // the counter sits just above the caption band; the sky is framed clear of it
+  const counterIns = (ctx) => ({ bottom: Math.round(30 * ctx.uiScale) });
+  const counterAt = (ctx) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 16 * ctx.uiScale];
+  async function flyExplore(ctx, o) {
+    const sky = S.sky, st = sky.st, b = dragX(ctx);
+    S.path = FIG.path(ctx, -b - 0.6, b + 0.6, SK.H);
+    S.counter = T(o.count(0), counterAt(ctx), { size: ctx.narrow ? 15 : 17, color: K.muted });
+    await ctx.play(AnimGroup([cam(ctx, skySpec(ctx, counterIns(ctx)), { runTime: 0.6 }), Create(S.path, { runTime: 1 }), FadeIn(S.counter, { runTime: 0.6 })]));
+    const w = (S.drag = W.dragPoint(ctx.scene, [st.x, st.y], { bounds: [-b, SK.H, b, SK.H], label: 'The flying object: drag it along its path' }));
+    const seen = new Set();
+    let told = false;
+    w.on((v) => {
+      st.x = v[0];
+      const r = X.region(v[0]);
+      if (o.counts(r)) seen.add(r);
+      S.counter.setContent(o.count(seen.size));
+      if (!told && o.done(seen)) { told = true; say(ctx, o.after, o.afterTeach); }
+      ctx.scene.requestRender();
+      ctx.poke();
+    });
+    if (ctx.rebuilding) { w.lock(); return; }
+    await ctx.explore({ done: () => o.done(seen), progress: () => seen.size });
+    w.lock();
+    // one press does it all: leaving the explore moves straight on to the next beat
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+  const endExplore = (ctx) => [S.drag && S.drag.mobs, S.path, S.counter];
+
+  beat('fly', {
+    learn: 'Fly it yourself: drag the white dot on the object to the left of A, between the watchers, and to the right of B. Watch the measures above.',
+    teach: 'Drag the white dot: left, middle, right.',
+    ask: 'Did ∠1 ever catch up with ∠2?',
+    answer: 'No: wherever the object was, ∡2 > ∡1.',
+  }, async (ctx) => {
+    ctx.say();
+    await flyExplore(ctx, {
+      count: (n) => `places tried: ${n} of 3`,
+      counts: () => true,
+      done: (seen) => seen.size >= 3,
+      after: 'In every place you tried, $\\measuredangle 2 > \\measuredangle 1$. But tries can’t reach every place. Could a place you skipped break it?',
+      afterTeach: '$\\measuredangle 2 > \\measuredangle 1$ in every place tried.',
+    });
+  });
+
+  // ================================================================== 7. triangle: ABC, and ∠1 is one of its angles
+  beat('triangle', {
+    learn: 'The object stops between the watchers. The lines of sight and the ground AB make a triangle, $\\triangle ABC$; $\\angle 1$ is one of its angles.',
+    teach: '$\\triangle ABC$; $\\angle 1$ is one of its angles.',
+    ask: 'Which triangle do the watchers and the object make? Which angle of it is ∠1?',
+    answer: 'Triangle ABC; ∠1 is its angle at A.',
+  }, async (ctx) => {
+    ctx.say();
+    const sky = S.sky;
+    await fadeAway(ctx, endExplore(ctx), 0.5);
+    S.drag = S.path = S.counter = null;
+    await ctx.play(cam(ctx, skySpec(ctx), { runTime: 0.5 }));
+    await ctx.play(glide(sky.st, 1, 1.6));
+    sky.AB = CH5.seg(ctx.scene, SK.A, SK.B, { color: K.text, width: 3.2, z: 7 });
+    await ctx.play(sky.AB.show({ runTime: 0.8 }));
+    await ctx.play(sky.AB.flash());
+    await ctx.play(sky.BC.flash());
+    await ctx.play(sky.AC.flash());
+    await ctx.play(sky.a1.flash());
+  });
+
+  // ================================================================== 8. interior-exterior
+  beat('interior-exterior', {
+    learn: 'Its three angles are its *interior* angles: inside it. $\\angle 2$ lies outside, between side BC and the ground beyond B.',
+    teach: 'Interior angles inside; $\\angle 2$ outside.',
+    ask: 'Why isn’t ∠2 an angle of triangle ABC?',
+    answer: 'Its side BD is not a side of the triangle: it runs along the ground beyond B, outside the triangle.',
+  }, async (ctx) => {
+    ctx.say();
+    const sky = S.sky;
+    sky.wash = new PathMob([SK.A, SK.B, sky.Cf()], { closed: true, stroke: 'none', width: 0, z: 2, style: { fill: K.text, fillOpacity: 0.08 } });
+    sky.wash.addUpdater((m) => { m.pts = [SK.A, SK.B, sky.Cf()]; });
+    await ctx.play(FadeIn(sky.wash, { runTime: 0.8 }));
+    await ctx.play(sky.a1.flash());
+    sky.D = [pdot(SK.D), pname(ctx, SK.D, 'D', -90, 20)];
+    await ctx.play(AnimGroup([flashLine(SK.B, [SK.D[0] + 1.5, 0]), FadeIn(sky.D[0], { runTime: 0.5 }), Write(sky.D[1], { runTime: 0.6 })]));
+    await ctx.play(sky.a2.flash());
+  });
+
+  // ================================================================== 9. exterior: the name
+  beat('exterior', {
+    learn: 'So $\\angle 2$, or $\\angle CBD$, is called an *exterior* angle of the triangle.',
+    teach: '$\\angle 2$ is an exterior angle.',
+    ask: 'What is an angle like ∠2 called, and why?',
+    answer: 'An exterior angle of triangle ABC: it lies outside the triangle, between side BC and the extension of side AB.',
+  }, async (ctx) => {
+    ctx.say();
+    const sky = S.sky;
+    S.extWord = new Label('\\text{exterior}', { at: () => AN.polar(SK.B, (ctx.narrow ? 80 : 90) * ctx.uiScale / ctx.scene.cam.s, X.sky(sky.st.x).a2 / 2), size: ctx.narrow ? 15 : 18, color: K.pink, z: 26 });
+    await ctx.play(Write(S.extWord, { runTime: 0.8 }));
+    await ctx.play(sky.a2.flash());
+  });
+
+  // ================================================================== 10. linear-pair
+  beat('linear-pair', {
+    learn: 'Look at B. $\\angle 2$ and the triangle’s own angle there, $\\angle ABC$, share side BC, and BA and BD are opposite rays: a *linear pair*.',
+    teach: '$\\angle ABC$ and $\\angle 2$: a linear pair.',
+    ask: 'What do ∠2 and ∠ABC form, and why?',
+    answer: 'A linear pair: they share side BC, and their other sides, BA and BD, are opposite rays.',
+  }, async (ctx) => {
+    ctx.say();
+    const sky = S.sky;
+    await fadeAway(ctx, [S.extWord], 0.4);
+    sky.abc = arc(ctx, SK.B, sky.Cf, SK.A, K.peri, { rpx: ctx.narrow ? 26 : 38 });
+    await ctx.play(sky.abc.show());
+    await ctx.play(flashLine([SK.A[0] - 0.5, 0], [SK.D[0] + 1, 0]));
+    await ctx.play(AnimGroup([sky.abc.flash(), sky.a2.flash()]));
+  });
+
+  // ================================================================== 11. definition
+  const DEF = 'An exterior angle of a polygon: any angle that makes a linear pair with an angle of the polygon.';
+  beat('definition', {
+    learn: 'That is the test for an exterior angle: it makes a linear pair with an angle of the polygon. So by the Linear Pair Theorem they add to 180°.',
+    teach: 'Exterior angle: makes a linear pair.',
+    ask: 'Define an exterior angle of a polygon. What do it and the angle beside it add up to?',
+    answer: 'Any angle that makes a linear pair with an angle of the polygon. The two add up to 180° (Linear Pair Theorem).',
+  }, async (ctx) => {
+    ctx.say();
+    const sky = S.sky, ui = ctx.uiScale;
+    const size = ctx.narrow ? 15 : 18, width = Math.min(stageW(ctx), 720 * ui);
+    const h = W.measure(DEF, { size: size * ui, width }).h;
+    await fadeAway(ctx, S.read, 0.5);
+    S.read = [];
+    S.def = T(DEF, [centerX(ctx), ctx.insets.top + 4 + h / 2], { size, width });
+    S.sum = new Label(`${pk(mA('2'))} + ${pr(mA('ABC'))} = 180^{\\circ}`, { space: 'hud', at: [centerX(ctx), ctx.insets.top + 4 + h + 8 * ui + RH(ctx) / 2], size: ctx.narrow ? 16 : 19, z: 30 });
+    S.defIns = { top: Math.ceil(h + 12 * ui + RH(ctx)) };
+    await ctx.play(cam(ctx, skySpec(ctx, S.defIns), { runTime: 0.8 }));
+    await ctx.play(Write(S.def, { runTime: 1.8 }));
+    await ctx.play(AnimGroup([sky.abc.flash(), sky.a2.flash()]));
+    await ctx.play(Write(S.sum, { runTime: 1 }));
+    void sky;
+  });
+
+  // ================================================================== the close-up of triangle ABC (the object stopped at x = 1)
+  const CU = { A: SK.A, B: SK.B, D: SK.D, C: [1, SK.H] };
+  const unitV = (p, q) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); return [(q[0] - p[0]) / d, (q[1] - p[1]) / d]; };
+  const past = (from, at, len) => { const u = unitV(from, at); return [at[0] + u[0] * len, at[1] + u[1] * len]; };
+  const EXT_LEN = 1.6;
+  CU.E = past(CU.C, CU.B, EXT_LEN);
+  const cuSpec = (ins) => ({ x0: -4.9, x1: 7.0, y0: -1.7, y1: 6.6, topPx: 10, botPx: 12, ins, maxS: 80 });
+  const dashed = (p, q) => Line(p, q, { stroke: K.text, width: 2, dash: '6 5', z: 6 });
+
+  // ================================================================== 12. per-vertex
+  const N123 = [{ id: 'n1', text: '1' }, { id: 'n2', text: '2' }, { id: 'n3', text: '3' }];
+  beat('per-vertex', {
+    learn: 'Now just the triangle. How many exterior angles does it have at the one corner B? Tap 1, 2 or 3 below.',
+    teach: 'Tap 1, 2 or 3 below.',
+    ask: 'How many exterior angles does a triangle have at one vertex, and how do they compare?',
+    answer: 'Two: extend either side through that vertex. They are vertical angles, so they are equal.',
+  }, async (ctx) => {
+    ctx.say();
+    const sky = S.sky;
+    const w = (S.opts = options(ctx, N123));
+    // the sky goes; the triangle stays, with AB and the ground beyond B as plain segments
+    S.cu = { names: [pname(ctx, CU.A, 'A', 205, 22), pname(ctx, CU.B, 'B', 326, 28), pname(ctx, CU.C, 'C', 82, 24), pname(ctx, CU.D, 'D', -90, 20)] };
+    S.cu.BD = Line(CU.B, CU.D, { stroke: K.text, width: 2, z: 7 });
+    S.cu.dots = [pdot(CU.A), pdot(CU.B), pdot(CU.C), pdot(CU.D)];
+    await ctx.play(AnimGroup([
+      FadeOut(live(sky.ground.mobs, sky.wA, sky.wB, sky.saucer.mobs, sky.names, sky.cName, sky.dots, sky.D, S.def, S.sum), { runTime: 0.8 }),
+      cam(ctx, cuSpec({ bottom: w.inset().bottom }), { runTime: 1.2 }),
+    ]));
+    S.def = S.sum = null;
+    ctx.scene.add(S.cu.BD);
+    sky.AB.set({ width: 2 });
+    await ctx.play(LaggedStart([...S.cu.dots.map((d) => FadeIn(d, { runTime: 0.4 })), ...S.cu.names.map((n) => Write(n, { runTime: 0.5 }))], { lagRatio: 0.12 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'n2' });
+    const SAY = {
+      n2: 'Two. Extend AB past B, or extend CB past B: each gives one. They are vertical angles, so they’re equal (Vertical Angle Theorem).',
+      n1: 'There’s a second one: extend side CB past B, to E. $\\angle ABE$ forms a linear pair with $\\angle ABC$ too. The two are vertical angles: equal.',
+      n3: 'Only two: extend AB past B, or CB past B to E. $\\angle DBE$, across from $\\angle ABC$, isn’t exterior: it’s vertical to $\\angle ABC$.',
+    };
+    ctx.say(SAY[g], 'Two at each corner, and they are equal.');
+    await ctx.play(w.reveal('n2'));
+    S.cu.BE = dashed(CU.B, CU.E);
+    S.cu.Ename = [pdot(CU.E), pname(ctx, CU.E, 'E', -20, 20)];
+    S.cu.abe = arc(ctx, CU.B, CU.A, CU.E, K.pink);
+    await ctx.play(Create(S.cu.BE, { runTime: 0.8 }));
+    await ctx.play(AnimGroup([FadeIn(S.cu.Ename[0], { runTime: 0.4 }), Write(S.cu.Ename[1], { runTime: 0.5 })]));
+    await ctx.play(S.cu.abe.show());
+    await ctx.play(AnimGroup([sky.a2.flash(), S.cu.abe.flash()]));
+  });
+
+  // ================================================================== 13. all-six
+  const N369 = [{ id: 'n3', text: '3' }, { id: 'n6', text: '6' }, { id: 'n9', text: '9' }];
+  beat('all-six', {
+    learn: 'Then how many exterior angles does a triangle have in all? Tap 3, 6 or 9 below.',
+    teach: 'Tap 3, 6 or 9 below.',
+    ask: 'How many exterior angles does a triangle have in all?',
+    answer: 'Six, two at each vertex.',
+  }, async (ctx) => {
+    ctx.say();
+    const sky = S.sky, cu = S.cu;
+    await ctx.play(S.opts.hide());
+    const w = (S.opts = options(ctx, N369));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'n6' });
+    const SAY = {
+      n6: 'Six: two at each of the three corners. Each side, extended past each of its ends, makes one.',
+      n3: 'Three corners, but two exterior angles at each corner: six in all. Each side, extended past each end, makes one.',
+      n9: 'Two at each of the three corners: six. The angle across from the triangle’s own angle isn’t exterior: it’s vertical to it.',
+    };
+    ctx.say(SAY[g], 'Six exterior angles: two at each corner.');
+    await ctx.play(w.reveal('n6'));
+    const ends = [past(CU.B, CU.A, EXT_LEN), past(CU.C, CU.A, EXT_LEN), past(CU.A, CU.C, EXT_LEN), past(CU.B, CU.C, EXT_LEN)];
+    cu.more = [dashed(CU.A, ends[0]), dashed(CU.A, ends[1]), dashed(CU.C, ends[2]), dashed(CU.C, ends[3])];
+    cu.moreArcs = [
+      arc(ctx, CU.A, ends[0], CU.C, K.pink), arc(ctx, CU.A, ends[1], CU.B, K.pink),
+      arc(ctx, CU.C, ends[2], CU.B, K.pink, { rpx: ctx.narrow ? 22 : 30 }), arc(ctx, CU.C, ends[3], CU.A, K.pink, { rpx: ctx.narrow ? 22 : 30 }),
+    ];
+    // A and C step out from between the new dashed sides
+    await ctx.play(AnimGroup([nudge(ctx, cu.names[0], 205, ctx.narrow ? 42 : 54), nudge(ctx, cu.names[2], 81, 54)]));
+    await ctx.play(LaggedStart(cu.more.map((m) => Create(m, { runTime: 0.7 })), { lagRatio: 0.3 }));
+    await ctx.play(LaggedStart(cu.moreArcs.map((a) => a.show()), { lagRatio: 0.3 }));
+    await ctx.play(AnimGroup([sky.a2.flash(), cu.abe.flash(), ...cu.moreArcs.map((a) => a.flash())]));
+  });
+
+  // ================================================================== 14. remote
+  beat('remote', {
+    learn: 'For $\\angle 2$ at B, the angles at the two far corners, $\\angle A$ (our $\\angle 1$) and $\\angle C$, are its *remote interior angles*. Remote means far away.',
+    teach: '$\\angle A$ and $\\angle C$: remote interior angles.',
+    ask: 'Name the remote interior angles for the exterior angle at B.',
+    answer: '∠A and ∠C, the triangle’s angles at the other two corners.',
+  }, async (ctx) => {
+    ctx.say();
+    const sky = S.sky, cu = S.cu;
+    await ctx.play(AnimGroup([S.opts.hide(), hideAll(cu.more, cu.moreArcs, cu.abe, cu.BE, cu.Ename), cam(ctx, cuSpec({}), { runTime: 0.9 }), nudge(ctx, cu.names[0], 205, 22), nudge(ctx, cu.names[2], 82, 24)]));
+    S.opts = null;
+    await ctx.play(AnimGroup([dimArc(sky.abc, 0.3), sky.a2.flash()]));
+    await ctx.play(sky.a1.flash());
+    sky.ac.set({ rpx: ctx.narrow ? 26 : 38 });
+    await ctx.play(sky.ac.show());
+    // "remote" sits just past each far corner's arc: inside the triangle (on a phone, A's sits outside, left of side AC)
+    const size = ctx.narrow ? 14 : 17, ui = ctx.uiScale;
+    const at = (p, hd, gap) => ({ at: p, dx: Math.cos(hd * Math.PI / 180) * gap * ui, dy: -Math.sin(hd * Math.PI / 180) * gap * ui });
+    cu.remote = [
+      new Label('\\text{remote}', Object.assign(at(CU.A, ctx.narrow ? 115 : 22, ctx.narrow ? 44 : 92), { size, color: K.gold, z: 26 })),
+      new Label('\\text{remote}', Object.assign(at(CU.C, 262, ctx.narrow ? 44 : 92), { size, color: K.teal, z: 26 })),
+    ];
+    await ctx.play(LaggedStart(cu.remote.map((m) => Write(m, { runTime: 0.6 })), { lagRatio: 0.4 }));
+  });
+
+  // ================================================================== 15. fly-c: explore ∠C too
+  beat('fly-c', {
+    learn: 'Does $\\angle 2$ beat $\\angle C$ too? Drag the white dot on the object far to the left of A, then far to the right of B. Watch the two measures above.',
+    teach: 'Drag the white dot far left, then far right.',
+    ask: 'How does ∡2 compare with ∡C?',
+    answer: '∡2 > ∡C in every position, as ∡2 > ∡1.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    await skyAgain(ctx, 1, { c: true });
+    await flyExplore(ctx, {
+      count: (n) => `places tried: ${n} of 2`,
+      counts: (r) => r !== 'between',
+      done: (seen) => seen.size >= 2,
+      after: '$\\angle 2$ beats $\\angle C$ as well, everywhere we tried: an exterior angle seems bigger than both remote interior angles.',
+      afterTeach: '$\\measuredangle 2 > \\measuredangle 1$ and $\\measuredangle 2 > \\measuredangle C$.',
+    });
+  });
+
+  // ================================================================== 16. theorem
+  const THM = 'The Exterior Angle Theorem: each exterior angle of a triangle is larger than both of its remote interior angles.';
+  beat('theorem', {
+    learn: 'This is the *Exterior Angle Theorem*. Trying places can’t cover every place, so it needs a proof, built from rules we already have.',
+    teach: 'The Exterior Angle Theorem.',
+    ask: 'State the Exterior Angle Theorem.',
+    answer: 'Each exterior angle of a triangle is larger than both of its remote interior angles.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const ui = ctx.uiScale, size = ctx.narrow ? 19 : 24, width = Math.min(stageW(ctx), 680 * ui);
+    const cy = (ctx.insets.top + ctx.size.h - ctx.insets.bottom) / 2;
+    S.thm = T(THM, [centerX(ctx), cy], { size, width });
+    await ctx.play(Write(S.thm, { runTime: 2 }));
+    await ctx.play(Indicate(S.thm, { scale: 1.04, runTime: 0.8 }));
+  });
+
+  // ================================================================== the proof figure
+  const PROOF_TOP = { x0: -5.5, x1: 6.5, y0: -0.6, y1: 5.4 };
+  // a rewritten line changes in place (TransformMatchingTex), so the first half needs four rows
+  const NOTE_SLOTS = 4;
+  // the notes: a column beside the figure on a wide stage, rows above it on a narrow one
+  function notesFrame(ctx) {
+    const ui = ctx.uiScale, lh = lineH(ctx);
+    if (ctx.narrow) {
+      const top = ctx.insets.top + 4;
+      return { ins: { top: NOTE_SLOTS * lh + 8 }, at: (k) => [centerX(ctx), top + (k + 0.5) * lh], align: 'center', width: stageW(ctx), size: 15 };
+    }
+    const colW = Math.round(Math.min(360 * ui, 0.38 * stageW(ctx)));
+    const x = ctx.size.w - ctx.insets.right - colW;
+    const top = ctx.insets.top + 14 * ui;
+    return { ins: { right: colW }, at: (k) => [x, top + (k + 0.5) * lh], align: 'left', width: colW - 12 * ui, size: 19 };
+  }
+  // o.left: the row's left edge in px (a centered row of a phone then starts there instead)
+  function note(ctx, k, tex, o = {}) {
+    const f = S.nf, ui = ctx.uiScale;
+    let size = o.size || f.size;
+    let w = W.measure(tex, { tex: true, size: size * ui }).w;
+    if (w > f.width) { size = size * f.width / w; w = f.width; }
+    const at = f.at(k), left = o.left != null ? o.left : null;
+    const m = new Label(tex, { space: 'hud', at: left != null ? [left, at[1]] : at, align: left != null ? 'left' : f.align, size, color: o.color || K.text, z: 30 });
+    m.noteW = w;
+    S.notes[k] = m;
+    return m;
+  }
+  // the left edge of a note row, in px
+  const noteLeft = (m) => (m.align === 'left' ? m.at[0] : m.at[0] - m.noteW / 2);
+  // rewrite note row k in place: the symbols that stay keep their places, the rest fade out or fly in (from `extra` rows).
+  // A centered row (a phone) keeps its old left edge, so the part that stays does not slide when the row gets shorter.
+  async function rewrite(ctx, k, tex, o = {}) {
+    const from = S.notes[k], to = note(ctx, k, tex, S.nf.align === 'center' ? { left: noteLeft(from) } : {});
+    await ctx.play(TransformMatchingTex(from, to, { runTime: o.runTime || 1.3, extra: o.extra, key: o.key }));
+    return to;
+  }
+  const proofSpec = (ctx, box, ins) => Object.assign({}, box, { topPx: 14, botPx: 24, ins: merge(S.nf.ins, ins), maxS: 80 });
+  const tickLen = (ctx) => (ctx.narrow ? 10 : 12);
+  const arcR = (ctx, k) => (ctx.narrow ? [20, 28, 36] : [30, 42, 54])[k];
+
+  // ================================================================== 17. proof-figure
+  beat('proof-figure', {
+    learn: 'Take any triangle ABC, with AB extended past B to D. Is $\\angle CBD$ bigger than $\\angle C$, whatever the triangle?',
+    teach: 'Prove: $\\measuredangle CBD > \\measuredangle C$.',
+    ask: 'What do we set out to prove, and why not just measure?',
+    answer: 'That the exterior angle ∠CBD is greater than the remote interior angle ∠C. A measurement shows it for this one triangle only; the theorem is about every triangle.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    S.nf = notesFrame(ctx);
+    S.notes = [];
+    camNow(ctx, proofSpec(ctx, PROOF_TOP));
+    const n = ctx.narrow;
+    const t = (S.tri = CH5.tri(ctx.scene, [{ id: 'A', p: PF.A }, { id: 'B', p: PF.B }, { id: 'C', p: PF.C }], { size: n ? 16 : 19, nameGap: 12 }));
+    S.pf = {};
+    S.pf.BD = t.extend('B', 'A', 4, { name: 'D', dash: null, nameDeg: -90 });
+    S.pf.cbd = t.markAt('B', 'C', 'D', { color: K.pink, rpx: arcR(ctx, 2), fill: 0.12, width: 2.5 });
+    S.pf.c = t.mark('C', { color: K.teal, rpx: arcR(ctx, 1), fill: 0.16, width: 2.5 });
+    await ctx.play(t.show());
+    await ctx.play(S.pf.BD.show());
+    await ctx.play(LaggedStart([S.pf.cbd.show(), S.pf.c.show()], { lagRatio: 0.5 }));
+    const m = note(ctx, 0, `\\text{Prove: }${pk(mA('CBD'))} > ${tl(mA('C'))}`);
+    await ctx.play(Write(m, { runTime: 1 }));
+    // a measurement, for this one triangle only
+    const v = X.proofAngles();
+    S.measure = note(ctx, 1, `${tl(mA('C'))} \\approx ${deg(v.C)},\\ ${pk(mA('CBD'))} \\approx ${deg(v.CBD)}\\ \\text{(this one only)}`, { color: K.muted });
+    S.notes[1] = null;
+    await ctx.play(Write(S.measure, { runTime: 0.9 }));
+  });
+
+  // ================================================================== goal: a copy of ∠C inside ∠CBD would make it a part of a whole
+  const rotAbout = (p, c, d) => { const a = d * Math.PI / 180, x = p[0] - c[0], y = p[1] - c[1]; return [c[0] + x * Math.cos(a) - y * Math.sin(a), c[1] + x * Math.sin(a) + y * Math.cos(a)]; };
+  // a wedge for the angle at v from heading of p to heading of q, radius r (world)
+  const wedgePts = (v, p, q, r) => {
+    const a = Math.atan2(p[1] - v[1], p[0] - v[0]), b0 = Math.atan2(q[1] - v[1], q[0] - v[0]);
+    let d = b0 - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+    return [v, ...Array.from({ length: 17 }, (_, i) => [v[0] + r * Math.cos(a + d * i / 16), v[1] + r * Math.sin(a + d * i / 16)])];
+  };
+  const wedgeR = (ctx) => (arcR(ctx, 1) * ctx.uiScale) / ctx.scene.cam.s;
+  beat('goal', {
+    learn: 'The two angles sit at different corners. But a copy of $\\angle C$ at B, inside $\\angle CBD$, would be a part of it, and a whole is greater than its part.',
+    teach: 'Wanted: a copy of $\\angle C$ inside $\\angle CBD$.',
+    ask: 'The angles sit at different corners: how would a copy of ∠C at B, inside ∠CBD, help?',
+    answer: 'The copy would be a part of ∠CBD, and a whole is greater than its part, so ∡CBD would be greater than the copy, which has the size of ∠C.',
+  }, async (ctx) => {
+    ctx.say();
+    await fadeAway(ctx, S.measure, 0.5);
+    S.measure = null;
+    // the imagined copy: a dashed teal wedge at B, opening from BC toward D
+    S.pf.ghost = new PathMob(wedgePts(PF.B, PF.C, PF.P, wedgeR(ctx)), { closed: true, stroke: K.teal, width: 2, dash: '5 4', z: 13, style: { fill: K.teal, fillOpacity: 0.12 } });
+    await ctx.play(S.pf.c.flash());
+    await ctx.play(Create(S.pf.ghost, { runTime: 1 }));
+    await ctx.play(S.pf.cbd.flash());
+  });
+
+  // ================================================================== which-move: what carries an angle elsewhere without changing its size?
+  const MOVE_ITEMS = [{ id: 'slide', text: 'Slide it across' }, { id: 'fold', text: 'Fold it over' }, { id: 'spin', text: 'Spin the triangle half a turn' }];
+  beat('which-move', {
+    learn: '$\\angle C$ opens down; $\\angle CBD$ opens up. Which move carries $\\angle C$ to B unchanged, opening into $\\angle CBD$? Tap one of the three moves below.',
+    teach: 'Tap one of the three moves below.',
+    ask: 'Which move carries ∠C to B, keeping its size, and lands it inside ∠CBD?',
+    answer: 'A half turn: spinning the triangle half a turn about a point keeps every length and angle. A slide or a fold keeps the sizes too, but lands the copy outside ∠CBD.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, MOVE_ITEMS));
+    await ctx.play(cam(ctx, proofSpec(ctx, PROOF_TOP, { bottom: w.inset().bottom }), { runTime: 0.8 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'spin' });
+    const SAY = {
+      spin: 'Yes, a half turn. A spun triangle keeps every length and every angle, and the spin turns $\\angle C$ around to open into $\\angle CBD$.',
+      slide: 'A slide keeps the size and the direction, so a copy slid to B still opens downward, below line AD, outside $\\angle CBD$. A half turn works.',
+      fold: 'A fold keeps the size, but folding C onto B leaves the copy on A’s side of line CB, outside $\\angle CBD$. A half turn works.',
+    };
+    ctx.say(SAY[g], 'A half turn keeps every size.');
+    await ctx.play(w.reveal('spin'));
+    // the two angles the move must bring together pulse once more
+    await ctx.play(AnimGroup([S.pf.c.flash(), S.pf.cbd.flash()]));
+  });
+
+  // ================================================================== half-turn: spin about the middle of CB, so C lands on B
+  // a white copy of a triangle, carrying a colored wedge at one corner, that turns half a turn about c
+  function halfTurnCopy(ctx, tri3, c, wedge, color) {
+    const r = wedgeR(ctx);
+    const base = tri3.map((p) => p.slice()), wbase = wedgePts(wedge[0], wedge[1], wedge[2], r);
+    const st = { d: 0 };
+    const body = new PathMob(base, { closed: true, stroke: K.text, width: 2.5, z: 13, style: { fill: K.text, fillOpacity: 0.14 } });
+    const wd = new PathMob(wbase, { closed: true, stroke: color, width: 2, z: 14, style: { fill: color, fillOpacity: 0.45 } });
+    const place = () => { body.pts = base.map((p) => rotAbout(p, c, st.d)); wd.pts = wbase.map((p) => rotAbout(p, c, st.d)); };
+    body.addUpdater(place);
+    const turn = new Anim({ runTime: 2.4 }, { update: (a) => { st.d = 180 * a; }, finish: () => { st.d = 180; } });
+    return { mobs: [body, wd], body, wd, turn };
+  }
+  // after the spin the copy stays, faint, so its corners show where the construction must put its points
+  const COPY_DIM = 0.3;
+  beat('half-turn', {
+    learn: 'Spin about which point? A half turn sends a point through the center and as far again, so: the point halfway from C to B.',
+    teach: 'A half turn about the middle of CB.',
+    ask: 'Around which point must the triangle spin, and why there?',
+    answer: 'The point halfway between C and B: a half turn about it sends C exactly onto B, so the copy of ∠C lands at B, inside ∠CBD.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, proofSpec(ctx, PROOF_TOP), { runTime: 0.8 })]));
+    S.opts = null;
+    S.pf.mid = pdot(PF.M);
+    await ctx.play(FadeIn(S.pf.mid, { runTime: 0.5 }));
+    await ctx.play(Indicate(S.pf.mid, { scale: 2, runTime: 0.6 }));
+    const cp = (S.pf.copy = halfTurnCopy(ctx, [PF.A, PF.B, PF.C], PF.M, [PF.C, PF.A, PF.B], K.teal));
+    await ctx.play(FadeIn(cp.mobs, { runTime: 0.6 }));
+    await ctx.play(cp.turn);
+    // the copy's wedge stays on the imagined one; the copy itself stays faint, showing where A landed
+    await ctx.play(AnimGroup([FadeOut(live(S.pf.ghost), { runTime: 0.8 }), fadeTo(cp.body, COPY_DIM)]));
+    S.pf.ghost = null;
+  });
+
+  // ================================================================== 18. midpoint
+  beat('midpoint', {
+    learn: 'That point is M, the *midpoint* of CB: CM = MB, which is why C lands on B. Each segment has one midpoint (Midpoint Postulate).',
+    teach: 'M, the midpoint of CB: CM = MB.',
+    ask: 'Why is M the midpoint of CB, and why is CM = MB?',
+    answer: 'The spin must send C exactly onto B, so its center is halfway between them. A segment has exactly one midpoint (Midpoint Postulate), and it cuts the segment into two equal parts.',
+  }, async (ctx) => {
+    ctx.say();
+    const t = S.tri;
+    S.pf.M = t.point('M', PF.M, { nameDeg: 78 });
+    S.pf.t1 = [CH5.ticks(ctx.scene, PF.C, PF.M, 1, { len: tickLen(ctx) }), CH5.ticks(ctx.scene, PF.M, PF.B, 1, { len: tickLen(ctx) })];
+    await ctx.play(AnimGroup([S.pf.M.show(), FadeOut(live(S.pf.mid), { runTime: 0.3 })]));
+    S.pf.mid = null;
+    await ctx.play(LaggedStart(S.pf.t1.map((k) => k.show()), { lagRatio: 0.5 }));
+  });
+
+  // ================================================================== 19. double
+  beat('double', {
+    learn: 'Same for A: the spin carries it through M and as far again. So draw a line from A through M on to P, with MP = AM (Ruler Postulate).',
+    teach: 'P on line AM, past M, with MP = AM.',
+    ask: 'How is P placed, and why there?',
+    answer: 'On line AM, past M, with MP = AM: that is where the half turn about M sends A. The Ruler Postulate gives a point at any distance along a line.',
+  }, async (ctx) => {
+    ctx.say();
+    const t = S.tri;
+    S.pf.P = t.point('P', PF.P, { nameDeg: 45 });
+    S.pf.AP = t.seg('A', 'P', { color: K.text, width: 2 });
+    await ctx.play(S.pf.AP.show({ runTime: 1.4 }));
+    await ctx.play(AnimGroup([S.pf.P.show(), FadeOut(live(S.pf.copy.body), { runTime: 0.6 })]));
+    S.pf.t2 = [CH5.ticks(ctx.scene, PF.A, PF.M, 2, { len: tickLen(ctx) }), CH5.ticks(ctx.scene, PF.M, PF.P, 2, { len: tickLen(ctx) })];
+    await ctx.play(LaggedStart(S.pf.t2.map((k) => k.show()), { lagRatio: 0.5 }));
+  });
+
+  // ================================================================== 20. join
+  const triFlash = (pts, color = K.text) => ShowPassingFlash(new PathMob([...pts, pts[0]], { stroke: color, width: 3 }), { color, strokeWidth: 6, runTime: 1.1, width: 0.4 });
+  beat('join', {
+    learn: 'Join B to P. If the spin really works, it carries $\\triangle ACM$ exactly onto $\\triangle PBM$, and $\\angle C$ onto $\\angle CBP$.',
+    teach: 'Join BP: $\\triangle ACM$ and $\\triangle PBM$.',
+    ask: 'Which two triangles does the construction make, and what should the spin do with them?',
+    answer: '△ACM and △PBM, which meet at M. The half turn about M should carry △ACM onto △PBM, and ∠C onto ∠CBP.',
+  }, async (ctx) => {
+    ctx.say();
+    S.pf.BP = S.tri.seg('B', 'P', { color: K.text, width: 2 });
+    await ctx.play(S.pf.BP.show({ runTime: 0.9 }));
+    await ctx.play(triFlash([PF.A, PF.C, PF.M]));
+    await ctx.play(triFlash([PF.P, PF.B, PF.M]));
+  });
+
+  // ================================================================== 21. vertical
+  beat('vertical', {
+    learn: 'But a picture can fool us, so let’s prove it. Lines CB and AP cross at M, so $\\angle AMC$ and $\\angle PMB$ are vertical angles: equal.',
+    teach: '$\\measuredangle AMC = \\measuredangle PMB$: vertical angles.',
+    ask: 'Why is ∡AMC = ∡PMB?',
+    answer: 'They are vertical angles, made by the crossing lines CB and AP (Vertical Angle Theorem).',
+  }, async (ctx) => {
+    ctx.say();
+    const t = S.tri, r = arcR(ctx, 0) - 6;
+    S.pf.vm = [t.markAt('M', 'A', 'C', { color: K.text, rpx: r, width: 2, fill: 0.1 }), t.markAt('M', 'P', 'B', { color: K.text, rpx: r, width: 2, fill: 0.1 }),
+      t.markAt('M', 'A', 'C', { color: K.text, rpx: r + 5, width: 2 }), t.markAt('M', 'P', 'B', { color: K.text, rpx: r + 5, width: 2 })];
+    await ctx.play(LaggedStart(S.pf.vm.map((a) => a.show()), { lagRatio: 0.3 }));
+    await ctx.play(AnimGroup(S.pf.vm.map((a) => a.flash())));
+  });
+
+  // ================================================================== 22. sas
+  const SAS_ITEMS = [{ id: 'sas', text: 'S.A.S.' }, { id: 'asa', text: 'A.S.A.' }, { id: 'sss', text: 'S.S.S.' }];
+  beat('sas', {
+    learn: 'CM = MB, AM = MP and $\\measuredangle AMC = \\measuredangle PMB$. Which rule proves ${\\triangle ACM \\cong \\triangle PBM}$? Tap S.A.S., A.S.A. or S.S.S. below.',
+    teach: 'Tap S.A.S., A.S.A. or S.S.S. below.',
+    ask: 'Why is △ACM ≅ △PBM?',
+    answer: 'S.A.S.: CM = MB, ∡AMC = ∡PMB, AM = PM, and the equal angles are the ones between the equal sides.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, SAS_ITEMS));
+    await ctx.play(cam(ctx, proofSpec(ctx, PROOF_TOP, { bottom: w.inset().bottom }), { runTime: 0.8 }));
+    await ctx.play(AnimGroup(S.pf.t1.map((k) => Indicate(k.mob, { scale: 1.6, runTime: 0.8 }))));
+    await ctx.play(AnimGroup(S.pf.vm.map((a) => a.flash())));
+    await ctx.play(AnimGroup(S.pf.t2.map((k) => Indicate(k.mob, { scale: 1.6, runTime: 0.8 }))));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'sas' });
+    const SAY = {
+      sas: 'Yes, S.A.S.: CM = MB and AM = MP, with the equal angles at M between them. So ${\\triangle ACM \\cong \\triangle PBM}$.',
+      asa: 'A.S.A. needs two pairs of equal angles. We have two pairs of equal sides and the angle between them, at M: that’s S.A.S.',
+      sss: 'We don’t know AC = PB yet. Two pairs of sides and the angles between them are equal: S.A.S.',
+    };
+    ctx.say(SAY[g], '$\\triangle ACM \\cong \\triangle PBM$ by S.A.S.');
+    await ctx.play(w.reveal('sas'));
+    const m = note(ctx, 1, `\\triangle ACM \\cong \\triangle PBM\\ ${bl('(\\text{S.A.S.})')}`);
+    await ctx.play(Write(m, { runTime: 1 }));
+  });
+
+  // ================================================================== 24. matching
+  beat('matching', {
+    learn: 'So $\\measuredangle CBP = \\measuredangle C$ for certain (corresponding parts of congruent triangles). The angle inside $\\angle CBD$ really is a copy of $\\angle C$.',
+    teach: '$\\measuredangle CBP = \\measuredangle C$.',
+    ask: 'Why is ∡C = ∡CBP?',
+    answer: 'They are corresponding parts of the congruent triangles ACM and PBM. So the copy the spin promised is proved, not just seen.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, proofSpec(ctx, PROOF_TOP), { runTime: 0.8 })]));
+    S.opts = null;
+    S.pf.cbp = S.tri.markAt('B', 'C', 'P', { color: K.teal, rpx: arcR(ctx, 1), fill: 0.16, width: 2.5 });
+    await ctx.play(AnimGroup([FadeOut(live(S.pf.copy.wd), { runTime: 0.8 }), S.pf.cbp.show()]));
+    await ctx.play(AnimGroup([S.pf.c.flash(), S.pf.cbp.flash()]));
+    const m = note(ctx, 2, `${tl(mA('CBP'))} = ${tl(mA('C'))}`);
+    await ctx.play(Write(m, { runTime: 0.9 }));
+  });
+
+  // ================================================================== 25. split
+  beat('split', {
+    learn: 'Ray BP lies between BC and BD, so it splits $\\angle CBD$ in two: $\\measuredangle CBD = \\measuredangle CBP + \\measuredangle PBD$ (Betweenness of Rays Theorem).',
+    teach: '$\\measuredangle CBD = \\measuredangle CBP + \\measuredangle PBD$.',
+    ask: 'How does ray BP split ∠CBD?',
+    answer: '∡CBD = ∡CBP + ∡PBD, by the Betweenness of Rays Theorem.',
+  }, async (ctx) => {
+    ctx.say();
+    S.pf.pbd = S.tri.markAt('B', 'P', 'D', { color: K.lav, rpx: arcR(ctx, 1), fill: 0.16, width: 2.5 });
+    await ctx.play(S.pf.pbd.show());
+    await ctx.play(S.pf.BP.flash());
+    const m = note(ctx, 3, `${pk(mA('CBD'))} = ${tl(mA('CBP'))} + ${lv(mA('PBD'))}`);
+    await ctx.play(Write(m, { runTime: 1.2 }));
+    await ctx.play(AnimGroup([S.pf.cbd.flash()]));
+    await ctx.play(AnimGroup([S.pf.cbp.flash(), S.pf.pbd.flash()]));
+  });
+
+  // ================================================================== 26. whole-guess
+  const WHOLE_ITEMS = [{ id: 'whole', text: 'Whole greater than its part' }, { id: 'trans', text: 'Transitive' }, { id: 'three', text: 'Three possibilities' }];
+  beat('whole-guess', {
+    learn: 'Back to the plan: which property gives $\\measuredangle CBD > \\measuredangle CBP$? Tap one of the three properties below.',
+    teach: 'Tap one of the three properties below.',
+    ask: 'Why is ∡CBD > ∡CBP?',
+    answer: '∡CBD = ∡CBP + ∡PBD and ∡PBD > 0: the whole is greater than its part.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, WHOLE_ITEMS));
+    await ctx.play(cam(ctx, proofSpec(ctx, PROOF_TOP, { bottom: w.inset().bottom }), { runTime: 0.8 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'whole' });
+    const SAY = {
+      whole: 'Yes: $\\measuredangle PBD > 0$, so the whole, $\\measuredangle CBD$, is greater than its part, $\\measuredangle CBP$.',
+      trans: 'There’s no chain of > here yet. Since $\\measuredangle PBD > 0$, the whole, $\\measuredangle CBD$, is greater than its part, $\\measuredangle CBP$.',
+      three: 'That only says one of three things is true. Since $\\measuredangle PBD > 0$, the whole, $\\measuredangle CBD$, is greater than its part, $\\measuredangle CBP$.',
+    };
+    ctx.say(SAY[g], 'Whole greater than its part.');
+    await ctx.play(w.reveal('whole'));
+    await ctx.play(S.pf.pbd.flash());
+    // the split line drops its part: "= ∡CBP + ∡PBD" becomes "> ∡CBP", while ∡CBD and ∡CBP stay where they are
+    await rewrite(ctx, 3, `${pk(mA('CBD'))} > ${tl(mA('CBP'))}`, { key: [[mA('CBP'), mA('CBP')]] });
+  });
+
+  // ================================================================== 27. proved
+  beat('proved', {
+    learn: 'Substitution: $\\measuredangle C$ equals $\\measuredangle CBP$, so it may take its place. The last line now reads exactly like the goal.',
+    teach: 'Substitution: $\\measuredangle CBD > \\measuredangle C$.',
+    ask: 'How does the proof finish?',
+    answer: '∡CBD > ∡CBP and ∡CBP = ∡C, so by substitution ∡CBD > ∡C.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, proofSpec(ctx, PROOF_TOP), { runTime: 0.8 })]));
+    S.opts = null;
+    await ctx.play(AnimGroup([Indicate(S.notes[3], { scale: 1.08 }), Indicate(S.notes[2], { scale: 1.08 })]));
+    await ctx.play(AnimGroup([S.pf.cbp.flash(), S.pf.c.flash()]));
+    // substitution: CBP fades out of "∡CBD > ∡CBP", and the C of "∡CBP = ∡C" flies down into its place
+    await rewrite(ctx, 3, `${pk(mA('CBD'))} > ${tl(mA('C'))}`, { extra: [S.notes[2]], key: [['CBP', null], [null, 'C']] });
+    // the line now reads exactly as the goal at the top
+    await ctx.play(AnimGroup([Indicate(S.notes[0], { scale: 1.06 }), Indicate(S.notes[3], { scale: 1.1 }), S.pf.cbd.flash(), S.pf.c.flash()]));
+  });
+
+  // ================================================================== 28. proof-table
+  const PROOF_ROWS = () => [
+    { id: 's1', s: '\\mathrm{CM} = \\mathrm{MB},\\ \\mathrm{AM} = \\mathrm{MP}', r: 'M is the midpoint of CB; P placed by the Ruler Postulate' },
+    { id: 's2', s: `${mA('AMC')} = ${mA('PMB')}`, r: 'Vertical Angle Theorem' },
+    { id: 's3', s: '\\triangle ACM \\cong \\triangle PBM', r: 'S.A.S. (steps 1 and 2)' },
+    { id: 's4', s: `${tl(mA('C'))} = ${tl(mA('CBP'))}`, r: 'Corresponding parts of congruent triangles' },
+    { id: 's5', s: `${pk(mA('CBD'))} = ${tl(mA('CBP'))} + ${lv(mA('PBD'))}`, r: 'Betweenness of Rays Theorem' },
+    { id: 's6', s: `${pk(mA('CBD'))} > ${tl(mA('CBP'))}`, r: 'Whole greater than its part' },
+    { id: 's7', s: `${pk(mA('CBD'))} > ${tl(mA('C'))}`, r: 'Substitution (steps 4 and 6)' },
+  ];
+  const GIVEN = 'Given: ∠CBD is an exterior angle of △ABC. Prove: ∡CBD > ∡C.';
+  beat('proof-table', {
+    learn: 'Here is the whole argument written as a proof: each statement, with the reason it is true.',
+    teach: 'The proof, step by step.',
+    ask: 'Give the steps of the proof and a reason for each.',
+    answer: '1 CM = MB, AM = MP (midpoint; Ruler Postulate). 2 ∡AMC = ∡PMB (vertical angles). 3 △ACM ≅ △PBM (S.A.S.). 4 ∡C = ∡CBP (corresponding parts). 5 ∡CBD = ∡CBP + ∡PBD (Betweenness of Rays). 6 ∡CBD > ∡CBP (whole greater than its part). 7 ∡CBD > ∡C (substitution).',
+  }, async (ctx) => {
+    ctx.say();
+    const ui = ctx.uiScale, n = ctx.narrow;
+    await fadeAway(ctx, S.notes, 0.5);
+    S.notes = [];
+    const gsize = n ? 14 : 16, gw = n ? stageW(ctx) : Math.round(0.56 * ctx.size.w);
+    const gh = W.measure(GIVEN, { size: gsize * ui, width: gw }).h;
+    const gx = n ? centerX(ctx) : ctx.insets.left + 8 * ui + gw / 2;
+    S.given = T(GIVEN, [gx, ctx.insets.top + 4 + gh / 2], { size: gsize, width: gw, color: K.muted });
+    // the table sits under the given line: beside the figure on a wide stage, above it on a narrow one
+    const keep = ctx.scene.baseInsets;
+    ctx.scene.baseInsets = Object.assign({}, keep, { top: keep.top + Math.ceil(gh + 10 * ui) });
+    const p = (S.proof = W.proof(ctx.scene, PROOF_ROWS(), n ? { place: 'top', size: 13 } : { place: 'left', width: Math.round(0.56 * ctx.size.w), size: 15 }));
+    ctx.scene.baseInsets = keep;
+    const pin = p.inset();
+    const ins = n ? { top: pin.top + Math.ceil(gh + 10 * ui) } : { left: pin.left };
+    await ctx.play(AnimGroup([cam(ctx, Object.assign({}, PROOF_TOP, { topPx: 14, botPx: 24, ins, maxS: 80 }), { runTime: 1 }), Write(S.given, { runTime: 1 })]));
+    await ctx.play(p.show({ from: 's1', upTo: 's7' }));
+  });
+
+  // ================================================================== 29. confess
+  beat('confess', {
+    learn: 'I have to confess: we proved only half. The theorem says *both* remote interior angles, and we never compared $\\angle CBD$ with $\\angle A$.',
+    teach: 'Only half proved: $\\angle A$ is left.',
+    ask: 'What did the proof leave out?',
+    answer: 'The other remote interior angle: that ∡CBD > ∡A.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.proof.hide(), FadeOut(live(S.given), { runTime: 0.5 }), cam(ctx, proofSpec(ctx, PROOF_TOP), { runTime: 1 })]));
+    S.proof = S.given = null;
+    S.pf.a = S.tri.mark('A', { color: K.gold, rpx: arcR(ctx, 1), fill: 0.16, width: 2.5 });
+    await ctx.play(S.pf.a.show());
+    const m = note(ctx, 0, `${pk(mA('CBD'))} > ${gd(mA('A'))}\\ ?`, { color: K.muted });
+    await ctx.play(Write(m, { runTime: 0.9 }));
+    await ctx.play(AnimGroup([S.pf.a.flash(), S.pf.cbd.flash()]));
+  });
+
+  // ================================================================== 30. other-half: proved the same way
+  beat('other-half', {
+    learn: 'The other half, $\\measuredangle CBD > \\measuredangle A$, is proved the same way, so we don’t repeat it. With both halves, the theorem is proved.',
+    teach: 'The other half: proved the same way.',
+    ask: 'How is ∡CBD > ∡A proved?',
+    answer: 'The same way as ∡CBD > ∡C, so the lesson does not repeat it. With both halves, the Exterior Angle Theorem is proved.',
+  }, async (ctx) => {
+    ctx.say();
+    // "∡CBD > ∡A ?" loses its question mark and takes its colors; under it, how it is known
+    await rewrite(ctx, 0, `${pk(mA('CBD'))} > ${gd(mA('A'))}`, { runTime: 1 });
+    const how = note(ctx, 1, '\\text{proved the same way}', { color: K.muted });
+    await ctx.play(Write(how, { runTime: 0.8 }));
+    await ctx.play(AnimGroup([S.pf.a.flash(), S.pf.cbd.flash()]));
+  });
+
+  // ================================================================== one triangle of any kind, reshaped by dragging C
+  // A and B stay put; C follows the drag (S.rs.st.c). The figure, the arcs, the comparisons and the kind label all read C
+  // every frame, so a drag updates them live; the beat that builds it (any-kind) resets S.rs, so a replay rebuilds the same
+  // picture. The three measures are never shown side by side, so their sum stays for a later lesson to find.
+  const RS = X.RESHAPE;
+  // a phone, whose stage is narrow, gets a shorter extension BD, a narrower and taller box for C and a narrower x range, so
+  // the triangle is drawn larger and C still has room to move (left of A and right of B for the obtuse shapes)
+  const rsBox = (ctx) => (ctx.narrow ? [-4.6, RS.box[1], 3.4, 5.6] : RS.box);
+  const rsD = (ctx) => (ctx.narrow ? [4.2, 0] : RS.D);
+  const rsSpec = (ctx, ins) => Object.assign(ctx.narrow ? { x0: -4.9, x1: 4.5 } : { x0: -6.1, x1: 5.6 }, { y0: 0, y1: rsBox(ctx)[3], topPx: 42, botPx: 62, ins: merge(ins, counterIns(ctx)), maxS: 70 });
+  const KIND_TEX = { acute: '\\text{acute triangle}', right: '\\text{right triangle}', obtuse: '\\text{obtuse triangle}' };
+  // C snaps onto a right angle when it comes within RS_SNAP px of one: the circle on diameter AB (a right angle at C), or
+  // the upright lines through A and B (a right angle at A or at B). Held there, the triangle reads exactly 90°.
+  const RS_SNAP = 8;
+  function snapRight(ctx, q, box) {
+    const tol = RS_SNAP * ctx.uiScale / ctx.scene.cam.s;
+    const A = RS.A, B = RS.B, O = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], r = Math.hypot(B[0] - A[0], B[1] - A[1]) / 2;
+    const d = Math.hypot(q[0] - O[0], q[1] - O[1]);
+    const cands = [[A[0], q[1]], [B[0], q[1]]];
+    if (d > 1e-9) cands.push([O[0] + (q[0] - O[0]) * r / d, O[1] + (q[1] - O[1]) * r / d]);
+    let best = null, bd = tol;
+    for (const c of cands) {
+      const e = Math.hypot(c[0] - q[0], c[1] - q[1]);
+      const inside = c[0] >= box[0] && c[0] <= box[2] && c[1] >= box[1] && c[1] <= box[3];
+      if (inside && e <= bd) { best = c; bd = e; }
+    }
+    return best || q;
+  }
+  // the readouts: the two comparisons, whose sign is read from the measures (whole degrees)
+  function rsReadouts(ctx, val) {
+    const rel = (a, b) => (a > b ? '>' : a < b ? '<' : '=');
+    const items = [[
+      { key: 'gtA', live: () => `${pk(mA('CBD'))} ${rel(Math.round(val().cbd), Math.round(val().a))} ${gd(mA('A'))}`, tex: `${pk(mA('CBD'))} > ${gd(mA('A'))}` },
+      { key: 'gtC', live: () => `${pk(mA('CBD'))} ${rel(Math.round(val().cbd), Math.round(val().c))} ${tl(mA('C'))}`, tex: `${pk(mA('CBD'))} > ${tl(mA('C'))}` },
+    ]];
+    const plan = rowsPlan(ctx, items, { size: ctx.narrow ? 16 : 20 });
+    const ms = rowsMake(ctx, plan);
+    const live = Object.fromEntries(items.flat().map((it) => [it.key, it.live]));
+    for (const m of ms) { m.setContent(live[m.key]()); m.addUpdater(() => m.setContent(live[m.key]())); }
+    return { mobs: ms, height: plan.height };
+  }
+  function buildReshape(ctx) {
+    const st = { c: RS.C.slice() };
+    const Cf = () => st.c, val = () => X.reshape(st.c), n = ctx.narrow;
+    // the names are placed by hand (A down-left, B and D below, C above), clear of the extension and of the white dot at C
+    const t = CH5.tri(ctx.scene, [{ id: 'A', p: RS.A, name: '' }, { id: 'B', p: RS.B, name: '' }, { id: 'C', p: Cf, name: '' }], { size: n ? 16 : 19 });
+    const rs = { st, val, t };
+    const D = rsD(ctx);
+    rs.BD = t.extend('B', 'A', D[0] - RS.B[0], { dash: null });
+    rs.names = [pname(ctx, RS.A, 'A', 225, 22), pname(ctx, RS.B, 'B', -90, 22), pname(ctx, D, 'D', -90, 22), pname(ctx, Cf, 'C', 90, 28)];
+    rs.dots = [pdot(RS.A), pdot(RS.B), pdot(D)];
+    rs.cbd = arc(ctx, RS.B, D, Cf, K.pink, { rpx: n ? 26 : 38, fill: 0.14, width: 2.5 });
+    rs.a = t.mark('A', { color: K.gold, rpx: n ? 26 : 38, fill: 0.16, width: 2.5 });
+    rs.c = t.mark('C', { color: K.teal, rpx: n ? 26 : 38, fill: 0.16, width: 2.5 });
+    rs.kind = new Label(KIND_TEX[val().kind], { at: [(RS.A[0] + RS.B[0]) / 2, 0], dy: (n ? 46 : 48) * ctx.uiScale, size: n ? 15 : 17, color: K.text, z: 25 });
+    rs.kind.addUpdater((m) => m.setContent(KIND_TEX[val().kind]));
+    rs.read = rsReadouts(ctx, val);
+    rs.ins = { top: rs.read.height };
+    return rs;
+  }
+
+  // ================================================================== any-kind: the figure, and the three kinds named
+  beat('any-kind', {
+    learn: 'The proof never used the kind of triangle: acute (every angle under 90°), right (one angle of 90°) or obtuse (one angle over 90°).',
+    teach: 'Acute, right or obtuse: the proof covers each.',
+    ask: 'What are the three kinds of triangle, by their angles? Which kind did the proof need?',
+    answer: 'Acute (every angle under 90°), right (one angle of 90°), obtuse (one angle over 90°). The proof needed none in particular: it never used the kind.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const rs = (S.rs = buildReshape(ctx));
+    camNow(ctx, rsSpec(ctx, rs.ins));
+    await ctx.play(rs.t.show());
+    await ctx.play(AnimGroup([rs.BD.show(), ...rs.dots.map((d) => FadeIn(d, { runTime: 0.4 })), LaggedStart(rs.names.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.2 })]));
+    await ctx.play(LaggedStart([rs.cbd.show(), rs.a.show(), rs.c.show()], { lagRatio: 0.4 }));
+    await ctx.play(LaggedStart(rs.read.mobs.map((m) => Write(m, { runTime: 0.7 })), { lagRatio: 0.3 }));
+    await ctx.play(Write(rs.kind, { runTime: 0.6 }));
+    await ctx.play(Indicate(rs.kind, { scale: 1.15, runTime: 0.8 }));
+  });
+
+  // ================================================================== reshape: drag C, try to break the theorem
+  beat('reshape', {
+    learn: 'Try to break the theorem: drag the white dot at C to reshape the triangle, through all three kinds. Watch the two comparisons at the top.',
+    teach: 'Drag the white dot at C: all three kinds.',
+    ask: 'Can you place C so that ∠CBD is not greater than ∠A or ∠C?',
+    answer: 'No: acute, right or obtuse, ∡CBD stays greater than both ∡A and ∡C, as the proof says it must.',
+  }, async (ctx) => {
+    ctx.say();
+    const rs = S.rs, st = rs.st, box = rsBox(ctx);
+    // the kind it starts as counts as seen; Continue opens once all three kinds have been
+    const seen = new Set([rs.val().kind]);
+    const count = () => `kinds seen: ${seen.size} of 3`;
+    S.counter = T(count(), counterAt(ctx), { size: ctx.narrow ? 15 : 17, color: K.muted });
+    const w = (S.drag = W.dragPoint(ctx.scene, st.c.slice(), { bounds: box, label: 'The white dot at C: drag it to reshape the triangle' }));
+    if (!ctx.rebuilding) await ctx.play(AnimGroup([FadeIn(S.counter, { runTime: 0.6 }), Indicate(w.mobs[1], { scale: 1.6, runTime: 0.8 })]));
+    else ctx.scene.add(S.counter);
+    let told = false;
+    w.on((v) => {
+      // near a right angle, C snaps onto it (the handle follows; the next move of the pointer lets it go again)
+      const q = snapRight(ctx, v, box);
+      if (Math.hypot(q[0] - v[0], q[1] - v[1]) > 1e-9) { w.setDraft(q); return; }
+      st.c = v.slice();
+      seen.add(rs.val().kind);
+      S.counter.setContent(count());
+      if (!told && seen.size >= 3) {
+        told = true;
+        say(ctx, 'It never breaks: acute, right or obtuse, $\\measuredangle CBD$ stays greater than both $\\measuredangle A$ and $\\measuredangle C$, as the proof said it must.', 'It never breaks, whatever the kind.');
+      }
+      ctx.scene.requestRender();
+      ctx.poke();
+    });
+    if (ctx.rebuilding) { w.lock(); return; }
+    await ctx.explore({ done: () => seen.size >= 3, progress: () => seen.size });
+    w.lock();
+    // one press does it all: leaving the explore moves straight on to the next beat
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  });
+
+  // ================================================================== triangle JUD
+  const JU = X.JUD;
+  const judSpec = (ctx, ins) => ({ x0: -5.0, x1: 6.4, y0: -0.6, y1: 4.7, topPx: 20, botPx: 26, ins, maxS: 80 });
+  const JUD_LINES = () => [[{ tex: `${gd(mA('U'))} < ${pk('104^{\\circ}')}`, key: 'u' }]];
+  // a line of the worked equation as it reads before a substitution, in the size of the line it becomes and starting at its
+  // left edge, so the symbols both lines share stay put
+  const lineBefore = (to, tex) => new Label(tex, { space: 'hud', at: [to.at[0] - to.rowW / 2, to.at[1]], align: 'left', size: to.size, color: K.text, z: 30 });
+
+  // ================================================================== 37. jud
+  beat('jud', {
+    learn: 'Triangle JUD, with UD extended to E. The exterior angle $\\angle JDE$ measures $104^\\circ$; $\\angle JDU$, beside it, measures $76^\\circ$.',
+    teach: '$\\measuredangle JDE = 104^\\circ$, $\\measuredangle JDU = 76^\\circ$.',
+    ask: 'Which angle is exterior, and which interior angle forms a linear pair with it?',
+    answer: '∠JDE is exterior, 104°; ∠JDU forms the linear pair with it, 76° (104 + 76 = 180).',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const plan = rowsPlan(ctx, JUD_LINES());
+    S.judIns = { top: plan.height };
+    // the line ∡U < 104° is made now and written in the your-turn
+    S.judRows = rowsMake(ctx, plan);
+    camNow(ctx, judSpec(ctx, S.judIns));
+    const st = (S.judSt = { t: X.DJ });
+    const Jf = () => X.judAt(st.t).J;
+    const n = ctx.narrow;
+    const t = (S.jt = CH5.tri(ctx.scene, [{ id: 'J', p: Jf }, { id: 'U', p: JU.U }, { id: 'D', p: JU.D }], { size: n ? 16 : 19, nameGap: 12 }));
+    S.jj = {};
+    S.jj.DE = t.extend('D', 'U', 3.5, { name: 'E', dash: null, nameDeg: -90 });
+    const lsz = n ? 13 : 16, rr = n ? 20 : 34, lg = n ? 3 : 6;
+    S.jj.jde = t.markAt('D', 'E', 'J', { color: K.pink, rpx: rr, fill: 0.14, label: '104^{\\circ}', size: lsz, labelGap: lg });
+    S.jj.jdu = t.markAt('D', 'J', 'U', { color: K.peri, rpx: rr, fill: 0.14, label: n ? '' : '76^{\\circ}', size: lsz, labelGap: lg });
+    // a phone has no room for 76° on the arc's bisector, next to side DJ: it sits inside the triangle, above the arc and
+    // off the baseline, so it stays clear of the "?" that later marks ∠U. Teaching mode enlarges text but not the figure, so
+    // both its gap and its size are in plain px (size divided by uiScale), or the label would reach side UJ.
+    const JHD = 150, JGAP = 56;
+    S.jj.jduLab = n ? new Label('76^{\\circ}', { at: JU.D, dx: Math.cos(JHD * Math.PI / 180) * JGAP, dy: -Math.sin(JHD * Math.PI / 180) * JGAP, size: lsz / ctx.uiScale, color: K.peri, z: 26 }) : null;
+    await ctx.play(t.show());
+    await ctx.play(S.jj.DE.show());
+    await ctx.play(S.jj.jde.show());
+    await ctx.play(S.jj.jdu.show());
+    if (S.jj.jduLab) await ctx.play(Write(S.jj.jduLab, { runTime: 0.6 }));
+  });
+
+  // ================================================================== 39. your-turn
+  const YT_ITEMS = [
+    { id: 'less', text: '\\measuredangle U < 104^{\\circ}', tex: true },
+    { id: 'eq76', text: '\\measuredangle U = 76^{\\circ}', tex: true },
+    { id: 'more', text: '\\measuredangle U > 104^{\\circ}', tex: true },
+  ];
+  beat('your-turn', {
+    learn: 'Your turn: what can you say about $\\angle U$? Tap $\\measuredangle U < 104^\\circ$, $\\measuredangle U = 76^\\circ$ or $\\measuredangle U > 104^\\circ$ below.',
+    teach: 'Tap the true statement about $\\angle U$.',
+    ask: 'What can you conclude about ∡U?',
+    answer: '∡U < 104°, by the Exterior Angle Theorem; its exact size is not determined.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, YT_ITEMS, { markWrong: true }));
+    S.jj.u = S.jt.mark('U', { color: K.gold, rpx: ctx.narrow ? 28 : 40, fill: 0.16, label: '?', size: ctx.narrow ? 15 : 17, labelGap: 6 });
+    await ctx.play(S.jj.u.show());
+    await ctx.play(AnimGroup([S.jj.u.flash(), cam(ctx, judSpec(ctx, merge(S.judIns, { bottom: w.inset().bottom })), { runTime: 0.8 })]));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'less' });
+    const SAY = {
+      less: 'Right. For $\\angle JDE$ the angle $\\angle U$ is a remote interior angle, so the theorem gives $\\measuredangle U < 104^\\circ$ and no more.',
+      eq76: '76° belongs to $\\angle JDU$, the angle right beside $\\angle JDE$ at D. $\\angle U$ is at a far corner: the theorem only says $\\measuredangle U < 104^\\circ$.',
+      more: 'The other way around: the exterior angle is the greater one. $\\angle U$ is remote from $\\angle JDE$, so $\\measuredangle U < 104^\\circ$.',
+    };
+    ctx.say(SAY[g], '$\\measuredangle U < 104^\\circ$.');
+    await ctx.play(w.reveal('less'));
+    S.jj.u.set({ label: '' });
+    // the theorem gives ∡U < ∡JDE; the 104° flies up from the arc into the place of ∡JDE
+    const u = S.judRows.by('u')[0], thm = lineBefore(u, `${gd(mA('U'))} < ${pk(mA('JDE'))}`);
+    await ctx.play(Write(thm, { runTime: 0.8 }));
+    await ctx.play(TransformMatchingTex(thm, u, { runTime: 1.3, extra: [S.jj.jde.parts.label], key: [['\\measuredangle JDE', null], [null, '104^{\\circ}']] }));
+  });
+
+  // ================================================================== 40. your-turn-why
+  beat('your-turn-why', {
+    learn: 'Why only a limit? Watch J slide along its line: $\\measuredangle JDE$ stays $104^\\circ$, but $\\measuredangle U$ takes many sizes, every one under $104^\\circ$.',
+    teach: '$\\measuredangle U$ changes, but stays under $104^\\circ$.',
+    ask: 'Why can’t we find ∡U exactly from this figure?',
+    answer: 'Moving J along line DJ keeps ∡JDE = 104° but changes ∡U; the theorem only says ∡U < 104°, a bound, not a size.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.opts.hide());
+    S.opts = null;
+    const st = S.judSt;
+    // live readouts above the line ∡U < 104°: the figure makes room for a second row of text
+    S.jj.u.set({ label: '' });
+    S.jj.jde.set({ label: '' }); S.jj.jdu.set({ label: '' });
+    if (S.jj.jduLab) S.jj.jduLab.setContent('');
+    S.jRead = readouts(ctx, [{ name: 'U', color: K.gold, val: () => X.judAt(st.t).U }, { name: 'JDE', color: K.pink, val: () => X.judAt(st.t).JDE }]);
+    // "∡U < 104°" moves down a row to sit just under the readouts
+    const uRow = S.judRows.by('u'), uY = ctx.insets.top + 4 + 1.5 * lineH(ctx);
+    const drop = uRow.map((m) => { let y0 = m.at[1]; return new Anim({ runTime: 0.6 }, { begin: () => { y0 = m.at[1]; }, update: (a) => { m.at[1] = lerp(y0, uY, a); }, finish: () => { m.at[1] = uY; } }); });
+    S.judIns = { top: 2 * lineH(ctx) + 8 };
+    await ctx.play(AnimGroup([cam(ctx, judSpec(ctx, S.judIns), { runTime: 0.6 }), LaggedStart(S.jRead.map((m) => Write(m, { runTime: 0.7 })), { lagRatio: 0.4 }), ...drop]));
+    const slide = (to, runTime) => { let from = st.t; return new Anim({ runTime }, { begin: () => { from = st.t; }, update: (a) => { st.t = lerp(from, to, a); }, finish: () => { st.t = to; } }); };
+    const ins = S.judIns;
+    await ctx.play(slide(X.SLIDE[0], 2));
+    await ctx.wait(0.3);
+    const far = X.judAt(X.SLIDE[1]).J;
+    const big = { x0: Math.min(-5.0, far[0] - 1), x1: 6.4, y0: -0.6, y1: far[1] + 0.6, topPx: 20, botPx: 26, ins, maxS: 80 };
+    await ctx.play(AnimGroup([slide(X.SLIDE[1], 3.2), cam(ctx, big, { runTime: 3.2 })]));
+    await ctx.wait(0.4);
+    await ctx.play(AnimGroup([slide(X.DJ, 2.4), cam(ctx, judSpec(ctx, ins), { runTime: 2.4 })]));
+  });
+
+  // ================================================================== 41. resolve: the held guess
+  const RESOLVE = {
+    yes: 'You said $\\angle 2$ stays bigger, and it must: $\\angle 2$ is an exterior angle of $\\triangle ABC$, $\\angle 1$ a remote interior one. The theorem settles it.',
+    catch: '$\\angle 1$ never catches up: $\\angle 2$ is an exterior angle of $\\triangle ABC$ and $\\angle 1$ a remote interior one, so the theorem keeps it larger.',
+    equal: 'They never become equal: $\\angle 2$ is an exterior angle of $\\triangle ABC$ and $\\angle 1$ a remote interior one, so the theorem keeps it larger.',
+  };
+  beat('resolve', {
+    learn: RESOLVE.yes,
+    teach: 'Back to the watchers: $\\measuredangle 2 > \\measuredangle 1$, always.',
+    ask: 'Does ∡2 > ∡1 stay true until the object is out of sight? Why?',
+    answer: 'Yes. Wherever the object is, ∠2 is an exterior angle of triangle ABC and ∠1 a remote interior angle, so the theorem gives ∡2 > ∡1.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    const pick = S.always || 'yes';
+    ctx.say(RESOLVE[pick] || RESOLVE.yes, 'Back to the watchers: $\\measuredangle 2 > \\measuredangle 1$, always.');
+    const sky = await skyAgain(ctx, 1);
+    sky.wash = new PathMob([SK.A, SK.B, sky.Cf()], { closed: true, stroke: 'none', width: 0, z: 2, style: { fill: K.text, fillOpacity: 0.07 } });
+    sky.wash.addUpdater((m) => { m.pts = [SK.A, SK.B, sky.Cf()]; });
+    await ctx.play(FadeIn(sky.wash, { runTime: 0.6 }));
+    const w = (S.opts = options(ctx, ALWAYS_ITEMS));
+    await ctx.play(cam(ctx, skySpec(ctx, { bottom: w.inset().bottom }), { runTime: 0.8 }));
+    w.setDraft(pick);
+    w.lock();
+    await ctx.play(w.show());
+    await ctx.play(w.reveal('yes'));
+    await ctx.play(AnimGroup([sky.a2.flash(), sky.a1.flash()]));
+    // the object flies on and out of sight; the measures keep ∡2 ahead
+    await ctx.play(glide(sky.st, -24, 5));
+  });
+
+  // ================================================================== 42. takeaway
+  const KEEP = [
+    DEF,
+    'A triangle has six exterior angles: two at each corner, equal because they are vertical angles.',
+    'For an exterior angle, the triangle’s angles at the other two corners are its remote interior angles.',
+    THM,
+    'It says “greater,” not how much greater: it sets a limit (a bound), not a measure.',
+  ];
+  beat('takeaway', {
+    learn: 'Keep this: an exterior angle always beats its triangle’s two far angles. It sets a limit (a bound), not an exact size.',
+    teach: 'What to keep from this lesson.',
+    ask: 'State what this lesson proved, and what the theorem does not tell you.',
+    answer: 'Each exterior angle of a triangle is larger than both of its remote interior angles. It does not give the remote angles’ exact sizes, only a bound.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.8);
+    ctx.say();
+    const i = ctx.insets, n = ctx.narrow, ui = ctx.uiScale;
+    const avail = ctx.size.w - i.left - i.right, width = n ? avail - 16 * ui : Math.min(avail - 80 * ui, 720 * ui);
+    const left = n ? i.left + 8 * ui : i.left + (avail - width) / 2;
+    const numW = (n ? 24 : 34) * ui;
+    const availH = ctx.size.h - i.top - i.bottom - 16 * ui;
+    let size = n ? 15 : 18, hs, gap, total;
+    for (;;) {
+      hs = KEEP.map((s) => W.measure(s, { size: size * ui, width: width - numW }).h || size * ui * 1.25);
+      gap = (n ? 10 : 12) * ui;
+      total = hs.reduce((a, b) => a + b, 0) + gap * (KEEP.length - 1);
+      if (total <= availH || size <= 12) break;
+      size -= 0.5;
+    }
+    let y = Math.max(i.top + 8 * ui, (i.top + ctx.size.h - i.bottom) / 2 - total / 2);
+    const rows = KEEP.map((s, k) => {
+      const r = [
+        T(`${k + 1}`, [left, y], { align: 'left', valign: 'top', size: size + 1, color: K.muted }),
+        Text(s, { space: 'hud', at: [left + numW, y], align: 'left', valign: 'top', width: width - numW, size, color: K.text, z: 30 }),
+      ];
+      y += hs[k] + gap;
+      return r;
+    });
+    S.keep = rows.flat();
+    await ctx.play(LaggedStart(rows.map((r) => AnimGroup([FadeIn(r[0], { runTime: 0.4 }), Write(r[1], { runTime: 0.9 })])), { lagRatio: 0.55 }));
+  });
+
+  // ================================================================== 43. teaser
+  beat('teaser', {
+    learn: 'Next: a portrait that looks stretched until seen from near its edge. And where is a triangle’s biggest angle?',
+    teach: 'Next: a triangle’s sides and angles.',
+    ask: 'How might the place you view a picture from change the angles you see?',
+    answer: 'Open; the next lesson shows that in a triangle the longer side is opposite the larger angle.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const SX = 4.2;
+    camNow(ctx, { x0: -3.3, x1: 3.3, y0: -1.5, y1: 1.5, topPx: 10, botPx: 10, maxS: 120 });
+    const st = { t: 0 };
+    const parts = FIG.portraitParts().map((pa) => {
+      const m = new PathMob(pa.pts.map((p) => FIG.portraitView(p, 0, SX)), { closed: !!pa.closed, stroke: pa.frame ? K.muted : K.text, width: pa.frame ? 2.5 : 2, z: 10, join: 'round' });
+      m.addUpdater(() => { m.pts = pa.pts.map((p) => FIG.portraitView(p, st.t, SX)); });
+      return m;
+    });
+    // a wider stage shows the portrait stretched to its full width; a phone shows it a little smaller
+    const k = ctx.narrow ? 0.62 : 1;
+    if (k !== 1) camNow(ctx, { x0: -3.3 / k, x1: 3.3 / k, y0: -1.5, y1: 1.5, topPx: 10, botPx: 10, maxS: 120 });
+    await ctx.play(LaggedStart(parts.map((m) => Create(m, { runTime: 0.9 })), { lagRatio: 0.15 }));
+    await ctx.wait(0.6);
+    // as the view moves to near the edge, the camera closes in on the squeezed portrait
+    await ctx.play(AnimGroup([
+      new Anim({ runTime: 3 }, { update: (a) => { st.t = a; }, finish: () => { st.t = 1; } }),
+      cam(ctx, { x0: -1.5, x1: 1.5, y0: -1.45, y1: 1.45, topPx: 10, botPx: 10, maxS: 150 }, { runTime: 3 }),
+    ]));
+  });
+
+  root.LESSON = { title: 'The Exterior Angle Theorem', beats, tint: TINT };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the proof figure as the lesson draws it:
+// triangle ABC with AB extended to D, gold ∡A and teal ∡C (the remote interior angles), pink exterior ∡CBD; then the half
+// turn about M, the midpoint of CB: line A through M on to P, join B to P, and the teal copy ∡CBP sits inside ∡CBD with
+// lavender ∡PBD beside it. "∡CBD", "∡A" and "∡C" fly into the inequality.
+(function () {
+  const GOLD = '#F0AC5F', PINK = '#EE8FC6', TEAL = '#5CD0B3', LAV = '#C08CE8', WHITE = '#FFFFFF';
+  const mA = (s, c) => `<span class="c-${c}">∡${s}</span>`;
+  // the proof figure in pixels: 40 px to a unit, the ground at y = 255
+  const A = [35, 255], B = [275, 255], D = [435, 255], C = [135, 79];
+  const M = [(C[0] + B[0]) / 2, (C[1] + B[1]) / 2], P = [2 * M[0] - A[0], 2 * M[1] - A[1]];
+  const f = (n) => Math.round(n * 10) / 10;
+  const pt = (p) => `${f(p[0])} ${f(p[1])}`;
+  const unit = (v, p) => { const dx = p[0] - v[0], dy = p[1] - v[1], L = Math.hypot(dx, dy); return [dx / L, dy / L]; };
+  const on = (v, u, r) => [v[0] + u[0] * r, v[1] + u[1] * r];
+  // the arc at v from ray v→a to ray v→b, radius r (always under 180°)
+  const arcEnds = (v, a, b, r) => {
+    const u = unit(v, a), w = unit(v, b), sweep = u[0] * w[1] - u[1] * w[0] > 0 ? 1 : 0;
+    return { p: on(v, u, r), q: on(v, w, r), sweep };
+  };
+  const arc = (v, a, b, r) => { const e = arcEnds(v, a, b, r); return `M${pt(e.p)} A${r} ${r} 0 0 ${e.sweep} ${pt(e.q)}`; };
+  const wedge = (v, a, b, r) => { const e = arcEnds(v, a, b, r); return `M${pt(v)} L${pt(e.p)} A${r} ${r} 0 0 ${e.sweep} ${pt(e.q)} Z`; };
+  // tick marks across segment pq at its middle: n of them
+  const ticks = (p, q, n, at = 0.5) => {
+    const u = unit(p, q), nn = [-u[1], u[0]], c = [p[0] + (q[0] - p[0]) * at, p[1] + (q[1] - p[1]) * at];
+    let s = '';
+    for (let i = 0; i < n; i++) {
+      const o = (i - (n - 1) / 2) * 5, m = on(c, u, o);
+      s += `M${pt(on(m, nn, -6))} L${pt(on(m, nn, 6))}`;
+    }
+    return s;
+  };
+  const dot = (p, name) => `<circle data-a="${name}" cx="${f(p[0])}" cy="${f(p[1])}" r="4.5" fill="${WHITE}"/>`;
+  const lbl = (x, y, s, name = 'names') => `<text data-a="${name}" x="${x}" y="${y}" text-anchor="middle" fill="${WHITE}" font-size="16">${s}</text>`;
+  window.LESSON_SUMMARY = {
+    key: `<span data-fly="ext">${mA('CBD', 'pink')}</span> &gt; <span data-fly="a">${mA('A', 'gold')}</span> and ${mA('CBD', 'pink')} &gt; <span data-fly="c">${mA('C', 'teal')}</span>`,
+    keep: [
+      `An <span class="c-pink">exterior angle</span> makes a linear pair with an angle of the triangle, so the two add to 180°. A triangle has six, two at each corner, and the two at one corner are equal: they are vertical angles.`,
+      `The Exterior Angle Theorem: an <span class="c-pink">exterior angle</span> is larger than both of its remote interior angles, the angles at the two far corners (${mA('A', 'gold')} and ${mA('C', 'teal')} for ${mA('CBD', 'pink')}).`,
+      `Why: a half turn about M, the midpoint of CB, copies ${mA('C', 'teal')} to ${mA('CBP', 'teal')} inside ${mA('CBD', 'pink')} (S.A.S.), and a whole is greater than its part. The other half, for ${mA('A', 'gold')}, is proved the same way.`,
+      `It gives a limit, not a size. In triangle JUD, ${mA('JDE', 'pink')}&nbsp;=&nbsp;104°, and all we know is ${mA('U', 'gold')}&nbsp;&lt;&nbsp;104°.`,
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<path data-a="wA" d="${wedge(A, B, C, 30)}" fill="${GOLD}" fill-opacity="0.18" stroke="none"/>
+        <path data-a="wC" d="${wedge(C, A, B, 30)}" fill="${TEAL}" fill-opacity="0.18" stroke="none"/>
+        <path data-a="wB" d="${wedge(B, C, D, 44)}" fill="${PINK}" fill-opacity="0.14" stroke="none"/>
+        <path data-a="tri" pathLength="1" d="M${pt(A)} L${pt(B)} L${pt(C)} Z" stroke="${WHITE}" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+        <path data-a="bd" pathLength="1" d="M${pt(B)} L${pt(D)}" stroke="${WHITE}" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <path data-a="ap" pathLength="1" d="M${pt(A)} L${pt(P)}" stroke="${WHITE}" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+        <path data-a="bp" pathLength="1" d="M${pt(B)} L${pt(P)}" stroke="${WHITE}" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+        <path data-a="ticks" d="${ticks(C, M, 1)}${ticks(M, B, 1)}${ticks(A, M, 2)}${ticks(M, P, 2)}" stroke="${WHITE}" stroke-width="1.6" fill="none"/>
+        <path data-a="aA" pathLength="1" d="${arc(A, B, C, 30)}" stroke="${GOLD}" stroke-width="2.5" fill="none"/>
+        <path data-a="aC" pathLength="1" d="${arc(C, A, B, 30)}" stroke="${TEAL}" stroke-width="2.5" fill="none"/>
+        <path data-a="aB" pathLength="1" d="${arc(B, C, D, 44)}" stroke="${PINK}" stroke-width="2.5" fill="none"/>
+        <g data-a="copy"><path d="${wedge(B, C, P, 30)}" fill="${TEAL}" fill-opacity="0.4" stroke="none"/><path d="${arc(B, C, P, 30)}" stroke="${TEAL}" stroke-width="2.5" fill="none"/></g>
+        <g data-a="rest"><path d="${wedge(B, P, D, 30)}" fill="${LAV}" fill-opacity="0.3" stroke="none"/><path d="${arc(B, P, D, 30)}" stroke="${LAV}" stroke-width="2.5" fill="none"/></g>
+        ${dot(A, 'pts')}${dot(B, 'pts')}${dot(C, 'pts')}${dot(D, 'pts')}${dot(M, 'mPt')}${dot(P, 'pPt')}
+        ${lbl(20, 262, 'A')}${lbl(275, 280, 'B')}${lbl(135, 64, 'C')}${lbl(435, 280, 'D')}${lbl(f(M[0]) + 4, f(M[1]) - 12, 'M', 'mL')}${lbl(f(P[0]) + 12, f(P[1]) - 8, 'P', 'pL')}
+        <text data-a="angA" x="72" y="280" text-anchor="middle" fill="${GOLD}" font-size="16"><tspan data-fly-src="a">∡A</tspan></text>
+        <text data-a="angC" x="106" y="100" text-anchor="end" fill="${TEAL}" font-size="16"><tspan data-fly-src="c">∡C</tspan></text>
+        <text data-a="angB" x="330" y="202" fill="${PINK}" font-size="16"><tspan data-fly-src="ext">∡CBD</tspan></text>
+        <text data-a="cpL" x="222" y="228" text-anchor="end" fill="${TEAL}" font-size="14">copy of ∡C</text>`,
+      steps: [['tri', 'draw', 0, 800], ['bd', 'draw', 550, 450], ['pts', 'pop', 300, 350], ['names', 'fade', 500, 400],
+        ['wA', 'fade', 900, 400], ['aA', 'draw', 900, 400], ['angA', 'fade', 1050, 300],
+        ['wC', 'fade', 1050, 400], ['aC', 'draw', 1050, 400], ['angC', 'fade', 1200, 300],
+        ['wB', 'fade', 1250, 400], ['aB', 'draw', 1250, 450], ['angB', 'fade', 1450, 300],
+        ['mPt', 'pop', 1650, 300], ['mL', 'fade', 1700, 300], ['ap', 'draw', 1750, 550], ['ticks', 'fade', 2050, 300],
+        ['pPt', 'pop', 2250, 300], ['pL', 'fade', 2250, 300], ['bp', 'draw', 2300, 350],
+        ['copy', 'pop', 2550, 350], ['cpL', 'fade', 2600, 300], ['rest', 'fade', 2650, 300]],
+      end: 2950,
+    },
+    parts: [
+      { title: 'Two watchers, one flying object', beat: 'ufo', still: 'sight-angles' },
+      { title: 'Exterior angles, six in all', beat: 'triangle', still: 'all-six' },
+      { title: 'Remote interior angles', beat: 'remote' },
+      { title: 'A copy of ∠C by a half turn', beat: 'proof-figure', still: 'join' },
+      { title: 'Proving ∡CBD > ∡C', beat: 'vertical', still: 'proof-table' },
+      { title: 'The other half: ∡A', beat: 'confess', still: 'other-half' },
+      { title: 'Acute, right or obtuse', beat: 'any-kind', still: 'reshape' },
+      { title: 'Your turn: triangle JUD', beat: 'jud', still: 'your-turn-why' },
+    ],
+    guesses: [
+      { beat: 'always', q: 'Does ∠2 stay bigger than ∠1?', opts: { yes: 'Yes, ∠2 stays bigger', catch: 'No, ∠1 catches up', equal: 'No, they become equal' }, right: 'yes', see: 'resolve' },
+      { beat: 'per-vertex', q: 'Exterior angles at one corner', opts: { n1: '1', n2: '2', n3: '3' }, right: 'n2' },
+      { beat: 'all-six', q: 'Exterior angles of a triangle in all', opts: { n3: '3', n6: '6', n9: '9' }, right: 'n6' },
+      { beat: 'which-move', q: 'Move that carries ∠C to B', opts: { slide: 'Slide it across', fold: 'Fold it over', spin: 'Spin the triangle half a turn' }, right: 'spin' },
+      { beat: 'sas', q: 'Rule for △ACM ≅ △PBM', opts: { sas: 'S.A.S.', asa: 'A.S.A.', sss: 'S.S.S.' }, right: 'sas' },
+      { beat: 'whole-guess', q: 'Why ∡CBD > ∡CBP', opts: { whole: 'Whole greater than its part', trans: 'Transitive', three: 'Three possibilities' }, right: 'whole' },
+      { beat: 'your-turn', q: 'Your turn: what about ∠U?', opts: { less: '∡U &lt; 104°', eq76: '∡U = 76°', more: '∡U &gt; 104°' }, right: 'less', see: 'your-turn-why' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"ufo":"data:image/jpeg;base64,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",
+"triangle":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCADGAeADASIAAhEBAxEB/8QAGwABAAMBAQEBAAAAAAAAAAAAAAECBAUDBgf/xAAYAQEBAQEBAAAAAAAAAAAAAAAAAQIDBP/aAAwDAQACEAMQAAAB/N4mCyosqLKiyo9KQAAAAAAAAAAAAAAAAAAAAAJgAFq2IiYAAAAAAAAAAAAAJj3k6PGazIAAAAAAAAAAAABatiImAAAAAAAAAAAAADrPbXenE0+/mnHEwAAAAAAAAAAAAtWxETAAAAAAAAAAAAAB3kc1rqeGngW1EwAAAAAAAAAAAAtWxETAAAAAAAAAAAAA7HhJ5VDRnbDkAAAAAAAAAAAAAWrYiJgAAAAAAAAAAAavHrHnkABvwDLHV5QAAAAAAAAAAAAtWxETAAAAAAAAAAatbXKdT3SedaqAAAbuN2bW8T135Zc0DIAAAAAAAAAC1bERMAAAAAAAADT49haZ9HRu8evR48rx/DreG+eBvWYG8YPTXrrxvbo7fNbPbyx04cd3HMc50Sc52sRiAAAAAAAAtWxETAAAAAAAAB7eOoePT9s935aJ8msHkTkAA6POL0WnzvTP0vPjzn5hANlFTwAAAAAAAAtWxETAAAAAAAAAmBb3zD18gAAAAaM46Gjj3PfL1eUAAAAAAAAAALVsREwAAAAAAAAAAAAGmDO7mvGePj+p58nDaJ6bzAAAAAAAAAAAAWrYiJgAAAAAAAAAAAA0aKeZ2MPR8/PMO+PQ5mZ6+i4gAAAAAAAAAAALVsRAAAAAAAAAAAAAelg9ekTLmh5VLrzAAAAAAAAAAAAsH//EACoQAAICAQMDAwQCAwAAAAAAAAIDAQQAExRQBRESECAjFSIxMyEwJEBg/9oACAEBAAEFAvT852ztnbO2ds7Z2zv9vFxPbPz/AM7ETPpYKOaS0kOerRdkAAo5hKxUqz3cmuoSK5EnzNr+H9Oq72xY+NkfzT5jxK0t7IUFr7yd8NXmI/wU5WZO1IpMuXrhFdczJFiG6L7SdCzy1VAnjmk5nq+NWlytdE2GvbB+2p9zJjtPJgBNY0hSr3X48mcn22SfeHzUvRa9Q5jtPFprsdm3RGbQTxKtoMzJF76nnFl1JKXbVZZ8lVvF106zmt8/SumDwy3uKKI96wljDOOzfkqYvs8ZiRLiQGTNCtNOlOUumsvPcmZkEGDH0yixtDzaHm0PNoebQ82h5XqmObU8pUjc1tFim7U8tVSbZ2Lc2Lc2LcR0tz326xU7fCJUT3fjAAms7woMQHm5p6jvdSmNb8TE9ps+OreqqWv2V06xuVK54RLdGbLBdZSnTElmEihhw5wAv+iDG1hqYudNraZMM/al0plrSbPCxMiRFJENl4QbTZ/WFhy4U1jrXUunlQutrsTzfl3K7aC0fKrpsIj8fPloEIX8OUkrNzH0VsXbqHl1Kwd8OSISvlC/Scjs+m/tnT+pD4/UepftUxcVR/Tynh5I0coD4uf08iso6eQ2b4+TtHPDxRykMMY1WYqyxTPq9nPq9nG2WNZqsyWGUf7X/8QAIREAAgEDBAMBAAAAAAAAAAAAAAERITFAAiBRYBIwQVD/2gAIAQMBAT8B6Vq4Es1uSadV8WNNbUpIi+NpuSIfGxUEx3xkvpar2JwQP9mWS5rmq7HdZsEe/wD/xAAgEQACAQQBBQAAAAAAAAAAAAABAgAREjFAURAhMGBw/9oACAECAQE/AfolNlqmDnqMwmvrDOF7RWuO67qji7iI6u5t43SAcwADHn//xAA+EAACAAMDBwkFCAEFAAAAAAABAgADERIhMSIyQVBRYXEEEBMjM4GRk9EgMEJSYhRDcqGxweHwQERgY4Ky/9oACAEBAAY/AufGMYxjGMYxjGKWrhqy7/b1wrzN0VjoCoC7dH566ExcRDJaDUwI08zPMtWiOrG3frkTpihmbMU4cTCzbF6ZLsNOyLU20JY2aTshZ4JKHJp8tNGubOhQAPCG5O0wy0Zbz+kHk6talymIWJ42Ub8/51zLeWLT3IwG3RH2eU293HxH0ELPGE4Wjx0xYOfNvI2DXJXDlE0ZX0Ls4nmmoApeX1iV0bf7ugsxqTp1wOUzBVj2SnT9XCCzGpOJ5lmUrQ3jaIeXiBgdo0a3M2b2KY/Udggu3cBgBs9iXN+KV1bcNH762sg2QL2Y4KNsKksWZKZo/c7/AGWkHCcLHfo/OKHHWgRBaZrgI+zSjUfeMPiPoPbXlAwnC0fxadaU/wBRMF/0Ls4n3E2V8UvrV/f+7uezUCKasJW5RixuAjK5QT+FI6merH5WFkx085es+7Q7dpgkmpOn3Cui2rOOykFWnndRK3aI6vlArscWYoy0beNWWa0XFjsEAKLMtc1dnMZkzskx37oIYDpBmU/8w9TitPbCDEx0cvsx+e+JczTL6tuGj9+b7PM/6H5T6QQbiNVBRS/aaRyhS8q3cO0GGMJly8vDrB/RDy0mSxYxNqsCWjShLS5R0q+MKweTca9qsTLLyQLRpWaojPkecvrGfI85fWM+R5y+sZ8jzl9Yz5HnL6xnyPOX1iYbUrM0TVjPk+asNItyqTVp2gPCGlmZIqpp2qx2kjzl9YZ0eRRr+2XHTpjPkecnrGfI85PWM+R5yesLLEyQLX/Kph5DkEppGpVlIKsxoOYIgtM1wEBJVoGmWa4nmWuaL24Q7/Ma+2ZZ+9Wx6RfFRcYDhi9sWmrt0xMKJZsOF06Rv9lsuxZUt4QCTaDi0Dt1KzUyqXboeYq2Q5rSCtSnKvlJpk0ijIy8RFbNF+ZrhBkyTWue+3dw9zewSfvwf+YykYd0OoXJl9ZWnj/d0ZTE8T7LEKDaUrfArgosgDQNTAjEQWY1JvJiiznA/FGW7NxPu6JNdeBiUJjGaLQuc3R0BYNW8cINsC42TeDQ67qxJhnAapat+ga2FrIQi1bOFINitnRXW4ZrV+yPjgXVBBzoZOgbJNM0QsgS3ss2FBSDdQADNj44LLau261l98KtVtVupsiX3/qIfpM220S7JqLSxM7v1MOrqK303xM7taplAY4xnp4xLvBxw4iJh6eTnHTEs9PJzhpiZeBhjxMZ6eMPlA4Ya1oGI747RvGLWddTKj+W9Y/lvWLWbdTJjtG8YoWJ7/8AL//EACoQAQABAwMCBgIDAQEAAAAAAAERACExQEFRYaEQIHGBkbHh8DBQ0fHB/9oACAEBAAE/IfC10w1Dj3qHHvUOPeoce9Q496hx71Dj3pkHuApdjH9WilQ0qpWXyH94a1WEsm3gcxDGIOXW6Z1prYxeoSJhH2qwpXCGR+PCMGKEguvLghPXWGt9Lgqd7oU4yktBdLYdJPYrJo5RsWLy1GSoFvHbGNYa3AdngUTgFDk/00Zbw2ve7berjwC9bPpaw1sgvMrYvc+qgiQeEdjsct+KiOj0IbH5v709uY4jj5b+2sNaURYG7J+jg9fCEtLeeEfaGj03SpldYaw6mAsjd0d30afA6Uyvhg47QJ7k1BDKnmLr4TWGruHNvZ2Os9i9QsG1gLA6Hkg66fcf09jWGqgkFtAyqlmsXz16j8beWDGM9tm+z5pnCAwjtqzUvNRA3aiBJnZex2OW/HmlGRh5oCkWZtgfm/vqzUk7H1tvoZ4PX+AfgRwfiHxRQY4n1ipCy1rac0sCDJPyqLdP1z5Up+cNXpNu9LaMkPs2uDu+jThlSpuv8Fqg5LbYRepNQTcyMxe6Tasf3Bve5SNCZgm1LKrvpzSQShDxTLXBSDj8uvhcqbXL2PV7FITBSxFj6Rj80HZDi038+VViimxh6+VHmL7D+nseCClmz/tKjDkQnGnNGqAbLQ+WkCEOZyQzfBivxEbTe/dThcTA+MZznFTYvRM8q+Wp4gv1NCVghQJ4Xz9u3bt27IS6IJETBzav1L/2lhJVCxLqBnJSGiFa7LNcFCeagVnA7k+QIECM8FE/UGWnG9DhbTojR2ZTExekVCQlPNRA3alY7ZOlbY7+ACtuXAu0rNl/m+dDgCSeX/QUigISycUhIhhNqKfBbg2vm/vUjflsJb7mTby9YExPKvS8k0x9jojRmBNwe12aVexfmFzUbzPCrA5WcVLmcIVfkWbH7tdMhkel+p/gw0eOIM46k7faoR67TKgxS6AH4aEBH8j5Z2GJPDnFWVgcJwaI0jhwkjScHyMrXTSwopOWTmf44EHhQpyQKbK+KgZjOO5tPFW9JYIhsw6c/pJHyhmWgAXCyGVi2c505r4NXXgc/wAVHv8A6saw1dyU3ZX62rB+kGYZCe9JZFJcLUOk3PNprB+kGJZSe1frarkpmzVGr76k7Q52ZsvPF4z4A+8563jvFbxzTbMkluvgC/krkkpLbbZrvtUNXf8AKyeCRDAoIhktC+fSphkNA+fSohgeAJf8rJqjVxB3BCv+7q6M5QS2rqFTqFS6M4QSWr/u6iDuGWqK/9oADAMBAAIAAwAAABAAAAAAAAAAAAAAAAAAAAAAAAAAABABQAAAAAAAAAAAAACiQAAAAAAAAAAAABQAAAAAAAAAAAAAAWUAAAAAAAAAAAABQAAAAAAAAAAAAAAIQAAAAAAAAAAAABQAAAAAAAAAAAABBwwAAAAAAAAAAAABQAAAAAAAAAAAATzzyAAAAAAAAAAAABQAAAAAAAAAAIsTzzyRIgAAAAAAAAABQAAAAAAAABNTrjDDYSm4wAAAAAAAABQAAAAAAAABBBKEAAJ7IAAAAAAAAAABQAAAAAAAABBEEAAAAHEgAAAAAAAAABQAAAAAAAAAAAAAQLEAAAAAAAAAAAABQAAAAAAAAAAAAAA46gAAAAAAAAAAABQAAAAAAAAAAAAACF0AAAAAAAAAAAABz//EACERAQACAgICAgMAAAAAAAAAAAEAESExQEEQYSBgMFHw/9oACAEDAQE/EPpQor1BRHnap7fVRC5tPimBL5acYDlG2WL96ljLrznqWUAgpBxlqA/hmLbb5sDHsagp44pqLe/iKZIq5eXYoGoDQb5pWj1ClnvmpW4Eb/P/AP/EACIRAQACAAQHAQAAAAAAAAAAAAEAESExQEEQIDBRYHHBUP/aAAgBAgEBPxDwp7QNaty8PFaYlctquVWemJc2G2Uxe3EiBym8lx0wTLHkMOD+ygK1excNBsTaqw1rkqv6jkrr61uSx9gzJYegOv8A/8QAKhABAAEDAwMDBAMBAQAAAAAAAREAITFAQVEQYXGBkdEgofDxMFDB4bH/2gAIAQEAAT8QamGTNMypWZLfav0vwr9L8K/S/Cv0vwr9L8K/S/Cv0vwpA1ZANliXHYo0AgYnfv8A1YdhYRhpy5MqyvUz0P8AdGeh1jBQJAWAJXwBPQ6sszgKEWQSOy7JrDPQ6xhJqJMAgbikThqLz6XdgDiUMbY6X8VBkoVENoF1bA6sz0OslntFkBhDZMm4iti6PK0KSSxQgkiICnSjSeSlAIcjgFvhmbGkUgwAhBUEje86sz0OsAts+4/9JV9aeGLtpC4wwVlJ5mpKSl8lgCkzmAMFRv2VdiZ+w1ZnodYNdAZJJYcEXxKqBxaNsZeb3HYiAgAwr7K+BqCKXzM5LwtZwHfVmeh1lnjEQxmXahewZUUNyza6FDZd7JcxSZPSocrqzPQ6tn+JOCoR3XBsxihwMmZUyq7q9HzbtpBX5R60PhPUj1LPXVmeh1Rk/S7KXd2GXYVgEG3QKgEF2CweuV+j3sHqn22rYz0OpOor/jEDjKoF0psWXOp9UoLwALD6WZ1pK0wrwB4VLvaAhRZHVGeh1Bi6iyswBUG0WpMRN2k7jsfSAIBkGR2aE/DQsD9lfA6oz0OozjBPZcOGdyxlR9c/XTuQA355dWdFBTuoABdu+wu1M8palSMcOmM9DpBMDX+Qt+xL2obkmYfdPahI2AhPCS30VbGb01IWb+B4cUPn1OlMqu6t/wCBXojgjuqwIL80ksJaTeFBKhtJem8V4T4icnlKVQATqtyZETcpoxKlgjTGeh0eK/gmFPkiwbqVJyrSxy8vKrr26BS6LkLuvsXdheJav2NIp84M7iUBcsbJRGMYz9cFsELg5XsEr4qYJ1mHc5V2NixUS374VLuiAbn3NcE8lkwSJinSrOyhhNMZ6HRKO+CL8oB5Wt2Ckk7DRxYSzbNDi5X6Y3Ze2a8cDC2DYWWZWmbVcguJJ7m5LwQFig8jkZRGpSJeCBBCj2T6/Xr169epu6eXJFS1CksEob9IZXaNaGrkgYMLS4Bq5RjBHhBqEkCYcTQmosyGI/QqFChAOPCTfLwYBotr2FmAib4S2zoTPQ6IMRCxJd3FOXIhEhGjF1BlTAUmq0mieYCjbHueAg4KbKXxb9fQjylElIRxIx9/rMMmSAifsnrThXKCFGRpKYyuFciVvhTqVmQJkIjYb0q+zkAyMjcI2Azk+mI3r7qBII3gtR3jTzfUmbiAR3N86Ez0OibBfOSolCXsIYiZpQiRGYmCBaVi1qGyRsnctkV6RCwKsRiX8IU4GbeDyxHtLSJyi6ssgtwN73QLAB/AKCMJcSh5QFDj7HNNspGpJlxJD4cPpQ1YoPS2FiSQfCgQ6kIDxL9MHriQjiEi8U+k0aDSgy5VVVVXQmeh0bpTjZEZGkW1RlTKrurQAGIDR6TRTBRVPd/jiDvwwMU8/e0KRSthnO1JiQhsIBOJWvtvV3OacyASGznh40xnof6Nk1kksDu9qMCXswAwJTmvBpjPQ62KR4xvm+mZdt02oFpBjhPYsWnVmeh1S+MkIACOfNeHuqsyPCkBQIn40lbuI1QnPajQe5QGBCe9LMnwpRUGY+deHuqvhJSQRnjxqTPQ6r8zyUpUAQUiuAKBYmZtAX+wqQMRCBYGUbm2TtNSsqIpQoRAISBAGJivsKgIKAIUJlwMQiF0hmvxPLqTPQ6qVgYwgtztUv8Ao+Ke+lZUnslECzo0l2edMC7o1g2OdPbSsqD2Wpf9HxUrgxhFLvbUmeh1V5PzKE+Br8g/2khLwUyiYuJgw9fv0IycFMJibq5ctfkH+1eT8yhPhdSZ6P/Z",
+"remote":"data:image/jpeg;base64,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",
+"proof-figure":"data:image/jpeg;base64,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",
+"vertical":"data:image/jpeg;base64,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",
+"confess":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCADGAeADASIAAhEBAxEB/8QAGwABAAMBAQEBAAAAAAAAAAAAAAIEBQEDBgf/xAAXAQEBAQEAAAAAAAAAAAAAAAAAAgED/9oADAMBAAIQAxAAAAH8353hJESREkRJEekOAAAAAAAAAAAAAAAAAAAAADvAASjI5zvAAAAAAAAAAAAAAAAABaqjSsYpWtVpmWrGakFYAAAAAAlGRzneAAAADvPc7Xs1gAAAAAAAXSk0c4AAWa3qe3aos+lKR6+lSR788YFrx5A4AAAABKMjnO8AAAABfOUd3PTSCgAAAACzcPL0t4AAAAAAAAAAAAAAAlGRzneAAAAD6ClWT6ambTRLx+gwnWAAAC3rmJerUy3CvqlekAAAAAAAAAAAAAACUZHOd4AAAJw1SGaADXyLxR9tWyfNvTRM/Q8aBepxAF3yu5QAAAAAAAAAAAAAAAlGRzneAAAFj1sZQAA+k+c+lKt7Imbvx313x4AA0s/RM+AAAAAAAAAAAAAAAAJRkc53gAAu0tUo+ADfMDT7mGlmABtYvdwwkr7c5owPfKvUWAAAAAAAAAAAAAAAAJRkc53gAJGrl7ntFfNaXpmXOlTrAAABZrD6etnae5G/Ulu5efv5GXXGQAAAAAAAAAAAAAAAlGRzneA9jx+oy8zH10PlU1dUlzdUhdUhdUhdUhdUhd1vnB9lQ+c+k3fSphG3VJk3VIXVIXZ0LRSAAAAAAAAAAAAlGRzneAAAAAAAAAAAAAAAEtrDAAAAAAAAAAAACUZHOd4AAAAAAAAAAAAAAAAAAAAAAAAAAAAJRkc4AAAAAAAAAAAAAAAAAAAAAAAAAAAACQf/xAAqEAABBAEDAwQCAgMAAAAAAAADAAECBBIRExQFIFAQIiRAMDE0YBUygP/aAAgBAQABBQL0/a0Wi0Wi0Wi0Wvt8Wz6L9/2YY/ZLSDGjHbsYaYQ2Rj9kBxat/V2bVyAINvsRDlF67snruymLCMgNo4XYnGlrx3UAPOWw+hIbcvrgK4LBJQ+jTi07ttxZd25LDKSydPJ3bcmspa7k1uTWrppyZO+r/YJUKOv+enTJbN1GsOpc8TUDEhWsy37NfYn+QNcp3+NXTWCNX8UYcqtZBjlXMKQC/hEAh5Y1q6NZIZgBc5rRmKXxNRmG0bJoS51hTJMkqov8iGbaT7qwHsHsVK9JFtELH0/jUvEwhIk7c4s/YT5oVskz9BimaeyCui2yEhKUpv6VQsUpzOc3iQfGrdtNiPa6hUYUg3AweMJEnxwgRLc5Q7T/ABq/iQBc5rRmKXt6ZFtsJpOa30iPT50TNJSbSXbUi0VKTzn4n+LS7WZ3erpQhO7Jo1rDSiMfBF2xi85W5NDxVULFKcznN2cTaZ7m23qOb3a3bX+ODxVj49f1J0vjw5bBTvq/Yz6Psv1AcYvKXBKy4U3UahnsWixIXxNALylKTzmo05Y8qAESwUse8VgoZaPMeyCK260l76dIwI4eIjF5yM7CRKnJDyRV1OciT/FWsbEyDwcA2ISViTnfEBji2T+H6XSLMWxMCFXtkPwLa4FtcC2uBbXAtrgW1wLa4FtcC2uBbXAtrgW1wLaqV7WhKlgIeJYUqliVS1TtTXAtrgW1wLa4FtcC2uBbXAtq1Qs0o/dCNzGvjgxNXWTrJ1k6ydZOsnWTrJ1k6ydZOsnWTrJ1k6ydZOrRYyrZOsnWTrJ1k6ydZOsnWsnewawRvNR/2t2Bkb/gr//EACARAAEDAwUBAAAAAAAAAAAAAAEAAhESQEEgITBQYFH/2gAIAQMBAT8B7GpEyp60G9M4UO88ASoIto21uJKZP1OGbUO4JVXrP//EAB4RAAIBAwUAAAAAAAAAAAAAAAERAAISMCFAUGBw/9oACAECAQE/AeTXoF2uAQhbU0vA4S+2f//EAD8QAAEDAQQECQoFBAMAAAAAAAEAAgMREiExQQQiUZITIDI0UFJhcYEQIzNAQlORwdHhFDBiobEkYGNyVIDw/9oACAEBAAY/AvLisVisVisViqWrh0Zd/c5fcdgTbAaW2c8yiwWK6rRh4lSCjcdSiq7UdlnaRfcdgUtqlstqPj/bFBeVVzbq0xz9ZBrtR1hdX9kdYXIbbVCnAG8OPirFoVQvzosRtTmhwuVa4KzW/wBYZKBUsdaWpavNb/UYWltoF4BCDWNo5tbV1OOG4AI3m9YlUJK5R+KrU1XKPxXKPxWKx8FU+ssmNLLviNlfUGtaKMJoX5BGKKYTNAxHRVqT0UYtP+ie94tNkuezIjYhZNqN97HbfzTYbcMTkPFf8mT4MH1R0iR151IWi4N2kDotkFkiuu89uzw8jmT6kDrw53su2hGN4oR+VSNhd8lrn8RJ1W8geOaDXGjBgxtwCbGLq57O1al0bBZYOzop2lPF0XJG12X1RLZHX49q5Y3QrT3Fx7VwLjZdFyZDs6v0RArSufHbGK0OJArTtQdJalOFgG4OGNSrFzI+o24eX/LpH7M+/RQY0Vc40ATdHjNWRXV6xzPFM49Oz0g6w6318gbwbrTrwKY+WxG0uccgvPv4R/u4z/JXBtpHF1GXD7qriSe3y1fdEwWnnsTpHZ5bOinaR7b9SP5njNMRskX2jgBnVcLEPNO9nNh2FQ2nGsYpWmVMPj/KssaXE5Bf1L6u93Gb/E5Lg4wIYuqzPv28Zuje27Xk+Q6KbGLq4nYNq1Lo2CywdnGc4itXAHuALvkEbTTLw3Lb1kDpE1Wu5LWDWP0To2RtiZVoNMSCbJqfFEbOM7SZBVkWA6zsgi5xq43k9Ff5dI/Zn341AKlH8UbJqHCMXu+1xKLNHbwDOzlHvK/Dzu827Bx9g7U50lLTSHG/dHib+4cYNaKk3AJujMNWxYnrOzPRVZPRMFp/cnSOzy2cW1pT+B/Ti8+H1VnRWcCOti8+PEboxd5yP0Xb+njO0o8o6kXfmfDotuje2deX5DiB88wY3A3VPgqaKzg/1m9/2VTxahHSG0a9npicP9lRoJOwLXsR/wC7gFqyRP7nhNhcwsc7b/KpH6KMWWd3RTp7FsQ3hvWdkEXONXG8nyB87hBGcLWJ7gqaLHZPvH3u+yo95Pz/APV/IaWONxrTJB2htEcbuXfe07CVrSOef0Cixlb8Cq14VsnwDfuuGhrYzBxb0SGtFSbgE2CM3RZjN2ZQ0mQiDrucOV2hf0set72S8+AyRc9xc45n8vWFqN1zm7UKG0x17XbQta5jb3HsRkwrdZypsQeBWGQXjszCdHjTPoiTSmjDVadh2rzGhzPd7ySP+AncLFMeEaWkuaVzWbcK5rNuFc1m3CuazbhXNZtwrms24VzWbcK5rNuFc1m3CuazbhXNZtwrms24VzWbcK4CXRpgw8l1g6hQhEElp2s+jfgF6CXdKLeAkqHAjVKhcNHlJsUOoVzWbcK5rNuFc1m3CuazbhXNZtwrms24VzWbcKjM8djhMPXmsGaZJEAI5W1AGXkxKxKxKxKxKxKxKxKxKxKxKxKxKxKxKxKxKf51pNI6a1b6X9yxKxKxKxKxKxKxKxKxKY2d73WBRtrLpsX0WkUfwnCS22/pF/8A0L//xAAqEAEAAQIEBAYDAQEAAAAAAAABEQAhMUFRYXGBwfAgMFCRofEQQNGx4f/aAAgBAQABPyH8WumGoafmoafmoafmoafmoafmoafmoafmmQeYClyMPS0UqGlVKy+A9cPRkbgMRpSbTKBnL+y/FACxTmtYTfXWmFSRIyYMW2tbSM3wZcaRuQxH5qaETNkQw3x/QPXDzEIFLAZ1Z+EqBjRbP9ljTfBwx/2kBJxOKry/7pj3iiGuM3t/aFaWC5AmhOdDfCKIiBOINsf5UhIxEtiJqZh+dXscK9nUH/aWUEY7eYeYI4IDnDTRLfAdt+P6InlgzFvV6vBEDe1vHarIW2fcUtc2a+NQznEN6CJBktYmfjS0smc0BgdOR0iVFLvWekzTZp3xHzDzRbWSOLkZSXP0FeAuMV7tQ7wNqzpb948xlJgLM6lg504vpBoGkWjSCplDtq33ME826nde3FViox7GRPVfA41i9IjYZYgY4u3755iiTFRZyy2fK1JrXBGC0NTRDLhUtp8nc28pq4Lug1XA5189mOJi5PehwYWckU3JmLAYq2C9RcspMj1cXd/fPLMQxSYPg5YuG9HtLm6Zb1oA6hv+VuI1TTwKAaw4tX+jgDRBBCH28Y8TModW1SUXtwQ5swGDjR6wXDh5Z8W/55YfN1Hsb+gHlIaIBmtEglwYdsGweAUZGKIFsSXsd/8ArX8ZLS4yNSkhh/BXA4MtYyG2B8PtNQg01Jxz5qsgoJU4EH5aKwU0ZcWwcaDgF2GAyDYLegHlXLabZ/mMG7t4is3/AAFi2RjU/wALixF4MpLm3CpCMCcLu7M1HbZgJWsTD5R/w/Jp0mY2uZjzeK1bQcXojPF29BPJbkzDArq4F6scykyPVxd3xEGQRqjObVFc2Y7Nm283Gr9nvvBNsmtWLxl8OMRz8q3IR4o+IKmCfY7FPuaozfQTyXBwC/G6j2N/EDQlgM6nM5fVSREyIL32oQCEM5H3eRBSJcmc0+DJP5SR0Rkoi8+vyCllnwpQXAzaKOlxYL9Bsb+hHkNESVGjLisBxqDoXgwGQbBbwArAStBCAxI/wPZUjMbMuYy8CKWWX8pGvsmxz4tPbSkhh8OXE3IfCfdNPQzyLJtDxI+Efd2/Jdq882BI5QzEvLGdInT5pOfR70jIq3V8KAkJmU7HeC/6zNb50Ga8AlazXZU9sazlaSvmlMBiYAz4AvRqYgToz4rLz9DPHOKa0n/Q1dimnJUYr+DXqCHXX/N6+Mm5OXLfehx8Au5FidcXkGhF7umIZNy1Q9fcQzCMtNTejizWHu/ym0Nyw9KvgHxF+UycHKsZE4xzo6mj6GeJ7j4GbW+zt2mBsU0CGIQMiMXKsFIcg/xPk1diIrK+XMkB2TbcxKwsyJh3YmtXUQbYdxzoNh0BOCKmqhl7CfykabttRk+3oR4o2WPiyYwLsGEZu1YIDmLfCc5pJ25sW+Qrt7pXb3Su3uldvdK7e6V290rt7pXb3Su3uldvdK7e6V290rt7pUi45TjuGDn75U1A0qJxPnntUtUgo271yHpQkDMNhFL20iu3uldvdK7e6V290rt7pXb3Su3ulOGAm8eTo3/aPBihOOBm0DVOELBL7nzQGClfbV9tX21fbV9tX21fbV9tX21fbV9tX21fbV9tX21fbV9tRw4GQ4RIHua+2r7avtq+2r7avtq+2r7aggEXehxUBOzb9o9Bs1jHSihnOw+41k9v2j1w9cPXD1wr/9oADAMBAAIAAwAAABAAAAAAAAAAAAAAAAAAAAAAAAAAABABQAAAAAAAAAAAAAAAAAAGMPEAAAAAABQAAAAASAAAAAAAAAAAACgBiQQAAAABQAAAAAQEAAAAAAjgAAAAAAAAAAAAABQAAAAAzOAAAACjQAAAAAAAAAAAAAABQAAABQADQiAjACgAAAAAAAAAAAAAABQAAACgAAggwABgAAAAAAAAAAAAAAABQAABSAzjABQIuAAAAAAAAAAAAAAAABQAASETAAABCCOoAAAAAAAAAAAAAAABQAQvHDDDDDCAcLDDCAAAAAAAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAABz//EACERAAIBAgYDAAAAAAAAAAAAAAERACExIEBBUGDwMKHR/9oACAEDAQE/ENwBU1BRxwANNtZnRIQHaD3849ZBCIyMtWwvjJVNO9ooIFsoCzKCILXgCBQsFyz/xAAfEQACAQMFAQAAAAAAAAAAAAABEQAhMUAgMEFQYHD/2gAIAQIBAT8Q7FwlwkeflKcRxqENtbcAG8YxDWJJ7AX1q//EACgQAQABAwMDBAMBAQEAAAAAAAERACExQVFhEHHxIDBQgUCR0aHB4f/aAAgBAQABPxBqYZM0zKlZkt/leF/ivC/xXhf4rwv8V4X+K8L/ABXhf4pA1ZANliXHBRoBAxOvPxYdhYRhpy5MqyvUz0PzRnofhTyYELsgqTpONfpoFXB4sLcYAWC7WVYGYgFGoGEKojdQYsODdCugBnKyYpWVFMn9me5jijoYOLsgonSbGvYanAkaFLOmJFxmDv75nofmjPQ+2l8QCVOANWlYGSCBK5MAyP5I98VIZCOyMSonHQkLoDmWifulCSYKyHc6BI8m9DMtVMEDjmJXM1JMFhNhaYb0zpCiwcpFe3iloiihXIFIwrojOSkJIy34GpGS5QTElsTH7KSccRoQCGLwwY2adSkgCZMZ3Ieye2Z6H28SgE0DD+qXdvcw1RAYV3R2PwSxbmoKBjhakmV802NYQmW0yWtL6oL3BaKYze+H6rImzNsud6HICCBXDA8UuBpEIMRjsVY3ZuXkhn6tSzWCCWQxE1B2ZmyL/upInGS60EH+MUCpyIpdaWIm5Qbksms0mUpL7ZnofcN5Ysu6eAncD8C10zQgSqgt7SlwVq4mUC7kknG/5pnofbNwThQigB3Q/bShLyiZOI4Al1JUw1lUX4QaNwE2RfcIGJIht4gd2jLmuEOW3194VDwjsnEQCAFCbsz+cM9D7QSxU2K3RQmmZGT/ADFcD91OQfswgGZ2EvdkUEyGYZBJELKERLIj7RJDlIN4oDlBSWyGpZ9PYicqfiUg9u2nlldVpCo1x2PCBXBQMLstIheReY/OM9D7S9GBZlrWpB4CaKeD6dhGVDIq7lRX/wDTIEqYKWvX7aKw3lJ9iRlBLOgjRfwhLAwTJh3JY9Za4dXdwkgZVSkThUMIBJKSABg5LMW7r28MuR5dXFqLuNnZ/WdPz5nofZzPwMZAHdaIe6ZzHdFD0CFIQyIxDRFLNr4oPoDeNcKHC+lZFgiUgbmzSICIwjp0yC2FOYNOabNaLqbXx2m5KvOKREDC5U5a1nfQCgAl2AOx1TkCyIxZyPKFaVxBGRsgA4D88z0Ps/6mPZA/Yt1L+q9u3Cwu4MoXkYhmKJk9IgZCQpsazKG6qfOM1k7Uypg4ihlnSvsQvRc/eZbXO0cwVYOCJA5VbuTYPVrCn6jL/eI3R+AGeh9ici1wweEBXajYbMtMheReY9RalYJnx4HeBKmg5JIpDkx4BNpKTURThG4sKZOpsNCpec5JPlBCwJgKV1mSRwx6noEh5LvkjzJqU9UYJWZV5V+AM9D7FhiLuGw4Z3Z09V1wgEqdAM0rSAUAkKGJIEiKKkam12BLj+BUUBFy4oDWZAskJcUk4f4IsBZQMMBqpETK3X0mdaBKjAHKtRpQLmAvahA2y6vgTPQ+tPjloRix3XKG1BZLgYAQLQAOA9AtCIAJVowagGI0iZF3XAaIhJhz2CDsjeaREVbq69VdYjcWT6y9Y3wRARLI+nVxAcjsOwB32r4Iz0Pr1fCtR3feKbpo6iAmJ1pdRvCZjxYwhwcXeFbIweIx2kd1SUXUJVcq+lMDpEhHcpwA5mmhiYN4QBLADKFyDCCOAzRGuJJ/oSH6pFG3cXYRNRoJChSUcQFJoNGuEGhkVZul5hofBGeh9S/gEagwaCEibprT8EhlDKvKvQmySZDcv22oRSyzM+T/ANlDiGtxCE8sgFlBjHsMjOElNgpcTkUodxxBjdtJfMYNwNKdumX973pAJXRF3CVACFhX8RVQsmVrO7NTywz0rwmp9mGHPwJnofSDMoEqMAcq0QfKsdNEaaCDbLrQGBQatgFKLKCFhklob3EI3u997hTJ5lruVu+3MzftF2RWjXNE2USUQI0IwxoiJoBKgLtJnOjlkHIqChbhJBJNQA+pzUsjlpZMK7tx4VRmUJa9/sQ/fwJnofTPXtOpLYKNADZbUIerT5bxvcm7VIiQflslLRE095cuXLly5cuXLly5ciafikt9UB2jK4S+A2iYQQhdRqKGA3Zv+UknfDBISL4TUbN+pCdhh9I9hcuXLly7cqEszLQoDYhZ3/JM9D1O9hpCf4BL9UHSnWJbWORuYDrRsdsYrzivOK84rzivOK84rzivOK84rzivOK84rzivOK84rzigMB9qneCmAFxFKqSKRrNecV5xXnFecV5xXnFecV5xTRqgBKu1SeKNoDLsfo/JM9D8AxLAHXqza/6qeCUCDdiIx4La9PyTPQ/NGeh+aM9D80Z6H5oz0f/Z",
+"any-kind":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCADGAeADASIAAhEBAxEB/8QAGwABAAMBAQEBAAAAAAAAAAAAAAECBAUDBgf/xAAWAQEBAQAAAAAAAAAAAAAAAAAAAQL/2gAMAwEAAhADEAAAAfzeJgsqLKiyosqPSkAAAAAAvoXI31XE9vNmrTmge9eDZdcD3qnkv7plCgAAAAAATAALVsREwAAAAAAAAAAaLZS7vHONEeCTbiBsxrdVsY9b5ye85zINAAAAAAAAALVsREwAAAAAAAAAAAAACSAAAAAAAAAAAAAALVsREwAAAAAAAAAAAAAbvP39zjgAAAAAAAAAAAAAWrYiJgAAAAAAAAAAAAGg72vj0Y5Lo85oFAAAAAAAAAAAAWrYiJgAAAAAAAAAAAAdfz55unmmOrg8eu1yAoAAAAAAAAAAAC1bERMAAAAAAAAAAADRn6xnwgAvQdTl7IMgAAAAAAAAAAAFq2IiYAAAAAAAAAABpNXP2YAAAB1eULV7XkvKdXGuYMgAAAAAAAALVsREwAAAAAAAAAAO9p8M3w4303Nl5bqN55bqDluoOW6gw9Py6a8bT0Ml1yfH6DHM8t1Cct1LHJdfkAAAAAAC1bERMAAAAAAAAADs8aSAAAAAANGfUVz68gAA0Z9JGfVlAAAAAAFq2IiYAAAAAAAAAAAAOn78UdPb8+O9f56565wAAAAAAAAAAAAWrYiJgAAAAAAAAAAAAmNkmJssYWvyPJs8TwAAAAAAAAAAAAtWxEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAsH//EACgQAAICAQMDBAIDAQAAAAAAAAIDAQQAERRQBRITECAjMCQxIkBgcP/aAAgBAQABBQL0/eaZpmmaZpmmaZr/AB4uJ0z9/wBuB1gkwEtreMWV+zPEXjEZKVJ8rPQFEeCgTPa/Ia9ANRhAjrkpgeN8vxm/vIrRETHSeQ6QEG9grsyr13M94v7DizMSbJPCdMh5fjN0s/5ZMTHN1GCp7jmY5qjRd1Cx1Hpj+ms5ro9kqB9Xul1VPMoSVhz2CUqbKWW6/hLmCmadfeFObyYxFjyS1RJby1UBATMmH6j+ZX5VCSe604WF7AMlnZAWr5Q/xK3urP8ACywjwM5KqAgJmTD99coeshkS5CugrD7TYM/p7Z6gvboDPBWLHINM8bEbSvYjcI+lLSQ1wDpimRGOVKXcX03p4sqkiTJSYGdjObGc2M5sZzYzmxnNjObGc2M5sZylV+Sz06a1ja5YreXNjObGc2M5sZyKEyXUqE9Os8JUqw5P2oTNhzkkmfchUvcxUgPCaz91Z23e9/m99d3gsMd3q4mvVByhqpmH11rGateGjQVODSWIOAVt5qTIo5bSfT9eyImZ0nTlAYHZ3q0NgEXenXvX293w+QO3ujw/5b//xAAhEQACAQMDBQAAAAAAAAAAAAABEQACEBIgMEAxUFFgcP/aAAgBAwEBPwHbUxOjE2fHcZs44zZD1Z87Cnv4DhpPHEq86RHD1+B//8QAGhEAAQUBAAAAAAAAAAAAAAAAIQABAhFwUP/aAAgBAgEBPwHmVp7qIGFf/8QAOxAAAQIDBAUICQMFAAAAAAAAAQACAxESBCExQSI0UFGTEyAyM0JhYtEQFCMwQ1JxocFjgbFAYHCR4f/aAAgBAQAGPwL04rFYrFYrFYqVVw2Zd/WE4AItc+TwJy/CJqwlkoknVcmZG5Vym3eFIItBwnf6WgYuMgEGtiTJcG4KG2vp933TXgzaTJAkXHA5InIKT30ulOWzaKRcqixszj3qdLb3VkbyjcBUZmWakwU5E5lEUgzQpaPP0teGgFqqawXIaLZNBaBuQGAGACoboM3BUUiSmQKjif8AFl4ltup12iQD8plimNMSunbfIwZTxJOSa2LIh2Dm7bfa5TZKin5imxWNpEHpM+ue2mw2Yn7IMh9VDub5oPF+8HAjcmvZPkol7J/xtnkxdHiXvPyjIL2jIcTvcL1oQoTDvlP+U6FaXksi9o9k706G8Sc3a5tMQTazog9pyL3GbnXk8yj48IaPibu/bawhtzzOSDIfUw7mefND2mTm3gr1qEJB1z2jsu8jtXkvjRRN/hbkOfpCqG7Re3eFIGpjr2u3jaZtMQTazog9pyL3GbnXk+49ViGWcNxyO76FFrhIi4jaLYTMXIQ4d0KHot8/dVt1hlz/ABD5lpxy4/pt/K0Yz2Hxtu+yFWBwcMDs6jCNEvf4RkEY3xWdPxDf7oRGYhNiwuqfh4Tu9BhxL4TsR+U6GctmPtr4kOUI9BxxPei51ps5JvJ5VOqtFnk5hb1i1iz8RaxZ+ItYs/EWsWfiLWLPxFrFn4i1iz8RaxZ+ItYs/EWsWfiLkH2izmHFuPtMDkU6F6zZzLe+S6+z8RQyLRZ5hlJ9otYs/EWsWfiLWLPxFrFn4iA9Ys1/6iEExWxJtqmNixKm6TwRD+ov98IbSATvTZkGoVCXPbCaQC669NfMOa7AjabYtNUkzRkGCXfz2RZVUmckyGBSxszLv2VU6KId+f7KZeRLETHd5n/SLg+elKSMnXVECZGEkJxse8b/APq0ndJuLsG4KlpJ+u2wC4kDa4ux51wmp7VaHZFYfZTl2proLo3/AEVMzjNGkSJG5U3n+1//xAAqEAEAAQMDAgQHAQEAAAAAAAABEQAhMUBBUWFxgZGh8RAgMFCxwfDR4f/aAAgBAQABPyH4WumGocfWocfWocfWocfWocfWocfWocfWmQe4Cl2Mfa0UqGlVKy/IaedXkdeKEHMoflzSv7C8JUmDmK47GFmsLyLkd+K/hhSEYBS3gX9fFXzOXWiu+IDc6VdappeCBw4/yhnOriGSP9K4Ec3XjUFGMjUCRMbFpB66Y07IqPBvnmpOc5d/ZSBRZRHmYocwerlRXNIP5K4rFmccU/Cgql87XvTmt6hxKs447VFh3QX3pLMxLKZ36tARHRgpIAmd7vzRlNlvnmsQQHLpj74ffDW5pWEXU1xrd+qEzIg8DVqtsJglmJ31xrQIWJCActQE7LLPOuNa2uxC14O2V/2pCHbsoQifG3Tx1xrM9TlwN16FSKgRuXldVv6bUXJC2Qsro0ZiPNkG66n/AHfWmsJKlCWcvdbL4da3+/xJFeV0mPVUlhTmdv8AV6eFTYhCaw1YP1xhbZ2MvlvSG2KN35LPPu5/lkdJNjWGqgUHLAN16BepDwYnLyuq39NvlQ2yBkaBBVsn9CeJtqzVY+wuXJ3XL4dfnkrP/hZ3OpTWTI+Hw/2+qNSD98YW2djL5b0htijd+hFYl/k37IeaTg+RkdSagNL2dg3aORHC5eV1W/pt9JJgQAWOHuMPg81jbyJDzRTY/wABSv1UORvtnsOmNQsGxE3y91svhXQkOox37Ph9JbAfe49HpUcuFnkfb8R8DQeXujqUmIrybmzpTT2VvkYsRLiXxikuPIF2i2RqA5LesV7Dr2HXsOvYdew69h17Dr2HXsOvYdJcDCAuwdT1uUxERuD8tq/maC0Gssk/qK9h17Dr2HXsOo00oxqAgmDE7fXNNegzTglHOI8axb6sk04ZxiagGJzceN9vnXycHGau8mYUmS/c8/rmmgwtvrQoFOBY2imihE7yrrd3z88EFRExNODpCUyolXwPrmrRJiFxiZfl8qcGnekL9fFBvakDDBKQvMXqVGRaDKLerALDFhgc4y8KJ2s8Qn7XbcFOAhw1Z9gx1gFxrDVzWLhbPwRUJCbPxhiYtUCRcFQWGOdUasIis2JtOKIg3hZ5x63osb7kmSrSLJcnl7UvGB/169qDNyRBtSZ2Q9H+N63hFHtqj74V/9oADAMBAAIAAwAAABAAAAAAAAAAAA4YQME80wAAAAAAABABQAAAAAAAAAAAJPNEDPHEAAAAAAAAABQAAAAAAAAAAAAAAQAAAAAAAAAAAAABQAAAAAAAAAAAAABgAAAAAAAAAAAAABQAAAAAAAAAAAAAToEAAAAAAAAAAAABQAAAAAAAAAAAABAIUAAAAAAAAAAAABQAAAAAAAAAAAASAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAAAAMIAAAAAAAAABQAAAAAAAAAAA8UAAADJ2MAAAAAAAABQAAAAAAAAAACAAAAABCAAAAAAAAAABQAAAAAAAAAAAAAABQAAAAAAAAAAAABQAAAAAAAAAAAACCRgAAAAAAAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAABz//EACIRAQADAAEBCQAAAAAAAAAAAAEAETEhQBAgMFBgYXBx8P/aAAgBAwEBPxDwxPMQ07KQuAuQTIlbEnHT2i2sGsikpgjIFFvZzX6Vybgjydb7X76gVwefLyIAvp6bENd0qhRshBVnwH//xAAgEQADAAAFBQAAAAAAAAAAAAAAAREQICExQDBBUGBw/9oACAECAQE/EOnCM2E03MJyaUaT0YkTqwvu18ztmSpOPeyFddmVFH8D/8QAKRABAAEEAQQBBAMBAQEAAAAAAREAITFBURBAYXGBIDDR8VCRocGx8P/aAAgBAQABPxBqYZM0zKlZkt/lfpfwr9L+Ffpfwr9L+Ffpfwr9L+FfpfwpA1ZANliXHgo0AgYnfn+LDsLCMNOXJlWV6meh7ZDQUK2sDl/5UqqXaDEnyS0Qc2p0LNh+dBkM0QhoqqLZa7MNmmPp6APiF/lFGYpZVWAGVdBRqyoxYAHLgfjqJUk2r4fAOffDUCZqO9264jcNy1ECgMXWRKWV4Z24qBqWw0hkvpJmnTbSeiLL4yUsIaVN6DlfzxSkjSmguCbIiCHJMdqZ6HttvqBCbZRLafRxTLAG8l3eTdiPioSsXQExMyBLYTNA2LKS3bqq2lgxdqUi8qg2SWBLQR5mmAOZUFhwS039hxTe6qYwINgChEZczSlIQccUMBQQ07oXn4ZIyxXRT1UXWJ6oRCzMyGL2rUhEIvJuVyLafFIU+kq4yt1Vdr44KcfIzYY2U3R5saCoCSZSHLlEwx6KYRypMkAGFgUCU/69qZ6H+aM9D/NGeh7wFAErqm5pZEE/vvTPQ946WEnrHMvcG1zJcoEsVIZSBX5fPemeh7yMAuLOgoC5QsbpE2ihjiFwRJLeTvTPQ94dob5kQG1AyIINKVYcQOBCCZAyLoz3oz0Pdg0ZmAE+ECvgoDkoEBMi95wRgKhCRvQEF2Cj/eQq0TeU/wBAbLsgWHeGeh7tX444cCXPgUeFF9tcRe3T7ZplOsM9ZUP6oS3CVLIPcEwGW7ISVdnSeEdiQiWRHuzPQ90Czp0wJU2XxhpphSQysyr7fovy7K0kvmU8nEO7M9D3KCuKiDku0BTwUQrkiBmRe84tgPpIVlGBMieRqIZloSLY1A8CaE9yZ6HueaAsIjwbHjjw+sgtc3EqLDoIJoHmiZBTI0hpsiaCa7kz0PcEuudMCVNl8YaaZVksrMq+37Cto1IHylxADoGC5FsQYEwiaR7gz0Pbh2YEphXWNAK+qfBoeAm395xbAfajlkXGIkUIIV15FFirpt4lD8CVdEMQMvKE/tUOOQA/IWfWTZ2pnoe3Fqj4xYyMnwKPNDAgqQiRCeDCblZn7UgwQCAkIbQomxakWJ5WRRO5kI7S56JiRGZeuPN5JGzUQh5izB4RE99oZ6HtgalCiRNGCJaG4Wmm5nRFmVbbaN/zAi4xxX277777777775GYIOlntnGjsq+uVcgGFyq/NS/+/wD8pKfipy4NX5/pvvvvLDAkxksU4AgDISRLDafSP3jPQ9qTItbFtpESPTVFKERuNS8tS8tS8tS8tS8tS8tS8tS8tS8tS8tS8tS8tXoGALFoLgdVAj95hVJQAZVkOcI1Ly1Ly1Ly1Ly1Ly1Ly0HDKiTYlBf8qUzkbKCQAiYEwPvGeh7UIAtIcUssv3UvAJQqsi+6ymHqLcPdSg0AB9bHomARiUvQpXslcgywXAHv7xnoe61S6sAEijhjmcbhYKoaAWTZFvhmBJmMEiAdBYIj4aEnNZ4lQG629c2pmLDy+dcyJgpGn7pYJTmRLEhmBcXZMNiVMMgIxcsp877oz0Pfgj2G00serd2Z6Huh0nOIq6YtzUMxFPXMhCEeu7XRMWmjDjgJWkhE2BFp4nuTPQ91J1rYhgUXtIZ+N0m1yCNoreyxj9U0BassrMN/izivaAuowysglzDVQCMTIW885RCPjxeTg4BYAjvN+NVN1EsLXtWb5Nr0knEqkEZ83zwZe5M9D/NGej//2Q==",
+"jud":"data:image/jpeg;base64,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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "The Exterior Angle Theorem": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'The Exterior Angle Theorem: each exterior angle of a triangle is larger than both of its remote interior angles. The proof copies a remote angle inside the exterior angle with a half turn about a midpoint, then uses "the whole is greater than its part". The theorem gives a bound, not a measure: it says how the angles compare, never how big the remote angles are.',
+      time: 'About 15–18 minutes in teaching mode, with a minute for each prediction. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'Interior and exterior angles', beats: ['triangle', 'interior-exterior', 'exterior'],
+        how: 'The watchers\' lines of sight and the ground make triangle ABC. Its three angles are its interior angles; ∠1 at A is one of them. ∠2 at B lies outside the triangle, between side BC and the ground beyond B: it is an exterior angle.' },
+      { name: 'An exterior angle forms a linear pair', beats: ['linear-pair', 'definition'],
+        how: '∠2 and the triangle\'s angle ∠ABC share side BC, and BA and BD are opposite rays, so they are a linear pair and add to 180°. That is what the definition asks of an exterior angle: it and an angle of the polygon make a linear pair.' },
+      { name: 'Two exterior angles per vertex, six in all', beats: ['per-vertex', 'all-six'],
+        how: 'Extending either side through B past B gives an exterior angle at B; the two are vertical angles, so they are equal. Two at each of three corners makes six. The angle across from the triangle\'s own angle is not exterior: it is vertical to the triangle\'s angle.' },
+      { name: 'Remote interior angles', beats: ['remote'],
+        how: 'For the exterior angle at B, the triangle\'s angles at the other two corners, ∠A and ∠C, are its remote interior angles. ∠ABC, right beside it, is not remote.' },
+      { name: 'Evidence before proof', beats: ['stops', 'fly', 'fly-c', 'theorem'],
+        how: 'The class sees ∡2 > ∡1 at three stops, then drags the object through all three regions, and then compares ∠2 with ∠C as well. Many positions are not every position, so the pattern is stated as a theorem and proved.' },
+      { name: 'Finding the proof: a copy of ∠C by a half turn', beats: ['proof-figure', 'goal', 'which-move', 'half-turn'],
+        how: 'The two angles sit at different corners, and measuring one triangle proves nothing about every triangle. If a copy of ∠C sat at B, inside ∠CBD, it would be a part of that whole. A half turn moves a figure without changing any length or angle (a slide or a fold lands the copy outside ∠CBD), and a half turn about the point halfway between C and B sends C exactly onto B.' },
+      { name: 'The proof', beats: ['midpoint', 'double', 'join', 'vertical', 'sas', 'matching', 'split', 'whole-guess', 'proved', 'proof-table'],
+        how: 'Each step of the construction comes from the half turn: M is the midpoint of CB (so C lands on B); P lies on line AM with MP = AM (where the half turn sends A). The picture is then checked, not trusted: △ACM ≅ △PBM by S.A.S. (the vertical angles at M lie between the equal sides), so ∡C = ∡CBP. Ray BP splits ∠CBD, so ∡CBD = ∡CBP + ∡PBD > ∡CBP (whole greater than its part), and substitution gives ∡CBD > ∡C.' },
+      { name: 'The other half', beats: ['confess', 'other-half'],
+        how: 'The lesson admits it proved only ∡CBD > ∡C. The other half, ∡CBD > ∡A, is proved the same way, so the lesson states it and does not repeat the proof; with both halves the theorem is proved.' },
+      { name: 'Every kind of triangle', beats: ['any-kind', 'reshape'],
+        how: 'The proof never used the kind of triangle. The class reshapes one triangle by dragging C through acute, right and obtuse (C snaps onto a right angle when it comes close) and tries to make ∡CBD lose to ∡A or ∡C; it never does.' },
+      { name: 'A bound, not a measure', beats: ['jud', 'your-turn', 'your-turn-why'],
+        how: 'In △JUD, ∡JDE = 104° and ∡JDU = 76° form a linear pair (104 + 76 = 180). Then the class\'s turn: the theorem gives only ∡U < 104°; sliding J along line DJ keeps 104° but changes ∡U.' },
+    ],
+    examples: [
+      { name: 'The two watchers and the flying object (hook and resolve)', beats: ['ufo', 'sight-angles', 'stops', 'always', 'resolve'],
+        onScreen: 'The ground, two watchers at A and B, and a flying saucer C with a line of sight from each watcher.',
+        predict: 'Whether ∡2 stays greater than ∡1 until the object flies out of sight.',
+        reveal: 'Yes, always: ∠2 is an exterior angle of triangle ABC and ∠1 a remote interior angle. The stops read 29° and 59°, 51° and 112°, 112° and 148°.' },
+      { name: 'Exterior angles of triangle ABC', beats: ['per-vertex', 'all-six'],
+        onScreen: 'Triangle ABC with AB extended to D, then CB extended past B to E, then every side extended both ways.',
+        predict: 'How many exterior angles at one corner; how many in all.',
+        reveal: 'Two at a corner (equal, vertical angles); six in all.' },
+      { name: 'The proof figure ABC with D, M and P', beats: ['proof-figure', 'goal', 'which-move', 'half-turn', 'midpoint', 'double', 'join', 'vertical', 'sas', 'matching', 'split', 'whole-guess', 'proved', 'proof-table', 'confess', 'other-half'],
+        onScreen: 'A triangle with ∡C = 68.1°, ∡A = 60.4°, ∡CBD = 128.5°; M the midpoint of CB, P with MP = AM.',
+        predict: 'Which move carries ∠C to B unchanged (a half turn), which congruence pattern applies (S.A.S.), and which property gives ∡CBD > ∡CBP (whole greater than its part).',
+        reveal: '△ACM ≅ △PBM by S.A.S., so ∡C = ∡CBP; ∡CBD = ∡CBP + ∡PBD > ∡CBP; so ∡CBD > ∡C. The other half, ∡CBD > ∡A, is proved the same way.' },
+      { name: 'One triangle, reshaped', beats: ['any-kind', 'reshape'],
+        onScreen: 'Triangle ABC with AB extended to D; ∠CBD pink, ∠A gold, ∠C teal; the two comparisons at the top; the kind of triangle named under it. C starts acute (∡A = 56°, ∡C = 70°, ∡CBD = 126°; the measures are not shown, so 56 + 70 = 126 stays for a later lesson).',
+        predict: 'Whether some place for C makes ∡CBD smaller than (or equal to) ∡A or ∡C.',
+        reveal: 'No place does: the comparisons stay ">" through acute, right and obtuse shapes, even with C beyond B, where ∠CBD itself is acute.' },
+      { name: 'Triangle JUD', beats: ['jud', 'your-turn', 'your-turn-why'],
+        onScreen: 'Triangle JUD with UD extended to E; ∡JDE = 104°, ∡JDU = 76°.',
+        predict: 'The class\'s turn: what follows about ∠U.',
+        reveal: '∡U < 104°, and no more.' },
+    ],
+    mistakes: [
+      { wrong: 'Counting three exterior angles in a triangle.', say: 'There are two at each corner, one for each side extended past that corner: six. The two at a corner are equal.' },
+      { wrong: 'Calling the angle across from the triangle\'s angle (its vertical angle) an exterior angle.', say: 'An exterior angle must form a linear pair with an angle of the triangle. The vertical angle shares only a vertex with it.' },
+      { wrong: 'Taking the interior angle right beside the exterior angle as a remote one (∡U = 76° in △JUD).', say: 'Remote means at the other two corners. The angle beside the exterior angle is its linear-pair partner, not remote.' },
+      { wrong: 'Reading the theorem as an equation ("the exterior angle equals ...").', say: 'It says "greater than", nothing about how much greater. Sliding J changes ∡U while ∡JDE stays 104°.' },
+      { wrong: 'Expecting the same for quadrilaterals.', say: 'An exterior angle of a quadrilateral can be smaller than a remote angle; the theorem is about triangles.' },
+      { wrong: 'Thinking a slide would carry ∠C to B just as well.', say: 'A slide keeps the size, but ∠C opens downward, so the slid copy opens below line AD, outside ∠CBD. A half turn about the midpoint of CB turns it to open into ∠CBD.' },
+      { wrong: 'Believing the pictures prove it.', say: 'Trying positions shows a pattern; only the proof shows it holds for every triangle.' },
+    ],
+    screens: {
+      'ufo': 'A hatched ground draws on; two small watchers write on at A and B; a flying saucer glides in from the right; lines of sight AC and BC draw on and turn as it glides to its first stop.',
+      'sight-angles': 'The watchers fade almost away; a gold arc ∠1 at A and a pink arc ∠2 at B draw on; the readouts ∡1 = 29° (gold) and ∡2 = 59° (pink) write at the top.',
+      'stops': 'The object glides to two more stops (51° and 112°, then 112° and 148°); at each, the pink arc and its readout pulse.',
+      'always': 'Three boxes: "Yes, ∠2 stays bigger", "No, ∠1 catches up", "No, they become equal". The pick is saved, not judged; the boxes go away.',
+      'fly': 'A gray dotted path at the object\'s height, a white dot on the saucer, and a gray counter "places tried: n of 3" above the subtitle. Arcs and readouts follow the drag.',
+      'triangle': 'The object settles between the watchers; side AB brightens along the ground; the three sides flash in turn; the gold arc pulses.',
+      'interior-exterior': 'A faint white wash fills triangle ABC; the gold arc pulses inside it; the ground beyond B flashes and D writes; the pink arc pulses outside.',
+      'exterior': 'The word "exterior" writes in pink beside ∠2, which pulses.',
+      'linear-pair': 'A periwinkle arc for ∠ABC draws on beside the pink ∠2; the line through A, B and D flashes; the two arcs pulse together.',
+      'definition': 'The definition writes at the top: "An exterior angle of a polygon: any angle that makes a linear pair with an angle of the polygon."; under it "∡2 + ∡ABC = 180°".',
+      'per-vertex': 'The sky fades; the camera closes in on triangle ABC with D; three boxes 1, 2, 3. After the tap CB extends (dashed) past B to E, and a second pink arc ∠ABE draws; both pink arcs pulse.',
+      'all-six': 'Three boxes 3, 6, 9. After the tap the other sides extend past both ends (dashed) and four more pink arcs draw: six in all.',
+      'remote': 'The extra extensions fade; the periwinkle arc dims; the gold arc at A pulses and a teal arc at C draws; "remote" writes beside each.',
+      'fly-c': 'The sky returns with the object above the watchers; gold ∠1, teal ∠C at the object, pink ∠2; two readouts, ∡2 and ∡C (∡1 is left out, so the three measures never sit side by side); a counter "places tried: n of 2".',
+      'theorem': 'The stage clears; "The Exterior Angle Theorem: each exterior angle of a triangle is larger than both of its remote interior angles." writes in the middle.',
+      'proof-figure': 'Triangle ABC draws on with AB extended to D; a pink arc ∠CBD and a teal arc ∠C; "Prove: ∡CBD > ∡C" writes beside it (above it on a phone), then in gray "∡C ≈ 68°, ∡CBD ≈ 129° (this one only)".',
+      'goal': 'The gray measures fade; a dashed teal wedge, an imagined copy of ∠C, draws at B inside the pink ∠CBD, which pulses around it.',
+      'which-move': 'Three boxes: Slide it across, Fold it over, Spin the triangle half a turn. After the tap the right box is framed and the teal ∠C and pink ∠CBD pulse.',
+      'half-turn': 'A white dot appears halfway along CB and pulses; a white copy of the triangle, with a teal wedge at C, turns half a turn about it: C lands on B and the teal wedge on the dashed one; the copy stays faint, its far corner showing where A landed.',
+      'midpoint': 'The dot is named M; one white tick on CM and one on MB.',
+      'double': 'A line from A through M runs on to P, the faint copy\'s far corner, and the copy fades; two ticks on AM and two on MP.',
+      'join': 'BP draws on; the outlines of △ACM and △PBM flash in turn.',
+      'vertical': 'Double white arcs mark ∠AMC and ∠PMB at M and pulse.',
+      'sas': 'The one-tick sides, the double arcs and the two-tick sides pulse in turn; three boxes S.A.S., A.S.A., S.S.S. After the tap "△ACM ≅ △PBM (S.A.S.)" writes.',
+      'matching': 'The boxes go; the teal wedge becomes a teal arc ∠CBP at B, inside the pink ∠CBD; the two teal arcs pulse; "∡CBP = ∡C" writes.',
+      'split': 'A lavender arc ∠PBD draws; BP flashes; "∡CBD = ∡CBP + ∡PBD" writes, each term in its arc\'s color.',
+      'whole-guess': 'Three boxes: Whole greater than its part, Transitive, Three possibilities. After the tap the lavender arc pulses; in the line "∡CBD = ∡CBP + ∡PBD" the part "+ ∡PBD" fades away and "=" turns into ">": "∡CBD > ∡CBP".',
+      'proved': 'The lines "∡CBP = ∡C" and "∡CBD > ∡CBP" pulse; in "∡CBD > ∡CBP" the letters CBP fade and the C of "∡CBP = ∡C" flies down into their place: "∡CBD > ∡C", which pulses with the goal line at the top and the pink and teal arcs.',
+      'proof-table': 'The notes fade; the given line and a seven-row proof write on beside the figure (above it on a phone).',
+      'confess': 'The table fades; a gold arc ∠A draws and pulses; "∡CBD > ∡A ?" writes in gray.',
+      'other-half': '"∡CBD > ∡A ?" loses its question mark and turns pink and gold; under it "proved the same way" writes in gray; the gold arc ∠A and the pink arc ∠CBD pulse.',
+      'any-kind': 'The proof figure clears; triangle ABC draws on with AB extended to D; a pink arc ∠CBD, a gold arc ∠A and a teal arc ∠C; at the top the comparisons ∡CBD > ∡A and ∡CBD > ∡C (no measures, so their sum is not on show); "acute triangle" writes under AB and pulses.',
+      'reshape': 'A white dot appears at C and pulses, with a gray counter "kinds seen: n of 3". As the learner drags it, the triangle, the arcs, the comparisons and the kind label (acute, right or obtuse triangle) follow every frame; the comparisons stay ">". Within a few pixels of a right angle (C on the circle with diameter AB, or straight above A or B) C snaps onto it and holds, so "right triangle" can be read. Continue opens once all three kinds have been seen.',
+      'jud': 'Triangle JUD with UD extended to E; a pink arc ∠JDE labeled 104° and a periwinkle arc ∠JDU labeled 76°.',
+      'your-turn': 'A gold arc at U with "?"; the view makes room for three boxes ∡U < 104°, ∡U = 76°, ∡U > 104°. After the tap a check or a cross; "∡U < ∡JDE" writes, then the 104° flies up from the pink arc into the place of ∡JDE: "∡U < 104°".',
+      'your-turn-why': 'Readouts ∡U (gold) and ∡JDE (pink), with "∡U < 104°" just under them; J slides down its line, then far up (the view following), then back: ∡U runs from about 6° to about 79°, ∡JDE stays 104°.',
+      'resolve': 'The sky again with the object above the watchers, the triangle faintly filled; the three boxes return with the saved pick and the right one framed; the object flies off to the left and out of sight while the readouts keep ∡2 > ∡1.',
+      'takeaway': 'Five numbered lines write on: the definition, six exterior angles, remote interior angles, the theorem, and "it sets a limit (a bound), not a measure".',
+      'teaser': 'A portrait in a wide frame, its face stretched sideways, draws on; then the view swings around to near its edge, the frame narrows and the face looks right.',
+    },
+    background: [
+      'The opening scene is the flying object watched from two points on the ground; the drawing here is new. The numbers chosen for it (a height of 5 and watchers 6 apart) make the three stops read 29° and 59°, 51° and 112°, 112° and 148°.',
+      'The proof is Euclid\'s (Elements I.16). It never uses parallel lines, so the theorem holds in any geometry where lines are infinite; that is why the course proves it now instead of using "the angles of a triangle add up to 180°", which comes later. It relies on ray BP lying inside ∠CBD, which the figure shows and the proof takes for granted.',
+      'Proclus (fifth century) used the theorem to show that three equal segments cannot be drawn from one point to the same line: two of them would make an isosceles triangle whose equal base angles would include an exterior angle of the other triangle equal to its remote angle, which the theorem forbids (an indirect proof).',
+      'Follow-ups: if ∠2 is an exterior angle of △JOB at B and JO ⊥ OB, then ∡2 > ∡O = 90°, so ∠2 is obtuse. In △MAR with exterior angle ∠MRK, ∡MRK − ∡M > 0 (subtract ∡M from both sides of ∡MRK > ∡M). For quadrilaterals the theorem fails: an exterior angle of a quadrilateral can be smaller than a remote angle.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

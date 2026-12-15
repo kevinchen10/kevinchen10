@@ -1,0 +1,1407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-dXixQRcLSbMDURXTar89QJILMCwpAzjJLLYS/eXMN4o=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-MzOyiKrO/7gljmW+2r5QOU9k+YeZdC/QdHsc5XGlLao=' 'sha256-b9ge9gZOTv0DqslYtFOsbXOODwDGoDqNvpQbPGs+lt0=' 'sha256-TaAD36KmNh8jTuH+P/QDSNRH+bM3qng02/oejsHvJhs=' 'sha256-yuGavMoEpzRuql9HwKLlJqkoU0CoWI9XzNrBvPagNYg=' 'sha256-paCi5Nl35a1eWa6xaH7L5G/K4NZ/anFrqEjYi+5yVyo='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: Central Angles and Arcs</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"The ultimate ratio of the arc, chord, and tangent, any one to any other, is the ratio of equality.","who":"Isaac Newton (1643–1727)","source":"Principia Mathematica, 1687, Book I, Lemma VII (Motte translation)","attributed":false,"ask":"When an arc gets very short, how do the arc and its chord compare?","answer":"They become nearly the same length, so a small arc is almost a straight segment, which is why arcs and chords change together with the central angle."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script src="../../core/shared/e7346e25fddbdb80.js"></script>
+<script>/* src/figures.js */
+// "Central Angles and Arcs": colors, the world coordinates every beat shares, the pure maths of the sinking rainbow, and
+// the drawings of this lesson alone: the rainbow over its horizon (three white and gray bands, the gray sun, the hidden
+// parts of the circles) and the theater outline of the teaser. World units, y up; angles in degrees counterclockwise from +x.
+(function (root) {
+  const E_ = root.E || {};
+  const { PathMob, Dot } = E_;
+  const RAD = Math.PI / 180;
+  const F = {};
+  const K = F.K = {
+    text: '#FFFFFF', muted: '#888888', light: '#BBBBBB',
+    lav: '#C08CE8',      // the central angle in focus (∠AOB, ∠COD, the angle at B in the your turn, the rainbow's angle)
+    teal: '#5CD0B3',     // the minor arc it cuts off (arc AB, arcs UL and RE, the rainbow we can see; arc AC in drag-c)
+    violet: '#8C93F5',   // the major arc (arc ACB; the hidden part of the rainbow's circle); captions say "violet"
+    pink: '#EE8FC6',     // the chords (AB, CD; UL, RE); arc CB in drag-c, while no chord is on screen
+    gold: '#F0AC5F',     // the radii of the proofs (OA, OB, OC, OD)
+  };
+  const polar = F.polar = (c, r, deg) => [c[0] + r * Math.cos(deg * RAD), c[1] + r * Math.sin(deg * RAD)];
+  F.P3 = (deg) => polar([0, 0], 3, deg);                     // the point of circle O (r = 3) in that direction
+  F.mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  F.dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  F.norm = (d) => ((d % 360) + 360) % 360;
+  F.degOf = (p, c = [0, 0]) => F.norm(Math.atan2(p[1] - c[1], p[0] - c[0]) / RAD);
+  F.tc = (color, s) => `\\textcolor{${color}}{${s}}`;
+  // the arc swept counterclockwise from angle a to angle b, in [0, 360)
+  F.ccw = (a, b) => F.norm(b - a);
+  // a chord of a circle of radius r whose minor arc measures m degrees: 2r sin(m / 2)
+  F.chord = (r, m) => 2 * r * Math.sin(m / 2 * RAD);
+
+  // ------------------------------------------------------------ the rainbow's circle, its center `depth` below the horizon
+  // A circle of radius r with its center at (0, -depth) meets the horizon y = 0 where sin(a) = depth / r: the part above
+  // runs from a to 180 - a, so we see 180 - 2a degrees of it. Since cos(visible / 2) = depth / r, the visible arc is
+  // 2 arccos(depth / r) and the hidden arc 360 minus that. At depth 0 it is a semicircle, 180°.
+  F.rise = (depth, r) => (depth >= r ? 90 : Math.asin(Math.max(-1, Math.min(1, depth / r))) / RAD);
+  F.visible = (depth, r) => (depth >= r ? 0 : 2 * Math.acos(Math.max(-1, Math.min(1, depth / r))) / RAD);
+  F.hidden = (depth, r) => 360 - F.visible(depth, r);
+
+  // ------------------------------------------------------------ the world
+  F.W = {
+    R: 3,
+    // the rainbow: three bands with one center, outer first; the sun on the horizon, then higher (not to scale)
+    BOW: { BOX: [-6, -4.2, 6, 4.2], LOW: [-6, -7.6, 6, 4.4], RADII: [3.6, 3.3, 3.0], COLORS: [K.text, K.light, K.muted],
+      SUN: -5.3, SUN_UP: 1.6, DEEP: 1.8, MAX: 3.2, SNAP: 1 / 32, SUN_R: 0.26 },
+    // circle O: A at 30°, B at 150°, so ∡AOB = 120° and arc AB is the top arc; C at 240° on the major arc (off the middle,
+    // where the major arc's label goes); O's name below the center (O_DIR)
+    CIRC: { BOX: [-4.2, -3.8, 4.2, 3.8], A: 30, B: 150, C: 240, O_DIR: 270, FROM: 40, TO: 200, SNAP: 5, SEMI: 210, SMALL: 70, BIG: 175 },
+    // C on arc AB: it rides from 35° to 145°, starting at 70°
+    ADD: { C: 70, FROM: 35, TO: 145 },
+    // two chords of length 3: arcs of 60° each. C is not opposite A (nor D opposite B), so ∠AOB and ∠COD are not vertical
+    // angles; O's name sits in the widest gap between the four radii (290° round to 100°). In chords-slide C rides to SLIDE
+    // and back, D 60° ahead of it, clear of A and B.
+    CH: { A: 100, B: 160, C: 230, D: 290, O_DIR: 15, SLIDE: 10 },
+    // your turn, 1 unit = 2 of the problem's units: BU = 4 is 2 units, UR = 2 is 1, BR = 6 is 3
+    YT: { B: [0, 0], R1: 2, R2: 3, U: 60, L: 120, SCALE: 2, BOX: [-3.6, -3.4, 3.6, 3.6] },
+    // the teaser: a theater seen from above (not to scale)
+    TEASE: { BOX: [-4.8, -4.8, 4.8, 3.6], ROOM: [-4.2, -4.3, 4.2, 3.0], L: [-2.314, 2.758], H: [2.314, 2.758], P: [0, -3.6] },
+  };
+
+  const at0 = (p) => (typeof p === 'function' ? p() : p);
+  const arcPts = F.arcPts = (c, r, from, to, step = 2) => {
+    const n = Math.max(2, Math.ceil(Math.abs(to - from) / step));
+    return Array.from({ length: n + 1 }, (_, i) => polar(c, r, from + (to - from) * i / n));
+  };
+
+  // ------------------------------------------------------------ the rainbow
+  // S.depth (a number or a function) is how far the circles' common center sits below the horizon; S.sunY the sun's
+  // height. Every piece re-reads them each frame, so a tween or a handle moves the whole picture.
+  F.bow = (ctx, S) => {
+    if (!PathMob) return null;
+    const B = F.W.BOW, st = {};
+    const depth = () => Math.max(0, at0(S.depth) || 0);
+    const C = () => [0, -depth()];
+    const w = ctx.narrow ? 3 : 4;
+    st.horizon = new PathMob([[B.BOX[0], 0], [B.BOX[2], 0]], { stroke: K.muted, width: 2, z: 6 });
+    st.bands = B.RADII.map((r, i) => {
+      const m = new PathMob(arcPts([0, 0], r, 0, 180), { stroke: B.COLORS[i], width: w, cap: 'round', z: 8 + i });
+      m.addUpdater(() => { const a = F.rise(depth(), r); m.pts = a >= 90 ? [[0, 0], [0, 0]] : arcPts(C(), r, a, 180 - a); });
+      return m;
+    });
+    st.hidden = B.RADII.map((r) => {
+      const m = new PathMob(arcPts([0, 0], r, 180, 360), { stroke: K.muted, width: 1.5, dash: '6 6', z: 5 });
+      m.addUpdater(() => { const a = F.rise(depth(), r); m.pts = arcPts(C(), r, 180 - a, 360 + a); });
+      return m;
+    });
+    st.center = new Dot([0, 0], { r: 4, style: { fill: K.muted, stroke: 'none' }, z: 12 });
+    st.center.addUpdater((m) => { m.p = C(); });
+    // the sun: a gray disk with eight short rays, all in world units so it keeps its size beside the rainbow
+    const sunAt = () => [B.SUN, at0(S.sunY) || 0];
+    st.sunDisk = new PathMob(arcPts([0, 0], B.SUN_R, 0, 360, 15), { closed: true, stroke: K.muted, width: 1.5, z: 6, style: { fill: K.muted, fillOpacity: 0.9 } });
+    st.sunDisk.addUpdater((m) => { m.pts = arcPts(sunAt(), B.SUN_R, 0, 360, 15); });
+    st.rays = Array.from({ length: 8 }, (_, k) => {
+      const m = new PathMob([[0, 0], [0, 0]], { stroke: K.muted, width: 1.5, cap: 'round', z: 6 });
+      m.addUpdater(() => { const s = sunAt(); m.pts = [polar(s, B.SUN_R + 0.12, 45 * k), polar(s, B.SUN_R + 0.34, 45 * k)]; });
+      return m;
+    });
+    st.sun = [st.sunDisk, ...st.rays];
+    // the outer band's two arcs, highlighted (the visible minor arc teal, the hidden major arc violet dashed), the two
+    // radii from the center to where the outer band meets the horizon, and their crossing points
+    const R0 = B.RADII[0];
+    const ends = () => { const a = F.rise(depth(), R0); return [polar(C(), R0, a), polar(C(), R0, 180 - a)]; };
+    st.ends = ends;
+    st.vis = new PathMob(arcPts([0, 0], R0, 0, 180), { stroke: K.teal, width: w + 1.5, cap: 'round', z: 13 });
+    st.vis.addUpdater((m) => { const a = F.rise(depth(), R0); m.pts = arcPts(C(), R0, a, 180 - a); });
+    st.hid = new PathMob(arcPts([0, 0], R0, 180, 360), { stroke: K.violet, width: 3, dash: '9 6', z: 13 });
+    st.hid.addUpdater((m) => { const a = F.rise(depth(), R0); m.pts = arcPts(C(), R0, 180 - a, 360 + a); });
+    st.radii = [0, 1].map((k) => {
+      const m = new PathMob([[0, 0], [1, 0]], { stroke: K.muted, width: 1.5, z: 11 });
+      m.addUpdater(() => { m.pts = [C(), ends()[k]]; });
+      return m;
+    });
+    st.visDeg = () => F.visible(depth(), R0);
+    st.hidDeg = () => F.hidden(depth(), R0);
+    st.C = C;
+    st.depth = depth;
+    st.R0 = R0;
+    return st;
+  };
+
+  root.FIG = F;
+  if (typeof module !== 'undefined') module.exports = F;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* src/lesson.js */
+// "Central Angles and Arcs": the opening quote, then the beats, written for someone meeting arcs for the first time:
+// every figure and mark is on screen before it is named or asked about, one idea per beat, a reason after each reveal,
+// and before each proof trick (the triangles around the central angles) a beat on what we need and a question on how to
+// get it. Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them.
+// S holds what later beats reuse; the first real beat (rainbow) resets it, so replaying the beats up to any step always
+// rebuilds the same picture. The hook's guess is held in S.pick and judged near the end (rainbow-resolve).
+// Colors, one per quantity: lavender the central angle in focus; teal the minor arc it cuts off (arc AC in drag-c); violet
+// the major arc; pink the chords (and arc CB in drag-c, while no chord is on screen); gold the radii of the proofs.
+// Circles, points, the rainbow and its sun are white and gray. The learner's guess yellow, the truth blue; green and red
+// only mean right and wrong.
+(function (root) {
+  const { Dot, Label, Text, PathMob, Create, Write, FadeIn, FadeOut, Transform, LaggedStart, AnimGroup, Indicate, ShowPassingFlash, Anim } = E;
+  const FIG = root.FIG, K = FIG.K, WD = FIG.W;
+  const { polar, P3, mid, degOf, tc } = FIG;
+  const O = [0, 0];
+  const S = {};
+  const beats = [];
+  // Every beat lasts at least MIN_BEAT seconds of animation time: on a phone, a tap on Continue that comes too soon
+  // after the one that started the beat reads as a double tap and is ignored.
+  const MIN_BEAT = 1.5;
+  const beat = (id, guide, run) => beats.push({ id, guide, run: async (ctx) => {
+    const t0 = performance.now();
+    await run(ctx);
+    if (ctx.rebuilding) return;
+    const spent = (performance.now() - t0) / 1000 / (ctx.scene.timeScale || 1);
+    if (spent < MIN_BEAT) await ctx.wait(MIN_BEAT - spent);
+  } });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const hasKid = (m) => m && m.scene;
+  const live = (...ms) => ms.flat(Infinity).filter(hasKid);
+  const merge = (...is) => is.reduce((a, b) => E.mergeInsets(a, b || {}), {});
+  const at0 = (p) => (typeof p === 'function' ? p() : p);
+  const lw = (ctx) => (ctx.narrow ? 1.8 : 2);
+  const say = (ctx, learn, teach) => { try { ctx.say(learn, teach); } catch (e) { /* the beat changed */ } };
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+    ctx.scene.clear();
+  }
+  const fadeAnim = (mobs, runTime = 0.6) => { const list = live(mobs); return list.length ? FadeOut(list, { runTime }) : null; };
+  const group = (anims) => AnimGroup(anims.filter(Boolean));
+  const kill = (...ms) => { const l = live(ms); if (l.length) l[0].scene.remove(...l); };
+  // tween a number held in S
+  const tweenS = (key, to, runTime = 1) => {
+    let from = null;
+    return new Anim({ runTime }, { begin: () => { from = at0(S[key]); }, update: (a) => { S[key] = from + (to - from) * a; }, finish: () => { S[key] = to; } });
+  };
+  const segFlash = (p, q, color = K.text, runTime = 0.8, width = 6) => ShowPassingFlash(new PathMob([at0(p), at0(q)], { stroke: color, width: 3 }), { color, strokeWidth: width, runTime, width: 0.4 });
+
+  // the camera: a world box framed with the given HUD insets
+  const camOpts = (ctx, ins, extra) => Object.assign({ insets: ins || {}, pad: ctx.narrow ? 10 : 20 }, extra);
+  const cam = (ctx, box, ins, runTime = 0.8) => ctx.frame(box, camOpts(ctx, ins, { runTime }));
+  const camNow = (ctx, box, ins) => ctx.frameNow(box, camOpts(ctx, ins));
+
+  // a live segment between two (function) points
+  function segMob(p, q, color, width = 2, z = 9, dash = null) {
+    const m = new PathMob([at0(p), at0(q)], { stroke: color, width, z, dash });
+    m.addUpdater(() => { m.pts = [at0(p), at0(q)]; });
+    return m;
+  }
+  const ticks = (ctx, p, q, n = 1, color = K.text) => CH5.ticks(ctx.scene, p, q, n, { color, len: 11, z: 14 });
+  const glabel = (ctx, tex, at, o = {}) => new Label(tex, Object.assign({ at, size: ctx.narrow ? 17 : 19, color: K.text, z: 18 }, o));
+  const gnote = (ctx, s, at, o = {}) => Text(s, Object.assign({ at, size: ctx.narrow ? 13 : 15, color: K.muted, z: 18 }, o));
+  const fill = (pts, color = K.text, opacity = 0.14) => new PathMob(pts.map(at0), { closed: true, stroke: 'none', width: 0, z: 3, style: { fill: color, fillOpacity: opacity } });
+  // a central angle's mark at O, from the direction of p to that of q (counterclockwise)
+  const angMark = (ctx, v, p, q, o = {}) => AN.arc(ctx.scene, v, p, q, Object.assign({ dir: 'ccw', color: K.lav, rpx: ctx.narrow ? 26 : 32, width: 2.5, label: '', size: ctx.narrow ? 15 : 17, right: false, z: 13 }, o));
+  // a short stroke across a circle's arc at angle deg (an equal-arcs mark)
+  const arcTick = (ctx, c, r, deg, color = K.text) => CH5.ticks(ctx.scene, polar(c, r, deg - 3), polar(c, r, deg + 3), 1, { color, len: 12, z: 14 });
+
+  // A card sizes its box from a measurement of its text: measured before the bold face has loaded, the box comes out a
+  // line short. So the faces are loaded first (at most 1.5 s).
+  async function cardFonts() {
+    if (!document.fonts || !document.fonts.load) return;
+    const wait = new Promise((r) => setTimeout(r, 1500));
+    try { await Promise.race([Promise.all(['500', '400'].map((w) => document.fonts.load(`${w} 17px Newsreader`, 'Degree measure of an arc'))), wait]); } catch (e) { /* measure anyway */ }
+  }
+  async function showCard(ctx, spec, box, extra) {
+    await cardFonts();
+    const C = CH6.card(ctx, spec, { place: 'top' });
+    await ctx.play(cam(ctx, box, merge(C.inset(), extra), 0.7));
+    await ctx.play(C.show());
+    return C;
+  }
+  const hideCard = () => { const c = S.card; S.card = null; return c ? c.hide() : null; };
+
+  // explores: Continue stays locked until done(); on a rebuild the explored state comes back and the handle is locked;
+  // leaving an explore moves straight on to the next beat
+  async function runExplore(ctx, h, done) {
+    if (ctx.rebuilding) { if (ctx.store.p) h.setDraft(ctx.store.p); h.lock(); return; }
+    await ctx.explore({ done });
+    h.lock();
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+  // count a release as a new spot when it lands somewhere not tried yet (nor the start); value() rounds it
+  function spotCounter(ctx, h, value, start, n, onDone) {
+    const st = ctx.store;
+    if (!st.spots) st.spots = [];
+    let told = st.spots.length >= n;
+    h.on('release', (ev) => {
+      const v = value(ev.p);
+      if (st.spots.length < n && v !== start && !st.spots.includes(v)) st.spots.push(v);
+      st.p = ev.p;
+      ctx.poke(); ctx.scene.requestRender(); // the readout's counter row redraws now
+      if (!told && st.spots.length >= n) { told = true; onDone(); }
+    });
+    return () => st.spots.length >= n;
+  }
+
+  // ---- KaTeX bits
+  const og = (s) => `\\overgroup{${s}}`;
+  const mA = (s) => `m${og(s)}`;
+  const deg = (v) => `${v}^\\circ`;
+
+  // ---- cards (our wording)
+  const CARDS = {
+    central: { name: 'Central angle', text: 'A central angle is an angle with its vertex at the circle’s center.' },
+    degree: { name: 'Degree measure of an arc', text: 'A minor arc measures the same as its central angle. A semicircle measures 180°, a major arc 360° minus its minor arc, a whole circle 360°.' },
+    addition: { name: 'The Arc Addition Postulate', text: `If C lies on arc AB, then $${mA('AC')} + ${mA('CB')} = ${mA('ACB')}$.` },
+    chords: { name: 'Equal Chords Theorem', text: 'In one circle, chords of equal length have minor arcs of equal measure.' },
+    arcs: { name: 'Equal Arcs Theorem', text: 'In one circle, minor arcs of equal measure have chords of equal length.' },
+  };
+
+  // ---- tints: each quantity in the color it is drawn in, from the beat where it is first drawn so
+  const T_CENTRAL = [['central angle', K.lav, 'text'], ['central angles', K.lav, 'text'], ['\\angle AOB', K.lav, 'tex'], ['\\measuredangle AOB', K.lav, 'tex']];
+  const T_ARCS = [['minor arc', K.teal, 'text'], ['minor arcs', K.teal, 'text'], ['major arc', K.violet, 'text'], [og('AB'), K.teal, 'tex'], [og('ACB'), K.violet, 'tex']];
+  const T_ARC_WORDS_OFF = [['minor arc', null], ['minor arcs', null], ['major arc', null]];
+  const T_CHORDS = [['chord', K.pink, 'text'], ['chords', K.pink, 'text']];
+
+  // ================================================================== the hook: a rainbow over the horizon
+  const BW = WD.BOW;
+  function bowFigure(ctx) { S.bow = FIG.bow(ctx, S); return S.bow; }
+  // the "not to scale" note: beside the sun on a laptop; on a phone the bands come close to the sun's side, so the note
+  // sits above the sun, left-aligned at the frame's edge, clear of the outer band at every depth
+  const scaleNote = (ctx) => (ctx.narrow
+    ? gnote(ctx, 'not to scale', [BW.BOX[0], BW.SUN_UP + 1], { size: 12, align: 'left' })
+    : gnote(ctx, 'not to scale', [BW.SUN + 0.3, -0.5], { size: 13 }));
+  const BOW_ITEMS = [{ id: 'less', text: 'Less than half' }, { id: 'half', text: 'Exactly half' }, { id: 'more', text: 'More than half' }];
+  const bowOptions = (ctx) => options(ctx, BOW_ITEMS, { layout: ctx.narrow ? 'column' : 'row' });
+
+  beat('rainbow', {
+    learn: 'A rainbow’s bands are *arcs*: pieces of circles that share one center. With the sun on the horizon, half of each circle shows.',
+    teach: 'Watch the rainbow rise over the horizon.',
+    ask: 'What shape are a rainbow’s bands, and how much of each circle shows when the sun is on the horizon?',
+    answer: 'Arcs of circles that share one center (concentric circles). When the sun sits on the horizon, the upper half of each circle shows.',
+  }, async (ctx) => {
+    reset();
+    await wipe(ctx, 0.3);
+    ctx.say();
+    camNow(ctx, BW.BOX);
+    S.depth = 0; S.sunY = 0;
+    const b = bowFigure(ctx);
+    await ctx.play(Create(b.horizon, { runTime: 0.7 }));
+    await ctx.play(AnimGroup(b.sun.map((m) => FadeIn(m, { runTime: 0.6 }))));
+    await ctx.play(LaggedStart(b.bands.map((m) => Create(m, { runTime: 1.3 })), { lagRatio: 0.3 }));
+  });
+
+  beat('semicircle', {
+    learn: 'Half of a circle is a *semicircle*. Here the circles’ center lies on the horizon, and a line through the center cuts a circle into two equal halves.',
+    teach: 'Look at the hidden halves, dashed.',
+    ask: 'What is a semicircle, and why does the rainbow show exactly one when the sun is on the horizon?',
+    answer: 'Half of a circle. The horizon passes through the circles’ center, and a line through the center cuts a circle into two equal halves: the upper semicircle shows, the lower one is hidden.',
+  }, async (ctx) => {
+    ctx.say();
+    const b = S.bow;
+    S.cLab = gnote(ctx, 'center', [0, 0.45]);
+    await ctx.play(AnimGroup([FadeIn(b.center, { runTime: 0.5 }), Write(S.cLab, { runTime: 0.6 })]));
+    await ctx.play(LaggedStart(b.hidden.map((m) => Create(m, { runTime: 1 })), { lagRatio: 0.3 }));
+    await ctx.play(AnimGroup([ShowPassingFlash(new PathMob(FIG.arcPts(O, BW.RADII[0], 0, 180), { stroke: K.text, width: 4 }), { color: K.text, strokeWidth: 8, runTime: 1.2, width: 0.35 }), segFlash([-3.6, 0], [3.6, 0], K.text, 1.2)]));
+  });
+
+  beat('sun-up', {
+    learn: 'Now the sun climbs higher. Then the rainbow’s center sinks below the horizon, and its circles sink with it. Picture them lower.',
+    teach: 'Watch the sun climb.',
+    ask: 'What happens to the rainbow’s center when the sun is above the horizon?',
+    answer: 'It sinks below the horizon, and the rainbow’s circles sink with it.',
+  }, async (ctx) => {
+    ctx.say();
+    const b = S.bow;
+    await ctx.play(AnimGroup([...b.bands, ...b.hidden].map((m) => Transform(m, { opacity: 0.25 }, { runTime: 0.8 }))));
+    S.scaleNote = scaleNote(ctx);
+    await ctx.play(AnimGroup([tweenS('sunY', BW.SUN_UP, 1.4), FadeOut(S.cLab, { runTime: 0.4 }), Write(S.scaleNote, { runTime: 0.6 })]));
+    S.cLab = null;
+    // a gray arrow down from the center, with a gray note
+    S.arrow = [new PathMob([[0, -0.2], [0, -1.35]], { stroke: K.muted, width: 2, z: 12 }), new PathMob([[-0.17, -1.12], [0, -1.35], [0.17, -1.12]], { stroke: K.muted, width: 2, z: 12 })];
+    S.sinkLab = gnote(ctx, 'the center sinks', [0, -1.8]);
+    await ctx.play(LaggedStart([...S.arrow.map((m) => Create(m, { runTime: 0.6 })), Write(S.sinkLab, { runTime: 0.6 })], { lagRatio: 0.4 }));
+  });
+
+  beat('rainbow-guess', {
+    learn: 'With the center below the horizon, how much of each circle can we see? Guess now; we’ll check at the end of the lesson.',
+    teach: 'Tap one of the three boxes below.',
+    ask: 'With the rainbow’s center below the horizon, how much of each circle shows: less than half, exactly half, or more than half?',
+    answer: 'Held until the end of the lesson: less than half, a minor arc.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.bowW = bowOptions(ctx));
+    await ctx.play(cam(ctx, BW.BOX, w.inset(), 0.7));
+    await ctx.play(w.show());
+    S.pick = await ctx.ask(w, { default: 'less' });
+    say(ctx, 'Saved. Your guess waits in its box while we learn how arcs are measured.', 'Your guess is saved for later.');
+    await ctx.wait(2); // a moment on the saved guess (a quick second tap on Continue reads as a double tap)
+  });
+
+  // ================================================================== central angles and the arcs they cut off
+  const CI = WD.CIRC;
+  const ciBox = CI.BOX;
+  beat('central', {
+    learn: 'An angle with its vertex at a circle’s center is called a *central angle*. $\\angle AOB$, with its vertex at O, is a central angle of circle O.',
+    teach: 'Read the card: Central angle.',
+    ask: 'What is a central angle?',
+    answer: 'An angle with its vertex at the center of a circle, like ∠AOB in circle O.',
+  }, async (ctx) => {
+    ctx.tint(T_CENTRAL);
+    ctx.say();
+    const w = S.bowW; S.bowW = null;
+    await ctx.play(group([w && w.hide()]));
+    await wipe(ctx, 0.6);
+    S.bow = null;
+    camNow(ctx, ciBox);
+    S.oDir = CI.O_DIR;
+    const circ = (S.circ = CH12.circle(ctx.scene, { r: 3, width: lw(ctx), centerDir: () => S.oDir || CI.O_DIR, points: { A: CI.A, B: CI.B } }));
+    await ctx.play(circ.show({ runTime: 1 }));
+    S.sideA = segMob(O, circ.pt('A'), K.lav, 2.5, 9);
+    S.sideB = segMob(O, circ.pt('B'), K.lav, 2.5, 9);
+    S.ang = angMark(ctx, O, circ.pt('A'), circ.pt('B'));
+    await ctx.play(LaggedStart([Create(S.sideA, { runTime: 0.6 }), Create(S.sideB, { runTime: 0.6 }), S.ang.show()], { lagRatio: 0.5 }));
+    S.card = await showCard(ctx, CARDS.central, ciBox);
+  });
+
+  beat('arc-grows', {
+    learn: 'The arc between the angle’s sides grows as the angle opens and shrinks as it closes. So the angle can tell us how big the arc is.',
+    teach: 'Watch the arc follow the angle.',
+    ask: 'How does the arc between a central angle’s sides change as the angle opens or closes?',
+    answer: 'It grows as the angle opens and shrinks as it closes, so the central angle is a natural way to measure the arc.',
+  }, async (ctx) => {
+    ctx.say();
+    const circ = S.circ;
+    await ctx.play(group([hideCard(), cam(ctx, ciBox, {}, 0.7)]));
+    S.arcAB = circ.arc('A', 'B', { color: K.teal, width: 5 });
+    await ctx.play(S.arcAB.show({ runTime: 0.8 }));
+    await ctx.play(circ.moveTo('B', CI.SMALL, { runTime: 1.2 }));
+    await ctx.play(circ.moveTo('B', CI.BIG, { runTime: 1.4 }));
+    await ctx.play(circ.moveTo('B', CI.B, { runTime: 0.8 }));
+  });
+
+  beat('measure-arc', {
+    learn: 'So we measure an arc by its central angle: ${\\measuredangle AOB = 120^\\circ}$, so arc AB measures 120°. We write ${m\\overgroup{AB} = 120^\\circ}$, “the measure of arc AB”.',
+    teach: 'Watch the angle become its arc.',
+    ask: 'How is an arc measured, and what does arc AB measure when ∡AOB = 120°?',
+    answer: 'By its central angle: since ∡AOB = 120°, arc AB measures 120°. We write mAB = 120° (with an arc sign over AB), read “the measure of arc AB”.',
+  }, async (ctx) => {
+    ctx.tint([[og('AB'), K.teal, 'tex']]);
+    ctx.say();
+    const Q = (S.eqs = CH12.eqs(ctx.scene));
+    await ctx.play(cam(ctx, ciBox, Q.inset(), 0.7));
+    S.ang.set({ label: 'measure', labelColor: K.lav });
+    await ctx.play(S.ang.flash());
+    await ctx.play(Q.add(`\\measuredangle AOB = ${deg(120)}`, { id: 'ab' }).anim);
+    await ctx.wait(0.3);
+    S.arcAB.set({ label: 'measure' });
+    await ctx.play(S.arcAB.flash());
+    await ctx.play(Q.replace('ab', `${mA('AB')} = ${deg(120)}`, { key: [['\\measuredangle AOB', mA('AB')]], runTime: 1.3 }));
+  });
+
+  beat('two-arcs', {
+    learn: 'But A and B cut the circle into two arcs. The smaller one is called a *minor arc*; the larger one, a *major arc*.',
+    teach: 'Compare the teal and violet arcs.',
+    ask: 'Into how many arcs do two points cut a circle, and what are they called?',
+    answer: 'Two: the smaller is a minor arc (the teal top arc AB), the larger a major arc (the violet arc around the bottom).',
+  }, async (ctx) => {
+    ctx.tint(T_ARCS);
+    ctx.say();
+    S.arcBA = S.circ.arc('B', 'A', { color: K.violet, width: 5 });
+    await ctx.play(S.arcBA.show({ runTime: 1.4 }));
+    await ctx.play(AnimGroup([S.arcAB.flash(), S.arcBA.flash()]));
+  });
+
+  beat('naming', {
+    learn: 'Both arcs end at A and B, so two letters can’t tell them apart. $\\overgroup{AB}$ names the minor arc; the major arc adds a point on it: $\\overgroup{ACB}$.',
+    teach: 'Read the two arc names.',
+    ask: 'How is a minor arc named, and how is a major arc named? Why the extra letter?',
+    answer: 'A minor arc by its two endpoints, AB (with an arc sign over them). Both arcs end at A and B, so two letters can’t tell them apart: the major arc gets a third letter between them, a point on that arc: ACB.',
+  }, async (ctx) => {
+    ctx.tint(T_ARC_WORDS_OFF); // the two symbols carry the colors here
+    ctx.say();
+    S.circ.add('C', CI.C);
+    // on a phone the angle's 120° would sit on the arc's name: it steps aside while the names show (the teal arc and the
+    // equation still give 120°) and comes back in semi-arc
+    if (ctx.narrow) S.ang.set({ label: '' });
+    S.nameAB = glabel(ctx, tc(K.teal, og('AB')), [0, ctx.narrow ? 2.25 : 2.1]);
+    S.nameACB = glabel(ctx, tc(K.violet, og('ACB')), [0, -2.05]);
+    await ctx.play(AnimGroup(S.circ._entry('C').mobs().map((m) => FadeIn(m, { runTime: 0.5 }))));
+    await ctx.play(AnimGroup([Write(S.nameAB, { runTime: 0.7 }), S.arcAB.flash()]));
+    await ctx.play(AnimGroup([Write(S.nameACB, { runTime: 0.7 }), S.arcBA.flash()]));
+  });
+
+  const MAJOR_SAY = {
+    m240: '240°. Together the two arcs make the whole circle, all the way around: 360°.',
+    m120: 'The violet arc is clearly the bigger one. Together the two arcs make the whole circle, 360°, so it gets the rest.',
+    m180: '180° is half a circle, and this arc is more than half. Together the two arcs make the whole circle: 360°.',
+  };
+  beat('major-guess', {
+    learn: 'Arc AB measures 120°. What should the major arc ACB measure? Tap 240°, 120° or 180° below.',
+    teach: 'Tap 240°, 120° or 180° below.',
+    ask: 'Arc AB measures 120°. What should the major arc ACB measure?',
+    answer: '240°: the two arcs together make the whole circle, 360°, so the major arc gets 360° − 120°.',
+  }, async (ctx) => {
+    ctx.tint([['major arc', K.violet, 'text']]);
+    ctx.say();
+    S.arcBA.set({ label: '?' });
+    await ctx.play(S.arcBA.flash());
+    const w = (S.opts = options(ctx, [{ id: 'm240', text: '240°' }, { id: 'm120', text: '120°' }, { id: 'm180', text: '180°' }], { layout: 'row' }));
+    await ctx.play(cam(ctx, ciBox, merge(S.eqs.inset(), w.inset()), 0.7));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'm240' });
+    say(ctx, MAJOR_SAY[g] || MAJOR_SAY.m240, 'The two arcs make 360°.');
+    await ctx.play(w.reveal('m240'));
+    await ctx.wait(1.5); // time to read the verdict (a quick second tap on Continue reads as a double tap)
+  });
+
+  beat('major-tmt', {
+    learn: 'So a major arc measures 360° minus its minor arc: here 360° − 120° = 240°.',
+    teach: 'Watch 120° fly in from the teal arc.',
+    ask: 'How do we find the measure of the major arc ACB?',
+    answer: 'Take the minor arc from the whole circle: mACB = 360° − mAB = 360° − 120° = 240°.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = S.opts; S.opts = null;
+    const Q = S.eqs;
+    await ctx.play(group([w && w.hide(), cam(ctx, ciBox, Q.inset(), 0.7)]));
+    await ctx.play(Q.add(`${mA('ACB')} = ${deg(360)} - ${mA('AB')}`, { id: 'maj' }).anim);
+    await ctx.wait(0.3);
+    await ctx.play(Q.replace('maj', `${mA('ACB')} = ${deg(360)} - ${tc(K.teal, deg(120))}`, { extra: [S.arcAB.lab], key: [[mA('AB'), null]], runTime: 1.3 }));
+    await ctx.play(Q.append('maj', `= ${tc(K.violet, deg(240))}`, { runTime: 0.8 }));
+    S.arcBA.set({ label: 'measure' });
+    await ctx.play(S.arcBA.flash());
+  });
+
+  beat('semi-arc', {
+    learn: 'Now B slides straight across from A. So $\\angle AOB$ is a straight angle, 180°, and A and B cut the circle into two semicircles of 180° each.',
+    teach: 'Watch B slide straight across from A.',
+    ask: 'What does a semicircle measure, and why?',
+    answer: '180°: when A and B are the ends of a diameter, ∠AOB is a straight angle, 180°, and each of the two arcs is half of 360°.',
+  }, async (ctx) => {
+    ctx.tint([[og('AB'), null], [og('ACB'), null], ['major arc', null], ['minor arc', null]]);
+    ctx.say();
+    const Q = S.eqs; S.eqs = null;
+    await ctx.play(group([Q && Q.clear(), fadeAnim([S.nameAB, S.nameACB], 0.5), cam(ctx, ciBox, {}, 0.8)]));
+    S.nameAB = S.nameACB = null;
+    if (ctx.narrow) S.ang.set({ label: 'measure', labelColor: K.lav });
+    await ctx.play(S.circ.moveTo('B', CI.SEMI, { runTime: 1.6 }));
+    await ctx.play(AnimGroup([S.ang.flash(), S.arcAB.flash(), S.arcBA.flash()]));
+  });
+
+  beat('semi-name', {
+    learn: 'Two letters can’t tell the two halves apart either, so a semicircle’s name adds a point on it too. The lower one, through C, is $\\overgroup{ACB}$.',
+    teach: 'Read the lower semicircle’s name.',
+    ask: 'How is a semicircle named, and why does it need three letters?',
+    answer: 'Like a major arc: its two ends with a point on it between them. Both halves end at A and B, so two letters can’t tell them apart; the lower one here, through C, is ACB.',
+  }, async (ctx) => {
+    ctx.tint([[og('ACB'), K.violet, 'tex']]); // the lower half is still drawn violet
+    ctx.say();
+    S.nameACB = glabel(ctx, tc(K.violet, og('ACB')), [0, -2.05]);
+    await ctx.play(Indicate(S.circ._entry('C').mobs(), { runTime: 0.8 })); // the point on it
+    await ctx.play(AnimGroup([Write(S.nameACB, { runTime: 0.7 }), S.arcBA.flash()]));
+  });
+
+  beat('degree-card', {
+    learn: 'Together these rules give the *degree measure* of any arc. Each one comes from the central angle and the 360° of a full turn.',
+    teach: 'Read the card: Degree measure of an arc.',
+    ask: 'What does each kind of arc measure: a minor arc, a semicircle, a major arc, a whole circle?',
+    answer: 'A minor arc: its central angle. A semicircle: 180°. A major arc: 360° minus its minor arc. A whole circle: 360°.',
+  }, async (ctx) => {
+    ctx.tint(T_ARCS);
+    ctx.say();
+    await ctx.play(group([fadeAnim([S.nameACB], 0.5)]));
+    S.nameACB = null;
+    await ctx.play(S.circ.moveTo('B', CI.B, { runTime: 1 }));
+    S.card = await showCard(ctx, CARDS.degree, ciBox);
+  });
+
+  const SPOTS = 3;
+  beat('drag-arc', {
+    learn: 'Drag B around to make other arcs. The readout gives the minor arc, the major arc and their total. Watch the total.',
+    teach: 'Drag the white dot B to 3 spots.',
+    ask: 'As B moves, what happens to the two arcs and to their total?',
+    answer: 'The minor and the major arc both change, but their total is always 360°, the whole circle.',
+  }, async (ctx) => {
+    ctx.tint([['minor arc', K.teal, 'text'], ['major arc', K.violet, 'text']]);
+    ctx.say();
+    await ctx.play(hideCard());
+    const circ = S.circ;
+    const proj = CH12.onCircle(O, 3, { from: CI.FROM, to: CI.TO, snapDeg: CI.SNAP });
+    const h = (S.hB = CH12.handle(ctx.scene, P3(CI.B), { id: 'B', label: 'B', project: proj, valueText: (p) => `${Math.round(degOf(p))} degrees` }));
+    circ.add('B', h.p, { name: false });
+    const R = (S.read = CH7.readout(ctx.scene, [
+      { id: 'ab', label: mA('AB'), value: () => S.arcAB.measure(), unit: '°', color: K.teal },
+      { id: 'acb', label: mA('ACB'), value: () => S.arcBA.measure(), unit: '°', color: K.violet },
+      { id: 'tot', label: '\\text{total}', sum: ['ab', 'acb'], unit: '°', total: 360 },
+      { id: 'n', text: () => `spots: ${Math.min(SPOTS, (ctx.store.spots || []).length)} of ${SPOTS}`, color: K.muted },
+    ]));
+    await ctx.play(AnimGroup([R.show(), cam(ctx, ciBox, R.inset(), 0.7)]));
+    const done = spotCounter(ctx, h, (p) => Math.round(degOf(p)), CI.B, SPOTS,
+      () => say(ctx, 'However you split the circle, the two arcs always total 360°.', 'The total stays 360°.'));
+    await runExplore(ctx, h, done);
+  });
+
+  // ================================================================== the Arc Addition Postulate
+  const AD = WD.ADD;
+  beat('addition-q', {
+    learn: 'C moves onto arc AB, splitting it into $\\overgroup{AC}$ and $\\overgroup{CB}$. A three-letter name runs from A through C to B: here $\\overgroup{ACB}$ is the top arc.',
+    teach: 'Look at the two pieces of arc AB.',
+    ask: 'What happens when a point C lies on arc AB, and what does the name ACB mean then?',
+    answer: 'C splits arc AB into two smaller arcs, AC and CB. The name ACB means the arc from A through C to B: here the whole arc AB.',
+  }, async (ctx) => {
+    // ACB now names the top arc, drawn teal and pink: its violet (the faded major arc) goes
+    ctx.tint([['minor arc', null], ['major arc', null], [og('ACB'), null], [og('AC'), K.teal, 'tex'], [og('CB'), K.pink, 'tex']]);
+    ctx.say();
+    const circ = S.circ, R = S.read; S.read = null;
+    await ctx.play(group([R && R.hide(), S.hB.moveTo(P3(CI.B), { runTime: 0.8 }), cam(ctx, ciBox, {}, 0.7)]));
+    kill(S.hB.mobs);
+    S.hB = null;
+    circ.add('B', CI.B);
+    await ctx.play(S.arcBA.hide());
+    await ctx.play(circ.moveTo('C', AD.C, { runTime: 1.4, dir: 'cw' }));
+    S.arcAC = circ.arc('A', 'C', { color: K.teal, width: 5, label: 'measure' });
+    S.arcCB = circ.arc('C', 'B', { color: K.pink, width: 5, label: 'measure' });
+    await ctx.play(S.arcAB.hide());
+    await ctx.play(AnimGroup([S.arcAC.show({ runTime: 0.7 }), S.arcCB.show({ runTime: 0.7 })]));
+  });
+
+  beat('drag-c', {
+    learn: 'Slide C along arc AB. The readout gives the two pieces and their sum. Watch the sum.',
+    teach: 'Drag the white dot C to 3 spots.',
+    ask: 'As C slides along arc AB, what happens to arcs AC and CB and to their sum?',
+    answer: 'The two pieces change, but their sum stays 120°, the measure of the whole arc AB.',
+  }, async (ctx) => {
+    ctx.say();
+    const circ = S.circ;
+    const proj = CH12.onCircle(O, 3, { from: AD.FROM, to: AD.TO, snapDeg: CI.SNAP });
+    const h = (S.hC = CH12.handle(ctx.scene, P3(AD.C), { id: 'C', label: 'C', project: proj, valueText: (p) => `${Math.round(degOf(p))} degrees` }));
+    circ.add('C', h.p, { name: false });
+    const R = (S.read = CH7.readout(ctx.scene, [
+      { id: 'ac', label: mA('AC'), value: () => S.arcAC.measure(), unit: '°', color: K.teal },
+      { id: 'cb', label: mA('CB'), value: () => S.arcCB.measure(), unit: '°', color: K.pink },
+      { id: 'sum', label: '\\text{sum}', sum: ['ac', 'cb'], unit: '°', total: 120 },
+      { id: 'n', text: () => `spots: ${Math.min(SPOTS, (ctx.store.spots || []).length)} of ${SPOTS}`, color: K.muted },
+    ]));
+    await ctx.play(AnimGroup([R.show(), cam(ctx, ciBox, R.inset(), 0.7)]));
+    const done = spotCounter(ctx, h, (p) => Math.round(degOf(p)), AD.C, SPOTS,
+      () => say(ctx, 'The pieces change, but they always add up to the whole arc: 120°.', 'The sum stays 120°.'));
+    await runExplore(ctx, h, done);
+  });
+
+  beat('addition-card', {
+    learn: 'Adding arcs looks like betweenness of points. But that theorem needs points on one line, and A, C and B aren’t on one.',
+    teach: 'Compare the arc with A, C and B in a row.',
+    ask: 'Why is the Arc Addition Postulate taken as a postulate here?',
+    answer: 'It looks like betweenness of points (AC + CB = AB when C is between A and B on a line), but A, C and B are not on one line, so that theorem does not apply. We accept the arc version without proof.',
+  }, async (ctx) => {
+    ctx.tint([[og('AC'), null], [og('CB'), null]]);
+    ctx.say();
+    const R = S.read; S.read = null;
+    // three gray points in a row, as in betweenness of points, beside the circle (below it on a phone)
+    const y = ctx.narrow ? -4.7 : 0, x0 = ctx.narrow ? -2.2 : -7.6, x1 = ctx.narrow ? 2.2 : -5.0;
+    const box = ctx.narrow ? [-4.2, -5.9, 4.2, 3.8] : [-8.2, -3.8, 4.2, 3.8];
+    await ctx.play(group([R && R.hide(), cam(ctx, box, {}, 0.8)]));
+    const xs = [x0, x0 + (x1 - x0) * 0.4, x1], names = ['A', 'C', 'B'];
+    S.row = [new PathMob([[x0 - 0.3, y], [x1 + 0.3, y]], { stroke: K.muted, width: 1.5, z: 6 }),
+      ...xs.map((x) => new Dot([x, y], { r: 4, style: { fill: K.muted, stroke: 'none' }, z: 7 })),
+      ...xs.map((x, i) => glabel(ctx, `\\mathrm{${names[i]}}`, [x, y + 0.42], { color: K.muted, size: ctx.narrow ? 15 : 17 })),
+      gnote(ctx, 'AC + CB = AB', [(x0 + x1) / 2, y - 0.5])];
+    await ctx.play(LaggedStart(S.row.map((m) => (m instanceof PathMob ? Create(m, { runTime: 0.5 }) : FadeIn(m, { runTime: 0.5 }))), { lagRatio: 0.15 }));
+    await ctx.wait(1.2);
+    await ctx.play(fadeAnim(S.row, 0.5));
+    S.row = null;
+    say(ctx, 'So that theorem can’t be used here. We accept the arc version unproved: the Arc Addition Postulate.', 'Read the card: the Arc Addition Postulate.');
+    S.card = await showCard(ctx, CARDS.addition, ciBox);
+  });
+
+  // ================================================================== equal chords and equal arcs
+  const CHD = WD.CH;
+  const ptA = () => P3(CHD.A), ptB = () => P3(CHD.B);
+  // C and D are read from the circle, so chord CD and its tick follow them when they slide (chords-slide)
+  const ptC = () => (S.circ && S.circ.has('C') ? S.circ.pt('C')() : P3(CHD.C));
+  const ptD = () => (S.circ && S.circ.has('D') ? S.circ.pt('D')() : P3(CHD.D));
+  beat('chords-q', {
+    learn: 'A new picture: two chords of circle O, AB and CD. One tick on each means the chords have equal lengths.',
+    teach: 'Look at the two chords and their ticks.',
+    ask: 'What do the single ticks on AB and CD tell us?',
+    answer: 'That the two chords have equal lengths: AB = CD.',
+  }, async (ctx) => {
+    ctx.tint([...T_CENTRAL.map(([p]) => [p, null]), ...T_CHORDS]);
+    ctx.say();
+    const circ = S.circ;
+    await ctx.play(group([hideCard(), S.arcAC.hide(), S.arcCB.hide(), fadeAnim([S.sideA, S.sideB, S.ang], 0.5), cam(ctx, ciBox, {}, 0.7)]));
+    S.sideA = S.sideB = null;
+    if (S.ang) { kill(S.ang); S.ang = null; }
+    const c = degOf(S.hC.p());
+    kill(S.hC.mobs); S.hC = null;
+    circ.add('C', c);
+    await ctx.play(AnimGroup([circ.moveTo('A', CHD.A, { runTime: 1.2 }), circ.moveTo('B', CHD.B, { runTime: 1.2 }), circ.moveTo('C', CHD.C, { runTime: 1.2, dir: 'cw' })]));
+    circ.add('D', CHD.D);
+    S.oDir = CHD.O_DIR; // in the widest gap between the four radii to come
+    S.chAB = segMob(ptA, ptB, K.pink, 3, 10);
+    S.chCD = segMob(ptC, ptD, K.pink, 3, 10);
+    await ctx.play(AnimGroup([Create(S.chAB, { runTime: 0.8 }), Create(S.chCD, { runTime: 0.8 })]));
+    S.tAB = ticks(ctx, ptA(), ptB(), 1, K.pink);
+    S.tCD = ticks(ctx, ptC, ptD, 1, K.pink);
+    await ctx.play(AnimGroup([S.tAB.show(), S.tCD.show()]));
+  });
+
+  const CHORD_SAY = {
+    same: 'Equal, it seems. But looking isn’t proving. Next, why it must be so.',
+    diff: 'Where the chords sit doesn’t matter: the arcs have equal measures. Next, why it must be so.',
+    never: 'They are equal, in fact. Next, why it must be so.',
+  };
+  beat('chords-guess', {
+    learn: 'Chords AB and CD have equal lengths. How do the measures of their minor arcs compare? Tap a box below.',
+    teach: 'Tap one of the three boxes below.',
+    ask: 'Chords AB and CD of circle O have equal lengths. How do the measures of their minor arcs compare?',
+    answer: 'They are equal, wherever the chords sit: the next beats prove it with congruent triangles.',
+  }, async (ctx) => {
+    ctx.tint([['minor arcs', K.teal, 'text'], ['minor arc', K.teal, 'text']]);
+    ctx.say();
+    S.arcAB = S.circ.arc('A', 'B', { color: K.teal, width: 5 });
+    S.arcCD = S.circ.arc('C', 'D', { color: K.teal, width: 5 });
+    await ctx.play(AnimGroup([S.arcAB.show(), S.arcCD.show()]));
+    const w = (S.opts = options(ctx, [{ id: 'same', text: 'Equal measures' }, { id: 'diff', text: 'It depends where they are' }, { id: 'never', text: 'They can’t be equal' }]));
+    await ctx.play(cam(ctx, ciBox, w.inset(), 0.7));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'same' });
+    say(ctx, CHORD_SAY[g] || CHORD_SAY.same, 'The arcs are equal. Next, why.');
+    await ctx.play(w.reveal('same'));
+    await ctx.wait(1.5); // time to read the verdict (a quick second tap on Continue reads as a double tap)
+  });
+
+  beat('chords-slide', {
+    learn: 'Watch chord CD slide around the circle, keeping its length. Wherever it sits, its minor arc measures 60°, the same as arc AB.',
+    teach: 'Watch chord CD slide around the circle.',
+    ask: 'As chord CD slides around the circle, keeping its length, what happens to the measure of its minor arc?',
+    answer: 'It stays 60°, the same as arc AB: wherever a chord of that length sits in this circle, its minor arc measures the same.',
+  }, async (ctx) => {
+    ctx.tint([['minor arcs', null]]);
+    ctx.say();
+    const w = S.opts; S.opts = null;
+    await ctx.play(group([w && w.hide(), cam(ctx, ciBox, {}, 0.7)]));
+    S.arcAB.set({ label: 'measure' }); S.arcCD.set({ label: 'measure' });
+    await ctx.play(AnimGroup([S.arcAB.flash(), S.arcCD.flash()]));
+    // C and D ride together, 60° apart, round past the bottom and the right to the top right, then back
+    const span = CHD.D - CHD.C, slide = (to, dir) => AnimGroup([S.circ.moveTo('C', to, { runTime: 2.4, dir }), S.circ.moveTo('D', to + span, { runTime: 2.4, dir })]);
+    await ctx.play(slide(CHD.SLIDE, 'ccw'));
+    await ctx.wait(0.4);
+    await ctx.play(slide(CHD.C, 'cw'));
+  });
+
+  beat('chords-need', {
+    learn: 'Each minor arc measures its central angle, so we need $\\measuredangle AOB = \\measuredangle COD$. Measuring a few cases won’t prove that.',
+    teach: 'Look at the two central angles.',
+    ask: 'What must we show to prove that the two minor arcs are equal?',
+    answer: 'That their central angles are equal, ∡AOB = ∡COD, since each minor arc measures the same as its central angle.',
+  }, async (ctx) => {
+    ctx.tint([['minor arc', K.teal, 'text'], ['\\measuredangle AOB', K.lav, 'tex'], ['\\measuredangle COD', K.lav, 'tex'], ['\\angle AOB', K.lav, 'tex'], ['\\angle COD', K.lav, 'tex']]);
+    ctx.say();
+    S.arcAB.set({ label: '?' }); S.arcCD.set({ label: '?' });
+    await ctx.play(AnimGroup([S.arcAB.flash(), S.arcCD.flash()]));
+    S.sides = [ptA, ptB, ptC, ptD].map((p) => segMob(O, p, K.lav, 2, 8));
+    S.angAB = angMark(ctx, O, ptA, ptB, { label: '?', labelColor: K.lav });
+    S.angCD = angMark(ctx, O, ptC, ptD, { label: '?', labelColor: K.lav });
+    await ctx.play(LaggedStart(S.sides.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.3 }));
+    await ctx.play(AnimGroup([S.angAB.show(), S.angCD.show()]));
+  });
+
+  beat('chords-idea', {
+    learn: 'How do we usually prove that two angles are equal? Think back to triangles for a moment.',
+    teach: 'Ask: what proves two angles equal?',
+    ask: 'How can we prove that ∡AOB = ∡COD?',
+    answer: 'Make the angles corresponding parts of congruent triangles: the radii OA and OB with chord AB make △AOB around ∠AOB, and OC, OD with CD make △COD around ∠COD. If the triangles are congruent, the angles are equal.',
+  }, async (ctx) => {
+    // the follow-up names both angles, lavender like their marks; the chord stays plain, so three tints at most
+    ctx.tint([['radii', K.gold, 'text'], ['chord', null], ['\\angle AOB', K.lav, 'tex'], ['\\angle COD', K.lav, 'tex']]);
+    ctx.say();
+    await ctx.wait(2.2);
+    say(ctx, 'Put each angle in a triangle: radii OA, OB and chord AB make △AOB around $\\angle AOB$; OC, OD and CD make △COD around $\\angle COD$.', 'Watch the radii close two triangles.');
+    S.angAB.set({ label: '' }); S.angCD.set({ label: '' });
+    await ctx.play(AnimGroup(S.sides.map((m) => Transform(m, { stroke: K.gold, width: 3 }, { runTime: 0.8 }))));
+    S.fills = [fill([O, ptA(), ptB()]), fill([O, ptC(), ptD()])];
+    await ctx.play(LaggedStart(S.fills.map((m) => FadeIn(m, { runTime: 0.6 })), { lagRatio: 0.6 }));
+  });
+
+  beat('chords-sss', {
+    learn: 'By the Equal Radii Corollary, OA = OC and OB = OD. Together with AB = CD, that makes △AOB ≅ △COD by S.S.S.',
+    teach: 'Watch the matching sides flash.',
+    ask: 'Why is △AOB congruent to △COD?',
+    answer: 'OA = OC and OB = OD because every radius of a circle has the same length (Equal Radii Corollary), and AB = CD is given: three pairs of equal sides, so the triangles are congruent by S.S.S.',
+  }, async (ctx) => {
+    ctx.tint([['\\angle AOB', null], ['\\angle COD', null]]);
+    ctx.say();
+    const Q = (S.eqs = CH12.eqs(ctx.scene));
+    await ctx.play(cam(ctx, ciBox, Q.inset(), 0.7));
+    S.rt = [ptA, ptB, ptC, ptD].map((p) => ticks(ctx, O, p(), 2, K.gold));
+    await ctx.play(AnimGroup([segFlash(O, ptA, K.gold), segFlash(O, ptC, K.gold), S.rt[0].show(), S.rt[2].show()]));
+    await ctx.play(AnimGroup([segFlash(O, ptB, K.gold), segFlash(O, ptD, K.gold), S.rt[1].show(), S.rt[3].show()]));
+    await ctx.play(AnimGroup([segFlash(ptA, ptB, K.pink), segFlash(ptC, ptD, K.pink)]));
+    await ctx.play(Q.add('\\triangle AOB \\cong \\triangle COD', { id: 'tri' }).anim);
+    await ctx.play(Q.note('\\text{S.S.S.}', { id: 'sss', near: 'tri' }).anim);
+  });
+
+  beat('chords-do', {
+    learn: 'Corresponding parts of congruent triangles are equal, so $\\measuredangle AOB = \\measuredangle COD$.',
+    teach: 'Watch the two central angles flash.',
+    ask: 'How does ∡AOB = ∡COD give equal arcs?',
+    answer: 'A minor arc measures the same as its central angle, so each angle can be replaced by its arc: mAB = mCD (substitution).',
+  }, async (ctx) => {
+    ctx.tint([['minor arc', K.teal, 'text'], ['radii', null], [og('AB'), K.teal, 'tex'], [og('CD'), K.teal, 'tex']]);
+    ctx.say();
+    const Q = S.eqs;
+    await ctx.play(AnimGroup([S.angAB.flash(), S.angCD.flash()]));
+    await ctx.play(Q.add('\\measuredangle AOB = \\measuredangle COD', { id: 'ang' }).anim);
+    await ctx.wait(0.6);
+    say(ctx, 'Each minor arc measures its central angle, so the arcs are equal too.', 'Watch the angles turn into their arcs.');
+    await ctx.play(Q.note('\\text{a minor arc measures its central angle}', { id: 'why', near: 'ang' }).anim);
+    await ctx.wait(0.3);
+    await ctx.play(Q.replace('ang', `${mA('AB')} = ${mA('CD')}`, { key: [['\\measuredangle AOB', mA('AB')], ['\\measuredangle COD', mA('CD')]], runTime: 1.3 }));
+    S.arcAB.set({ label: '' }); S.arcCD.set({ label: '' });
+    await ctx.play(AnimGroup([S.arcAB.flash(), S.arcCD.flash()]));
+  });
+
+  beat('chords-card', {
+    learn: 'That’s the Equal Chords Theorem. Arcs with equal measures are called *equal arcs*, so: in one circle, equal chords have equal minor arcs.',
+    teach: 'Read the card: Equal Chords Theorem.',
+    ask: 'What does the Equal Chords Theorem say?',
+    answer: 'In one circle, chords of equal length have minor arcs of equal measure (equal arcs).',
+  }, async (ctx) => {
+    ctx.tint([['minor arc', null], ['minor arcs', K.teal, 'text'], [og('AB'), null], [og('CD'), null]]);
+    ctx.say();
+    const Q = S.eqs; S.eqs = null;
+    await ctx.play(group([Q && Q.clear()]));
+    S.card = await showCard(ctx, CARDS.chords, ciBox);
+  });
+
+  const SAS_SAY = {
+    sas: 'S.A.S.: radius, central angle, radius. So the triangles are congruent, and AB = CD.',
+    sss: 'S.S.S. would need AB = CD, which is what we want to prove. Radius, central angle, radius: that’s S.A.S.',
+    hl: 'HL needs right triangles, and these have no right angle. Radius, central angle, radius: that’s S.A.S.',
+  };
+  beat('arcs-guess', {
+    learn: 'Now the converse: equal minor arcs give equal central angles. Which congruence test then proves the chords equal? Tap a box.',
+    teach: 'Tap S.A.S., S.S.S. or HL below.',
+    ask: 'If the minor arcs AB and CD are equal, which congruence shows that the chords AB and CD are equal?',
+    answer: 'S.A.S.: OA = OC and OB = OD (radii), with the equal central angles ∡AOB = ∡COD between them.',
+  }, async (ctx) => {
+    ctx.tint([['chords', null], ['chord', null], ['minor arcs', K.teal, 'text'], ['central angles', K.lav, 'text']]);
+    ctx.say();
+    await ctx.play(group([hideCard(), S.tAB.hide(), S.tCD.hide(), cam(ctx, ciBox, {}, 0.7)]));
+    S.aTicks = [arcTick(ctx, O, 3, (CHD.A + CHD.B) / 2, K.teal), arcTick(ctx, O, 3, (CHD.C + CHD.D) / 2, K.teal)];
+    await ctx.play(AnimGroup([...S.aTicks.map((t) => t.show()), S.arcAB.flash(), S.arcCD.flash()]));
+    await ctx.play(AnimGroup([S.angAB.flash(), S.angCD.flash()]));
+    const w = (S.opts = options(ctx, [{ id: 'sas', text: 'S.A.S.' }, { id: 'sss', text: 'S.S.S.' }, { id: 'hl', text: 'HL' }], { layout: 'row' }));
+    await ctx.play(cam(ctx, ciBox, w.inset(), 0.7));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'sas' });
+    say(ctx, SAS_SAY[g] || SAS_SAY.sas, 'S.A.S.: radius, angle, radius.');
+    await ctx.play(w.reveal('sas'));
+    await ctx.wait(1.5); // time to read the verdict (a quick second tap on Continue reads as a double tap)
+  });
+
+  beat('arcs-sas', {
+    learn: 'Equal minor arcs give equal central angles, $\\measuredangle AOB = \\measuredangle COD$. Radius, angle, radius: △AOB ≅ △COD by S.A.S., so ${AB = CD}$.',
+    teach: 'Watch the arcs turn back into their angles.',
+    ask: 'How do equal minor arcs AB and CD give equal chords?',
+    answer: 'Each minor arc measures its central angle, so mAB = mCD gives ∡AOB = ∡COD. With OA = OC and OB = OD (radii) on either side, △AOB ≅ △COD by S.A.S., and AB = CD as corresponding parts.',
+  }, async (ctx) => {
+    ctx.tint([['central angles', null], ['minor arcs', K.teal, 'text']]);
+    ctx.say();
+    const w = S.opts; S.opts = null;
+    const Q = (S.eqs = CH12.eqs(ctx.scene));
+    await ctx.play(group([w && w.hide(), cam(ctx, ciBox, Q.inset(), 0.7)]));
+    await ctx.play(AnimGroup([S.arcAB.flash(), S.arcCD.flash()]));
+    await ctx.play(Q.add(`${mA('AB')} = ${mA('CD')}`, { id: 'arc' }).anim);
+    await ctx.wait(0.3);
+    // the arcs' names turn back into their angles' (chords-do, run the other way)
+    await ctx.play(Q.replace('arc', '\\measuredangle AOB = \\measuredangle COD', { key: [[mA('AB'), '\\measuredangle AOB'], [mA('CD'), '\\measuredangle COD']], runTime: 1.3 }));
+    // radius, angle, radius
+    await ctx.play(AnimGroup([segFlash(O, ptA, K.gold), segFlash(O, ptC, K.gold), S.angAB.flash(), S.angCD.flash(), segFlash(O, ptB, K.gold), segFlash(O, ptD, K.gold)]));
+    await ctx.play(Q.add('\\triangle AOB \\cong \\triangle COD', { id: 'tri' }).anim);
+    await ctx.play(Q.note('\\text{S.A.S.}', { id: 'sas', near: 'tri' }).anim);
+    await ctx.play(Q.add('AB = CD', { id: 'ch' }).anim);
+    S.tAB = ticks(ctx, ptA(), ptB(), 1, K.pink);
+    S.tCD = ticks(ctx, ptC, ptD, 1, K.pink);
+    await ctx.play(AnimGroup([segFlash(ptA, ptB, K.pink), segFlash(ptC, ptD, K.pink), S.tAB.show(), S.tCD.show()]));
+  });
+
+  beat('arcs-card', {
+    learn: 'So equal minor arcs have equal chords: the Equal Arcs Theorem. In one circle, chords and their minor arcs go together, both ways.',
+    teach: 'Read the card: Equal Arcs Theorem.',
+    ask: 'What does the Equal Arcs Theorem say?',
+    answer: 'In one circle, minor arcs of equal measure have chords of equal length. With the Equal Chords Theorem: in one circle, chords and their minor arcs are equal together, both ways.',
+  }, async (ctx) => {
+    ctx.tint([['minor arcs', K.teal, 'text'], ...T_CHORDS]);
+    ctx.say();
+    const Q = S.eqs; S.eqs = null;
+    await ctx.play(group([Q && Q.clear()]));
+    S.card = await showCard(ctx, CARDS.arcs, ciBox);
+  });
+
+  // ================================================================== your turn: two circles centered at B
+  const YT = WD.YT;
+  const YT_SAY = {
+    equal: 'Yes: both arcs measure 60°, even though chord RE is longer than chord UL. Next, why.',
+    re: 'Chord RE is longer, 6 to 4. But degree measure comes from the central angle, and both arcs share one. Here’s why.',
+    ul: 'Arc UL looks smaller on the page. But degree measure comes from the central angle, and both arcs share one. Here’s why.',
+  };
+  const yP = (r, d) => polar(YT.B, r, d);
+  // the two circles sit close together: on a phone their names and lengths are a size smaller
+  const ytSize = (ctx) => (ctx.narrow ? 15 : 19);
+  beat('your-turn', {
+    learn: 'Your turn. Both circles have center B. △BUL and △BRE are equilateral, BU = 4 and UR = 2. How do $\\overgroup{UL}$ and $\\overgroup{RE}$ compare in measure?',
+    teach: 'Tap one of the three boxes below.',
+    ask: 'Both circles have center B; △BUL and △BRE are equilateral, BU = 4 and UR = 2. How do arcs UL and RE compare in measure?',
+    answer: 'They are equal: each measures 60°, because the angle at B, 60° in an equilateral triangle, is the central angle of both arcs.',
+  }, async (ctx) => {
+    ctx.tint([['minor arcs', null], ['chords', null], ['chord', null], [og('UL'), K.teal, 'tex'], [og('RE'), K.teal, 'tex']]);
+    ctx.say();
+    await ctx.play(group([hideCard()]));
+    await wipe(ctx);
+    for (const k of Object.keys(S)) if (k !== 'pick') delete S[k];
+    const w = (S.opts = options(ctx, [{ id: 'equal', text: 'They’re equal' }, { id: 're', text: 'Arc RE is larger' }, { id: 'ul', text: 'Arc UL is larger' }], { markWrong: true }));
+    camNow(ctx, YT.BOX, w.inset());
+    // U's and L's names sit halfway between the small circle and the rays, the only clear side of each
+    const small = (S.c1 = CH12.circle(ctx.scene, { c: YT.B, r: YT.R1, center: 'B', width: lw(ctx), nameSize: ytSize(ctx), points: { U: { deg: YT.U, nameDir: 15 }, L: { deg: YT.L, nameDir: 165 } } }));
+    const big = (S.c2 = CH12.circle(ctx.scene, { c: YT.B, r: YT.R2, center: false, width: lw(ctx), nameSize: ytSize(ctx), points: { R: YT.U, E: YT.L } }));
+    S.rays = [segMob(YT.B, yP(YT.R2, YT.U), K.text, lw(ctx), 8), segMob(YT.B, yP(YT.R2, YT.L), K.text, lw(ctx), 8)];
+    S.chUL = segMob(yP(YT.R1, YT.U), yP(YT.R1, YT.L), K.pink, 3, 10);
+    S.chRE = segMob(yP(YT.R2, YT.U), yP(YT.R2, YT.L), K.pink, 3, 10);
+    S.lab4 = glabel(ctx, '4', polar(mid(YT.B, yP(YT.R1, YT.U)), 0.32, -30), { size: ytSize(ctx) });
+    S.lab2 = glabel(ctx, '2', polar(mid(yP(YT.R1, YT.U), yP(YT.R2, YT.U)), 0.32, 150), { size: ytSize(ctx) }); // inside the wedge, clear of U's name
+    await ctx.play(AnimGroup([small.show({ runTime: 0.8 }), big.show({ runTime: 0.8 })]));
+    await ctx.play(AnimGroup([...S.rays.map((m) => Create(m, { runTime: 0.6 })), Create(S.chUL, { runTime: 0.7 }), Create(S.chRE, { runTime: 0.7 })]));
+    await ctx.play(AnimGroup([Write(S.lab4, { runTime: 0.5 }), Write(S.lab2, { runTime: 0.5 })]));
+    S.arcUL = small.arc('U', 'L', { color: K.teal, width: 5 });
+    S.arcRE = big.arc('R', 'E', { color: K.teal, width: 5 });
+    await ctx.play(AnimGroup([S.arcUL.show(), S.arcRE.show()]));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'equal' });
+    say(ctx, YT_SAY[g] || YT_SAY.equal, 'Both arcs measure 60°.');
+    await ctx.play(w.reveal('equal'));
+    await ctx.wait(1.5); // time to read the verdict (a quick second tap on Continue reads as a double tap)
+  });
+
+  beat('your-turn-why', {
+    learn: 'Each triangle is equilateral, so each of its angles is 60°. The angle at B is the central angle of both arcs, so each arc measures 60°.',
+    teach: 'Watch two equations become one.',
+    ask: 'Why does each arc measure 60°?',
+    answer: 'An equilateral triangle’s angles are all 60° (Equilateral Triangle Corollary), so ∡B = 60°. The angle at B is the central angle of arc UL and of arc RE, so each measures 60°.',
+  }, async (ctx) => {
+    ctx.tint([['central angle', K.lav, 'text'], ['\\measuredangle B', K.lav, 'tex']]);
+    ctx.say();
+    const w = S.opts; S.opts = null;
+    const Q = (S.eqs = CH12.eqs(ctx.scene));
+    await ctx.play(group([w && w.hide(), cam(ctx, YT.BOX, Q.inset(), 0.7)]));
+    S.angB = angMark(ctx, YT.B, yP(1, YT.U), yP(1, YT.L), { label: 'measure', labelColor: K.lav, rpx: ctx.narrow ? 16 : 26, labelGap: ctx.narrow ? 8 : 14, size: ctx.narrow ? 14 : 17 });
+    await ctx.play(S.angB.show());
+    await ctx.play(Q.add(`${mA('UL')} = \\measuredangle B = ${deg(60)}`, { id: 'ul' }).anim);
+    await ctx.play(Q.add(`${mA('RE')} = \\measuredangle B = ${deg(60)}`, { id: 're' }).anim);
+    await ctx.wait(0.4);
+    await ctx.play(Q.merge(['ul', 're'], `${mA('UL')} = ${mA('RE')} = ${deg(60)}`, { runTime: 1.3 }));
+  });
+
+  beat('your-turn-length', {
+    learn: 'UL = BU = 4 and RE = BR = 4 + 2 = 6 (equilateral triangles). The chords differ, yet each arc is one sixth of its circle: 60° of 360°.',
+    teach: 'Compare the chords, then the sixths.',
+    ask: 'How do chords UL and RE compare in length, and why are the arcs’ measures still equal?',
+    answer: 'UL = 4 and RE = 6 (sides of equilateral triangles), so RE is longer. Degree measure says what part of its circle an arc is, not how long it is: each arc is one sixth of its circle, 60° of 360°.',
+  }, async (ctx) => {
+    ctx.tint([['central angle', null], ['\\measuredangle B', null], ['UL', K.pink, 'text'], ['RE', K.pink, 'text']]);
+    ctx.say();
+    // the chord's length would sit on the angle's 60°; the equation above still gives it
+    if (S.angB) S.angB.set({ label: '' });
+    S.lab4c = glabel(ctx, tc(K.pink, '4'), [0, YT.R1 * Math.sin(60 * Math.PI / 180) - 0.38]);
+    S.lab6c = glabel(ctx, tc(K.pink, '6'), [0, YT.R2 + 0.38]);
+    await ctx.play(AnimGroup([segFlash(yP(YT.R1, YT.U), yP(YT.R1, YT.L), K.pink), Write(S.lab4c, { runTime: 0.5 })]));
+    // RE = BR = BU + UR, then 4 and 2 fly in from their labels on the figure
+    const Q = S.eqs;
+    if (Q) {
+      const re = tc(K.pink, 'RE'); // the chord's name in its color, as in the caption
+      await ctx.play(Q.add(`${re} = BR = BU + UR`, { id: 'len' }).anim);
+      await ctx.wait(0.3);
+      await ctx.play(Q.replace('len', `${re} = BR = 4 + 2`, { extra: [S.lab4, S.lab2], key: [['BU', null], ['UR', null]], runTime: 1.3 }));
+      await ctx.play(Q.append('len', `= ${tc(K.pink, '6')}`, { runTime: 0.8 }));
+    }
+    await ctx.play(AnimGroup([segFlash(yP(YT.R2, YT.U), yP(YT.R2, YT.L), K.pink), Write(S.lab6c, { runTime: 0.5 })]));
+    // gray dashed rays every 60°: they cut both circles into six equal slices
+    S.sixths = [0, 180, 240, 300].map((d) => new PathMob([YT.B, yP(YT.R2, d)], { stroke: K.muted, width: 1.5, dash: '6 5', z: 7 }));
+    await ctx.play(LaggedStart(S.sixths.map((m) => Create(m, { runTime: 0.5 })), { lagRatio: 0.3 }));
+    S.slices = [fill([YT.B, ...FIG.arcPts(YT.B, YT.R1, YT.U, YT.L, 4)], K.teal, 0.22), fill([YT.B, ...FIG.arcPts(YT.B, YT.R2, YT.U, YT.L, 4)], K.teal, 0.12)];
+    await ctx.play(LaggedStart(S.slices.map((m) => FadeIn(m, { runTime: 0.6 })), { lagRatio: 0.5 }));
+    await ctx.play(AnimGroup([S.arcUL.flash(), S.arcRE.flash()]));
+  });
+
+  // ================================================================== the hook resolved
+  const BOW_SAY = {
+    less: 'Right: we see a minor arc, 120° in this drawing, and the hidden major arc is 240°.',
+    half: 'Half shows only while the center is on the horizon. Below it, we see less: a minor arc, 120° here.',
+    more: 'More than half would need the center above the horizon. It’s below, so we see a minor arc, 120° here.',
+  };
+  // the outer band's highlights: its visible arc teal and its hidden arc violet, their measures, and the angle at the center
+  function bowMarks(ctx) {
+    const b = S.bow, R0 = b.R0, size = ctx.narrow ? 16 : 18;
+    S.visLab = new Label(deg(120), { at: () => [0, -b.depth() + R0 + 0.5], size, color: K.teal, z: 18 });
+    S.visLab.addUpdater((m) => { const c = deg(Math.round(b.visDeg())); if (m.content !== c) m.setContent(c); });
+    S.hidLab = new Label(deg(240), { at: () => [0, -b.depth() - R0 - 0.5], size, color: K.violet, z: 18 });
+    S.hidLab.addUpdater((m) => { const c = deg(Math.round(b.hidDeg())); if (m.content !== c) m.setContent(c); });
+    S.bowAng = angMark(ctx, () => b.C(), () => b.ends()[0], () => b.ends()[1], { rpx: ctx.narrow ? 18 : 22 });
+  }
+  beat('rainbow-resolve', {
+    learn: 'Back to the rainbow. With its center below the horizon, we see less than half of each circle: a minor arc. The major arc stays hidden.',
+    teach: 'Compare your guess with the rainbow.',
+    ask: 'With the sun above the horizon, how much of each rainbow circle can be seen? (The guess from the start is judged here.)',
+    answer: 'Less than half: the center is below the horizon, so the visible part is a minor arc (120° in the drawing) and the hidden part a major arc (240°).',
+  }, async (ctx) => {
+    ctx.tint([['UL', null], ['RE', null], [og('UL'), null], [og('RE'), null], ['minor arc', K.teal, 'text'], ['major arc', K.violet, 'text']]);
+    ctx.say();
+    await wipe(ctx);
+    for (const k of Object.keys(S)) if (k !== 'pick') delete S[k];
+    const w = (S.bowW = bowOptions(ctx));
+    w.setDraft(S.pick || 'less');
+    w.lock();
+    camNow(ctx, BW.LOW, w.inset());
+    S.depth = 0; S.sunY = BW.SUN_UP;
+    const b = bowFigure(ctx);
+    S.scaleNote = scaleNote(ctx);
+    await ctx.play(AnimGroup([Create(b.horizon, { runTime: 0.6 }), ...b.sun.map((m) => FadeIn(m, { runTime: 0.6 })), FadeIn(S.scaleNote, { runTime: 0.6 })]));
+    await ctx.play(LaggedStart(b.bands.map((m) => Create(m, { runTime: 0.9 })), { lagRatio: 0.25 }));
+    await ctx.play(w.show());
+    ctx.scene.add(b.center);
+    await ctx.play(AnimGroup([...b.hidden.map((m) => Create(m, { runTime: 0.8 }))]));
+    // the circles sink until their center is 1.8 below the horizon
+    await ctx.play(tweenS('depth', BW.DEEP, 1.8));
+    await ctx.play(AnimGroup([Create(b.vis, { runTime: 0.8 }), Create(b.hid, { runTime: 1.2 })]));
+    bowMarks(ctx);
+    await ctx.play(AnimGroup([...b.radii.map((m) => Create(m, { runTime: 0.6 })), S.bowAng.show(), Write(S.visLab, { runTime: 0.6 }), Write(S.hidLab, { runTime: 0.6 })]));
+    say(ctx, BOW_SAY[S.pick] || BOW_SAY.less, 'Less than half: a minor arc.');
+    await ctx.play(w.reveal('less'));
+    await ctx.wait(1.5); // time to read the verdict (a quick second tap on Continue reads as a double tap)
+  });
+
+  beat('rainbow-drag', {
+    learn: 'Drag the rainbow’s center up and down. The readout gives the arc we see, the arc that’s hidden and their total.',
+    teach: 'Drag the white center dot to 3 spots.',
+    ask: 'How does the visible part of the rainbow change as its center moves down?',
+    answer: 'It shrinks: the lower the center, the smaller the visible minor arc. At the horizon it is a semicircle, 180°, and visible plus hidden is always 360°.',
+  }, async (ctx) => {
+    ctx.tint([['minor arc', null], ['major arc', null]]);
+    ctx.say();
+    const w = S.bowW; S.bowW = null;
+    await ctx.play(group([w && w.hide()]));
+    const b = S.bow;
+    const proj = CH12.onSegment([0, 0], [0, -BW.MAX], { snapT: BW.SNAP });
+    const h = (S.hK = CH12.handle(ctx.scene, [0, -BW.DEEP], { id: 'K', project: proj, valueText: (p) => `${(-p[1]).toFixed(1)} below the horizon` }));
+    S.depth = () => -h.p()[1];
+    const R = (S.read = CH7.readout(ctx.scene, [
+      { id: 'vis', label: '\\text{visible arc}', value: () => b.visDeg(), unit: '°', color: K.teal },
+      { id: 'hid', label: '\\text{hidden arc}', value: () => b.hidDeg(), unit: '°', color: K.violet },
+      { id: 'tot', label: '\\text{total}', sum: ['vis', 'hid'], unit: '°', total: 360 },
+      { id: 'n', text: () => `spots: ${Math.min(SPOTS, (ctx.store.spots || []).length)} of ${SPOTS}`, color: K.muted },
+    ]));
+    await ctx.play(AnimGroup([h.show(), R.show(), cam(ctx, BW.LOW, R.inset(), 0.7)]));
+    const done = spotCounter(ctx, h, (p) => Math.round(-p[1] * 10), Math.round(BW.DEEP * 10), SPOTS,
+      () => say(ctx, 'The lower the center, the smaller the arc we see. With the center on the horizon it would be a semicircle, 180°.', 'Lower center, smaller visible arc.'));
+    await runExplore(ctx, h, done);
+  });
+
+  // ================================================================== takeaway and teaser
+  const KEEP = [
+    'A minor arc measures its central angle; a major arc measures 360° minus that.',
+    'Arc Addition Postulate: the pieces of an arc add up to the whole arc.',
+    'In one circle, equal chords have equal minor arcs, and equal minor arcs have equal chords.',
+  ];
+  beat('takeaway', {
+    learn: 'What to keep: an arc is measured by its central angle, arcs add up like pieces, and equal chords go with equal arcs.',
+    teach: 'Read the three rows.',
+    ask: 'What are the three things to keep from this lesson?',
+    answer: 'A minor arc measures its central angle and a major arc 360° minus that; the pieces of an arc add up to the whole arc (Arc Addition Postulate); in one circle, equal chords have equal minor arcs and equal minor arcs have equal chords.',
+  }, async (ctx) => {
+    ctx.tint([['central angle', null], ['minor arc', null], ['major arc', null]]);
+    ctx.say();
+    const R = S.read; S.read = null;
+    await ctx.play(group([R && R.hide()]));
+    await wipe(ctx, 0.7);
+    S.keep = CH6.keep(ctx, KEEP);
+    await ctx.play(S.keep.show());
+  });
+
+  const TZ = WD.TEASE;
+  beat('teaser', {
+    learn: 'Next: the angle a movie screen makes at your eyes. Does it really shrink at every seat farther back?',
+    teach: 'Next: Inscribed Angles',
+    ask: 'Does the angle a movie screen makes at your eyes always get smaller as you sit farther back?',
+    answer: 'Not always: the next lesson finds seats that see the screen at the same angle, all on one circle through the screen’s ends.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.6);
+    camNow(ctx, TZ.BOX);
+    const [x0, y0, x1, y1] = TZ.ROOM;
+    const room = new PathMob([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], { closed: true, stroke: K.muted, width: 1.5, z: 5 });
+    const screen = new PathMob([TZ.L, TZ.H], { stroke: K.muted, width: 4, z: 6 });
+    const sLab = gnote(ctx, 'screen', [0, TZ.L[1] - 0.4]);
+    const seat = new Dot(TZ.P, { r: 5, style: { fill: K.muted, stroke: 'none' }, z: 8 });
+    const sight = [new PathMob([TZ.P, TZ.L], { stroke: K.muted, width: 1.5, z: 6 }), new PathMob([TZ.P, TZ.H], { stroke: K.muted, width: 1.5, z: 6 })];
+    const q = angMark(ctx, TZ.P, TZ.H, TZ.L, { label: '?', labelColor: K.lav, rpx: ctx.narrow ? 30 : 38 });
+    await ctx.play(Create(room, { runTime: 0.8 }));
+    await ctx.play(AnimGroup([Create(screen, { runTime: 0.6 }), Write(sLab, { runTime: 0.5 })]));
+    await ctx.play(AnimGroup([FadeIn(seat, { runTime: 0.4 }), ...sight.map((m) => Create(m, { runTime: 0.7 }))]));
+    await ctx.play(q.show());
+  });
+
+  root.LESSON = { title: 'Central Angles and Arcs', beats };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the lesson's circle O (A at 30°,
+// B at 150°, C at 240°): the circle and its center, the central angle AOB (lavender, 120°), then the minor arc AB it cuts
+// off (teal, 120°), then the major arc ACB (periwinkle, the rest of 360°: 240°), with the equations beside it as in the
+// lesson. "∡AOB" and "m AB" (with its arc sign) fly into the statement.
+(function () {
+  const O = [150, 150], R = 106, RAD = Math.PI / 180;
+  const pt = (deg, r = R) => [+(O[0] + r * Math.cos(deg * RAD)).toFixed(2), +(O[1] - r * Math.sin(deg * RAD)).toFixed(2)];
+  const A = pt(30), B = pt(150), C = pt(240); // the circle draws from A, counterclockwise, as the lesson's points go
+  const WHITE = '#FFFFFF', TEAL = '#5CD0B3', LAV = '#C08CE8', PERI = '#8C93F5', GRAY = '#888888';
+  const grid = [];
+  for (let x = 10; x <= 460; x += 20) grid.push(`M${x} 10 V290`);
+  for (let y = 10; y <= 290; y += 20) grid.push(`M10 ${y} H460`);
+  // an arc's name in HTML: its letters with a small arc over them, in the letters' color
+  const arc = (s) => `<span style="position:relative;display:inline-block">${s}<svg viewBox="0 0 20 4" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;left:6%;width:88%;top:.02em;height:.24em;overflow:visible"><path d="M0 4 Q10 -2.5 20 4" fill="none" stroke="currentColor" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg></span>`;
+  const sp = (c, s) => `<span class="c-${c}">${s}</span>`;
+  const nw = (s) => `<span style="white-space:nowrap">${s}</span>`;
+  const mArc = (c, s) => `<span class="c-${c}" style="white-space:nowrap"><i>m</i>${arc(s)}</span>`;
+  // an arc's name in the hero: the text, and an arc over its letters (x0..x1 at the letters' top)
+  const svgArc = (x0, x1, y, color) => `<path d="M${x0} ${y} Q${(x0 + x1) / 2} ${y - 7} ${x1} ${y}" stroke="${color}" stroke-width="1.5" fill="none"/>`;
+  const dot = (name, q) => `<circle data-a="${name}" cx="${q[0]}" cy="${q[1]}" r="4.5" fill="${WHITE}"/>`;
+  const a1 = pt(30, 26), a2 = pt(150, 26);
+  // the strip's tiny circles: a faint circle, the central angle's sides, and the one arc in its color
+  const m30 = [45.72, 12.5], m150 = [16.28, 12.5];
+  const mini = (arcPath, color, sides) => `<circle cx="31" cy="21" r="17" stroke="#444444" stroke-width="1.5"/><path d="${sides}" stroke="${LAV}" stroke-width="1.5"/><path d="${arcPath}" stroke="${color}" stroke-width="3"/><circle cx="31" cy="21" r="2" fill="${WHITE}" stroke="none"/>`;
+  const radii = `M31 21 L${m30} M31 21 L${m150}`;
+  window.LESSON_SUMMARY = {
+    key: `${nw(`<span data-fly="arc">${mArc('teal', 'AB')}</span> = <span data-fly="ang">${sp('lav', '∡AOB')}</span>`)}<br><span style="font-size:.66em">${nw(`${mArc('peri', 'ACB')} = 360° − ${mArc('teal', 'AB')}`)}</span>`,
+    keep: [
+      `A <span class="c-lav">central angle</span> has its vertex at the circle’s center, and a <span class="c-teal">minor arc</span> measures the same as its central angle: ∡AOB = 120°, so ${mArc('teal', 'AB')} = 120°. The <span class="c-peri">major arc</span> gets the rest of the circle, ${mArc('peri', 'ACB')} = 360° − 120° = 240°, and a semicircle is 180°.`,
+      `Arc Addition Postulate: if C lies on arc AB, then ${mArc('teal', 'AC')} + ${mArc('pink', 'CB')} = ${nw(`<i>m</i>${arc('ACB')}`)}. Sliding C changes the two pieces, but they always add up to the whole 120°.`,
+      `In one circle, equal <span class="c-pink">chords</span> have equal <span class="c-teal">minor arcs</span>: the <span class="c-gold">radii</span> make △AOB ≅ △COD by S.S.S., so their central angles are equal. The other way around, equal minor arcs give equal chords by S.A.S.`,
+      `An arc’s degree measure says what part of its circle it is, not how long it is. Around center B, arcs UL and RE both measure 60°, though chord <span class="c-pink">UL</span> is 4 and chord <span class="c-pink">RE</span> is 6.`,
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<path data-a="grid" d="${grid.join('')}" stroke="#161616" stroke-width="1" fill="none"/>
+        <path data-a="circ" pathLength="1" d="M${A} A${R} ${R} 0 0 0 ${pt(210)} A${R} ${R} 0 0 0 ${A}" stroke="${WHITE}" stroke-width="1.5" fill="none"/>
+        <path data-a="minor" pathLength="1" d="M${A} A${R} ${R} 0 0 0 ${B}" stroke="${TEAL}" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <path data-a="major" pathLength="1" d="M${B} A${R} ${R} 0 1 0 ${A}" stroke="${PERI}" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <path data-a="oa" pathLength="1" d="M${O} L${A}" stroke="${LAV}" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <path data-a="ob" pathLength="1" d="M${O} L${B}" stroke="${LAV}" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <path data-a="angM" pathLength="1" d="M${a1} A26 26 0 0 0 ${a2}" stroke="${LAV}" stroke-width="2.5" fill="none"/>
+        ${dot('o', O)}${dot('ab', A)}${dot('ab', B)}${dot('c', C)}
+        <text data-a="o" x="${O[0]}" y="${O[1] + 24}" text-anchor="middle" fill="${WHITE}">O</text>
+        <text data-a="ab" x="${A[0] + 10}" y="${A[1] - 6}" fill="${WHITE}">A</text>
+        <text data-a="ab" x="${B[0] - 10}" y="${B[1] - 6}" text-anchor="end" fill="${WHITE}">B</text>
+        <text data-a="c" x="${C[0] - 10}" y="${C[1] + 18}" text-anchor="end" fill="${WHITE}">C</text>
+        <text data-a="angL" x="${O[0]}" y="${O[1] - 36}" text-anchor="middle" fill="${LAV}" style="font-size:16px">120°</text>
+        <text data-a="minL" x="${O[0]}" y="${O[1] - R - 12}" text-anchor="middle" fill="${TEAL}" style="font-size:16px">120°</text>
+        <text data-a="majL" x="${O[0]}" y="${O[1] + R + 26}" text-anchor="middle" fill="${PERI}" style="font-size:16px">240°</text>
+        <text data-a="eqAng" x="300" y="96" fill="${LAV}"><tspan data-fly-src="ang">∡AOB</tspan><tspan fill="${WHITE}"> = 120°</tspan></text>
+        <g data-a="eqArc"><g data-fly-src="arc"><text x="300" y="140" fill="${TEAL}"><tspan font-style="italic">m</tspan>AB</text>${svgArc(316, 343, 122, TEAL)}</g><text x="348" y="140" fill="${WHITE}">= 120°</text></g>
+        <g data-a="eqMaj"><text x="300" y="184" fill="${PERI}"><tspan font-style="italic">m</tspan>ACB</text>${svgArc(318, 356, 166, PERI)}<text x="362" y="184" fill="${WHITE}">= 360° −<tspan fill="${TEAL}"> 120°</tspan></text></g>
+        <text data-a="eq240" x="362" y="220" fill="${WHITE}">= <tspan fill="${PERI}">240°</tspan></text>`,
+      steps: [
+        ['grid', 'fade', 0, 400], ['circ', 'draw', 100, 700], ['o', 'pop', 600, 300],
+        ['oa', 'draw', 850, 350], ['ob', 'draw', 850, 350], ['ab', 'pop', 1000, 300], ['angM', 'draw', 1150, 300], ['angL', 'fade', 1300, 300],
+        ['eqAng', 'fade', 1450, 350],
+        ['minor', 'draw', 1650, 500], ['minL', 'fade', 2000, 300], ['eqArc', 'fade', 2050, 350],
+        ['major', 'draw', 2300, 450], ['c', 'pop', 2350, 250], ['majL', 'fade', 2600, 300], ['eqMaj', 'fade', 2600, 300], ['eq240', 'fade', 2750, 250],
+      ],
+      end: 3000,
+    },
+    strip: [
+      { svg: mini(`M${m30} A17 17 0 0 0 ${m150}`, TEAL, radii), value: '120°', label: 'minor arc: its central angle', beat: 'measure-arc' },
+      { svg: mini('M48 21 A17 17 0 0 0 14 21', TEAL, 'M14 21 H48'), value: '180°', label: 'semicircle: half the circle', beat: 'semi-arc' },
+      { svg: mini(`M${m150} A17 17 0 1 0 ${m30}`, PERI, radii), value: '<span class="c-peri" style="font-size:inherit;line-height:inherit">240°</span>', label: 'major arc: 360° − 120°', beat: 'major-tmt' },
+    ],
+    parts: [
+      { title: 'How much of a rainbow shows?', beat: 'rainbow', still: 'sun-up' },
+      { title: 'An arc measures its central angle', beat: 'central', still: 'measure-arc' },
+      { title: 'Minor arcs, major arcs, semicircles', beat: 'two-arcs', still: 'major-tmt' },
+      { title: 'Arc Addition Postulate', beat: 'addition-q', still: 'drag-c' },
+      { title: 'Equal chords, equal arcs', beat: 'chords-q', still: 'chords-do' },
+      { title: 'Equal arcs, equal chords', beat: 'arcs-guess', still: 'arcs-sas' },
+      { title: 'Your turn: arcs UL and RE', beat: 'your-turn', still: 'your-turn-length' },
+      { title: 'The rainbow’s minor arc', beat: 'rainbow-resolve' },
+    ],
+    guesses: [
+      { beat: 'rainbow-guess', q: 'How much of each rainbow circle shows', opts: { less: 'Less than half', half: 'Exactly half', more: 'More than half' }, right: 'less', see: 'rainbow-resolve' },
+      { beat: 'major-guess', q: 'Measure of the major arc ACB', opts: { m240: '240°', m120: '120°', m180: '180°' }, right: 'm240', see: 'major-tmt' },
+      { beat: 'chords-guess', q: 'Minor arcs of equal chords', opts: { same: 'Equal measures', diff: 'It depends where they are', never: 'They can’t be equal' }, right: 'same', see: 'chords-do' },
+      { beat: 'arcs-guess', q: 'Equal arcs give equal chords by…', opts: { sas: 'S.A.S.', sss: 'S.S.S.', hl: 'HL' }, right: 'sas', see: 'arcs-sas' },
+      { beat: 'your-turn', q: 'Your turn: arcs UL and RE', opts: { equal: 'They’re equal', re: 'Arc RE is larger', ul: 'Arc UL is larger' }, right: 'equal', see: 'your-turn-why' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"rainbow":"data:image/jpeg;base64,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",
+"central":"data:image/jpeg;base64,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",
+"two-arcs":"data:image/jpeg;base64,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",
+"addition-q":"data:image/jpeg;base64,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",
+"chords-q":"data:image/jpeg;base64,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",
+"arcs-guess":"data:image/jpeg;base64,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",
+"your-turn":"data:image/jpeg;base64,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",
+"rainbow-resolve":"data:image/jpeg;base64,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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "Central Angles and Arcs": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'An arc is measured by the angle it makes at the circle’s center. A central angle has its vertex at the center; the minor arc it cuts off measures the same as the angle, a semicircle 180°, the major arc 360° minus the minor arc, and the whole circle 360°. Arcs add like pieces (the Arc Addition Postulate, taken without proof because the points are not on a line), and in one circle equal chords go with equal minor arcs, both ways (S.S.S. one way, S.A.S. the other). A rainbow shows a semicircle when the sun is on the horizon and a minor arc when the sun is higher.',
+      time: 'About 15 minutes in teaching mode, with a minute for each prediction. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'Semicircle, minor arc and major arc (the rainbow)', beats: ['rainbow', 'semicircle', 'sun-up', 'rainbow-guess', 'two-arcs', 'rainbow-resolve', 'rainbow-drag'],
+        how: 'A rainbow’s bands are arcs of circles with one center. With the sun on the horizon the center is on the horizon, which cuts each circle into two semicircles. With the sun higher the center sinks, and the class guesses how much shows (held to the end). Two points cut a circle into a minor arc and a major arc. At the end the circles sink 1.8 below the horizon: a 120° minor arc shows and a 240° major arc hides; dragging the center shows the visible arc shrink as it sinks.' },
+      { name: 'Central angle and the degree measure of an arc', beats: ['central', 'arc-grows', 'measure-arc', 'major-guess', 'major-tmt', 'semi-arc', 'degree-card', 'drag-arc'],
+        how: 'A central angle has its vertex at the center. As ∠AOB opens and closes, the arc between its sides grows and shrinks, so the angle measures the arc: ∡AOB = 120° gives mAB = 120°. The class predicts the major arc (240°: the two arcs make 360°). With B straight across from A the angle is straight and both arcs are 180° semicircles. Dragging B keeps the total at 360°.' },
+      { name: 'Naming arcs with two or three letters', beats: ['naming', 'semi-name', 'addition-q'],
+        how: 'Both arcs end at A and B, so two letters can’t tell them apart: AB (with an arc sign) names the minor arc, and the major arc adds a middle letter, a point on it: ACB. A semicircle is named the same way, once one is on screen (the lower half through C is ACB). A three-letter name always reads “from the first point through the middle one to the last”, so once C is on arc AB, ACB is the whole arc AB.' },
+      { name: 'The Arc Addition Postulate', beats: ['addition-q', 'drag-c', 'addition-card'],
+        how: 'C slides along arc AB; the pieces AC and CB change but always add to 120°. It looks like betweenness of points (AC + CB = AB on a line), but A, C and B are not on a line, so the arc version is taken as a postulate.' },
+      { name: 'Equal Chords and Equal Arcs Theorems', beats: ['chords-q', 'chords-guess', 'chords-slide', 'chords-need', 'chords-idea', 'chords-sss', 'chords-do', 'chords-card', 'arcs-guess', 'arcs-sas', 'arcs-card'],
+        how: 'Two chords of length 3 in circle O, placed so that ∠AOB and ∠COD are not vertical angles. Chord CD slides round the circle and its minor arc keeps measuring 60°, like arc AB. To prove the arcs equal we need ∡AOB = ∡COD; the class is asked how angles are usually proved equal, and the radii and chords make △AOB and △COD around the angles. All radii are equal and AB = CD, so the triangles are congruent by S.S.S., ∡AOB = ∡COD as corresponding parts, and each angle is replaced by its arc. For the converse, equal arcs give equal central angles between equal radii, so S.A.S. gives AB = CD; the column writes each step.' },
+      { name: 'Degree measure is not length (your turn)', beats: ['your-turn', 'your-turn-why', 'your-turn-length'],
+        how: 'Two circles centered at B with equilateral △BUL and △BRE, BU = 4, UR = 2. Both arcs UL and RE measure 60°, the angle at B, although chord UL = 4 and chord RE = 6: each arc is one sixth of its own circle.' },
+    ],
+    examples: [
+      { name: 'The rainbow', beats: ['rainbow', 'semicircle', 'sun-up', 'rainbow-guess', 'rainbow-resolve', 'rainbow-drag'],
+        onScreen: 'A gray horizon; three bands (white, light gray, gray) of circles with radii 3.6, 3.3 and 3.0 around one center; a gray sun on the horizon, then higher (not to scale).',
+        predict: 'With the center below the horizon, how much of each circle shows: less than half, exactly half, or more than half.',
+        reveal: 'Less than half (judged at the end): with the center 1.8 below the horizon the outer band shows a 120° minor arc and hides a 240° major arc.' },
+      { name: 'Circle O with ∡AOB = 120°', beats: ['central', 'arc-grows', 'measure-arc', 'two-arcs', 'naming', 'major-guess', 'major-tmt', 'semi-arc', 'semi-name', 'degree-card', 'drag-arc'],
+        onScreen: 'Circle O of radius 3; A at 30°, B at 150°; lavender ∠AOB; the teal minor arc AB (120°) and the violet major arc ACB (240°), C on the lower left of the major arc (240°).',
+        predict: 'The measure of the major arc ACB: 240°, 120° or 180°.',
+        reveal: '240° = 360° − 120°; at B = 210° both arcs are semicircles of 180°, the lower one named ACB; dragging B keeps the total at 360°.' },
+      { name: 'C on arc AB', beats: ['addition-q', 'drag-c', 'addition-card'],
+        onScreen: 'C on the top arc between A and B, splitting it into the teal arc AC and the pink arc CB, each with its measure.',
+        predict: 'Nothing is guessed; the class drags C and reads the sum.',
+        reveal: 'The pieces always add to 120°: the Arc Addition Postulate.' },
+      { name: 'Two equal chords', beats: ['chords-q', 'chords-guess', 'chords-slide', 'chords-need', 'chords-idea', 'chords-sss', 'chords-do', 'chords-card', 'arcs-guess', 'arcs-sas', 'arcs-card'],
+        onScreen: 'Circle O with A at 100°, B at 160°, C at 230°, D at 290°: pink chords AB and CD of length 3 with one tick each, their teal minor arcs of 60°, gold radii. Chord CD slides round to 10°–70° and back.',
+        predict: 'How the minor arcs compare; then which congruence proves the converse (S.A.S., S.S.S. or HL).',
+        reveal: 'Equal arcs, by S.S.S. and substitution; the converse by S.A.S.' },
+      { name: 'Two circles centered at B (your turn)', beats: ['your-turn', 'your-turn-why', 'your-turn-length'],
+        onScreen: 'Circles of radius 4 and 6 (drawn 2 and 3) centered at B; equilateral △BUL and △BRE sharing the angle at B; labels 4 on BU and 2 on UR; teal arcs UL and RE; pink chords.',
+        predict: 'How arcs UL and RE compare in measure: equal, RE larger, or UL larger.',
+        reveal: 'Equal, 60° each; the chords are 4 and 6, but each arc is one sixth of its circle.' },
+    ],
+    mistakes: [
+      { wrong: 'Thinking a longer chord, or a bigger-looking arc, must have a larger degree measure (arc RE larger in the your turn).', say: 'Degree measure comes from the central angle: it says what part of its circle the arc is. Arcs UL and RE share the 60° angle at B, so each is one sixth of its circle, even though chord RE is 6 and chord UL is 4.' },
+      { wrong: 'Naming a major arc with only two letters.', say: 'Both arcs between A and B end at A and B, so two letters name the minor arc; a major arc or a semicircle needs a middle letter, a point on it.' },
+      { wrong: 'Reading arc ACB as “the arc that does not contain C”.', say: 'A three-letter name runs from the first point through the middle one to the last: arc ACB contains C.' },
+      { wrong: 'Using S.S.S. to prove the Equal Arcs Theorem.', say: 'S.S.S. needs the chords equal, which is what is to be proved. The equal arcs give equal central angles between equal radii: S.A.S.' },
+      { wrong: 'Forgetting that the two arcs cut by two points total 360°.', say: 'Together they go all the way around the circle, a full turn: 360°. So the major arc is 360° minus the minor arc.' },
+      { wrong: 'Thinking more than half of the rainbow’s circle shows when the sun is higher.', say: 'The higher the sun, the lower the rainbow’s center sinks below the horizon, so less of each circle is above it: a minor arc.' },
+    ],
+    screens: {
+      rainbow: 'A gray horizon draws; a gray sun sits on it at the left; three bands (white, light gray, gray) rise as half circles, outer band first.',
+      semicircle: 'A gray dot labeled “center” on the horizon; the lower halves of the three circles draw below the horizon in gray dashes; the outer band and the horizon flash.',
+      'sun-up': 'The bands and the dashed halves fade to faint ghosts; the sun climbs, with a gray “not to scale” note (above the sun on a phone); a gray arrow points down from the center, “the center sinks”. The figure itself does not move: the class pictures the circles lower.',
+      'rainbow-guess': 'Three answer boxes: Less than half, Exactly half, More than half. The pick is saved, not judged.',
+      central: 'The rainbow fades; circle O draws with A and B on it; lavender rays OA and OB with an angle mark at O; the card “Central angle”.',
+      'arc-grows': 'The card fades; the top arc from A to B thickens teal; B slides toward A, then far past its start, then back, the angle and the teal arc opening and closing together.',
+      'measure-arc': 'The angle mark shows 120°; a column writes ∡AOB = 120°, which turns into mAB = 120° as the angle’s name becomes the arc’s; the teal arc shows 120°.',
+      'two-arcs': 'The rest of the circle, from B around the bottom back to A, thickens violet; both arcs flash.',
+      naming: 'Point C appears on the lower left of the major arc (240°); the teal name AB (with an arc sign) inside the circle near the top arc, the violet name ACB near the bottom arc.',
+      'major-guess': 'A violet “?” on the major arc; three answer boxes: 240°, 120°, 180°.',
+      'major-tmt': 'The column writes mACB = 360° − mAB; the teal 120° flies in from the arc’s label to replace mAB; then = 240° writes on; the violet arc shows 240°.',
+      'semi-arc': 'The column and the names fade; B slides straight across from A to 210°; the angle shows 180° and both arcs 180°.',
+      'semi-name': 'C pulses; the violet name ACB writes inside the circle by the lower semicircle, which flashes.',
+      'degree-card': 'The name ACB fades; B slides back to 150°; the card “Degree measure of an arc”.',
+      'drag-arc': 'B becomes a white handle; a readout of mAB (teal), mACB (violet), their total (360°) and a counter “spots: n of 3”.',
+      'addition-q': 'B returns to 150°; the violet arc fades; C slides onto the top arc; the teal arc is replaced by a teal arc AC and a pink arc CB, each with its measure.',
+      'drag-c': 'C becomes a white handle; a readout of mAC (teal), mCB (pink), their sum (120°) and a counter.',
+      'addition-card': 'The figure shifts; three gray points A, C, B in a row with “AC + CB = AB” beside the circle (below it on a phone), then they fade; the card “The Arc Addition Postulate”.',
+      'chords-q': 'The arcs and the angle fade; A, B and C slide to new spots and D appears; pink chords AB and CD draw, with one pink tick each.',
+      'chords-guess': 'The two minor arcs thicken teal; three answer boxes: Equal measures, It depends where they are, They can’t be equal.',
+      'chords-slide': 'The boxes go; both arcs show 60°; chord CD, its tick and its arc slide round past the bottom and the right to the top right (10° to 70°) and back, the label staying 60°.',
+      'chords-need': 'A teal “?” on each arc; lavender sides OA, OB, OC, OD and lavender angle marks at O with “?”.',
+      'chords-idea': 'A pause on the question; then the four sides turn gold (radii) and △AOB and △COD shade faintly.',
+      'chords-sss': 'The radii flash in pairs and get two gold ticks each; the chords flash; the column writes △AOB ≅ △COD with a gray note “S.S.S.”.',
+      'chords-do': 'The angle marks flash; the column writes ∡AOB = ∡COD with a gray note, then the angles’ names turn into the arcs’: mAB = mCD.',
+      'chords-card': 'The column fades; the card “Equal Chords Theorem”.',
+      'arcs-guess': 'The card and the chords’ ticks fade; a teal mark across each arc; the angles flash; three answer boxes: S.A.S., S.S.S., HL.',
+      'arcs-sas': 'The boxes go; the arcs flash; the column writes mAB = mCD, which turns into ∡AOB = ∡COD as the arcs’ names become the angles’; the radii and the angles flash (radius, angle, radius); the column adds △AOB ≅ △COD with a gray note “S.A.S.”, then AB = CD, and the chords’ ticks return.',
+      'arcs-card': 'The column fades; the card “Equal Arcs Theorem”.',
+      'your-turn': 'Two circles centered at B; rays BR and BE through U and L; pink chords UL and RE; labels 4 on BU and 2 on UR; teal arcs UL and RE; answer boxes They’re equal, Arc RE is larger, Arc UL is larger.',
+      'your-turn-why': 'A lavender 60° mark at B; the column writes mUL = ∡B = 60° and mRE = ∡B = 60°, which merge into mUL = mRE = 60°.',
+      'your-turn-length': 'Chord UL flashes with a pink 4; the column writes RE = BR = BU + UR, the 4 and the 2 fly in from the figure (RE = BR = 4 + 2), then = 6; chord RE flashes with a pink 6; gray dashed rays every 60° cut both circles into sixths; the two arcs’ slices shade teal.',
+      'rainbow-resolve': 'The rainbow returns with the sun up and the saved boxes; the circles sink until their center is 1.8 below the horizon; the outer band’s visible arc turns teal (120°), its hidden arc violet dashes (240°), with gray radii and a lavender mark for the central angle at the center; the blue frame lands on “Less than half”.',
+      'rainbow-drag': 'The center becomes a white handle below the horizon; a readout of the visible arc (teal), the hidden arc (violet), their total and a counter; everything follows the drag.',
+      takeaway: 'Three numbered rows: a minor arc measures its central angle and a major arc 360° minus that; the Arc Addition Postulate; equal chords with equal minor arcs, both ways.',
+      teaser: 'A gray outline of a room from above, a gray screen at the top, a gray seat at the back with sight lines to the screen’s ends and a lavender “?” angle.',
+    },
+    background: [
+      'A rainbow is centered on the point straight opposite the sun from the viewer, and its bright band lies about 42° from that point. When the sun is higher than about 42°, the whole rainbow is below the horizon; from an airplane a full circle can sometimes be seen.',
+      'An arc’s length depends on both its degree measure and the circle’s size: an arc of m° on a circle of radius r is m/360 of the circumference 2πr. Degree measure alone says what part of the circle the arc is.',
+      'The Arc Addition Postulate is the circle’s version of the Betweenness of Points Theorem. It could be proved from the Protractor Postulate and the Betweenness of Rays Theorem, but the lesson takes it as a postulate.',
+      'In the your turn, chord UL = 4 and chord RE = 6 because an equilateral triangle’s sides are all equal (BU = 4, BR = BU + UR = 6), and every angle of an equilateral triangle is 60°.',
+      'Proof sources: the Equal Chords Theorem uses the Equal Radii Corollary, S.S.S., corresponding parts of congruent triangles and the rule that a minor arc measures its central angle (substitution); the Equal Arcs Theorem uses that same rule, the Equal Radii Corollary and S.A.S.',
+      'Numbers used on screen. Circle O has radius 3 and center (0, 0); A is at 30° and B at 150°, so ∡AOB = 120°; C is at 240°. In the drag, B rides from 40° to 200° in 5° steps; C on arc AB rides from 35° to 145°, starting at 70°. The chords have their ends at 100° and 160°, 230° and 290° (length 3, arcs of 60°; C is not opposite A, so the two central angles are not vertical angles); chord CD slides to 10° and 70° and back. The rainbow’s bands have radii 3.6, 3.3 and 3.0; at the end their center sits 1.8 below the horizon, where the outer band shows 120° (since 1.8 = 3.6 × cos 60°); dragged, it moves from 0 to 3.2 below in steps of 0.1. In the your turn 1 unit on screen is 2 of the problem’s units. These positions are figure values of ours, chosen for clear drawings.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

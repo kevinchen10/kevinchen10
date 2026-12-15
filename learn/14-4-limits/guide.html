@@ -1,0 +1,1541 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-yjK4oX7vilcWdBdUDAgr0yevKbMcxXip6+eJNqNAupM=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-3ls51SHSiBEpbbF5qIkvJqhYLYOlMqyVV5HUxXvJ8bg=' 'sha256-ZWkt9qETZ5NvVbVZnNJ1+8QOzhEyfCeSh1CT2oaKKcE=' 'sha256-1pfntwCgZvolHx/SAJCL+Cj8rpuEQBZpTEa8I5a8Y3Q=' 'sha256-EJo+Jq7xaitBvwtZiilFLM4HIFdxYLn7OnEVDqvXdqQ=' 'sha256-EjDJKsMAlXO5cL98IDEAxZY6D0J4EAYcg11SoeOilPs='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: Limits</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"Quantities, and the ratios of quantities, which in any finite time converge continually to equality, … become ultimately equal.","who":"Isaac Newton (1643–1727)","source":"Principia, Book I, Lemma I (Motte translation, 1729)","attributed":false,"ask":"As a regular polygon gains sides, its perimeter keeps growing. In what sense does it still approach something?","answer":"It gets closer to a fixed value, the circle’s circumference, closer than any gap you name. That fixed value is the limit, even though the perimeter never needs to reach it."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script>/* src/figures.js */
+// Line art and numbers for "Limits": the row of shrinking rectangles that stands in for the photograph of a boy between two
+// mirrors, the number lines the sequences live on, and the polygons whose N = n sin(180°/n) settles down. Everything here is
+// plain data and pure maths, so it also loads in Node for the tests; the drawings are new, stroke-only line art.
+// Colors, one per quantity for the whole lesson: rectangles, terms, dots, names, N and π white; the gap between a term and
+// the limit teal; a polygon's perimeter ρ pink; circles, notes, counters and targets gray.
+(function (root) {
+  const K = {
+    white: '#ffffff', muted: '#888888', dark: '#4a4a4a', teal: '#5cd0b3', pink: '#ee8fc6', guess: '#ffff00', truth: '#58c4dd',
+  };
+  const F = { K };
+  const RAD = Math.PI / 180;
+  const r4 = (v) => { const r = Math.round(v * 1e4) / 1e4; return Object.is(r, -0) ? 0 : r; };
+  F.r4 = r4;
+
+  // ---------------------------------------------------------------- the sequences of the lesson
+  // the mirror heights 1, ½, ¼, …: the nth term is 1/2ⁿ⁻¹
+  F.height = (n) => 1 / 2 ** (n - 1);
+  // 1, ½, ⅓, ¼, …
+  F.ones = (n) => 1 / n;
+  // 3, 6, 9, 12, …
+  F.grow = (n) => 3 * n;
+  // 0.3, 0.33, 0.333, …: n threes after the point
+  F.threes = (n) => Number('0.' + '3'.repeat(n));
+  // the your turn: (5 − n)/(5n)
+  F.yt = (n) => (5 - n) / (5 * n);
+  // N = n sin(180°/n), from the perimeter formula ρ = 2Nr
+  F.N = (n) => n * Math.sin(180 / n * RAD);
+
+  // a decimal with at most `places` places, trailing zeros dropped, Unicode minus, never "−0"
+  F.dec = (x, places = 10) => {
+    let s = x.toFixed(places);
+    if (s.includes('.')) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    if (/^-0$/.test(s)) s = '0';
+    return s.replace('-', '−');
+  };
+  // a number to dp places, as a string with a Unicode minus
+  F.fix = (x, dp) => { const s = (Math.round(x * 10 ** dp) / 10 ** dp).toFixed(dp); return s.replace('-', '−'); };
+
+  // ---------------------------------------------------------------- the row of rectangles (our stand-in for the photograph)
+  // rectangle k (k = 1, 2, 3, …) is 4/2ᵏ⁻¹ wide and 6/2ᵏ⁻¹ tall, standing on y = −3; each is followed by a gap half its own
+  // width, so the row closes in on the point (6, −3): rectangle k starts at x = −6 + 12(1 − 1/2ᵏ⁻¹). On a phone the row
+  // is scaled by 0.56 about the origin. The sizes are ours; every rectangle is a similar copy of the first, half as tall.
+  const ROW_N = 24;
+  const rowAt = (s) => {
+    const P = (x, y) => [r4(x * s), r4(y * s)];
+    const rects = [];
+    for (let k = 1; k <= ROW_N; k++) {
+      const w = 4 / 2 ** (k - 1), h = 6 / 2 ** (k - 1), x0 = -6 + 12 * (1 - 1 / 2 ** (k - 1));
+      rects.push({ k, w: w * s, h: h * s, x0: x0 * s, cx: (x0 + w / 2) * s, pts: [P(x0, -3), P(x0 + w, -3), P(x0 + w, -3 + h), P(x0, -3 + h)] });
+    }
+    return { s, base: r4(-3 * s), end: [r4(6 * s), r4(-3 * s)], rects };
+  };
+  F.ROW = { n: ROW_N, wide: rowAt(1), narrow: rowAt(0.56) };
+  // the frame of the whole row, and the two zooms into its end (rectangles 6 to 12, then 9 to 16)
+  F.ROW.wide.box = [-6.4, -4.6, 6.4, 3.3];
+  F.ROW.narrow.box = [-3.6, -2.75, 3.6, 2.1];
+  // where the height labels sit: under the first five rectangles, in row 0 just under the base or row 1 lower down (the
+  // drop from the base is in screen px, so the fractions never touch the rectangles at any zoom). A label moved sideways
+  // to make room is joined to its rectangle by a gray leader line.
+  F.ROW.wide.labels = F.ROW.wide.rects.slice(0, 5).map((r, i) => ({ x: i === 4 ? 5.95 : r.cx, cx: r.cx, row: 0 }));
+  F.ROW.narrow.labels = F.ROW.narrow.rects.slice(0, 5).map((r, i) => {
+    if (i < 3) return { x: r.cx, cx: r.cx, row: 0 };
+    // the fourth and fifth are too close together on a phone: they sit lower, spread apart
+    return { x: i === 3 ? 2.2 : 3.2, cx: r.cx, row: 1 };
+  });
+  F.ROW.wide.noteAt = [0, -4.0];
+  F.ROW.narrow.noteAt = [0, -2.7];
+  F.ROW.note = 'Our drawing stands in for a photo: a boy holds up a mirror facing a second one.';
+  // a zoom box from rectangle a to the end of the row: a little room left of it, under the base and over its top
+  F.zoomBox = (row, a) => {
+    const ra = row.rects[a - 1];
+    const x0 = ra.x0 - 0.3 * ra.w, x1 = row.end[0] + 0.15 * (row.end[0] - ra.x0);
+    const y0 = row.base - 0.3 * ra.h, y1 = row.base + 1.2 * ra.h;
+    return [x0, y0, x1, y1].map((v) => Math.round(v * 1e7) / 1e7);
+  };
+  // the row of terms that lifts off the rectangles: free space above rectangles 2 to 5 (above the whole row on a phone)
+  F.ROW.wide.terms = { x0: -0.8, dx: 1.25, y: 1.6, box: 0.92 };
+  F.ROW.narrow.terms = { x0: -2.9, dx: 1.16, y: 2.75, box: 0.84 };
+  F.ROW.narrow.termsBox = [-3.6, -2.75, 3.6, 3.75];
+
+  // ---------------------------------------------------------------- the number lines
+  // values lo..hi are drawn from x = 0 to x = 10 on y = 0 (the term line) and on the sequence lines
+  F.LINE = { x0: 0, x1: 10, y: 0 };
+  F.LINE.box = [-0.9, -1.25, 10.9, 2.2];
+  F.LINE.boxTall = [-0.9, -1.25, 10.9, 2.9];
+  // the term line: one rectangle above the dot, 1.6 units tall for a term of 1, in the row's shape (width ⅔ of the height)
+  F.TERM = { lift: 0.32, tall: 1.6, ratio: 4 / 6 };
+  F.TERM.stops = [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 25, 30];
+  // the targets of “as small as we wish”: the first term under each, and the window the line zooms to (twice the target)
+  F.TARGETS = [{ gap: 0.001, tex: '0.001', first: 11 }, { gap: 0.000001, tex: '0.000001', first: 21 }];
+  F.TARGETS.forEach((t) => { t.hi = 2 * t.gap; });
+
+  // ---------------------------------------------------------------- N for polygons with more and more sides
+  F.CIRCLE = { r: 3.2, box: [-3.7, -3.7, 3.7, 3.7] };
+  F.NSTOPS = [20, 60, 180, 540];
+  F.NROW = (n) => ({ n, N: F.N(n) });
+  F.SEVEN = 22 / 7;
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = F;
+  else root.FIG = F;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* src/lesson.js */
+// "Limits": the opening quote, then the beats, written for someone meeting the topic for the first time: every figure is on
+// screen before it is named or asked about, one idea per beat, and a reason after each reveal. Every beat carries its own
+// guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later beats reuse; the first real
+// beat (mirrors) resets it, and every new picture starts from a cleared stage, so replaying the beats up to any step
+// rebuilds the same picture. S.hookGuess keeps the held guess (hook-q), judged in resolve.
+// Colors (figures.js): rectangles, terms, dots, names, N and π white; the gap between a term and its limit teal; a polygon's
+// perimeter ρ pink; circles, notes, targets and counters gray. The learner's guess is yellow and the truth blue; green and
+// red only mean right and wrong. Captions take the colors of what they name (tint), never more than three tinted symbols.
+(function (root) {
+  const { Label, Text, PathMob, Dot, Arc, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, Wait } = E;
+  const FIG = root.FIG, K = FIG.K;
+  const { ROW, LINE, TERM, TARGETS, CIRCLE, NSTOPS } = FIG;
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const live = (m) => m && m.scene;
+  const flat = (ms) => [ms].flat(Infinity).filter(live);
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+    ctx.scene.clear();
+    const g = S.hookGuess;
+    reset();
+    S.hookGuess = g;
+  }
+  const fadeAll = (ms, runTime = 0.5) => { const l = [...new Set(flat(ms))]; return l.length ? FadeOut(l, { runTime }) : Wait(0); };
+  const pad = (ctx) => (ctx.narrow ? 10 : 20);
+  const frameNow = (ctx, region, i) => ctx.frameNow(region, { insets: i || {}, pad: pad(ctx) });
+  const frame = (ctx, region, i, runTime = 0.8) => ctx.frame(region, { insets: i || {}, pad: pad(ctx), runTime });
+  const merge = (...ins) => { const o = {}; for (const i of ins) for (const k in (i || {})) o[k] = (o[k] || 0) + i[k]; return o; };
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const since = (ctx, before) => ctx.scene.mobs.filter((m) => !before.has(m));
+  const small = (ctx) => (ctx.narrow ? 12 : 15);
+  const lw = (ctx) => (ctx.narrow ? 1.6 : 2);
+  const seg = (p, q, o = {}) => new PathMob([p, q], Object.assign({ stroke: K.white, width: 2, z: 7, cap: 'round' }, o));
+  const poly = (pts, o = {}) => new PathMob(pts, Object.assign({ closed: true, stroke: K.white, width: 2, z: 6, join: 'miter' }, o));
+  const label = (ctx, s, at, color = K.white, o = {}) => new Label(s, Object.assign({ at, size: o.size || (ctx.narrow ? 15 : 18), color, z: 16 }, o));
+  const words = (ctx, s, at, color = K.muted, o = {}) => Text(s, Object.assign({ at, size: o.size || small(ctx), color, z: 16 }, o));
+  const say = (ctx, learn, teach) => { try { ctx.say(learn, teach); } catch (e) { /* the beat changed */ } };
+  const tc = (color, tex) => `\\textcolor{${color}}{${tex}}`;
+  const LIM = '\\displaystyle\\lim_{n\\to\\infty}';
+  const HALF_EQ = '\\dfrac{180^\\circ}{n}';
+  // after an explore, Continue moves on to the next beat
+  async function leave(ctx) {
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+
+  // ---------------------------------------------------------------- caption colors (on top of LESSON.tint)
+  let TINTED = new Set();
+  function tints(ctx, list) {
+    const keep = new Set(list.map(([p]) => p));
+    const off = [...TINTED].filter((p) => !keep.has(p)).map((p) => [p, null]);
+    TINTED = keep;
+    ctx.tint([...off, ...list]);
+  }
+
+  // ---------------------------------------------------------------- the equation stack (always on top here)
+  const eqsAt = (ctx, o = {}) => CH8.eqs(ctx.scene, { place: 'top', width: ctx.narrow ? Math.min(320, (ctx.size.w - 112) / ctx.uiScale) : (o.width || 560), size: ctx.narrow ? 16 : 19 });
+
+  // ---------------------------------------------------------------- a camera move that keeps one point steady on screen
+  // (a deep zoom with the stage's own frame() slides its target off the screen half way; this one keeps `anchor` in view)
+  function zoomAbout(ctx, region, anchor, ins, runTime = 1.6) {
+    const sc = ctx.scene, opts = { insets: ins || {}, pad: pad(ctx) };
+    const target = () => sc.cam.fit(region, sc.size, sc.fitOpts(opts));
+    if (sc.instant) { sc.frameNow(region, opts); return Wait(0); }
+    let from = null, to = null;
+    return new E.Anim({ runTime }, {
+      begin: () => {
+        const c = sc.cam;
+        from = { s: c.s, ox: c.ox, oy: c.oy, p: c.toScreen(anchor) };
+        to = target();
+        to.p = [to.ox + (anchor[0] - to.cx) * to.s, to.oy - (anchor[1] - to.cy) * to.s];
+        c.spec = { region, opts };
+      },
+      update: (a) => {
+        const c = sc.cam;
+        c.s = Math.exp(E.lerp(Math.log(from.s), Math.log(to.s), a));
+        c.ox = E.lerp(from.ox, to.ox, a); c.oy = E.lerp(from.oy, to.oy, a);
+        const px = E.lerp(from.p[0], to.p[0], a), py = E.lerp(from.p[1], to.p[1], a);
+        c.cx = anchor[0] - (px - c.ox) / c.s;
+        c.cy = anchor[1] + (py - c.oy) / c.s;
+      },
+      finish: () => { Object.assign(sc.cam, target()); sc.cam.spec = { region, opts }; },
+    });
+  }
+
+  // ---------------------------------------------------------------- the row of rectangles
+  const RL = (ctx) => (ctx.narrow ? ROW.narrow : ROW.wide);
+  const rowMobs = (ctx) => RL(ctx).rects.map((r) => poly(r.pts, { width: r.k <= 5 ? lw(ctx) : 1.4, z: 6 - Math.min(5, r.k) / 10 }));
+  const HEIGHT_TEX = ['1', '\\dfrac12', '\\dfrac14', '\\dfrac18', '\\dfrac1{16}'];
+  const TERM_TEX = ['1', '\\tfrac12', '\\tfrac14', '\\tfrac18', '\\tfrac1{16}'];
+  // each label hangs a fixed number of px under the base (row 0) or lower (row 1), so it never touches its rectangle
+  const LAB_DROP = (ctx, row) => ((ctx.narrow ? 21 : 25) + row * (ctx.narrow ? 36 : 42)) * ctx.uiScale;
+  const LAB_HALF = (ctx) => (ctx.narrow ? 16 : 19) * ctx.uiScale;
+  function heightLabels(ctx) {
+    const L = RL(ctx);
+    const out = { labs: [], leaders: [] };
+    L.labels.forEach((l, i) => {
+      const dy = LAB_DROP(ctx, l.row);
+      out.labs.push(label(ctx, HEIGHT_TEX[i], [l.x, L.base], K.white, { size: ctx.narrow ? 14 : 17, dy }));
+      if (Math.abs(l.x - l.cx) > 1e-6) {
+        // a gray leader from the foot of the rectangle to the top of its moved label
+        const m = new PathMob([[0, 0], [0, 0]], { space: 'hud', stroke: K.muted, width: 1.2, z: 5 });
+        m.addUpdater(() => {
+          const a = ctx.scene.cam.toScreen([l.cx, L.base]), b = ctx.scene.cam.toScreen([l.x, L.base]);
+          m.pts = [[a[0], a[1] + 4 * ctx.uiScale], [b[0], b[1] + dy - LAB_HALF(ctx)]];
+        });
+        out.leaders.push(m);
+      }
+    });
+    out.mobs = [...out.labs, ...out.leaders];
+    out.show = () => AnimGroup([LaggedStart(out.labs.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.4 }), ...out.leaders.map((m) => Create(m, { runTime: 0.6 }))]);
+    return out;
+  }
+  // a curved arrow from p to q bending through c, with its head in screen px, and a small "÷ 2" at its top
+  function halfArrow(ctx, p, c, q) {
+    const bz = (t) => [(1 - t) ** 2 * p[0] + 2 * (1 - t) * t * c[0] + t * t * q[0], (1 - t) ** 2 * p[1] + 2 * (1 - t) * t * c[1] + t * t * q[1]];
+    const pts = Array.from({ length: 25 }, (_, i) => bz(i / 24));
+    const path = new PathMob(pts, { stroke: K.muted, width: 1.5, z: 8 });
+    const head = new PathMob([[0, 0], [0, 0], [0, 0]], { space: 'hud', stroke: K.muted, width: 1.5, z: 8 });
+    head.addUpdater(() => {
+      const a = ctx.scene.cam.toScreen(pts[21]), b = ctx.scene.cam.toScreen(q);
+      const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, s = 7 * ctx.uiScale;
+      head.pts = [[b[0] - s * ux - 0.6 * s * uy, b[1] - s * uy + 0.6 * s * ux], b, [b[0] - s * ux + 0.6 * s * uy, b[1] - s * uy - 0.6 * s * ux]];
+    });
+    const lab = label(ctx, '\\div 2', bz(0.5), K.muted, { size: ctx.narrow ? 12 : 14, dy: -12 * ctx.uiScale });
+    return { mobs: [path, head, lab], show: () => Succession([Create(path, { runTime: 0.5 }), AnimGroup([Create(head, { runTime: 0.2 }), Write(lab, { runTime: 0.3 })])]) };
+  }
+
+  // ---------------------------------------------------------------- a number line that can zoom
+  // values lo..hi lie from x = 0 to x = 10 on y = 0. Ticks, dots, names, gaps and the limit's dashed mark follow the
+  // numbering every frame, so zoomTo() rescales the line itself: the old ticks fade as the new ones arrive. Sizes are px.
+  function numLine(ctx, o) {
+    const sc = ctx.scene, { x0, x1, y } = LINE, k = ctx.uiScale;
+    const M = { lo: o.lo, hi: o.hi };
+    const X = (v) => x0 + (v - M.lo) / (M.hi - M.lo) * (x1 - x0);
+    const inRange = (x) => x >= x0 - 1e-6 && x <= x1 + 1e-6;
+    const clampX = (x) => Math.max(x0 - 0.35, Math.min(x1 + 0.35, x));
+    const scr = (p) => sc.cam.toScreen(p);
+    const fn = (v) => (typeof v === 'function' ? v : () => v);
+    const axis = seg([x0 - 0.35, y], [x1 + 0.35, y], { width: 2, z: 5 });
+    const extra = [];
+    const tickSize = ctx.narrow ? 12 : 14;
+    function makeSet(spec) {
+      const set = { alpha: 0, mobs: [] };
+      for (const t of spec) {
+        const m = new PathMob([[0, 0], [0, 0]], { space: 'hud', stroke: K.white, width: 1.5, z: 6 });
+        m.addUpdater(() => { const p = scr([X(t.v), y]), h = (t.lab != null ? 7 : 4) * k; m.pts = [[p[0], p[1] - h], [p[0], p[1] + h]]; m.style.strokeOpacity = inRange(X(t.v)) ? set.alpha : 0; });
+        set.mobs.push(m);
+        if (t.lab != null) {
+          const lab = new Label(t.lab, { at: () => [X(t.v), y], dy: 19 * k, size: tickSize, color: K.muted, z: 6 });
+          lab.addUpdater(() => { lab.color = `rgba(136,136,136,${(inRange(X(t.v)) ? set.alpha : 0).toFixed(3)})`; });
+          set.mobs.push(lab);
+        }
+      }
+      return set;
+    }
+    let cur = makeSet(o.ticks);
+    const NLn = { M, X, axis };
+    Object.defineProperty(NLn, 'mobs', { get: () => [axis, ...cur.mobs, ...extra].filter(live) });
+    NLn.show = (rt = 0.8) => AnimGroup([Create(axis, { runTime: rt }), new E.Anim({ runTime: rt }, {
+      begin: () => sc.add(...cur.mobs), update: (a) => { cur.alpha = a; }, finish: () => { cur.alpha = 1; } })]);
+    // rescale to lo2..hi2: the value `anchor` glides from its old place to its new one while the scale changes evenly
+    NLn.zoomTo = (lo2, hi2, spec, zo = {}) => {
+      let from, old, nw;
+      const A = zo.anchor ?? 0;
+      return new E.Anim({ runTime: zo.runTime ?? 1.6 }, {
+        begin: () => { from = { lo: M.lo, hi: M.hi }; old = cur; nw = makeSet(spec); cur = nw; sc.add(...nw.mobs); },
+        update: (a) => {
+          const s0 = from.hi - from.lo, s1 = hi2 - lo2;
+          const span = Math.exp(E.lerp(Math.log(s0), Math.log(s1), a));
+          const f = E.lerp((A - from.lo) / s0, (A - lo2) / s1, a);
+          M.lo = A - f * span; M.hi = M.lo + span;
+          old.alpha = 1 - a; nw.alpha = a;
+        },
+        finish: () => { M.lo = lo2; M.hi = hi2; old.alpha = 0; nw.alpha = 1; sc.remove(...old.mobs.filter(live)); },
+      });
+    };
+    NLn.set = (lo2, hi2, spec) => { M.lo = lo2; M.hi = hi2; sc.remove(...cur.mobs.filter(live)); cur = makeSet(spec); cur.alpha = 1; sc.add(...cur.mobs); };
+    // a dot at value v (a number or a function), hidden while it is off the line
+    NLn.dot = (v, d = {}) => {
+      const val = fn(v);
+      const m = new Dot([X(val()), y], { r: d.r || 5, style: { fill: d.color || K.white, stroke: 'none' }, z: 20 });
+      m.addUpdater(() => { const x = X(val()); m.p = [x, y]; m.style.fillOpacity = inRange(x) ? 1 : 0; });
+      extra.push(m);
+      return m;
+    };
+    // a name over the dot, in row 0 (nearest the line) or higher rows
+    NLn.name = (v, tex, row = 0) => {
+      const val = fn(v);
+      const m = new Label(tex, { at: () => [X(val()), y], dy: -(20 + 19 * row) * k, size: ctx.narrow ? 14 : 16, color: K.white, z: 21 });
+      m.addUpdater(() => { m.color = inRange(X(val())) ? K.white : 'rgba(255,255,255,0)'; });
+      extra.push(m);
+      return m;
+    };
+    // the limit: a white dashed mark across the line, with an optional name over it
+    NLn.limit = (L, tex) => {
+      const m = new PathMob([[0, 0], [0, 0]], { space: 'hud', stroke: K.white, width: 2, dash: '4 3', z: 7 });
+      m.addUpdater(() => { const p = scr([X(L), y]); m.pts = [[p[0], p[1] - 17 * k], [p[0], p[1] + 9 * k]]; m.style.strokeOpacity = inRange(X(L)) ? 1 : 0; });
+      extra.push(m);
+      const out = [m];
+      if (tex) { const lab = new Label(tex, { at: () => [X(L), y], dy: -30 * k, size: ctx.narrow ? 14 : 16, color: K.white, z: 21 }); extra.push(lab); out.push(lab); }
+      return out;
+    };
+    // the gap from the limit L to a term: teal, on the line (row 0) or in a row under the numbers, with its size beside it
+    NLn.gap = (v, L, g = {}) => {
+      const val = fn(v), row = g.row || 0, dy = row ? (20 + 16 * row) * k : 0;
+      const m = new PathMob([[0, 0], [0, 0]], { space: 'hud', stroke: K.teal, width: row ? 4 : 5, z: row ? 9 : 8, cap: 'butt' });
+      m.addUpdater(() => {
+        const pa = scr([clampX(X(L)), y]), pb = scr([clampX(X(val())), y]);
+        m.pts = [[pa[0], pa[1] + dy], [pb[0], pb[1] + dy]];
+      });
+      extra.push(m);
+      const out = [m];
+      if (g.label) {
+        const right = g.side === 'right'; // the size after the bar's right end instead of before its left end
+        const lab = new Label(g.label, { at: () => [clampX((right ? Math.max : Math.min)(X(L), X(val()))), y], dx: (right ? 7 : -7) * k, dy,
+          align: right ? 'left' : 'right', size: ctx.narrow ? 12 : 14, color: K.teal, z: 21 });
+        extra.push(lab); out.push(lab);
+      }
+      return out;
+    };
+    // the term's rectangle over its dot: 1.6 units tall for a term of 1 while the line shows 0 to 1, larger when zoomed in
+    NLn.rect = (v) => {
+      const val = fn(v);
+      const m = new PathMob([[0, 0], [0, 0], [0, 0], [0, 0]], { closed: true, stroke: K.white, width: lw(ctx), z: 10, join: 'miter' });
+      m.addUpdater(() => {
+        const t = val(), h = TERM.tall * t / (M.hi - M.lo), w = h * TERM.ratio, x = X(t), b = y + TERM.lift;
+        m.pts = [[x - w / 2, b], [x + w / 2, b], [x + w / 2, b + h], [x - w / 2, b + h]];
+        m.style.strokeOpacity = inRange(x) && h > 0.02 ? 1 : 0;
+      });
+      extra.push(m);
+      return m;
+    };
+    // a gray band over the line from 0 to a target (a function)
+    NLn.zone = (v) => {
+      const val = fn(v);
+      const m = new PathMob([[0, 0], [0, 0], [0, 0], [0, 0]], { space: 'hud', closed: true, stroke: 'none', width: 0, z: 4, style: { fill: K.muted, fillOpacity: 0.35 } });
+      m.addUpdater(() => {
+        const pa = scr([clampX(X(0)), y]), pb = scr([clampX(X(val())), y]);
+        m.pts = [[pa[0], pa[1] - 3 * k], [pb[0], pb[1] - 3 * k], [pb[0], pb[1] - 13 * k], [pa[0], pa[1] - 13 * k]];
+      });
+      extra.push(m);
+      return m;
+    };
+    return NLn;
+  }
+  // tick lists: every value gets a tick; the labeled ones get a number under it
+  const ticks = (vals, labeled) => vals.map((v) => ({ v, lab: labeled(v) }));
+  const tenths = (ctx) => ticks([0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1], (v) => ([0, 0.5, 1].includes(v) || !ctx.narrow ? FIG.dec(v, 1) : null));
+
+  // a value that glides to a new number; a newer move wins over an older one still running
+  const glide = (T, key, v, rt = 0.5) => {
+    const g = (T.gen = (T.gen || 0) + 1);
+    let from;
+    return new E.Anim({ runTime: rt }, { begin: () => { from = T[key]; }, update: (a) => { if (T.gen === g) T[key] = E.lerp(from, v, a); }, finish: () => { if (T.gen === g) T[key] = v; } });
+  };
+
+  // ================================================================== the mirrors (hook)
+  beat('mirrors', {
+    learn: 'Two facing mirrors bounce a boy’s image back and forth, again and again. Each rectangle is one image.',
+    teach: 'Two mirrors: images in images.',
+    ask: 'What does a photograph taken between two facing mirrors show?',
+    answer: 'The boy’s image bounces back and forth between the mirrors, so the picture shows an image inside an image inside an image, each smaller than the last. The rectangles stand for those images.',
+  }, async (ctx) => {
+    reset();
+    TINTED = new Set();
+    tints(ctx, []);
+    ctx.say();
+    const L = RL(ctx);
+    frameNow(ctx, L.box);
+    S.rects = rowMobs(ctx);
+    await ctx.play(LaggedStart(S.rects.map((m, i) => Create(m, { runTime: i < 6 ? 0.7 : 0.3 })), { lagRatio: 0.32 }));
+    S.note = words(ctx, ROW.note, L.noteAt, K.muted, { size: ctx.narrow ? 12 : 14, width: ctx.narrow ? 250 : null });
+    await ctx.play(Write(S.note, { runTime: 0.8 }));
+  });
+
+  beat('halves', {
+    learn: 'Each image is half as tall as the one before. If the first is 1 unit tall, the heights are 1, ½, ¼, ⅛, 1/16, and so on.',
+    teach: 'Each height is half the one before.',
+    ask: 'How do the heights of the images compare?',
+    answer: 'Each is half the one before: 1, ½, ¼, ⅛, 1/16, and so on, when the first is 1 unit tall.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeAll([S.note], 0.4));
+    S.note = null;
+    S.hl = heightLabels(ctx);
+    await ctx.play(S.hl.show());
+    const R = RL(ctx).rects, s = RL(ctx).s;
+    S.arrows = [0, 1, 2].map((i) => {
+      const a = R[i], b = R[i + 1];
+      const p = [a.x0 + 0.78 * a.w, RL(ctx).base + a.h + 0.1 * s], q = [b.cx, RL(ctx).base + b.h + 0.12 * s];
+      return halfArrow(ctx, p, [q[0], p[1] + 0.25 * s * (3 - i) / 3], q);
+    });
+    await ctx.play(LaggedStart(S.arrows.map((a) => a.show()), { lagRatio: 0.6 }));
+  });
+
+  // ================================================================== the held guess
+  const HOOK_OPTS = [
+    { id: 'zero', text: 'Shrink until one has height 0' },
+    { id: 'approach', text: 'Get ever closer to 0, never reaching it' },
+    { id: 'stop', text: 'Stop shrinking at some small height' },
+  ];
+  // in a row on a wide stage, so the row of rectangles keeps its room
+  const hookOptions = (ctx) => options(ctx, HOOK_OPTS, { layout: ctx.narrow ? 'column' : 'row' });
+  beat('hook-q', {
+    learn: 'Suppose the images went on forever. What would their heights do? Tap a box below. We come back to your answer at the end.',
+    teach: 'Tap a box for what the heights do.',
+    ask: 'If the images went on forever, what would their heights do?',
+    answer: 'Any answer for now; the lesson comes back to it at the end. (They get closer and closer to 0 without ever reaching it.)',
+  }, async (ctx) => {
+    ctx.say();
+    const before = new Set(ctx.scene.mobs);
+    const w = hookOptions(ctx);
+    await ctx.play(frame(ctx, RL(ctx).box, { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(AnimGroup([w.show(), Indicate(S.rects.slice(3, 9), { scale: 1.15, runTime: 1 })]));
+    S.hookGuess = await ctx.ask(w, { default: 'approach' });
+    say(ctx, 'Your guess is saved. Now let’s look closely at the heights, far down the row.', 'Guess saved; we return to it later.');
+    S.opts = since(ctx, before);
+    // a pause while the caption is read: with nothing animating, a quick second tap on Continue would count as a double click and be dropped
+    await ctx.wait(3);
+  });
+
+  beat('hard-to-draw', {
+    learn: 'Soon they are too small to draw. Zooming in on the end of the row shows still more, each half as tall as the one before.',
+    teach: 'Too small to draw, but always more.',
+    ask: 'What happens far down the row?',
+    answer: 'The rectangles become too small to draw or see, yet there are always more, each half as tall as the one before.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = RL(ctx);
+    // the height labels step aside while the view zooms in (they would sit under the wrong rectangles there)
+    await ctx.play(fadeAll([...S.opts, ...S.arrows.flatMap((a) => a.mobs), ...S.hl.mobs], 0.5));
+    S.opts = S.arrows = null;
+    S.dots = label(ctx, '\\cdots', L.end, K.muted, { size: ctx.narrow ? 16 : 20, dx: 20 * ctx.uiScale, dy: -6 * ctx.uiScale });
+    await ctx.play(zoomAbout(ctx, FIG.zoomBox(L, 6), L.end, {}, 1.8));
+    await ctx.play(FadeIn(S.dots, { runTime: 0.4 }));
+    await ctx.wait(0.4);
+    await ctx.play(zoomAbout(ctx, FIG.zoomBox(L, 10), L.end, {}, 1.6));
+    await ctx.wait(0.4);
+  });
+
+  // ================================================================== the tenth and the hundredth
+  const TENTH_SAY = {
+    t512: 'Yes. The first is 1, and each later one halves it, so the tenth has been halved nine times: $\\tfrac{1}{2^9} = \\tfrac{1}{512}$, about 0.002.',
+    t1024: 'That halves ten times, but the first rectangle is not halved at all. The tenth has been halved nine times: $\\tfrac{1}{2^9} = \\tfrac{1}{512}$.',
+    t20: 'Halving again and again shrinks much faster than that. Nine halvings give $\\tfrac{1}{2^9} = \\tfrac{1}{512}$, about 0.002.',
+  };
+  beat('tenth-q', {
+    learn: 'Back to the whole row. How tall is the tenth rectangle? Tap a box below.',
+    teach: 'Tap the tenth rectangle’s height.',
+    ask: 'How tall is the tenth rectangle?',
+    answer: '1/512, about 0.002 unit: the first rectangle is 1 unit tall and each later one halves it, so the tenth has been halved nine times, 1/2⁹ = 1/512.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = RL(ctx);
+    await ctx.play(AnimGroup([fadeAll([S.dots], 0.4), zoomAbout(ctx, L.box, L.end, {}, 1.4), FadeIn(S.hl.mobs, { runTime: 0.6 })]));
+    S.dots = null;
+    const r10 = L.rects[9], top = L.base + 0.62 * L.rects[0].h;
+    S.tenth = [seg([r10.cx, L.base + 0.08 * L.s], [r10.cx, top - 0.25 * L.s], { stroke: K.muted, width: 1.2, z: 5 }),
+      words(ctx, '10th: ?', [r10.cx, top], K.muted, { size: ctx.narrow ? 13 : 15 })];
+    await ctx.play(AnimGroup([Create(S.tenth[0], { runTime: 0.5 }), Write(S.tenth[1], { runTime: 0.5 })]));
+    const before = new Set(ctx.scene.mobs);
+    const w = options(ctx, [{ id: 't1024', text: '\\dfrac{1}{1024}', tex: true }, { id: 't512', text: '\\dfrac{1}{512}', tex: true },
+      { id: 't20', text: '\\dfrac{1}{20}', tex: true }], { layout: 'row' });
+    await ctx.play(frame(ctx, L.box, { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 't512' });
+    say(ctx, TENTH_SAY[g] || TENTH_SAY.t512, 'The tenth: $\\tfrac{1}{2^9} = \\tfrac{1}{512}$.');
+    await ctx.play(w.reveal('t512'));
+    S.opts = since(ctx, before);
+    const q = (S.eq = eqsAt(ctx));
+    q.add('h10', '1 \\cdot \\underbrace{\\tfrac12 \\cdot \\tfrac12 \\cdots \\tfrac12}_{9\\text{ halvings}} = \\dfrac{1}{2^9} = \\dfrac{1}{512} \\approx 0.002');
+    await ctx.play(frame(ctx, L.box, merge(q.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(q.show(['h10']));
+  });
+
+  beat('hundredth', {
+    learn: 'The hundredth rectangle is about 0.000…0002 unit tall, with 29 zeros after the point: far too small to draw, or even to see.',
+    teach: 'The hundredth: 29 zeros, then a 2.',
+    ask: 'How tall is the hundredth rectangle?',
+    answer: 'About 0.000000000000000000000000000002 unit (29 zeros after the point, then a 2): far too small to draw or see.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = RL(ctx);
+    await ctx.play(fadeAll(S.opts, 0.4));
+    S.opts = null;
+    S.eq.add('h100', `0.\\underbrace{${'0'.repeat(29)}}_{29\\text{ zeros}}2`);
+    await ctx.play(frame(ctx, L.box, S.eq.inset(), 0.6));
+    await ctx.play(S.eq.show(['h100']));
+  });
+
+  // ================================================================== sequence, terms, nth term
+  const termAt = (ctx, i) => { const T = RL(ctx).terms; return [T.x0 + T.dx * i, T.y]; };
+  const termsBox = (ctx) => (ctx.narrow ? ROW.narrow.termsBox : RL(ctx).box);
+  beat('sequence', {
+    learn: 'Numbers listed in order, like these heights, form a *sequence*. Each number in it is a *term* of the sequence.',
+    teach: 'A sequence and its terms.',
+    ask: 'What are a sequence and its terms?',
+    answer: 'A sequence is a list of numbers in order, like the heights 1, ½, ¼, ⅛, 1/16, …; each number in it is a term of the sequence.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    await ctx.play(AnimGroup([fadeAll([...S.eq.mobs, ...S.tenth], 0.5), frame(ctx, termsBox(ctx), {}, 0.8)]));
+    S.eq = S.tenth = null;
+    const T = RL(ctx).terms, hb = T.box / 2;
+    // copies of the height labels lift off into a row of boxes
+    // (in the small boxes the fractions are set compactly; each copy fades in as it lifts off its label)
+    S.terms = TERM_TEX.map((tex, i) => label(ctx, tex, S.hl.labs[i].at.slice(), K.white, { size: ctx.narrow ? 15 : 18, dy: S.hl.labs[i].dy }));
+    S.terms.forEach((m) => { m.style.opacity = 0; });
+    ctx.scene.add(...S.terms);
+    await ctx.play(LaggedStart(S.terms.map((m, i) => {
+      const a = m.at.slice(), b = termAt(ctx, i), d = m.dy;
+      return new E.Anim({ runTime: 0.8 }, {
+        update: (t) => { m.at = [E.lerp(a[0], b[0], t), E.lerp(a[1], b[1], t)]; m.dy = E.lerp(d, 0, t); m.style.opacity = Math.min(1, 3 * t); },
+        finish: () => { m.at = b; m.dy = 0; m.style.opacity = 1; } });
+    }), { lagRatio: 0.2 }));
+    S.boxes = S.terms.map((m, i) => { const [x, y] = termAt(ctx, i); return poly([[x - hb, y - hb], [x + hb, y - hb], [x + hb, y + hb], [x - hb, y + hb]], { stroke: K.muted, width: 1.3, z: 5 }); });
+    S.more = label(ctx, '\\cdots', termAt(ctx, 5), K.white, { size: ctx.narrow ? 15 : 18 });
+    S.more.at[0] -= T.dx * 0.15;
+    await ctx.play(AnimGroup([LaggedStart(S.boxes.map((b) => Create(b, { runTime: 0.4 })), { lagRatio: 0.2 }), Write(S.more, { runTime: 0.5 })]));
+  });
+
+  beat('subscripts', {
+    learn: 'We name the terms $a_1, a_2, a_3$, and so on, said “a sub 1, a sub 2, a sub 3”. The small number tells each term’s place in line.',
+    teach: 'Terms $a_1, a_2, a_3, \\ldots$',
+    ask: 'How are the terms of a sequence named?',
+    answer: 'a₁, a₂, a₃, … (“a sub 1, a sub 2, …”): the small number, the subscript, is the term’s place in the list. Here a₁ = 1, a₂ = ½, a₃ = ¼, a₄ = ⅛, a₅ = 1/16.',
+  }, async (ctx) => {
+    ctx.say();
+    const T = RL(ctx).terms;
+    S.subs = S.terms.map((m, i) => { const [x, y] = termAt(ctx, i); return label(ctx, `a_{${i + 1}}`, [x, y + T.box / 2 + 0.28 * (ctx.narrow ? 1.2 : 1)], K.white, { size: ctx.narrow ? 15 : 17 }); });
+    await ctx.play(LaggedStart(S.subs.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.35 }));
+  });
+
+  beat('powers', {
+    learn: 'With powers of 2: $a_1 = 1$ is halved 0 times, $a_2 = \\tfrac{1}{2^1}$ once, $a_3 = \\tfrac{1}{2^2}$ twice. The power counts the halvings: one less than the place.',
+    teach: 'The power is one less than the place.',
+    ask: 'How can each term be written with a power of 2?',
+    answer: 'a₁ = 1 is halved 0 times (1/2⁰, since 2⁰ = 1), a₂ = 1/2¹, a₃ = 1/2², a₄ = 1/2³, a₅ = 1/2⁴: the power counts the halvings, which is one less than the term’s place in line.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = (S.eq = eqsAt(ctx));
+    // the first four terms fly up from their boxes, then each fraction is rewritten with a power of 2
+    q.add('pw', 'a_1 = 1,\\quad a_2 = \\dfrac12,\\quad a_3 = \\dfrac14,\\quad a_4 = \\dfrac18');
+    await ctx.play(frame(ctx, termsBox(ctx), q.inset(), 0.6));
+    await ctx.play(E.TransformMatchingTex(new Label('', {}), q.line('pw'), { extra: S.terms.slice(0, 4), runTime: 1.3 }));
+    await ctx.wait(0.4);
+    await ctx.play(q.morph('pw', 'a_1 = 1,\\quad a_2 = \\dfrac{1}{2^1},\\quad a_3 = \\dfrac{1}{2^2},\\quad a_4 = \\dfrac{1}{2^3}', { key: [['4', '2^2'], ['8', '2^3']], runTime: 1.2 }));
+    await ctx.play(Indicate([S.subs[1], S.subs[2], S.subs[3]], { scale: 1.2, runTime: 0.9 }));
+    // the first term fits too: 0 halvings
+    q.add('zero', 'a_1 = \\dfrac{1}{2^0},\\ \\text{since } 2^0 = 1 \\text{ (no halvings)}', { color: K.muted });
+    await ctx.play(frame(ctx, termsBox(ctx), q.inset(), 0.4));
+    await ctx.play(q.show(['zero']));
+  });
+
+  beat('nth', {
+    learn: 'So the tenth term is $a_{10} = \\tfrac{1}{2^9}$. For any place n, the *nth term* is $a_n = \\tfrac{1}{2^{n-1}}$, said “a sub n”.',
+    teach: 'The nth term: $a_n = \\tfrac{1}{2^{n-1}}$.',
+    ask: 'What is the nth term of the sequence of heights?',
+    answer: 'aₙ = 1/2ⁿ⁻¹: the term in place n has been halved n − 1 times. The tenth is a₁₀ = 1/2⁹ = 1/512.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.eq;
+    q.add('nth', 'a_{10} = \\dfrac{1}{2^{9}}');
+    await ctx.play(frame(ctx, termsBox(ctx), q.inset(), 0.4));
+    await ctx.play(q.show(['nth']));
+    await ctx.wait(0.4);
+    await ctx.play(q.morph('nth', 'a_{n} = \\dfrac{1}{2^{n-1}}', { key: [['10', 'n'], ['9', 'n-1']], runTime: 1.3 }));
+  });
+
+  // ================================================================== closing in on 0 (live)
+  const heightRow = (T) => [
+    { id: 'n', text: () => `$n = ${T.n}$` },
+    { id: 'a', text: () => `$a_{${T.n}} = ${FIG.dec(FIG.height(T.n))}$` },
+    { id: 'gap', text: () => `gap $= ${FIG.dec(FIG.height(T.n))}$`, color: K.teal },
+  ];
+  const readIns = (ctx, rd) => rd.inset();
+  // the term line: 0 to 1, the dot of the term, its rectangle, its teal gap to 0, and the dashed mark at 0
+  function termLine(ctx, n) {
+    const T = (S.T = { n, v: FIG.height(n) });
+    const nl = (S.nl = numLine(ctx, { lo: 0, hi: 1, ticks: tenths(ctx) }));
+    S.gap = nl.gap(() => T.v, 0);
+    S.dot = nl.dot(() => T.v);
+    S.rect = nl.rect(() => T.v);
+    S.lim = nl.limit(0);
+    return { T, nl };
+  }
+  const APPROACH_DONE = 'The gap closes fast: the 20th term is about 0.0000019. The terms come closer and closer to 0.';
+  beat('approach', {
+    learn: 'Here is the sequence on a number line. Slide the white dot on the n scale below; a term’s distance from 0 is its gap.',
+    teach: 'Slide the white dot on the n scale below.',
+    ask: 'What happens to the terms 1/2ⁿ⁻¹ as n grows?',
+    answer: 'They come closer and closer to 0, and fast: the 20th term is about 0.0000019. The gap between a term and 0 shrinks toward nothing.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    const st = ctx.store;
+    const { T, nl } = termLine(ctx, 1);
+    const sl = (S.slider = CH14.slider(ctx.scene, { id: 'n', values: TERM.stops, start: 1, label: 'Slide to choose the term number n' }));
+    const rd = (S.read = CH7.readout(ctx.scene, heightRow(T), { place: ctx.narrow ? 'top' : 'top-right' }));
+    S.count = words(ctx, 'goal: reach the 20th term', [5, 2.05], K.muted, { size: ctx.narrow ? 13 : 15 });
+    frameNow(ctx, LINE.box, merge(sl.inset(), readIns(ctx, rd)));
+    await ctx.play(nl.show());
+    ctx.scene.add(S.gap, S.dot, S.rect, ...S.lim);
+    await ctx.play(AnimGroup([FadeIn([S.gap, S.dot, ...S.lim], { runTime: 0.5 }), Create(S.rect, { runTime: 0.6 })]));
+    await ctx.play(AnimGroup([sl.show(), rd.show(), Write(S.count, { runTime: 0.5 })]));
+    if (ctx.rebuilding) {
+      const v = st.n || 20;
+      T.n = v; T.v = FIG.height(v);
+      sl.setDraft(v); sl.lock();
+      S.count.setContent('20th term reached');
+      say(ctx, APPROACH_DONE, 'The terms close in on 0.');
+      return;
+    }
+    let reached = false;
+    sl.on(({ value }) => {
+      st.n = value;
+      T.n = value;
+      ctx.scene.play(glide(T, 'v', FIG.height(value), 0.5));
+      if (value >= 20 && !reached) { reached = true; S.count.setContent('20th term reached'); say(ctx, APPROACH_DONE, 'The terms close in on 0.'); }
+      ctx.poke();
+    });
+    await ctx.explore({ done: () => reached });
+    sl.lock();
+    await leave(ctx);
+  });
+
+  const MICRO = (ctx) => ticks([0, 0.000001, 0.000002, 0.000003, 0.000004], (v) => (ctx.narrow && (v === 0.000001 || v === 0.000003) ? null : FIG.dec(v, 6)));
+  beat('never-zero', {
+    learn: 'Yet no term is ever 0. Half of a positive number is still positive, so every term stays a little above 0, however far along.',
+    teach: 'No term reaches 0.',
+    ask: 'Does any term of 1, ½, ¼, … equal 0?',
+    answer: 'No. Each term is half the one before, and half of a positive number is still positive, so every term is above 0. Zooming in on the 20th term shows its gap again.',
+  }, async (ctx) => {
+    ctx.say();
+    const T = S.T;
+    await ctx.play(fadeAll([...S.slider.mobs, S.count], 0.5));
+    S.slider = S.count = null;
+    T.n = 20;
+    await ctx.play(AnimGroup([glide(T, 'v', FIG.height(20), 0.5), frame(ctx, LINE.boxTall, readIns(ctx, S.read), 0.6)]));
+    await ctx.wait(0.3);
+    await ctx.play(S.nl.zoomTo(0, 0.000004, MICRO(ctx), { anchor: 0, runTime: 2.2 }));
+    S.half = words(ctx, 'half of a positive number is positive', [5, 2.45], K.muted, { size: ctx.narrow ? 13 : 15 });
+    await ctx.play(Write(S.half, { runTime: 0.8 }));
+  });
+
+  // ---------------------------------------------------------------- as small as we wish
+  const TICKS_FOR = (ctx, t) => (t === 0
+    ? ticks([0, 0.0005, 0.001, 0.0015, 0.002], (v) => ([0, 0.001, 0.002].includes(v) ? FIG.dec(v, 4) : null))
+    : ticks([0, 0.0000005, 0.000001, 0.0000015, 0.000002], (v) => ([0, 0.000001, 0.000002].includes(v) ? FIG.dec(v, 7) : null)));
+  const AS_DONE = 'Whatever target you name, a term far enough along beats it, and so do all the terms after it.';
+  beat('as-small', {
+    learn: 'Can the gap get as small as we like? Step n with the arrow buttons until a term’s gap is under 0.001, the gray band.',
+    teach: 'Tap the arrows to beat each gray target.',
+    ask: 'Can the gap between a term and 0 be made smaller than 0.001? Smaller than 0.000001?',
+    answer: 'Yes: from the 11th term on, the gap is under 0.001 (a₁₁ ≈ 0.00098), and from the 21st on it is under 0.000001 (a₂₁ ≈ 0.00000095). Any target can be beaten by going far enough along.',
+  }, async (ctx) => {
+    ctx.say();
+    const st = ctx.store, T = S.T, nl = S.nl;
+    st.met = st.met || 0;
+    await ctx.play(fadeAll([S.half], 0.4));
+    S.half = null;
+    S.zoneV = { v: TARGETS[0].gap };
+    const zone = (S.zone = nl.zone(() => S.zoneV.v));
+    T.n = 1;
+    const sl = (S.slider = CH14.slider(ctx.scene, { id: 'n', values: Array.from({ length: 30 }, (_, i) => i + 1), start: 1, arrows: true, label: 'Slide or step to choose the term number n' }));
+    const rows = [...heightRow(T),
+      { id: 'target', text: () => `target: gap $< ${TARGETS[Math.min(st.met, 1)].tex}$`, color: K.muted },
+      { id: 'count', text: () => `targets met: ${st.met} of 2`, color: K.muted }];
+    const rdOld = S.read;
+    const rd = (S.read = CH7.readout(ctx.scene, rows, { place: ctx.narrow ? 'top' : 'top-right' }));
+    await ctx.play(AnimGroup([fadeAll(rdOld.mobs, 0.3), glide(T, 'v', 1, 0.8), nl.zoomTo(0, TARGETS[0].hi, TICKS_FOR(ctx, 0), { anchor: 0, runTime: 1.6 }),
+      frame(ctx, LINE.box, merge(sl.inset(), rd.inset()), 0.8)]));
+    ctx.scene.add(zone);
+    await ctx.play(AnimGroup([FadeIn(zone, { runTime: 0.5 }), sl.show(), rd.show()]));
+    const second = (instantly) => {
+      const a = AnimGroup([nl.zoomTo(0, TARGETS[1].hi, TICKS_FOR(ctx, 1), { anchor: 0, runTime: instantly ? 0 : 1.4 }), glide(S.zoneV, 'v', TARGETS[1].gap, instantly ? 0 : 1.4)]);
+      return a;
+    };
+    if (ctx.rebuilding) {
+      st.met = 2;
+      await ctx.play(second(true));
+      const v = st.n || 21;
+      T.n = v; T.v = FIG.height(v);
+      sl.setDraft(v); sl.lock();
+      say(ctx, AS_DONE, 'Any target can be beaten.');
+      return;
+    }
+    const check = () => {
+      if (st.met >= 2 || !(FIG.height(T.n) < TARGETS[st.met].gap)) return;
+      st.met += 1;
+      ctx.scene.play(rd.flash('target'));
+      if (st.met === 1) {
+        ctx.scene.play(second(false));
+        setTimeout(() => { if (ctx.scene && st.met === 1) { check(); ctx.poke(); } }, 1600);
+      } else say(ctx, AS_DONE, 'Any target can be beaten.');
+    };
+    sl.on(({ value }) => {
+      st.n = value;
+      T.n = value;
+      ctx.scene.play(glide(T, 'v', FIG.height(value), 0.5));
+      check();
+      ctx.poke();
+    });
+    await ctx.explore({ done: () => st.met >= 2 });
+    sl.lock();
+    await leave(ctx);
+  });
+
+  // ================================================================== the meaning of “limit”
+  beat('limit-def', {
+    learn: 'So 0 is the *limit* of the heights. A number L is the limit when going far enough along makes the gap from L as small as we wish.',
+    teach: 'Limit: the gap beats any target.',
+    ask: 'What does it mean for L to be the limit of a sequence?',
+    answer: 'By going far enough along the sequence, the gap between L and the terms becomes smaller than any target we name. The heights 1, ½, ¼, … have limit 0.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeAll([...S.slider.mobs, ...S.read.mobs], 0.5));
+    S.slider = S.read = null;
+    const card = (S.card = CH8.card(ctx.scene, {
+      title: 'Limit',
+      text: 'A number $L$ is the *limit* of $a_1, a_2, a_3, \\ldots$ when, by going far enough along, the gap between $L$ and the terms becomes as small as we wish.',
+      place: ctx.narrow ? 'bottom' : 'right', width: ctx.narrow ? undefined : 320,
+    }));
+    await ctx.play(frame(ctx, LINE.box, card.inset(), 0.8));
+    await ctx.play(card.show());
+    await ctx.play(Indicate(S.lim, { scale: 1.3, runTime: 0.9 }));
+  });
+
+  // ================================================================== sequences with and without limits
+  const seqBox = (ctx, wide) => (wide ? [-0.9, -1.25, 13.4, 2.2] : LINE.box);
+  // a new sequence line with its stack on top
+  async function seqLine(ctx, lo, hi, spec, lines, o = {}) {
+    const q = (S.eq = eqsAt(ctx));
+    for (const [id, tex, color] of lines) q.add(id, tex, color ? { color } : {});
+    const nl = (S.nl = numLine(ctx, { lo, hi, ticks: spec }));
+    frameNow(ctx, o.box || LINE.box, q.inset());
+    await ctx.play(q.show(lines.map((l) => l[0])));
+    await ctx.play(nl.show());
+    return { q, nl };
+  }
+  async function showDots(ctx, nl, list, o = {}) {
+    const dots = list.map(([v, tex, row]) => ({ d: nl.dot(v), n: tex ? nl.name(v, tex, row || 0) : null }));
+    const all = dots.flatMap((x) => [x.d, x.n]).filter(Boolean);
+    ctx.scene.add(...all);
+    await ctx.play(LaggedStart(dots.map((x) => AnimGroup([FadeIn(x.d, { runTime: 0.35 }), ...(x.n ? [Write(x.n, { runTime: 0.4 })] : [])])), { lagRatio: o.lag ?? 0.45 }));
+    return all;
+  }
+
+  const ONES_SAY = {
+    l0: 'Yes, 0. The terms crowd toward 0, and going far enough makes $\\tfrac1n$ as close to 0 as we wish: $\\tfrac{1}{1000}$ is only 0.001 away.',
+    l1: '1 is the first term, but the terms move away from it. They crowd toward 0: $\\tfrac{1}{1000}$ is only 0.001 from 0.',
+    none: 'The terms do settle down: they crowd toward 0, and $\\tfrac1n$ comes as close to 0 as we wish. The limit is 0.',
+  };
+  beat('ones', {
+    learn: 'A new sequence: 1, ½, ⅓, ¼, ⅕, … Its nth term is $\\tfrac1n$. What is its limit? Tap a box below.',
+    teach: 'Tap the limit of 1, ½, ⅓, ¼, …',
+    ask: 'What is the limit of the sequence 1, ½, ⅓, ¼, ⅕, …, whose nth term is 1/n?',
+    answer: '0. The terms crowd toward 0, and by going far enough along, 1/n gets as close to 0 as we wish (1/1000 is 0.001 away), though no term is 0.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    const { nl } = await seqLine(ctx, 0, 1, tenths(ctx), [['seq', '1,\\ \\tfrac12,\\ \\tfrac13,\\ \\tfrac14,\\ \\tfrac15,\\ \\ldots'], ['nth', 'a_n = \\dfrac1n']]);
+    const names = ctx.narrow ? [1, 2, 3] : [1, 2, 3, 4, 5];
+    S.pts = await showDots(ctx, nl, [1, 2, 3, 4, 5].map((n) => [1 / n, names.includes(n) ? `a_{${n}}` : null, n === 4 ? 1 : 0]));
+    const before = new Set(ctx.scene.mobs);
+    const w = options(ctx, [{ id: 'l1', text: '1' }, { id: 'none', text: 'It has no limit' }, { id: 'l0', text: '0' }], { layout: ctx.narrow ? 'column' : 'row' });
+    await ctx.play(frame(ctx, LINE.box, merge(S.eq.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'l0' });
+    say(ctx, ONES_SAY[g] || ONES_SAY.l0, 'The limit of $\\tfrac1n$ is 0.');
+    await ctx.play(w.reveal('l0'));
+    S.opts = since(ctx, before);
+    S.more = await showDots(ctx, nl, [6, 8, 10, 20, 50, 100].map((n) => [1 / n]), { lag: 0.3 });
+    S.lim = nl.limit(0);
+    ctx.scene.add(...S.lim);
+    await ctx.play(Create(S.lim[0], { runTime: 0.5 }));
+  });
+
+  beat('symbols', {
+    learn: 'In symbols: $\\lim_{n\\to\\infty} \\tfrac1n = 0$, said “the limit of $\\tfrac1n$ as n approaches infinity is 0”. *Infinity*, ∞, means n keeps growing without end.',
+    teach: 'Read: limit as n goes to infinity.',
+    ask: 'How is “the limit of 1/n is 0” written in symbols, and how is it read?',
+    answer: 'lim (n→∞) 1/n = 0, read “the limit of 1/n as n approaches infinity is 0”. ∞ (infinity) is not a number to put in for n: n → ∞ means n keeps growing without end.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeAll(S.opts, 0.4));
+    S.opts = null;
+    const q = S.eq;
+    q.add('lim', '\\text{limit of } \\dfrac1n = 0');
+    await ctx.play(frame(ctx, LINE.box, q.inset(), 0.5));
+    await ctx.play(q.show(['lim']));
+    await ctx.wait(0.4);
+    await ctx.play(q.morph('lim', `${LIM} \\dfrac1n = 0`, { runTime: 1.3 }));
+    q.add('inf', 'n \\to \\infty:\\ n \\text{ grows without end}', { color: K.muted });
+    await ctx.play(frame(ctx, LINE.box, q.inset(), 0.4));
+    await ctx.play(q.show(['inf']));
+  });
+
+  const GROW_SAY = {
+    none: 'No limit. The terms run off past every number, so there is no number L that they all stay close to.',
+    l3: '3 is the first term, and the others move away from it. They grow past every number: no limit.',
+    l30: '30 is just where the line ends. The terms pass it (33, 36, …) and keep going, so there is no limit.',
+  };
+  beat('grow', {
+    learn: 'What about 3, 6, 9, 12, …? Does it have a limit? Tap a box below.',
+    teach: 'Tap whether 3, 6, 9, … has a limit.',
+    ask: 'Does the sequence 3, 6, 9, 12, … have a limit?',
+    answer: 'No. Its terms grow without end (the nth term is 3n), passing every number, so no number L has the terms staying close to it.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    const sp = ticks([0, 5, 10, 15, 20, 25, 30], (v) => (v % 10 === 0 ? String(v) : null));
+    const box = seqBox(ctx, true);
+    const { nl } = await seqLine(ctx, 0, 30, sp, [['seq', '3,\\ 6,\\ 9,\\ 12,\\ \\ldots'], ['nth', 'a_n = 3n']], { box });
+    S.pts = await showDots(ctx, nl, [1, 2, 3, 4].map((n) => [3 * n, `a_{${n}}`, ctx.narrow ? (n + 1) % 2 : 0]));
+    const before = new Set(ctx.scene.mobs);
+    const w = options(ctx, [{ id: 'none', text: 'No: the terms grow without end' }, { id: 'l3', text: 'Yes: 3' }, { id: 'l30', text: 'Yes: 30' }],
+      { layout: 'column' });
+    await ctx.play(frame(ctx, box, merge(S.eq.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'none' });
+    say(ctx, GROW_SAY[g] || GROW_SAY.none, '3, 6, 9, … has no limit.');
+    await ctx.play(w.reveal('none'));
+    S.opts = since(ctx, before);
+    // the terms march on, past 30 and off the end of the line
+    const on = [];
+    for (let n = 5; n <= 13; n++) on.push(n);
+    S.marching = on.map((n) => new Dot([nl.X(3 * n), LINE.y], { r: 5, style: { fill: K.white, stroke: 'none' }, z: 20 }));
+    await ctx.play(LaggedStart(S.marching.map((d) => FadeIn(d, { runTime: 0.3 })), { lagRatio: 0.5 }));
+    S.on = words(ctx, 'and on, without end', [ctx.narrow ? 10.9 : 12.2, 0.75], K.muted, { size: ctx.narrow ? 12 : 14 });
+    await ctx.play(Write(S.on, { runTime: 0.6 }));
+  });
+
+  const THREES_SAY = {
+    third: 'Yes, ⅓. The gap from ⅓ is a tenth as big at each step, so it gets as small as we wish.',
+    l0333: '0.333 is only the third term; the next, 0.3333, passes it. The terms close in on ⅓, each step leaving a tenth of the gap.',
+    none: 'The terms settle down: each step cuts the gap from ⅓ to a tenth of what it was. The limit is ⅓.',
+  };
+  beat('threes', {
+    learn: 'Not every limit is 0. Take 0.3, 0.33, 0.333, …, each term with one more 3. What is its limit? Tap a box below.',
+    teach: 'Tap the limit of 0.3, 0.33, …',
+    ask: 'What is the limit of the sequence 0.3, 0.33, 0.333, …?',
+    answer: '⅓. The gaps from ⅓ are about 0.033, 0.0033, 0.00033, …: each is a tenth of the one before, so they become as small as we wish.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    const { nl } = await seqLine(ctx, 0, 1, tenths(ctx), [['seq', '0.3,\\ 0.33,\\ 0.333,\\ \\ldots']]);
+    S.pts = await showDots(ctx, nl, [[0.3, 'a_1'], [0.33], [0.333]]);
+    const before = new Set(ctx.scene.mobs);
+    const w = options(ctx, [{ id: 'l0333', text: '0.333' }, { id: 'third', text: '\\dfrac13', tex: true }, { id: 'none', text: 'It has no limit' }],
+      { layout: ctx.narrow ? 'column' : 'row' });
+    await ctx.play(frame(ctx, LINE.box, merge(S.eq.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'third' });
+    say(ctx, THREES_SAY[g] || THREES_SAY.third, 'The limit is ⅓.');
+    await ctx.play(w.reveal('third'));
+    S.opts = since(ctx, before);
+    // zoom in near ⅓: the dashed mark at ⅓ and the three teal gaps under the line
+    S.lim = nl.limit(1 / 3, '\\tfrac13');
+    ctx.scene.add(...S.lim);
+    await ctx.play(AnimGroup(S.lim.map((m) => FadeIn(m, { runTime: 0.4 }))));
+    const near = ticks([0.29, 0.3, 0.31, 0.32, 0.33, 0.34], (v) => (ctx.narrow && (v === 0.29 || v === 0.31) ? null : FIG.dec(v, 2)));
+    await ctx.play(nl.zoomTo(0.29, 0.34, near, { anchor: 1 / 3, runTime: 1.8 }));
+    S.gaps = [[0.3, '0.033\\ldots'], [0.33, '0.0033\\ldots'], [0.333, '0.00033\\ldots']].flatMap(([v, tex], i) => nl.gap(v, 1 / 3, { row: i + 1, label: tex }));
+    ctx.scene.add(...S.gaps);
+    S.gaps.forEach((m) => { m.style.opacity = 0; });
+    await ctx.play(LaggedStart(S.gaps.map((m) => FadeIn(m, { runTime: 0.5 })), { lagRatio: 0.3 }));
+  });
+
+  // ================================================================== your turn
+  const YT_SAY = {
+    m02: 'Yes, −0.2. The terms keep going down, but by less and less, closing in on −0.2.',
+    none: 'They do keep decreasing, but that alone does not rule out a limit: they close in on −0.2 and never pass it.',
+    zero: '0 is the fifth term, $\\tfrac{5-5}{25}$, but the terms go past it: the 10th is −0.1. They close in on −0.2.',
+  };
+  beat('your-turn', {
+    learn: 'Your turn. A sequence has nth term $\\tfrac{5-n}{5n}$, so its first term is $\\tfrac45 = 0.8$. What is its limit? Work out a few terms, then pick.',
+    teach: 'Your turn: tap the limit of $\\tfrac{5-n}{5n}$.',
+    ask: 'The sequence with nth term (5 − n)/(5n) starts at 0.8. What is its limit?',
+    answer: '−0.2. Its terms are 0.8, 0.3, 0.133…, 0.05, 0 (the 5th), …, −0.1 (the 10th), −0.19 (the 100th), −0.199999 (the millionth): they keep decreasing, by less and less, closing in on −0.2 without passing it.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    const q = (S.eq = eqsAt(ctx));
+    q.add('nth', 'a_n = \\dfrac{5 - n}{5n}');
+    q.add('a1', 'a_1 = \\dfrac{5 - 1}{5 \\cdot 1}', { color: K.muted });
+    frameNow(ctx, LINE.box, q.inset());
+    await ctx.play(q.show(['nth']));
+    // put 1 in for n: the rest of the formula flies down from the line above, then the arithmetic is appended
+    await ctx.play(E.TransformMatchingTex(new Label('', {}), q.line('a1'), { extra: [q.line('nth')], runTime: 1.2 }));
+    await ctx.wait(0.2);
+    await ctx.play(q.morph('a1', 'a_1 = \\dfrac{5 - 1}{5 \\cdot 1} = \\dfrac45 = 0.8', { runTime: 1 }));
+    const before = new Set(ctx.scene.mobs);
+    const w = options(ctx, [{ id: 'zero', text: '0' }, { id: 'none', text: 'No limit: the terms keep decreasing' }, { id: 'm02', text: '−0.2' }],
+      { layout: 'column', markWrong: true });
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'm02' });
+    say(ctx, YT_SAY[g] || YT_SAY.m02, 'The limit is −0.2.');
+    await ctx.play(w.reveal('m02'));
+    S.opts = since(ctx, before);
+    await ctx.wait(2.5); // time to read the reason; a quick second tap on Continue would count as a double click and be dropped
+  });
+
+  const BIG = 'a_{1{,}000{,}000}';
+  beat('your-turn-why', {
+    learn: '0.8, then 0 (5th), −0.1 (10th), −0.199999 (millionth): always decreasing, yet closing in on −0.2. Decreasing does not mean no limit.',
+    teach: 'The gaps from −0.2 shrink toward 0.',
+    ask: 'Why is −0.2 the limit, even though the terms keep decreasing?',
+    answer: 'The terms fall by less and less: a₁₀ = −0.1, a₁₀₀ = −0.19, a₁₀₀₀₀₀₀ = −0.199999. Their gaps from −0.2 are 0.1, 0.01 and 0.000001, smaller than any target far enough along, and no term passes −0.2. (In fact (5 − n)/(5n) = 1/n − 1/5.)',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeAll(S.opts, 0.4));
+    S.opts = null;
+    const q = S.eq;
+    q.add('vals', 'a_5 = 0,\\quad a_{10} = -0.1,\\quad a_{100} = -0.19', { color: K.muted });
+    q.add('big', `${BIG} = -0.199999`, { color: K.muted });
+    const sp = ticks([-0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1], (v) => ([-0.2, 0, 0.5, 1].includes(v) || (!ctx.narrow && [-0.3, -0.1, 0.8].includes(v)) ? FIG.dec(v, 1) : null));
+    const nl = (S.nl = numLine(ctx, { lo: -0.3, hi: 1, ticks: sp }));
+    await ctx.play(frame(ctx, LINE.box, q.inset(), 0.6));
+    await ctx.play(AnimGroup([nl.show(), q.show(['vals'])]));
+    S.pts = await showDots(ctx, nl, [[0.8, 'a_1'], [0, 'a_5'], [-0.1, 'a_{10}']]);
+    S.lim = nl.limit(-0.2);
+    ctx.scene.add(...S.lim);
+    await ctx.play(Create(S.lim[0], { runTime: 0.5 }));
+    // zoom in near −0.2: the 100th and the millionth terms, and the three gaps
+    const near = ticks([-0.2, -0.18, -0.16, -0.14, -0.12, -0.1], (v) => (ctx.narrow && (v === -0.18 || v === -0.14) ? null : FIG.dec(v, 2)));
+    // a1 (0.8) and a5 (0) fall outside the zoomed range: they fade, so neither lands under the Continue arrow on a wide screen
+    await ctx.play(AnimGroup([nl.zoomTo(-0.205, -0.085, near, { anchor: -0.2, runTime: 1.8 }), FadeOut(S.pts.slice(0, 4), { runTime: 0.5 })]));
+    await ctx.play(q.show(['big']));
+    S.pts2 = await showDots(ctx, nl, [[-0.19, 'a_{100}'], [-0.199999, BIG, 1]]);
+    S.gaps = [[-0.1, '0.1'], [-0.19, '0.01'], [-0.199999, '0.000001']].flatMap(([v, tex], i) => nl.gap(v, -0.2, { row: i + 1, label: tex, side: ctx.narrow ? 'right' : 'left' }));
+    ctx.scene.add(...S.gaps);
+    S.gaps.forEach((m) => { m.style.opacity = 0; });
+    await ctx.play(LaggedStart(S.gaps.map((m) => FadeIn(m, { runTime: 0.5 })), { lagRatio: 0.3 }));
+  });
+
+  // ================================================================== N = n sin(180°/n) as a sequence
+  beat('back-to-n', {
+    learn: 'Back to polygons. The Regular Polygon Perimeter Theorem: $\\rho = 2Nr$, with $N = n\\sin\\tfrac{180^\\circ}{n}$. What does N do as n grows?',
+    teach: 'Recall: $\\rho = 2Nr$, $N = n\\sin\\tfrac{180^\\circ}{n}$.',
+    ask: 'What is the perimeter of a regular polygon with n sides and radius r?',
+    answer: 'ρ = 2Nr, where N = n sin(180°/n): the Regular Polygon Perimeter Theorem. With more and more sides, N gives a sequence of its own.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    const q = (S.eq = eqsAt(ctx, { width: 420 }));
+    q.add('rho', '\\rho = 2 N r');
+    q.add('N', `N = n \\sin ${HALF_EQ}`);
+    frameNow(ctx, CIRCLE.box, q.inset());
+    const ng = (S.ng = CH14.ngon(ctx.scene, { c: [0, 0], r: CIRCLE.r, n: 5, width: lw(ctx), color: K.pink, circle: { color: K.muted }, z: 4 }));
+    await ctx.play(ng.show({ runTime: 1 }));
+    await ctx.play(q.show(['rho', 'N']));
+    await ctx.play(ng.toN(20, { runTime: 1 }));
+  });
+
+  const NCOLS = () => [
+    { id: 'n', head: 'n', fmt: (v) => String(v) },
+    { id: 'N', head: `$N = n \\sin\\tfrac{180^\\circ}{n}$`, fmt: (v) => CH14.fmt(v, 4) },
+  ];
+  const N_DONE = 'All four rows are in. As n grows, the values of N change less and less.';
+  beat('n-seq', {
+    learn: 'Each polygon has its own N: a sequence. Slide the white dot to 60, 180 and 540 sides; a calculator gives each N.',
+    teach: 'Slide the white dot: 60, 180, 540 sides.',
+    ask: 'What are the values of N = n sin(180°/n) for 20, 60, 180 and 540 sides?',
+    answer: 'N ≈ 3.1287 for 20 sides, 3.1402 for 60, 3.1414 for 180 and 3.1416 for 540 (from a calculator or a table of sines).',
+  }, async (ctx) => {
+    ctx.say();
+    const st = ctx.store;
+    st.seen = st.seen || [20];
+    const ng = S.ng;
+    await ctx.play(fadeAll(S.eq.mobs, 0.4));
+    S.eq = null;
+    const tb = (S.table = CH14.table(ctx.scene, { cols: NCOLS(), maxRows: 4, reserve: 4 }));
+    const sl = (S.slider = CH14.slider(ctx.scene, { id: 'n', values: NSTOPS, start: 20, label: 'Slide to choose the number of sides n' }));
+    S.count = words(ctx, 'rows: 1 of 4', [0, -CIRCLE.r - 0.35], K.muted, { size: ctx.narrow ? 13 : 15 });
+    await ctx.play(frame(ctx, CIRCLE.box, merge(tb.inset(), sl.inset()), 0.6));
+    await ctx.play(tb.addRow(FIG.NROW(20)));
+    await ctx.play(AnimGroup([sl.show(), Write(S.count, { runTime: 0.5 })]));
+    const rows = () => NSTOPS.filter((n) => st.seen.includes(n)).map(FIG.NROW);
+    if (ctx.rebuilding) {
+      st.seen = NSTOPS.slice();
+      const v = st.n || 540;
+      ng.setN(v); sl.setDraft(v); sl.lock();
+      tb.setRows(rows());
+      S.count.setContent('rows: 4 of 4');
+      say(ctx, N_DONE, 'All four rows are filled.');
+      return;
+    }
+    sl.on(({ value }) => {
+      st.n = value;
+      ctx.scene.play(ng.toN(value));
+      if (!st.seen.includes(value)) {
+        const top = Math.max(...st.seen);
+        st.seen.push(value);
+        if (value > top) ctx.scene.play(tb.addRow(FIG.NROW(value)));
+        else tb.setRows(rows());
+        S.count.setContent(`rows: ${st.seen.length} of 4`);
+        if (st.seen.length === 4) say(ctx, N_DONE, 'All four rows are filled.');
+      }
+      ctx.poke();
+    });
+    await ctx.explore({ done: () => st.seen.length >= 4 });
+    sl.lock();
+    await leave(ctx);
+  });
+
+  const NG_SAY = {
+    p314: 'Yes, 3.14. From 60 sides on, N rounds to 3.14, and it keeps creeping up by smaller and smaller amounts.',
+    p315: 'Even at 540 sides N is only 3.1416, and it creeps up ever more slowly. To the nearest hundredth that is 3.14.',
+    p313: '3.13 fits only the 20-sided polygon. From 60 sides on, N rounds to 3.14.',
+  };
+  beat('n-guess', {
+    learn: 'These values of N settle down. To the nearest hundredth, what does their limit seem to be? Tap a box below.',
+    teach: 'Tap the limit, to the hundredth.',
+    ask: 'To the nearest hundredth, what does the limit of N = n sin(180°/n) seem to be?',
+    answer: '3.14: from 60 sides on, N rounds to 3.14 (3.1402, 3.1414, 3.1416), and it creeps up by less and less.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([fadeAll([...S.slider.mobs, S.count], 0.5), S.ng.toN(540, { runTime: 0.6 })]));
+    S.slider = S.count = null;
+    const before = new Set(ctx.scene.mobs);
+    const w = options(ctx, [{ id: 'p313', text: '3.13' }, { id: 'p314', text: '3.14' }, { id: 'p315', text: '3.15' }], { layout: 'row' });
+    await ctx.play(frame(ctx, CIRCLE.box, merge(S.table.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'p314' });
+    say(ctx, NG_SAY[g] || NG_SAY.p314, 'The limit is about 3.14.');
+    await ctx.play(w.reveal('p314'));
+    S.opts = since(ctx, before);
+    await ctx.play(S.table.limitLine('N', '\\approx 3.14'));
+    await ctx.wait(1.5); // time to read the reason (and keeps a quick second tap from counting as a double click)
+  });
+
+  // the two lines that replace the polygon: the limit of N, and 22/7
+  const LIM_N = `${LIM} n \\sin ${HALF_EQ}`;
+  beat('seven', {
+    learn: 'Remember $\\tfrac{22}{7}$ from earlier? It is 3.142857…, so it also rounds to 3.14: close to this limit, but not equal to it.',
+    teach: '$\\tfrac{22}{7} \\approx 3.14$: close, not equal.',
+    ask: 'Why is 22/7 sometimes used for this limit?',
+    answer: '22/7 = 3.142857…, which to the nearest hundredth is 3.14, the same as the limit of N. It is close to the limit, but not equal to it.',
+  }, async (ctx) => {
+    ctx.say();
+    const ins = S.table.inset();
+    await ctx.play(AnimGroup([fadeAll([...S.opts, ...S.ng.mobs], 0.5), frame(ctx, CIRCLE.box, ins, 0.6)]));
+    S.opts = S.ng = null;
+    const size = ctx.narrow ? 17 : 21;
+    S.limN = label(ctx, `${LIM_N} \\approx 3.14`, [0, 1.4], K.white, { size });
+    S.sev = label(ctx, '\\dfrac{22}{7} = 3.142857\\ldots', [0, -0.6], K.white, { size });
+    await ctx.play(Write(S.limN, { runTime: 0.9 }));
+    await ctx.play(Write(S.sev, { runTime: 0.9 }));
+    await ctx.wait(0.3);
+    const to = label(ctx, '\\dfrac{22}{7} \\approx 3.14', [0, -0.6], K.white, { size });
+    await ctx.play(E.TransformMatchingTex(S.sev, to, { runTime: 1.2 }));
+    S.sev = to;
+    S.close = words(ctx, 'close, not equal', [0, -1.9], K.muted, { size: ctx.narrow ? 13 : 15 });
+    await ctx.play(Write(S.close, { runTime: 0.6 }));
+  });
+
+  const PI_SAY = {
+    pi: 'π (pi), the same number that $\\tfrac{22}{7}$ stands in for: $\\lim_{n\\to\\infty} n\\sin\\tfrac{180^\\circ}{n} = \\pi$.',
+    rho: 'ρ is our letter for perimeter, which this limit helps to find. The limit itself is π, the number $\\tfrac{22}{7}$ stands in for.',
+    alpha: 'α is our letter for area. The limit is π, the number $\\tfrac{22}{7}$ stands in for.',
+  };
+  beat('pi-q', {
+    learn: 'This limit has a name, which is also a letter of the Greek alphabet. We met it before. Which letter is it? Tap a box below.',
+    teach: 'Tap the box with the Greek letter.',
+    ask: 'The limit of n sin(180°/n) has a name that is also a letter of the Greek alphabet. Which?',
+    answer: 'π (pi): lim (n→∞) n sin(180°/n) = π ≈ 3.14159, the number that 22/7 approximates.',
+  }, async (ctx) => {
+    tints(ctx, [['ρ', null]]); // no perimeter is on screen here
+    ctx.say();
+    const before = new Set(ctx.scene.mobs);
+    const w = options(ctx, [{ id: 'rho', text: 'ρ (rho)' }, { id: 'alpha', text: 'α (alpha)' }, { id: 'pi', text: 'π (pi)' }], { layout: 'row' });
+    await ctx.play(frame(ctx, CIRCLE.box, merge(S.table.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'pi' });
+    say(ctx, PI_SAY[g] || PI_SAY.pi, 'The limit of N is π.');
+    await ctx.play(w.reveal('pi'));
+    S.opts = since(ctx, before);
+    const to = label(ctx, `${LIM_N} = \\pi`, S.limN.at.slice(), K.white, { size: S.limN.size });
+    await ctx.play(E.TransformMatchingTex(S.limN, to, { key: [['\\approx', '='], ['3.14', '\\pi']], runTime: 1.2 }));
+    S.limN = to;
+  });
+
+  // ================================================================== the mirrors again (hook resolved)
+  const RESOLVE = {
+    right: 'You said it: the heights never reach 0, but they get as close to 0 as we wish. Their limit is 0.',
+    other: 'Each height after the first is half of a positive number, so none is 0; yet they shrink as close to 0 as we wish: their limit is 0.',
+  };
+  beat('resolve', {
+    learn: RESOLVE.other,
+    teach: 'The limit is 0, never reached.',
+    ask: 'If the images went on forever, what would their heights do?',
+    answer: 'They would get closer and closer to 0 without ever reaching it: lim (n→∞) 1/2ⁿ⁻¹ = 0. No height is 0, because half of a positive number is positive, and no height stops shrinking.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    const g = S.hookGuess === undefined ? 'approach' : S.hookGuess;
+    say(ctx, g === 'approach' ? RESOLVE.right : RESOLVE.other, 'The limit is 0, never reached.');
+    const L = RL(ctx);
+    const q = (S.eq = eqsAt(ctx));
+    q.add('nth', 'a_n = \\dfrac{1}{2^{n-1}}', { color: K.muted });
+    q.add('lim', '\\text{the limit of the heights} = 0');
+    const w = hookOptions(ctx);
+    frameNow(ctx, L.box, merge(q.inset(), { bottom: w.inset().bottom }));
+    S.rects = rowMobs(ctx);
+    await ctx.play(LaggedStart(S.rects.map((m, i) => Create(m, { runTime: i < 6 ? 0.5 : 0.2 })), { lagRatio: 0.25 }));
+    S.hl = heightLabels(ctx);
+    await ctx.play(AnimGroup([S.hl.show(), w.show()]));
+    w.setDraft(g);
+    w.lock();
+    await ctx.play(q.show(['nth', 'lim']));
+    await ctx.wait(0.3);
+    await ctx.play(q.morph('lim', `${LIM} \\dfrac{1}{2^{n-1}} = 0`, { extra: ['nth'], runTime: 1.4 }));
+    await ctx.play(w.reveal('approach'));
+  });
+
+  // ================================================================== takeaway and teaser
+  const KEEP = [
+    'A *sequence* is a list of numbers in order, its *terms* $a_1, a_2, a_3, \\ldots$; the *nth term* $a_n$ gives each one from its place n.',
+    'A number $L$ is the *limit* when, by going far enough along, the gap between $L$ and the terms becomes as small as we wish.',
+    'A sequence may close in on its limit without ever reaching it, like $\\tfrac{1}{2^{n-1}}$, or have no limit at all, like $3n$.',
+  ];
+  beat('takeaway', {
+    learn: 'Keep these: what a sequence and its terms are, what its limit means, and that a limit need not be reached by any term.',
+    teach: 'Takeaway: sequences and limits.',
+    ask: 'What are the things to keep from this lesson?',
+    answer: 'A sequence is a list of terms a₁, a₂, a₃, … with nth term aₙ; L is its limit when, going far enough along, the gap between L and the terms becomes as small as we wish; a sequence may approach its limit without reaching it, or have no limit at all.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    S.keep = CH8.list(ctx.scene, KEEP, { numbered: true, width: ctx.narrow ? (ctx.size.w - 112) / ctx.uiScale : undefined });
+    await ctx.play(S.keep.show({ lag: 0.6 }));
+  });
+
+  beat('teaser', {
+    learn: 'Next: these polygons’ perimeters form a sequence too, closing in on the distance around the circle. What is that distance?',
+    teach: 'Next: circumference and area.',
+    ask: 'Regular polygons with 3, 6, 12, 24, … sides fill a circle. What do their perimeters close in on?',
+    answer: 'The distance around the circle, its circumference, which the next lesson finds with the limit of N.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, [['perimeters', K.pink, 'text']]);
+    ctx.say();
+    frameNow(ctx, CIRCLE.box);
+    const ng = (S.ng = CH14.ngon(ctx.scene, { c: [0, 0], r: CIRCLE.r, n: 3, width: lw(ctx), color: K.pink, circle: { color: K.muted }, z: 4 }));
+    await ctx.play(ng.show({ runTime: 1 }));
+    for (const n of [6, 12, 24]) {
+      await ctx.wait(0.3);
+      await ctx.play(ng.toN(n, { runTime: 0.8 }));
+    }
+  });
+
+  root.LESSON = {
+    title: 'Limits', beats,
+    tint: [['gap', K.teal, 'text'], ['\\rho', K.pink], ['ρ', K.pink, 'text']],
+  };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the lesson's row of mirror images:
+// white rectangles, each half as tall as the one before (1, ½, ¼, ⅛, …), whose heights drop as white dots onto a number
+// line, crowding toward the dashed limit mark at 0; under the line the teal gaps from 0 shrink row by row, and no dot ever
+// reaches 0. "0" and "gap" fly into the statement.
+(function () {
+  const base = 140, X0 = 24, W1 = 72, H1 = 108, SPAN = 216; // the row: rectangle k is W1/2^(k-1) wide, H1/2^(k-1) tall
+  const LY = 232, Z = 50, ONE = 430; // the number line: value 0 at x = 50, value 1 at x = 430
+  const f = (v) => +v.toFixed(2);
+  const rect = (k) => {
+    const d = 2 ** (k - 1), w = W1 / d, h = H1 / d, x = X0 + SPAN * (1 - 1 / d);
+    return { w, h, x, cx: x + w / 2, top: base - h, d: `M${f(x)} ${base} H${f(x + w)} V${f(base - h)} H${f(x)} Z` };
+  };
+  const R = Array.from({ length: 9 }, (_, i) => rect(i + 1));
+  const at = (k) => f(Z + (ONE - Z) / 2 ** (k - 1)); // where term k sits on the line
+  const grid = [];
+  for (let x = 10; x <= 460; x += 20) grid.push(`M${x} 6 V294`);
+  for (let y = 12; y <= 292; y += 20) grid.push(`M10 ${y} H460`);
+  const rectPath = (name, k, width) => `<path data-a="${name}" pathLength="1" d="${R[k - 1].d}" stroke="#FFFFFF" stroke-width="${width}" stroke-linejoin="miter" fill="none"/>`;
+  // dots 1 to 4 appear on the tops of their rectangles and drop: each is drawn where it lands (its resting place once the
+  // intro is over) and moves from its rectangle; the outer group keeps it hidden until then
+  const drop = (k) => `<g data-a="dIn"><g data-a="d${k}" data-from="${f(R[k - 1].cx - at(k))} ${f(R[k - 1].top - LY)}" data-to="0 0"><circle cx="${at(k)}" cy="${LY}" r="5" fill="#FFFFFF"/></g></g>`;
+  const gapBar = (k) => `<path data-a="g${k}" pathLength="1" d="M${Z} ${LY + 15 + 9 * (k - 1)} H${at(k)}" stroke="#5CD0B3" stroke-width="4" fill="none"/>`;
+  // “lim” with “n→∞” under it, as the lesson writes it
+  const LIM = '<span style="display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin-right:.12em"><span>lim</span><span style="font-size:.5em;margin-top:.15em"><i>n</i>→∞</span></span>';
+  const lab = (t, x) => `<text x="${x}" y="160" text-anchor="middle" fill="#FFFFFF" font-size="14">${t}</text>`;
+  window.LESSON_SUMMARY = {
+    key: `${LIM} <span class="s-frac"><span>1</span><span>2<sup><i>n</i>−1</sup></span></span> = <span data-fly="lim"><span class="c-white">0</span></span><span class="c-gray">:</span> <span style="white-space:nowrap"><span data-fly="gap"><span class="c-teal">gap</span></span> &lt; <span class="c-gray">any target</span></span>`,
+    keep: [
+      'A <i>sequence</i> is a list of numbers in order, like the mirror heights 1, ½, ¼, ⅛, … Its terms are <i>a</i><sub>1</sub>, <i>a</i><sub>2</sub>, <i>a</i><sub>3</sub>, …, and here the nth term is <i>a<sub>n</sub></i> = 1/2<sup><i>n</i>−1</sup>, so the tenth is 1/2<sup>9</sup> = 1/512.',
+      'A number <i>L</i> is the <i>limit</i> when, going far enough along, the <span class="c-teal">gap</span> between <i>L</i> and the terms gets smaller than <span class="c-gray">any target</span> we name. No height is ever 0 (half of a positive number is positive), yet 0 is their limit: a limit need not be reached.',
+      'Not every limit is 0, and not every sequence has one: 0.3, 0.33, 0.333, … closes in on ⅓; <span style="white-space:nowrap">(5 − <i>n</i>)/(5<i>n</i>)</span> keeps decreasing yet has limit −0.2; 3, 6, 9, … grows without end and has no limit.',
+      'For regular polygons with more and more sides, <i>N</i> = <i>n</i> sin(180°/<i>n</i>) settles down near 3.14 (3.1402 at 60 sides, 3.1416 at 540). Its limit is π.',
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<path data-a="grid" d="${grid.join('')}" stroke="#161616" stroke-width="1" fill="none"/>
+        ${rectPath('r1', 1, 2.5)}${rectPath('r2', 2, 2.5)}${rectPath('r3', 3, 2)}${rectPath('r4', 4, 2)}
+        ${[5, 6, 7, 8, 9].map((k) => rectPath('rsm', k, 1.2)).join('')}
+        <g data-a="hl">${lab('1', R[0].cx)}${lab('½', R[1].cx)}${lab('¼', R[2].cx)}${lab('⅛', R[3].cx + 4)}</g>
+        <text data-a="seq" x="362" y="76" text-anchor="middle" fill="#FFFFFF" font-size="19">1, ½, ¼, ⅛, …</text>
+        <text data-a="seq2" x="362" y="100" text-anchor="middle" fill="#888888" font-size="13">each half the one before</text>
+        <path data-a="axis" pathLength="1" d="M30 ${LY} H452" stroke="#FFFFFF" stroke-width="2" fill="none"/>
+        <g data-a="ticks" fill="#888888" font-size="13" text-anchor="middle"><path d="M${at(2)} ${LY - 5} V${LY + 5} M${ONE} ${LY - 5} V${LY + 5}" stroke="#FFFFFF" stroke-width="1.5"/><text x="${at(2)}" y="${LY - 13}">½</text><text x="${ONE}" y="${LY - 13}">1</text></g>
+        <path data-a="limM" d="M${Z} ${LY - 16} V${LY + 9}" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
+        <text data-a="limL" x="${Z - 12}" y="${LY - 22}" fill="#FFFFFF" font-size="15">limit <tspan data-fly-src="lim">0</tspan></text>
+        ${[1, 2, 3, 4].map(drop).join('')}
+        ${[5, 6, 7, 8].map((k) => `<circle data-a="dsm" cx="${at(k)}" cy="${LY}" r="${k < 7 ? 4 : 3}" fill="#FFFFFF"/>`).join('')}
+        ${[1, 2, 3, 4].map(gapBar).join('')}
+        <text data-a="gapL" x="${ONE + 6}" y="${LY + 20}" fill="#5CD0B3" font-size="14"><tspan data-fly-src="gap">gap</tspan></text>
+        <text data-a="note" x="452" y="292" text-anchor="end" fill="#888888" font-size="13">no term ever reaches 0</text>`,
+      steps: [['grid', 'fade', 0, 400], ['r1', 'draw', 80, 420], ['r2', 'draw', 280, 360], ['r3', 'draw', 440, 300], ['r4', 'draw', 560, 260],
+        ['rsm', 'draw', 660, 300], ['hl', 'fade', 700, 350], ['seq', 'fade', 850, 350], ['seq2', 'fade', 1000, 300],
+        ['axis', 'draw', 1050, 450], ['ticks', 'fade', 1300, 250], ['limM', 'fade', 1350, 250], ['limL', 'fade', 1400, 300],
+        ['dIn', 'fade', 1400, 150], ['d1', 'move', 1500, 550], ['d2', 'move', 1580, 500], ['d3', 'move', 1700, 450], ['d4', 'move', 1810, 420], ['dsm', 'pop', 2150, 300],
+        ['g1', 'draw', 2050, 350], ['gapL', 'fade', 2250, 250], ['g2', 'draw', 2180, 300], ['g3', 'draw', 2300, 260], ['g4', 'draw', 2400, 220],
+        ['note', 'fade', 2550, 300]],
+      end: 2900,
+    },
+    parts: [
+      { title: 'Mirrors inside mirrors', beat: 'mirrors', still: 'halves' },
+      { title: 'The tenth and the hundredth', beat: 'tenth-q', still: 'hundredth' },
+      { title: 'Sequences and the nth term', beat: 'sequence', still: 'nth' },
+      { title: 'Closing in on 0, never reaching it', beat: 'approach', still: 'never-zero' },
+      { title: 'What a limit is', beat: 'limit-def' },
+      { title: 'Limit 0, limit ⅓, no limit', beat: 'ones', still: 'threes' },
+      { title: 'Your turn: decreasing to −0.2', beat: 'your-turn', still: 'your-turn-why' },
+      { title: 'Polygons close in on π', beat: 'back-to-n', still: 'pi-q' },
+    ],
+    guesses: [
+      { beat: 'hook-q', q: 'If the images went on forever, the heights…', opts: { zero: 'Shrink until one has height 0', approach: 'Get ever closer to 0, never reaching it', stop: 'Stop shrinking at some small height' }, right: 'approach', see: 'resolve' },
+      { beat: 'tenth-q', q: 'Height of the tenth rectangle', opts: { t1024: '1/1024', t512: '1/512', t20: '1/20' }, right: 't512' },
+      { beat: 'ones', q: 'Limit of 1, ½, ⅓, ¼, …', opts: { l1: '1', none: 'It has no limit', l0: '0' }, right: 'l0' },
+      { beat: 'grow', q: 'Does 3, 6, 9, 12, … have a limit?', opts: { none: 'No: the terms grow without end', l3: 'Yes: 3', l30: 'Yes: 30' }, right: 'none' },
+      { beat: 'threes', q: 'Limit of 0.3, 0.33, 0.333, …', opts: { l0333: '0.333', third: '1/3', none: 'It has no limit' }, right: 'third' },
+      { beat: 'your-turn', q: 'Your turn: limit of (5 − n)/(5n)', opts: { zero: '0', none: 'No limit: the terms keep decreasing', m02: '−0.2' }, right: 'm02', see: 'your-turn-why' },
+      { beat: 'n-guess', q: 'Limit of N, to the nearest hundredth', opts: { p313: '3.13', p314: '3.14', p315: '3.15' }, right: 'p314' },
+      { beat: 'pi-q', q: 'The Greek letter that names this limit', opts: { rho: 'ρ (rho)', alpha: 'α (alpha)', pi: 'π (pi)' }, right: 'pi' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"mirrors":"data:image/jpeg;base64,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",
+"tenth-q":"data:image/jpeg;base64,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",
+"sequence":"data:image/jpeg;base64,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",
+"approach":"data:image/jpeg;base64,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",
+"limit-def":"data:image/jpeg;base64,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",
+"ones":"data:image/jpeg;base64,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",
+"your-turn":"data:image/jpeg;base64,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",
+"back-to-n":"data:image/jpeg;base64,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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "Limits": the summary content lives here; the script table is read from window.LESSON, so it
+// cannot drift from the lesson.
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'A sequence is a list of numbers in order, its terms a₁, a₂, a₃, …, and its nth term aₙ gives each one from its place. A number L is the limit of the sequence when, by going far enough along, the gap between L and the terms becomes as small as we wish. The images between two facing mirrors have heights 1, ½, ¼, … (aₙ = 1/2ⁿ⁻¹): no height is ever 0, yet the heights come as close to 0 as we wish, so their limit is 0, written lim (n→∞) 1/2ⁿ⁻¹ = 0. Some sequences have limits (1/n → 0, 0.3, 0.33, … → ⅓, (5 − n)/(5n) → −0.2) and some do not (3, 6, 9, …). Finally N = n sin(180°/n), from the perimeter formula ρ = 2Nr, settles down toward 3.14 as n grows: its limit is π.',
+      time: 'About 25 minutes in teaching mode, with a minute for each prediction. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'Sequence, term and nth term', beats: ['mirrors', 'halves', 'tenth-q', 'hundredth', 'sequence', 'subscripts', 'powers', 'nth'],
+        how: 'A row of rectangles, each half as tall as the one before, stands in for the photograph of a boy between two mirrors. Their heights 1, ½, ¼, ⅛, 1/16, … lift off into a row of boxes: a sequence, each number a term, named a₁, a₂, a₃, … (“a sub 1”). The tenth is halved nine times, 1/2⁹ = 1/512 ≈ 0.002, and the hundredth has 29 zeros after the point. Written with powers of 2 the power counts the halvings, one less than the place (a₁ = 1/2⁰, since 2⁰ = 1), so “a₁₀ = 1/2⁹” morphs into the nth term “aₙ = 1/2ⁿ⁻¹”.' },
+      { name: 'Closing in without reaching', beats: ['hard-to-draw', 'approach', 'never-zero'],
+        how: 'Zooming into the end of the row shows more rectangles, each half the last. On a number line from 0 to 1 the learner slides a white dot through the terms; the term’s dot, its rectangle and its teal gap to 0 shrink while a readout shows aₙ and the gap. Zoomed in about 250,000 times around the 20th term, the gap is there again: half of a positive number is positive, so no term is 0.' },
+      { name: '“As small as we wish”', beats: ['as-small'],
+        how: 'The line zooms so that a gray band shows the target “gap < 0.001”; the learner steps through the terms with the arrow buttons beside the scale until one falls inside (the 11th, about 0.00098). The line zooms again for “gap < 0.000001”, beaten from the 21st term on (about 0.00000095). Whatever the target, going far enough along beats it, and every later term beats it too.' },
+      { name: 'The meaning of limit', beats: ['limit-def', 'resolve'],
+        how: 'A card states it: L is the limit of a₁, a₂, a₃, … when, by going far enough along, the gap between L and the terms becomes as small as we wish. For the heights L = 0, even though no height is 0.' },
+      { name: 'Writing limits in symbols', beats: ['symbols', 'resolve'],
+        how: '“limit of 1/n = 0” morphs into lim (n→∞) 1/n = 0, read “the limit of 1/n as n approaches infinity is 0”; a gray line explains that n → ∞ means n keeps growing without end. At the end, “the limit of the heights = 0” morphs into lim (n→∞) 1/2ⁿ⁻¹ = 0, the nth term flying in from the line above.' },
+      { name: 'Sequences with and without limits', beats: ['ones', 'grow', 'threes', 'your-turn', 'your-turn-why'],
+        how: 'On number lines: 1, ½, ⅓, ¼, … crowds toward 0 (limit 0); 3, 6, 9, 12, … marches past every number (no limit); 0.3, 0.33, 0.333, … closes in on ⅓, each gap a tenth of the one before (0.033…, 0.0033…, 0.00033…); (5 − n)/(5n) keeps decreasing yet closes in on −0.2 (0.8, 0 at the 5th, −0.1, −0.19 at the 100th, −0.199999 at the millionth).' },
+      { name: 'The limit of N is π', beats: ['back-to-n', 'n-seq', 'n-guess', 'seven', 'pi-q'],
+        how: 'From the Regular Polygon Perimeter Theorem, ρ = 2Nr with N = n sin(180°/n). A pink polygon in a gray circle morphs through 20, 60, 180 and 540 sides as the learner slides, filling a table: N ≈ 3.1287, 3.1402, 3.1414, 3.1416. To the nearest hundredth the limit is 3.14; 22/7 = 3.142857… also rounds to 3.14 but is not equal to it. The limit is π: “lim n sin(180°/n) ≈ 3.14” morphs into “= π”.' },
+      { name: 'What to keep', beats: ['takeaway'],
+        how: 'Three numbered rows: what a sequence, its terms and its nth term are; what a limit means; and that a sequence may close in on its limit without reaching it, or have no limit at all.' },
+    ],
+    examples: [
+      { name: 'The two mirrors (hook)', beats: ['mirrors', 'halves', 'hook-q', 'hard-to-draw', 'resolve'],
+        onScreen: 'Our row of rectangles (a gray note names the photograph it stands in for): rectangle k is 4/2ᵏ⁻¹ wide and 6/2ᵏ⁻¹ tall on the line y = −3, starting at x = −6 + 12(1 − 1/2ᵏ⁻¹), so each is followed by a gap half its width and the row closes in on (6, −3); 24 are drawn. Height labels 1, ½, ¼, ⅛, 1/16 under the first five; gray arrows marked ÷ 2. The view zooms twice into the end of the row.',
+        predict: 'If the images went on forever, would the heights reach 0, get ever closer to 0, or stop shrinking? (held until the end)',
+        reveal: 'They get as close to 0 as we wish without reaching it: lim (n→∞) 1/2ⁿ⁻¹ = 0.' },
+      { name: 'The tenth and the hundredth image', beats: ['tenth-q', 'hundredth', 'powers', 'nth'],
+        onScreen: 'A gray “10th: ?” over the end of the row; three boxes 1/1024, 1/512, 1/20. Then “1 · ½ · ½ ⋯ ½ (9 halvings) = 1/2⁹ = 1/512 ≈ 0.002” and the hundredth height written out with a brace under its 29 zeros.',
+        predict: 'How tall is the tenth rectangle: 1/1024, 1/512 or 1/20?',
+        reveal: '1/512, about 0.002: nine halvings, not ten.' },
+      { name: 'The heights on a number line', beats: ['approach', 'never-zero', 'as-small', 'limit-def'],
+        onScreen: 'A line from 0 (x = 0) to 1 (x = 10) with ticks at tenths; the term’s white dot, its rectangle (1.6 units tall for a term of 1, ⅔ as wide), a teal gap to 0 and a white dashed mark at 0; a slider with stops 1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 25, 30 and a readout of n, aₙ and the gap. Later the line rescales to 0 to 0.000004, then 0 to 0.002 and 0 to 0.000002, with a gray band for each target.',
+        predict: '—',
+        reveal: 'The 20th term is about 0.0000019; the targets 0.001 and 0.000001 are beaten from the 11th and the 21st terms on.' },
+      { name: '1, ½, ⅓, ¼, …', beats: ['ones', 'symbols'],
+        onScreen: 'A line from 0 to 1 with dots at 1, ½, ⅓, ¼, ⅕ (names a₁ to a₅; a₁ to a₃ on a phone); after the pick more dots at 1/6, 1/8, 1/10, 1/20, 1/50, 1/100 and a dashed mark at 0.',
+        predict: 'Is the limit 1, is there none, or is it 0?',
+        reveal: '0: lim (n→∞) 1/n = 0.' },
+      { name: '3, 6, 9, 12, …', beats: ['grow'],
+        onScreen: 'A line from 0 to 30 (x = 0 to 10) with dots at 3, 6, 9, 12 named a₁ to a₄; after the pick dots for 15 to 39 appear, the last three past the end of the line, and a gray “and on, without end”.',
+        predict: 'No limit, 3, or 30?',
+        reveal: 'No limit: the terms grow past every number.' },
+      { name: '0.3, 0.33, 0.333, …', beats: ['threes'],
+        onScreen: 'A line from 0 to 1 with dots at 0.3, 0.33, 0.333; after the pick a dashed mark at ⅓, the line rescales to 0.29 to 0.34, and three teal gaps under it labeled 0.033…, 0.0033…, 0.00033….',
+        predict: 'Is the limit 0.333, ⅓, or is there none?',
+        reveal: '⅓: each gap is a tenth of the one before.' },
+      { name: 'The sequence (5 − n)/(5n) (your turn)', beats: ['your-turn', 'your-turn-why'],
+        onScreen: '“aₙ = (5 − n)/(5n)” and, built from it by putting 1 in for n, a gray “a₁ = (5 − 1)/(5 · 1) = 4/5 = 0.8”; three boxes with a check or a cross after the pick. Then a line from −0.3 to 1 with a₁ = 0.8, a₅ = 0 and a₁₀ = −0.1, a dashed mark at −0.2, the line rescaling to −0.205 to −0.085 with a₁₀₀ = −0.19 and a₁₀₀₀₀₀₀ = −0.199999, and teal gaps 0.1, 0.01 and 0.000001.',
+        predict: 'Is the limit 0, is there none because the terms keep decreasing, or is it −0.2?',
+        reveal: '−0.2. Decreasing is not the same as having no limit: the terms fall by less and less and never pass −0.2.' },
+      { name: 'N for 20, 60, 180 and 540 sides', beats: ['back-to-n', 'n-seq', 'n-guess', 'seven', 'pi-q'],
+        onScreen: 'A pink regular polygon of radius 3.2 in a gray circle, morphing from 5 to 20 sides; “ρ = 2Nr” and “N = n sin(180°/n)”; a table n, N filled by a slider with stops 20, 60, 180, 540: 3.1287, 3.1402, 3.1414, 3.1416; a dashed rule “≈ 3.14” under the N column; “lim n sin(180°/n) ≈ 3.14” and “22/7 = 3.142857…”, which morphs into “22/7 ≈ 3.14”, with a gray “close, not equal”.',
+        predict: 'The limit to the nearest hundredth (3.13, 3.14 or 3.15); its name (ρ, α or π).',
+        reveal: '3.14; π.' },
+    ],
+    mistakes: [
+      { wrong: 'Thinking a limit must be reached by some term.',
+        say: 'No height between the mirrors is ever 0 (half of a positive number is positive), yet their limit is 0. What matters is that the gap shrinks below any target we name.' },
+      { wrong: 'Thinking a sequence that keeps decreasing has no limit.',
+        say: '(5 − n)/(5n) decreases at every step but by less and less; it closes in on −0.2 and never passes it. A sequence with no limit, like 3, 6, 9, …, runs past every number.' },
+      { wrong: 'Taking a term that happens to be round as the limit, such as the 5th term 0 of (5 − n)/(5n), or 0.333.',
+        say: 'Look further along: the 10th term is −0.1, past 0; the 4th term 0.3333 passes 0.333. The limit is what the terms close in on, not a term along the way.' },
+      { wrong: 'Writing the nth height as 1/2ⁿ.',
+        say: 'The first height is 1 and has not been halved, so the term in place n has been halved n − 1 times: aₙ = 1/2ⁿ⁻¹. Check with n = 1: a₁ = 1/2⁰ = 1, since 2⁰ = 1.' },
+      { wrong: 'Putting ∞ in for n, as if it were a number.',
+        say: 'n → ∞ means n keeps growing without end; there is no term number ∞. The limit is about the terms far along, not about a last term.' },
+      { wrong: 'Thinking 22/7 is π.',
+        say: '22/7 = 3.142857…, while the limit of N is 3.14159…: both round to 3.14, but they are not equal.' },
+    ],
+    screens: {
+      mirrors: 'A row of rectangles draws on from left to right, each half as tall as the one before, closing in on a point; a gray note under it says the drawing stands in for a photo: a boy holds up a mirror facing a second one.',
+      halves: 'The note fades; the heights 1, ½, ¼, ⅛, 1/16 write under the first five rectangles (1/16 moved a little right with a gray leader line on a wide screen; ⅛ and 1/16 lower, with gray leader lines, on a phone); three gray curved arrows marked ÷ 2 join each rectangle to the next.',
+      'hook-q': 'Three boxes appear (in a row on a wide screen, a column on a phone); the small rectangles pulse. After the pick the yellow pick stays; nothing is revealed.',
+      'hard-to-draw': 'The boxes, arrows and height labels fade; the view zooms into the end of the row, where more rectangles appear, and a gray ⋯ follows them; then it zooms in again.',
+      'tenth-q': 'The view returns to the whole row and the height labels come back; a gray “10th: ?” over the end of the row with a thin line down to it; three boxes 1/1024, 1/512, 1/20. After the pick: 1/512 framed blue and “1 · ½ · ½ ⋯ ½ (9 halvings) = 1/2⁹ = 1/512 ≈ 0.002” writes on top.',
+      hundredth: 'The boxes fade; “0.000…0002” writes out in full under it, a brace under its 29 zeros.',
+      sequence: 'The lines and the “10th” label fade; copies of the five heights lift off into a row of thin gray boxes above the smaller rectangles (above the whole row on a phone), followed by ⋯.',
+      subscripts: 'a₁, a₂, a₃, a₄, a₅ write over the boxes.',
+      powers: '“a₁ = 1, a₂ = ½, a₃ = ¼, a₄ = ⅛” flies up from the boxes onto the top line and morphs into “a₁ = 1, a₂ = 1/2¹, a₃ = 1/2², a₄ = 1/2³” (4 becomes 2², 8 becomes 2³); a₂, a₃ and a₄ pulse; a gray “a₁ = 1/2⁰, since 2⁰ = 1 (no halvings)” writes under it.',
+      nth: '“a₁₀ = 1/2⁹” writes under it and morphs into “aₙ = 1/2ⁿ⁻¹” (10 becomes n, 9 becomes n − 1).',
+      approach: 'A new picture: a number line from 0 to 1 with ticks at tenths; the dot of a₁ at 1 with its rectangle above it, a teal gap along the line to 0, a white dashed mark at 0; a slider of term numbers 1 to 30, a readout of n, aₙ and the gap, and a gray goal “reach the 20th term”. Each stop moves the dot, shrinks the rectangle and the gap.',
+      'never-zero': 'The slider fades; the dot moves to the 20th term; the line rescales from 0 to 1 down to 0 to 0.000004 as the old numbers fade and new ones arrive, so the dot, its rectangle and its teal gap come back into view; a gray “half of a positive number is positive” writes above.',
+      'as-small': 'The line rescales to 0 to 0.002; the dot jumps back to a₁ (off the line); a gray band covers 0 to 0.001; a slider for terms 1 to 30 with an arrow button at each end; the readout adds “target: gap < 0.001” and “targets met: 0 of 2”. When a term lands in the band the target flashes, the line rescales to 0 to 0.000002 and the band becomes 0 to 0.000001.',
+      'limit-def': 'The slider and readout fade; a card titled Limit states the meaning; the dashed mark at 0 pulses.',
+      ones: 'A new picture: “1, ½, ⅓, ¼, ⅕, …” and “aₙ = 1/n” on top; a line from 0 to 1 with dots at 1, ½, ⅓, ¼, ⅕ and their names; three boxes. After the pick: 0 framed blue, more dots crowd toward 0 and a dashed mark appears at 0.',
+      symbols: 'The boxes fade; “limit of 1/n = 0” writes and morphs into “lim (n→∞) 1/n = 0”; a gray “n → ∞: n grows without end” writes under it.',
+      grow: 'A new picture: “3, 6, 9, 12, …” and “aₙ = 3n” on top; a line from 0 to 30 with dots at 3, 6, 9, 12 named a₁ to a₄; three boxes. After the pick: the first box framed blue; dots for 15 to 39 appear, the last ones past the end of the line; a gray “and on, without end”.',
+      threes: 'A new picture: “0.3, 0.33, 0.333, …” on top; a line from 0 to 1 with dots at 0.3, 0.33, 0.333; three boxes. After the pick: ⅓ framed blue; a dashed mark at ⅓; the line rescales to 0.29 to 0.34; three teal gaps under it labeled 0.033…, 0.0033…, 0.00033….',
+      'your-turn': 'A new picture: “aₙ = (5 − n)/(5n)” on top; under it a gray “a₁ = (5 − 1)/(5 · 1)” forms, its a, 5s and minus flying down from the line above, and “= 4/5 = 0.8” is added; three boxes 0, “No limit: the terms keep decreasing”, −0.2. After the pick: −0.2 framed blue, a check beside a right pick or a cross beside a wrong one.',
+      'your-turn-why': 'The boxes fade; a gray “a₅ = 0, a₁₀ = −0.1, a₁₀₀ = −0.19” writes; a line from −0.3 to 1 with dots a₁, a₅, a₁₀ and a dashed mark at −0.2; the line rescales to −0.205 to −0.085; “a₁₀₀₀₀₀₀ = −0.199999” writes; dots a₁₀₀ and a₁₀₀₀₀₀₀ appear; teal gaps 0.1, 0.01, 0.000001 under the line.',
+      'back-to-n': 'A new picture: a pink regular pentagon in a gray circle; “ρ = 2Nr” and “N = n sin(180°/n)” on top; the pentagon morphs into a 20-sided polygon.',
+      'n-seq': 'The equations fade; a table (n, N = n sin(180°/n)) with its first row 20, 3.1287; a slider with stops 20, 60, 180, 540 and a gray counter “rows: 1 of 4”. Each stop morphs the polygon and adds a row.',
+      'n-guess': 'The slider fades; the polygon has 540 sides; three boxes 3.13, 3.14, 3.15. After the pick: 3.14 framed blue and a white dashed rule under the N column labeled ≈ 3.14.',
+      seven: 'The boxes and the polygon fade; “lim n sin(180°/n) ≈ 3.14” writes, then “22/7 = 3.142857…”, which morphs into “22/7 ≈ 3.14”; a gray “close, not equal”.',
+      'pi-q': 'Three boxes ρ (rho), α (alpha), π (pi). After the pick: π framed blue; “≈ 3.14” in the top line morphs into “= π”.',
+      resolve: 'A new picture: the row of rectangles again with its height labels; the three boxes of the first question (in a row on a wide screen) with the learner’s yellow pick; a gray “aₙ = 1/2ⁿ⁻¹” and “the limit of the heights = 0”, which morphs into “lim (n→∞) 1/2ⁿ⁻¹ = 0”; then the middle box is framed blue, with a check beside a right pick.',
+      takeaway: 'The stage clears; three numbered rows: sequence, terms and nth term; the meaning of limit; closing in without reaching, or no limit at all.',
+      teaser: 'A new picture: a gray circle with a pink equilateral triangle inside, which morphs into regular polygons with 6, 12 and 24 sides.',
+    },
+    background: [
+      'A picture that contains a smaller copy of itself, again and again, is often called the Droste effect, after a Dutch cocoa tin whose label showed a nurse holding a tray with the same tin on it. Zeno of Elea (fifth century BCE) built his paradoxes on the same endless halving: to cross a room you must first cross half of it, then half of what is left, and so on.',
+      'The precise form of “as small as we wish” came in the nineteenth century from Augustin-Louis Cauchy and Karl Weierstrass: for every ε > 0 there is a place N beyond which every term is within ε of L. The targets in the lesson are two values of ε (0.001 and 0.000001) and the places 11 and 21 they need. The letter N there is unrelated to the N of the perimeter formula.',
+      'The your turn’s algebra: (5 − n)/(5n) = 5/(5n) − n/(5n) = 1/n − 1/5, and 1/n has limit 0, so the limit is −1/5 = −0.2. Every term is greater than −0.2, because 1/n is positive.',
+      'The endless decimal 0.333… means the limit of 0.3, 0.33, 0.333, …, which is exactly ⅓. For the same reason 0.999… = 1.',
+      'The first height fits the formula too: a₁ = 1/2¹⁻¹ = 1/2⁰ = 1, since 2⁰ = 1. The values of N use sines from a calculator or a table: sin 9° ≈ 0.15643, sin 3° ≈ 0.052336, sin 1° ≈ 0.017452 and sin (⅓)° ≈ 0.0058177. That their limit is exactly π can be proved; the next lesson uses it to find the circumference of a circle, c = 2πr.',
+      'Follow-ups: in symbols, the sequence with nth term (n + 5)/(2n) has limit ½ (lim (n→∞) (n + 5)/(2n) = ½); the sequence with nth term 3n/(n + 1): its 4th term is 12/5 = 2.4, its 9th 27/10 = 2.7, its 99th 297/100 = 2.97, its 999th 2997/1000 = 2.997, and its limit is 3.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

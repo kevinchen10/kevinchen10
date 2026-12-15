@@ -1,0 +1,1558 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-iW3trCYznYcvc1PoDLE28ExWTwY4nxXduDH7gcDBETY=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-H/o9VvP9n6YbRso+cS/I54H/FdQDFUzW4fmvfIUJzPw=' 'sha256-pspptUmIxNnE4MEURVtpSrdVWOedPfxSjwd2TfTwGWY=' 'sha256-9PztDIB3rNGZeb8mW0o5TVmZlQ9Yyi02wWtoqlHEd4c=' 'sha256-Ghr1AtqtABZLpArCJeqyV1e8tQNtpsgz2YWDPDvvjpU=' 'sha256-oJZcXXAsfkRmv1ZxAwVIc+O6CasG8BODL7jHBAq0gfE='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: Equivalent Statements</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"“Contrariwise,” continued Tweedledee, “if it was so, it might be; and if it were so, it would be; but as it isn’t, it ain’t. That’s logic.”","who":"Lewis Carroll (Charles L. Dodgson, 1832–1898)","source":"Through the Looking-Glass, ch. 4, 1871","attributed":false,"ask":"Tweedledee turns a sentence around and calls it logic. Does turning “If it rains, the ground is wet” around give a statement that must be true?","answer":"No. The turned-around statement, the converse, “If the ground is wet, it has rained”, can be false (a sprinkler). Denying both halves and turning around, the contrapositive, is the safe one."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script>/* src/figures.js */
+// Line art for "Equivalent Statements": busts at the tea table, a teapot and cup, a sleeper, and the three friends
+// and the bird of the closing teaser. All stroke-only drawings in a 100 x 100 box (y down), drawn on with Create.
+(function (root) {
+  // the head and shoulders of someone sitting at a table; the shoulders end at y = 92, the tabletop
+  const head = (cx = 50, cy = 32, r = 13) => `M${cx - r} ${cy} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0`;
+  const shoulders = 'M44 44 L42 54 C28 58 20 70 18 92 M56 44 L58 54 C72 58 80 70 82 92';
+  const bust = (extra = '') => `${head()} ${shoulders} ${extra}`;
+
+  const GLY = {
+    hatter: bust('M30 21 H70 M37 21 L39 1 H61 L63 21 M38 12 H62 M45 36 h0 M55 36 h0 M44 40 C48 43 52 43 56 40'),
+    hare: bust('M42 20 C30 -8 46 -8 47 19 M58 20 C70 -8 54 -8 53 19 M44 40 C48 43 52 43 56 40'),
+    alice: bust('M37 30 C32 46 36 56 41 58 M63 30 C68 46 64 56 59 58 M50 19 L43 14 V24 Z M50 19 L57 14 V24 Z M44 40 C48 43 52 43 56 40'),
+    // a small sleeper slumped over the table: a mound, a head resting on it, two round ears, a closed eye
+    dormouse: 'M14 92 C14 62 86 62 86 92 M20 62 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0 M22 48 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0 M34 50 a4.5 4.5 0 1 0 9 0 a4.5 4.5 0 1 0 -9 0 M24 63 h7 M16 63 L12 66',
+    teapot: 'M22 58 C22 40 74 40 74 58 C74 72 66 78 48 78 C30 78 22 72 22 58 Z M74 52 C90 50 92 66 74 66 M22 54 L8 44 M40 40 L56 40 M48 40 L48 33',
+    cup: 'M24 40 L72 40 L72 62 C72 80 24 80 24 62 Z M72 47 C90 47 90 66 72 66 M32 86 H64',
+    // a friend crouching with hands over the head
+    crouch: 'M50 56 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 M44 52 C38 46 46 42 56 44 M40 60 C42 76 46 86 56 88 H72 M66 66 C72 74 74 82 72 88 M36 88 H56',
+    // a person with the head tipped back, looking up
+    lookUp: 'M44 22 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 M50 31 L46 58 M47 40 L34 52 M47 40 L58 50 M46 58 L38 88 M46 58 L56 88 M58 16 L66 10',
+    // a person who shouts, one arm up
+    shout: 'M40 22 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 M46 31 L46 60 M46 38 L34 26 M46 38 L58 50 M46 60 L36 88 M46 60 L56 88 M58 22 L66 20',
+    bird: 'M10 56 C24 38 38 40 50 56 C62 40 76 38 90 56',
+  };
+
+  // FIG = { GLY }: the line drawings (path strings in a 100 x 100 box) the lesson places with Glyph
+  root.FIG = { GLY };
+})(window);
+
+</script>
+<script>/* src/lesson.js */
+// "Equivalent Statements": the opening quote, then 38 beats.
+// Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them.
+// S holds what later beats reuse; the first real beat (tea-party, step 2) resets it, so replaying the beats up to any step always rebuilds the same picture.
+// A beat that starts a new picture wipes the stage; a beat that adds to the picture before it builds on what S holds.
+// Colors: "I sleep" (the hypothesis, a) is teal and "I breathe" (the conclusion, b) is gold in every sentence and every circle; "not" is white.
+// The captions use the same colors (LESSON.tint): a phrase or letter drawn teal or gold on screen is teal or gold in the words too.
+(function (root) {
+  const { Line, Poly, Arc, Dot, Glyph, Label, Text, Create, Write, FadeIn, FadeOut, Transform, Indicate, LaggedStart, Succession, AnimGroup, Anim, Track, MoveAlong, ShowPassingFlash, Shift, TransformMatchingTex } = E;
+  const { GLY } = root.FIG;
+  const K = { text: '#ffffff', muted: '#888888', guess: '#ffff00', truth: '#58c4dd', hyp: '#5cd0b3', con: '#f0ac5f' };
+  const S = {};
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const R = 3; // radius of every Euler diagram, in world units
+  const SPEC = { a: 'I sleep', b: 'I breathe', notA: 'I do *not* sleep', notB: 'I do *not* breathe', colors: { a: K.hyp, b: K.con } };
+  const BOX = 1.2; // the Euler diagram's box reaches 1.2 R below its center; rows of text sit under it
+  const LONGEST = 'If I do not breathe, then I do not sleep.';
+
+  // ---------------------------------------------------------------- helpers
+  const midX = (ins, w) => (ins.left + w - ins.right) / 2;
+  const sizeOf = (ctx) => (ctx.narrow ? 16 : 20);
+  const px = (ctx, size) => size * ctx.uiScale;
+  // fade out everything on the stage except `keep`
+  async function wipe(ctx, runTime = 0.6, keep = []) {
+    const ms = ctx.scene.mobs.filter((m) => !keep.includes(m));
+    if (ms.length) await ctx.play(FadeOut(ms, { runTime }));
+  }
+  const live = (list) => list.flat(Infinity).filter(Boolean);
+  const hudText = (ctx, s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: ctx.narrow ? 15 : 17, color: K.text, z: 30 }, o));
+  const sp = (ctx, p) => ctx.scene.cam.toScreen(p);
+  // run an animation to its end at once (used to put a statement into the state a later step needs)
+  function settle(ctx, anim) { anim.begin(ctx.scene); anim.finish(); ctx.scene.render(); }
+  // LG.ifThen forgets the position of a word it drops while that word is still fading out, which crashes the next frame in a live run:
+  // pin the words that are about to go where they stand
+  const pin = (it, words) => { for (const m of it.mobs) if (m.scene && words.includes(String(m.content))) { const p = m.at(); m.at = () => p; } };
+  // the library capitalizes the first piece of a line; a bare letter and the word "not" stay small
+  function lowerFirst(it) {
+    const k = it.state.swapped ? 'b' : 'a';
+    it.phrase(k).setContent(it.state.negated ? `*not* ${k}` : k);
+  }
+  // a quiet instant: make a list of mobs invisible so a FadeIn can bring them in
+  const hide = (list) => { for (const m of live(list)) m.style.opacity = 0; };
+
+  // ---------------------------------------------------------------- the tea table
+  // the figures and things on and around the long table; world units, the tabletop at y = 1.6
+  function teaParts(ctx) {
+    const n = ctx.narrow, big = n ? 70 : 118, thin = { stroke: K.text, width: 2, z: 5 }, white = { stroke: K.text, width: 2.5, z: 5 };
+    const bust = (d, x, s = big) => new Glyph(d, { at: [x, 1.6], size: s, dy: -0.42 * s, style: thin, z: 5 });
+    const onTable = (d, x, s, bottom) => new Glyph(d, { at: [x, 1.6], size: s, dy: -(bottom - 50) / 100 * s, style: thin, z: 6 });
+    const table = [Line([0.8, 1.6], [15.2, 1.6], Object.assign({}, white, { width: 3.5 })), Line([1.2, 1.6], [1.2, 0], white), Line([14.8, 1.6], [14.8, 0], white)];
+    const folks = [bust(GLY.hatter, 2.8), bust(GLY.hare, 5.8), bust(GLY.dormouse, 10.2, big * 0.9), bust(GLY.alice, 13.3)];
+    const things = [onTable(GLY.cup, 4.3, big * 0.42, 86), onTable(GLY.teapot, 8.0, big * 0.55, 78), onTable(GLY.cup, 11.9, big * 0.42, 86)];
+    // each guest's name, just under the tabletop (made on demand: only the opening scene writes them)
+    // on a phone the names take two staggered rows, so neighbors never touch
+    const names = [['Hatter', 2.8], ['March Hare', 5.8], ['Dormouse', 10.2], ['Alice', 13.3]]
+      .map(([s, x], k) => Text(s, { at: [x, 1.6], dy: (n ? 13 + (k % 2) * 16 : 18) * ctx.uiScale, size: n ? 12 : 16, color: K.muted, z: 30 }));
+    return { table, folks, things, names, all: [...table, ...folks, ...things] };
+  }
+  const TEA = (ctx) => (ctx.narrow ? [0, -0.3, 16, 5.4] : [0, -0.3, 16, 3.9]);
+
+  // ---------------------------------------------------------------- the pair of Euler diagrams
+  // Wide stage: two diagrams side by side. Narrow stage: stacked for the pair, one in the middle when a step looks at one only.
+  const PAIR = { WIDE: [-12.4, -6.7, 12.4, 4.1], NSTACK: [-4.6, -12.5, 4.6, 8.7], NONE: [-4.6, -8.2, 4.6, 4.4] };
+  function geo(ctx, mode) {
+    if (!ctx.narrow) return { cL: [-6.2, 0], cR: [6.2, 0], showL: true, showR: true, dimL: mode === 'right', dimR: mode === 'left', region: PAIR.WIDE };
+    if (mode === 'pair') return { cL: [0, 4.7], cR: [0, -6.1], showL: true, showR: true, dimL: false, dimR: false, region: PAIR.NSTACK };
+    return { cL: [0, 0], cR: [0, 0], showL: mode === 'left', showR: mode === 'right', dimL: false, dimR: false, region: PAIR.NONE };
+  }
+  // outerAngle: where the outer circle's name sits on a phone (90 = on top; the outside step moves it inside its box)
+  const euler = (ctx, side, center, outerAngle = 90) => {
+    const circles = side === 'L'
+      ? [{ id: 'b', label: 'I breathe', color: K.con }, { id: 'a', label: 'I sleep', color: K.hyp }]
+      : [{ id: 'a', label: 'I sleep', color: K.hyp }, { id: 'b', label: 'I breathe', color: K.con }];
+    return LG.euler(ctx.scene, { circles: circles.map((c, i) => Object.assign({}, c, ctx.narrow && i === 0 ? { angle: outerAngle } : {})), layout: 'nested', R, center, labelSize: ctx.narrow ? 14 : 16 });
+  };
+  // the font size at which the longest statement still fits a column, and the height one row needs in world units
+  function rowFont(ctx, colPx) {
+    let s = ctx.narrow ? 15 : 18;
+    while (s > 11 && W.measure(LONGEST, { size: s * ctx.uiScale }).w > colPx * 0.96) s -= 0.5;
+    return s;
+  }
+  // frame the pair; rows of text sit under each diagram, so the region is grown until the rows fit in the world units they get.
+  // lamps: on a phone the rows leave room at their right for a column of truth lamps (a laptop has room to spare)
+  const lampRoom = (ctx) => 22 * ctx.uiScale; // the lamp's dot (14 px) sits 14 px after the longest row
+  function framePair(ctx, mode, lamps = false) {
+    const g = geo(ctx, mode);
+    let step = ctx.narrow ? 0.95 : 0.8;
+    let font = sizeOf(ctx);
+    for (let i = 0; i < 4; i++) {
+      const [x0, y0, x1, y1] = g.region;
+      const rows = ctx.narrow && mode === 'pair' ? 3 : 4;
+      const bottomOf = (c) => c[1] - R * BOX - 0.15 - rows * step - 0.1;
+      const region = ctx.narrow && mode === 'pair'
+        ? [x0, bottomOf(g.cR), x1, g.cL[1] + R + 1.5]
+        : ctx.narrow ? [x0, bottomOf([0, 0]), x1, R + 1.5] : [x0, bottomOf([0, 0]), x1, R + 1.2];
+      ctx.scene.frameNow(region, { pad: 8 });
+      const s = ctx.scene.cam.s;
+      // never so much room that the longest row would have to wrap (in teaching mode the side insets already leave space)
+      const base = ctx.size.w - ctx.insets.left - ctx.insets.right - 14;
+      const room = lamps && ctx.narrow ? Math.max(0, Math.min(lampRoom(ctx), base - W.measure(LONGEST, { size: 11 * ctx.uiScale }).w / 0.96)) : 0;
+      const colPx = ctx.narrow ? base - room : Math.abs(g.cR[0] - g.cL[0]) * s - 20;
+      font = rowFont(ctx, colPx);
+      step = (px(ctx, font) * 1.5 + 5) / s;
+      g.step = step; g.font = font; g.colPx = colPx; g.region = region; g.shift = room / 2 / s;
+    }
+    return g;
+  }
+  // rows sit under a diagram's center, moved left by half the lamp room when there is one
+  const rowTop = (g, c, i) => [c[0] - (g.shift || 0), c[1] - R * BOX - 0.15 - i * g.step];
+  const rowMid = (ctx, g, c, i) => [c[0] - (g.shift || 0), c[1] - R * BOX - 0.15 - i * g.step - (px(ctx, g.font) * 0.75) / ctx.scene.cam.s];
+
+  // a statement under a diagram. ops: what to do to the statement before it shows (instantly), then symbols when sym.
+  function statement(ctx, g, c, i, ops = [], sym = false) {
+    const at = rowTop(g, c, i);
+    const it = LG.ifThen(ctx.scene, Object.assign({ form: 'if-then' }, SPEC), { at, space: 'world', size: g.font, width: g.colPx });
+    for (const op of ops) settle(ctx, it[op]());
+    if (sym) settle(ctx, it.toSymbols());
+    it.at = at;
+    return it;
+  }
+  // build the stage for a step that looks at the diagrams: returns the diagrams and statements, all invisible until faded in
+  function buildPair(ctx, mode, spec = {}) {
+    const g = framePair(ctx, mode, !!spec.lamps);
+    const out = { g, L: [], R: [], rows: {} };
+    if (g.showL) {
+      out.eL = euler(ctx, 'L', g.cL, spec.outerAngle);
+      out.L.push(out.eL.mobs);
+      for (const [key, i, ops, sym] of spec.L || []) { out.rows[key] = statement(ctx, g, g.cL, i, ops, sym); out.L.push(out.rows[key].mobs); }
+    }
+    if (g.showR) {
+      out.eR = euler(ctx, 'R', g.cR);
+      out.R.push(out.eR.mobs);
+      for (const [key, i, ops, sym] of spec.R || []) { out.rows[key] = statement(ctx, g, g.cR, i, ops, sym); out.R.push(out.rows[key].mobs); }
+    }
+    return out;
+  }
+  // bring a built pair on stage at once (the diagrams' circles drawn, the statements faded in)
+  async function showPair(ctx, st, o = {}) {
+    const circles = [st.eL, st.eR].filter(Boolean);
+    const rest = live([st.L, st.R]).filter((m) => !circles.some((e) => e.mobs.includes(m)));
+    hide(rest);
+    const dim = (mobs, on) => (on ? Transform(live(mobs), { opacity: 0.3 }, { runTime: 0.6 }) : null);
+    await ctx.play(AnimGroup([...circles.map((e) => e.show()), FadeIn(rest, { runTime: 0.7 })]));
+    if (!o.quiet) await ctx.play(dim(st.R, st.g.dimR), dim(st.L, st.g.dimL));
+    else { if (st.g.dimR) for (const m of live(st.R)) m.style.opacity = 0.3; if (st.g.dimL) for (const m of live(st.L)) m.style.opacity = 0.3; }
+  }
+  // a short white word under a diagram's rows
+  const rowText = (ctx, g, c, i, s, o = {}) => Text(s, Object.assign({ at: rowMid(ctx, g, c, i), size: g.font, color: K.text, z: 30 }, o));
+  // an arrow in the HUD from one screen point to another
+  function arrow(from, to, color = K.text) {
+    const a = Math.atan2(to[1] - from[1], to[0] - from[0]), h = 9;
+    const head = [[to[0] - h * Math.cos(a - 0.45), to[1] - h * Math.sin(a - 0.45)], to, [to[0] - h * Math.cos(a + 0.45), to[1] - h * Math.sin(a + 0.45)]];
+    return [Line(from, to, { space: 'hud', stroke: color, width: 2, z: 32 }), Poly(head, { space: 'hud', stroke: color, width: 2, z: 32 })];
+  }
+
+  // ---------------------------------------------------------------- statements in the HUD
+  // where each phrase of an if-then line sits, measured the way the line lays itself out
+  function spans(spec, order, size) {
+    const m = (t) => W.measure(String(t).replace(/\*/g, ''), { size }).w;
+    const space = size * 0.28;
+    const x1 = m('If') + space, w1 = m(spec[order[0]]);
+    const x2 = x1 + w1 + m(', then') + space, w2 = m(spec[order[1]]);
+    return [{ x: x1, w: w1 }, { x: x2, w: w2 }];
+  }
+  const curve = (p, q, bend) => {
+    const pts = [];
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24, u = 1 - t;
+      const c1 = [p[0], p[1] + bend], c2 = [q[0], q[1] - bend];
+      pts.push([u * u * u * p[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * q[0], u * u * u * p[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * q[1]]);
+    }
+    return pts;
+  };
+  // a statement with its truth lamp: wide, the lamp sits at the right of the line; narrow too, when it fits
+  function lamp(ctx, it, value, o = {}) {
+    const b = it.bounds();
+    const at = [b.x + b.w + 26 * ctx.uiScale, b.y + Math.min(b.h, px(ctx, o.size || 16) * 1.5) / 2];
+    return LG.truth(ctx.scene, at, value, { space: 'hud', size: 14, label: o.label });
+  }
+
+  // a truth lamp just after the end of a statement
+  const lampFor = (ctx, it, v) => {
+    const b = it.bounds();
+    return LG.truth(ctx.scene, [b.x + b.w + 26 * ctx.uiScale, b.y + px(ctx, 16) * 0.75], v, { space: 'hud', size: 14 });
+  };
+  // a line of HUD text whose words may be colored: "[#5cd0b3|a] → [#f0ac5f|b]"
+  class Tinted extends Label {
+    constructor(content, o) { super(content, Object.assign({}, o, { text: true })); }
+    render(el) {
+      el = el || this.el;
+      el.innerHTML = '';
+      const re = /\[(#[0-9a-fA-F]{3,6})\|([^\]]+)\]/g, s = String(this.content), segs = [];
+      let last = 0, m;
+      while ((m = re.exec(s))) { if (m.index > last) segs.push({ t: s.slice(last, m.index) }); segs.push({ t: m[2], color: m[1] }); last = re.lastIndex; }
+      if (last < s.length) segs.push({ t: s.slice(last) });
+      // only ordinary spaces are break points: a formula joined by no-break spaces stays on one line
+      for (const seg of segs) for (const word of seg.t.split(/( +)/)) {
+        if (!word) continue;
+        const sp_ = document.createElement('span');
+        sp_.textContent = word;
+        if (seg.color) sp_.style.color = seg.color;
+        el.appendChild(sp_);
+      }
+      this.leaves = null;
+    }
+  }
+  const plainOf = (t) => t.replace(/\[#[0-9a-fA-F]+\|([^\]]+)\]/g, '$1');
+  // numbered rows of tinted text in the middle of the free area
+  async function rowList(ctx, items, o = {}) {
+    const i = ctx.insets, n = ctx.narrow, ui = ctx.uiScale;
+    const left = i.left + (n ? 8 : 40) * ui, width = ctx.size.w - i.right - left - 8, indent = (n ? 28 : 40) * ui;
+    const size = o.size || (n ? 17 : 21);
+    const hs = items.map((t) => W.measure(plainOf(t), { size: size * ui, width: width - indent }).h);
+    const gap = (n ? 18 : 16) * ui, total = hs.reduce((a, b) => a + b, 0) + gap * (items.length - 1);
+    let y = Math.max(i.top + 12 * ui, (i.top + ctx.size.h - i.bottom) / 2 - total / 2);
+    const rows = items.map((t, k) => {
+      const r = [
+        Text(`${k + 1}`, { space: 'hud', at: [left, y], valign: 'top', align: 'left', size: n ? 19 : 23, color: K.muted, z: 30 }),
+        new Tinted(t, { space: 'hud', at: [left + indent, y], valign: 'top', align: 'left', width: width - indent, size, color: K.text, z: 30 }),
+      ];
+      y += hs[k] + gap;
+      return r;
+    });
+    await ctx.play(LaggedStart(rows.map((r) => AnimGroup([FadeIn(r[0], { runTime: 0.5 }), Write(r[1], { runTime: 1.0 })])), { lagRatio: 0.6 }));
+    return rows;
+  }
+  const A_ = `[${K.hyp}|a]`, B_ = `[${K.con}|b]`;
+  // a formula that must not break across lines: its spaces become no-break spaces
+  const nb = (t) => t.replace(/ /g, '\u00a0');
+
+  // ---------------------------------------------------------------- the beats
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ================================================================== the tea party
+  beat('tea-party', {
+    learn: 'The mad tea party in Lewis Carroll’s Alice in Wonderland: the Hatter, the March Hare, Alice and a sleepy, mouse-like Dormouse.',
+    teach: 'The tea party: four guests at one table.',
+    ask: 'Who is at the table?',
+    answer: 'The Hatter, the March Hare (a hare), the Dormouse (a small, sleepy, mouse-like animal) and Alice, at the mad tea party in Alice in Wonderland, by Lewis Carroll.',
+  }, async (ctx) => {
+    for (const k of Object.keys(S)) delete S[k];
+    ctx.say();
+    await wipe(ctx);
+    ctx.scene.frameNow(TEA(ctx), { pad: 14 });
+    const tea = teaParts(ctx);
+    S.tea = tea;
+    await ctx.play(LaggedStart(tea.all.map((m) => Create(m, { runTime: 0.9 })), { lagRatio: 0.1 }));
+    await ctx.play(LaggedStart(tea.names.map((m) => Write(m, { runTime: 0.6 })), { lagRatio: 0.4 }));
+  });
+
+  beat('talk', {
+    learn: 'Alice says meaning what you say is the same as saying what you mean. The Hatter says no, and answers with two sentences of his own.',
+    teach: 'Alice’s claim and the Hatter’s reply.',
+    ask: 'Why does the Hatter laugh at Alice?',
+    answer: 'Swapping the two halves of a sentence can change what it says, and he gives an example.',
+  }, async (ctx) => {
+    ctx.say();
+    const ins = ctx.insets, size = ctx.narrow ? 15 : 18, width = Math.min(ctx.size.w - ins.left - ins.right - 24, 760 * ctx.uiScale);
+    const say1 = 'Alice: “I mean what I say, and that’s the same as saying what I mean.”';
+    const say2 = 'The Hatter: “Not the same at all! By that rule, ‘I see what I eat’ would mean ‘I eat what I see’!”';
+    const h1 = W.measure(say1, { size: px(ctx, size), width }).h, h2 = W.measure(say2, { size: px(ctx, size), width }).h;
+    const cx = midX(ins, ctx.size.w), gap = 10 * ctx.uiScale;
+    const top = ins.top + 12;
+    const t1 = Text(say1, { space: 'hud', at: [cx, top], valign: 'top', width, size, z: 30 });
+    const t2 = Text(say2, { space: 'hud', at: [cx, top + h1 + gap], valign: 'top', width, size, z: 30 });
+    await ctx.play(ctx.frame(TEA(ctx), { pad: 14, insets: { top: Math.ceil(h1 + h2 + gap + 22) }, runTime: 0.8 }));
+    await ctx.play(Write(t1));
+    await ctx.wait(0.3);
+    await ctx.play(Write(t2));
+  });
+
+  beat('same-guess', {
+    learn: 'Is the Hatter right? Do these two say the same thing? Tap a box below, then the arrow at right (it says “check” once you pick).',
+    teach: 'Tap “same” or “different” below.',
+    ask: 'Do the two sentences say the same thing?',
+    answer: 'No. Everything I eat I see, but I don’t eat everything I see.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const ins = ctx.insets, ui = ctx.uiScale, cx = midX(ins, ctx.size.w), size = ctx.narrow ? 20 : 26;
+    const s1 = 'I see what I eat', s2 = 'I eat what I see';
+    const top = ins.top + 16;
+    let pos1, pos2;
+    if (ctx.narrow) { pos1 = [cx, top]; pos2 = [cx, top + px(ctx, size) * 1.7]; }
+    else { const dx = Math.min(ctx.size.w * 0.24, 260 * ui); pos1 = [cx - dx, top]; pos2 = [cx + dx, top]; }
+    const a = Text(s1, { space: 'hud', at: pos1, valign: 'top', size, z: 30 }), b = Text(s2, { space: 'hud', at: pos2, valign: 'top', size, z: 30 });
+    const topH = Math.ceil(16 + (ctx.narrow ? px(ctx, size) * 3.4 : px(ctx, size) * 1.6) + 8);
+    const w = W.options(ctx.scene, [{ id: 'same', text: 'They say the same thing.' }, { id: 'different', text: 'They say different things.' }], { size: ctx.narrow ? 15 : 17 });
+    S.pair = { a, b };
+    const region = [0, 0, 10, 3.6];
+    await ctx.play(ctx.frame(region, { pad: 14, insets: { top: topH, bottom: w.inset().bottom }, runTime: 0.8 }));
+    await ctx.play(LaggedStart([Write(a), Write(b)], { lagRatio: 0.4 }));
+    await ctx.play(w.show());
+    await ctx.ask(w, { default: 'same' });
+    ctx.say('They’re different. You see everything you eat, but you don’t eat everything you see, like the teapot.', 'Different statements.');
+    await ctx.play(w.reveal('different'));
+    // the teapot (seen, never eaten) draws under the sentences
+    ctx.scene.frameNow(region, { pad: 14, insets: { top: topH, bottom: w.inset().bottom } });
+    const big = ctx.narrow ? 70 : 90, thin = { stroke: K.text, width: 2, z: 5 };
+    const p2 = [5, 1.5];
+    const pot = new Glyph(GLY.teapot, { at: p2, size: big, style: thin, z: 5 });
+    const lab = (s, p) => { const q = sp(ctx, p); return Text(s, { space: 'hud', at: [q[0], q[1] + px(ctx, big) * 0.5 + 12], size: ctx.narrow ? 15 : 17, color: K.truth, z: 30 }); };
+    const l2 = lab('seen, never eaten', p2);
+    await ctx.play(LaggedStart([Create(pot, { runTime: 1.0 }), Write(l2)], { lagRatio: 0.35 }));
+  });
+
+  // ================================================================== the Dormouse's pair and the converse
+  beat('dormouse-says', {
+    learn: 'The Dormouse, talking in his sleep, adds two sentences of his own: “I breathe when I sleep” and “I sleep when I breathe”.',
+    teach: 'The Dormouse’s pair.',
+    ask: 'What did the Dormouse swap?',
+    answer: 'The words “sleep” and “breathe” trade places around “when”.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const ins = ctx.insets, ui = ctx.uiScale, cx = midX(ins, ctx.size.w);
+    const size = ctx.narrow ? 19 : 26, sz = px(ctx, size);
+    const width = Math.min(ctx.size.w - ins.left - ins.right - (ctx.narrow ? 6 : 24), 760 * ui);
+    const gapArc = 58 * ui, h = sz * 1.5;
+    const total = 2 * h + gapArc + (ctx.narrow ? 40 * ui : 0);
+    const free = ctx.size.h - ins.bottom - ins.top;
+    const y0 = ins.top + Math.max(46 * ui, (free - total) / 2 - 8);
+    const y1 = y0, y2 = y0 + h + gapArc;
+    const mk = (y) => LG.ifThen(ctx.scene, Object.assign({ form: 'plain', text: '{b} when {a}.' }, SPEC), { at: [cx, y], size, width });
+    const who = Text('The Dormouse, talking in his sleep:', { space: 'hud', at: [cx, y0 - 34 * ui], size: ctx.narrow ? 15 : 18, color: K.muted, z: 30 });
+    await ctx.play(Write(who));
+    const l1 = mk(y1), l2 = mk(y2);
+    await ctx.play(l1.show());
+    await ctx.play(l2.converse()); // written on while still unmounted: it shows the swapped sentence at once
+    S.dorm = { l1, l2, h, who, cx };
+  });
+
+  beat('dormouse', {
+    learn: '“When” works like “if”: the part after “when” goes after “if”. So “I breathe when I sleep” becomes “If I sleep, then I breathe”.',
+    teach: 'The pair, rewritten as if-thens.',
+    ask: 'How do you rewrite “I breathe when I sleep” as an if-then?',
+    answer: '“If I sleep, then I breathe.” The part after “when” is the hypothesis, just as the part after “if” is.',
+  }, async (ctx) => {
+    ctx.say();
+    const { l1, l2, who } = S.dorm;
+    await ctx.play(FadeOut(who, { runTime: 0.5 }));
+    pin(l1, ['.']); pin(l2, ['.']);
+    await ctx.play(l1.toForm('if-then'), l2.toForm('if-then'));
+  });
+
+  beat('swap', {
+    learn: 'Follow the colors: the hypothesis and the conclusion trade places. “I sleep” moves from after “if” to after “then”.',
+    teach: 'The two halves trade places.',
+    ask: 'What changed between the two statements?',
+    answer: 'The hypothesis and conclusion traded places: “I sleep” was the hypothesis and is now the conclusion.',
+  }, async (ctx) => {
+    ctx.say();
+    const { l1, l2, h } = S.dorm, sz = h / 1.5;
+    // the two halves trade places: a teal arc and a gold arc between the lines
+    const b1 = l1.bounds(), b2 = l2.bounds();
+    const s1 = spans(SPEC, ['a', 'b'], sz), s2 = spans(SPEC, ['b', 'a'], sz);
+    const from = (s, b) => [b.x + s.x + s.w / 2, b.y + h * 0.78];
+    const arcA = Poly(curve(from(s1[0], b1), [b2.x + s2[1].x + s2[1].w / 2, b2.y - 3], 22), { space: 'hud', stroke: K.hyp, width: 2.5, z: 32 });
+    const arcB = Poly(curve(from(s1[1], b1), [b2.x + s2[0].x + s2[0].w / 2, b2.y - 3], 22), { space: 'hud', stroke: K.con, width: 2.5, z: 32 });
+    await ctx.play(LaggedStart([Create(arcA, { runTime: 0.9 }), Create(arcB, { runTime: 0.9 })], { lagRatio: 0.3 }));
+    await ctx.play(Indicate([l2.phrase('a'), l2.phrase('b')], { runTime: 0.9, scale: 1.15 }));
+  });
+
+  beat('converse', {
+    learn: 'Swapping the hypothesis and the conclusion of an if-then makes its *converse*. The second sentence is the converse of the first.',
+    teach: 'Swapped halves: the converse.',
+    ask: 'What is the converse of an if-then?',
+    answer: 'The if-then you get by swapping its hypothesis and conclusion. The converse of a → b is b → a.',
+  }, async (ctx) => {
+    ctx.say();
+    const { l2, h, cx } = S.dorm, ui = ctx.uiScale;
+    const b2 = l2.bounds();
+    const word = ctx.narrow ? Text('converse', { space: 'hud', at: [cx, b2.y + b2.h + 18 * ui], size: 20, z: 30 })
+      : Text('converse', { space: 'hud', at: [b2.x + b2.w + 22 * ui, b2.y + h / 2], align: 'left', size: 22, z: 30 });
+    await ctx.play(Write(word));
+  });
+
+  // ================================================================== is the converse true?
+  beat('lamps', {
+    learn: 'Now let “I” mean you, not the Dormouse. The original, on top, is true for you: asleep, you still breathe. Its white dot says “true”.',
+    teach: 'The original is true for you.',
+    ask: 'Is “if I sleep, then I breathe” true?',
+    answer: 'Yes, for an ordinary person: anyone asleep is still breathing.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const ins = ctx.insets, ui = ctx.uiScale, cx = midX(ins, ctx.size.w);
+    const size = ctx.narrow ? 16 : 22, sz = px(ctx, size), width = ctx.size.w - ins.left - ins.right - 20;
+    const mk = (y, left) => LG.ifThen(ctx.scene, Object.assign({ form: 'if-then' }, SPEC), { at: [left, y], size, width, align: 'left' });
+    // measure the block first so it sits in the middle: statements at the left, lamps in a column at the right
+    const probe = mk(0, 0), wLine = probe.bounds().w;
+    const blockW = wLine + 26 * ui + 14 + (ctx.narrow ? 42 : 56) * ui;
+    const left = cx - blockW / 2, y0 = ins.top + 14, pitch = sz * 1.5 + 12 * ui;
+    const A = mk(y0, left), B = mk(y0 + pitch, left);
+    const lampX = left + wLine + 26 * ui;
+    const mkLamp = (y, v) => LG.truth(ctx.scene, [lampX, y + sz * 0.75], v, { space: 'hud', size: 14 });
+    const lampA = mkLamp(y0, true), lampB = mkLamp(y0 + pitch, null);
+    settle(ctx, B.converse());
+    S.A = A; S.B = B; S.lampB = lampB;
+    S.blockH = Math.ceil(14 + pitch + sz * 1.5 + 8);
+    hide([B.mobs]);
+    await ctx.play(A.show());
+    await ctx.play(FadeIn(lampA, { runTime: 0.6 }));
+    await ctx.play(Indicate(lampA, { runTime: 0.8, scale: 1.4 }));
+  });
+
+  beat('lamps-converse', {
+    learn: 'Under it, its converse. The dashed ring means “not decided yet”: we will find out whether it is true for you.',
+    teach: 'The converse: not decided yet.',
+    ask: 'What does the dashed ring mean?',
+    answer: 'The converse has not been decided yet: true or false is still open.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(FadeIn(S.B.mobs, { runTime: 0.8 }), FadeIn(S.lampB, { runTime: 0.8 }));
+    await ctx.play(Indicate(S.lampB, { runTime: 0.8, scale: 1.4 }));
+  });
+
+  beat('converse-guess', {
+    learn: 'For you, right now, is the converse “if I breathe, then I sleep” true? Tap a box, then the arrow at right (it says “check”).',
+    teach: 'Tap “true” or “false” below.',
+    ask: 'Is “If I breathe, then I sleep” true for you, right now?',
+    answer: 'No, not for an ordinary person: anyone breathing while awake breaks it.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = W.options(ctx.scene, [{ id: 'true', text: 'The converse is true for you.' }, { id: 'false', text: 'The converse is false for you.' }], { size: ctx.narrow ? 15 : 17 });
+    S.w = w;
+    await ctx.play(w.show());
+    await ctx.ask(w, { default: 'true' });
+    ctx.say('False for you. You’re breathing right now, and you’re awake. A true statement can have a false converse.', 'The converse fails.');
+    await ctx.play(w.reveal('false'), S.lampB.set(false));
+    await ctx.play(Indicate(S.lampB, { runTime: 0.8, scale: 1.4 }));
+  });
+
+  beat('you-now', {
+    learn: 'The original as circles: small “I sleep” inside big “I breathe”. You, now, are the dot in the big circle, outside the small: awake.',
+    teach: 'You, now: in the gold ring.',
+    ask: 'Where do you stand in the diagram right now?',
+    answer: 'Inside “I breathe” and outside “I sleep” (the gold ring). That one point breaks the converse.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.w.hide());
+    // the diagram: sleep inside breathe, and you, right now, in the breathe ring but outside sleep
+    const eu = euler(ctx, 'L', [0, 0]);
+    S.eu1 = eu;
+    const region = ctx.narrow ? [-4.6, -3.7, 4.6, 4.2] : [-4.4, -3.6, 4.4, 4.2];
+    ctx.scene.frameNow(region, { pad: 8, insets: { top: S.blockH } });
+    await ctx.play(eu.show());
+    const start = eu.anchor('out'), end = [R * 0.57, -R * 0.07];
+    const dot = new Dot(start, { r: 6, z: 50 });
+    const you = Text('you, now', { at: () => dot.p, dy: 20, size: ctx.narrow ? 14 : 16, z: 51 });
+    ctx.scene.add(dot, you);
+    await ctx.play(FadeIn([dot, you], { runTime: 0.5 }));
+    await ctx.play(MoveAlong(dot, [start, end], { runTime: 1.6 }));
+  });
+
+  beat('two-pictures', {
+    learn: 'Now the converse as circles: “I breathe” is its hypothesis, so it gets the small circle, inside the “I sleep” circle.',
+    teach: 'The statement and its converse, drawn.',
+    ask: 'How do the two diagrams differ?',
+    answer: 'The circles swap places: whichever phrase is the hypothesis is the inner circle.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const st = buildPair(ctx, 'pair', { L: [['A', 0, []]], R: [['C', 0, ['converse']]] });
+    S.st = st;
+    hide(live([st.L, st.R]).filter((m) => ![st.eL, st.eR].some((e) => e.mobs.includes(m))));
+    await ctx.play(st.eL.show());
+    await ctx.play(FadeIn(st.rows.A.mobs, { runTime: 0.8 }));
+    await ctx.play(st.eR.show());
+    await ctx.play(FadeIn(st.rows.C.mobs, { runTime: 0.8 }));
+  });
+
+  beat('which-real', {
+    learn: 'The first picture is true to life for you. The second draws a claim that is false for you: a false claim can still be drawn.',
+    teach: 'Which picture matches real life?',
+    ask: 'Which of the two pictures matches real life for you?',
+    answer: 'The first one: breathing is the big circle and sleep is inside it. The second picture draws the false converse.',
+  }, async (ctx) => {
+    ctx.say();
+    const st = S.st, g = st.g;
+    const t1 = rowText(ctx, g, g.cL, 1, 'true for you'), t2 = rowText(ctx, g, g.cR, 1, 'false for you');
+    ctx.scene.add(t1, t2);
+    await ctx.play(ShowPassingFlash(st.eL.circle('b'), { color: K.text, runTime: 1.2, strokeWidth: 5 }));
+    await ctx.play(Write(t1));
+    await ctx.play(ShowPassingFlash(st.eR.circle('a'), { color: K.text, runTime: 1.2, strokeWidth: 5 }));
+    await ctx.play(Write(t2));
+  });
+
+  // ================================================================== the contrapositive
+  beat('outside', {
+    learn: 'Back to the first picture. Where could someone who isn’t breathing be? Tap a spot in the gray box, then the arrow (check).',
+    teach: 'Tap a spot in the gray box.',
+    ask: 'Where in this picture could someone who is not breathing be?',
+    answer: 'Only outside both circles, so that person is not asleep either.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    // on a phone the big circle's name moves from its top to its upper left, so it sits inside the box drawn below
+    const st = buildPair(ctx, 'left', { L: [['A', 0, []]], R: [['C', 0, ['converse']]], outerAngle: 122 });
+    S.st = st;
+    await showPair(ctx, st);
+    const g = st.g, c = g.cL;
+    const line = rowText(ctx, g, c, 1, 'Say I am not breathing.');
+    // the whole box is the picture: a spot outside both circles counts, so the box is drawn before the tap.
+    // It is drawn exactly where the tappable area and the blue shading end (LG.BOX), at every size
+    const cs = ctx.scene.cam.toScreen(c), kx = LG.BOX[0] * R * ctx.scene.cam.s, ky = LG.BOX[1] * R * ctx.scene.cam.s;
+    const ty = cs[1] - ky;
+    const frame = Poly([[cs[0] - kx, ty], [cs[0] + kx, ty], [cs[0] + kx, cs[1] + ky], [cs[0] - kx, cs[1] + ky], [cs[0] - kx, ty]], { space: 'hud', stroke: K.muted, width: 1.5, z: 4 });
+    ctx.scene.add(line, frame);
+    await ctx.play(Create(frame, { runTime: 0.8 }), Write(line));
+    const w = st.eL.regionChoice();
+    await ctx.ask(w, { default: 'a' });
+    const pick = w.draft;
+    // the last line, "not breathing → not sleeping", writes on under the picture, so the caption stops before it
+    ctx.say(pick === 'out' ? 'Right: outside both circles. A non-breather is outside “I breathe”, so outside “I sleep” too.'
+      : pick === 'a' ? 'Not the small circle: sleepers breathe. The spot is outside “I breathe”, so outside “I sleep” too.'
+        : 'Not the big circle: that is where people breathe. The spot is outside it, and so outside the small one too.', 'Outside the big circle, outside the small.');
+    await ctx.play(w.reveal('out'));
+    const it = new Dot([g.cL[0] - R * 1.15, g.cL[1] - R * 0.8], { r: 6, z: 50 });
+    const itLab = Text('me', { at: () => it.p, dx: 10, dy: -10, align: 'left', size: ctx.narrow ? 14 : 16, z: 51 });
+    ctx.scene.add(it, itLab);
+    await ctx.play(FadeIn([it, itLab], { runTime: 0.6 }));
+    const res = rowText(ctx, g, c, 2, 'not breathing → not sleeping');
+    ctx.scene.add(res);
+    await ctx.play(Write(res));
+  });
+
+  beat('deny', {
+    learn: 'To *deny* a phrase is to say its opposite, here by adding “not”: “I sleep” becomes “I do not sleep”.',
+    teach: 'Deny a phrase: add “not”.',
+    ask: 'What is the denial of “I breathe”?',
+    answer: '“I do not breathe.”',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const ins = ctx.insets, ui = ctx.uiScale, cx = midX(ins, ctx.size.w);
+    const gap = 22 * ui, head = (ctx.narrow ? 15 : 17);
+    const colW = Math.min((ctx.size.w - ins.left - ins.right) / 2, 300 * ui), xs = [cx - colW / 2, cx + colW / 2];
+    let size = ctx.narrow ? 19 : 28;
+    while (size > 12 && W.measure('I do not breathe', { size: px(ctx, size) }).w > colW - 28 * ui) size -= 0.5;
+    const h = px(ctx, size) * 1.5;
+    const free = ctx.size.h - ins.bottom - ins.top, total = px(ctx, head) * 2 + 2 * h + gap;
+    const y0 = ins.top + Math.max(10, (free - total) / 2);
+    const heads = ['phrase', 'denied'].map((t, k) => Text(t, { space: 'hud', at: [xs[k], y0], valign: 'top', size: head, color: K.muted, z: 30 }));
+    const yr = (k) => y0 + px(ctx, head) * 2 + k * (h + gap);
+    const mk = (k, x, y) => LG.ifThen(ctx.scene, Object.assign({}, SPEC, { form: 'plain', text: `{${k}}` }), { at: [x, y], size });
+    const rows = ['a', 'b'].map((k, j) => [mk(k, xs[0], yr(j)), mk(k, xs[1], yr(j))]);
+    await ctx.play(FadeIn(heads, { runTime: 0.5 }));
+    await ctx.play(...rows.map((r) => r[0].show()));
+    await ctx.play(...rows.map((r) => r[1].show()));
+    await ctx.wait(0.3);
+    await ctx.play(rows[0][1].inverse());
+    await ctx.play(rows[1][1].inverse());
+  });
+
+  beat('contrapositive', {
+    learn: 'Take the original, swap its halves, then deny both. Out comes the sentence we just found. It is called the *contrapositive*.',
+    teach: 'Swap, then deny both: the contrapositive.',
+    ask: 'How is the contrapositive formed?',
+    answer: 'Swap the hypothesis and the conclusion, then deny both. The contrapositive of a → b is not b → not a.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const st = buildPair(ctx, 'left', { L: [['A', 0, []], ['B', 1, []]], R: [['C', 0, ['converse']]], lamps: true });
+    S.st = st;
+    hide(st.rows.B.mobs);
+    await showPair(ctx, st);
+    const g = st.g, c = g.cL, B = st.rows.B;
+    await ctx.play(Write(B.mobs[0]), AnimGroup(B.mobs.slice(1).map((m) => FadeIn(m, { runTime: 0.4 }))));
+    await ctx.wait(0.4);
+    await ctx.play(B.converse());
+    await ctx.wait(0.3);
+    await ctx.play(B.inverse());
+    const tag = rowText(ctx, g, c, 2, 'contrapositive');
+    ctx.scene.add(tag);
+    await ctx.play(Write(tag));
+  });
+
+  beat('equivalent', {
+    learn: 'Both sentences say the same thing about this one picture: the small circle sits inside the big one. So one picture shows both.',
+    teach: 'One picture shows both sentences.',
+    ask: 'What do the statement and its contrapositive say about the circles?',
+    answer: 'The same thing: the “I sleep” circle sits inside the “I breathe” circle.',
+  }, async (ctx) => {
+    ctx.say();
+    const st = S.st;
+    await ctx.play(ShowPassingFlash(st.eL.circle('b'), { color: K.text, runTime: 1.2, strokeWidth: 5 }), ShowPassingFlash(st.eL.circle('a'), { color: K.text, runTime: 1.2, strokeWidth: 5 }));
+  });
+
+  // ================================================================== move the picture: the two lamps never split
+  // where the small circle may go: its center stays far enough inside the box that the whole circle does
+  const SMALL = 0.48; // the inner circle's radius, in units of R (the 'nested' layout)
+  const sleepBox = (c) => [c[0] - (1.45 - SMALL) * R, c[1] - (1.2 - SMALL) * R, c[0] + (1.45 - SMALL) * R, c[1] + (1.2 - SMALL) * R];
+  const HOME = [-0.28, -0.18]; // the inner circle's center in the 'nested' layout, in units of R
+  beat('any-picture', {
+    learn: 'Move the small “I sleep” circle by its white dot. Can you make one sentence true and the other false?',
+    teach: 'Drag the white dot on the “I sleep” circle.',
+    ask: 'Can you move the small circle so that one sentence is true and the other false?',
+    answer: 'No. Inside the big circle both are true; poked out, someone sleeps without breathing, and that breaks both at once.',
+  }, async (ctx) => {
+    ctx.say();
+    const st = S.st, g = st.g, eu = st.eL, ui = ctx.uiScale, c = g.cL;
+    const A = st.rows.A, B = st.rows.B;
+    // a truth lamp after each sentence, in one column
+    const right = Math.min(Math.max(A.bounds().x + A.bounds().w, B.bounds().x + B.bounds().w) + (ctx.narrow ? 14 : 24) * ui, ctx.size.w - 12);
+    const mkLamp = (it) => { const b = it.bounds(); return LG.truth(ctx.scene, [right, b.y + px(ctx, g.font) * 0.75], true, { space: 'hud', size: 14, label: !ctx.narrow }); };
+    const lamps = [mkLamp(A), mkLamp(B)];
+    // the gray dot: someone asleep and not breathing, in the part of the small circle that pokes out, with its name beside it
+    // on a phone the name keeps one small size in both modes (teaching mode's larger type leaves it no free spot)
+    const WR = 6, witSize = ctx.narrow ? 11.5 / ui : 14;
+    const wit = new Dot([c[0], c[1]], { r: WR, style: { fill: K.muted, stroke: 'none' }, z: 45 });
+    // the name: one line on a laptop, two short lines on a phone, placed by placeWit wherever it crosses nothing
+    const witLines = ctx.narrow ? ['asleep,', 'not breathing'] : ['asleep, not breathing'];
+    const lh = witSize * ui * 1.35, witW = Math.max(...witLines.map((t) => W.measure(t, { size: witSize * ui }).w)), witH = lh * witLines.length;
+    let witBox = [0, 0];
+    const witLab = witLines.map((t, k) => Text(t, { space: 'hud', at: () => [witBox[0], witBox[1] - witH / 2 + lh * (k + 0.5)], size: witSize, color: K.muted, z: 46 }));
+    // a thin gray line from the name to the dot, for when the nearest free spot is a little way off
+    const lead = Line([0, 0], [0, 0], { space: 'hud', stroke: K.muted, width: 1, z: 44 });
+    // For each spot the dot may take (the roomiest first), try spots for the name around it (16 directions, near to farther)
+    // and keep the dot and name that best stay off the big circle, the small circle's outline, the circles' names, the Back
+    // and Continue arrows, the statements below and the screen's edges, with a short line between them that misses the handle
+    const placeWit = (u, spots) => {
+      const s_ = ctx.scene.cam.s, o = sp(ctx, c), m = sp(ctx, [c[0] + u[0] * R, c[1] + u[1] * R]);
+      const small = [m, SMALL * R * s_];
+      const rowsTop = sp(ctx, rowTop(g, c, 0))[1] - 6;
+      const base = ctx.scene.labels.getBoundingClientRect();
+      const rel = (r) => [r.left - base.left - 6, r.top - base.top - 6, r.right - base.left + 6, r.bottom - base.top + 6];
+      const avoid = ['a', 'b'].map((id) => rel(eu.label(id).el.getBoundingClientRect()));
+      for (const sel of ['#back svg', '#next svg']) { const e = document.querySelector(sel); if (e) avoid.push(rel(e.getBoundingClientRect())); }
+      const crosses = (box, [p, r]) => {
+        const nx = Math.min(Math.max(p[0], box[0]), box[2]), ny = Math.min(Math.max(p[1], box[1]), box[3]);
+        const near = Math.hypot(nx - p[0], ny - p[1]);
+        const far = Math.max(...[[box[0], box[1]], [box[2], box[1]], [box[0], box[3]], [box[2], box[3]]].map((v) => Math.hypot(v[0] - p[0], v[1] - p[1])));
+        return near < r + 4 && far > r - 4;
+      };
+      const meets = (A, B) => A[0] < B[2] && B[0] < A[2] && A[1] < B[3] && B[1] < A[3];
+      let best = null;
+      for (const spot of spots) {
+        const q = sp(ctx, [c[0] + R * spot.p[0], c[1] + R * spot.p[1]]);
+        for (const gap of [8, 20, 36, 56, 80, 110, 140]) for (let k = 0; k < 16; k++) {
+          const ang = k * Math.PI / 8, ex = Math.cos(ang), ey = Math.sin(ang);
+          const reach = WR + gap + witW / 2 * Math.abs(ex) + witH / 2 * Math.abs(ey);
+          const ctr = [q[0] + ex * reach, q[1] + ey * reach];
+          const box = [ctr[0] - witW / 2, ctr[1] - witH / 2, ctr[0] + witW / 2, ctr[1] + witH / 2];
+          let bad = 0;
+          // the side insets hold only the Back and Continue arrows (avoided above), so the name may use the screen's whole width
+          if (box[0] < 8 || box[2] > ctx.size.w - 8 || box[1] < ctx.insets.top + 4 || box[3] > rowsTop) bad += 100;
+          // never on the big ("I breathe") circle: the person it names is not breathing
+          if (Math.hypot(Math.min(Math.max(o[0], box[0]), box[2]) - o[0], Math.min(Math.max(o[1], box[1]), box[3]) - o[1]) < R * s_ + 4) bad += 20;
+          if (crosses(box, small)) bad += 10;
+          for (const a_ of avoid) if (meets(box, a_)) bad += 10;
+          // the line to a farther name must not run over the white handle at the small circle's center, or over a name
+          if (gap > 20) {
+            const nx = Math.min(Math.max(q[0], box[0]), box[2]) - q[0], ny = Math.min(Math.max(q[1], box[1]), box[3]) - q[1];
+            const t = Math.max(0, Math.min(1, ((m[0] - q[0]) * nx + (m[1] - q[1]) * ny) / (nx * nx + ny * ny || 1)));
+            if (Math.hypot(q[0] + t * nx - m[0], q[1] + t * ny - m[1]) < 14) bad += 10;
+            for (let i = 1; i < 10; i++) { const x = q[0] + nx * i / 10, y = q[1] + ny * i / 10; if (avoid.some((a_) => x > a_[0] && x < a_[2] && y > a_[1] && y < a_[3])) { bad += 5; break; } }
+          }
+          // prefer a near name, and a roomy spot for the dot
+          const score = bad + gap / 25 - spot.room * R * s_ / 20;
+          if (!best || score < best.score) best = { score, ctr, box, gap, q, spot };
+        }
+      }
+      wit.p = [c[0] + R * best.spot.p[0], c[1] + R * best.spot.p[1]];
+      const q = best.q;
+      witBox = best.ctr;
+      // the line runs from the dot's edge to the nearest point of the name's box, only when the name is not right beside the dot
+      const b = best.box, nx = Math.min(Math.max(q[0], b[0]), b[2]), ny = Math.min(Math.max(q[1], b[1]), b[3]);
+      const d = Math.hypot(nx - q[0], ny - q[1]);
+      lead.pts = best.gap > 20 && d > WR + 4 ? [[q[0] + (nx - q[0]) / d * (WR + 2), q[1] + (ny - q[1]) / d * (WR + 2)], [nx - (nx - q[0]) / d * 3, ny - (ny - q[1]) / d * 3]] : [q, q];
+    };
+    const witAll = [wit, lead, ...witLab];
+    for (const m of witAll) m.style.opacity = 0;
+    ctx.scene.add(...witAll);
+    const home = [c[0] + HOME[0] * R, c[1] + HOME[1] * R];
+    const L = (S.live = { lamps, witAll, inside: true, home, eu });
+    hide(lamps);
+    await ctx.play(LaggedStart(lamps.map((m) => FadeIn(m, { runTime: 0.6 })), { lagRatio: 0.4 }));
+    const w = W.dragPoint(ctx.scene, home.slice(), { bounds: sleepBox(c), label: 'The white dot on the small I sleep circle: drag it to move the circle' });
+    w.mobs[2].el.setAttribute('data-drag', 'sleep');
+    S.drag = w;
+    let seen = false, told = false;
+    w.on((q) => {
+      const u = [(q[0] - c[0]) / R, (q[1] - c[1]) / R], d = Math.hypot(u[0], u[1]);
+      settle(ctx, eu.morph({ b: { c: [0, 0], r: 1 }, a: { c: u, r: SMALL } }));
+      const inside = d + SMALL <= 1.001;
+      if (inside !== L.inside) { L.inside = inside; for (const m of lamps) settle(ctx, m.set(inside)); }
+      // the gray dot goes to the spot of the part poking out that is farthest from both outlines and from the white handle
+      // (at the small circle's center); it shows only once that spot has room around it, i.e. the part poking out is about
+      // 3 dot radii wide
+      const spots = [];
+      if (!inside) {
+        // the handle's ring, in units of R: 20 px, or less on a small picture (a phone held sideways with its browser bar), where
+        // the small circle is too narrow to fit the gray dot between 20 px and its edge; never inside the ring's 14 px
+        const s_ = ctx.scene.cam.s, handle = Math.min(20, 0.4 * SMALL * R * s_) / s_ / R;
+        for (let i = 0; i <= 16; i++) for (let j = 0; j <= 16; j++) {
+          const p = [u[0] + SMALL * (i / 8 - 1), u[1] + SMALL * (j / 8 - 1)];
+          const room = Math.min(Math.hypot(p[0], p[1]) - 1, SMALL - Math.hypot(p[0] - u[0], p[1] - u[1]), Math.hypot(p[0] - u[0], p[1] - u[1]) - handle);
+          if (room * R * s_ >= 1.4 * WR) spots.push({ p, room });
+        }
+        spots.sort((x, y) => y.room - x.room);
+      }
+      const wide = spots.length > 0;
+      if (wide) {
+        placeWit(u, spots.filter((x, i) => i < 8 || i % 3 === 0).slice(0, 30));
+        for (const m of witAll) m.style.opacity = 1;
+        seen = true;
+      } else for (const m of witAll) m.style.opacity = 0;
+      if (seen && !told) {
+        told = true;
+        try { ctx.say('Poked out, the gray dot is someone asleep but not breathing. That breaks both sentences: both turn false together.', 'Both sentences turn false together.'); } catch (e) { /* the beat changed */ }
+      }
+      ctx.scene.requestRender();
+      ctx.poke();
+    });
+    if (!ctx.rebuilding) await ctx.play(Indicate(w.mobs[1], { scale: 1.6, runTime: 0.8 }));
+    if (ctx.rebuilding) { w.lock(); return; }
+    await ctx.explore({ done: () => seen, progress: () => (seen ? 1 : 0) });
+    w.lock();
+    // one press does it all: leaving the explore moves straight on to the next beat
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  });
+
+  beat('equivalent-name', {
+    learn: 'Wherever the circle goes, the two sentences agree: both true or both false. Two statements like that are *logically equivalent*.',
+    teach: 'They always agree: logically equivalent.',
+    ask: 'Can a statement be true while its contrapositive is false?',
+    answer: 'No. They draw the same picture, so they are both true or both false. If someone slept without breathing, both would be false together.',
+  }, async (ctx) => {
+    ctx.say();
+    const st = S.st, g = st.g, L = S.live;
+    // the small circle goes back inside the big one, true to life again
+    if (S.drag) await ctx.play(FadeOut(S.drag.mobs, { runTime: 0.4 }));
+    if (!L.inside) {
+      L.inside = true;
+      await ctx.play(AnimGroup([L.eu.morph('nested'), FadeOut(L.witAll, { runTime: 0.4 }), ...L.lamps.map((m) => m.set(true))]));
+    } else await ctx.play(L.eu.morph('nested'));
+    const eq = rowText(ctx, g, g.cL, 3, 'logically equivalent');
+    ctx.scene.add(eq);
+    await ctx.play(Write(eq));
+  });
+
+  beat('one-more', {
+    learn: 'Swap the halves: the converse. Swap and deny: the contrapositive. What do we get if we only deny, and don’t swap?',
+    teach: 'What if we only deny both halves?',
+    ask: 'Swap gave the converse; swap and deny gave the contrapositive. What move is left to try?',
+    answer: 'Deny both halves without swapping them. The next step does it.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(Indicate(S.st.rows.A.mobs, { runTime: 1.0, scale: 1.08 }));
+    await ctx.wait(1.2);
+  });
+
+  // ================================================================== the inverse
+  beat('inverse', {
+    learn: 'Now deny both halves of the original but don’t swap them: “if I do not sleep, then I do not breathe”. This is the *inverse*.',
+    teach: 'Deny both, no swap: the inverse.',
+    ask: 'How is the inverse formed?',
+    answer: 'Deny both the hypothesis and the conclusion, without swapping. The inverse of a → b is not a → not b.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const st = buildPair(ctx, 'right', { L: [['A', 0, []]], R: [['C', 0, ['converse']], ['E', 1, []]] });
+    S.st = st;
+    const g = st.g, E_ = st.rows.E;
+    hide(E_.mobs);
+    await showPair(ctx, st);
+    // a fresh copy of the original: it slides under the converse's picture, then both halves are denied
+    if (!ctx.narrow) {
+      const from = rowTop(g, g.cL, 0), to = E_.at.slice();
+      E_.at[0] = from[0]; E_.at[1] = from[1];
+      await ctx.play(FadeIn(E_.mobs, { runTime: 0.5 }));
+      await ctx.play(Track((a) => { E_.at[0] = lerp(from[0], to[0], a); E_.at[1] = lerp(from[1], to[1], a); }, { runTime: 1.3 }));
+    } else await ctx.play(FadeIn(E_.mobs, { runTime: 0.7 }));
+    await ctx.wait(0.3);
+    await ctx.play(E_.inverse());
+    const tag = rowText(ctx, g, g.cR, 2, 'inverse');
+    ctx.scene.add(tag);
+    await ctx.play(Write(tag));
+  });
+
+  beat('inverse-fits', {
+    learn: 'The inverse matches the second picture: outside the “I sleep” circle means outside the “I breathe” circle too.',
+    teach: 'The inverse matches the second picture.',
+    ask: 'Which picture does the inverse match?',
+    answer: 'The converse’s (breathe inside sleep): only there does outside “I sleep” force outside “I breathe”.',
+  }, async (ctx) => {
+    ctx.say();
+    const st = S.st;
+    await ctx.play(ShowPassingFlash(st.eR.circle('a'), { color: K.text, runTime: 1.2, strokeWidth: 5 }));
+  });
+
+  beat('inverse-equiv', {
+    learn: 'So the converse and the inverse are logically equivalent: for you both are false. Someone awake and breathing breaks both.',
+    teach: 'Converse and inverse: logically equivalent.',
+    ask: 'What is true of the converse and the inverse together?',
+    answer: 'They are logically equivalent: both true or both false. For an ordinary person both are false.',
+  }, async (ctx) => {
+    ctx.say();
+    const st = S.st, g = st.g;
+    const eq = rowText(ctx, g, g.cR, 3, 'logically equivalent');
+    ctx.scene.add(eq);
+    await ctx.play(Write(eq));
+  });
+
+  // ================================================================== four statements, two pictures
+  beat('letters', {
+    learn: 'Shorten as in the last lesson: “I sleep” is $a$, “I breathe” is $b$, and the arrow means “if … then”. So the original is $a \\to b$.',
+    teach: 'In letters: I sleep is a, I breathe is b.',
+    ask: 'Write the contrapositive of a → b in letters.',
+    answer: 'not b → not a.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const st = buildPair(ctx, 'pair', { L: [['A', 0, []], ['B', 1, ['contrapositive']]], R: [['C', 0, ['converse']], ['E', 1, ['inverse']]] });
+    S.st = st;
+    // the four statements are shown in words first, then shrink to letters
+    await showPair(ctx, st, { quiet: true });
+    await ctx.wait(0.6);
+    const rows = [st.rows.A, st.rows.B, st.rows.C, st.rows.E];
+    for (const r of rows) pin(r, ['If', '.']);
+    await ctx.play(AnimGroup(rows.map((r) => r.toSymbols())));
+    for (const r of rows) lowerFirst(r);
+    // each row's name, in gray at its left. Its left edge must stay clear of the Back arrow at the screen's left edge:
+    // when a name would reach it, all four rows slide right together by what that name needs
+    const ui = ctx.uiScale, nameSize = ctx.narrow ? 12 : 15, gapPx = 14 * ui;
+    const named = [['original', st.rows.A], ['contrapositive', st.rows.B], ['converse', st.rows.C], ['inverse', st.rows.E]];
+    const clear = ctx.insets.left + 34 * ui;
+    const need = Math.max(0, ...named.map(([t, r]) => clear - (r.bounds().x - gapPx - W.measure(t, { size: nameSize * ui }).w)));
+    if (need > 0.5) {
+      const dx = need / ctx.scene.cam.s, from = rows.map((r) => r.at[0]);
+      await ctx.play(Track((a) => rows.forEach((r, k) => { r.at[0] = from[k] + dx * a; }), { runTime: 0.5 }));
+    }
+    const names = named.map(([t, r]) => {
+      const b = r.bounds();
+      return Text(t, { space: 'hud', at: [b.x - gapPx, b.y + b.h * 0.42], align: 'right', size: nameSize, color: K.muted, z: 30 });
+    });
+    await ctx.play(LaggedStart(names.map((m) => Write(m, { runTime: 0.5 })), { lagRatio: 0.3 }));
+  });
+
+  beat('four', {
+    learn: 'Four statements, two diagrams. A statement and its contrapositive share one. The converse and the inverse share the other.',
+    teach: 'Four statements, two diagrams.',
+    ask: 'Which statement always has the same truth as a → b?',
+    answer: 'Its contrapositive, not b → not a.',
+  }, async (ctx) => {
+    ctx.say();
+    const st = S.st, g = st.g;
+    // a bracket around each pair of statements, with the words under it
+    const brackets = [], words = [];
+    const mk = (c, r1, r2) => {
+      const b1 = r1.bounds(), b2 = r2.bounds();
+      const x = Math.max(b1.x + b1.w, b2.x + b2.w) + 12 * ctx.uiScale, y0 = b1.y + 2, y1 = b2.y + b2.h - 2, t = 6 * ctx.uiScale;
+      brackets.push(Poly([[x - t, y0], [x, y0], [x, y1], [x - t, y1]], { space: 'hud', stroke: K.text, width: 2, z: 32 }));
+      words.push(rowText(ctx, g, c, 2, 'logically equivalent'));
+    };
+    mk(g.cL, st.rows.A, st.rows.B); mk(g.cR, st.rows.C, st.rows.E);
+    ctx.scene.add(...words);
+    await ctx.play(LaggedStart([...brackets.map((b) => Create(b, { runTime: 0.7 })), ...words.map((w) => Write(w))], { lagRatio: 0.25 }));
+  });
+
+  // ================================================================== the Dormouse's own circles
+  beat('confess', {
+    learn: 'The Dormouse is not like you. He is always asleep, so for him the converse is true: whenever he breathes, he is asleep.',
+    teach: 'The Dormouse’s own circles.',
+    ask: 'Why is “if I breathe, I sleep” true for the Dormouse?',
+    answer: 'He sleeps all the time, so whenever he breathes he is asleep.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const st = buildPair(ctx, 'right', { L: [['A', 0, []]], R: [['C', 0, ['converse']]] });
+    S.st = st;
+    await showPair(ctx, st);
+    const g = st.g;
+    // the Dormouse snores beside his diagram. A phone has no room beside it, so there he sleeps, smaller, at the left of the
+    // two free rows under the statement (the next step writes in the first row under it), his z's rising in those rows
+    const big = ctx.narrow ? 50 : 104, thin = { stroke: K.text, width: 2, z: 5 };
+    const at = ctx.narrow ? [g.cR[0] - 2.6, rowMid(ctx, g, g.cR, 3)[1] + 0.25] : [0.2, 1.6];
+    const sleeper = new Glyph(GLY.dormouse, { at, size: big, style: thin, z: 5 });
+    ctx.scene.add(sleeper);
+    await ctx.play(Create(sleeper, { runTime: 1.1 }));
+    // the z's rise up and to the right, away from the circle; on a phone they drift more to the right than up
+    const zAt = (i) => (ctx.narrow ? [at[0] + 0.75 + 0.55 * i, at[1] + 0.1 + 0.25 * i] : [at[0] + 0.55 + i * 0.32, at[1] + 0.35 + i * 0.5]);
+    const zs = [0, 1, 2].map((i) => Text('z', { at: zAt(i), size: (ctx.narrow ? 12 : 14) + i * 4, color: K.muted, z: 30 }));
+    ctx.scene.add(...zs);
+    hide(zs);
+    const drift = ctx.narrow ? [0.25, 0.2] : [0.25, 0.5];
+    await ctx.play(LaggedStart(zs.map((m) => AnimGroup([FadeIn(m, { runTime: 0.8, to: 1 }), Shift(m, drift, { runTime: 1.6 })])), { lagRatio: 0.45 }));
+    // for him, sleeping and breathing are the same moments: the two circles slide together
+    await ctx.play(st.eR.morph({ a: { c: [0, 0], r: 0.93 }, b: { c: [0, 0], r: 1 } }));
+    // one circle now: one label for both
+    await ctx.play(FadeOut([st.eR.label('a'), st.eR.label('b')], { runTime: 0.4 }));
+    const lsize = ctx.narrow ? 15 : 18, top = sp(ctx, [g.cR[0], g.cR[1] + R]);
+    const both = LG.ifThen(ctx.scene, Object.assign({}, SPEC, { form: 'plain', text: '{a} and {b} together' }), { at: [top[0], top[1] - px(ctx, lsize) * 1.5 - 8], size: lsize, width: 300 * ctx.uiScale });
+    await ctx.play(both.show());
+  });
+
+  beat('not-promised', {
+    learn: 'So a converse can be true. But here it is true because of a fact about the Dormouse, not because the original promised it.',
+    teach: 'True for him, but never promised.',
+    ask: 'Does a true statement guarantee a true converse?',
+    answer: 'No. The converse may be true or false; it has to be checked on its own. For the Dormouse it is true because of a fact about him.',
+  }, async (ctx) => {
+    ctx.say();
+    const st = S.st, g = st.g;
+    const note = rowText(ctx, g, g.cR, 1, 'true for him, not promised');
+    ctx.scene.add(note);
+    await ctx.play(Indicate(st.rows.C.mobs, { runTime: 0.9, scale: 1.08 }));
+    await ctx.play(Write(note));
+  });
+
+  // ================================================================== naming the three, in letters
+  // the four statements as KaTeX rows: a gray name at the left, the formula starting at one left edge, so a row that is
+  // rewritten never re-centers; each new row is made by moving the letters of a row above (TransformMatchingTex)
+  const ta = `\\textcolor{${K.hyp}}{a}`, tb = `\\textcolor{${K.con}}{b}`;
+  const RTEX = [`${ta} \\to ${tb}`, `${tb} \\to ${ta}`, `\\text{not } ${ta} \\to \\text{not } ${tb}`, `\\text{not } ${tb} \\to \\text{not } ${ta}`];
+  const RNAME = ['original', 'converse', 'inverse', 'contrapositive'];
+  function recipeLayout(ctx) {
+    const ins = ctx.insets, ui = ctx.uiScale, n = ctx.narrow;
+    const size = n ? 22 : 28, nameSize = n ? 15 : 18, gap = (n ? 16 : 26) * ui;
+    const nameW = W.measure('contrapositive', { size: nameSize * ui }).w, fW = W.measure('not b → not a', { size: size * ui }).w * 1.1;
+    const cx = midX(ins, ctx.size.w), x = cx - (nameW + gap + fW) / 2 + nameW + gap;
+    const pitch = px(ctx, size) * 2.0, free = ctx.size.h - ins.top - ins.bottom;
+    const y0 = ins.top + Math.max(12 * ui, (free - pitch * 4) / 2) + pitch / 2;
+    return { x, gap, size, nameSize, y: (k) => y0 + k * pitch };
+  }
+  const recipeRow = (ctx, L, k) => new Label(RTEX[k], { space: 'hud', at: [L.x, L.y(k)], align: 'left', size: L.size, color: K.text, z: 30 });
+  const recipeName = (ctx, L, k) => Text(RNAME[k], { space: 'hud', at: [L.x - L.gap, L.y(k)], align: 'right', size: L.nameSize, color: K.muted, z: 30 });
+  // row k appears: its name writes on, then a copy of row `src` (on screen, untouched) turns into it
+  async function deriveRow(ctx, k, src, extra = []) {
+    const R_ = S.rec, L = R_.L;
+    const name = recipeName(ctx, L, k), row = recipeRow(ctx, L, k), copy = recipeRow(ctx, L, src);
+    R_.names[k] = name; R_.rows[k] = row;
+    ctx.scene.add(name);
+    await ctx.play(Write(name, { runTime: 0.6 }));
+    ctx.scene.add(copy);
+    await ctx.play(TransformMatchingTex(copy, row, { runTime: 1.4, extra: extra.map((j) => R_.rows[j]) }));
+  }
+
+  beat('recipes', {
+    learn: 'Each move again, in letters. Swap the halves of $a \\to b$ and you get its converse, $b \\to a$: watch $a$ and $b$ trade places.',
+    teach: 'The converse: swap the halves.',
+    ask: 'What is the converse of a → b?',
+    answer: 'b → a: the hypothesis and the conclusion trade places.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.8);
+    const L = recipeLayout(ctx);
+    S.rec = { L, rows: [], names: [] };
+    const name0 = recipeName(ctx, L, 0), row0 = recipeRow(ctx, L, 0);
+    S.rec.names[0] = name0; S.rec.rows[0] = row0;
+    ctx.scene.add(name0, row0);
+    hide([name0, row0]);
+    await ctx.play(AnimGroup([FadeIn(name0, { runTime: 0.6 }), FadeIn(row0, { runTime: 0.8 })]));
+    await ctx.wait(0.3);
+    await deriveRow(ctx, 1, 0);
+  });
+
+  beat('recipes-inverse', {
+    learn: 'Deny both halves of $a \\to b$ without swapping: a “not” goes in front of each letter. That is the inverse.',
+    teach: 'The inverse in letters: deny both halves.',
+    ask: 'What is the inverse of a → b?',
+    answer: 'not a → not b: both halves get a “not”, and nothing is swapped.',
+  }, async (ctx) => {
+    ctx.say();
+    await deriveRow(ctx, 2, 0);
+  });
+
+  beat('recipes-contra', {
+    learn: 'Do both moves: take the converse and deny both halves. That is the contrapositive, the one logically equivalent to $a \\to b$.',
+    teach: 'The contrapositive: swap and deny.',
+    ask: 'Which of the three is logically equivalent to the original?',
+    answer: 'The contrapositive, not b → not a. The converse and the inverse may be false when the original is true.',
+  }, async (ctx) => {
+    ctx.say();
+    // the converse's letters move down, and the two "not"s fly in from the inverse
+    await deriveRow(ctx, 3, 1, [2]);
+    const R_ = S.rec;
+    await ctx.play(Indicate([R_.rows[0], R_.rows[3]], { runTime: 1.0, scale: 1.12 }));
+  });
+
+  // ================================================================== your turn: a fever
+  beat('fever', {
+    learn: '°F means *degrees Fahrenheit*. A fever starts at 100.4 °F, so this is true. The thermometer reads 103 °F, above 102.',
+    teach: 'A true if-then about fevers.',
+    ask: 'Is the statement true? Why?',
+    answer: 'Yes. A fever starts at 100.4 °F, so any temperature above 102 °F is a fever.',
+  }, async (ctx) => {
+    // the temperature on the thermometer is teal like the hypothesis, the word fever gold like the conclusion
+    ctx.tint([['103 °F', K.hyp], ['101 °F', K.hyp], ['fever', K.con]]);
+    ctx.say();
+    await wipe(ctx);
+    const ins = ctx.insets, ui = ctx.uiScale, cx = midX(ins, ctx.size.w);
+    const spec = { a: 'your temperature is more than 102 °F', b: 'you have a fever', colors: { a: K.hyp, b: K.con }, form: 'if-then' };
+    // on a phone the statement is above the arrows' height, so it may use the whole screen width
+    const width = ctx.narrow ? ctx.size.w - 16 : Math.min(ctx.size.w - ins.left - ins.right - 150 * ui, 640 * ui);
+    const sx = ctx.narrow ? ctx.size.w / 2 : cx;
+    // the largest font at which "If ..., then" stays on one line
+    let size = ctx.narrow ? 15 : 19;
+    while (size > 11 && W.measure('If your temperature is more than 102 °F, then', { size: size * ctx.uiScale }).w > width) size -= 0.5;
+    const it = LG.ifThen(ctx.scene, spec, { at: [sx - (ctx.narrow ? 0 : 36 * ui), ins.top + 12], size, width });
+    const b = it.bounds();
+    // the lamp sits at the end of the statement's last line
+    const lastW = W.measure('you have a fever.', { size: px(ctx, size) }).w;
+    const lampAt = ctx.narrow ? [sx + lastW / 2 + 26 * ui, b.y + b.h - px(ctx, size) * 0.75] : [b.x + b.w + 30 * ui, b.y + px(ctx, size) * 0.75];
+    const lamp0 = LG.truth(ctx.scene, lampAt, true, { space: 'hud', size: 14 });
+    const topH = Math.ceil(12 + b.h + 12 * ui);
+    const w = W.options(ctx.scene, [
+      { id: 'f1', text: '1. If you have a fever, your temperature is more than 102 °F.' },
+      { id: 'f2', text: '2. If your temperature is not more than 102 °F, you have no fever.' },
+      { id: 'f3', text: '3. If you have no fever, your temperature is not more than 102 °F.' },
+    ], { size: ctx.narrow ? 13 : 16, markWrong: true, layout: 'column', maxBox: ctx.narrow ? 262 : 640 });
+    const region = [0, 0, 10, 3.0];
+    ctx.scene.frameNow(region, { pad: 8, insets: { top: topH, bottom: w.inset().bottom } });
+    await ctx.play(it.show());
+    await ctx.play(FadeIn(lamp0, { runTime: 0.6 }));
+    // a sideways thermometer: the mercury (teal, the temperature) stands at 103 °F
+    const X = (t) => 2.6 + (t - 100) * 1.5, Y = 1.5;
+    const thin = { stroke: K.text, width: 2, z: 5 };
+    const tube = Poly([[1.41, Y - 0.3], [9.4, Y - 0.3], [9.4, Y + 0.3], [1.41, Y + 0.3]], thin);
+    const bulb = new Arc([0.95, Y], 0.55, 33, 327, Object.assign({ n: 48 }, thin));
+    const ticks = [100, 101, 102, 103, 104].map((t) => Line([X(t), Y - 0.3], [X(t), Y - (t === 102 ? 0.62 : 0.46)], { stroke: t === 102 ? K.text : K.muted, width: t === 102 ? 3 : 1.6, z: 5 }));
+    await ctx.play(LaggedStart([Create(bulb, { runTime: 0.8 }), Create(tube, { runTime: 1.0 }), ...ticks.map((m) => Create(m, { runTime: 0.4 }))], { lagRatio: 0.2 }));
+    const tickLab = [100, 102, 104].map((t) => { const q = sp(ctx, [X(t), Y - 0.62]); return Text(String(t), { space: 'hud', at: [q[0], q[1] + 12], size: 14, color: t === 102 ? K.text : K.muted, z: 30 }); });
+    const mercury = Line([1.0, Y], [X(103), Y], { stroke: K.hyp, width: 9, z: 6, cap: 'butt' });
+    const readout = Text('103 °F', { at: [X(103), Y + 0.75], size: ctx.narrow ? 15 : 18, color: K.hyp, z: 30 });
+    await ctx.play(Create(mercury, { runTime: 0.8 }), LaggedStart(tickLab.map((m) => Write(m)), { lagRatio: 0.3 }), Write(readout));
+    S.fever = { w, X, Y, mercury, readout };
+  });
+
+  beat('your-turn', {
+    learn: 'Your turn. Which of the three numbered boxes must also be true? Tap one, then the arrow at right (check).',
+    teach: 'Tap the numbered box that must be true.',
+    ask: 'Which statement must be true?',
+    answer: 'Box 3, the contrapositive. A 101 °F fever breaks both the converse (box 1) and the inverse (box 2).',
+  }, async (ctx) => {
+    ctx.say();
+    const { w, X, Y, mercury, readout } = S.fever, ui = ctx.uiScale;
+    await ctx.play(w.show());
+    await ctx.ask(w, { default: 'f2' });
+    const pick = w.draft;
+    const tail = { f3: 'Right: box 3, the contrapositive. No fever means you can’t be above 102 °F. Boxes 1 and 2 fail: 101 °F is still a fever.',
+      f2: 'Box 2 is the inverse. It sounds natural, but 101 °F is still a fever and is not above 102 °F: the inverse can fail.',
+      f1: 'Box 1 is the converse. A fever of 101 °F breaks it: you can have a fever without being above 102 °F. The converse can fail.' }[pick];
+    ctx.say(tail, 'The contrapositive is true.');
+    await ctx.play(w.reveal('f3'));
+    // the temperature drops to 101 °F: still a fever, so the converse and the inverse both fail
+    await ctx.play(Track((a) => {
+      const t = lerp(103, 101, a);
+      mercury.pts = [[1.0, Y], [X(t), Y]];
+      readout.at = [X(t), Y + 0.75];
+      readout.setContent(`${t.toFixed(0)} °F`);
+    }, { runTime: 1.6 }));
+    readout.setContent('101 °F');
+    const q = sp(ctx, [X(101), Y + 0.75]);
+    const fever = Text('fever', { space: 'hud', at: [q[0] + (ctx.narrow ? 52 : 62) * ui, q[1]], size: ctx.narrow ? 15 : 18, color: K.con, z: 30 });
+    ctx.scene.add(fever);
+    await ctx.play(Write(fever));
+    const lampFor = (id, v) => {
+      const r = w.rect(id);
+      const at = [r.x + r.w + (ctx.narrow ? 38 : 46) * ui, r.y + r.h / 2];
+      const lampMob = LG.truth(ctx.scene, at, v, { space: 'hud', size: 14, label: !ctx.narrow });
+      // on a phone the word goes under the dot, so the hollow lamps are not read as part of the cross
+      if (!ctx.narrow) return [lampMob];
+      const word = Text(v ? 'true' : 'false', { space: 'hud', at: [at[0], at[1] + 20 * ui], size: 12, color: K.muted, z: 30 });
+      ctx.scene.add(word);
+      return [lampMob, word];
+    };
+    const lamps = [lampFor('f1', false), lampFor('f2', false), lampFor('f3', true)];
+    await ctx.play(LaggedStart(lamps.map((l) => FadeIn(l, { runTime: 0.6 })), { lagRatio: 0.3 }));
+  });
+
+  // ================================================================== back at the table
+  beat('resolve', {
+    learn: 'Back at the table. Like “when”, “what I eat” gives the hypothesis: “I see what I eat” becomes “If I eat it, I see it”.',
+    teach: 'The Hatter’s sentence as an if-then.',
+    ask: 'How do you rewrite “I see what I eat” as an if-then?',
+    answer: '“If I eat it, I see it.” The part about what I eat is the hypothesis, as with “when”.',
+  }, async (ctx) => {
+    // each phrase keeps its color when the halves swap: eating and saying teal, seeing and meaning gold
+    ctx.tint([['103 °F', null], ['101 °F', null], ['fever', null], ['I eat it', K.hyp], ['I see it', K.con], ['I say it', K.hyp], ['I mean it', K.con]]);
+    ctx.say();
+    await wipe(ctx);
+    const ins = ctx.insets, ui = ctx.uiScale, cx = midX(ins, ctx.size.w), W_ = ctx.size.w - ins.left - ins.right;
+    const size = ctx.narrow ? 16 : 19, sz = px(ctx, size), pitch = sz * 1.55;
+    const pairs = [
+      [{ a: 'I eat it', b: 'I see it' }, { a: 'I see it', b: 'I eat it' }],
+      [{ a: 'I say it', b: 'I mean it' }, { a: 'I mean it', b: 'I say it' }],
+    ];
+    const spec = (s, colors = { a: K.hyp, b: K.con }) => Object.assign({ form: 'plain', text: 'If {a}, {b}.', colors }, s);
+    const blockH = pitch * 3;
+    const cols = ctx.narrow ? [cx, cx] : [cx - W_ * 0.25, cx + W_ * 0.25];
+    const y0 = ins.top + 12;
+    const yb = (k) => (ctx.narrow ? y0 + k * (blockH + 8 * ui) : y0);
+    const width = ctx.narrow ? W_ - 14 : W_ * 0.47;
+    const blocks = pairs.map(([o, c], k) => {
+      const l1 = LG.ifThen(ctx.scene, spec(o), { at: [cols[k], yb(k)], size, width });
+      const l2 = LG.ifThen(ctx.scene, spec(c, { a: K.con, b: K.hyp }), { at: [cols[k], yb(k) + pitch * 2], size, width });
+      const word = Text('converse', { space: 'hud', at: [cols[k], yb(k) + pitch * 1.45], size: ctx.narrow ? 15 : 17, color: K.text, z: 30 });
+      return { l1, l2, word };
+    });
+    S.blocks = blocks;
+    const topH = Math.ceil(ctx.narrow ? 12 + 2 * blockH + 16 * ui : 12 + blockH + 6);
+    ctx.scene.frameNow(TEA(ctx), { pad: 12, insets: { top: topH } });
+    const tea = teaParts(ctx);
+    await ctx.play(LaggedStart(tea.all.map((m) => Create(m, { runTime: 0.7 })), { lagRatio: 0.06 }));
+    const bl = blocks[0];
+    await ctx.play(bl.l1.show());
+    S.lampH = lampFor(ctx, bl.l1, true);
+    await ctx.play(FadeIn(S.lampH, { runTime: 0.6 }));
+  });
+
+  beat('resolve-converse', {
+    learn: 'The Hatter’s other sentence swaps the halves, so it is the converse. It is false: you don’t eat everything you see.',
+    teach: 'His other sentence: the converse.',
+    ask: 'How are the Hatter’s two if-thens related?',
+    answer: 'They are converses. The first is true; the second is false, so the two do not say the same thing.',
+  }, async (ctx) => {
+    ctx.say();
+    const bl = S.blocks[0];
+    await ctx.play(Write(bl.word));
+    await ctx.play(bl.l2.show());
+    const lp = lampFor(ctx, bl.l2, false);
+    await ctx.play(FadeIn(lp, { runTime: 0.6 }));
+  });
+
+  beat('alice-pair', {
+    learn: 'Alice’s pair is the same kind: “I mean what I say” is “If I say it, I mean it”. Its converse is “If I mean it, I say it”.',
+    teach: 'Alice’s pair: converses too.',
+    ask: 'How are “I mean what I say” and “I say what I mean” related?',
+    answer: 'They are converses: if I say it, I mean it / if I mean it, I say it.',
+  }, async (ctx) => {
+    ctx.say();
+    const bl = S.blocks[1];
+    await ctx.play(bl.l1.show());
+    await ctx.play(Write(bl.word));
+    await ctx.play(bl.l2.show());
+  });
+
+  beat('alice-differ', {
+    learn: 'A person keeping a secret means something but never says it. So “If I mean it, I say it” can be false: the Hatter is right.',
+    teach: 'Alice’s converse can be false.',
+    ask: 'Why do Alice’s two sentences differ?',
+    answer: 'A person who keeps a secret means it but does not say it, so “if I mean it, I say it” is false. The Hatter is right.',
+  }, async (ctx) => {
+    ctx.say();
+    const bl = S.blocks[1];
+    const lp = lampFor(ctx, bl.l2, false);
+    await ctx.play(FadeIn(lp, { runTime: 0.6 }));
+    await ctx.play(Indicate(lp, { runTime: 0.8, scale: 1.4 }));
+  });
+
+  // ================================================================== what to keep
+  beat('takeaway', {
+    learn: 'What to keep: the three statements made from an if-then, and which one is logically equivalent to it.',
+    teach: 'What to keep from this lesson.',
+    ask: 'If a statement is true, which of its converse, inverse and contrapositive must be true?',
+    answer: 'Only the contrapositive, which is logically equivalent to the original. The converse and the inverse may be false.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.8);
+    await rowList(ctx, [
+      `The converse of ${nb(`${A_} → ${B_}`)} is ${nb(`${B_} → ${A_}`)}: swap the halves. It can be false even when ${nb(`${A_} → ${B_}`)} is true.`,
+      `The inverse is ${nb(`not ${A_} → not ${B_}`)}: deny both halves. It can be false too.`,
+      `The contrapositive is ${nb(`not ${B_} → not ${A_}`)}: swap and deny. It is logically equivalent to ${nb(`${A_} → ${B_}`)}: both true, or both false.`,
+      `Logically equivalent statements draw the same diagram: ${nb(`${A_} → ${B_}`)} goes with its contrapositive, and the converse with the inverse. Each pair is both true or both false.`,
+    ], { size: ctx.narrow ? 16 : 20 });
+  });
+
+  // ================================================================== the next lesson
+  beat('teaser', {
+    learn: 'Next: definitions. Someone shouts “Duck!”. One friend crouches; another looks up for a bird. Why two reactions to one word?',
+    teach: 'Next: Definitions.',
+    ask: 'Why might one word get two different reactions?',
+    answer: 'It has two meanings. A definition ties a word to one.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.8);
+    const big = ctx.narrow ? 70 : 110, thin = { stroke: K.text, width: 2.2, z: 5 };
+    ctx.scene.frameNow(ctx.narrow ? [0, 0, 14, 6] : [0, 0, 14, 4.6], { pad: 14 });
+    const GY = 0.7; // the ground; each glyph is placed by its feet (they sit at 88 of the 100-box)
+    const g = (d, x, y, s = big) => new Glyph(d, { at: [x, y], size: s, dy: -0.38 * s, style: thin, z: 5 });
+    const shouter = g(GLY.shout, 2.2, GY), ducker = g(GLY.crouch, 6.6, GY), looker = g(GLY.lookUp, 10.8, GY), bird = new Glyph(GLY.bird, { at: ctx.narrow ? [13.0, GY + 4.0] : [12.6, 3.8], size: big * 0.5, style: thin, z: 5 });
+    const ground = Line([0.4, GY], [13.6, GY], { stroke: K.muted, width: 1.6, z: 3 });
+    await ctx.play(LaggedStart([Create(ground, { runTime: 0.8 }), Create(shouter, { runTime: 1.0 }), Create(ducker, { runTime: 1.0 }), Create(looker, { runTime: 1.0 }), Create(bird, { runTime: 0.8 })], { lagRatio: 0.3 }));
+    // just right of the shouter's mouth (the glyph's head is at (46, 22) of its 100-box)
+    const f = sp(ctx, [2.2, GY]), q = [f[0] + 0.18 * big + 8, f[1] - 0.66 * big];
+    const shout = Text('Duck!', { space: 'hud', at: q, align: 'left', size: ctx.narrow ? 22 : 30, z: 30 });
+    await ctx.play(Write(shout));
+  });
+
+  // the captions take the colors of the sentences and circles: "I sleep" teal, "I breathe" gold, and in formulas the letters
+  // a teal and b gold; plain-word "a" is the article, so the letters are tinted inside TeX only. A denied phrase ("I do not
+  // sleep") stays untinted: on screen its "not" is white, and a caption cannot color the phrase around a white word
+  const TINT = [['I sleep', K.hyp, 'text'], ['I breathe', K.con, 'text'], ['a', K.hyp, 'tex'], ['b', K.con, 'tex']];
+  root.LESSON = { title: 'Equivalent Statements', beats, tint: TINT };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the lesson's "four statements, two diagrams"
+// picture: at the left the true-to-life diagram (gold "I breathe" around teal "I sleep") with a → b and its contrapositive under
+// it, at the right the swapped diagram with the converse and the inverse. Each pair gets its bracket and the words "logically
+// equivalent"; the left pair's words fly into the statement.
+(function () {
+  const a = '<tspan fill="#5CD0B3" font-style="italic">a</tspan>', b = '<tspan fill="#F0AC5F" font-style="italic">b</tspan>';
+  const A = '<span class="c-teal"><i>a</i></span>', B = '<span class="c-gold"><i>b</i></span>';
+  const L = [118, 106], Rt = [352, 106], RB = 78, RS = 37; // the two diagrams' centers, the big and small radii
+  const small = (c) => [c[0] - 22, c[1] + 14]; // the inner circle sits low and to the left, as in the lesson
+  // a circle drawn on from its top
+  const ring = (name, c, r, color, w = 3) => `<circle data-a="${name}" pathLength="1" cx="${c[0]}" cy="${c[1]}" r="${r}" transform="rotate(-90 ${c[0]} ${c[1]})" stroke="${color}" stroke-width="${w}" fill="none"/>`;
+  const row = (name, x, y, s) => `<text data-a="${name}" x="${x}" y="${y}" text-anchor="middle" fill="#FFFFFF" style="font-size:16px">${s}</text>`;
+  const name = (n, x, y, s) => `<text data-a="${n}" x="${x}" y="${y}" fill="#888888" style="font-size:12px">${s}</text>`;
+  const bracket = (n, x) => `<path data-a="${n}" pathLength="1" d="M${x - 6} 203 H${x} V248 H${x - 6}" stroke="#FFFFFF" stroke-width="2" fill="none"/>`;
+  window.LESSON_SUMMARY = {
+    key: `${A} → ${B} <span class="c-gray">and</span> not ${B} → not ${A} <span class="c-gray">are</span> <span data-fly="eq"><span class="c-white">logically equivalent</span></span>`,
+    keep: [
+      `From an if-then ${A} → ${B} come three more. Swap the halves: the converse, ${B} → ${A}. Deny both halves: the inverse, not ${A} → not ${B}. Swap and deny: the contrapositive, not ${B} → not ${A}.`,
+      `A statement and its contrapositive draw the same Euler diagram, so they are both true or both false. “If <span class="c-teal">I sleep</span>, then <span class="c-gold">I breathe</span>” and “If I do not breathe, then I do not sleep” always agree, wherever the small circle goes.`,
+      `The converse and the inverse can be false even when the original is true. You are breathing and awake, so “If <span class="c-gold">I breathe</span>, then <span class="c-teal">I sleep</span>” is false for you. They share the other diagram, so they too are both true or both false.`,
+      `Swapping the halves can change what a sentence says. The Hatter is right: “I see what I eat” is true, but its converse, “I eat what I see”, is not. And a <span class="c-teal">101 °F</span> <span class="c-gold">fever</span> breaks the converse and the inverse of “If your temperature is more than 102 °F, you have a fever”.`,
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `${ring('bigL', L, RB, '#F0AC5F')}${ring('smallL', small(L), RS, '#5CD0B3')}
+        <g data-a="labL"><text x="48" y="34" text-anchor="middle" fill="#F0AC5F" style="font-size:13px">I breathe</text>
+          <text x="${small(L)[0]}" y="${small(L)[1] - RS - 7}" text-anchor="middle" fill="#5CD0B3" style="font-size:13px">I sleep</text></g>
+        ${row('origL', 110, 216, `${a} → ${b}`)}${name('origL', 172, 214, 'original')}
+        ${row('contraL', 110, 242, `not ${b} → not ${a}`)}${name('contraL', 172, 240, 'contrapositive')}
+        ${bracket('brL', 166)}
+        <text data-a="eqL" x="110" y="274" text-anchor="middle" fill="#FFFFFF" style="font-size:14px"><tspan data-fly-src="eq">logically equivalent</tspan></text>
+        ${ring('bigR', Rt, RB, '#5CD0B3')}${ring('smallR', small(Rt), RS, '#F0AC5F')}
+        <g data-a="labR"><text x="284" y="34" text-anchor="middle" fill="#5CD0B3" style="font-size:13px">I sleep</text>
+          <text x="${small(Rt)[0]}" y="${small(Rt)[1] - RS - 7}" text-anchor="middle" fill="#F0AC5F" style="font-size:13px">I breathe</text></g>
+        ${row('convR', 344, 216, `${b} → ${a}`)}${name('convR', 406, 214, 'converse')}
+        ${row('invR', 344, 242, `not ${a} → not ${b}`)}${name('invR', 406, 240, 'inverse')}
+        ${bracket('brR', 400)}
+        <text data-a="eqR" x="344" y="274" text-anchor="middle" fill="#FFFFFF" style="font-size:14px">logically equivalent</text>`,
+      steps: [['bigL', 'draw', 0, 650], ['smallL', 'draw', 350, 500], ['labL', 'fade', 600, 300], ['origL', 'fade', 850, 300], ['contraL', 'fade', 1100, 300],
+        ['brL', 'draw', 1350, 300], ['eqL', 'fade', 1500, 300],
+        ['bigR', 'draw', 1550, 600], ['smallR', 'draw', 1850, 450], ['labR', 'fade', 2050, 300], ['convR', 'fade', 2250, 300], ['invR', 'fade', 2400, 300],
+        ['brR', 'draw', 2550, 250], ['eqR', 'fade', 2650, 300]],
+      end: 2950,
+    },
+    parts: [
+      { title: '“I see what I eat” or “I eat what I see”?', beat: 'tea-party', still: 'same-guess' },
+      { title: 'Swap the halves: the converse', beat: 'dormouse-says', still: 'swap' },
+      { title: 'A true statement, a false converse', beat: 'lamps', still: 'which-real' },
+      { title: 'Swap and deny: the contrapositive', beat: 'outside', still: 'contrapositive' },
+      { title: 'Move the circle: they never split', beat: 'any-picture', still: 'equivalent-name' },
+      { title: 'Deny only: the inverse', beat: 'inverse', still: 'inverse-equiv' },
+      { title: 'Four statements, two diagrams', beat: 'letters', still: 'four' },
+      { title: 'Your turn: a fever', beat: 'fever', still: 'your-turn' },
+    ],
+    guesses: [
+      { beat: 'same-guess', q: '“I see what I eat” vs “I eat what I see”', opts: { same: 'They say the same thing.', different: 'They say different things.' }, right: 'different' },
+      { beat: 'converse-guess', q: 'Is “If I breathe, then I sleep” true for you?', opts: { true: 'The converse is true for you.', false: 'The converse is false for you.' }, right: 'false' },
+      { beat: 'outside', q: 'Where can someone not breathing be?', opts: { a: 'Inside “I sleep”', b: 'In “I breathe”, outside “I sleep”', out: 'Outside both circles' }, right: 'out' },
+      { beat: 'your-turn', q: 'Which must be true?', opts: { f1: '1. If you have a fever, your temperature is more than 102 °F.', f2: '2. If your temperature is not more than 102 °F, you have no fever.', f3: '3. If you have no fever, your temperature is not more than 102 °F.' }, right: 'f3' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"tea-party":"data:image/jpeg;base64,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",
+"dormouse-says":"data:image/jpeg;base64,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",
+"lamps":"data:image/jpeg;base64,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",
+"outside":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCADGAeADASIAAhEBAxEB/8QAGgABAAMBAQEAAAAAAAAAAAAAAAECAwUEB//EABcBAQEBAQAAAAAAAAAAAAAAAAABAgP/2gAMAwEAAhADEAAAAfm8TAAAAAAAAAAAAAAAAAAAAAAAAAABMAAtWxETAAAAAW9UvjeyY8TStlXRZ1znRHOezx6yFAAAAACxVeEqXKNBm0kyCgAAAAALVsREwAAAATpkjdh7JdJ8/mlDeQNffy2bpn1OYQNQAAABMCbU1RnABQNIpZKr0AUAAABatiImAAAAAB0qeLGq74dDfOykufPb4OoK6XN6ONc4byAAAABrlpml7VtNCIzGoBrk0TMKAAAAtWxETAAAAAB0Of0fDi9Dm+vx75g37vNl72PAG3v8HuzfFFq6gAAAAGkTMVoUmBrlrlAU0z0TMKAAAAtWxETAAAAAB0fJn7sXHy9Lm75g29+FmPKG3R53SxrmjeQAAAANJRJmmLQNctcoCmjNAUAAABatiImAAAAAB0Oel9W8+WTeee1j2+IaHRmo8mnmgNQAAAACb52S5lLqyAUmbpGYAoAAAC1bERMAAAAAAD1eVHSjnM66E84dLn1WBqAAAAAAANciaMxpOQvQUAAAAABatiImAAAAAD2+nkk6FuaZ9/v4lF7fl5ya61eWzrsePxgN5AAAAA9FMkaziNoyHppirScia5ACgAAALVsREwAAAPd4R1q8tm9H28FZ0p5jOuxlzB2deC3npRzjPQ9nDL0bcwz0edMKDQAAAAAAAAAAAAAC1bERMAAAAAADs8Yd2nFHdni5nb8XhAAAAAAAAAAAAAAAAAAC1bERMAAAAAAAAAAAAAAAAAAAAAAAAAAAAC1bEQAAAAAAAAAAAAAAAAAAAAAAAAAAAACwf//EACwQAAIBAwEIAQQCAwAAAAAAAAECAwAEEhEQExQgISIwQDEjMjNQJHAFNGD/2gAIAQEAAQUC/bA6V8/0Ooyfh9Rw0mvDNg6GMqrO3CYV/DFa2dbu1epLWVE82lY1idgQmtFFdldlYa18e0Dod49b6St9JUcRmD3Wi8kcrxNrFd06NE/l1NdWrolEk8udFfct4RIZ5zM3PGeKQjQ+U9g51bSmGnt3P0lpSNydxphBpy3P1o/IvQUPjtrt0OPKvX2rIDiWJZq4ZY6ztRWNtJUsLwtyWvfH5G6Cgutdgrsop05X+72LfpbUn8WH5OyCYaSxmKXbYnS+I0Pjk/Io1LNltB0LdRyN9vsQf6iLm922V1yT91vtshrfMdW8b/k+IuROVvs9iy6zRNhNcrjdckvSz22fa3kej+LkT55H+fYVijXajeSjfwbYYjNJcSCWXbJ9Cz8g7kWiNDtPam1Pn2rd1dNZbWfGCeuDlrhlWpJxhtt4lxkkaWTyA6FhWQIwrdmu1a+doGpY9PbSVJklgeE8qW4RZpjM3mDaUV15gpatQB7sVxJENbSWuFQ1wlbmBK4mOKmZnb0PisgaxWsKxrsFFif+Ys1D3jJGHiiVnFstG27IbaFoeCjWjCI5dwjqtqjFbePSSDFPJoMBWIrCsQaC92ANFBjp1xrGvj3S7H9rbY4yMhu4lh3KRwb0QWYlQRGIx29BIEO5iarcQiLh7PPSJbqFYt0scO+3FpqFiE27gJaGPD92ST+xWxypbBDQsAyt/jgGWxWjaLjc24tz+4eRpH/t3//EACMRAAIBBAEDBQAAAAAAAAAAAAERABAxQFECEiAwIUFQYGH/2gAIAQMBAT8B+DURp0xRLxvzhmPVQYRk2EJFL0Gsk2nHdLGnG/eMK4nG1D6mnHfeMIFQ8PcRHcAUAcOvA8NxiEvLR3B+0YjyAaOOhDoeMAX2v//EACERAAEDBAMAAwAAAAAAAAAAAAEAEUAQEjFRAiBBUGBh/9oACAECAQE/Afg3VwpcPFcgXlFgmfNSEDJyevLckZPXlgycHry1JIdA+GpLID0yiHVv6mO0A05jtAGQQ9LVb9w//8QAPxAAAQIDBAUHCAkFAAAAAAAAAQACAxEhEjFBUSAiMmFxBBAwQFKBkRMjM0JQYqHRJFNwcpKiweHwQ2CCscL/2gAIAQEABj8C9rU+wgDNOsmZDiFKmV6vE8lJystBJyC8/FZC3XnwCvjP8GrYj/iHyWrHcz77fkrcg9naYZjqc7gtqfBXOWIWqQetzCOsarbOa2yvKxn2YYpaz3BWOTt8kz8x4nRtQ3Fp3KTrMGN2vVd8kWPFlww6a9SWZVdGTqhTFR1wueZQmVcVdZa2jWjDoBAf6Qejd/ypHprIvx6Glx623kw9Sr97uZwxmFKd1R8ET6olWekzlOLtV/3ulteHN3850bPh1oOOzDFs9yLjeeafKH2D2AJu/ZehiHi/9lqvfCPv1Ck4X3HA6MaD2m2hxH8PSgc2QzWJVxCm0zGlxr1nlLvdA+PMIn9Z+z7oz0PJRawnfl3pzHXjQhb3SUukK3LdzzCtDv0W9Z5SNwPxQbmZJ8rgbI4DRgRMZWfDQg/fCJ6QridEjMaLesuh/WtLfkmOyM1FHvHRgDO07+eGhEi/VsJ77ulBzCHHRnkNGWXWQ4XiqEZmxF1huzCEYbTBZf8AodCzcLycgtWjBqt4aDYfrxNd3DDpZZVRacVI6EsToTwHWzyeKZNdVruyUfVe2hCm13kH9k7KpYcNzwvPRmN3N1ivJQm2Ifxdx0DHi+jbh2jknPde7pZq0LlJ3iqEFVkO9U1joSVkdcEKPQijYmW47lrChuIuOkInKZsZg31nIUstbRrRcOoTbpyb49esirDe11Qqh8A7tYLU5TBPGYXp4H415zlIO6G2a+jwpHtvqVacSScT1LWHeFR3itpvitoLF39sw2uAIJrNcnYG7QBdNTOD5SQ1zdOgQLZkynLOiFqeuy/I2pIWojjqk0C5QzasCh71DM7MwO9Mk8ydVSM6yqgQZ0melnLD9U1X8wW5ZKc0PYF+Evasa1Z2KT4hR5WbADg1azhrX1uqjaNAycrWOSrEmy12t/yxTg6Qk7PcjJ2Mtr4qhB/y3KTDrOMgLVym6za1wZu3UQ85MF3bFELJFgsnUzlRTc4TIlwQDjSySdbHCqn5TVn2uFP9p9QLLqVmFtX70JGRN03e3Kn2i3WNQDdnkh5xx4DcbvBGT3TDLd25StuphZqbqjxXpA4HGXvAIaxbIE1FaGqaA+1MZe2S915+17//xAAqEAEAAQMCBAUFAQEAAAAAAAABEQAhMUFRMGFxoSCBkbHBEEBQ0fDh8f/aAAgBAQABPyH8silQ0qpWXwH5w/OHDvnEgqSrJDaQ1q1yro0InQpLr3tVuk8maELeAla+df6zzqBhVuAfNT6Hn01F7W/WXtUKf6Mox58e4IysVO0VYm3r9APUNq1S6Ff0Sr/+1ewuGkVCQ8c4aEkJcaCAXst8tBsksuWrmv8Au9f20tZfndWxq0rTOyj/ACbFvCHK9VRbCMC3WNXPFPRTCuLLviucobW6tTijf0KVlS+EkQe8VESS68Y4yHiws8g5tB7BaMduAbm3Da83xtSMCJZHi5pbgy+OAj3HJvUobsXFOLlp/v4M+mPX6SUk4LaXmsPMkGNNUdaGPLAZJvPLPhGGSrE+Ja+ZfrPFvtZbq+iAUzqNa9TSM+G2vXu4pxVByjyk+8UqMpK86CWCoJJr90GPNWED3Ephfw3Jc9KAWQkGQ3HXw3F/qPtxXSZL5/RzNgyq/ripfzprQCzueEYZKOZjiBxbDz3p/X0RBWZ/su6UqisrlfqFT+qWz+vUOUsWw8/ByGD87fNSOy3DM13MVnrC60i2GDb6pMQlAho0Gz4bn5R34hxVOu7Y/ukHyVOU2drB7eG+sm/Nbsng6TTvXMhnhlmu9r+Lbw3f2a+HB5PvxDi9Er1ie4KBzBr1pndPe8PP68hQ8DZoR1Wd3i3NJcuyPDn3D28Np2Y4hxWNh4OzUYIHqPgfislSD2+H/vgjBAJeNZaUoQgOgx4NhqcrR9304txqsfNMZEGvZpGCE8Hqm8jwDLu0squXiHGCC6R6/Rw/5QGhvBeeTuU2QTMqujp5+tT+uQ/ei7F3Pbt3pk1JLLPMXx4AA37dm+eVO3LS8VCGShjVdnai5NsDJV/v0VuuoKnunQpVSsr9UIErQEiQy7vFOOnsWzlPc7ii5rDpHcfEvSLn2TQ5tW4C0J/teOz3HJvQjKamp4mLaZdqWr053cY+wdIYil8q/gn7NzvWhTmXuVPUPLWdA6juYK0LvnpmCnWWySv2IqkYa3q9BqTR6PoETJ965Kc7FW1sbGOOfnDix22jCKJ1FjLq38qcsWJcJNJuua5OMbx8VelomMJLHSKcMItrY2eVRMkKUMaDOdKsTKTdF/SjHSGI3T52qwyLoLH7K12HTsqj5VJNnotFsebHFAGS+gNJdvXOHxQHVzFRNDUpGZTFW8OBJ5UCJTnvFRRxJSEzGKje7akVDxD7FAW4w2t99LEacU4SBq6EgS6XlNDTN4RI0irIOJJErTHTWoDPaQPO1oWDaTHljplRD5BIMnyvW+wcXL0Z9KmOTmRjT6zSS7JARKM75fSi86AQOkddaQGUKsEfnrXKkAkcZ61IAKUt7jTpWgDQGAw6oPWoZsBSNvczdyq2VDGhO+tQK3ybEJ25Vgfxhc5nbH4E+7hJGCCdPwJ9gcDPIkxIXuvE36UM7kFBvKmV799JEQqTlSGeSUmDKidloJufCjwMTEYZBfnM4p8yYMREMr5i9NQci2nUdT8MfZszOdiPxJ+cPzh+cK//2gAMAwEAAgADAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAEAFAAAAACAzygiQAAAAAADRTCCAAAAAAFAAAAAAwSQAESQAAAAAJMQANCQAAAAFAAAAAAGjPwQMgAAAAACMFgACAAAAAFAAAAAAIywFgEQAAAABAgAAwFAAAAAFAAAAAACwQEAAgAAAAAJwACQHAAAAAFAAAAAAEBAQBAQAAAAANQkYCYQAAAAFAAAAAAAEwosgAAAAAAAIcIAAAAAAAFAAAAAAIYqYwUgAAAAAA8Y4MOQAAAAFAAAAEIc0oAIEcyQAAAAAAAAAAAAAAFAAAAAAAAAOAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHP/8QAJxEBAAIABgIBAwUAAAAAAAAAAQARECEwMVFhIEHBUHHwYJGhsfH/2gAIAQMBAT8Q+hidp1Sm6ljfKdUisjoWRalztrWksUMa5fuxUy9SjM282BjVbQb1Tc5hMmUhnZ+dQQWYZ75eZz47Oq6H2+WHK+7+Vglde/7w2fv57MXnB3NVMvj5jujuZYZEPWfxhkennxxeMN3VsXCc/wDO5bv/AA/2AKImyIqm3mnsgGXxgvogVrCjZKu5OiLu0UuU8yu4FayWVG6yChmg0zqiEqvMlkXCnmA+9Sn1FthlqolKrDlQKKiLdxhm/qv/xAAoEQABAgMGBgMAAAAAAAAAAAABABEhMVEQIDBAofBBUGFxscFgkeH/2gAIAQIBAT8Q5GQE11E4Z09UuoHfZABwcyQDNAByEJ31tCYiBRjAzGZMml2BqfG44BXfIaz0LumQvFANYKY+r63pdiHVs3zW0RjjsGUXiblaGZGfieMBqJq5EAMU4SLz+p6aBiGdIcMqSBFyb5CY1QGPVIBgyJO4KBAu/wAw/8QAKhABAAEDAgUDBQEBAQAAAAAAAREAITFBURAwYXGBIJGhULHB0fBA8eH/2gAIAQEAAT8QfqwdhYRhpy5MqyvEzwP1ozwP1ozwPKBCBViYliaBwszQEovmBUpN5a2sijriRJ3KcccidxGkz4daHEWSgwvCMYRMUylYQR0DNX71q155PcKtxWVzsK6YR3/2kKnppKVLvUKiLIB7rvAc8a1Koe37phyTkWLykfFJO4Gwf7PCSg3OH/vitdW1n3f1U7j+tqiwLbofpX5gfA/inCgyJCc4zwPKSgsBkTDQyIm+MvdqBFdMtR51pSJtXP4/6NIHIFhi2w/BlSoVkuofdfB0VM+jaYRFNnc6Nq2ZoZm2JtncGajPwWEf7XXmhAChSdKXIU81CCoNss/8psjq1ftGvfFTG7y+mIhFhX2H8YqPnCCFx2TR5pngeaWxGlJjdtY8uBpBZEDt27quVu8g+NwcPUujrcrYbJRdAhEyJzQUASuAokS1B6dH55COwKHwKNkglv2epzDPA8wEAFXAUaqMs0VnYwepu4BPVy3QwMWyVPMqmVK2GbaOk7TTCbeATQ6BZt19KAiJcTSom7jGaE/G7HN3d+Qa+D8U3anlJCttKh3MK3hYM9O1ZBqQK220qWq6YBTVvjtb0vu70H949uYZ4HmQv6jhGB5A80tl92VMr70gAq2AoXMELT7h5E9KWQtrV8ECi/owAZ2TO5KjxED21Kw7elZlOeuLHeLzzbT/ADl32jg0nkjAdOr0KcN3cQ/lrFeqD8EKuCXkCO4fn0oaQjI0AigQeSfvPLM8DzA4wO9J/wALgLQqVJupbvCbAXKU+ZyolXd4s0he06PbTU0SOiZsiKkMgdRETo+gwvugX/ijNZavHLEg3pT0EPFqFFo4Wh+3FGbYh4H9rxOIwEo8ILBx0Oj+/TeeZ+xfvlmeB5kQ7H0A0tmgO6x+aE4jZSwvYel5gz75ntvHoQhqfYC/BQDYf3PLULszRju35qYYspPYft9LvsIh1LPt6bNZJ8v1yzPA8yLMF3b6EMP4cC/attoO4pHyI+kSNoj0D93ouBkZpDH7L45u/gnyWfkqyNY8gn2fTbplvcfd9Par55fleWZ4HmLXJFoMj70mcuRhWPefCtaQ3BXmD2CQnRD0B6mYceyPlgy1njjMOJdXL1X0HQSOpiL3nsvNdb71DR9n3o4ARCwGH8eaSAiEdPQL20A+QO7n29BjOQn1dDy0zqUleWZ4Hm6JwawwLpR4GjJQIIAlwwh4RrarBS6cp6BCktdocVYkkydOgOHkU2UwMjMAzGgsdW/olTxlYcx0sK06kqbvrBB2DQCwaBzXJhJKYAv3P6dqAAoRhGzuUq41xavZioGxb/gNF69hkdocvenLkSrl4pCRAFFjKkPe7GDmGeB5yg4JLQAL7SdCS1Hqhgm2OyfJrHqNKOA2pPtWw1OmHFlzBuuVXW7z2Vg0LgUhZO6/LudfUwDa5GAdWmRkIxvQbH35pngeervJF6lWHqQ9aTStyx7sh71FC6L99BnzRoDvJ8AtF8XJ++zfNYRrBj6wD9hetKdaWEdV/wAJlQYRhK0VuHuaNaM6GPkkqeieFabuir4KnF/AoL0CIDgoHjnGeB+tGeB5gaCJQtU3KdyXZFAElyGjiCoHVq0gjednHm8MZYJBZMi+6TJ1Vbg4AXTu0Ke9TDQsmdgVMXI6NM8iXaKyiFxI3Ty3EnhCwAIYmTvT8aYFCbxLhBZ30tJxcoyJQbzdG5+L0kuRZTY0XLEvN7Ub3gEAqEqbxINE9uYtRGDF2RfxSxNxOokoaJQoQhczn2+aelIjBgev3qwm0Sb3fmxR6hpAKg2v1tTMorAF2+3W1NkAZACS3ZsNYdIqm9DFFotfy0x2UoVMWmnIQmTlmeB/wLxgB0JEW6Wqf9CqAtjHp1vKY68wzwPJGkjBjApwwvNJo0TbqKLi97mtKkCzVoIhJYPQvagTi4FRFkU1Y/FZWu5TLlgks6U26CvtIg5RDpgFu/WnAUAK4DqRe4MDF1J8GJ1zsMOKclulGjv1OhkmISKmITFFklciRigwqYE3KDLUU2UGSbEtIkhilrHEDVVcAUcYnFS9yI6PGasmTt3YUtggRCCMtGljrcAZqLCREhLdkL2wgwBf4IvjMxTIhJyQLr9i2fNW6v8AgMthFkCHdi82/wB5ngf8IoyMPJDIN4TDY6fQDPA8+OFBksMmCbTHwYSoA0NpyQXCY62pCkZEAFhrN5GY7LqyQhKBoBJdJ5yWshfYzlRFooKJ6wFTHKkBN5tAEgnVuDJQ4gmEw5NvopngefKcBhovLpISYjBap+jmeB+tGeB+tGeB+tGeD//Z",
+"any-picture":"data:image/jpeg;base64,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",
+"inverse":"data:image/jpeg;base64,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",
+"letters":"data:image/jpeg;base64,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",
+"fever":"data:image/jpeg;base64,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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "Equivalent Statements": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'Swapping the halves of an if-then (the converse) or denying both halves (the inverse) can change what it says. Swapping and denying (the contrapositive) never does. Statements that draw the same Euler diagram are logically equivalent. The lesson starts at a mad tea party, where the Hatter says that "I see what I eat" and "I eat what I see" are not the same, and comes back to it at the end.',
+      time: 'About 18–22 minutes in teaching mode, with a minute for each prediction. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'The converse', beats: ['same-guess', 'dormouse', 'swap', 'converse', 'lamps', 'lamps-converse', 'converse-guess', 'you-now', 'two-pictures', 'which-real'],
+        how: 'The Dormouse\'s pair is rewritten as if-thens and the two halves are seen trading places before the word "converse" appears. From the lamps step on, "I" means an ordinary person (the student), not the Dormouse. A white lamp marks the original true; the class decides the converse. A true statement can have a false converse: you are breathing right now and you are awake. The two pictures are compared with real life: the left one is true to life, the right one draws a false claim.' },
+      { name: 'The contrapositive, found in the diagram first', beats: ['outside', 'deny', 'contrapositive'],
+        how: 'The class taps where a non-breather can be (outside both circles) and so finds "if I do not breathe, then I do not sleep" before it is named. "Deny" is defined (add "not"), then the original is swapped and denied on screen: the same sentence.' },
+      { name: 'The inverse', beats: ['one-more', 'inverse', 'inverse-fits'],
+        how: 'First the question: swapping gave the converse, swapping and denying gave the contrapositive, so what does denying alone give? Deny both halves without swapping. It matches the converse\'s diagram, not the original\'s.' },
+      { name: 'Logical equivalence as "same picture"', beats: ['equivalent', 'any-picture', 'equivalent-name', 'inverse-fits', 'inverse-equiv', 'letters', 'four'],
+        how: 'Both sentences say the same thing about one picture, so if the picture is true to life both are true, and if it were false both would be false. The class drags the small circle around: inside the big one both lamps read true; poked out, a gray dot (asleep, not breathing) breaks both at once, so the lamps never disagree. One phrase is used throughout: logically equivalent. Two statements that draw the same diagram are logically equivalent. A statement goes with its contrapositive, the converse with the inverse. In letters: a → b with not b → not a; b → a with not a → not b.' },
+      { name: 'A converse may be true without following', beats: ['confess', 'not-promised'],
+        how: 'For the Dormouse sleeping and breathing are the same moments, so his converse holds. That is a fact about him, not something the original statement gives.' },
+      { name: 'Naming the relatives', beats: ['recipes', 'recipes-inverse', 'recipes-contra', 'your-turn', 'takeaway'],
+        how: 'In letters, each relative is made by moving the symbols of a row above: a and b trade places (converse), a "not" fades in before each letter (inverse), and the converse takes the inverse\'s two "not"s (contrapositive). Only the contrapositive must be true when the original is.' },
+    ],
+    examples: [
+      { name: 'The tea party', beats: ['tea-party', 'talk', 'same-guess', 'resolve', 'resolve-converse', 'alice-pair', 'alice-differ'],
+        onScreen: 'A long table with a hatter, a hare, a sleeping dormouse and a girl, each named. The Hatter\'s pair of sentences, later rewritten as if-thens.',
+        predict: 'Whether "I see what I eat" and "I eat what I see" say the same thing.',
+        reveal: 'They differ: you see everything you eat, but you do not eat everything you see. "What I eat" gives the hypothesis, as "when" does. They are converses of each other, and so are Alice\'s two; someone who keeps a secret means it without saying it.' },
+      { name: 'The Dormouse: sleeping and breathing', beats: ['dormouse-says', 'dormouse', 'swap', 'converse', 'lamps', 'lamps-converse', 'converse-guess', 'you-now', 'two-pictures', 'which-real', 'outside', 'contrapositive', 'equivalent', 'any-picture', 'equivalent-name', 'inverse', 'inverse-fits', 'inverse-equiv', 'letters', 'four', 'confess', 'not-promised'],
+        onScreen: 'Two sentences, then two Euler diagrams (teal "I sleep", gold "I breathe") with the four related statements under them.',
+        predict: 'Whether the converse is true, and where something that is not breathing can be.',
+        reveal: 'The converse is false for ordinary people. A non-breather is outside both circles.' },
+      { name: 'A temperature of more than 102 degrees', beats: ['fever', 'your-turn'],
+        onScreen: 'A sideways thermometer, the true statement about a fever and three numbered candidate statements.',
+        predict: 'Which of the three must be true.',
+        reveal: 'The contrapositive. A temperature of 101 degrees is still a fever, which breaks the converse and the inverse.' },
+    ],
+    mistakes: [
+      { wrong: 'Assuming the converse of a true statement is true.',
+        say: 'Ask for someone who breathes and is awake. It breaks the converse while the original stays true.' },
+      { wrong: 'Choosing the inverse as the one that must be true (the temperature question).',
+        say: 'It sounds like common sense, so say so. Then lower the thermometer to 101 degrees: still a fever, so the inverse fails.' },
+      { wrong: 'Mixing up the inverse and the contrapositive.',
+        say: 'Ask "did you swap?". The contrapositive swaps and denies; the inverse only denies.' },
+      { wrong: 'Denying only one half when forming the contrapositive or inverse.',
+        say: 'Both halves get "not". Read the result aloud against the diagram.' },
+      { wrong: 'Reading "equivalent" as "true".',
+        say: 'Equivalent statements are both true or both false. They can both be false.' },
+    ],
+    screens: {
+      'tea-party': 'The mad tea party from Lewis Carroll\'s Alice in Wonderland, in our own line drawing: a long table draws on with a hatter, a hare, a sleeping dormouse and a girl; each name writes on under the tabletop.',
+      'talk': 'Two lines of talk write on above the table: Alice\'s claim, then the Hatter\'s reply with his pair of sentences.',
+      'same-guess': 'The two sentences "I see what I eat" and "I eat what I see" with two answer boxes: the class tests the Hatter\'s claim. After the tap a teapot (seen, never eaten) draws on.',
+      'dormouse-says': '"The Dormouse, talking in his sleep:" and his two sentences, "I breathe when I sleep." and "I sleep when I breathe."',
+      'dormouse': 'The two sentences rearrange into if-thens: "If I sleep, then I breathe." and "If I breathe, then I sleep."',
+      'swap': 'A teal and a gold arc cross between the lines, showing the hypothesis and conclusion trading places.',
+      'converse': 'The word "converse" writes beside the second if-then.',
+      'lamps': 'The statement with a white "true" lamp. The lamp pulses as it is described.',
+      'lamps-converse': 'Under it, the converse with a dashed "?" lamp, which pulses.',
+      'converse-guess': 'Two answer boxes under the statements. After the tap the converse\'s lamp turns gray "false" and pulses.',
+      'you-now': 'The boxes fade; an Euler diagram (sleep inside breathe) draws on and a dot, "you, now", walks into the gold ring.',
+      'two-pictures': 'Two Euler diagrams (side by side on a laptop, stacked on a phone): sleep inside breathe, and breathe inside sleep, each with its statement under it.',
+      'which-real': 'Each picture\'s outer circle flashes and a short note writes under it: "true for you" under the first, "false for you" under the second.',
+      'outside': 'The first diagram stays bright, the second dims (on a phone only the first is shown, its "I breathe" name moved to the upper left inside the box). A gray box is drawn around the first, and "Say I am not breathing." writes on. The class taps a spot in the box; the whole box outside both circles is shaded blue, a dot "me" appears and "not breathing → not sleeping" writes on.',
+      'deny': 'Two columns, "phrase" and "denied": "I sleep" and "I breathe" on the left; on the right the same phrases get a white "not": "I do not sleep", "I do not breathe".',
+      'contrapositive': 'A copy of the statement under the first diagram swaps its halves, then gets a "not" in each: the contrapositive.',
+      'equivalent': 'Both circles of the first diagram flash, to show that both sentences say the same thing about it.',
+      'any-picture': 'A truth lamp (labeled "true" on a laptop) appears after each of the two statements, and a white dot sits on the small "I sleep" circle. Dragging it moves the circle; when it pokes out of the big circle both lamps turn gray "false" together, and once the part outside is wide enough a gray dot labeled "asleep, not breathing" appears in it.',
+      'equivalent-name': 'The small circle slides back inside the big one, both lamps read true again, and "logically equivalent" writes under the two statements.',
+      'one-more': 'The same picture; the original statement pulses while the question is asked.',
+      'inverse': 'A copy of the original slides under the second diagram and gets a "not" in each half: the inverse.',
+      'inverse-fits': 'The sleep circle of the second diagram flashes: outside it means outside the breathe circle too.',
+      'inverse-equiv': '"logically equivalent" writes under the converse and the inverse.',
+      'letters': 'Both diagrams with their two statements each; the statements shrink to letters (a → b, not b → not a, b → a, not a → not b) and each gets its name in gray at its left (on a narrow screen the rows first slide right to make room).',
+      'four': 'Each pair of statements gets a bracket marked "logically equivalent".',
+      'confess': 'The second diagram\'s two circles slide together into one, and the two labels give way to "I sleep and I breathe together" while the Dormouse snores beside it (on a phone, below the statement).',
+      'not-promised': 'The converse under the merged circle pulses and "true for him, not promised" writes under it.',
+      'recipes': 'The row "original a → b" (a teal, b gold). Under it "converse" writes on and a copy of a → b moves down, its a and b trading places: b → a.',
+      'recipes-inverse': '"inverse" writes on; a copy of a → b moves down to the third row and a "not" fades in before each letter: not a → not b.',
+      'recipes-contra': '"contrapositive" writes on; the letters of b → a move down to the last row and the two "not"s fly in from the inverse: not b → not a. The original and the contrapositive pulse together.',
+      'fever': 'The fever statement with a white "true" lamp, and a sideways thermometer at 103 °F.',
+      'your-turn': 'Three answer boxes appear. After the tap the mercury drops to 101 °F, "fever" writes beside it, and each box gets a lamp.',
+      'resolve': 'The tea table again, with the Hatter\'s first sentence written as an if-then and a white "true" lamp.',
+      'resolve-converse': 'The word "converse" and the Hatter\'s second if-then write on, with a gray "false" lamp.',
+      'alice-pair': 'Alice\'s pair writes on beside (on a phone, under) the Hatter\'s, with "converse" between.',
+      'alice-differ': 'A gray "false" lamp appears beside Alice\'s converse and pulses.',
+      'takeaway': 'Four numbered rows: the converse, the inverse and the contrapositive of a → b, and the two logically equivalent pairs (a → b with its contrapositive, the converse with the inverse).',
+      'teaser': 'Three friends: one shouts "Duck!", one crouches, one looks up at a bird.',
+    },
+    background: [
+      'The inverse is the contrapositive of the converse, which is why the converse and the inverse are equivalent. Equivalence means the same truth value in every possible case; the Euler diagram shows that as "the same picture".',
+      'Later chapters prove many theorems by proving their contrapositives.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

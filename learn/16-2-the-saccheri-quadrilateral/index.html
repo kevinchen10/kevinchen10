@@ -1,0 +1,1492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8z/mR148cafwnMplJlcp0D43CXJceb+3jsXfHxyGxw8=' 'sha256-gjCVbto4ifGu765PohbzApWpWAaXRXTrd+zQhiWAEHQ=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-FAiBioBegG/8csc8gfe8vgMJ3AOhH1cbrYl075CY4ck=' 'sha256-z8rmDk1zMn0KlZucMYDkovbQUs4qTUhJ5pT6VaI1Vl0=' 'sha256-dZhSjEBfX0OHd/pXSxL9rMCbUSceii7dF7fEwTFe8HQ=' 'sha256-C3uCFLcKozp34+z/Urm2CBdUR4mbxpVLItB55KCXim0='; style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'sha256-S0nRW077BIh3Rv1ElxhpOIjdqUtm9vVnsUL7v3iB+Hc='; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>The Saccheri Quadrilateral</title>
+<link rel="stylesheet" href="../../core/shared/6126bf3eeff8a5b9.css">
+<script>try{var m=new URLSearchParams(location.search).get('mode');if(m==='teach'||m==='learn')document.documentElement.setAttribute('data-skip-chooser','')}catch(e){}</script>
+<style id="quantl-home-css">
+#quantl-home{position:absolute;top:10px;right:calc(var(--zone) + 8px);z-index:21;width:68px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0;
+  font-family:var(--text-serif);font-size:15px;letter-spacing:.02em;color:var(--muted);text-decoration:none;-webkit-tap-highlight-color:transparent}
+#quantl-home:hover{color:var(--text)}
+#quantl-home:focus-visible{outline:2px solid var(--text);outline-offset:0}
+#mode-label{right:calc(var(--zone) + 8px + 68px)}
+@media (max-width: 699px){#quantl-home{right:calc(var(--zone) + 4px)}#mode-label{right:calc(var(--zone) + 4px + 68px)}}
+</style>
+<link rel="stylesheet" href="../../turn.css">
+</head>
+<body>
+<div id="app" data-next-href="../16-3-the-geometries-of-lobachevsky-and-riemann/" data-next-title="The Geometries of Lobachevsky and Riemann">
+  <a id="quantl-home" href="../../#/learn/geometry/16" aria-label="QuantL: back to the lessons">QuantL</a>
+  <main class="stage-wrap" id="stage-wrap">
+    <svg id="stage" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Lesson stage">
+      <g id="world"></g>
+      <g id="hud"></g>
+    </svg>
+    <div id="labels"></div>
+    <p id="direction" aria-live="polite"></p>
+    <p id="caption" aria-live="polite"></p>
+  </main>
+  <button id="back" class="zone" inert type="button" aria-label="Back" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 L7 12 L15 20"/></svg></button>
+  <button id="next" class="zone" inert type="button" aria-label="Continue" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 L17 12 L9 20"/></svg><span class="check"></span></button>
+  <div id="progress" aria-hidden="true"><i></i></div>
+  <button id="mode-label" type="button" hidden inert></button>
+  <section id="chooser" aria-label="Choose a mode">
+    <div class="chooser-in">
+      <h1>The Saccheri Quadrilateral</h1>
+      <div class="choices">
+        <button type="button" class="k" data-mode="teach"><span class="kl"><b>Teach</b><span>project it and click through with your class</span></span></button>
+        <button type="button" class="k" data-mode="learn"><span class="kl"><b>Learn</b><span>work through it on your own</span></span></button>
+      </div>
+      <a id="guide-link" href="guide.html">Teacher's guide</a>
+    </div>
+  </section>
+</div>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"I should almost conclude that the third hypothesis occurs on some imaginary sphere.","who":"Johann Heinrich Lambert (1728–1777)","source":"Theorie der Parallellinien, 1766 (English renderings vary; Lambert studied the same three hypotheses as Saccheri)","attributed":true,"ask":"Saccheri hoped two of the three angle hypotheses would collapse. Why might Lambert compare the acute one to a sphere?","answer":"Because it behaved like a sphere with the usual curvature turned around: it did not collapse into a contradiction but described a consistent surface-like geometry."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/b48274d8e9a84bc5.js"></script>
+<script src="../../core/shared/3c4adf7df4c25dd1.js"></script>
+<script src="../../core/shared/c84213a69668758e.js"></script>
+<script src="../../core/shared/e7346e25fddbdb80.js"></script>
+<script>/* src/figures.js */
+// Line art and world constants for "The Saccheri Quadrilateral" (window.FIG): the timeline with Saccheri's book of 1733, the
+// quadrilateral's world numbers, gray words and connectors that label its parts, small marks on angle arcs, the figure of two
+// lines with perpendiculars between them (the your-turn), and the three small cases. All drawings are new: white strokes for
+// what the geometry uses, gray for helpers; the quantity colors are passed in by the lesson.
+(function (root) {
+  const { Line, Dot, Label, Create, Write, FadeIn, AnimGroup, LaggedStart, Succession } = E;
+  const K = {
+    text: '#FFFFFF', muted: '#888888', gold: '#F0AC5F', teal: '#5CD0B3', peri: '#8C93F5', lav: '#C08CE8', pink: '#EE8FC6',
+    guess: '#FFFF00', truth: '#58C4DD', black: '#000000',
+  };
+  const F = { K };
+  const pt = (p) => (typeof p === 'function' ? p() : p);
+  const RAD = Math.PI / 180;
+
+  // ---------------------------------------------------------------- the quadrilateral (world units)
+  F.A = [-3, -1.5];
+  F.B = [3, -1.5];
+  F.LEGS0 = { hA: 2.4, hB: 3.4 };          // the first biperpendicular quadrilateral
+  F.LEG = 3;                               // the Saccheri quadrilateral's legs
+  F.LONG = 4.5;                            // BC once the legs are unequal: ∡D ≈ 104.0°, ∡C ≈ 76.0° in this (flat) drawing
+  F.TRACK = [[3, 0], [3, 3.5]];            // where C may ride: BC from 1.5 to 5
+  F.SPOTS = { long: [3, 2.6], short: [3, 0.5] };       // BC = 4.1 and BC = 2
+  F.E = [3, 1.5];                          // E on BC with BE = AD = 3
+  F.BOX = [-4, -2.3, 4, 2.6];
+  F.BOX_TALL = [-4, -2.3, 4, 4.0];
+  // the angle at D and at C of a biperpendicular quadrilateral on base AB = 6 with legs a (at A) and b (at B), drawn flat
+  F.summitAngles = (a, b) => { const t = Math.atan2(b - a, 6) / RAD; return { D: 90 + t, C: 90 - t }; };
+
+  // ---------------------------------------------------------------- labels
+  // a label with a thin black halo, so it stays readable over lines
+  const halo = (lab) => {
+    const sh = '0 0 3px #000, 0 0 3px #000, 0 0 2px #000';
+    const orig = lab.createEl.bind(lab);
+    lab.createEl = () => { const el = orig(); el.style.textShadow = sh; return el; };
+    if (lab.el) lab.el.style.textShadow = sh;
+    return lab;
+  };
+  F.halo = halo;
+  // a label beside a point, pushed gap px along the heading (degrees, y up; a number or a function), clear of its own box
+  F.name = (ctx, p, tex, head, o = {}) => {
+    const u = ctx.uiScale, size = o.size || (ctx.narrow ? 17 : 19);
+    if (/^[A-Za-z0-9]+$/.test(tex)) tex = `\\mathrm{${tex}}`;
+    const lab = halo(new Label(tex, { at: () => pt(p), size, color: o.color || K.text, z: o.z || 22 }));
+    lab.addUpdater(() => {
+      const h = (typeof head === 'function' ? head() : head) * RAD, ux = Math.cos(h), uy = Math.sin(h);
+      const m = W.measure(lab.content, { tex: true, size: lab.size * u });
+      const off = (o.gap ?? 7) * u + Math.min(Math.abs(m.w / 2 / (ux || 1e-9)), Math.abs(m.h / 2 / (uy || 1e-9)));
+      lab.dx = ux * off; lab.dy = -uy * off;
+    });
+    return lab;
+  };
+  // a gray word beside a point (the parts of the quadrilateral, the cases)
+  F.word = (ctx, p, text, head, o = {}) => F.name(ctx, p, `\\text{${text}}`, head, Object.assign({ color: o.color || K.muted, size: o.size || (ctx.narrow ? 14 : 16), gap: o.gap ?? 8 }, o));
+  // a white dot at a world point (or a function returning one)
+  F.dot = (p, o = {}) => {
+    const d = new Dot(pt(p), { r: o.r || 4, style: { fill: o.color || K.text, stroke: 'none', width: 0 }, z: o.z || 15 });
+    d.addUpdater((m) => { m.p = pt(p); });
+    return d;
+  };
+  // an invisible marker at a world point, for the checker's drags (data-spot)
+  F.spot = (scene, id, p) => {
+    const m = new Dot(p, { r: 4, style: { fill: K.black, fillOpacity: 0, stroke: 'none', width: 0 }, z: 30, attrs: { 'data-spot': id, 'aria-hidden': 'true' } });
+    scene.add(m);
+    return m;
+  };
+  // the midpoint of two points (functions)
+  F.mid = (p, q) => () => { const a = pt(p), b = pt(q); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
+
+  // ---------------------------------------------------------------- marks
+  // one short stroke across an angle arc (AN.arc) at the middle of its sweep: "these two angles are equal"
+  F.arcTick = (arc, o = {}) => {
+    const m = Line(arc.mid(0.72), arc.mid(1.28), { stroke: o.color || K.text, width: 2, z: 13 });
+    m.addUpdater(() => { m.pts = [arc.mid(0.72), arc.mid(1.28)]; });
+    return m;
+  };
+  // a gray dashed curve from p to q with an open arrowhead at q (a summit angle and the leg opposite it)
+  F.link = (scene, p, q, o = {}) => {
+    const b = CH16.bow(scene, p, q, { bow: o.bow ?? 0.12, color: K.muted, width: 1.5, dash: '6 5', z: 4 });
+    const head = W.chevron(q, () => { const t = b.tangent('q'); return [-t[0], -t[1]]; }, { stroke: K.muted, width: 1.5, z: 4, len: 9 });
+    const mobs = [b.line, head];
+    return { mobs, show: () => Succession([Create(b.line, { runTime: 0.8 }), FadeIn(head, { runTime: 0.2 })]) };
+  };
+
+  // ---------------------------------------------------------------- the timeline and Saccheri's book
+  F.TL = { y: -2.2, x0: -5, x1: 3.6, euclid: -4.4, year: 2.4 };
+  F.BOOK = { at: [2.4, 0.95], w: 2.7, h: 3.3 };
+  F.BOOK_BOX = [-6, -3.1, 4.1, 2.8];
+  F.timeline = (ctx) => {
+    const T = F.TL, n = ctx.narrow, tk = 0.18;
+    const line = Line([T.x0, T.y], [T.x1, T.y], { stroke: K.muted, width: 2, z: 5 });
+    const ticks = [T.euclid, T.year].map((x) => Line([x, T.y - tk], [x, T.y + tk], { stroke: K.muted, width: 2, z: 5 }));
+    const sz = n ? 13 : 15;
+    const left = halo(new Label("\\text{Euclid's Elements}", { at: [T.euclid, T.y], dy: 18 * ctx.uiScale, valign: 'top', size: sz, color: K.text, z: 9 }));
+    const right = halo(new Label('\\text{1733}', { at: [T.year, T.y], dy: 18 * ctx.uiScale, valign: 'top', size: sz, color: K.text, z: 9 }));
+    const span = halo(new Label('\\text{about 2,000 years}', { at: [(T.euclid + T.year) / 2 - 0.6, T.y], dy: -16 * ctx.uiScale, valign: 'bottom', size: n ? 12 : 14, color: K.muted, z: 9 }));
+    const mobs = [line, ...ticks, left, right, span];
+    return {
+      mobs, left, right,
+      show: () => Succession([Create(line, { runTime: 1 }), AnimGroup([...ticks.map((t) => Create(t, { runTime: 0.3 })), Write(left, { runTime: 0.5 }), Write(right, { runTime: 0.5 })]), FadeIn(span, { runTime: 0.5 })]),
+    };
+  };
+  // a plain closed book standing on the 1733 end of the timeline, its English title written on the cover
+  F.book = (ctx) => {
+    const B = F.BOOK, x0 = B.at[0] - B.w / 2, x1 = B.at[0] + B.w / 2, y0 = B.at[1] - B.h / 2, y1 = B.at[1] + B.h / 2;
+    const cover = E.Poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], { closed: true, stroke: K.text, width: 2, z: 6 });
+    const spine = Line([x0 + 0.32, y0], [x0 + 0.32, y1], { stroke: K.muted, width: 1.5, z: 6 });
+    const sz = ctx.narrow ? 12 : 15, cx = B.at[0] + 0.16;
+    const rows = ['Euclid', 'Freed of', 'Every Flaw'].map((s, i) => new Label(`\\textit{${s}}`, { at: [cx, y1 - 0.85 - i * 0.62], size: sz, color: K.text, z: 9 }));
+    const mobs = [cover, spine, ...rows];
+    return {
+      mobs,
+      show: () => Succession([LaggedStart([Create(cover, { runTime: 0.9 }), Create(spine, { runTime: 0.4 })], { lagRatio: 0.5 }), LaggedStart(rows.map((r) => Write(r, { runTime: 0.5 })), { lagRatio: 0.4 })]),
+    };
+  };
+
+  // ---------------------------------------------------------------- two lines and two perpendiculars (the your-turn)
+  // ℓ through A and C; m the line y = −2; AB and CD perpendicular to m. ∠1 and ∠2 at A, ∠3 and ∠4 at C (∠1 and ∠4 inside).
+  F.NE = { A: [-3, 1.5], C: [3, 0.8], B: [-3, -2], D: [3, -2], x0: -4.2, x1: 4.2 };
+  F.NE.AB = F.NE.A[1] - F.NE.B[1];        // 3.5
+  F.NE.CD = F.NE.C[1] - F.NE.D[1];        // 2.8
+  F.NE_BOX = [-4.4, -2.6, 4.4, 2.3];
+  F.nasirAngles = () => {
+    const N = F.NE, u = [N.C[0] - N.A[0], N.C[1] - N.A[1]], L = Math.hypot(u[0], u[1]);
+    const a1 = Math.acos(-(-u[1]) / L) / RAD; // between A→B (straight down) and A→C
+    return { 1: a1, 2: 180 - a1, 3: a1, 4: 180 - a1 };
+  };
+  F.nasir = (ctx) => {
+    const N = F.NE, sc = ctx.scene, n = ctx.narrow;
+    const ellAt = (x) => [x, N.A[1] + (N.C[1] - N.A[1]) * (x - N.A[0]) / (N.C[0] - N.A[0])];
+    const ell = CH6.line(sc, ellAt(N.x0), ellAt(N.x1), { span: [0, Math.hypot(N.x1 - N.x0, ellAt(N.x1)[1] - ellAt(N.x0)[1])], name: '\\ell', nameAt: 0.5, nameSide: 1, nameSize: n ? 17 : 19, z: 5 });
+    const m = CH6.line(sc, [N.x0, N.B[1]], [N.x1, N.B[1]], { span: [0, N.x1 - N.x0], name: 'm', nameAt: 0.5, nameSide: -1, nameSize: n ? 17 : 19, z: 5 });
+    const ab = Line(N.A, N.B, { stroke: K.text, width: 2, z: 6 });
+    const cd = Line(N.C, N.D, { stroke: K.text, width: 2, z: 6 });
+    const dots = ['A', 'B', 'C', 'D'].map((k) => F.dot(N[k], { r: 4 }));
+    const names = { A: F.name(ctx, N.A, 'A', 112), C: F.name(ctx, N.C, 'C', 68), B: F.name(ctx, N.B, 'B', 245), D: F.name(ctx, N.D, 'D', 295) };
+    const rights = [AN.arc(sc, N.B, N.A, N.D, { right: true, rpx: 22, color: K.text, width: 2 }), AN.arc(sc, N.D, N.C, N.B, { right: true, rpx: 22, color: K.text, width: 2 })];
+    const sz = n ? 15 : 17, r = n ? 26 : 30;
+    const arc = (v, p, q, lab) => AN.arc(sc, v, p, q, { rpx: r, color: K.text, width: 2, right: false, label: lab, size: sz, labelGap: 8 });
+    const ang = {
+      1: arc(N.A, N.B, N.C, '1'), 2: arc(N.A, ellAt(N.x0), N.B, '2'),
+      3: arc(N.C, ellAt(N.x1), N.D, '3'), 4: arc(N.C, N.D, N.A, '4'),
+    };
+    for (const k in ang) halo(ang[k].parts.label);
+    const mobs = [...ell.mobs, ...m.mobs, ab, cd, ...dots, ...Object.values(names), ...rights, ...Object.values(ang)];
+    return {
+      mobs, ell, m, ab, cd, ang, rights, names,
+      showLines: () => LaggedStart([ell.show({ runTime: 0.9 }), m.show({ runTime: 0.9 })], { lagRatio: 0.5 }),
+      showPerps: () => Succession([
+        AnimGroup([FadeIn(dots[0], { runTime: 0.3 }), FadeIn(dots[2], { runTime: 0.3 }), Write(names.A, { runTime: 0.4 }), Write(names.C, { runTime: 0.4 })]),
+        LaggedStart([Create(ab, { runTime: 0.8 }), Create(cd, { runTime: 0.8 })], { lagRatio: 0.4 }),
+        AnimGroup([FadeIn(dots[1], { runTime: 0.3 }), FadeIn(dots[3], { runTime: 0.3 }), Write(names.B, { runTime: 0.4 }), Write(names.D, { runTime: 0.4 }), ...rights.map((x) => x.show({ runTime: 0.4 }))]),
+        LaggedStart([1, 2, 3, 4].map((k) => ang[k].show({ runTime: 0.4 })), { lagRatio: 0.4 }),
+      ]),
+    };
+  };
+
+  // ---------------------------------------------------------------- the three cases: right, acute, obtuse
+  F.CASES = { xs: [-3.2, 0, 3.2], y: -0.6, base: 2.4, leg: 1.6, bows: [0, 0.08, -0.08], words: ['right', 'acute', 'obtuse'] };
+  F.CASES_BOX = [-4.7, -1.8, 4.7, 1.7];
+  // on a narrow stage the three cases stack in a column, each word to its right, so each stays big enough to read
+  F.NARROW_CASES = { x: -0.7, ys: [1.6, -0.9, -3.4] };
+  F.casesBox = (ctx) => (ctx.narrow ? [-2.1, -3.8, 2.9, 3.5] : F.CASES_BOX);
+  // where case i sits: the base's left end A, its right end B, and the word's anchor and heading
+  F.caseAt = (ctx, i) => {
+    const C = F.CASES, N = F.NARROW_CASES, h = C.base / 2;
+    if (ctx.narrow) {
+      const x = N.x, y = N.ys[i];
+      return { x, y, A: [x - h, y], B: [x + h, y], word: [x + h, y + C.leg / 2], head: 0 };
+    }
+    const x = C.xs[i], y = C.y;
+    return { x, y, A: [x - h, y], B: [x + h, y], word: [x, y], head: 270 };
+  };
+  F.cases = (ctx) => {
+    const C = F.CASES, at = [0, 1, 2].map((i) => F.caseAt(ctx, i));
+    const quads = at.map((c, i) => CH16.quad(ctx.scene, {
+      A: c.A, B: c.B, hA: C.leg, hB: C.leg, bow: C.bows[i],
+      names: { A: '', B: '', C: '', D: '' }, colors: { angleD: K.lav, angleC: K.peri }, legTicks: 0, z: 5,
+    }));
+    const marks = quads.map((q) => [q.mark('D', { color: K.lav, radius: 18 }), q.mark('C', { color: K.peri, radius: 18 })]);
+    const words = at.map((c, i) => F.word(ctx, c.word, C.words[i], c.head, { gap: 10, color: K.text, size: ctx.narrow ? 15 : 17 }));
+    const mobs = [...quads.flatMap((q) => q.mobs), ...words];
+    return {
+      quads, words, marks, mobs, at,
+      show: () => LaggedStart(quads.map((q, i) => Succession([q.show({ runTime: 0.7 }), AnimGroup([...marks[i].map((m) => m.show()), Write(words[i], { runTime: 0.4 })])])), { lagRatio: 0.35 }),
+    };
+  };
+
+  root.FIG = F;
+})(window);
+
+</script>
+<script>/* src/lesson.js */
+// "The Saccheri Quadrilateral": the opening quote, then the beats, written for someone meeting the topic for the first time:
+// every object is on screen before it is named or asked about, one idea per beat, a reason after each reveal. Every beat carries
+// its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later beats reuse; the first
+// real beat (book) resets it, so replaying the beats up to any step always rebuilds the same picture.
+// Colors by quantity: teal the leg AD (CD in the your-turn), gold the leg BC (AB in the your-turn), lavender the summit angle at D
+// (∠4 in the your-turn), violet (periwinkle) the summit angle at C (∠1 in the your-turn), pink the equal angles ∠1 and ∠2 of the
+// smaller Saccheri quadrilateral ABED. Base, summit, diagonals, MN, points, names and right-angle marks white; the timeline,
+// helpers and words gray. The learner's guess yellow, the truth blue; green and red only mean right and wrong.
+(function (root) {
+  const { Line, Label, Text, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate } = E;
+  const FIG = root.FIG, K = FIG.K;
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const ins = (...is) => is.reduce((a, b) => E.mergeInsets(a, b || {}), {});
+  const T = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: 16, color: K.text, z: 30 }, o));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const centerX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
+  const pad = (ctx) => (ctx.narrow ? 10 : 20);
+  const cam = (ctx, box, extra, runTime = 1) => ctx.frame(box, { insets: extra, pad: pad(ctx), runTime });
+  const camNow = (ctx, box, extra) => ctx.frameNow(box, { insets: extra, pad: pad(ctx) });
+  const hasKid = (m) => m && m.scene;
+  const fadeOf = (mobs, runTime = 0.5) => { const list = [...new Set([mobs].flat(Infinity).filter(hasKid))]; return list.length ? FadeOut(list, { runTime }) : E.Wait(0.01); };
+  const hideAll = (objs, runTime = 0.5) => AnimGroup(objs.filter(Boolean).map((o) => (o.hide ? o.hide({ runTime }) : fadeOf(o.mobs || o, runTime))));
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+    ctx.scene.remove(...ctx.scene.mobs.slice());
+  }
+  const sayNow = (ctx, l, t) => { try { ctx.say(l, t); } catch (e) { /* moved on */ } };
+  const col = (c, s) => `\\textcolor{${c}}{${s}}`;
+  const mA = (v) => `\\measuredangle ${v}`;
+  const deg = (v) => `${Math.round(v)}^{\\circ}`;
+  // the card's name does not wrap: where it would stick out of a narrow card, it leads the text instead
+  const cardOf = (ctx, name, text, o = {}) => {
+    const u = ctx.uiScale, width = ctx.narrow ? 360 : 560;
+    const w = Math.min(width * u, ctx.size.w - ctx.insets.left - ctx.insets.right - 16 * u);
+    if (W.measure(name, { size: 15 * u }).w > w - 36 * u) { text = `${name}. ${text}`; name = ''; }
+    return CH10.card(ctx.scene, { name, text }, Object.assign({ place: 'bottom', width }, o));
+  };
+  // one card at a time: a new card sends the last one away
+  const newCard = (ctx, C, o) => { const was = S.card; S.card = cardOf(ctx, C.name, C.text, o); return { card: S.card, away: was ? was.hide() : E.Wait(0.01) }; };
+  const cardAway = () => { const c = S.card; S.card = null; return c ? c.hide() : E.Wait(0.01); };
+  // a gray counter just above the caption band, and a line of words at the top of the stage
+  const counterAt = (ctx) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 14 * ctx.uiScale];
+  const counterIns = (ctx) => ({ bottom: Math.round(30 * ctx.uiScale) });
+  const topAt = (ctx) => [centerX(ctx), ctx.insets.top + 16 * ctx.uiScale];
+  const topIns = (ctx) => ({ top: Math.round(34 * ctx.uiScale) });
+  const note = (ctx, s) => T(s, topAt(ctx), { size: ctx.narrow ? 14 : 16, color: K.muted });
+  // one press does it all: leaving an explore moves straight on to the next beat
+  async function moveOn(ctx) {
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+  const readout = (ctx, rows, o = {}) => CH10.readout(ctx.scene, rows, Object.assign({ place: 'top', size: ctx.narrow ? 16 : 19 }, o));
+  const eqsOf = (ctx, o = {}) => CH10.eqs(ctx.scene, Object.assign({ size: ctx.narrow ? 19 : 23, gap: ctx.narrow ? 6 : 10, width: 300, place: ctx.narrow ? 'top' : 'right' }, o));
+
+  // ---------------------------------------------------------------- the quadrilateral ABCD
+  const QCOL = { legA: K.teal, legB: K.gold, angleD: K.lav, angleC: K.peri };
+  const box = () => (S.tall ? FIG.BOX_TALL : FIG.BOX);
+  const makeQuad = (ctx, hA, hB) => CH16.quad(ctx.scene, { A: FIG.A, B: FIG.B, hA, hB, colors: QCOL, legTicks: 'auto' });
+  const pA = () => FIG.A, pB = () => FIG.B;
+  // the summit angles are drawn as arcs, never as right-angle squares: nothing says they are right until the Euclidean proof
+  const markD = (o = {}) => S.q.mark('D', Object.assign({ color: K.lav, radius: 34, right: false }, o));
+  const markC = (o = {}) => S.q.mark('C', Object.assign({ color: K.peri, radius: 34, right: false }, o));
+  // the gray words base, leg, leg, summit beside the parts
+  const partWords = (ctx) => {
+    const q = S.q, D = q.p('D'), C = q.p('C'), N = () => CH16.bowAt(D(), C(), 0, 0.5);
+    return [
+      FIG.word(ctx, FIG.mid(pA, pB), 'base', 270, { gap: 10 }),
+      FIG.word(ctx, FIG.mid(pA, D), 'leg', 180, { gap: 10 }),
+      FIG.word(ctx, FIG.mid(pB, C), 'leg', 0, { gap: 10 }),
+      FIG.word(ctx, N, 'summit', 90, { gap: 10 }),
+    ];
+  };
+  const qmark = (arc) => FIG.halo(new Label('\\text{?}', { at: () => arc.mid(1.75), size: 22, color: K.muted, z: 22 }));
+  const QM = () => [qmark(S.mD), qmark(S.mC)];
+  // a point a little inside the angle at a summit corner (the start of a gray link to the opposite leg)
+  const inside = (v, dx, dy) => () => { const p = S.q.p(v)(); return [p[0] + dx, p[1] + dy]; };
+
+  // ================================================================== Saccheri's book (hook)
+  beat('book', {
+    learn: 'In 1733, some 2,000 years after Euclid, an Italian priest, Girolamo Saccheri, published a book: *Euclid Freed of Every Flaw*.',
+    teach: 'Saccheri’s book of 1733.',
+    ask: 'What book appeared in 1733, and who wrote it?',
+    answer: '*Euclid Freed of Every Flaw*, by the Italian priest Girolamo Saccheri, some two thousand years after Euclid’s Elements.',
+  }, async (ctx) => {
+    reset();
+    ctx.say();
+    camNow(ctx, FIG.BOOK_BOX);
+    S.tl = FIG.timeline(ctx);
+    S.book = FIG.book(ctx);
+    await ctx.play(S.tl.show());
+    await ctx.play(S.book.show());
+  });
+
+  const PP = { name: 'Parallel Postulate', text: 'Through a point not on a line, there is exactly one line parallel to the line.' };
+  beat('goal', {
+    learn: 'He meant to prove the Parallel Postulate from the other postulates. That would show Euclid’s geometry to be the only consistent geometry.',
+    teach: 'His goal: prove the Parallel Postulate.',
+    ask: 'What did Saccheri want his book to prove?',
+    answer: 'The Parallel Postulate, from the other postulates: that would show Euclid’s geometry is the only consistent geometry possible.',
+  }, async (ctx) => {
+    ctx.say();
+    const { card } = newCard(ctx, PP);
+    await ctx.play(fadeOf(S.tl.mobs, 0.5));
+    await ctx.play(cam(ctx, FIG.BOOK_BOX, card.inset(), 0.8));
+    await ctx.play(card.show());
+  });
+
+  const METHOD = 'assume something false  →  reason  →  reach a contradiction';
+  beat('method', {
+    learn: 'His method: Indirect Proof. Suppose something he thought false about one quadrilateral, then reason to a contradiction.',
+    teach: 'His method: Indirect Proof.',
+    ask: 'How did Saccheri plan to prove the Parallel Postulate?',
+    answer: 'By Indirect Proof: assume things about one special quadrilateral that he believed false, and reason until they contradict something.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([fadeOf(S.book.mobs, 0.5), cardAway()]));
+    const n = ctx.narrow;
+    S.method = n
+      ? ['assume something false', '↓  reason', '↓  reach a contradiction'].map((s, i) => T(s, [centerX(ctx), ctx.size.h / 2 - 40 * ctx.uiScale + i * 36 * ctx.uiScale], { size: 17, color: K.muted }))
+      : [T(METHOD, [centerX(ctx), ctx.size.h / 2 - 20 * ctx.uiScale], { size: 19, color: K.muted })];
+    await ctx.play(LaggedStart(S.method.map((m) => FadeIn(m, { runTime: 0.6 })), { lagRatio: 0.6 }));
+  });
+
+  // ================================================================== the quadrilateral and its parts
+  beat('biperp', {
+    learn: 'He started from this kind of quadrilateral. Draw AB, raise AD and BC perpendicular to it at A and B, then join D to C.',
+    teach: 'Raise AD and BC ⊥ AB, then join DC.',
+    ask: 'How is Saccheri’s quadrilateral drawn?',
+    answer: 'Draw a segment AB, raise segments AD and BC perpendicular to it at A and at B, and join D to C.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeOf(S.method, 0.4));
+    S.tall = false;
+    S.q = makeQuad(ctx, FIG.LEGS0.hA, FIG.LEGS0.hB);
+    camNow(ctx, box());
+    await ctx.play(S.q.show({ runTime: 1, lag: 0.6 }));
+  });
+
+  const BIPERP = { name: 'Biperpendicular quadrilateral (definition)', text: 'A biperpendicular quadrilateral has two sides that are both perpendicular to a third side.' };
+  beat('biperp-def', {
+    learn: 'Two of its sides, AD and BC, are perpendicular to the same third side, AB. So it is called *biperpendicular*: “bi-” means two.',
+    teach: 'Biperpendicular: two sides ⊥ a third.',
+    ask: 'What makes a quadrilateral biperpendicular?',
+    answer: 'Two of its sides are both perpendicular to a third side: here AD and BC are both perpendicular to AB. “Bi-” means two.',
+  }, async (ctx) => {
+    ctx.say();
+    const { card } = newCard(ctx, BIPERP);
+    await ctx.play(cam(ctx, box(), card.inset(), 0.6));
+    await ctx.play(AnimGroup([E.ShowPassingFlash(S.q.side('DA'), { color: K.teal, runTime: 0.9 }), E.ShowPassingFlash(S.q.side('BC'), { color: K.gold, runTime: 0.9 })]));
+    await ctx.play(AnimGroup([S.q.mark('A').flash(), S.q.mark('B').flash()]));
+    await ctx.play(card.show());
+  });
+
+  beat('parts', {
+    learn: 'Its sides have names. AB is the *base*. AD and BC, the two perpendicular sides, are the *legs*. DC, across from the base, is the *summit*.',
+    teach: 'Base, legs and summit.',
+    ask: 'What are the base, the legs and the summit of the quadrilateral?',
+    answer: 'AB is the base; AD and BC, the sides perpendicular to it, are the legs; DC, the side across from the base, is the summit.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(cardAway());
+    await ctx.play(cam(ctx, box(), null, 0.6));
+    S.words = partWords(ctx);
+    await ctx.play(LaggedStart(S.words.map((w) => Write(w, { runTime: 0.5 })), { lagRatio: 0.6 }));
+  });
+
+  beat('angles', {
+    learn: '$\\angle A$ and $\\angle B$, at the base, are the *base angles*: both right angles. $\\angle C$ and $\\angle D$, at the summit, are the *summit angles*.',
+    teach: 'Base angles and summit angles.',
+    ask: 'Which angles are the base angles, and which are the summit angles?',
+    answer: '∠A and ∠B, the right angles at the base, are the base angles; ∠C and ∠D, at the ends of the summit, are the summit angles.',
+  }, async (ctx) => {
+    ctx.say();
+    S.mD = markD(); S.mC = markC();
+    await ctx.play(AnimGroup([S.q.mark('A').flash(), S.q.mark('B').flash()]));
+    await ctx.play(LaggedStart([S.mD.show(), S.mC.show()], { lagRatio: 0.5 }));
+  });
+
+  beat('opposite', {
+    learn: 'As in a triangle, a summit angle is *opposite* the leg that doesn’t touch its corner: $\\angle C$ is opposite AD, and the angle at D is opposite BC.',
+    teach: 'Each summit angle is opposite one leg.',
+    ask: 'Which leg is each summit angle opposite?',
+    answer: '∠C is opposite AD and ∠D is opposite BC: the leg that doesn’t touch the angle’s corner.',
+  }, async (ctx) => {
+    ctx.say();
+    const sc = ctx.scene;
+    S.linkC = FIG.link(sc, inside('C', -0.55, -0.55), FIG.mid(pA, S.q.p('D')), { bow: 0.12 });
+    await ctx.play(S.mC.flash());
+    await ctx.play(S.linkC.show());
+    S.linkD = FIG.link(sc, inside('D', 0.55, -0.55), FIG.mid(pB, S.q.p('C')), { bow: -0.12 });
+    await ctx.play(S.mD.flash());
+    await ctx.play(S.linkD.show());
+  });
+
+  const SACC = { name: 'Saccheri quadrilateral (definition)', text: 'A biperpendicular quadrilateral with legs of the same length is a Saccheri quadrilateral.' };
+  beat('saccheri-def', {
+    learn: 'Now make the legs equal. A biperpendicular quadrilateral with equal legs is a *Saccheri quadrilateral*, named in his honor.',
+    teach: 'Equal legs: a Saccheri quadrilateral.',
+    ask: 'What is a Saccheri quadrilateral?',
+    answer: 'A biperpendicular quadrilateral with equal legs, named in Saccheri’s honor. Here AD and BC are both 3.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeOf([S.linkC.mobs, S.linkD.mobs], 0.4));
+    await ctx.play(S.q.to({ hA: FIG.LEG, hB: FIG.LEG }, { runTime: 1.2 }));
+    await ctx.play(S.q.legTicks.flash());
+    const { card } = newCard(ctx, SACC);
+    await ctx.play(cam(ctx, box(), card.inset(), 0.6));
+    await ctx.play(card.show());
+  });
+
+  beat('looks', {
+    learn: 'It looks just like a rectangle, doesn’t it? In Euclidean geometry it is one: its summit angles are right angles, and that is easy to prove.',
+    teach: 'It looks like a rectangle.',
+    ask: 'What does a Saccheri quadrilateral look like, and is it one in Euclidean geometry?',
+    answer: 'A rectangle; in Euclidean geometry it is one, with right summit angles. The proof comes near the end of the lesson.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(cardAway());
+    await ctx.play(cam(ctx, box(), null, 0.6));
+    await ctx.play(fadeOf(S.words, 0.4));
+    await ctx.play(S.q.flash());
+  });
+
+  beat('circular', {
+    learn: 'But Saccheri was out to prove the Parallel Postulate, so he could not use it, or anything proved from it: that would be circular.',
+    teach: 'No Parallel Postulate allowed.',
+    ask: 'Why couldn’t Saccheri use the Parallel Postulate in his reasoning?',
+    answer: 'He was trying to prove it. Using it, or anything proved from it, would be circular.',
+  }, async (ctx) => {
+    ctx.say();
+    S.note = note(ctx, 'without the Parallel Postulate');
+    await ctx.play(cam(ctx, box(), topIns(ctx), 0.6));
+    await ctx.play(FadeIn(S.note, { runTime: 0.6 }));
+  });
+
+  const HOOK_OPTS = [{ id: 'right', text: 'They are right angles' }, { id: 'equal', text: 'They are equal' }, { id: 'nothing', text: 'Nothing at all' }];
+  beat('hook-q', {
+    learn: 'So, without the Parallel Postulate, what can be proved about $\\angle C$ and $\\angle D$? Tap a box below. We will come back to it.',
+    teach: 'Tap one of the three boxes below.',
+    ask: 'Without the Parallel Postulate, what can be proved about the summit angles ∠C and ∠D?',
+    answer: 'Held until the end: that they are equal, but not that they are right angles. Proving them right angles needs the Parallel Postulate.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, HOOK_OPTS));
+    S.qm = QM(ctx);
+    await ctx.play(cam(ctx, box(), ins(topIns(ctx), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(AnimGroup(S.qm.map((m) => Write(m, { runTime: 0.4 }))));
+    await ctx.play(w.show());
+    S.hookGuess = await ctx.ask(w, { default: 'equal' });
+    ctx.say('Your guess is saved. Let’s see what can be proved using every postulate except the Parallel Postulate.', 'Guess saved; we return to it at the end.');
+    await ctx.play(AnimGroup([S.mD.flash(), S.mC.flash()]));
+  });
+
+  // ================================================================== the summit angles are equal
+  beat('need99', {
+    learn: 'First: are $\\angle C$ and $\\angle D$ equal? Facts about rectangles and parallelograms were proved with parallels, so they are off limits.',
+    teach: 'Goal: $\\measuredangle C = \\measuredangle D$, with no parallels.',
+    ask: 'Why can’t we just use what we know about rectangles to compare ∠C and ∠D?',
+    answer: 'Those facts were proved with parallel lines, which rest on the Parallel Postulate; here it is not allowed.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), fadeOf(S.qm, 0.3)]));
+    await ctx.play(cam(ctx, box(), topIns(ctx), 0.6));
+    await ctx.play(AnimGroup([S.mD.flash(), S.mC.flash()]));
+    await ctx.play(Indicate(S.note, { scale: 1.15, runTime: 0.9 }));
+  });
+
+  const IDEA_OPTS = [{ id: 'diag', text: 'The diagonals AC and BD' }, { id: 'par', text: 'A parallel to AB through D' }, { id: 'mid', text: 'From AB’s midpoint to DC’s' }];
+  const IDEA_SAY = {
+    diag: 'Yes. Each diagonal cuts the figure into two triangles, and the equal legs and right angles make pairs of them congruent.',
+    par: 'That leans on the Parallel Postulate, which is off limits. The diagonals AC and BD give us triangles without it.',
+    mid: 'That segment helps later, but nothing yet says it is perpendicular to anything. The diagonals AC and BD give triangles now.',
+  };
+  beat('idea99', {
+    learn: 'S.A.S., A.S.A. and S.S.S. never needed parallels. Which segments could we draw to get triangles to compare? Tap a box below.',
+    teach: 'Tap one of the three boxes below.',
+    ask: 'Which segments could we draw to get triangles that can be proved congruent?',
+    answer: 'The diagonals AC and BD: each cuts the quadrilateral into two triangles, and the equal legs and right angles make pairs of them congruent.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, IDEA_OPTS));
+    await ctx.play(cam(ctx, box(), ins(topIns(ctx), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'diag' });
+    ctx.say(IDEA_SAY[g] || IDEA_SAY.diag, 'Draw the diagonals AC and BD.');
+    S.ac = S.q.seg('AC', 'A', 'C', { color: K.text });
+    S.bd = S.q.seg('BD', 'B', 'D', { color: K.text });
+    await ctx.play(LaggedStart([S.ac.show({ runTime: 0.8 }), S.bd.show({ runTime: 0.8 })], { lagRatio: 0.5 }));
+    await ctx.play(w.reveal('diag'));
+  });
+
+  // a gray shade over a triangle of the figure (live points)
+  const triShade = (ps) => {
+    const m = new E.PathMob(ps.map((p) => p()), { closed: true, stroke: 'none', width: 0, z: 3, style: { fill: K.muted, fillOpacity: 0.22 } });
+    m.addUpdater(() => { m.pts = ps.map((p) => p()); });
+    return m;
+  };
+  // a shaded triangle fades in while a white flash runs once around its three sides, so two overlapping triangles read apart
+  const shadeIn = (m, ps) => AnimGroup([FadeIn(m, { runTime: 0.5 }),
+    E.ShowPassingFlash({ pts: [...ps.map((p) => p()), ps[0]()], style: { width: 1.5 }, z: 8 }, { color: K.text, runTime: 1.1, width: 0.35 })]);
+  beat('sas', {
+    learn: 'Take △DAB and △CBA. AD = BC, the right angles at A and B are equal, and they share AB. So they are congruent by S.A.S.',
+    teach: '△DAB ≅ △CBA by S.A.S.',
+    ask: 'Why are △DAB and △CBA congruent?',
+    answer: 'S.A.S.: AD = BC (equal legs), ∠DAB = ∠CBA (both right angles), and AB is a side of both.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), fadeOf(S.note, 0.4)]));
+    await ctx.play(cam(ctx, box(), null, 0.6));
+    const q = S.q;
+    const P1 = [q.p('D'), q.p('A'), q.p('B')], P2 = [q.p('C'), q.p('B'), q.p('A')];
+    S.t1 = triShade(P1);
+    S.t2 = triShade(P2);
+    await ctx.play(shadeIn(S.t1, P1));
+    await ctx.play(shadeIn(S.t2, P2));
+    await ctx.play(q.legTicks.flash());
+    await ctx.play(AnimGroup([q.mark('A').flash(), q.mark('B').flash()]));
+    await ctx.play(E.ShowPassingFlash(q.side('AB'), { color: K.text, runTime: 0.9 }));
+  });
+
+  beat('diag-eq', {
+    learn: 'Corresponding parts of congruent triangles are equal, so the diagonals match: AC = BD.',
+    teach: 'So the diagonals are equal: AC = BD.',
+    ask: 'What follows from △DAB ≅ △CBA?',
+    answer: 'Their corresponding parts are equal; in particular the diagonals: AC = BD.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeOf([S.t1, S.t2], 0.4));
+    S.ac.set({ ticks: 2 }); S.bd.set({ ticks: 2 });
+    S.acT = CH5.ticks(ctx.scene, S.q.p('A'), S.q.p('C'), 2, { at: 0.3, color: K.text });
+    S.bdT = CH5.ticks(ctx.scene, S.q.p('B'), S.q.p('D'), 2, { at: 0.3, color: K.text });
+    await ctx.play(AnimGroup([S.acT.show(), S.bdT.show()]));
+    await ctx.play(AnimGroup([S.ac.flash(), S.bd.flash()]));
+  });
+
+  const SSS_OPTS = [{ id: 'sss', text: 'S.S.S.' }, { id: 'sas', text: 'S.A.S.' }, { id: 'asa', text: 'A.S.A.' }];
+  const SSS_SAY = {
+    sss: 'Yes: AD = BC, AC = BD, and they share DC. By S.S.S. they are congruent, so their angles at D and at C are equal.',
+    sas: 'We know no angle of these two triangles yet. But all three pairs of sides match: AD = BC, AC = BD, and DC. That is S.S.S.',
+    asa: 'We know no angle of these two triangles yet. But all three pairs of sides match: AD = BC, AC = BD, and DC. That is S.S.S.',
+  };
+  beat('sss-q', {
+    learn: 'Now compare △ADC and △BCD, the two triangles on the summit. Which test shows they are congruent? Tap one of the boxes below.',
+    teach: 'Tap S.S.S., S.A.S. or A.S.A. below.',
+    ask: 'Which test shows △ADC ≅ △BCD?',
+    answer: 'S.S.S.: AD = BC, AC = BD, and DC is a side of both. So ∠ADC = ∠BCD: the summit angles are equal.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.q, w = (S.opts = options(ctx, SSS_OPTS));
+    const P3 = [q.p('A'), q.p('D'), q.p('C')], P4 = [q.p('B'), q.p('C'), q.p('D')];
+    S.t3 = triShade(P3);
+    S.t4 = triShade(P4);
+    await ctx.play(cam(ctx, box(), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(shadeIn(S.t3, P3));
+    await ctx.play(shadeIn(S.t4, P4));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'sss' });
+    ctx.say(SSS_SAY[g] || SSS_SAY.sss, '△ADC ≅ △BCD by S.S.S.');
+    await ctx.play(q.legTicks.flash());
+    await ctx.play(AnimGroup([S.ac.flash(), S.bd.flash()]));
+    await ctx.play(q.summit.flash());
+    S.tD = FIG.arcTick(S.mD); S.tC = FIG.arcTick(S.mC);
+    await ctx.play(AnimGroup([Create(S.tD, { runTime: 0.4 }), Create(S.tC, { runTime: 0.4 })]));
+    await ctx.play(w.reveal('sss'));
+  });
+
+  const THM99 = { name: 'Saccheri Summit Angles Theorem', text: 'In a Saccheri quadrilateral, the two summit angles are equal.' };
+  beat('thm99', {
+    learn: 'This is the *Saccheri Summit Angles Theorem*. We used only S.A.S. and S.S.S., so it holds without the Parallel Postulate.',
+    teach: 'The Saccheri Summit Angles Theorem.',
+    ask: 'What does the Saccheri Summit Angles Theorem say, and why does it hold without the Parallel Postulate?',
+    answer: 'In every Saccheri quadrilateral the two summit angles match. Its proof used only S.A.S. and S.S.S., never parallel lines.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), fadeOf([S.t3, S.t4], 0.4), S.ac.hide(), S.bd.hide(), fadeOf([S.acT.mobs, S.bdT.mobs], 0.4)]));
+    const { card } = newCard(ctx, THM99);
+    await ctx.play(cam(ctx, box(), card.inset(), 0.6));
+    await ctx.play(card.show());
+    // any legs, as long as they are equal: the same proof goes through
+    await ctx.play(S.q.to({ hA: 2, hB: 2 }, { runTime: 1 }));
+    await ctx.play(S.q.to({ hA: 3.6, hB: 3.6 }, { runTime: 1.2 }));
+    await ctx.play(S.q.to({ hA: FIG.LEG, hB: FIG.LEG }, { runTime: 0.8 }));
+  });
+
+  // ================================================================== the midline
+  beat('mid-need', {
+    learn: 'Next, mark the midpoint M of the base and the midpoint N of the summit, and join them. The claim: MN is perpendicular to both.',
+    teach: 'Claim: MN ⊥ the base and the summit.',
+    ask: 'What is claimed about MN, the segment from the base’s midpoint to the summit’s?',
+    answer: 'That it is perpendicular to both the base AB and the summit DC.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([cardAway(), fadeOf([S.tD, S.tC], 0.3)]));
+    await ctx.play(cam(ctx, box(), null, 0.6));
+    const q = S.q, { M, N } = q.mid();
+    S.M = q.point('M', M, { name: 'M', labelDir: 270 });
+    S.N = q.point('N', N, { name: 'N', labelDir: 90 });
+    S.hAB = [CH5.ticks(ctx.scene, pA, M, 2, { color: K.text }), CH5.ticks(ctx.scene, M, pB, 2, { color: K.text })];
+    S.hDC = [CH5.ticks(ctx.scene, q.p('D'), N, 3, { color: K.text }), CH5.ticks(ctx.scene, N, q.p('C'), 3, { color: K.text })];
+    await ctx.play(AnimGroup([S.M.show(), S.N.show()]));
+    await ctx.play(AnimGroup([...S.hAB, ...S.hDC].map((t) => t.show())));
+    S.mn = CH5.seg(ctx.scene, M, N, { color: K.text, z: 6 });
+    await ctx.play(S.mn.show({ runTime: 0.8 }));
+  });
+
+  const EQUI = { name: 'Equidistant Points Theorem', text: 'In a plane, two points each equidistant from the endpoints of a segment determine the perpendicular bisector of the segment.' };
+  beat('mid-idea', {
+    learn: 'N is DC’s midpoint; we want MN to be its perpendicular bisector. Which two points does the Equidistant Points Theorem need?',
+    teach: 'Which points are as far from D as from C?',
+    ask: 'Which two points must each be the same distance from D and from C, so that MN is the perpendicular bisector of DC?',
+    answer: 'M and N themselves. N is the midpoint of DC; the next step shows MD = MC.',
+  }, async (ctx) => {
+    ctx.say();
+    const { card } = newCard(ctx, EQUI);
+    await ctx.play(cam(ctx, box(), card.inset(), 0.6));
+    await ctx.play(card.show());
+    await ctx.wait(0.6);
+    await ctx.play(AnimGroup([S.M.flash(), S.N.flash()]));
+  });
+
+  beat('mid-md', {
+    learn: 'N, the midpoint, is as far from D as from C. For M, draw MD and MC: △DAM ≅ △CBM by S.A.S., so MD = MC.',
+    teach: '△DAM ≅ △CBM, so MD = MC.',
+    ask: 'Why is M as far from D as from C?',
+    answer: '△DAM ≅ △CBM by S.A.S.: AD = BC, the right angles at A and B, and AM = BM. So MD = MC.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.q, { M } = q.mid();
+    await ctx.play(cardAway());
+    await ctx.play(cam(ctx, box(), null, 0.6));
+    await ctx.play(AnimGroup(S.hDC.map((t) => E.Indicate(t.mobs, { scale: 1.3, runTime: 0.8 }))));
+    S.md = q.seg('MD', M, 'D', { color: K.muted });
+    S.mc = q.seg('MC', M, 'C', { color: K.muted });
+    await ctx.play(LaggedStart([S.md.show({ runTime: 0.6 }), S.mc.show({ runTime: 0.6 })], { lagRatio: 0.5 }));
+    S.t5 = triShade([q.p('D'), pA, M]);
+    S.t6 = triShade([q.p('C'), pB, M]);
+    await ctx.play(FadeIn(S.t5, { runTime: 0.5 }));
+    await ctx.play(FadeIn(S.t6, { runTime: 0.5 }));
+    await ctx.play(AnimGroup([q.legTicks.flash(), ...S.hAB.map((t) => E.Indicate(t.mobs, { scale: 1.3, runTime: 0.8 }))]));
+  });
+
+  beat('mid-dc', {
+    learn: 'So M and N are each as far from D as from C. By the Equidistant Points Theorem they fix DC’s perpendicular bisector: MN ⊥ DC.',
+    teach: 'So MN ⊥ DC.',
+    ask: 'Why is MN perpendicular to DC?',
+    answer: 'M and N are each equidistant from D and C, so by the Equidistant Points Theorem MN is the perpendicular bisector of DC.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.q, { M, N } = q.mid();
+    await ctx.play(fadeOf([S.t5, S.t6], 0.4));
+    S.rN = AN.arc(ctx.scene, N, () => q.p('C')(), M, { right: true, rpx: 20, color: K.text, width: 2, z: 8 });
+    await ctx.play(S.mn.flash());
+    await ctx.play(S.rN.show({ runTime: 0.5 }));
+  });
+
+  beat('mid-ab', {
+    learn: 'For AB, M is already its midpoint; we need N as far from A as from B. Draw NA and NB: △DNA ≅ △CNB by S.A.S.',
+    teach: '△DNA ≅ △CNB, so NA = NB.',
+    ask: 'Why are NA and NB drawn, and why is △DNA ≅ △CNB?',
+    answer: 'To use the Equidistant Points Theorem on AB we need a second point, besides its midpoint M, as far from A as from B. △DNA ≅ △CNB by S.A.S.: DN = CN, ∡D = ∡C (Saccheri Summit Angles Theorem), AD = BC.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.q, { N } = q.mid();
+    await ctx.play(AnimGroup([S.md.hide(), S.mc.hide()]));
+    await ctx.play(AnimGroup([S.M.flash(), ...S.hAB.map((t) => E.Indicate(t.mobs, { scale: 1.3, runTime: 0.8 }))]));
+    S.na = q.seg('NA', N, 'A', { color: K.muted });
+    S.nb = q.seg('NB', N, 'B', { color: K.muted });
+    await ctx.play(LaggedStart([S.na.show({ runTime: 0.6 }), S.nb.show({ runTime: 0.6 })], { lagRatio: 0.5 }));
+    const P1 = [q.p('D'), N, pA], P2 = [q.p('C'), N, pB];
+    S.t8 = triShade(P1); S.t9 = triShade(P2);
+    await ctx.play(shadeIn(S.t8, P1));
+    await ctx.play(shadeIn(S.t9, P2));
+    // the three pairs, in S.A.S. order: DN = CN, ∡D = ∡C, AD = BC
+    await ctx.play(AnimGroup(S.hDC.map((t) => E.Indicate(t.mobs, { scale: 1.3, runTime: 0.8 }))));
+    S.tD = FIG.arcTick(S.mD); S.tC = FIG.arcTick(S.mC);
+    await ctx.play(AnimGroup([S.mD.flash(), S.mC.flash(), Create(S.tD, { runTime: 0.4 }), Create(S.tC, { runTime: 0.4 })]));
+    await ctx.play(S.q.legTicks.flash());
+  });
+
+  const THM100 = { name: 'Saccheri Midline Theorem', text: 'In a Saccheri quadrilateral, the segment from the midpoint of the base to the midpoint of the summit is perpendicular to the base and to the summit.' };
+  beat('thm100', {
+    learn: 'So NA = NB, and M and N are each as far from A as from B: MN ⊥ AB too. This is the *Saccheri Midline Theorem*.',
+    teach: 'The Saccheri Midline Theorem.',
+    ask: 'Why is MN perpendicular to AB as well, and what is the theorem called?',
+    answer: 'NA = NB (from △DNA ≅ △CNB) and MA = MB, so M and N are each equidistant from A and B; by the Equidistant Points Theorem MN is the perpendicular bisector of AB. This is the Saccheri Midline Theorem.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.q, { M, N } = q.mid();
+    await ctx.play(fadeOf([S.t8, S.t9], 0.4));
+    await ctx.play(AnimGroup([S.na.flash(), S.nb.flash()]));
+    await ctx.play(AnimGroup([S.M.flash(), S.N.flash()]));
+    await ctx.play(AnimGroup([S.na.hide(), S.nb.hide()]));
+    S.rM = AN.arc(ctx.scene, M, pB, N, { right: true, rpx: 20, color: K.text, width: 2, z: 8 });
+    await ctx.play(S.mn.flash());
+    await ctx.play(S.rM.show({ runTime: 0.5 }));
+    const { card } = newCard(ctx, THM100);
+    await ctx.play(cam(ctx, box(), card.inset(), 0.6));
+    await ctx.play(card.show());
+    // any legs, as long as they are equal: M, N, MN and both right angles ride along
+    await ctx.play(S.q.to({ hA: 2, hB: 2 }, { runTime: 1 }));
+    await ctx.play(S.q.to({ hA: 3.6, hB: 3.6 }, { runTime: 1.2 }));
+    await ctx.play(S.q.to({ hA: FIG.LEG, hB: FIG.LEG }, { runTime: 0.8 }));
+  });
+
+  // ================================================================== unequal legs
+  beat('unequal', {
+    learn: 'Now let the legs be unequal, BC longer than AD. The figure is still biperpendicular, but no longer a Saccheri quadrilateral.',
+    teach: 'Unequal legs: BC longer than AD.',
+    ask: 'What changes when BC is made longer than AD?',
+    answer: 'The quadrilateral is still biperpendicular (both legs perpendicular to AB) but its legs are unequal, so it is not a Saccheri quadrilateral.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([cardAway(), S.rM.hide(), S.rN.hide(), S.mn.hide(), S.M.hide(), S.N.hide(),
+      fadeOf([...[...S.hAB, ...S.hDC].map((t) => t.mobs), S.tD, S.tC], 0.4)]));
+    S.tall = true;
+    await ctx.play(cam(ctx, box(), null, 0.8));
+    S.c = FIG.LONG;
+    await ctx.play(S.q.to({ hB: FIG.LONG }, { runTime: 1.2 }));
+    await ctx.play(E.ShowPassingFlash(S.q.side('BC'), { color: K.gold, runTime: 0.9 }));
+  });
+
+  const UNQ_OPTS = [{ id: 'd', text: '∠D' }, { id: 'c', text: '∠C' }, { id: 'eq', text: 'They are still equal' }];
+  const UNQ_SAY = {
+    d: 'Yes. $\\angle D$, opposite the longer leg BC, measures about 104°, and $\\angle C$ about 76°: as in a triangle.',
+    c: '$\\angle C$ touches the longer leg; it isn’t opposite it. Measured, $\\angle D$ ≈ 104° and $\\angle C$ ≈ 76°: the larger angle is opposite BC.',
+    eq: 'Equal summit angles came from equal legs. With BC longer, $\\angle D$ ≈ 104° and $\\angle C$ ≈ 76°: the angle opposite BC is larger.',
+  };
+  beat('unequal-q', {
+    learn: 'Which summit angle is larger now? Recall a triangle: the longer side faces the larger angle. Tap one of the boxes below.',
+    teach: 'Tap ∠D, ∠C or They are still equal below.',
+    ask: 'With BC longer than AD, which summit angle is larger?',
+    answer: '∠D, opposite the longer leg BC: about 104°, against about 76° for ∠C (measured in this flat drawing).',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, UNQ_OPTS));
+    S.qm = QM(ctx);
+    await ctx.play(cam(ctx, box(), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(AnimGroup(S.qm.map((m) => Write(m, { runTime: 0.4 }))));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'd' });
+    ctx.say(UNQ_SAY[g] || UNQ_SAY.d, '∠D, opposite the longer leg BC.');
+    await ctx.play(fadeOf(S.qm, 0.3));
+    markD({ label: deg, size: ctx.narrow ? 15 : 17 }); markC({ label: deg, size: ctx.narrow ? 15 : 17 });
+    FIG.halo(S.mD.parts.label); FIG.halo(S.mC.parts.label);
+    await ctx.play(AnimGroup([Write(S.mD.parts.label, { runTime: 0.5 }), Write(S.mC.parts.label, { runTime: 0.5 })]));
+    // it starts below the 104° label (further in on a phone, where the label covers more of the figure)
+    S.linkD = FIG.link(ctx.scene, ctx.narrow ? inside('D', 1.2, -1.8) : inside('D', 1.0, -0.95), FIG.mid(pB, S.q.p('C')), { bow: -0.12 });
+    await ctx.play(S.linkD.show());
+    await ctx.play(w.reveal('d'));
+  });
+
+  const TRIES = (k) => `BC longer than AD, then shorter: ${Math.min(k, 2)} of 2`;
+  const BC = () => S.c;
+  beat('explore101', {
+    learn: 'Drag the white dot at C up and down. Make BC longer than AD, then shorter, and watch which summit angle is larger.',
+    teach: 'Drag the white dot C up and down.',
+    ask: 'As C moves, which summit angle is larger?',
+    answer: 'Whichever leg is longer, the larger summit angle is opposite it: ∠D when BC is longer, ∠C when AD is longer.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.q, n = ctx.narrow;
+    await ctx.play(AnimGroup([S.opts.hide(), fadeOf(S.linkD.mobs, 0.3)]));
+    q.set({ hB: BC });
+    const ro = (S.ro = readout(ctx, [
+      { id: 'ad', tex: col(K.teal, 'AD'), value: FIG.LEG, dp: 1, color: K.teal },
+      { id: 'bc', tex: col(K.gold, 'BC'), value: BC, dp: 1, color: K.gold },
+      { id: 'd', tex: col(K.lav, mA('D')), value: () => q.angle('D'), unit: '°', dp: 0, color: K.lav },
+      { id: 'c', tex: col(K.peri, mA('C')), value: () => q.angle('C'), unit: '°', dp: 0, color: K.peri },
+    ], { place: 'top' }));
+    S.counter = T(TRIES(0), counterAt(ctx), { size: n ? 14 : 16, color: K.muted });
+    await ctx.play(AnimGroup([cam(ctx, box(), ins(ro.inset(), counterIns(ctx)), 0.6), ro.show(), FadeIn(S.counter, { runTime: 0.4 })]));
+    const tr = CH10.onSegment(FIG.TRACK[0], FIG.TRACK[1]);
+    S.spots = [FIG.spot(ctx.scene, 'long', FIG.SPOTS.long), FIG.spot(ctx.scene, 'short', FIG.SPOTS.short)];
+    const h = (S.hC = CH10.handle(ctx.scene, [FIG.B[0], FIG.B[1] + S.c], { id: 'C', project: tr, value: (p) => p[1] - FIG.B[1],
+      valueText: (p) => `BC is ${(p[1] - FIG.B[1]).toFixed(1)}` }));
+    const seen = new Set();
+    const count = () => S.counter.setContent(TRIES(seen.size));
+    h.on('change', (v) => { S.c = v.value; ctx.scene.requestRender(); });
+    h.on('release', () => {
+      const last = h.releases[h.releases.length - 1];
+      if (last && last.moved) { if (S.c > FIG.LEG + 0.2) seen.add('long'); if (S.c < FIG.LEG - 0.2) seen.add('short'); }
+      ctx.store.c = S.c; ctx.store.seen = [...seen];
+      count();
+      if (seen.size >= 2) sayNow(ctx, 'Whichever leg is longer, the larger summit angle is the one opposite it.', 'The larger summit angle faces the longer leg.');
+      ctx.poke();
+    });
+    if (ctx.rebuilding) {
+      for (const s of ctx.store.seen || ['long', 'short']) seen.add(s);
+      S.c = ctx.store.c ?? 2;
+      h.setDraft([FIG.B[0], FIG.B[1] + S.c]);
+      count();
+      h.lock();
+      return;
+    }
+    await ctx.play(h.show());
+    await ctx.explore({ done: () => seen.size >= 2 });
+    h.lock();
+    await moveOn(ctx);
+  });
+
+  const THM101 = { name: 'Unequal Legs Theorem', text: 'If a biperpendicular quadrilateral has unequal legs, its summit angles are unequal too, with the larger angle opposite the longer leg.' };
+  beat('thm101', {
+    learn: 'This is the *Unequal Legs Theorem*: the larger summit angle is opposite the longer leg. It, too, can be proved without parallels.',
+    teach: 'The Unequal Legs Theorem.',
+    ask: 'What does the Unequal Legs Theorem say?',
+    answer: 'If a biperpendicular quadrilateral has unequal legs, its summit angles are unequal, the larger one opposite the longer leg; it can be proved without the Parallel Postulate.',
+  }, async (ctx) => {
+    ctx.say();
+    S.hC.lock();
+    await ctx.play(AnimGroup([S.ro.hide(), fadeOf([S.counter, ...S.hC.mobs], 0.4)]));
+    ctx.scene.remove(...S.spots);
+    const was = S.c;
+    S.q.set({ hB: was });
+    await ctx.play(S.q.to({ hB: FIG.LONG }, { runTime: 0.8 }));
+    S.c = FIG.LONG;
+    const { card } = newCard(ctx, THM101);
+    await ctx.play(cam(ctx, box(), card.inset(), 0.6));
+    await ctx.play(card.show());
+  });
+
+  // ================================================================== why the Unequal Legs Theorem holds
+  beat('why101-need', {
+    learn: 'Why? We want $\\measuredangle ADC$, the whole angle at D, $> \\measuredangle C$. They sit at opposite ends of the summit; no theorem we know compares them.',
+    teach: 'Goal: $\\measuredangle ADC > \\measuredangle C$.',
+    ask: 'Why is it hard to compare ∠ADC and ∠C directly?',
+    answer: 'They sit at opposite ends of the summit, in no triangle together, so no theorem we have compares them.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(cardAway());
+    S.note3 = note(ctx, '∡ADC > ∡C ?');
+    await ctx.play(cam(ctx, box(), topIns(ctx), 0.6));
+    await ctx.play(FadeIn(S.note3, { runTime: 0.5 }));
+    await ctx.play(S.mD.flash());
+    await ctx.play(S.mC.flash());
+  });
+
+  const E_OPTS = [{ id: 'e', text: 'E on BC with BE = AD' }, { id: 'diag', text: 'The diagonal AC' }, { id: 'ext', text: 'AD extended past D' }];
+  const E_SAY = {
+    e: 'Yes. With BE = AD, ABED is a Saccheri quadrilateral, so its summit angles $\\angle 1$ and $\\angle 2$ are equal: a link from D toward C.',
+    diag: 'AC gives triangles, but no pair with equal parts to compare. Mark E on BC with BE = AD instead: ABED is a Saccheri quadrilateral.',
+    ext: 'Extending AD adds nothing we can compare. Mark E on BC with BE = AD instead: ABED is a Saccheri quadrilateral.',
+  };
+  const pE = () => [FIG.B[0], FIG.B[1] + FIG.LEG];
+  beat('why101-idea', {
+    learn: 'A Saccheri quadrilateral has equal summit angles. What could we draw to get one inside this figure? Tap one of the boxes below.',
+    teach: 'Tap one of the three boxes below.',
+    ask: 'What could we draw to get a Saccheri quadrilateral inside ABCD?',
+    answer: 'A point E on BC with BE = AD, joined to D: ABED has equal legs, so it is a Saccheri quadrilateral and its summit angles ∠1 and ∠2 are equal.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, E_OPTS));
+    await ctx.play(cam(ctx, box(), ins(topIns(ctx), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'e' });
+    ctx.tint([['\\angle 1', K.pink], ['\\measuredangle 1', K.pink], ['\\angle 2', K.pink], ['\\measuredangle 2', K.pink]]);
+    ctx.say(E_SAY[g] || E_SAY.e, 'Mark E on BC with BE = AD.');
+    const q = S.q, sc = ctx.scene, sz = ctx.narrow ? 15 : 17;
+    S.E = q.point('E', pE, { name: 'E', labelDir: 0 });
+    await ctx.play(S.E.show());
+    S.tkAD = q.ticks('DA', 1);
+    S.tkBE = CH5.ticks(sc, pB, pE, 1, { color: K.text });
+    await ctx.play(AnimGroup([S.tkAD.show(), S.tkBE.show()]));
+    S.de = q.seg('DE', 'D', pE, { color: K.text });
+    await ctx.play(S.de.show({ runTime: 0.6 }));
+    S.a1 = AN.arc(sc, q.p('D'), pA, pE, { rpx: 22, color: K.pink, right: false, label: '1', size: sz, labelGap: 6, z: 13 });
+    S.a2 = AN.arc(sc, pE, pB, q.p('D'), { rpx: 22, color: K.pink, right: false, label: '2', size: sz, labelGap: 6, z: 13 });
+    for (const a of [S.a1, S.a2]) FIG.halo(a.parts.label);
+    markD({ radius: 44, label: '' }); markC({ label: '' });
+    await ctx.play(LaggedStart([S.a1.show({ runTime: 0.5 }), S.a2.show({ runTime: 0.5 })], { lagRatio: 0.5 }));
+    S.t1k = FIG.arcTick(S.a1, { color: K.pink }); S.t2k = FIG.arcTick(S.a2, { color: K.pink });
+    await ctx.play(AnimGroup([Create(S.t1k, { runTime: 0.3 }), Create(S.t2k, { runTime: 0.3 })]));
+    await ctx.play(w.reveal('e'));
+  });
+
+  const L1 = `${col(K.lav, mA('ADC'))} > ${col(K.pink, mA('1'))}`;
+  const L2 = `${col(K.lav, mA('ADC'))} > ${col(K.pink, mA('2'))}`;
+  beat('why101-step1', {
+    learn: '∠3 is the rest of the angle at D, so $\\measuredangle ADC = \\measuredangle 1 + \\measuredangle 3$. The whole is greater than its part: $\\measuredangle ADC > \\measuredangle 1$, which equals $\\measuredangle 2$.',
+    teach: '$\\measuredangle ADC > \\measuredangle 1 = \\measuredangle 2$.',
+    ask: 'Why is ∡ADC > ∡2?',
+    answer: '∡ADC = ∡1 + ∡3, and the whole is greater than its part, so ∡ADC > ∡1; and ∡1 = ∡2 (summit angles of the Saccheri quadrilateral ABED).',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.q, sz = ctx.narrow ? 15 : 17;
+    await ctx.play(AnimGroup([S.opts.hide(), fadeOf(S.note3, 0.3)]));
+    S.a3 = AN.arc(ctx.scene, q.p('D'), pE, q.p('C'), { rpx: 70, color: K.text, right: false, label: '3', size: sz, labelGap: 6, z: 13 });
+    FIG.halo(S.a3.parts.label);
+    await ctx.play(S.a3.show({ runTime: 0.5 }));
+    const eq = (S.eqs = eqsOf(ctx));
+    await ctx.play(cam(ctx, box(), eq.inset(), 0.6));
+    await ctx.play(eq.add(L1, { id: 's1' }).anim);
+    await ctx.play(AnimGroup([S.a1.flash(), S.a2.flash()]));
+    await ctx.play(eq.replace('s1', L2, { extra: [S.a2.parts.label], runTime: 1.2 }));
+  });
+
+  beat('why101-step2', {
+    learn: '∠2 is an exterior angle of △DEC, so $\\measuredangle 2 > \\measuredangle C$ (Exterior Angle Theorem). Chain the two: $\\measuredangle ADC > \\measuredangle C$.',
+    teach: '$\\measuredangle ADC > \\measuredangle 2 > \\measuredangle C$.',
+    ask: 'Why is ∡2 > ∡C, and how does that finish the proof?',
+    answer: '∠2 is an exterior angle of △DEC and ∠C a remote interior angle, so ∡2 > ∡C by the Exterior Angle Theorem; with ∡ADC > ∡2, ∡ADC > ∡C.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.q, eq = S.eqs;
+    S.t7 = triShade([q.p('D'), pE, q.p('C')]);
+    await ctx.play(FadeIn(S.t7, { runTime: 0.5 }));
+    await ctx.play(S.a2.flash());
+    await ctx.play(S.mC.flash());
+    await ctx.play(eq.add(`${col(K.pink, mA('2'))} > ${col(K.peri, mA('C'))}`, { id: 's2' }).anim);
+    await ctx.wait(0.4);
+    await ctx.play(eq.merge(['s1', 's2'], `${col(K.lav, mA('ADC'))} > ${col(K.peri, mA('C'))}`, { runTime: 1.2 }));
+  });
+
+  const THM102 = { name: 'Unequal Summit Angles Theorem', text: 'If a biperpendicular quadrilateral has unequal summit angles, its legs are unequal too, with the longer leg opposite the larger angle.' };
+  beat('thm102', {
+    learn: 'Its converse is the *Unequal Summit Angles Theorem*: if the summit angles are unequal, the leg opposite the larger angle is the longer one.',
+    teach: 'The Unequal Summit Angles Theorem.',
+    ask: 'What does the Unequal Summit Angles Theorem say?',
+    answer: 'If a biperpendicular quadrilateral has unequal summit angles, its legs differ, and the longer one sits opposite the larger angle: the converse of the Unequal Legs Theorem.',
+  }, async (ctx) => {
+    ctx.say();
+    ctx.tint([['\\angle 1', null], ['\\measuredangle 1', null], ['\\angle 2', null], ['\\measuredangle 2', null]]);
+    await ctx.play(AnimGroup([S.eqs.clear(), fadeOf(S.t7, 0.3), S.a1.hide(), S.a2.hide(), S.a3.hide(), fadeOf([S.t1k, S.t2k, S.tkAD.mobs, S.tkBE.mobs], 0.3), S.de.hide(), S.E.hide()]));
+    markD({ radius: 34 });
+    const { card } = newCard(ctx, THM102);
+    await ctx.play(cam(ctx, box(), card.inset(), 0.6));
+    await ctx.play(card.show());
+  });
+
+  const C3 = {
+    given: `\\text{given: } ${col(K.lav, mA('D'))} > ${col(K.peri, mA('C'))}`,
+    eq: `${col(K.gold, 'BC')} = ${col(K.teal, 'AD')} \\;\\to\\; ${col(K.lav, mA('D'))} = ${col(K.peri, mA('C'))}`,
+    lt: `${col(K.gold, 'BC')} < ${col(K.teal, 'AD')} \\;\\to\\; ${col(K.lav, mA('D'))} < ${col(K.peri, mA('C'))}`,
+    gt: `${col(K.gold, 'BC')} > ${col(K.teal, 'AD')}`,
+  };
+  // a gray stroke across one part of a line of the equations (the case on the left of the arrow), from lower left to upper right
+  const strikePart = (ctx, rectFn) => {
+    const m = new E.PathMob([[0, 0], [1, 0]], { space: 'hud', stroke: K.muted, width: 2.5, z: 41 });
+    m.addUpdater(() => { const r = rectFn(), p = 4 * ctx.uiScale; m.pts = [[r.x - p, r.y + r.h * 0.72], [r.x + r.w + p, r.y + r.h * 0.28]]; });
+    return m;
+  };
+  beat('why102', {
+    learn: 'BC is shorter than, equal to or longer than AD. Equal gives $\\measuredangle D = \\measuredangle C$; shorter gives $\\measuredangle D < \\measuredangle C$. Both contradict $\\measuredangle D > \\measuredangle C$.',
+    teach: 'Equal or shorter contradict; so BC is longer.',
+    ask: 'How does Indirect Proof show the Unequal Summit Angles Theorem?',
+    answer: 'Suppose ∡D > ∡C. BC is shorter than, equal to or longer than AD. If BC = AD, the summit angles would be equal (Saccheri Summit Angles Theorem); if BC < AD, ∡D < ∡C (Unequal Legs Theorem). Both contradict ∡D > ∡C, so BC > AD.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(cardAway());
+    const eq = (S.eqs = eqsOf(ctx, { width: 340, maxNarrow: 6 }));
+    await ctx.play(cam(ctx, box(), eq.inset(), 0.6));
+    await ctx.play(eq.add(C3.given, { id: 'g', color: K.muted }).anim);
+    await ctx.play(AnimGroup([S.mD.flash(), S.mC.flash()]));
+    S.strikes = [];
+    for (const [id, tex, left, why] of [['c1', C3.eq, 'BC=AD', 'Saccheri Summit Angles Theorem'], ['c2', C3.lt, 'BC<AD', 'Unequal Legs Theorem']]) {
+      await ctx.play(eq.add(tex, { id }).anim);
+      await ctx.play(eq.note(`\\text{${why}}`, { near: id }).anim);
+      await ctx.play(E.Indicate(eq.line('g'), { scale: 1.1, runTime: 0.8 }));
+      const k = strikePart(ctx, eq.glyph(id, left));
+      S.strikes.push(k);
+      await ctx.play(Create(k, { runTime: 0.5 }));
+    }
+    await ctx.play(eq.add(C3.gt, { id: 'c3' }).anim);
+    ctx.say('So BC is longer than AD: by Indirect Proof, since the other two cases led to contradictions.', 'So BC is longer than AD.');
+  });
+
+  // ================================================================== in Euclidean geometry
+  const PERP = { name: 'Two Perpendiculars Test', text: 'In a plane, two lines perpendicular to a third line are parallel to each other.' };
+  const PEQ = { name: 'Parallel-and-Equal Test', text: 'A quadrilateral is a parallelogram if two opposite sides are both parallel and equal.' };
+  beat('euclid', {
+    learn: 'Now let the Parallel Postulate back in. First, AD and BC are both ⊥ AB, so AD ∥ BC (Two Perpendiculars Test; that needs no parallels).',
+    teach: 'AD ∥ BC: Two Perpendiculars Test.',
+    ask: 'Why are the legs of a Saccheri quadrilateral parallel, and does that step need the Parallel Postulate?',
+    answer: 'Both legs are perpendicular to the base, and two lines perpendicular to a third line are parallel (Two Perpendiculars Test). That test was proved without the Parallel Postulate.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.eqs.clear(), fadeOf(S.strikes, 0.5)]));
+    S.c = FIG.LEG;
+    await ctx.play(S.q.to({ hB: FIG.LEG }, { runTime: 1 }));
+    S.tall = false;
+    await ctx.play(AnimGroup([S.q.mark('A').flash(), S.q.mark('B').flash()]));
+    const { card } = newCard(ctx, PERP);
+    await ctx.play(cam(ctx, box(), card.inset(), 0.6));
+    await ctx.play(card.show());
+    S.par = [CH6.parallelMarks(ctx.scene, pA, S.q.p('D'), 1, { color: K.text, at: 0.3 }), CH6.parallelMarks(ctx.scene, pB, S.q.p('C'), 1, { color: K.text, at: 0.3 })];
+    await ctx.play(AnimGroup(S.par.map((m) => m.show())));
+  });
+
+  beat('euclid-para', {
+    learn: 'AD and BC are parallel and equal, so ABCD is a parallelogram (Parallel-and-Equal Test). That test rests on the Parallel Postulate.',
+    teach: 'So ABCD is a parallelogram.',
+    ask: 'Why is a Saccheri quadrilateral a parallelogram in Euclidean geometry?',
+    answer: 'Its legs are parallel and equal, so by the Parallel-and-Equal Test it is a parallelogram. That test’s proof uses parallel lines, so it needs the Parallel Postulate.',
+  }, async (ctx) => {
+    ctx.say();
+    const { card, away } = newCard(ctx, PEQ);
+    await ctx.play(away);
+    await ctx.play(card.show());
+    await ctx.play(S.q.flash());
+  });
+
+  const ANG = { name: 'Parallelogram Angles Property', text: 'The opposite angles of a parallelogram are equal, and its consecutive angles are supplementary.' };
+  beat('euclid-right', {
+    learn: 'A parallelogram’s consecutive angles are supplementary: $\\measuredangle D + \\measuredangle A = 180^\\circ$. And $\\angle A$ is a right angle, so put in 90°.',
+    teach: '$\\measuredangle D + 90^\\circ = 180^\\circ$.',
+    ask: 'In the parallelogram ABCD, how are ∡D and ∡A related?',
+    answer: 'They are consecutive angles, so they are supplementary: ∡D + ∡A = 180°, and ∡A = 90°, so ∡D + 90° = 180°.',
+  }, async (ctx) => {
+    ctx.say();
+    const { card, away } = newCard(ctx, ANG);
+    await ctx.play(AnimGroup([away, hideAll(S.par)]));
+    const eq = (S.eqs = eqsOf(ctx));
+    await ctx.play(cam(ctx, box(), ins(eq.inset(), card.inset()), 0.6));
+    await ctx.play(card.show());
+    S.lab90 = FIG.name(ctx, () => [FIG.A[0] + 0.05, FIG.A[1] + 0.05], '90^{\\circ}', 45, { size: ctx.narrow ? 15 : 17, gap: 30 });
+    await ctx.play(Write(S.lab90, { runTime: 0.4 }));
+    await ctx.play(eq.add(`${col(K.lav, mA('D'))} + ${mA('A')} = 180^{\\circ}`, { id: 'e' }).anim);
+    await ctx.play(eq.replace('e', `${col(K.lav, mA('D'))} + 90^{\\circ} = 180^{\\circ}`, { extra: [S.lab90], runTime: 1.2 }));
+  });
+
+  beat('euclid-90', {
+    learn: 'Subtract 90°: $\\measuredangle D = 90^\\circ$, and $\\angle C$ too. Opposite sides are equal, so the summit equals the base. Both facts need the Parallel Postulate.',
+    teach: '$\\measuredangle D = 90^\\circ$: thanks to parallels.',
+    ask: 'What are the summit angles, and how long is the summit, in Euclidean geometry?',
+    answer: 'Right angles: ∡D = 180° − 90° = 90°, and ∡C = ∡D. Opposite sides of a parallelogram are equal, so the summit equals the base. Both parallelogram facts rest on the Parallel Postulate.',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = S.eqs;
+    await ctx.play(AnimGroup([cardAway(), fadeOf(S.lab90, 0.3)]));
+    await ctx.play(cam(ctx, box(), eq.inset(), 0.6));
+    await ctx.play(eq.replace('e', `${col(K.lav, mA('D'))} = 90^{\\circ}`, { key: [['+ 90^{\\circ}', null]], runTime: 1.2 }));
+    markD({ right: true }); markC({ right: true });
+    await ctx.play(AnimGroup([S.mD.flash(), S.mC.flash()]));
+    await ctx.play(AnimGroup([E.ShowPassingFlash(S.q.side('AB'), { color: K.text, runTime: 1 }), S.q.summit.flash()]));
+  });
+
+  // ================================================================== Nasir Eddin (your turn)
+  const TINT_MAIN = [['AD', K.teal], ['BC', K.gold], ['\\angle D', K.lav], ['\\measuredangle D', K.lav], ['\\angle ADC', K.lav], ['\\measuredangle ADC', K.lav], ['\\angle C', K.peri], ['\\measuredangle C', K.peri]];
+  const TINT_OFF = TINT_MAIN.map(([p]) => [p, null]);
+  const TINT_YT = [['AB', K.gold], ['CD', K.teal], ['\\angle 4', K.lav], ['\\angle 1', K.peri]];
+  beat('nasir', {
+    learn: 'Saccheri wasn’t the first. In the 1200s Nasir Eddin, Persian court astronomer to a grandson of Genghis Khan, tried to prove it too.',
+    teach: 'Nasir Eddin’s attempt, in the 1200s.',
+    ask: 'Who else tried to prove the Parallel Postulate, and when?',
+    answer: 'Nasir Eddin, a Persian mathematician and court astronomer to a grandson of Genghis Khan, in the thirteenth century.',
+  }, async (ctx) => {
+    ctx.tint(TINT_OFF);
+    ctx.say();
+    await wipe(ctx);
+    S.card = null;
+    S.ne = FIG.nasir(ctx);
+    camNow(ctx, FIG.NE_BOX);
+    await ctx.play(S.ne.showLines());
+  });
+
+  beat('nasir-fig', {
+    learn: 'He took two lines $\\ell$ and $m$, and perpendiculars from points of $\\ell$ to $m$ that meet $\\ell$ at unequal angles. Here are two: AB and CD.',
+    teach: 'Perpendiculars AB and CD from ℓ to m.',
+    ask: 'What figure did Nasir Eddin start from?',
+    answer: 'Two lines ℓ and m, with perpendiculars AB and CD from points A and C of ℓ down to m, meeting ℓ at unequal angles (numbered 1 to 4).',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.ne.showPerps());
+  });
+
+  const YT_OPTS = [{ id: 'ab', text: 'AB' }, { id: 'cd', text: 'CD' }, { id: 'eq', text: 'Neither; they are equal' }];
+  const YT_SAY = {
+    ab: 'Yes. ABDC is biperpendicular on base BD, with summit angles $\\angle 1$ and $\\angle 4$. $\\angle 4$ is larger, so the leg opposite it, AB, is longer.',
+    cd: '$\\angle 4$ sits on CD, but the longer leg sits *opposite* the larger angle, not beside it. Opposite $\\angle 4$ is AB, so AB is longer.',
+    eq: 'Equal legs would give equal summit angles, yet $\\angle 4$ is obtuse and $\\angle 1$ acute. The leg opposite the larger angle, AB, is longer.',
+  };
+  beat('your-turn', {
+    learn: 'Your turn. $\\angle 1$ and $\\angle 3$ are acute; $\\angle 2$ and $\\angle 4$ are obtuse. Which has to be longer, AB or CD? Tap a box below.',
+    teach: 'Tap AB, CD or Neither below.',
+    ask: '∠1 and ∠3 are acute, ∠2 and ∠4 obtuse. Which has to be longer, AB or CD?',
+    answer: 'AB. ABDC is a biperpendicular quadrilateral on base BD with summit angles ∠1 (acute) and ∠4 (obtuse); by the Unequal Summit Angles Theorem the longer leg, AB, is opposite the larger angle ∠4.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, YT_OPTS, { markWrong: true }));
+    await ctx.play(cam(ctx, FIG.NE_BOX, { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'ab' });
+    ctx.tint(TINT_YT);
+    ctx.say(YT_SAY[g] || YT_SAY.ab, 'AB: opposite the larger angle ∠4.');
+    const N = FIG.NE, ne = S.ne;
+    S.yShade = new E.PathMob([N.A, N.B, N.D, N.C], { closed: true, stroke: 'none', width: 0, z: 2, style: { fill: K.muted, fillOpacity: 0.2 } });
+    await ctx.play(FadeIn(S.yShade, { runTime: 0.6 }));
+    ne.ang[1].set({ color: K.peri }); ne.ang[4].set({ color: K.lav });
+    await ctx.play(AnimGroup([ne.ang[1].flash(), ne.ang[4].flash()]));
+    ne.ab.set({ stroke: K.gold }); ne.cd.set({ stroke: K.teal });
+    await ctx.play(E.ShowPassingFlash(ne.ab, { color: K.gold, runTime: 0.9 }));
+    await ctx.play(w.reveal('ab'));
+  });
+
+  beat('your-turn-why', {
+    learn: 'CD is tempting, because the big angle $\\angle 4$ sits on it. But the Unequal Summit Angles Theorem puts the longer leg opposite $\\angle 4$: AB.',
+    teach: 'The longer leg is opposite ∠4.',
+    ask: 'Why is CD a tempting wrong answer, and what is right?',
+    answer: 'The obtuse angle ∠4 touches CD, so CD looks like its leg. But the longer leg is the one opposite the larger angle: AB (3.5 against 2.8 here).',
+  }, async (ctx) => {
+    ctx.say();
+    const N = FIG.NE, ne = S.ne, sc = ctx.scene;
+    await ctx.play(S.opts.hide());
+    const off = ctx.narrow ? [-1.3, -1.5] : [-0.9, -0.95];
+    S.ytLink = FIG.link(sc, () => [N.C[0] + off[0], N.C[1] + off[1]], () => [N.A[0] + 0.12, (N.A[1] + N.B[1]) / 2], { bow: 0.15 });
+    await ctx.play(ne.ang[4].flash());
+    await ctx.play(S.ytLink.show());
+    const ro = (S.roY = readout(ctx, [
+      { id: 'ab', tex: col(K.gold, 'AB'), value: N.AB, dp: 1, color: K.gold },
+      { id: 'cd', tex: col(K.teal, 'CD'), value: N.CD, dp: 1, color: K.teal },
+    ]));
+    await ctx.play(AnimGroup([cam(ctx, FIG.NE_BOX, ro.inset(), 0.6), ro.show()]));
+    await ctx.play(E.ShowPassingFlash(ne.ab, { color: K.gold, runTime: 0.9 }));
+    await ctx.play(ro.flash('ab'));
+  });
+
+  // ================================================================== back to Saccheri (hook resolved)
+  const RES_SAY = {
+    equal: 'Yes. Without the Parallel Postulate we proved that $\\angle C$ and $\\angle D$ are equal, but not that they are right angles.',
+    right: 'Not without help: proving them right angles took the parallelogram, so parallels. Without the Parallel Postulate, we proved them equal.',
+    nothing: 'Something can be proved with no parallels at all: $\\angle C$ and $\\angle D$ are equal. That they are right angles took parallels.',
+  };
+  beat('resolve', {
+    learn: RES_SAY.equal,
+    teach: 'Without parallels: $\\measuredangle C = \\measuredangle D$, not right.',
+    ask: 'Back to the opening question: without the Parallel Postulate, what can be proved about ∠C and ∠D?',
+    answer: 'That they are equal (the Saccheri Summit Angles Theorem). That they are right angles needs the Parallel Postulate.',
+  }, async (ctx) => {
+    ctx.tint([...TINT_YT.map(([p]) => [p, null]), ...TINT_MAIN]);
+    const g = S.hookGuess;
+    ctx.say(RES_SAY[g] || RES_SAY.equal, 'Without parallels: $\\measuredangle C = \\measuredangle D$, not right.');
+    await wipe(ctx);
+    S.tall = false;
+    S.q = makeQuad(ctx, FIG.LEG, FIG.LEG);
+    S.mD = markD(); S.mC = markC();
+    const w = (S.opts = options(ctx, HOOK_OPTS));
+    w.setDraft(g); w.lock();
+    camNow(ctx, box(), { bottom: w.inset().bottom });
+    await ctx.play(S.q.show({ runTime: 0.8 }));
+    S.tD = FIG.arcTick(S.mD); S.tC = FIG.arcTick(S.mC);
+    await ctx.play(AnimGroup([Create(S.tD, { runTime: 0.4 }), Create(S.tC, { runTime: 0.4 })]));
+    await ctx.play(w.show());
+    await ctx.play(w.reveal('equal'));
+  });
+
+  beat('three', {
+    learn: 'So three cases are still open: the summit angles could be right, acute or obtuse. Saccheri set out to rule out acute and obtuse.',
+    teach: 'Right, acute or obtuse?',
+    ask: 'Without the Parallel Postulate, what could a Saccheri quadrilateral’s summit angles be?',
+    answer: 'Right, acute or obtuse: so far nothing rules any of them out. Saccheri hoped to rule out acute and obtuse, which would prove the Parallel Postulate.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.q, n = ctx.narrow;
+    await ctx.play(AnimGroup([S.opts.hide(), fadeOf([S.tD, S.tC], 0.3)]));
+    // the summit is still a segment: the bend only pictures the angles, and a gray note at the top says so
+    S.bent = note(ctx, 'the summit is bent only to picture the angles');
+    await ctx.play(cam(ctx, box(), topIns(ctx), 0.6));
+    const word = (s) => FIG.word(ctx, () => q.summit.at(0.5)(), s, 90, { gap: 12, size: n ? 15 : 17 });
+    S.wA = word('acute?');
+    await ctx.play(q.to({ bow: 0.08 }, { runTime: 1.2 }));
+    await ctx.play(AnimGroup([Write(S.wA, { runTime: 0.4 }), FadeIn(S.bent, { runTime: 0.5 })]));
+    await ctx.wait(0.5);
+    await ctx.play(fadeOf(S.wA, 0.3));
+    S.wO = word('obtuse?');
+    await ctx.play(q.to({ bow: -0.08 }, { runTime: 1.6 }));
+    await ctx.play(Write(S.wO, { runTime: 0.4 }));
+    await ctx.wait(0.5);
+    await ctx.play(AnimGroup([fadeOf([S.wO, S.bent], 0.3), q.to({ bow: 0 }, { runTime: 1 })]));
+    await ctx.play(q.hide());
+    S.cases = FIG.cases(ctx);
+    await ctx.play(cam(ctx, FIG.casesBox(ctx), null, 0.6));
+    await ctx.play(S.cases.show());
+  });
+
+  // ================================================================== takeaway and teaser
+  const KEEP = [
+    'A Saccheri quadrilateral has a base AB and equal legs AD and BC, both perpendicular to it.',
+    'Without the Parallel Postulate: its summit angles are equal, and the segment joining the midpoints of base and summit is perpendicular to both.',
+    'Unequal legs go with unequal summit angles, and back: the larger summit angle sits opposite the longer leg.',
+    'Only the Parallel Postulate makes the summit angles right angles.',
+  ];
+  beat('takeaway', {
+    learn: 'Keep these: what a Saccheri quadrilateral is, the four facts about it that need no Parallel Postulate, and the one fact that does.',
+    teach: 'Takeaway: what to keep.',
+    ask: 'What should you keep from this lesson?',
+    answer: 'A Saccheri quadrilateral has equal legs perpendicular to its base. Without the Parallel Postulate its summit angles are equal, its midline is perpendicular to base and summit, and the larger summit angle is opposite the longer leg (both ways). Only the Parallel Postulate makes the summit angles right.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.8);
+    ctx.say();
+    S.keep = CH8.list(ctx.scene, KEEP, { numbered: true });
+    await ctx.play(S.keep.show({ lag: 0.6 }));
+  });
+
+  beat('teaser', {
+    learn: 'Next: Saccheri ruled out the obtuse case, but not the acute one. His book lay forgotten until 1889; that case grew into a new geometry.',
+    teach: 'Next: Lobachevsky and Riemann.',
+    ask: 'What happened to Saccheri’s three cases, and to his book?',
+    answer: 'He reached a contradiction from the obtuse case, but not from the acute one. His book was forgotten until 1889; by then Lobachevsky and Riemann had found non-Euclidean geometries on their own.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    S.cases = FIG.cases(ctx);
+    camNow(ctx, FIG.casesBox(ctx));
+    await ctx.play(S.cases.show());
+    const C = FIG.CASES, ob = S.cases.at[2], ac = S.cases.at[1], x = ob.x;
+    S.strike = Line([x - 1.4, ob.y - 0.2], [x + 1.4, ob.y + C.leg + 0.3], { stroke: K.muted, width: 3, z: 12 });
+    await ctx.play(Create(S.strike, { runTime: 0.6 }));
+    S.q2 = FIG.word(ctx, [ac.x, ac.y + C.leg], '?', 90, ctx.narrow ? { gap: 3, size: 20 } : { gap: 14, size: 26 });
+    await ctx.play(Write(S.q2, { runTime: 0.5 }));
+  });
+
+  root.LESSON = { title: 'The Saccheri Quadrilateral', beats, tint: TINT_MAIN };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the lesson's Saccheri quadrilateral ABCD:
+// the white base AB with its right angles, the equal legs AD (teal) and BC (gold), the white summit DC, the gray diagonals the
+// proof draws, then the equal summit angles at D (lavender) and C (periwinkle), and last the midline MN, perpendicular to base
+// and summit. "∠D" and "∠C" fly into the key.
+(function () {
+  const WHITE = '#FFFFFF', TEAL = '#5CD0B3', GOLD = '#F0AC5F', LAV = '#C08CE8', PERI = '#8C93F5', GRAY = '#888888';
+  const A = [100, 250], B = [370, 250], C = [370, 80], D = [100, 80], M = [235, 250], N = [235, 80], grid = [];
+  for (let x = 25; x <= 445; x += 20) grid.push(`M${x} 8 V292`);
+  for (let y = 10; y <= 290; y += 20) grid.push(`M20 ${y} H450`);
+  const seg = (name, p, q, color, w = 3, extra = '') => `<path data-a="${name}" pathLength="1" d="M${p} L${q}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" fill="none"${extra}/>`;
+  const label = (name, x, y, s, anchor = 'middle') => `<text data-a="${name}" x="${x}" y="${y}" text-anchor="${anchor}" fill="${WHITE}">${s}</text>`;
+  window.LESSON_SUMMARY = {
+    key: '<span style="white-space:nowrap"><span class="c-teal">AD</span> = <span class="c-gold">BC</span></span> &nbsp;⇒&nbsp; '
+      + '<span style="white-space:nowrap"><span data-fly="angD"><span class="c-lav">∠D</span></span> = <span data-fly="angC"><span class="c-peri">∠C</span></span></span>'
+      + '<span class="c-gray">, with no Parallel Postulate</span>',
+    keep: [
+      'A Saccheri quadrilateral has a base AB and two equal legs, <span class="c-teal">AD</span> and <span class="c-gold">BC</span>, both perpendicular to AB. It looks like a rectangle, but without parallels you may not assume it is one.',
+      'Using only S.A.S. and S.S.S., its summit angles <span class="c-lav">∠D</span> and <span class="c-peri">∠C</span> are equal, and the segment MN from the midpoint of the base to the midpoint of the summit is perpendicular to both.',
+      'Unequal legs go with unequal summit angles, in both directions: the larger summit angle is opposite the longer leg. With <span class="c-gold">BC</span> longer, <span class="c-lav">∠D</span> was about 104° and <span class="c-peri">∠C</span> about 76°.',
+      'Only the Parallel Postulate makes <span class="c-lav">∠D</span> and <span class="c-peri">∠C</span> right angles. Without it, right, acute and obtuse summit angles are all still possible.',
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<path data-a="grid" d="${grid.join('')}" stroke="#161616" stroke-width="1" fill="none"/>
+        ${seg('base', A, B, WHITE)}
+        <path data-a="sqAB" d="M${A[0]} ${A[1] - 14} H${A[0] + 14} V${A[1]} M${B[0]} ${B[1] - 14} H${B[0] - 14} V${B[1]}" stroke="${WHITE}" stroke-width="1.8" fill="none"/>
+        ${seg('legAD', A, D, TEAL)}
+        ${seg('legBC', B, C, GOLD)}
+        <path data-a="legTick" d="M92 165 H108 M362 165 H378" stroke="${WHITE}" stroke-width="2" fill="none"/>
+        ${seg('summit', D, C, WHITE)}
+        ${label('names', A[0] - 14, A[1] + 18, 'A')}${label('names', B[0] + 14, B[1] + 18, 'B')}
+        ${label('names', C[0] + 14, C[1] - 8, 'C')}${label('names', D[0] - 14, D[1] - 8, 'D')}
+        ${seg('diag', A, C, GRAY, 1.5)}
+        ${seg('diag', B, D, GRAY, 1.5)}
+        <path data-a="arcD" pathLength="1" d="M${D[0] + 30} ${D[1]} A30 30 0 0 1 ${D[0]} ${D[1] + 30}" stroke="${LAV}" stroke-width="3" fill="none"/>
+        <path data-a="arcC" pathLength="1" d="M${C[0]} ${C[1] + 30} A30 30 0 0 1 ${C[0] - 30} ${C[1]}" stroke="${PERI}" stroke-width="3" fill="none"/>
+        <path data-a="arcTick" d="M117 97 L125.5 105.5 M353 97 L344.5 105.5" stroke="${WHITE}" stroke-width="2" fill="none"/>
+        <text data-a="angL" x="130" y="138" text-anchor="middle" fill="${LAV}"><tspan data-fly-src="angD">∠D</tspan></text>
+        <text data-a="angL" x="340" y="138" text-anchor="middle" fill="${PERI}"><tspan data-fly-src="angC">∠C</tspan></text>
+        ${seg('mid', M, N, WHITE, 2.5)}
+        <circle data-a="midPts" cx="${M[0]}" cy="${M[1]}" r="4.5" fill="${WHITE}"/><circle data-a="midPts" cx="${N[0]}" cy="${N[1]}" r="4.5" fill="${WHITE}"/>
+        <path data-a="sqMN" d="M${M[0]} ${M[1] - 12} H${M[0] + 12} V${M[1]} M${N[0]} ${N[1] + 12} H${N[0] + 12} V${N[1]}" stroke="${WHITE}" stroke-width="1.5" fill="none"/>
+        ${label('mnL', M[0], M[1] + 22, 'M')}${label('mnL', N[0], N[1] - 10, 'N')}`,
+      steps: [['grid', 'fade', 0, 450], ['base', 'draw', 150, 420], ['sqAB', 'fade', 500, 250], ['legAD', 'draw', 600, 380], ['legBC', 'draw', 600, 380],
+        ['legTick', 'pop', 950, 250], ['summit', 'draw', 1050, 400], ['names', 'fade', 1050, 400], ['diag', 'draw', 1400, 500],
+        ['arcD', 'draw', 1850, 300], ['arcC', 'draw', 1850, 300], ['arcTick', 'pop', 2100, 250], ['angL', 'fade', 2100, 300],
+        ['mid', 'draw', 2350, 350], ['midPts', 'pop', 2350, 250], ['sqMN', 'fade', 2600, 250], ['mnL', 'fade', 2600, 250]],
+      end: 2900,
+    },
+    strip: [
+      { svg: '<path d="M8 38 H54 M8 38 V8 M54 38 V8 M8 8 H54"/>', value: 'right', label: 'with parallels', beat: 'euclid-90' },
+      { svg: '<path d="M8 38 H54 M8 38 V6 M54 38 V6 M8 6 Q31 24 54 6"/>', value: 'acute', label: 'still open', beat: 'three' },
+      { svg: '<path d="M8 38 H54 M8 38 V12 M54 38 V12 M8 12 Q31 -4 54 12"/>', value: 'obtuse', label: 'still open', beat: 'three' },
+    ],
+    parts: [
+      { title: 'Out to prove the Parallel Postulate', beat: 'book', still: 'goal' },
+      { title: 'Base, legs and summit', beat: 'biperp', still: 'angles' },
+      { title: 'Equal legs, no parallels allowed', beat: 'saccheri-def', still: 'looks' },
+      { title: 'The summit angles are equal', beat: 'need99', still: 'thm99' },
+      { title: 'Midpoint to midpoint is perpendicular', beat: 'mid-need', still: 'thm100' },
+      { title: 'Longer leg, larger angle', beat: 'unequal', still: 'thm101' },
+      { title: 'With parallels: right angles', beat: 'euclid', still: 'euclid-90' },
+      { title: 'Your turn', beat: 'nasir', still: 'your-turn' },
+    ],
+    guesses: [
+      { beat: 'hook-q', q: 'Provable about ∠C and ∠D, no parallels', opts: { right: 'They are right angles', equal: 'They are equal', nothing: 'Nothing at all' }, right: 'equal', see: 'resolve' },
+      { beat: 'idea99', q: 'What to draw to get triangles', opts: { diag: 'The diagonals AC and BD', par: 'A parallel to AB through D', mid: 'From AB’s midpoint to DC’s' }, right: 'diag', see: 'sas' },
+      { beat: 'sss-q', q: 'Test for △ADC ≅ △BCD', opts: { sss: 'S.S.S.', sas: 'S.A.S.', asa: 'A.S.A.' }, right: 'sss', see: 'thm99' },
+      { beat: 'unequal-q', q: 'Larger summit angle when BC is longer', opts: { d: '∠D', c: '∠C', eq: 'They are still equal' }, right: 'd', see: 'thm101' },
+      { beat: 'why101-idea', q: 'What to draw to compare ∠D and ∠C', opts: { e: 'E on BC with BE = AD', diag: 'The diagonal AC', ext: 'AD extended past D' }, right: 'e', see: 'why101-step1' },
+      { beat: 'your-turn', q: 'Your turn: which leg is longer?', opts: { ab: 'AB', cd: 'CD', eq: 'Neither; they are equal' }, right: 'ab', see: 'your-turn-why' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"book":"data:image/jpeg;base64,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",
+"biperp":"data:image/jpeg;base64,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",
+"saccheri-def":"data:image/jpeg;base64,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",
+"need99":"data:image/jpeg;base64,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",
+"mid-need":"data:image/jpeg;base64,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",
+"unequal":"data:image/jpeg;base64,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",
+"euclid":"data:image/jpeg;base64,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",
+"nasir":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCADGAeADASIAAhEBAxEB/8QAGwABAAMBAQEBAAAAAAAAAAAAAAECBAMFBgf/xAAYAQEBAQEBAAAAAAAAAAAAAAAAAgEEA//aAAwDAQACEAMQAAAB/N4mAAAAAAAAAAAAAAAAAAAAAAAAAACYABatiImAAAAAAAAA9TywAAAAAAAAAAAAAAAAAABatiImAAAAAAD2KeUPT6+P6huyZemMvD6GlPBe5GPEezU8h6sHlt2M1Y+nMAAAAHY4gAAAAAAAWrYiJgAAAAAAA38uFD3KYeub142rWBgBEi+vCN1cY11zDvXkOmTvpPHe91PnPT3WZ849ji3zXpweaAAAAABatiImAAAAAAAADX15dZ2BWAAAAAAAANXGup5apTXye/TKzdOIAAAAAAWrYiJgAAAAAAAA19eXWdgVgAAAAAAAAE8e3FOUKAAAAAAAWrYiJgAAAAAAAA19eXWdgVgAAAAAAAAE8e3FOUKAAAAAAAWrYiJgAAAAAAAA19eXWdgVgAAAAAAAAE8e3FOUKAAAAAAAWrYiJgAAAAAAPYoeU9McPU66Z3wG2azC3DC3DC3DC3DC3DC3DC3DC3DC3QdPK+izJ+bemV5j1bHkAAAAAAWrYiJgAAAAAAlAA9rxdWUAAAAdeWgpy0ZwAAAB7PjaTMCUAAAAAABatiImAAAAAAAAAA9bfE/N+j6OyM+Qell9qztF25GgZ2gZ2gZ2gZ2gZ2niUAAAAAAAAAtWxETAAAAAAAAAB7mDfPPmnBPoRXk6KYeyNnHjoyufp+QPXz4B6TzZNU4x6tfNg6Z+vI5AAAAAAAAAWrYiAAAAAAAAAA0+oZKpLzKl6oNuAAAABxAAAAAAAAABYP/EACwQAAEEAAQGAgIBBQAAAAAAAAEAAgMEExQ0UAUREiMxQBUwEDMgISIkQnD/2gAIAQEAAQUC3YHkvP8Aw8VgeHbvw+xXge6SnI/opOUtKON9fh9mzPNwu5DI+CWP6rMTYJtusjFgpki7/syxNFBnZyswCuqqV0UistWKyQK+OsFOo2mIhzS97pHfUIZCzYqkLZ5YZ3QOrio+32mnm6WT+bXuYhdshZt5WNEV/huWDTKykJWQejw62n15o/4STte3Ymvcz8VNYfIPS70G2JmLO2E+YdEUlTGunhxux1a0xyjHIUJSblCakdgqaw+fTZyewtLH2Gl95/KpXTXFrpZpJnbBU1h8+kx3S8/1c2Z7RauT48I6prTWMs7FU1h8+oPNrV7JU1h8+oPNrV7JU1h8+oPNrV7JU1h8+oPNrV7JU1h8+oPNrV7JU1h8+oPNrV7JU1uRn9XIzq1rNgoURceaQ6skskqHD8S/HXZWv5YLLBZYLLBZYLLBZYLLBZYLLBZYLLBZYLLBZYLLBZYLLBZYLLBSV2Wb1/h2HeySySFIdV+iKb/cB5Ekk/iSpGK/1MjfInxvjP1MqxyM/AJBJ5nYHWZns+qKZ0KlmdN9eYlw9oA5ltQs3nhsbZbLrFBr81QTJ61szxxMl7K7Kw2mTsrsrsrsrsrsrsrsrsrsrs83jpftHCdbyabjH1uvh2sufsa5gFt7HNZ+yq9rJeVTqGV6DHVDa4gjkwqiZFAXzMqiNleq+RsFQmcg2Jf3bRwnWycPcZfjnKlTMU9pnVJgrBQbymwVgrBWCsFCMtOCsFCMg4SEX90v7togndXf8vZXy9lHi1gh08jn4sixZF1uLsWRYsixZFiyLFkWLIsWRYsixZFiyLGk9b//xAAfEQABBQABBQAAAAAAAAAAAABBAAERMEACEiIxUGD/2gAIAQMBAT8B+jG4VnGKzjFZxis4xWfZS67kzzsYqFx8NshdOP8A/8QAIREAAgEDAwUAAAAAAAAAAAAAAQJAAANBETFREiEiUGD/2gAIAQIBAT8B+jB7zszszszszs+9Zwp0prk13VH8uKu3kKEa0d5hAO9dC8Q//8QAPRAAAQIDAwkFBwMCBwAAAAAAAQACAxESBCEiMTM0QlBxcpGSEzJAQVEQMGGxwdHhFIGCYrIgI0NScHPw/9oACAEBAAY/AtrXf8IGL/qA1fxybYPbwA+eR/8At/ZEuhRQT5tifhXRozN7AfqqP1kKcgcQcPohChWqE6oSzvknN7Fz6TKbL1jhvbvHuuzBmW3O37PhWhvoIb/gR+FBIMsYRPmie2iCq5uJYnh/E0FYrNZ3fwl8lfZJcMQ/VZLQz9w5XWpw4oX2WG1QD+5HzWEMfwxAVfZ4vSrwQVNxmfd1Bhp9dh0ur/iMiMgHNdc5rshUNzXPhGoYSKhzXnEPIK/L7jC4t3FZ+J+5msTYT+KEFiskE7pt+qvgRG8MT7hXRIzN7AfqsNrZ/JrgsEaA/dEH1V0FzuHF8ljhPbvb/gY6Za5kPs5DYeFxG72QeMeyY8DhjRG7nFYolfE0OUMmzwHVC/BL5Jhi2MUzvpeVE7OHGhNBlhlLkjRaXiQLscP7FYbXAO+Y+iwmG8f0xGlCsTY/uu8jsGDxjwvZOMjlaSpOEiojWguJebgnQpzjxO/LVHpv9gcMoVUR5efjsGDxjwgJ8kUGzmPQ3qKxrqBURgAbNNEgfgTJPEOVOw4PGPDxeM7Fg8Y8PF4zsWDxjw8XjOxYPGPDxeM7Fg8Y8PF4zsWDxjw8XjOxYPGEZBh3RG+FEwwb4jVG4zsF04rWU306ztyMrRAG960mz9a0mz9ahD9VAyzudNGq1WeTah3vgVpNn61pNn61pNn61pNn61pNn61pNn61pNn61pNn61pNn61pNn61pNn61pNn61pNn61pNn61pNn61pNn61pNn61pNn61pNn61pNn60KbVZ5OpHe+AUUfqoGWd7pLSbP1rSbP1oTtEA7npsorX1X06zd/jZhTJv8AaXtLqhDa/LPL7s0NLpZVJ7S3f7uCBUHxWuM53Xe2YN6mdg0F5plL3ZpAM5Zd802qWH3YZWaQJbJknutE4bGXfEn0G2aXAG7z3hFvYOu/pCzDukIQqHYGmmoCQT8vfcAAtda6hgTk5a611rrXWutda611rrXWuiPQ7J5f3BOrMm1Gac+cOmIWup9Ms0eB/wDaU7/seodL4YhyFQOWfmsrC+s3tGqoG76lFzg0ik3O801wiZKZeUgqSW4pTxed96uNRpEsWUp1VNTXyvd5XoSm4ki4HJ/69RQ54FIw35Sn9mbwZDEmta6qctbKmzigA5cW78oSINzcm5P37J5fMJ57eDl9Ss/B6j9kX9rCdgdcD8E+8D/MdlXfZzXfZzUATGT6ld9nNd9nNd9vNd9nNd9nNTERoO9d9nNd9nNTERoO9d9vNDG3mn7zsmpoBulevy77r8u+6kZEb3fdOdURUZ3LOO5rOO5qdRn6rOO5rOO5rOO5rOO5rOO5rOO5rOO5rOO5rOO5rOO5rOO5+G//xAAqEAABAwIEBQQDAQAAAAAAAAABABEhMfBAQVFxMGGRodEQscHxUIHhIP/aAAgBAQABPyH8sQnJiiSTkuf8D84PzgwcsmRB8+jf3/Ejj5f3NL9chRz+OQC/6KOLDMk0aIhCARmyKIsJYyMmq36RRvAgNPRdwXHBAcsjhvXMteNGCqCG0Jh1AdCiMCqA80SZhca5oHSDYdQVPx1RvR+oXt4+UFlbbPkroXZe+mHuK95/tQVrK5FULDV7KFi1DJwbW4biuRYNK4IYEsCxnd5mZKbUJicPNPq/V49ADdwpxrKN/ZEE4OgZAcv9sDkES68BA2Bhp8pG3x2R7vPtIfYfKDZYdARubdiiTsS+CCD/AKSjuDw/wD0eKtQ76F5wQwJAlxgub0tOqqbo4GnGowADUhdrhJ6GFw4Q8hnVOQago4cc9GxJQ9hAInCsqdUJXnKIADmSIFdcH7oFjVhzo6IdZDo/B5cYYO06qpvhDYgRyAHMHdPSCNCgyyAByZQsswDjgZf9xZ9GbX0YQccOHXMapPxhg7Tqqm+DEPEgnhGCBQkkOo4WgQA6oYZdDoD5kBygkAeQFRlJhi+WAGDtOqqb4WhurZrghg7Tqqm+Fobq2a4IYO06qpvhaG6tmuCGDtOqqb4WhurZrghg7Tqqm+Fobq2a4IYO06qpvhaG6tmuCGDmC10SGAOWIMTR8KAGQMWAMzR1EFr4IccSDhqdAowzwJR2V/8AlX/5UZrZyLTATuwronQo3NBgW+isfhWPwrH4Vj8Kx+FY/CsfhWPwrH4Vj8Kx+FY/CsfhWPwrH4Vj8Kx+FY/CLBt9Ez8K6Z0KNyUjr5yDzIV/+Vf/AJUYZ5Ep7ISDhqdBxhxyAIQRIIREQSkk5+sXKshUYw0Aa8PXyGCiFiI5A3DO69UDC7JqR6gRACQRkiEISTJJ4wwbxZhnIUHD12Ux6B8EOqgIcVLkmf2eHmEAgZA1GCGHIAKmEzGZdF+EBhS8dLAx2cD90ZThEei6OBiW7MB27J5wIiFgAVbCthP4EbzUSR8K2FbCthWwrYVsK2FbCthWwgCAZ9kz5dwYQYWlsg3AAJsBooiCIgBpWYxyHJNDRcKL5qqY0eKg0WExQ5ICHIC1fRADLaFCiJCAvCQOpMSRIOyAjap1Qq0RlCJXtMXDMNlKIJgSEgjyTlKBi8Ji/LwOU16EDQMFGIyOTjuiiU51RDGkvPRHfkyxZKpEVGiMgkfMEcup6ERhTRNLsfuu+++EGFpbJNkXPrbehgumk7Jr5LImrufqiTaahT/QiMiNxjMF6ogUCKEEnrb5petcIMKQmRgtyXMCnOChE6KgmBRwtIYMgOV97X3tEAZBoRlfe197X3tfe197X3tfe197X3tfe19rRJJcycIF/9oADAMBAAIAAwAAABAAAAAAAAAAAAAAAAAAAAAAAAAAABABQAAAAAAAAAgAAAAAAAAAAAAAAAAAABQAAAAAADADEwgABwAAAAAQAAAAAAABQAAAAAAABC4jzzyzwzxAoEQwAAAAABQAAAAAAAAD3zzzzzzzzym2RAAAAAABQAAAAAAAAD3zzzzzzzzzxQAAAAAAABQAAAAAAAAD3zzzzzzzzzxQAAAAAAABQAAAAAAAAD3zzzzzzzzzxQAAAAAAABQAAAAAAAQxJjDDDDDDDCS0wwAAAAABQAAAAAAAACAAAABQgAAAAAAAAAAAABQAAAAAAAAAA4UYgwAAAAAAAAAAAAABQAAAAAAAAAC73gQCBRDBwAAAAAAAABQAAAAAAAAAAF4EAAAAABwAAAAAAAABz//EACIRAAECBgIDAQAAAAAAAAAAAAERMQAhMEBR8HHBQVChYP/aAAgBAwEBPxD8KklvizcU1mlmWbikJQUTwerMs3FMt4PVmWbimW8HqzLNxTLeD1ZqymRId8eyUJADQVMPsIAbwSSjZQCj5heESVhGkwAgQWX/xAAiEQEAAQQCAgIDAAAAAAAAAAABEQAhMUBxwTBBUFFgkdH/2gAIAQIBAT8Q/BZvFJEbsDt9d0s39+EJ1DPg78Ra9MetMz4O94z4O94z4O94Ln50ApXNiaEJRD3akhjcEyiezQ6uR+6zbmFjyDQNw/o/lZ0v/8QAKhABAAEDAQYGAwEBAAAAAAAAAREAITFREEBBkaHwYXGBscHxMNHhUCD/2gAIAQEAAT8Qf9YOwsIw05cmVZXaZ2H/AGjOw/7RnYdyCZZ45GXHiXxA/wAgzsP5pDAEq+UHpJEk4pQEQmluw2/mUw/le8xelQ0EDxK0Bg402MCl2plnEYEeVSlaFhOTLmD4Umjh26VFQ/8AaABVsBxpq5ksdAeA29N8M7DuL8OUXb0+DBqjwoxVhQJbxKOEmqVkzmc0VNwLaSZOsSoHAfEnfV3rSCDOKj7mlJInOPTxWM3D4I6OruUcHUqa58AHXtcaJkHrJ+kvSphJXueYIoUIkkiH1p60kKy/jt/aQpGTyOLg3EzsO4MFmTIHALYwBdgtNcaDfHmBMyNxERuJRO4IjQ3JRyOK0zVModzPG6jwI864TNIhBYBgAsUMg63/AOZpyE8ypAlr7alcOFSjynS0+PpeYHrSMuavdQ6VxFagcl96z/8Ah/NHSi7d064F1oW46I8kqg5cyvcNDSR2clQlRXGhcwUQiQJYJBJldZ3EzsO4JCxIsjRjZ2DTXVver+jkuHKgggx+Zvm9A5AtQhrDdoBymkfkQrr0UbdmVN4i4KkyIA1y9kfKSdSosuuBBFwKNpemKTsyEFyPADTKFWJPA6SjrUkGXADWy1EZCP8AsBxVzxL/AJTOw7l2DTXVvfc8sa0vQFaEwK4EC/BL2Wh5+ScOevnSbT1MnYC7UeewwIuFkChgMkEtIaBsAkZJGR8mk7ZYXA0NDwLflM7DuXYNNdW99zLqG5chyeNGehxlCreigXGVTgBj0pDvIECIC8SVmmDxeCAsTJ6Xu240BQBGOSFJ1FZLwySx+czsO5dg011b33Xo3vXfde4mdh3LsGmure+69G9677r3EzsO5dg011b33Xo3vXfde4mdh3LsGmure+69G9677r3EzsO5dg011b33Xo3vXfde4mdh3LsGmure+69G9677r3EzsO5BCyl001qh1ICoDWAWxwoZBMO5rArgprVBiQASikiNzjRVMga8e4mdh/NPpaRi0azi7NtGiBKV1CbDZf0KhQQoDUEPlFQErGtTIWrwpckXE3YvQixAZ1+y1+y1+y1+y1+y1+y1+w1+w1+w1+w1+w1+w1+w1+w1+w1+w1+w1+w1UWQTOsTFq0I3BN1BJNqI0y+UVAwk61CghQMCErKE3C6/o1HpaBi0KxmzN9D8pnYfzJgcQhEwjSnlUJU5VqXVqXVqa+hNIpAFCXLkOM1LrUurUurUurUurUurUurUurUurUurS9tRJgrAuhLQg3UQmFHkieZUurUurUurUurUurUurUurUurUurUutTzVBO2tyRnNp41Lq1Lq0p5RCFGEaTAyhKrlX8pnYdylLy7Qc5BcOBj8biAiLBCCJwpnwtUKkAJJVbrsv41yHGMSpBCYXJx3EzsO6xQOEoJYJfFqYxIYJJMiyuVwF9P8MzsO6CRiEdWVJKCpANal+GNa7B+aNnRjD2hkGy1ID+CEKC/nXk5q+TmqAOZQMgxb+q8nNXyc1Z0c1Z0c1Z0c1Z0c1Z0c1Z0c1Z0c1Z0c1Yk3AzUVwErxhjczOw7rhUza1iUKPFiDxaHb2mSw1kQzCiBksQWCFSJMkV2rTTASOxqZdKyKIxh4UUIwsCiYAUinEM6FWTIWxmdnkXglxhMUPtaKEiQoYwBwbjRkc63IjQCXCyJ6O08QiIFhIykOhnjwxWgKQwvBZxGKZY9ChbBdFwHCebjdMgDIF0WcHrGXfKITK6ESKGEa3LqYAZ4YoaCeZnhdJEwndteItXhxcbUxIWTx4wa7Pq3MzsO647zIYZi7Z8DIZ6rJ2EnHWldam4Tb4VL+j9VL+j9U0sY3Ju4kVL+j9VL+j9VL+r9VL+j9VL+j9UBxIGT1Cpf0fqpf0fqr3aASeSFLMrvm/VOJLZxa+Vdm1bmZ2HdHlCQqRIyQiIhmdv16fRsDBojeUUpTJRLANdwfNdwfNRRtkURiGu4Pmu4Pmu4Pmu4Pmu4Pmu4Pmu4Pmu4Pmu4Pmu4PmuwPmkSKMqsruZnY/9k="};
+
+</script>
+<script src="../../core/shared/3195b1a35c8a8d83.js"></script>
+<script src="../../turn.js" data-turn="lesson" defer></script>
+</body>
+</html>

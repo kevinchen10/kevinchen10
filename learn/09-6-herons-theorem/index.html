@@ -1,0 +1,1560 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8z/mR148cafwnMplJlcp0D43CXJceb+3jsXfHxyGxw8=' 'sha256-14JgPayojpcxiDWk9NeGNHXujJab3HuNfvW+yHdmXcU=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-ohk1CYiZKaFAq8xiiWGF8jIJg7VVUVOGzGn09g4exI4=' 'sha256-gsX/Bf9RbKLOGChcQkJrmS/ReYMOThWa8gKggU87c0E=' 'sha256-smeZXx6covLzcwEflJCZKBbKZiIU/x/3JiVxjkbJFmk=' 'sha256-pBY393BTZ0yvRX4G8M2FH8KEKdA5od15ih1dDH8NhgM='; style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'sha256-S0nRW077BIh3Rv1ElxhpOIjdqUtm9vVnsUL7v3iB+Hc='; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>Heron's Theorem</title>
+<link rel="stylesheet" href="../../core/shared/6126bf3eeff8a5b9.css">
+<script>try{var m=new URLSearchParams(location.search).get('mode');if(m==='teach'||m==='learn')document.documentElement.setAttribute('data-skip-chooser','')}catch(e){}</script>
+<style id="quantl-home-css">
+#quantl-home{position:absolute;top:10px;right:calc(var(--zone) + 8px);z-index:21;width:68px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0;
+  font-family:var(--text-serif);font-size:15px;letter-spacing:.02em;color:var(--muted);text-decoration:none;-webkit-tap-highlight-color:transparent}
+#quantl-home:hover{color:var(--text)}
+#quantl-home:focus-visible{outline:2px solid var(--text);outline-offset:0}
+#mode-label{right:calc(var(--zone) + 8px + 68px)}
+@media (max-width: 699px){#quantl-home{right:calc(var(--zone) + 4px)}#mode-label{right:calc(var(--zone) + 4px + 68px)}}
+</style>
+<link rel="stylesheet" href="../../turn.css">
+</head>
+<body>
+<div id="app" data-next-href="../10-1-ratio-and-proportion/" data-next-title="Ratio and Proportion">
+  <a id="quantl-home" href="../../#/learn/geometry/9" aria-label="QuantL: back to the lessons">QuantL</a>
+  <main class="stage-wrap" id="stage-wrap">
+    <svg id="stage" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Lesson stage">
+      <g id="world"></g>
+      <g id="hud"></g>
+    </svg>
+    <div id="labels"></div>
+    <p id="direction" aria-live="polite"></p>
+    <p id="caption" aria-live="polite"></p>
+  </main>
+  <button id="back" class="zone" inert type="button" aria-label="Back" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 L7 12 L15 20"/></svg></button>
+  <button id="next" class="zone" inert type="button" aria-label="Continue" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 L17 12 L9 20"/></svg><span class="check"></span></button>
+  <div id="progress" aria-hidden="true"><i></i></div>
+  <button id="mode-label" type="button" hidden inert></button>
+  <section id="chooser" aria-label="Choose a mode">
+    <div class="chooser-in">
+      <h1>Heron's Theorem</h1>
+      <div class="choices">
+        <button type="button" class="k" data-mode="teach"><span class="kl"><b>Teach</b><span>project it and click through with your class</span></span></button>
+        <button type="button" class="k" data-mode="learn"><span class="kl"><b>Learn</b><span>work through it on your own</span></span></button>
+      </div>
+      <a id="guide-link" href="guide.html">Teacher's guide</a>
+    </div>
+  </section>
+</div>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"The accurate [area] is the square root from the product of the halves of the sums of the sides diminished by [each] side of the quadrilateral.","who":"Brahmagupta (c. 598–c. 668)","source":"Brahmasphutasiddhanta, 628 (translation as quoted by Colebrooke)","attributed":false,"ask":"Heron's rule uses the sides of a triangle only. What does that suggest about how the area is built from the sides?","answer":"The three side lengths alone fix a triangle, so they are enough to give its area; Brahmagupta's rule extends the same pattern to four sides."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/b48274d8e9a84bc5.js"></script>
+<script src="../../core/shared/3c4adf7df4c25dd1.js"></script>
+<script>/* src/figures.js */
+// "Heron's Theorem": the world coordinates of every figure (world units, y up) and the small sums the lesson shows.
+// Also loads in Node (module.exports) for test/figures.test.mjs.
+(function (root) {
+  const F = {};
+  const RAD = Math.PI / 180;
+  const hyp = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
+  const add = (p, q) => [p[0] + q[0], p[1] + q[1]];
+  const sub = (p, q) => [p[0] - q[0], p[1] - q[1]];
+  const area = (P) => { let s = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; s += p[0] * q[1] - q[0] * p[1]; } return Math.abs(s) / 2; };
+  F.hyp = hyp; F.area = area; F.add = add; F.sub = sub;
+  F.mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  F.box = (pts) => [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))];
+  F.pad = (b, p) => [b[0] - p, b[1] - p, b[2] + p, b[3] + p];
+  F.join = (...bs) => [Math.min(...bs.map((b) => b[0])), Math.min(...bs.map((b) => b[1])), Math.max(...bs.map((b) => b[2])), Math.max(...bs.map((b) => b[3]))];
+  F.rot = (p, c, deg) => { const t = deg * RAD, d = sub(p, c); return [c[0] + d[0] * Math.cos(t) - d[1] * Math.sin(t), c[1] + d[0] * Math.sin(t) + d[1] * Math.cos(t)]; };
+  F.centroid = (P) => [P.reduce((s, p) => s + p[0], 0) / P.length, P.reduce((s, p) => s + p[1], 0) / P.length];
+  // Heron's value from three lengths: { s, gaps [s - a, s - b, s - c], prod, area (NaN when prod < 0) }
+  F.heron = (a, b, c) => {
+    const s = (a + b + c) / 2, gaps = [s - a, s - b, s - c], prod = s * gaps[0] * gaps[1] * gaps[2];
+    return { s, gaps, prod, area: prod >= -1e-9 ? Math.sqrt(Math.max(0, prod)) : NaN };
+  };
+  // the apex of a triangle on base p -> q (to the left of p -> q) with sides rp from p and rq from q, or null when none
+  F.apex = (p, q, rp, rq) => {
+    const d = hyp(p, q), x = (rp * rp - rq * rq + d * d) / (2 * d), h2 = rp * rp - x * x;
+    if (h2 < -1e-12) return null;
+    const u = [(q[0] - p[0]) / d, (q[1] - p[1]) / d], h = Math.sqrt(Math.max(0, h2));
+    return [p[0] + u[0] * x - u[1] * h, p[1] + u[1] * x + u[0] * h];
+  };
+
+  // ---------------------------------------------------------------- the Bermuda map: 1 unit = 100 miles
+  // F southern Florida, B Bermuda, P Puerto Rico; FB = 1,100 (c, violet), FP = 1,000 (b, lavender), PB = 1,000 (a, gold).
+  // The coast is a coarse outline in longitude and latitude, carried onto the map by the one affine map that takes
+  // Miami, Bermuda and San Juan to F, B and P (the corners are close to, not exactly at, the real places).
+  F.MAP = { F: [-6.16, 0.2], B: [3.81, 4.85], P: [2.36, -5.04], box: [-8, -5.8, 5.5, 5.6], miles: 100 };
+  const LL = { F: [-80.2, 25.8], B: [-64.8, 32.3], P: [-66.1, 18.47] };
+  const affine = (() => {
+    // solve [x y 1] M = [X Y] for the 3 x 2 matrix M
+    const src = [LL.F, LL.B, LL.P], dst = [F.MAP.F, F.MAP.B, F.MAP.P];
+    const A = src.map((p) => [p[0], p[1], 1]);
+    const det3 = (m) => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+    const D = det3(A);
+    const solve = (rhs) => [0, 1, 2].map((k) => det3(A.map((row, i) => row.map((v, j) => (j === k ? rhs[i] : v)))) / D);
+    const mx = solve(dst.map((p) => p[0])), my = solve(dst.map((p) => p[1]));
+    return (lon, lat) => [Math.round((mx[0] * lon + mx[1] * lat + mx[2]) * 100) / 100, Math.round((my[0] * lon + my[1] * lat + my[2]) * 100) / 100];
+  })();
+  F.ll = affine;
+  F.COAST = {
+    florida: [[-85.5, 30], [-84, 30.1], [-83, 29], [-82.6, 27.5], [-81.8, 26], [-80.9, 25.2], [-80.1, 25.8], [-80, 26.7], [-80.6, 28.5], [-81.4, 30.7], [-81.1, 31.8], [-79.2, 33.2]].map((p) => affine(...p)),
+    cuba: [[-84.5, 21.9], [-83, 22.6], [-81, 23.1], [-79, 22.5], [-77, 21.8], [-75, 20.2], [-74.2, 20.1], [-75.5, 19.9], [-77.5, 20], [-78.5, 21.4], [-80.5, 22], [-82.5, 21.8]].map((p) => affine(...p)),
+    hispaniola: [[-74.4, 19.8], [-72.8, 19.9], [-71.5, 19.9], [-68.4, 18.6], [-70, 18.2], [-71.4, 17.7], [-72.8, 18.2], [-74.4, 18.4]].map((p) => affine(...p)),
+    puertoRico: [[-67.2, 18.5], [-65.6, 18.4], [-65.7, 18], [-67.2, 18]].map((p) => affine(...p)),
+    bermuda: [[-64.95, 32.25], [-64.7, 32.4], [-64.65, 32.3], [-64.85, 32.2]].map((p) => affine(...p)),
+  };
+  // the sides, in hundreds of miles, and Heron's value in square miles
+  F.MAP.sides = { a: hyp(F.MAP.P, F.MAP.B), b: hyp(F.MAP.F, F.MAP.P), c: hyp(F.MAP.F, F.MAP.B) };
+  F.BERMUDA = { a: 1000, b: 1000, c: 1100 };
+  F.BERMUDA.h = F.heron(F.BERMUDA.a, F.BERMUDA.b, F.BERMUDA.c); // s 1,550, gaps 550, 550, 450, area about 459,341
+  // a small ship and a small plane that cross the triangle (outlines relative to their own center)
+  F.SHIP = {
+    hull: [[-0.75, 0], [0.75, 0], [0.5, -0.32], [-0.5, -0.32]],
+    mast: [[0, 0], [0, 0.95]],
+    sail: [[0.06, 0.88], [0.06, 0.12], [0.62, 0.12]],
+    path: [[-5.2, -0.9], [0.6, -1.9]],
+  };
+  F.PLANE = {
+    body: [[-0.7, 0.04], [0.55, 0.06], [0.72, 0], [0.55, -0.06], [-0.7, -0.04]],
+    wings: [[0.15, 0.04], [-0.18, 0.62], [-0.32, 0.62], [-0.12, 0.04], [-0.12, -0.04], [-0.32, -0.62], [-0.18, -0.62], [0.15, -0.04]],
+    tail: [[-0.58, 0.04], [-0.72, 0.3], [-0.8, 0.3], [-0.72, 0.04]],
+    path: [[-1.2, 3.4], [3.4, 0.3]],
+  };
+
+  // ---------------------------------------------------------------- two triangles with the same three sides (sss-guess)
+  // a scalene triangle and a copy turned 150°, beside it on a wide stage, below it on a narrow one
+  F.SSS = { t1: [[-6.2, -1.2], [-1.9, -1.2], [-4.9, 1.8]], turn: 150 };
+  F.sssCopy = (narrow) => {
+    const c = F.centroid(F.SSS.t1), to = narrow ? [c[0], c[1] - 4.6] : [c[0] + 7.6, c[1]];
+    return F.SSS.t1.map((p) => add(F.rot(p, c, F.SSS.turn), sub(to, c)));
+  };
+  F.sssShift = (narrow) => sub(F.centroid(F.sssCopy(narrow)), F.centroid(F.SSS.t1));
+  F.sssBox = (narrow) => F.pad(F.box([...F.SSS.t1, ...F.sssCopy(narrow)]), 0.8);
+
+  // ---------------------------------------------------------------- the example triangle 17, 10, 9 (0.4 of a unit per unit)
+  // a = 17 along the bottom (gold), b = 10 on the right (lavender), c = 9 on the left (violet); altitude 4.235, area 36
+  F.EX = { k: 0.4, a: 17, b: 10, c: 9, L: [-3.4, -1.5], R: [3.4, -1.5] };
+  F.EX.T = F.apex(F.EX.L, F.EX.R, F.EX.c * F.EX.k, F.EX.b * F.EX.k); // (-0.224, 0.194)
+  F.EX.h = F.heron(17, 10, 9); // s 18, gaps 1, 8, 9, product 1,296, area 36
+  // the bars: the perimeter row, the semiperimeter row and the three gap rows, all starting at x0
+  F.BAR = { x0: -7.2, y36: -2.75, ys: -3.75, rows: [-4.65, -5.45, -6.25] };
+  F.BAR.ends = (() => { const k = F.EX.k, x0 = F.BAR.x0; return { a: [x0, x0 + 17 * k], b: [x0 + 17 * k, x0 + 27 * k], c: [x0 + 27 * k, x0 + 36 * k], s: [x0, x0 + 18 * k] }; })();
+  F.EX.box = [-7.6, -2.2, 7.6, 0.8];
+  F.EX.barBox = [-7.6, -7, 7.9, 0.8];
+  F.EX.rowBox = (narrow) => (narrow ? [-8.6, -6.9, 3.6, -2.3] : [-7.6, -6.9, 7.9, -2.3]);
+
+  // ---------------------------------------------------------------- the right triangle 9, 12, 15 (0.3 of a unit per unit)
+  F.RT = { k: 0.3, C: [-1.8, -1.8], B: [0.9, -1.8], A: [-1.8, 1.8], box: [-3.2, -2.8, 2.4, 2.6] };
+  F.RT.h = F.heron(9, 12, 15); // s 18, gaps 9, 6, 3, product 2,916, area 54
+
+  // ---------------------------------------------------------------- the live triangle and the proof triangle
+  // B and A fixed (c = 6, violet); C is the handle. The proof uses C at its start: h = 4.2, x = BD = 2.2, c - x = 3.8.
+  F.LIVE = { B: [-3, -2], A: [3, -2], C0: [-0.8, 2.2], bounds: [-5, 0.3, 5, 3.5], box: [-5.5, -2.7, 5.5, 4], spread: 1 };
+  F.liveVals = (C) => {
+    const a = hyp(F.LIVE.B, C), b = hyp(C, F.LIVE.A), c = hyp(F.LIVE.B, F.LIVE.A), h = C[1] - F.LIVE.B[1], H = F.heron(a, b, c);
+    return { a, b, c, h, s: H.s, gaps: H.gaps, heron: H.area, half: c * h / 2 };
+  };
+  // where C goes while the Triangle Inequality bars are shown: right and low (close to the base), up on the left, back
+  F.LIVE.ineqPath = [[3.2, 0.35], [-1.5, 3.2], F.LIVE.C0];
+  F.PROOF = { D: [F.LIVE.C0[0], F.LIVE.B[1]] };
+  F.PROOF.x = hyp(F.LIVE.B, F.PROOF.D); // 2.2
+  F.PROOF.h = hyp(F.LIVE.C0, F.PROOF.D); // 4.2
+  // the difference of squares: a square of side a with a square of side x cut from its corner (sizes chosen for the picture)
+  // the picture sits under the proof triangle at every size, so it can be drawn large: its square is 3.6 on a side
+  F.DIFF = { a: 3.6, x: 1.5 };
+  F.diffAt = () => [-2.55, -7.6];
+  F.diffBox = () => [-5.5, -8.7, 5.5, 4];
+  // the L-shape as two rectangles: the bottom strip (a by a - x) stays; the top-left piece (a - x by x) turns a quarter
+  // turn and lands on the right, so the whole becomes a rectangle a + x wide and a - x tall
+  F.diffPieces = (o) => {
+    const { a, x } = F.DIFF, m = a - x;
+    return {
+      square: [o, [o[0] + a, o[1]], [o[0] + a, o[1] + a], [o[0], o[1] + a]],
+      corner: [[o[0] + m, o[1] + m], [o[0] + a, o[1] + m], [o[0] + a, o[1] + a], [o[0] + m, o[1] + a]],
+      bottom: [o, [o[0] + a, o[1]], [o[0] + a, o[1] + m], [o[0], o[1] + m]],
+      top: [[o[0], o[1] + m], [o[0] + m, o[1] + m], [o[0] + m, o[1] + a], [o[0], o[1] + a]],
+      // where the top piece lands: x wide, a - x tall, to the right of the bottom strip (same corner order, turned -90°)
+      moved: [[o[0] + a, o[1] + m], [o[0] + a, o[1]], [o[0] + a + x, o[1]], [o[0] + a + x, o[1] + m]],
+    };
+  };
+  // the point a quarter turn clockwise about which carries the top piece onto `moved`: mid + (a quarter turn of q' - q) / 2
+  F.diffPivot = (o) => { const P = F.diffPieces(o), q = P.top[0], q2 = P.moved[0], m = F.mid(q, q2), d = sub(q2, q); return [m[0] + d[1] / 2, m[1] - d[0] / 2]; };
+
+  // ---------------------------------------------------------------- your turn: an isosceles triangle with sides 4 and 10 (0.3 per unit)
+  F.YT = { k: 0.3 };
+  F.ytAt = (narrow) => (narrow ? { bars: [-1.5, 3.2], fail: [-1.5, 0], good: [-0.6, -4.5] } : { bars: [-5.6, 2.6], fail: [-5.6, -1.6], good: [1.6, -1.6] });
+  F.ytBox = (narrow) => (narrow ? [-2.4, -5.2, 2.4, 4.2] : [-6.4, -2.4, 3.6, 3.4]);
+  F.YT.fail = F.heron(4, 4, 10); // s 9, gaps 5, 5, -1, product -225
+  F.YT.good = F.heron(4, 10, 10); // s 12, gaps 8, 2, 2, product 384, area about 19.6
+
+  // ---------------------------------------------------------------- the equilateral triangle: side 12 at 0.35 of a unit per unit
+  F.EQ = { k: 0.35, side: 12 };
+  F.EQ.pts = (() => { const L = F.EQ.side * F.EQ.k, h = L * Math.sqrt(3) / 2; return [[-L / 2, -h / 3 - 0.3], [L / 2, -h / 3 - 0.3], [0, 2 * h / 3 - 0.3]]; })();
+  F.EQ.box = F.pad(F.box(F.EQ.pts), 0.9);
+  F.EQ.area = (a) => a * a / 4 * Math.sqrt(3); // 36√3 ≈ 62.35 for a = 12
+
+  // ---------------------------------------------------------------- the hinged 6-by-4 frame (as in the parallelograms lesson)
+  F.FRAME = { A: [-3, -2], D: [3, -2], side: 4, base: 6, phi0: 90, phi1: 30, box: [-3.9, -2.8, 7.1, 2.7] };
+  F.framePts = (phi) => {
+    const A = F.FRAME.A, B = [A[0] + F.FRAME.side * Math.cos(phi * RAD), A[1] + F.FRAME.side * Math.sin(phi * RAD)];
+    return { A, B, C: [B[0] + F.FRAME.base, B[1]], D: F.FRAME.D };
+  };
+  F.frameArea = (phi) => F.FRAME.base * F.FRAME.side * Math.sin(phi * RAD); // 24 upright, 12 at 30°
+
+  // ---------------------------------------------------------------- the teaser: a car and its model, seen from above
+  // the outline of a car 5.6 long and 2 wide (centered at the origin); the model is the same outline, smaller
+  F.CAR = [[-2.8, -0.7], [-2.65, -0.95], [-2.2, -1], [2.2, -1], [2.65, -0.92], [2.8, -0.6], [2.8, 0.6], [2.65, 0.92], [2.2, 1], [-2.2, 1], [-2.65, 0.95], [-2.8, 0.7]];
+  F.CAR_GLASS = { front: [[0.9, -0.78], [1.45, -0.62], [1.45, 0.62], [0.9, 0.78]], back: [[-1.55, -0.72], [-1.85, -0.6], [-1.85, 0.6], [-1.55, 0.72]] };
+  F.carAt = (narrow) => (narrow ? { big: [0, 1.6], small: [0, -1.9], k: 0.4 } : { big: [-2.4, 0], small: [3.6, 0], k: 0.4 });
+  F.carBox = (narrow) => (narrow ? [-3.2, -3.2, 5, 3.4] : [-5.8, -2, 5.2, 2]);
+
+  root.HT = F;
+  if (typeof module !== 'undefined' && module.exports) module.exports = F;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* src/lesson.js */
+// "Heron's Theorem": the opening quote, then the beats, written for someone meeting the formula for the first time:
+// every figure is on screen before it is named or asked about, one idea per beat, a reason after each reveal.
+// Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
+// beats reuse; the first real beat (bermuda) resets it, so replaying the beats up to any step always rebuilds the same picture.
+// Colors, one per quantity: side a gold, side b lavender, side c violet, the altitude h pink, the semiperimeter s and its
+// bar teal; areas, x, the maps, outlines and letters white; coasts, construction and extensions gray. The learner's guess
+// yellow, the truth blue; green and red only mean right and wrong.
+(function (root) {
+  const { Dot, Label, Text, Line, Poly, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, ShowPassingFlash, tween } = E;
+  const HT = root.HT;
+  const K = { text: '#FFFFFF', muted: '#888888', teal: '#5CD0B3', gold: '#F0AC5F', lav: '#C08CE8', violet: '#8C93F5', pink: '#EE8FC6' };
+  const CL = { a: K.gold, b: K.lav, c: K.violet, h: K.pink, s: K.teal };
+  // Colors in the words (inside $...$ only): a gold, b lavender, c violet, h pink, s teal.
+  const TINT = [['a', K.gold, 'tex'], ['b', K.lav, 'tex'], ['c', K.violet, 'tex'], ['h', K.pink, 'tex'], ['s', K.teal, 'tex']];
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const hasKid = (m) => m && m.scene;
+  const pt = (p) => (typeof p === 'function' ? p() : p);
+  const ins = (...is) => E.mergeInsets(...is.map((x) => x || {}));
+  const T = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: 16, color: K.text, z: 30 }, o));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const centerX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
+  const pad = (ctx) => (ctx.narrow ? 10 : 20);
+  const cam = (ctx, box, extra, runTime = 1) => ctx.frame(box, { insets: extra, pad: pad(ctx), runTime });
+  const camNow = (ctx, box, extra) => ctx.frameNow(box, { insets: extra, pad: pad(ctx) });
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+  }
+  const fadeOf = (mobs, runTime = 0.5) => { const list = [...new Set(mobs.flat(Infinity).filter(hasKid))]; return list.length ? FadeOut(list, { runTime }) : E.Wait(0.01); };
+  const seg = (p, q, color, o = {}) => { const m = Line(pt(p), pt(q), Object.assign({ stroke: color, width: 4, z: 14 }, o)); if (typeof p === 'function' || typeof q === 'function') m.addUpdater(() => { m.pts = [pt(p), pt(q)]; }); return m; };
+  const livePoly = (fn, o = {}) => { const m = Poly(fn(), Object.assign({ closed: true, stroke: K.text, width: 2, z: 6, join: 'round' }, o)); m.addUpdater(() => { m.pts = fn(); }); return m; };
+  // the rough px size of a number label, so a side label can clear its side
+  const numExt = (sz, t) => [sz * 0.55 * t.length, sz * 0.9];
+  const labSize = (ctx) => (ctx.narrow ? 16 : 18);
+  // a label beside a world point (or a function giving one): below, above, left or right of it, or at a heading in degrees
+  const lab = (ctx, tex, at, where, o = {}) => {
+    const g = (o.gap ?? 10) * ctx.uiScale;
+    const op = { at, size: o.size || labSize(ctx), color: o.color || K.text, z: o.z || 26 };
+    if (where === 'below') Object.assign(op, { valign: 'top', dy: g });
+    else if (where === 'above') Object.assign(op, { valign: 'bottom', dy: -g });
+    else if (where === 'left') Object.assign(op, { align: 'right', dx: -g });
+    else if (where === 'right') Object.assign(op, { align: 'left', dx: g });
+    else if (typeof where === 'number') { const a = where * Math.PI / 180, k = g * 1.6; Object.assign(op, { dx: Math.cos(a) * k, dy: -Math.sin(a) * k }); }
+    return new Label(tex, op);
+  };
+  // a label beside side pq of a triangle with third corner r: inside the triangle (default) or outside it, `gap` px from the side
+  // (plus half its size across the side, when `ext` gives the label's rough [width, height] in px)
+  const sideLab = (ctx, tex, p, q, r, o = {}) => new Label(tex, {
+    at: () => {
+      const P = pt(p), Q = pt(q), R = pt(r), t = o.t ?? 0.5, d = HT.sub(Q, P), m = [P[0] + d[0] * t, P[1] + d[1] * t], L = Math.hypot(...d) || 1;
+      let n = [-d[1] / L, d[0] / L];
+      if ((R[0] - m[0]) * n[0] + (R[1] - m[1]) * n[1] < 0) n = [-n[0], -n[1]];
+      if (o.out) n = [-n[0], -n[1]];
+      const ext = o.ext ? Math.abs(n[0]) * o.ext[0] / 2 + Math.abs(n[1]) * o.ext[1] / 2 : 0;
+      const g = ((o.gap ?? 15) + ext) * ctx.uiScale / ctx.scene.cam.s;
+      return [m[0] + n[0] * g, m[1] + n[1] * g];
+    },
+    size: o.size || labSize(ctx) + 1, color: o.color || K.text, z: 26,
+  });
+  const rightMark = (ctx, v, p, q, o = {}) => AN.arc(ctx.scene, v, p, q, Object.assign({ rpx: ctx.narrow ? 10 : 13, color: K.text, width: 2, right: true, fill: 0, label: '', z: 15 }, o));
+  // color the side letters, h and s in a formula (never a letter inside a command name)
+  const cx = (t) => t.replace(/\\[a-zA-Z]+|[abchs]/g, (m) => (m.length === 1 ? `\\textcolor{${CL[m]}}{${m}}` : m));
+  const col = (c, s) => `\\textcolor{${c}}{${s}}`;
+  const HERON = '\\sqrt{s(s - a)(s - b)(s - c)}';
+  const eqsOf = (ctx, o = {}) => CH9.eqs(ctx.scene, Object.assign({ reserve: ctx.narrow ? 3 : undefined }, o));
+  const cardOf = (ctx, content, place) => CH9.card(ctx.scene, content, Object.assign({ place, size: ctx.narrow ? 15 : 17 }, ctx.narrow ? { width: ctx.size.w - ctx.insets.left - ctx.insets.right - 8 } : {}));
+  const counterAt = (ctx) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 14 * ctx.uiScale];
+  const counterIns = (ctx) => ({ bottom: Math.round(30 * ctx.uiScale) });
+  const tell = (ctx, learn, teach) => ctx.say(learn, teach);
+  // one press does it all: leaving an explore moves straight on to the next beat
+  async function moveOn(ctx) {
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+  const fillOnly = (ctx, pts, color, opacity, z = 5) => CH9.region(ctx.scene, pts, { color, width: 0, fill: color, fillOpacity: opacity, z });
+  // move a world point (or a list of them) held in an object field
+  const slide = (obj, key, to, runTime = 1.2) => {
+    let from = null;
+    const many = Array.isArray(to[0]);
+    return new E.Anim({ runTime }, {
+      begin: () => { from = many ? obj[key].map((p) => p.slice()) : obj[key].slice(); },
+      update: (a) => { obj[key] = many ? from.map((p, i) => [p[0] + (to[i][0] - p[0]) * a, p[1] + (to[i][1] - p[1]) * a]) : [from[0] + (to[0] - from[0]) * a, from[1] + (to[1] - from[1]) * a]; },
+      finish: () => { obj[key] = many ? to.map((p) => p.slice()) : to.slice(); },
+    });
+  };
+  // a segment [p, q] held in obj[key] carried rigidly onto [p2, q2] (same length): its middle slides, it turns the short way
+  const carry = (obj, key, to, runTime = 1.4) => {
+    let from = null;
+    return new E.Anim({ runTime }, {
+      begin: () => { from = obj[key].map((p) => p.slice()); },
+      update: (a) => {
+        const [p, q] = from, [p2, q2] = to;
+        const m0 = HT.mid(p, q), m1 = HT.mid(p2, q2), L = HT.hyp(p, q) / 2;
+        const t0 = Math.atan2(q[1] - p[1], q[0] - p[0]), t1 = Math.atan2(q2[1] - p2[1], q2[0] - p2[0]);
+        let dt = t1 - t0; while (dt > Math.PI) dt -= 2 * Math.PI; while (dt < -Math.PI) dt += 2 * Math.PI;
+        const t = t0 + dt * a, m = [m0[0] + (m1[0] - m0[0]) * a, m0[1] + (m1[1] - m0[1]) * a];
+        obj[key] = [[m[0] - Math.cos(t) * L, m[1] - Math.sin(t) * L], [m[0] + Math.cos(t) * L, m[1] + Math.sin(t) * L]];
+      },
+      finish: () => { obj[key] = to.map((p) => p.slice()); },
+    });
+  };
+  // the takeaway list: numbered lines, measured and stacked in the middle of the stage
+  function listLines(ctx, lines) {
+    const i = ctx.insets, n = ctx.narrow, ui = ctx.uiScale;
+    const avail = ctx.size.w - i.left - i.right, width = n ? avail - 16 * ui : Math.min(avail - 80 * ui, 720 * ui);
+    const left = n ? i.left + 8 * ui : i.left + (avail - width) / 2;
+    const numW = (n ? 26 : 36) * ui, size = n ? 15 : 18, lh = size * ui * 1.25;
+    const textW = width - numW;
+    const hs = lines.map((s) => W.measure(s, { size: size * ui, width: textW }).h || lh);
+    const gap = (n ? 12 : 14) * ui;
+    const total = hs.reduce((a, b) => a + b, 0) + gap * (lines.length - 1);
+    let y = Math.max(i.top + 10 * ui, (i.top + ctx.size.h - i.bottom) / 2 - total / 2);
+    return lines.map((s, k) => {
+      const r = [
+        T(`${k + 1}`, [left, y], { align: 'left', valign: 'top', size: size + 2, color: K.muted }),
+        Text(s, { space: 'hud', at: [left + numW, y], align: 'left', valign: 'top', width: textW, size, color: K.text, z: 30 }),
+      ];
+      y += hs[k] + gap;
+      return r;
+    });
+  }
+
+  // ================================================================== the Bermuda Triangle (hook)
+  const MP = HT.MAP;
+  // on a phone the map gets room on both sides, so the names and lengths clear the Back and Continue zones
+  const mapBox = (ctx) => (ctx.narrow ? [MP.box[0] - 1.4, MP.box[1], MP.box[2] + 1, MP.box[3]] : MP.box);
+  function buildMap(ctx) {
+    const m = (S.map = {});
+    m.coast = ['florida', 'cuba', 'hispaniola', 'puertoRico', 'bermuda'].map((k) => Poly(HT.COAST[k], { closed: k !== 'florida', stroke: K.muted, width: 1.5, fill: k === 'florida' ? 'none' : K.muted, fillOpacity: 0.15, z: 8 }));
+    m.dots = [MP.F, MP.B, MP.P].map((p) => new Dot(p, { r: 5, z: 16 }));
+    const sz = ctx.narrow ? 14 : 16;
+    m.names = [
+      Text('Florida', { at: MP.F, align: 'right', dx: -14, dy: 16, size: sz, color: K.muted, z: 18 }),
+      Text('Bermuda', { at: MP.B, align: 'right', dx: -10, dy: -4, size: sz, color: K.muted, z: 18 }),
+      Text('Puerto Rico', { at: MP.P, valign: 'top', dy: 14, size: sz, color: K.muted, z: 18 }),
+    ];
+    m.tri = Poly([MP.F, MP.B, MP.P], { closed: true, stroke: K.text, width: 2.5, z: 12, join: 'round' });
+    m.side = { a: seg(MP.P, MP.B, K.gold, { width: 4 }), b: seg(MP.F, MP.P, K.lav, { width: 4 }), c: seg(MP.F, MP.B, K.violet, { width: 4 }) };
+    const ls = ctx.narrow ? 14 : 17, ext = [ls * 4, ls * 1.1];
+    m.lab = {
+      a: sideLab(ctx, '1{,}000\\text{ mi}', MP.P, MP.B, MP.F, { out: true, gap: 6, ext, size: ls, t: 0.42 }),
+      // inside the triangle: outside, it would sit on the islands
+      b: sideLab(ctx, '1{,}000\\text{ mi}', MP.F, MP.P, MP.B, { gap: 6, ext, size: ls, t: 0.55 }),
+      c: sideLab(ctx, '1{,}100\\text{ mi}', MP.F, MP.B, MP.P, { out: true, gap: 6, ext, size: ls, t: 0.45 }),
+    };
+    return m;
+  }
+  const mapMobs = (m) => [m.coast, m.dots, m.names, m.tri];
+
+  beat('bermuda', {
+    learn: 'The Bermuda Triangle is a stretch of the Atlantic Ocean with its corners at Bermuda, southern Florida and Puerto Rico.',
+    teach: 'Watch the triangle draw across the ocean.',
+    ask: 'Where is the Bermuda Triangle?',
+    answer: 'In the Atlantic Ocean, with its corners at Bermuda, southern Florida and Puerto Rico.',
+  }, async (ctx) => {
+    reset();
+    ctx.say();
+    const m = buildMap(ctx);
+    camNow(ctx, mapBox(ctx));
+    await ctx.play(LaggedStart(m.coast.map((c) => Create(c, { runTime: 1 })), { lagRatio: 0.25 }));
+    await ctx.play(LaggedStart(m.dots.map((d) => FadeIn(d, { runTime: 0.4 })), { lagRatio: 0.4 }));
+    await ctx.play(AnimGroup(m.names.map((n) => FadeIn(n, { runTime: 0.5 }))));
+    await ctx.play(Create(m.tri, { runTime: 1.4 }));
+  });
+
+  // a ship or a plane that crosses into the triangle and fades out partway
+  function crosser(parts, path, scale = 1) {
+    const o = { at: path[0].slice() };
+    const mobs = parts.map(([pts, closed]) => { const m = Poly(pts.map((p) => [p[0] * scale + o.at[0], p[1] * scale + o.at[1]]), { closed, stroke: K.text, width: 1.8, z: 20, join: 'round' }); m.addUpdater(() => { m.pts = pts.map((p) => [p[0] * scale + o.at[0], p[1] * scale + o.at[1]]); }); return m; });
+    return { o, mobs };
+  }
+  beat('legend', {
+    learn: 'Over 50 ships and some 20 planes are said to have vanished inside it, though many of the tales fall apart when they are checked.',
+    teach: 'Watch a ship and a plane fade away.',
+    ask: 'What is the Bermuda Triangle known for?',
+    answer: 'Stories of vanished ships and planes, over 50 ships and some 20 planes, though many of the stories have little to back them up.',
+  }, async (ctx) => {
+    ctx.say();
+    const sh = HT.SHIP, pl = HT.PLANE;
+    const ship = crosser([[sh.hull, true], [sh.mast, false], [sh.sail, true]], sh.path);
+    const plane = crosser([[pl.body, true], [pl.wings, true], [pl.tail, true]], pl.path);
+    await ctx.play(AnimGroup([FadeIn(ship.mobs, { runTime: 0.4 }), FadeIn(plane.mobs, { runTime: 0.4 })]));
+    await ctx.play(AnimGroup([slide(ship.o, 'at', sh.path[1], 2.4), slide(plane.o, 'at', pl.path[1], 2.4),
+      Succession([E.Wait(1.2), FadeOut([...ship.mobs, ...plane.mobs], { runTime: 1.2 })])]));
+  });
+
+  beat('sides', {
+    learn: 'On this map its sides measure 1,000 miles, 1,000 miles and 1,100 miles. But nothing on the map marks an altitude.',
+    teach: 'Watch the three side lengths appear.',
+    ask: 'What do we know about the Bermuda Triangle\'s size?',
+    answer: 'Only its three sides: about 1,100 miles, and two of about 1,000 miles. No altitude is given.',
+  }, async (ctx) => {
+    ctx.say();
+    const m = S.map;
+    for (const k of ['c', 'b', 'a']) await ctx.play(AnimGroup([Create(m.side[k], { runTime: 0.6 }), Write(m.lab[k], { runTime: 0.5 })]));
+  });
+
+  // worded alike, so no option stands out; a no-break space keeps "sq mi" together
+  const SIZE_OPTS = [{ id: 'n3100', text: 'About 3,100 sq\u00a0mi' }, { id: 'n460k', text: 'About 460,000 sq\u00a0mi' }, { id: 'n1100k', text: 'About 1,100,000 sq\u00a0mi' }];
+  beat('size-guess', {
+    learn: 'How many square miles does the Bermuda Triangle cover? Make a guess now; we\'ll check it at the end.',
+    teach: 'Tap one of the three areas below.',
+    ask: 'About how many square miles does the Bermuda Triangle cover?',
+    answer: 'Held until the end of the lesson. (About 460,000 square miles, by Heron\'s Theorem.)',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, SIZE_OPTS));
+    await ctx.play(cam(ctx, mapBox(ctx), { bottom: w.inset().bottom }, 0.8));
+    await ctx.play(w.show());
+    S.size = await ctx.ask(w, { default: 'n460k' });
+    tell(ctx, 'Your guess is kept. To check it, we need a way to find an area from three sides alone.', 'Your guess is kept for the end.');
+    await ctx.wait(1.5);
+  });
+
+  // ================================================================== do three sides settle the area?
+  function buildSSS(ctx) {
+    const q = (S.sss = {});
+    const copy = HT.sssCopy(ctx.narrow);
+    q.r1 = CH9.region(ctx.scene, HT.SSS.t1, { color: K.text, width: 0, fill: K.text, fillOpacity: 0.08, z: 6 });
+    q.r2 = CH9.region(ctx.scene, copy, { color: K.text, width: 0, fill: K.text, fillOpacity: 0.08, z: 6 });
+    const mk = (r) => {
+      const P = (i) => () => r.pts()[i];
+      return {
+        side: [seg(P(0), P(1), K.gold, { width: 3.5 }), seg(P(1), P(2), K.lav, { width: 3.5 }), seg(P(2), P(0), K.violet, { width: 3.5 })],
+        lab: [sideLab(ctx, col(K.gold, 'a'), P(0), P(1), P(2), { out: true, gap: 13 }), sideLab(ctx, col(K.lav, 'b'), P(1), P(2), P(0), { out: true, gap: 13 }), sideLab(ctx, col(K.violet, 'c'), P(2), P(0), P(1), { out: true, gap: 13 })],
+      };
+    };
+    q.f1 = mk(q.r1); q.f2 = mk(q.r2);
+    return q;
+  }
+  const SSS_OPTS = [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }];
+  const SSS_SAY = {
+    no: 'Right. The same three sides make them congruent, by S.S.S., and the Area Postulate gives congruent triangles equal areas.',
+    yes: 'They can\'t: the same three sides make them congruent, by S.S.S., and the Area Postulate gives congruent triangles equal areas.',
+  };
+  beat('sss-guess', {
+    learn: 'Our triangle area formulas need an altitude, and here we know only sides. Can two triangles with the same three sides have different areas?',
+    teach: 'Tap Yes or No below.',
+    ask: 'Can two triangles with the same three sides have different areas?',
+    answer: 'No. Three pairs of equal sides make the triangles congruent (S.S.S.), and congruent triangles have equal areas (the Area Postulate). So the three sides settle the area.',
+  }, async (ctx) => {
+    await ctx.play(S.opts.hide());
+    await wipe(ctx);
+    ctx.say();
+    const q = buildSSS(ctx);
+    const w = (S.opts = options(ctx, SSS_OPTS));
+    camNow(ctx, HT.sssBox(ctx.narrow), { bottom: w.inset().bottom });
+    for (const f of [q.f1, q.f2]) {
+      await ctx.play(LaggedStart(f.side.map((s) => Create(s, { runTime: 0.6 })), { lagRatio: 0.4 }));
+      await ctx.play(LaggedStart(f.lab.map((l) => Write(l, { runTime: 0.4 })), { lagRatio: 0.3 }));
+    }
+    ctx.scene.add(q.r1.fillMob, q.r2.fillMob);
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'no' });
+    tell(ctx, SSS_SAY[g] || SSS_SAY.no, 'Same three sides, same area.');
+    await ctx.play(w.reveal('no'));
+    // the copy turns back and lands exactly on the first triangle
+    const d = HT.sssShift(ctx.narrow);
+    await ctx.play(FadeOut(q.f2.lab, { runTime: 0.4 }));
+    await ctx.play(q.r2.isometry({ turn: -HT.SSS.turn, shift: [-d[0], -d[1]] }, { runTime: 2 }));
+    await ctx.play(AnimGroup([q.r1.flash(), q.r2.flash()]));
+    await ctx.wait(1);
+  });
+
+  beat('heron', {
+    learn: 'In the first century AD, Heron of Alexandria proved a formula for the area from the sides alone. Archimedes likely found it first.',
+    teach: 'Read the name and the date.',
+    ask: 'Who proved a formula for a triangle\'s area from its sides, and when?',
+    answer: 'Heron of Alexandria, in the first century AD. Archimedes is thought to have found it earlier, but Heron\'s proof is the one that has survived.',
+  }, async (ctx) => {
+    await ctx.play(S.opts.hide());
+    await wipe(ctx);
+    ctx.say();
+    const cxp = centerX(ctx), mid = (ctx.insets.top + ctx.size.h - ctx.insets.bottom) / 2;
+    const big = ctx.narrow ? 24 : 32, small = ctx.narrow ? 16 : 20;
+    S.heronText = [T('Heron of Alexandria', [cxp, mid - big * 0.9], { size: big }), T('first century AD', [cxp, mid + small * 0.6], { size: small, color: K.muted })];
+    await ctx.play(Write(S.heronText[0], { runTime: 1.2 }));
+    await ctx.play(FadeIn(S.heronText[1], { runTime: 0.8 }));
+  });
+
+  // ================================================================== the semiperimeter, on the 17, 10, 9 triangle
+  const EX = HT.EX, BA = HT.BAR;
+  function buildExample(ctx) {
+    const e = (S.ex = {});
+    e.seg = { a: [EX.L, EX.R], b: [EX.R, EX.T], c: [EX.T, EX.L] };
+    const end = (k, i) => () => e.seg[k][i];
+    e.side = { a: seg(end('a', 0), end('a', 1), K.gold, { width: 4 }), b: seg(end('b', 0), end('b', 1), K.lav, { width: 4 }), c: seg(end('c', 0), end('c', 1), K.violet, { width: 4 }) };
+    const sz = labSize(ctx) + 1;
+    // each side's letter beside its length, so a, b, c are 17, 10, 9 from here on
+    const nl = (k, n) => `${col(CL[k], k)} = ${n}`;
+    e.num = { a: sideLab(ctx, nl('a', 17), EX.L, EX.R, EX.T, { out: true, gap: 7, ext: numExt(sz, 'a = 17'), size: sz }), b: sideLab(ctx, nl('b', 10), EX.R, EX.T, EX.L, { out: true, gap: 7, ext: numExt(sz, 'b = 10'), size: sz }), c: sideLab(ctx, nl('c', 9), EX.T, EX.L, EX.R, { out: true, gap: 7, ext: numExt(sz, 'c = 9'), size: sz }) };
+    e.ghost = Poly([EX.L, EX.R, EX.T], { closed: true, stroke: K.muted, width: 1.5, dash: '6 5', z: 8, join: 'round' });
+    return e;
+  }
+  const barOf = (p, q, color, o = {}) => seg(p, q, color, Object.assign({ width: 8, cap: 'butt', z: 14 }, o));
+
+  beat('perimeter', {
+    learn: 'Take a triangle with sides $a = 17$, $b = 10$ and $c = 9$. Laid end to end they make its perimeter, ${17 + 10 + 9 = 36}$.',
+    teach: 'Watch the sides form one line.',
+    ask: 'What is the perimeter of a triangle with sides 17, 10 and 9?',
+    answer: '36: the three sides laid end to end, 17 + 10 + 9.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const e = buildExample(ctx);
+    const eq = (S.eqs = eqsOf(ctx));
+    camNow(ctx, EX.barBox, eq.inset());
+    await ctx.play(LaggedStart(['a', 'b', 'c'].map((k) => Create(e.side[k], { runTime: 0.7 })), { lagRatio: 0.4 }));
+    await ctx.play(LaggedStart(['a', 'b', 'c'].map((k) => Write(e.num[k], { runTime: 0.4 })), { lagRatio: 0.3 }));
+    // the sides come down and lie end to end; a dashed ghost keeps the triangle's place
+    ctx.scene.add(e.ghost);
+    await ctx.play(AnimGroup([FadeOut([e.num.a, e.num.b, e.num.c], { runTime: 0.4 }), FadeIn(e.ghost, { runTime: 0.4 })]));
+    const E36 = BA.ends, y = BA.y36;
+    const target = { a: [[E36.a[0], y], [E36.a[1], y]], b: [[E36.b[0], y], [E36.b[1], y]], c: [[E36.c[0], y], [E36.c[1], y]] };
+    await ctx.play(LaggedStart(['a', 'b', 'c'].map((k) => carry(e.seg, k, target[k], 1.4)), { lagRatio: 0.3 }));
+    // on a phone the bar sits close under the triangle, so the ghost goes before the numbers come
+    if (ctx.narrow) { await ctx.play(FadeOut(e.ghost, { runTime: 0.4 })); e.ghost = null; }
+    for (const k of ['a', 'b', 'c']) e.side[k].style.width = 8;
+    const sz = labSize(ctx);
+    e.barNum = { a: lab(ctx, '17', [(E36.a[0] + E36.a[1]) / 2, y], 'above', { gap: 9, size: sz }), b: lab(ctx, '10', [(E36.b[0] + E36.b[1]) / 2, y], 'above', { gap: 9, size: sz }), c: lab(ctx, '9', [(E36.c[0] + E36.c[1]) / 2, y], 'above', { gap: 9, size: sz }) };
+    await ctx.play(LaggedStart(['a', 'b', 'c'].map((k) => Write(e.barNum[k], { runTime: 0.4 })), { lagRatio: 0.3 }));
+    await ctx.play(eq.add('\\rho = 17 + 10 + 9 = 36', { id: 'rho' }).anim);
+  });
+
+  beat('semiperimeter', {
+    learn: 'Fold that line in half: $36 / 2 = 18$. Half the perimeter is called the *semiperimeter*, $s$ ("semi" means half). Here $s = 18$.',
+    teach: 'Watch the line fold in half.',
+    ask: 'What is the semiperimeter, and what is it for the 17, 10, 9 triangle?',
+    answer: 'Half the perimeter, s = (a + b + c)/2. Here s = 36/2 = 18.',
+  }, async (ctx) => {
+    ctx.say();
+    const e = S.ex, E36 = BA.ends, y = BA.y36;
+    // a white copy of the whole line; its right half folds over onto its left half
+    const fold = (S.fold = { k: 1 });
+    const x0 = E36.a[0], xm = E36.s[1], x1 = E36.c[1];
+    const left = barOf([x0, y], [xm, y], K.text, { width: 8, z: 16 });
+    const right = barOf(() => [xm, y], () => [xm + (x1 - xm) * fold.k, y], K.text, { width: 8, z: 17 });
+    S.foldMobs = [left, right];
+    await ctx.play(AnimGroup([FadeIn(left, { runTime: 0.5 }), FadeIn(right, { runTime: 0.5 })]));
+    await ctx.play(tween(fold, { k: -1 }, { runTime: 1.6 }));
+    // the folded half drops a row and turns teal: s
+    const sb = (S.sBar = { p: [[x0, y], [xm, y]] });
+    e.sBar = barOf(() => sb.p[0], () => sb.p[1], K.teal, { width: 8, z: 16 });
+    ctx.scene.remove(left); ctx.scene.remove(right);
+    ctx.scene.add(e.sBar);
+    await ctx.play(slide(sb, 'p', [[x0, BA.ys], [xm, BA.ys]], 0.9));
+    e.sLab = lab(ctx, cx('s = 18'), [xm, BA.ys], 'right', { gap: 10, size: labSize(ctx) + 1 });
+    await ctx.play(Write(e.sLab, { runTime: 0.5 }));
+    await ctx.play(S.eqs.add(cx('s = \\frac{a + b + c}{2} = \\frac{36}{2} = 18'), { id: 's' }).anim);
+  });
+
+  beat('s-minus', {
+    learn: 'How far does $s$ reach past each side? ${18 - 17 = 1}$, ${18 - 10 = 8}$ and ${18 - 9 = 9}$. Call these three numbers the *gaps*.',
+    teach: 'Watch each side laid against s.',
+    ask: 'How far does s reach past each side of the 17, 10, 9 triangle?',
+    answer: 's − a = 18 − 17 = 1, s − b = 18 − 10 = 8 and s − c = 18 − 9 = 9: the three gaps.',
+  }, async (ctx) => {
+    ctx.say();
+    const e = S.ex, x0 = BA.x0, xs = BA.ends.s[1];
+    await ctx.play(AnimGroup([FadeOut([e.barNum.a, e.barNum.b, e.barNum.c], { runTime: 0.4 }), fadeOf([e.ghost], 0.4)]));
+    const len = { a: 17 * EX.k, b: 10 * EX.k, c: 9 * EX.k };
+    const rows = { a: BA.rows[0], b: BA.rows[1], c: BA.rows[2] };
+    e.guide = Line([xs, BA.ys + 0.25], [xs, BA.rows[2] - 0.3], { stroke: K.teal, width: 1.5, dash: '5 5', z: 12 });
+    await ctx.play(Create(e.guide, { runTime: 0.5 }));
+    const sz = labSize(ctx);
+    e.rowNum = { s: lab(ctx, '18', [x0, BA.ys], 'left', { gap: 10, size: sz }) };
+    await ctx.play(Write(e.rowNum.s, { runTime: 0.3 }));
+    e.left = {}; e.gapLab = {};
+    const value = { a: 1, b: 8, c: 9 }, num = { a: '17', b: '10', c: '9' };
+    for (const k of ['a', 'b', 'c']) {
+      const y = rows[k];
+      await ctx.play(carry(e.seg, k, [[x0, y], [x0 + len[k], y]], 0.9));
+      e.rowNum[k] = lab(ctx, num[k], [x0, y], 'left', { gap: 10, size: sz });
+      e.left[k] = barOf([x0 + len[k], y], [xs, y], K.text, { width: 8, z: 13 });
+      e.gapLab[k] = lab(ctx, cx(`s - ${k} = ${value[k]}`), [xs, y], 'right', { gap: 10, size: sz });
+      await ctx.play(AnimGroup([Write(e.rowNum[k], { runTime: 0.3 }), Create(e.left[k], { runTime: 0.5 })]));
+      await ctx.play(AnimGroup([Indicate(e.left[k], { scale: 1.05, runTime: 0.6 }), Write(e.gapLab[k], { runTime: 0.5 })]));
+    }
+    await ctx.play(cam(ctx, EX.rowBox(ctx.narrow), S.eqs.inset(), 0.8));
+  });
+
+  const HERON_ROOT = '√(s(s − a)(s − b)(s − c))';
+  const HERON_WORDS = `if the sides of a triangle measure a, b and c, and s is its semiperimeter, its area is ${HERON_ROOT}`;
+  const HERON_CARD = { name: 'Heron\'s Theorem', text: 'If the sides of a triangle measure $a$, $b$ and $c$, and $s$ is its semiperimeter, its area is $\\sqrt{s(s-a)(s-b)(s-c)}$.' };
+  beat('theorem', {
+    learn: '*Heron\'s Theorem*: multiply $s$ by its three gaps, then take the square root; that is the area. The card says it in symbols.',
+    teach: 'Read the theorem on the card.',
+    ask: 'What does Heron\'s Theorem say?',
+    answer: `${HERON_WORDS[0].toUpperCase()}${HERON_WORDS.slice(1)}. In words: multiply s by its three gaps, then take the square root.`,
+  }, async (ctx) => {
+    ctx.say();
+    const card = (S.card = cardOf(ctx, HERON_CARD, 'bottom'));
+    await ctx.play(cam(ctx, EX.rowBox(ctx.narrow), ins(S.eqs.inset(), card.inset()), 0.8));
+    await ctx.play(card.show());
+    await ctx.play(card.flash());
+  });
+
+  const EX_OPTS = [{ id: 'n18', text: '18' }, { id: 'n36', text: '36' }, { id: 'n1296', text: '1,296' }];
+  const EX_SAY = {
+    n36: 'Right: $\\sqrt{18 \\cdot 1 \\cdot 8 \\cdot 9} = \\sqrt{1{,}296} = 36$ square units, since $36 \\cdot 36 = 1{,}296$.',
+    n1296: '1,296 is the product under the root. The area is its square root: $\\sqrt{1{,}296} = 36$, since $36 \\cdot 36 = 1{,}296$.',
+    n18: '18 is the semiperimeter itself. Multiply it by the gaps, $18 \\cdot 1 \\cdot 8 \\cdot 9 = 1{,}296$, then take the square root: 36.',
+  };
+  beat('example-guess', {
+    learn: 'Use the theorem on the 17, 10, 9 triangle. What is its area?',
+    teach: 'Tap 18, 36 or 1,296 below.',
+    ask: 'What is the area of the triangle with sides 17, 10 and 9?',
+    answer: '36 square units: √(18 · 1 · 8 · 9) = √1,296 = 36. 1,296 forgets the square root; 18 is only s.',
+  }, async (ctx) => {
+    ctx.say();
+    const e = S.ex, eq = S.eqs;
+    await ctx.play(AnimGroup([S.card.hide(), fadeOf([eq.mobs], 0.4)]));
+    const eq2 = (S.eqs = eqsOf(ctx));
+    const w = (S.opts = options(ctx, EX_OPTS));
+    await ctx.play(cam(ctx, EX.rowBox(ctx.narrow), ins(eq2.inset(), { bottom: w.inset().bottom }), 0.8));
+    await ctx.play(eq2.add(cx(`\\alpha = ${HERON}`), { id: 'h' }).anim);
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'n36' });
+    tell(ctx, EX_SAY[g] || EX_SAY.n36, 'The area is 36.');
+    await ctx.play(w.reveal('n36'));
+    // the numbers fly in from the bars' labels
+    await ctx.play(eq2.replace('h', '\\alpha = \\sqrt{18 \\cdot 1 \\cdot 8 \\cdot 9}', { extra: [e.sLab, e.gapLab.a, e.gapLab.b, e.gapLab.c], runTime: 1.4 }));
+    await ctx.play(eq2.add('= \\sqrt{1{,}296} = 36', { id: 'v' }).anim);
+    await ctx.wait(1.5);
+  });
+
+  // ================================================================== a check on a right triangle
+  const RT = HT.RT;
+  beat('check-right', {
+    learn: 'Check it on the right triangle 9, 12, 15: $s = 18$, the gaps are 9, 6 and 3, and Heron gives ${\\sqrt{2{,}916} = 54}$, the same as $\\tfrac12 \\cdot 9 \\cdot 12$.',
+    teach: 'Watch both formulas give 54.',
+    ask: 'Does Heron\'s formula agree with the right triangle formula for the triangle 9, 12, 15?',
+    answer: 'Yes: s = 18, the gaps are 9, 6 and 3, and √(18 · 9 · 6 · 3) = √2,916 = 54; the legs give ½ · 9 · 12 = 54 (the Right Triangle Area Theorem).',
+  }, async (ctx) => {
+    await ctx.play(S.opts.hide());
+    await wipe(ctx);
+    ctx.say();
+    const r = (S.rt = {});
+    r.side = { a: seg(RT.C, RT.B, K.gold), b: seg(RT.C, RT.A, K.lav), c: seg(RT.A, RT.B, K.violet) };
+    r.right = rightMark(ctx, RT.C, RT.B, RT.A);
+    const sz = labSize(ctx) + 1;
+    r.num = [sideLab(ctx, '9', RT.C, RT.B, RT.A, { out: true, gap: 7, ext: numExt(sz, '9'), size: sz }), sideLab(ctx, '12', RT.C, RT.A, RT.B, { out: true, gap: 7, ext: numExt(sz, '12'), size: sz }), sideLab(ctx, '15', RT.A, RT.B, RT.C, { out: true, gap: 7, ext: numExt(sz, '15'), size: sz })];
+    const eq = (S.eqs = eqsOf(ctx));
+    camNow(ctx, RT.box, eq.inset());
+    await ctx.play(LaggedStart(['a', 'b', 'c'].map((k) => Create(r.side[k], { runTime: 0.6 })), { lagRatio: 0.35 }));
+    await ctx.play(AnimGroup([r.right.show(), ...r.num.map((l) => Write(l, { runTime: 0.5 }))]));
+    await ctx.play(eq.add(cx('s = \\frac{9 + 12 + 15}{2} = 18'), { id: 's' }).anim);
+    await ctx.play(eq.add('\\alpha = \\sqrt{18 \\cdot 9 \\cdot 6 \\cdot 3} = \\sqrt{2{,}916}', { id: 'h' }).anim);
+    await ctx.play(eq.replace('h', '\\alpha = \\sqrt{18 \\cdot 9 \\cdot 6 \\cdot 3} = 54', { key: [['\\sqrt{2{,}916}', null]], runTime: 1.2 }));
+    await ctx.play(eq.add('\\tfrac12 \\cdot 9 \\cdot 12 = 54', { id: 'r' }).anim);
+  });
+
+  // ================================================================== move it and watch: Heron's value against ½ · c · h
+  const LV = HT.LIVE;
+  function buildLive(ctx, C) {
+    const v = (S.lv = { C: C.slice() });
+    const B = LV.B, A = LV.A, Cf = () => v.C;
+    v.side = { a: seg(B, Cf, K.gold), b: seg(Cf, A, K.lav), c: seg(B, A, K.violet) };
+    v.lab = { a: sideLab(ctx, col(K.gold, 'a'), B, Cf, A, { out: true, gap: 13 }), b: sideLab(ctx, col(K.lav, 'b'), Cf, A, B, { out: true, gap: 13 }), c: sideLab(ctx, col(K.violet, 'c'), B, A, Cf, { out: true, gap: 14 }) };
+    const ns = ctx.narrow ? 16 : 18;
+    v.names = [lab(ctx, '\\mathrm{B}', B, 215, { size: ns }), lab(ctx, '\\mathrm{A}', A, -35, { size: ns }), lab(ctx, '\\mathrm{C}', Cf, 90, { size: ns })];
+    v.alt = CH9.altitude(ctx.scene, Cf, B, A, { color: K.pink, width: 3, label: col(K.pink, 'h'), labelColor: K.pink, size: ns });
+    return v;
+  }
+  const liveMobs = (v) => [Object.values(v.side), Object.values(v.lab), v.names];
+  const vals = () => HT.liveVals(S.lv.C);
+  function liveReadout(ctx) {
+    return CH9.readout(ctx.scene, [
+      { id: 'a', tex: 'a', color: K.gold, dp: 2, value: () => vals().a, max: 99.99 },
+      { id: 'b', tex: 'b', color: K.lav, dp: 2, value: () => vals().b, max: 99.99 },
+      { id: 'c', tex: 'c', color: K.violet, dp: 2, value: () => vals().c, max: 99.99 },
+      { id: 's', tex: 's', color: K.teal, dp: 2, value: () => vals().s, max: 99.99 },
+      { id: 'heron', tex: cx(HERON), color: K.text, dp: 2, value: () => vals().heron, max: 99.99 },
+      { id: 'half', tex: cx('\\tfrac12 \\cdot c \\cdot h'), color: K.text, dp: 2, value: () => vals().half, max: 99.99 },
+    ], ctx.narrow ? { place: 'top', size: 15 } : { place: 'right' });
+  }
+  const SPOTS = 3;
+  beat('live', {
+    learn: 'Does Heron\'s value always match $\\tfrac12 \\cdot c \\cdot h$? Drag the white dot at C to 3 spots above the base and compare the two numbers.',
+    teach: 'Drag the white dot at C; try 3 spots.',
+    ask: 'Does Heron\'s value match ½ · c · h for every triangle?',
+    answer: 'Yes, at every spot: the two readout lines always agree, because both give the triangle\'s area.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const v = buildLive(ctx, LV.C0);
+    const ro = (S.ro = liveReadout(ctx));
+    S.counter = T(`spots: 0 of ${SPOTS}`, counterAt(ctx), { size: ctx.narrow ? 15 : 17, color: K.muted });
+    camNow(ctx, LV.box, ins(ro.inset(), counterIns(ctx)));
+    await ctx.play(LaggedStart(['c', 'a', 'b'].map((k) => Create(v.side[k], { runTime: 0.6 })), { lagRatio: 0.35 }));
+    await ctx.play(AnimGroup([...Object.values(v.lab).map((l) => Write(l, { runTime: 0.4 })), ...v.names.map((n) => FadeIn(n, { runTime: 0.4 }))]));
+    await ctx.play(v.alt.show({ runTime: 0.8 }));
+    await ctx.play(AnimGroup([ro.show(), FadeIn(S.counter, { runTime: 0.5 })]));
+    const spots = [];
+    const far = (p) => spots.every((q) => HT.hyp(p, q) >= LV.spread) && HT.hyp(p, LV.C0) >= LV.spread;
+    const done = () => spots.length >= SPOTS;
+    const release = (p) => {
+      if (!done() && far(p)) spots.push(p.slice());
+      ctx.store.C = p.slice(); ctx.store.n = spots.length;
+      S.counter.setContent(`spots: ${Math.min(spots.length, SPOTS)} of ${SPOTS}`);
+      try {
+        if (done()) tell(ctx, 'At every spot the two numbers agree. Heron\'s formula finds the area with no altitude at all.', 'The two values agree at every spot.');
+      } catch (e) { /* the beat has moved on */ }
+      ctx.poke();
+    };
+    const h = (S.handle = CH9.handle(ctx.scene, v.C, {
+      id: 'C', label: 'The white dot at C: drag it anywhere above the base', bounds: LV.bounds, snap: 0.1, keyStep: 0.25, onRelease: release,
+    }));
+    h.on((p) => { v.C = p.slice(); ctx.scene.requestRender(); ctx.poke(); });
+    if (ctx.rebuilding) {
+      if (ctx.store.C) h.setDraft(ctx.store.C);
+      S.counter.setContent(`spots: ${Math.min(ctx.store.n || 0, SPOTS)} of ${SPOTS}`);
+      h.lock();
+      return;
+    }
+    await ctx.explore({ done, progress: () => spots.length });
+    h.lock();
+    await moveOn(ctx);
+  });
+
+  beat('flat', {
+    learn: 'Now C slides onto the base. Then the two slanted sides add up to exactly $c$, so $s = c$ and the last gap, $s - c$, is 0.',
+    teach: 'Watch C slide down onto the base.',
+    ask: 'What happens to the gap s − c when C slides onto the base?',
+    answer: 'The two slanted sides together become exactly as long as the base c, so s = (a + b + c)/2 = c and s − c = 0.',
+  }, async (ctx) => {
+    ctx.say();
+    const v = S.lv;
+    await ctx.play(AnimGroup([S.handle.hide(), FadeOut(S.counter, { runTime: 0.4 }), S.ro.hide()]));
+    const ro = (S.ro = CH9.readout(ctx.scene, [
+      { id: 's', tex: 's', color: K.teal, dp: 2, value: () => vals().s, max: 99.99 },
+      { id: 'sc', tex: cx('s - c'), color: K.text, dp: 2, value: () => vals().gaps[2], max: 99.99 },
+      { id: 'heron', tex: cx(HERON), color: K.text, dp: 2, value: () => vals().heron, max: 99.99 },
+      { id: 'half', tex: cx('\\tfrac12 \\cdot c \\cdot h'), color: K.text, dp: 2, value: () => vals().half, max: 99.99 },
+    ], ctx.narrow ? { place: 'top', size: 15 } : { place: 'right' }));
+    await ctx.play(cam(ctx, LV.box, ro.inset(), 0.6));
+    await ctx.play(ro.show());
+    // first back above the middle of the base, then straight down onto it
+    await ctx.play(slide(v, 'C', LV.C0, 0.8));
+    await ctx.play(AnimGroup([v.alt.hide(), FadeOut(v.lab.c, { runTime: 0.3 })]));
+    await ctx.play(slide(v, 'C', HT.PROOF.D, 2));
+    await ctx.play(ro.flash('sc'));
+  });
+
+  beat('flat-zero', {
+    learn: 'A gap of 0 makes the whole product 0, so the area is 0 too, like the flat 5, 5, 10 "triangle" of the triangle-area lesson.',
+    teach: 'Watch both area values sit at 0.',
+    ask: 'Why is Heron\'s value 0 when C lies on the base?',
+    answer: 'One factor, s − c, is 0, so the product s(s − a)(s − b)(s − c) and its square root are 0: a flat "triangle" has no area, like the 5, 5, 10 "triangle" of the triangle-area lesson.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.ro.flash('heron'), S.ro.flash('half')]));
+    await ctx.wait(0.8);
+  });
+
+  // ================================================================== why it works: the proof's outline
+  beat('proof-need', {
+    learn: 'Why does it work? Drop the altitude $h$ from $C$ to the base. The area is $\\tfrac12 \\cdot c \\cdot h$, but $h$ isn\'t one of the sides.',
+    teach: 'Watch the altitude drop onto the base.',
+    ask: 'What does the proof need to find, and why?',
+    answer: 'The altitude h: the area is ½ · c · h, but h is not one of the given sides, so the proof must express h through a, b and c.',
+  }, async (ctx) => {
+    ctx.say();
+    const v = S.lv;
+    await ctx.play(S.ro.hide());
+    await ctx.play(slide(v, 'C', LV.C0, 1));
+    v.alt = CH9.altitude(ctx.scene, () => v.C, LV.B, LV.A, { color: K.pink, width: 3, label: col(K.pink, 'h'), labelColor: K.pink, size: ctx.narrow ? 16 : 18, foot: { name: '\\mathrm{D}', nameDeg: -90 } });
+    const eq = (S.eqs = eqsOf(ctx));
+    await ctx.play(AnimGroup([cam(ctx, LV.box, eq.inset(), 0.8), Write(v.lab.c, { runTime: 0.4 })]));
+    await ctx.play(v.alt.show({ runTime: 1 }));
+    await ctx.play(eq.add(cx('\\alpha = \\tfrac12 \\cdot c \\cdot h'), { id: 'area' }).anim);
+  });
+
+  beat('proof-idea', {
+    learn: 'Call the part of the base from B to D $x$; the rest is $c - x$. The altitude cuts two right triangles. Which theorem ties their sides together?',
+    teach: 'Watch the two right triangles light up.',
+    ask: 'The altitude cuts the triangle into two right triangles. Which theorem ties the sides of a right triangle together?',
+    answer: 'The Pythagorean Theorem, used once in each right triangle.',
+  }, async (ctx) => {
+    ctx.say();
+    const v = S.lv, B = LV.B, A = LV.A, D = HT.PROOF.D, C = LV.C0;
+    await ctx.play(FadeOut(v.lab.c, { runTime: 0.4 }));
+    v.x = lab(ctx, 'x', HT.mid(B, D), 'below', { gap: 10 });
+    v.cx = lab(ctx, cx('c - x'), HT.mid(D, A), 'below', { gap: 10 });
+    await ctx.play(AnimGroup([Write(v.x, { runTime: 0.5 }), Write(v.cx, { runTime: 0.5 })]));
+    v.left = fillOnly(ctx, [B, D, C], K.text, 0, 4);
+    v.rightT = fillOnly(ctx, [D, A, C], K.text, 0, 4);
+    ctx.scene.add(v.left.fillMob, v.rightT.fillMob);
+    await ctx.play(v.left.fill(K.text, { opacity: 0.18, runTime: 0.6 }));
+    await ctx.play(v.left.fill(K.text, { opacity: 0, runTime: 0.4 }));
+    await ctx.play(v.rightT.fill(K.text, { opacity: 0.18, runTime: 0.6 }));
+    await ctx.play(v.rightT.fill(K.text, { opacity: 0, runTime: 0.4 }));
+    await ctx.wait(1.5);
+  });
+
+  beat('proof-pyth', {
+    learn: 'The Pythagorean Theorem in each right triangle: the gold one gives ${h^2 + x^2 = a^2}$, the lavender one the $b^2$ line, with the same $h^2$.',
+    teach: 'Watch one equation for each right triangle.',
+    ask: 'What does the Pythagorean Theorem say in each of the two right triangles?',
+    answer: 'In △CBD: h² + x² = a². In △CAD: h² + (c − x)² = b².',
+  }, async (ctx) => {
+    ctx.say();
+    const v = S.lv, eq = S.eqs;
+    await ctx.play(AnimGroup([v.left.fill(K.gold, { opacity: 0.22, runTime: 0.5 }), ShowPassingFlash(v.side.a, { color: K.gold, strokeWidth: 8, runTime: 1 })]));
+    await ctx.play(eq.add(cx('h^2 + x^2 = a^2'), { id: 'p1' }).anim);
+    await ctx.play(AnimGroup([v.left.fill(K.gold, { opacity: 0, runTime: 0.4 }), v.rightT.fill(K.lav, { opacity: 0.22, runTime: 0.5 }), ShowPassingFlash(v.side.b, { color: K.lav, strokeWidth: 8, runTime: 1 })]));
+    await ctx.play(eq.add(cx('h^2 + (c - x)^2 = b^2'), { id: 'p2' }).anim);
+    await ctx.play(v.rightT.fill(K.lav, { opacity: 0, runTime: 0.4 }));
+  });
+
+  beat('proof-x', {
+    learn: 'Subtract the $b^2$ line from the $a^2$ line: $h^2$ drops out. A few lines of algebra then solve for $x$.',
+    teach: 'Watch h² drop out and x appear.',
+    ask: 'How does the proof find x from the sides?',
+    answer: 'Subtracting the two equations cancels h², leaving x² − (c − x)² = a² − b²; a few lines of algebra solve that for x: x = (a² − b² + c²)/2c, from the sides alone.',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = S.eqs;
+    await ctx.play(AnimGroup([Indicate(eq.line('p1'), { scale: 1.06, runTime: 0.8 }), Indicate(eq.line('p2'), { scale: 1.06, runTime: 0.8 })]));
+    // the a² line minus the b² line, then the two h² terms flash with the altitude and drop out
+    await ctx.play(eq.add(cx('(h^2 + x^2) - (h^2 + (c - x)^2) = a^2 - b^2'), { id: 'd' }).anim);
+    const alt = S.lv.alt.seg && S.lv.alt.seg.line;
+    await ctx.play(AnimGroup([Indicate(eq.line('d'), { scale: 1.04, runTime: 0.8 }), alt ? ShowPassingFlash(alt, { color: K.pink, strokeWidth: 8, runTime: 0.8 }) : E.Wait(0.8)]));
+    await ctx.play(eq.replace('d', cx('x^2 - (c - x)^2 = a^2 - b^2'), { key: [['h^2', null], ['h^2', null]], runTime: 1.3 }));
+    await ctx.wait(0.4);
+    await ctx.play(eq.add(cx('x = \\dfrac{a^2 - b^2 + c^2}{2c}'), { id: 'x' }).anim);
+    await ctx.play(cam(ctx, LV.box, eq.inset(), 0.6));
+    await ctx.play(ShowPassingFlash(Line(LV.B, HT.PROOF.D, { stroke: K.text, width: 4, z: 15 }), { color: K.text, strokeWidth: 8, runTime: 1 }));
+  });
+
+  beat('proof-sq', {
+    learn: 'Take $x^2$ from both sides of ${h^2 + x^2 = a^2}$: ${h^2 = a^2 - x^2}$. Heron\'s formula is a product, so we want $h^2$ as a product too.',
+    teach: 'Watch x² move across the equals sign.',
+    ask: 'What is h² in terms of a and x?',
+    answer: 'h² = a² − x², from h² + x² = a² by the subtraction property of equality.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.eqs.replace('p1', cx('h^2 = a^2 - x^2'), { runTime: 1.3 }));
+  });
+
+  const DF = HT.DIFF;
+  beat('proof-diff', {
+    learn: 'A square of side $a$ minus a square of side $x$ rearranges into a rectangle, $a + x$ wide and $a - x$ tall. So ${a^2 - x^2} = (a - x)(a + x)$.',
+    teach: 'Watch the L-shape slide into a rectangle.',
+    ask: 'Why is a² − x² equal to (a − x)(a + x)?',
+    answer: 'Cut a square of side x from the corner of a square of side a. The L-shaped rest, a² − x², is two strips; turning the smaller strip onto the end of the other makes one rectangle a + x wide and a − x tall.',
+  }, async (ctx) => {
+    ctx.say();
+    const o = HT.diffAt(ctx.narrow), P = HT.diffPieces(o);
+    const d = (S.diff = { top: P.top.map((p) => p.slice()) });
+    d.square = Poly(P.square, { closed: true, stroke: K.gold, width: 2.5, fill: K.gold, fillOpacity: 0.25, z: 8, join: 'miter' });
+    d.corner = Poly(P.corner, { closed: true, stroke: K.text, width: 2, dash: '5 4', z: 9, join: 'miter' });
+    const sz = labSize(ctx);
+    d.la = lab(ctx, cx('a'), HT.mid(P.square[0], P.square[1]), 'below', { gap: 8, size: sz });
+    d.lx = lab(ctx, 'x', HT.mid(P.corner[2], P.corner[3]), 'above', { gap: 7, size: sz });
+    await ctx.play(cam(ctx, HT.diffBox(ctx.narrow), S.eqs.inset(), 0.8));
+    await ctx.play(AnimGroup([Create(d.square, { runTime: 0.8 }), Write(d.la, { runTime: 0.5 })]));
+    await ctx.play(AnimGroup([Create(d.corner, { runTime: 0.6 }), Write(d.lx, { runTime: 0.5 })]));
+    // the corner square is taken away: the L-shape is left, as two strips
+    d.bottom = Poly(P.bottom, { closed: true, stroke: K.gold, width: 2.5, fill: K.gold, fillOpacity: 0.25, z: 8, join: 'miter' });
+    d.topM = livePoly(() => d.top, { stroke: K.gold, width: 2.5, fill: K.gold, fillOpacity: 0.25, z: 9, join: 'miter' });
+    ctx.scene.add(d.bottom, d.topM);
+    ctx.scene.remove(d.square);
+    await ctx.play(AnimGroup([FadeOut([d.corner, d.lx], { runTime: 0.6 })]));
+    // the top strip turns a quarter turn onto the right end of the bottom strip
+    const piv = HT.diffPivot(o), from = P.top.map((p) => p.slice());
+    const turn = { t: 0 };
+    d.topM.addUpdater(() => { d.top = from.map((p) => HT.rot(p, piv, -90 * turn.t)); });
+    await ctx.play(AnimGroup([FadeOut(d.la, { runTime: 0.4 }), tween(turn, { t: 1 }, { runTime: 1.6 })]));
+    const W0 = P.bottom[0], Wx = [o[0] + DF.a + DF.x, o[1]], H = [o[0], o[1] + DF.a - DF.x];
+    d.lw = lab(ctx, cx('a + x'), HT.mid(W0, Wx), 'below', { gap: 8, size: sz });
+    d.lh = lab(ctx, cx('a - x'), HT.mid(W0, H), 'left', { gap: 8, size: sz });
+    await ctx.play(AnimGroup([Write(d.lw, { runTime: 0.5 }), Write(d.lh, { runTime: 0.5 })]));
+    await ctx.play(S.eqs.replace('p1', cx('h^2 = (a - x)(a + x)'), { runTime: 1.3 }));
+  });
+  const diffMobs = () => { const d = S.diff; return [d.bottom, d.topM, d.lw, d.lh]; };
+
+  beat('proof-four', {
+    learn: 'Put the $x$ we found into $h^2 = (a - x)(a + x)$, and use the same trick twice more. The algebra ends with four factors multiplied together.',
+    teach: 'Watch the four factors appear.',
+    ask: 'What does the algebra give once x is put in and the trick is used twice more?',
+    answer: '4c²h² = (b + c − a)(a + b − c)(a + c − b)(a + b + c): four factors, each made of sides only.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([fadeOf(diffMobs(), 0.5), fadeOf([S.eqs.mobs], 0.5), cam(ctx, LV.box, null, 0.8)]));
+    const eq = (S.eqs = eqsOf(ctx, { maxNarrow: 5, reserve: ctx.narrow ? 5 : undefined }));
+    await ctx.play(cam(ctx, LV.box, eq.inset(), 0.6));
+    // on a phone the long product takes two lines, so it keeps a readable size
+    const four = ctx.narrow
+      ? `\\begin{aligned} ${cx('4c^2h^2')} &= ${cx('(b + c - a)(a + b - c)')} \\\\ &\\quad \\cdot ${cx('(a + c - b)(a + b + c)')} \\end{aligned}`
+      : cx('4c^2h^2 = (b + c - a)(a + b - c)(a + c - b)(a + b + c)');
+    await ctx.play(eq.add(four, { id: 'four' }).anim);
+  });
+
+  const TABLE = [['t0', 'a + b + c = 2s'], ['t1', 'b + c - a = 2(s - a)'], ['t2', 'a + b - c = 2(s - c)'], ['t3', 'a + c - b = 2(s - b)']];
+  beat('proof-s', {
+    learn: 'Each factor is twice a gap. The perimeter is $2s$; the first factor is the perimeter minus $2a$, which is ${2s - 2a} = 2(s - a)$.',
+    teach: 'Watch each factor become twice a gap.',
+    ask: 'Why is b + c − a equal to 2(s − a)?',
+    answer: 'a + b + c = 2s, so b + c − a = (a + b + c) − 2a = 2s − 2a = 2(s − a). Likewise a + b − c = 2(s − c) and a + c − b = 2(s − b).',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = S.eqs;
+    for (const [id, t] of TABLE) await ctx.play(eq.add(cx(t), { id }).anim);
+    await ctx.play(eq.replace('four', cx('4c^2h^2 = 2(s - a) \\cdot 2(s - c) \\cdot 2(s - b) \\cdot 2s'), {
+      extra: TABLE.map(([id]) => eq.line(id)),
+      key: [['(b + c - a)', null], ['(a + b - c)', null], ['(a + c - b)', null], ['(a + b + c)', null], [null, '2(s - a)'], [null, '2(s - c)'], [null, '2(s - b)'], [null, '2s']],
+      runTime: 1.6,
+    }));
+  });
+
+  beat('proof-16', {
+    learn: 'The four 2s multiply to $2 \\cdot 2 \\cdot 2 \\cdot 2 = 16$. Gather them in front, and put the gaps in order.',
+    teach: 'Watch the four 2s gather into 16.',
+    ask: 'What do the four 2s make together?',
+    answer: '2 · 2 · 2 · 2 = 16, so 4c²h² = 16 · s(s − a)(s − b)(s − c).',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = S.eqs;
+    await ctx.play(AnimGroup(TABLE.map(([id]) => eq.remove(id))));
+    await ctx.play(eq.replace('four', cx('4c^2h^2 = 16 \\cdot s(s - a)(s - b)(s - c)'), { runTime: 1.4 }));
+  });
+
+  beat('proof-end', {
+    learn: 'Divide both sides by 16: $4 c^2 h^2 / 16$ is $\\tfrac14 c^2 h^2$, which is ${(\\tfrac12 \\cdot c \\cdot h)^2}$, the area squared. Take square roots: Heron\'s Theorem.',
+    teach: 'Watch 16 divide away.',
+    ask: 'How does the last line become Heron\'s Theorem?',
+    answer: 'Dividing by 16 gives c²h²/4 = (½ · c · h)² = s(s − a)(s − b)(s − c). The area ½ · c · h is the square root of that (lengths and areas are positive).',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = S.eqs;
+    await ctx.play(eq.replace('four', cx('(\\tfrac12 \\cdot c \\cdot h)^2 = s(s - a)(s - b)(s - c)'), { key: [['4', null], ['16 \\cdot', null]], runTime: 1.4 }));
+    await ctx.play(eq.add(cx(`\\alpha = \\tfrac12 \\cdot c \\cdot h = ${HERON}`), { id: 'end' }).anim);
+    await ctx.play(S.lv.alt.seg ? ShowPassingFlash(S.lv.alt.seg.line, { color: K.pink, strokeWidth: 8, runTime: 1 }) : E.Wait(0.5));
+  });
+
+  beat('confess', {
+    learn: 'I have to confess: I skipped algebra twice, in solving for $x$ and between $x$ and the four factors. Each skipped step holds.',
+    teach: 'Look over the outline of the proof.',
+    ask: 'What did the proof on screen leave out?',
+    answer: 'Two stretches of algebra: solving x² − (c − x)² = a² − b² for x, and the page between x and the four factors (putting x into (a − x)(a + x), clearing the fractions and factoring twice more). Every line is in the background section of this guide.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([fadeOf([S.eqs.mobs], 0.4)]));
+    await wipe(ctx, 0.5);
+    const eq = (S.eqs = CH9.eqs(ctx.scene, { place: 'top', align: 'center', size: ctx.narrow ? 14 : 17, gap: ctx.narrow ? 6 : 8, maxNarrow: 10 }));
+    const lines = [
+      ['h^2 + x^2 = a^2', 1], ['h^2 + (c - x)^2 = b^2', 1],
+      ['\\cdots\\ \\text{a few lines of algebra}\\ \\cdots', 0],
+      ['x = \\dfrac{a^2 - b^2 + c^2}{2c}', 1], ['h^2 = (a - x)(a + x)', 1],
+      ['\\cdots\\ \\text{about a page of algebra}\\ \\cdots', 0],
+      // on a phone the long product takes two lines, as in the proof itself
+      // (colored piece by piece: cx must not touch the environment's name)
+      ctx.narrow ? [`\\begin{aligned} ${cx('4c^2h^2')} &= ${cx('(b + c - a)(a + b - c)')} \\\\ &\\quad \\cdot ${cx('(a + c - b)(a + b + c)')} \\end{aligned}`, 2] : ['4c^2h^2 = (b + c - a)(a + b - c)(a + c - b)(a + b + c)', 1],
+      ['4c^2h^2 = 16 \\cdot s(s - a)(s - b)(s - c)', 1], [`\\alpha = \\tfrac12 \\cdot c \\cdot h = ${HERON}`, 1],
+    ];
+    // 1: a proof line, colored here; 2: a proof line colored already; 0: a gray marker for skipped algebra
+    for (const [t, on] of lines) await ctx.play(eq.add(on === 1 ? cx(t) : t, { color: on ? K.text : K.muted }).anim);
+  });
+
+  beat('triangle-ineq', {
+    learn: 'Can a gap be negative? Twice the first gap is $b + c - a$, and the Triangle Inequality Theorem says $b + c$ is more than $a$. So it can\'t.',
+    teach: 'Watch b + c outlast a as C moves.',
+    ask: 'Why is s − a never negative for a real triangle?',
+    answer: '2(s − a) = b + c − a, and by the Triangle Inequality Theorem b + c > a, so s − a > 0. The same holds for the other two gaps, so the formula never takes the root of a negative number.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.5);
+    ctx.say();
+    const v = buildLive(ctx, LV.C0);
+    const ro = (S.ro = CH9.readout(ctx.scene, [
+      { id: 'bc', tex: 'b', color: K.lav, dp: 2, value: () => vals().b, bar: { max: 13 }, max: 99.99 },
+      { id: 'c', stack: 'bc', tex: 'c', color: K.violet, value: () => vals().c },
+      { id: 'a', tex: 'a', color: K.gold, dp: 2, value: () => vals().a, bar: { max: 13 }, max: 99.99 },
+    ], ctx.narrow ? { place: 'top', size: 15 } : { place: 'right' }));
+    const eq = (S.eqs = null);
+    void eq;
+    camNow(ctx, LV.box, ro.inset());
+    await ctx.play(AnimGroup([...Object.values(v.side).map((s) => Create(s, { runTime: 0.7 })), ...Object.values(v.lab).map((l) => Write(l, { runTime: 0.5 })), ...v.names.map((n) => FadeIn(n, { runTime: 0.5 }))]));
+    await ctx.play(ro.show());
+    await ctx.play(AnimGroup([ro.flash('bc'), ro.flash('a')]));
+    // C wanders, once close to the base: the bars change, and b + c stays the longer
+    for (const p of HT.LIVE.ineqPath) await ctx.play(slide(v, 'C', p, 1.3));
+  });
+
+  // ================================================================== your turn: an isosceles triangle with sides 4 and 10
+  const YK = HT.YT.k;
+  const YT_OPTS = [{ id: 't4410', text: '4, 4, 10' }, { id: 't41010', text: '4, 10, 10' }, { id: 'either', text: 'Either one' }];
+  const YT_SAY = {
+    t41010: '4, 10, 10. Its area is $\\sqrt{12 \\cdot 8 \\cdot 2 \\cdot 2} = \\sqrt{384}$, about 19.6 square units.',
+    t4410: '4, 4, 10 is tempting: it just uses the 4 twice. But watch what happens when we try to build it.',
+    either: 'Not either one: 4, 4, 10 can\'t be built, since $4 + 4$ is less than 10. Only 4, 10, 10 works, with area $\\sqrt{384}$.',
+  };
+  beat('your-turn', {
+    learn: 'Your turn. An isosceles triangle, with two equal sides, has sides of lengths 4 and 10. What are its three sides?',
+    teach: 'Tap one of the side lists below.',
+    ask: 'An isosceles triangle has two sides with lengths 4 and 10. What are its three sides, and its area?',
+    answer: '4, 10, 10, with area √(12 · 8 · 2 · 2) = √384, about 19.6. The tempting 4, 4, 10 can\'t be built: 4 + 4 < 10.',
+  }, async (ctx) => {
+    await ctx.play(S.ro.hide());
+    await wipe(ctx);
+    ctx.say();
+    const at = HT.ytAt(ctx.narrow);
+    const y = (S.yt = {});
+    const b0 = at.bars, sz = labSize(ctx) + 1;
+    y.bar4 = barOf([b0[0], b0[1]], [b0[0] + 4 * YK, b0[1]], K.text, { width: 6 });
+    y.bar10 = barOf([b0[0], b0[1] - 0.7], [b0[0] + 10 * YK, b0[1] - 0.7], K.text, { width: 6 });
+    y.l4 = lab(ctx, '4', [b0[0] + 4 * YK, b0[1]], 'right', { gap: 10, size: sz });
+    y.l10 = lab(ctx, '10', [b0[0] + 10 * YK, b0[1] - 0.7], 'right', { gap: 10, size: sz });
+    const w = (S.opts = options(ctx, YT_OPTS, { markWrong: true }));
+    camNow(ctx, HT.ytBox(ctx.narrow), { bottom: w.inset().bottom });
+    await ctx.play(AnimGroup([Create(y.bar4, { runTime: 0.6 }), Write(y.l4, { runTime: 0.5 })]));
+    await ctx.play(AnimGroup([Create(y.bar10, { runTime: 0.8 }), Write(y.l10, { runTime: 0.5 })]));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 't41010' });
+    tell(ctx, YT_SAY[g] || YT_SAY.t41010, 'The sides are 4, 10 and 10.');
+    await ctx.play(w.reveal('t41010'));
+    await ctx.wait(2);
+  });
+
+  beat('your-turn-why', {
+    learn: 'On a base of 10, two sides of 4 can\'t meet, since $4 + 4 < 10$. Heron\'s formula agrees: the gap $s - 10$ is $-1$, so it asks for $\\sqrt{-225}$.',
+    teach: 'Watch the short sides fail to meet.',
+    ask: 'Why can\'t the triangle be 4, 4, 10?',
+    answer: '4 + 4 = 8 is less than 10, so two sides of 4 standing on the ends of a base of 10 can never meet (the Triangle Inequality Theorem). Heron\'s formula agrees: s = 9, the gaps are 5, 5 and −1, and it asks for √(9 · 5 · 5 · (−1)) = √(−225).',
+  }, async (ctx) => {
+    ctx.say();
+    const y = S.yt, at = HT.ytAt(ctx.narrow), o = at.fail;
+    const eq = (S.eqs = eqsOf(ctx, ctx.narrow ? { place: 'top', align: 'center', reserve: 2 } : {}));
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, HT.ytBox(ctx.narrow), eq.inset(), 0.8)]));
+    const L = 10 * YK, r = 4 * YK;
+    const P = o, Q = [o[0] + L, o[1]];
+    const sw = (S.swing = { t: 0 });
+    y.base = barOf(P, Q, K.text, { width: 3, cap: 'round' });
+    y.l10b = lab(ctx, '10', HT.mid(P, Q), 'below', { gap: 8, size: labSize(ctx) });
+    const ang = () => 10 + 70 * sw.t;
+    y.s1 = seg(P, () => [P[0] + r * Math.cos(ang() * Math.PI / 180), P[1] + r * Math.sin(ang() * Math.PI / 180)], K.text, { width: 3 });
+    y.s2 = seg(Q, () => [Q[0] - r * Math.cos(ang() * Math.PI / 180), Q[1] + r * Math.sin(ang() * Math.PI / 180)], K.text, { width: 3 });
+    y.arc1 = new E.Arc(P, r, 0, 90, { stroke: K.muted, width: 1.5, dash: '5 4', z: 9 });
+    y.arc2 = new E.Arc(Q, r, 90, 180, { stroke: K.muted, width: 1.5, dash: '5 4', z: 9 });
+    await ctx.play(AnimGroup([FadeOut([y.bar4, y.bar10, y.l4, y.l10], { runTime: 0.5 }), Create(y.base, { runTime: 0.6 }), Write(y.l10b, { runTime: 0.5 })]));
+    await ctx.play(AnimGroup([Create(y.s1, { runTime: 0.4 }), Create(y.s2, { runTime: 0.4 })]));
+    await ctx.play(AnimGroup([tween(sw, { t: 1 }, { runTime: 1.8 }), Create(y.arc1, { runTime: 1.8 }), Create(y.arc2, { runTime: 1.8 })]));
+    await ctx.play(eq.add(cx('s = \\frac{4 + 4 + 10}{2} = 9'), { id: 's' }).anim);
+    await ctx.play(eq.add('\\sqrt{9 \\cdot 5 \\cdot 5 \\cdot (-1)} = \\sqrt{-225}', { id: 'r' }).anim);
+  });
+
+  beat('your-turn-fix', {
+    learn: 'No number times itself is negative, so $\\sqrt{-225}$ is no length at all. The triangle 4, 10, 10 does build: $s = 12$, and its area is $\\sqrt{384}$, about 19.6.',
+    teach: 'Watch 4, 10, 10 build and get its area.',
+    ask: 'Why is √(−225) a sign that the triangle doesn\'t exist, and what is the area of 4, 10, 10?',
+    answer: 'A number times itself is never negative, so no length squares to −225. For 4, 10, 10: s = 12, the gaps are 8, 2 and 2, and the area is √(12 · 8 · 2 · 2) = √384, about 19.6.',
+  }, async (ctx) => {
+    ctx.say();
+    const at = HT.ytAt(ctx.narrow), o = at.good, eq = S.eqs;
+    const b = 4 * YK, s10 = 10 * YK;
+    const P = o, Q = [o[0] + b, o[1]], R = HT.apex(P, Q, s10, s10);
+    const y = S.yt;
+    y.good = [seg(P, Q, K.text, { width: 3 }), seg(Q, R, K.text, { width: 3 }), seg(R, P, K.text, { width: 3 })];
+    const sz = labSize(ctx);
+    y.goodLab = [lab(ctx, '4', HT.mid(P, Q), 'below', { gap: 8, size: sz }), sideLab(ctx, '10', Q, R, P, { out: true, gap: 7, ext: numExt(sz, '10'), size: sz }), sideLab(ctx, '10', R, P, Q, { out: true, gap: 7, ext: numExt(sz, '10'), size: sz })];
+    await ctx.play(LaggedStart(y.good.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.4 }));
+    await ctx.play(AnimGroup(y.goodLab.map((l) => Write(l, { runTime: 0.4 }))));
+    await ctx.play(eq.add(cx('s = 12'), { id: 's2' }).anim);
+    await ctx.play(eq.add('\\sqrt{12 \\cdot 8 \\cdot 2 \\cdot 2} = \\sqrt{384} \\approx 19.6', { id: 'r2' }).anim);
+  });
+
+  // ================================================================== the equilateral triangle
+  const EQ = HT.EQ;
+  function buildEqui(ctx) {
+    const q = (S.eq = {});
+    const [P, Q, R] = EQ.pts;
+    q.side = [seg(P, Q, K.gold), seg(Q, R, K.gold), seg(R, P, K.gold)];
+    const sz = labSize(ctx) + 1;
+    q.lab = [sideLab(ctx, col(K.gold, 'a'), P, Q, R, { out: true, gap: 13, size: sz }), sideLab(ctx, col(K.gold, 'a'), Q, R, P, { out: true, gap: 13, size: sz }), sideLab(ctx, col(K.gold, 'a'), R, P, Q, { out: true, gap: 13, size: sz })];
+    return q;
+  }
+  beat('equilateral', {
+    learn: 'An equilateral triangle has all three sides $a$, so its perimeter is $3a$ and ${s = \\tfrac{3a}{2}}$. Each gap is ${s - a = \\tfrac{a}{2}}$. Into the formula they go.',
+    teach: 'Watch the gaps fly into the formula.',
+    ask: 'What are s and the gaps for an equilateral triangle with side a?',
+    answer: 's = 3a/2, and each gap is s − a = a/2, so the area is √(3a/2 · a/2 · a/2 · a/2).',
+  }, async (ctx) => {
+    await ctx.play(S.opts.hide());
+    await wipe(ctx, 0.5);
+    ctx.say();
+    const q = buildEqui(ctx);
+    const eq = (S.eqs = eqsOf(ctx));
+    camNow(ctx, EQ.box, eq.inset());
+    await ctx.play(LaggedStart(q.side.map((s) => Create(s, { runTime: 0.6 })), { lagRatio: 0.35 }));
+    await ctx.play(AnimGroup(q.lab.map((l) => Write(l, { runTime: 0.4 }))));
+    await ctx.play(eq.add(cx('s = \\tfrac{3a}{2}'), { id: 's' }).anim);
+    await ctx.play(eq.add(cx('s - a = \\tfrac{a}{2}'), { id: 'g' }).anim);
+    await ctx.play(eq.add(cx('\\alpha = \\sqrt{s(s - a)(s - a)(s - a)}'), { id: 'h' }).anim);
+    await ctx.play(eq.replace('h', cx('\\alpha = \\sqrt{\\tfrac{3a}{2} \\cdot \\tfrac{a}{2} \\cdot \\tfrac{a}{2} \\cdot \\tfrac{a}{2}}'), {
+      extra: [eq.line('s'), eq.line('g')], key: [['s(s - a)(s - a)(s - a)', null]], runTime: 1.5,
+    }));
+  });
+
+  beat('equi-multiply', {
+    learn: 'Multiply: the tops give ${3 \\cdot a \\cdot a \\cdot a \\cdot a}$, written $3a^4$ ("$a$ to the fourth"), and the bottoms give ${2 \\cdot 2 \\cdot 2 \\cdot 2 = 16}$.',
+    teach: 'Watch the four fractions become one.',
+    ask: 'What is 3a/2 · a/2 · a/2 · a/2?',
+    answer: '3a⁴/16: the numerators multiply to 3 · a · a · a · a = 3a⁴ (a⁴ means a · a · a · a) and the denominators to 2 · 2 · 2 · 2 = 16.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.eqs.replace('h', cx('\\alpha = \\sqrt{\\tfrac{3a^4}{16}}'), { runTime: 1.4 }));
+  });
+
+  // the product rule for roots, where it is needed: first the need (a question and a pause), then the rule, shown inside
+  // the worked example √(18 · 1 · 8 · 9) = 36 (18 · 8 = 144 and 1 · 9 = 9); the triangle and its lines step aside meanwhile
+  beat('root-need', {
+    learn: 'To simplify $\\sqrt{3a^4/16}$, we\'d like the root of $a^4/16$ on its own. Can a square root be split over a product?',
+    teach: 'Read the gray question.',
+    ask: 'To simplify √(3a⁴/16), we would like the root of a⁴/16 alone. Can a square root be split over a product?',
+    answer: 'Yes: the root of a product is the product of the roots, so √(3 · a⁴/16) = √3 · √(a⁴/16). The next screen checks it on numbers.',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = S.eqs;
+    await ctx.play(Indicate(eq.line('h'), { scale: 1.06, runTime: 0.8 }));
+    await ctx.play(eq.add(cx('\\sqrt{3 \\cdot \\tfrac{a^4}{16}} \\overset{?}{=} \\sqrt{3} \\cdot \\sqrt{\\tfrac{a^4}{16}}'), { id: 'q', color: K.muted }).anim);
+    await ctx.play(cam(ctx, EQ.box, eq.inset(), 0.6));
+    await ctx.wait(1.5);
+  });
+
+  const equiMobs = () => { const q = S.eq; return [q.side, q.lab]; };
+  beat('root-rule', {
+    learn: 'Yes: the root of a product is the product of the roots. In our example, ${\\sqrt{18 \\cdot 8} \\cdot \\sqrt{1 \\cdot 9} = 12 \\cdot 3 = 36}$.',
+    teach: 'Watch both lines come to 36.',
+    ask: 'Why is √(18 · 1 · 8 · 9) equal to √(18 · 8) · √(1 · 9)?',
+    answer: 'Both are 36, the area of the 17, 10, 9 triangle: √1,296 = 36, and √144 · √9 = 12 · 3 = 36. In general √x · √y, times itself, gives x · y, so it is the square root of x · y.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([fadeOf(equiMobs(), 0.5), fadeOf([S.eqs.mobs], 0.5)]));
+    const rr = (S.rr = CH9.eqs(ctx.scene, { place: 'top', align: 'center', size: ctx.narrow ? 18 : 24, gap: 14, offset: ctx.narrow ? 40 : 60 }));
+    await ctx.play(rr.add('\\sqrt{18 \\cdot 1 \\cdot 8 \\cdot 9} = \\sqrt{1{,}296} = 36', { id: 'r1' }).anim);
+    await ctx.play(rr.add('\\sqrt{18 \\cdot 8} \\cdot \\sqrt{1 \\cdot 9} = 12 \\cdot 3 = 36', { id: 'r2' }).anim);
+    await ctx.play(rr.add('(12 \\cdot 3) \\cdot (12 \\cdot 3) = 144 \\cdot 9 = 1{,}296', { id: 'r3', color: K.muted }).anim);
+  });
+
+  beat('equi-corollary', {
+    learn: 'So split the root: $\\sqrt{3a^4/16} = \\sqrt{a^4/16} \\cdot \\sqrt3$, and $\\sqrt{a^4/16} = a^2/4$, since $a^2/4$ times itself is $a^4/16$.',
+    teach: 'Watch a⁴/16 leave the root as a²/4.',
+    ask: 'Why is √(3a⁴/16) equal to (a²/4)√3?',
+    answer: 'By the product rule, √(3a⁴/16) = √(a⁴/16) · √3, and √(a⁴/16) = a²/4 because (a²/4) · (a²/4) = a⁴/16.',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = S.eqs, back = [...equiMobs().flat(), ...eq.mobs.filter((m) => m !== eq.line('q'))];
+    await ctx.play(AnimGroup([fadeOf([S.rr.mobs], 0.5), eq.remove('q'), FadeIn(back, { runTime: 0.6 })]));
+    await ctx.play(cam(ctx, EQ.box, eq.inset(), 0.5));
+    await ctx.play(eq.replace('h', cx('\\alpha = \\tfrac{a^2}{4}\\sqrt{3}'), { runTime: 1.4 }));
+  });
+
+  const EQ_CARD = { name: 'Equilateral Triangle Area Corollary', text: 'If each side of an equilateral triangle has length $a$, its area is $\\tfrac{a^2}{4}\\sqrt{3}$.' };
+  beat('equi-card', {
+    learn: 'That is the *Equilateral Triangle Area Corollary*. A corollary follows quickly from a theorem, here from Heron\'s Theorem.',
+    teach: 'Read the corollary on the card.',
+    ask: 'What does the Equilateral Triangle Area Corollary say?',
+    answer: 'If each side of an equilateral triangle has length a, its area is (a²/4)√3. It follows from Heron\'s Theorem with s = 3a/2 and every gap a/2.',
+  }, async (ctx) => {
+    ctx.say();
+    const card = (S.card = cardOf(ctx, EQ_CARD, 'bottom'));
+    await ctx.play(cam(ctx, EQ.box, ins(S.eqs.inset(), card.inset()), 0.8));
+    await ctx.play(card.show());
+    await ctx.play(card.flash());
+  });
+
+  beat('equi-example', {
+    learn: 'An equilateral triangle with perimeter 36 has sides of 12, so its area is $\\tfrac{144}{4}\\sqrt3 = 36\\sqrt3$, about 62.4 square units.',
+    teach: 'Watch 12 take the place of a.',
+    ask: 'How much area does an equilateral triangle of perimeter 36 have?',
+    answer: 'Its sides are 36/3 = 12, so its area is (12²/4)√3 = (144/4)√3 = 36√3, about 62.4 square units.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.eq, eq = S.eqs, [P, Q, R] = EQ.pts, sz = labSize(ctx) + 1;
+    await ctx.play(S.card.hide());
+    await ctx.play(cam(ctx, EQ.box, eq.inset(), 0.6));
+    q.n12 = [sideLab(ctx, '12', P, Q, R, { out: true, gap: 7, ext: numExt(sz, '12'), size: sz }), sideLab(ctx, '12', Q, R, P, { out: true, gap: 7, ext: numExt(sz, '12'), size: sz }), sideLab(ctx, '12', R, P, Q, { out: true, gap: 7, ext: numExt(sz, '12'), size: sz })];
+    await ctx.play(AnimGroup([FadeOut(q.lab, { runTime: 0.4 }), ...q.n12.map((l) => Write(l, { runTime: 0.5 }))]));
+    await ctx.play(AnimGroup([eq.remove('s'), eq.remove('g')]));
+    await ctx.play(eq.replace('h', '\\alpha = \\tfrac{12^2}{4}\\sqrt{3}', { extra: [q.n12[0]], key: [['a', null]], runTime: 1.4 }));
+    await ctx.play(eq.add('= 36\\sqrt{3} \\approx 62.4', { id: 'v' }).anim);
+  });
+
+  // ================================================================== four sides? the hinged frame
+  const FR = HT.FRAME;
+  function buildFrame(ctx) {
+    const f = (S.fr = { phi: FR.phi0 });
+    const P = () => HT.framePts(f.phi);
+    f.line = livePoly(() => { const p = P(); return [p.A, p.B, p.C, p.D]; }, { width: 3, z: 12 });
+    f.fill = CH9.region(ctx.scene, () => { const p = P(); return [p.A, p.B, p.C, p.D]; }, { width: 0, fill: K.text, fillOpacity: 0.1, z: 8 });
+    f.hinges = ['A', 'B', 'C', 'D'].map((k) => { const d = new Dot(P()[k], { r: 5.5, style: { fill: '#000000', stroke: K.muted, width: 2 }, z: 16 }); d.addUpdater(() => { d.p = P()[k]; }); return d; });
+    const sz = ctx.narrow ? 16 : 18;
+    f.l6 = lab(ctx, '6', HT.mid(FR.A, FR.D), 'below', { gap: 12, size: sz });
+    f.l4 = lab(ctx, '4', () => HT.mid(P().A, P().B), 'left', { gap: 12, size: sz });
+    return f;
+  }
+  const FOUR_OPTS = [{ id: 'yes', text: 'Yes' }, { id: 'no', text: 'No' }];
+  const FOUR_SAY = {
+    no: 'No. A four-sided frame flexes: the same four sides enclose a rectangle or a thin parallelogram, so the sides can\'t settle the area.',
+    yes: 'Watch the frame: the same four sides lean from a rectangle to a thin parallelogram, so four sides alone can\'t settle the area.',
+  };
+  beat('four-sides', {
+    learn: 'This 6-by-4 frame is hinged at its corners, as in the parallelograms lesson. Could a formula like Heron\'s give its area from its four sides alone?',
+    teach: 'Tap Yes or No below.',
+    ask: 'Could a formula find the area of a quadrilateral from its four sides alone?',
+    answer: 'No: a hinged frame with sides 6, 4, 6, 4 can be a rectangle of area 24 or lean into a thin parallelogram of area 12 (at 30°), so four sides don\'t fix the area. Three sides do fix a triangle (S.S.S.). The opening quote\'s rule works only when all four corners lie on one circle; of these shapes only the rectangle\'s do.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const f = buildFrame(ctx);
+    const w = (S.opts = options(ctx, FOUR_OPTS));
+    camNow(ctx, FR.box, { bottom: w.inset().bottom });
+    await ctx.play(Create(f.line, { runTime: 1.1 }));
+    ctx.scene.add(f.fill.fillMob);
+    await ctx.play(AnimGroup([LaggedStart(f.hinges.map((d) => FadeIn(d, { runTime: 0.3 })), { lagRatio: 0.3 }), Write(f.l6, { runTime: 0.5 }), Write(f.l4, { runTime: 0.5 })]));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'no' });
+    tell(ctx, FOUR_SAY[g] || FOUR_SAY.no, 'Four sides don\'t settle the area.');
+    await ctx.play(w.reveal('no'));
+    const areaTex = () => `\\alpha = ${CH9.num(HT.frameArea(f.phi), { dp: 1 })}`;
+    S.frameArea = lab(ctx, areaTex(), [FR.D[0] + 0.4, FR.A[1] + 2], 'right', { size: ctx.narrow ? 16 : 18 });
+    S.frameArea.addUpdater(() => { const t = areaTex(); if (t !== S.frameArea.content) S.frameArea.setContent(t); });
+    await ctx.play(FadeIn(S.frameArea, { runTime: 0.4 }));
+    await ctx.play(tween(f, { phi: FR.phi1 }, { runTime: 2.2 }));
+    await ctx.play(tween(f, { phi: FR.phi0 }, { runTime: 1.6 }));
+    // the opening quote gave a quadrilateral's area from its sides: its rule needs one more thing
+    if (!ctx.rebuilding) { await ctx.wait(1); tell(ctx, 'And the opening quote\'s rule? It needs all four corners on one circle. Of all these shapes, only the rectangle has that.', 'The quote\'s rule needs a circle.'); }
+    await ctx.wait(1);
+  });
+
+  // ================================================================== back to the Bermuda Triangle (hook resolved)
+  const RESOLVE_SAY = {
+    n460k: 'Your guess was right: about 460,000 square miles, found from three sides and nothing else.',
+    n3100: '3,100 miles is the perimeter, a length, not an area. The area is about 460,000 square miles.',
+    n1100k: '$1{,}000 \\cdot 1{,}100$ multiplies two sides, but a side isn\'t an altitude, and the ½ is missing. It\'s about 460,000.',
+  };
+  const BM = HT.BERMUDA;
+  beat('resolve', {
+    learn: 'Back to the Bermuda Triangle: $s = 3{,}100 / 2 = 1{,}550$, and $\\sqrt{1{,}550 \\cdot 550 \\cdot 550 \\cdot 450}$ is about 460,000 square miles.',
+    teach: 'Watch the sides go into Heron\'s formula.',
+    ask: 'About how many square miles does the Bermuda Triangle cover?',
+    answer: 'About 460,000: s = 1,550, the gaps are 550, 550 and 450, and √(1,550 · 550 · 550 · 450) ≈ 459,341.',
+  }, async (ctx) => {
+    await ctx.play(S.opts.hide());
+    await wipe(ctx);
+    ctx.say();
+    const m = buildMap(ctx);
+    const w = (S.opts = options(ctx, SIZE_OPTS));
+    w.setDraft(S.size || 'n460k');
+    w.lock();
+    const eq = (S.eqs = eqsOf(ctx, { reserve: ctx.narrow ? 4 : undefined }));
+    camNow(ctx, mapBox(ctx), ins(eq.inset(), { bottom: w.inset().bottom }));
+    await ctx.play(AnimGroup([...m.coast.map((c) => Create(c, { runTime: 0.8 })), ...m.dots.map((d) => FadeIn(d, { runTime: 0.5 })), ...m.names.map((n) => FadeIn(n, { runTime: 0.5 }))]));
+    ctx.scene.add(m.tri);
+    await ctx.play(AnimGroup([...['a', 'b', 'c'].map((k) => Create(m.side[k], { runTime: 0.7 })), ...['a', 'b', 'c'].map((k) => Write(m.lab[k], { runTime: 0.5 })), w.show()]));
+    await ctx.play(eq.add(cx('s = 3{,}100 / 2 = 1{,}550'), { id: 's' }).anim);
+    await ctx.play(eq.add(cx('s - a = 550,\\; s - b = 550,\\; s - c = 450'), { id: 'g' }).anim);
+    await ctx.play(eq.add(cx(`\\alpha = ${HERON}`), { id: 'h' }).anim);
+    await ctx.play(eq.replace('h', '\\alpha = \\sqrt{1{,}550 \\cdot 550 \\cdot 550 \\cdot 450}', { extra: [eq.line('s'), eq.line('g')], key: [['s(s - a)(s - b)(s - c)', null]], runTime: 1.5 }));
+    await ctx.play(eq.add(`\\approx ${CH9.num(BM.h.area, { dp: 0, tex: true })} \\approx 460{,}000`, { id: 'v' }).anim);
+    await ctx.play(w.reveal('n460k'));
+    const g = S.size || 'n460k';
+    if (!ctx.rebuilding) { await ctx.wait(1.2); tell(ctx, RESOLVE_SAY[g] || RESOLVE_SAY.n460k, 'About 460,000 square miles.'); }
+  });
+
+  // ================================================================== takeaway and teaser
+  const KEEP = [
+    'Three sides settle a triangle\'s area. The semiperimeter is half the perimeter: s\u00a0=\u00a0(a\u00a0+\u00a0b\u00a0+\u00a0c)/2.',
+    // no-break spaces inside the formula, so a phone never breaks it
+    `Heron's Theorem: ${HERON_WORDS.replace(HERON_ROOT, HERON_ROOT.replace(/ /g, '\u00a0'))}.`,
+    'Equilateral Triangle Area Corollary: an equilateral triangle with side a has area (a²/4)√3.',
+  ];
+  beat('takeaway', {
+    learn: 'Keep these: three sides settle a triangle\'s area, Heron\'s formula finds it, and an equilateral triangle\'s area is $\\tfrac{a^2}{4}\\sqrt3$.',
+    teach: 'Read the three lines on screen.',
+    ask: 'What are the things to keep from this lesson?',
+    answer: `Three sides settle a triangle's area; Heron's Theorem: ${HERON_WORDS}; and the Equilateral Triangle Area Corollary, (a²/4)√3.`,
+  }, async (ctx) => {
+    await ctx.play(S.opts.hide());
+    await wipe(ctx, 0.8);
+    ctx.say();
+    const rows = listLines(ctx, KEEP);
+    S.keep = rows.flat();
+    await ctx.play(LaggedStart(rows.map((r) => AnimGroup([FadeIn(r[0], { runTime: 0.5 }), Write(r[1], { runTime: 1.0 })])), { lagRatio: 0.6 }));
+  });
+
+  beat('teaser', {
+    learn: 'Next chapter: a car is 200 cm wide and 560 cm long, and a model of it is 10 cm wide. How long must the model be to look right?',
+    teach: 'Next: Ratio and Proportion',
+    ask: 'How long must a 10 cm wide model of a car 200 cm wide and 560 cm long be?',
+    answer: '28 cm: the car is 20 times as wide as the model, so it is 20 times as long too, and 560/20 = 28. The next chapter is about such ratios.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const at = HT.carAt(ctx.narrow), k = at.k;
+    camNow(ctx, HT.carBox(ctx.narrow));
+    const car = (c, s) => [
+      Poly(HT.CAR.map((p) => [c[0] + p[0] * s, c[1] + p[1] * s]), { closed: true, stroke: K.text, width: 2.5, z: 10, join: 'round' }),
+      Poly(HT.CAR_GLASS.front.map((p) => [c[0] + p[0] * s, c[1] + p[1] * s]), { closed: true, stroke: K.muted, width: 1.5, z: 10 }),
+      Poly(HT.CAR_GLASS.back.map((p) => [c[0] + p[0] * s, c[1] + p[1] * s]), { closed: true, stroke: K.muted, width: 1.5, z: 10 }),
+    ];
+    const big = car(at.big, 1), small = car(at.small, k);
+    await ctx.play(LaggedStart(big.map((m) => Create(m, { runTime: 0.9 })), { lagRatio: 0.3 }));
+    await ctx.play(LaggedStart(small.map((m) => Create(m, { runTime: 0.7 })), { lagRatio: 0.3 }));
+    const sz = ctx.narrow ? 14 : 16;
+    const L = [
+      lab(ctx, '560\\text{ cm}', [at.big[0], at.big[1] - 1], 'below', { gap: 8, size: sz }),
+      lab(ctx, '200\\text{ cm}', [at.big[0] + 2.8, at.big[1]], 'right', { gap: 8, size: sz }),
+      lab(ctx, '?', [at.small[0], at.small[1] - k], 'below', { gap: 8, size: sz + 2, color: K.muted }),
+      lab(ctx, '10\\text{ cm}', [at.small[0] + 2.8 * k, at.small[1]], 'right', { gap: 8, size: sz }),
+    ];
+    await ctx.play(LaggedStart(L.map((l) => Write(l, { runTime: 0.5 })), { lagRatio: 0.3 }));
+  });
+
+  root.LESSON = { title: 'Heron\'s Theorem', beats, tint: TINT };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the lesson's 17, 10, 9 triangle: side a
+// (gold) 17, side b (lavender) 10, side c (periwinkle) 9, then the bars of the s-minus beat: s = 18 (teal) and each side laid
+// against it, its white gap left over (1, 8, 9), and the area √(18 · 1 · 8 · 9) = 36. "α" and "s" fly into the formula.
+(function () {
+  const it = (v) => `<i>${v}</i>`;
+  const g = (x) => `<span class="c-gold">${x}</span>`, l = (x) => `<span class="c-lav">${x}</span>`, p = (x) => `<span class="c-peri">${x}</span>`, t = (x) => `<span class="c-teal">${x}</span>`;
+  const s = t(it('s')), a = g(it('a')), b = l(it('b')), c = p(it('c'));
+  const nw = (x) => `<span style="white-space:nowrap">${x}</span>`; // a short formula never breaks across lines
+  const root = (x) => `√<span style="border-top:1.5px solid #FFFFFF;padding:0 .08em 0 .04em">${x}</span>`;
+  // the triangle, 16 px to a unit: base a = 17 from L to R, b = 10 from R to T, c = 9 from T to L
+  const L = [24, 128], R = [296, 128], T = [151.1, 60.2];
+  // the bars, 13 px to a unit, from x0; s reaches xs
+  const x0 = 50, u = 13, xs = x0 + 18 * u, rows = { s: 178, a: 204, b: 228, c: 252 };
+  const COL = { s: '#5CD0B3', a: '#F0AC5F', b: '#C08CE8', c: '#8C93F5' }, LEN = { a: 17, b: 10, c: 9 }, GAP = { a: 1, b: 8, c: 9 };
+  const bar = (k) => `<path data-a="bars" pathLength="1" d="M${x0} ${rows[k]} H${x0 + LEN[k] * u}" stroke="${COL[k]}" stroke-width="7" stroke-linecap="round" fill="none"/>`;
+  const gap = (k) => `<path data-a="gaps" d="M${x0 + LEN[k] * u} ${rows[k]} H${xs}" stroke="#FFFFFF" stroke-width="7" fill="none"/>`;
+  const num = (k, n) => `<text data-a="${k === 's' ? 'sNum' : 'nums'}" x="${x0 - 10}" y="${rows[k] + 5}" text-anchor="end" fill="#FFFFFF" font-size="14">${n}</text>`;
+  const gapL = (k) => `<text data-a="gapL" x="${xs + 12}" y="${rows[k] + 5}" font-size="15" fill="#FFFFFF"><tspan fill="#5CD0B3" font-style="italic">s</tspan> − <tspan fill="${COL[k]}" font-style="italic">${k}</tspan> = ${GAP[k]}</text>`;
+  window.LESSON_SUMMARY = {
+    key: `<span data-fly="area"><span class="c-white"><i>α</i></span></span> = ${root(`<span data-fly="s">${s}</span>(${s} − ${a})(${s} − ${b})(${s} − ${c})`)}`,
+    keep: [
+      `Three sides settle a triangle’s area: triangles with the same three sides are congruent (S.S.S.), so their areas are equal. The Bermuda Triangle’s sides, 1,000, 1,000 and 1,100 miles, give about 460,000 square miles with no altitude.`,
+      `The semiperimeter ${s} is half the perimeter. For sides ${g('17')}, ${l('10')} and ${p('9')}: ${nw(`${s} = 18`)}, the gaps ${nw(`${s} − ${a}`)}, ${nw(`${s} − ${b}`)}, ${nw(`${s} − ${c}`)} are 1, 8 and 9, and the area is ${nw(`${root('18 · 1 · 8 · 9')} = 36`)}.`,
+      `A real triangle never has a negative gap, by the Triangle Inequality. Sides 4, 4, 10 give a gap of −1 and ${nw('√−225')}, so no such triangle exists; 4, 10, 10 builds, with area ${nw('√384')}, about 19.6.`,
+      `An equilateral triangle with side ${a} has ${nw(`${s} = 3${a}/2`)} and every gap ${nw(`${a}/2`)}, so its area is ${nw(`(${a}²/4)√3`)}. With side 12 that is ${nw('36√3')}, about 62.4.`,
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<path data-a="fill" d="M${L} L${R} L${T} Z" fill="#FFFFFF" fill-opacity="0.08"/>
+        <path data-a="a" pathLength="1" d="M${L} L${R}" stroke="#F0AC5F" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path data-a="b" pathLength="1" d="M${R} L${T}" stroke="#C08CE8" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path data-a="c" pathLength="1" d="M${T} L${L}" stroke="#8C93F5" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <text data-a="aL" x="160" y="151" text-anchor="middle" font-size="15" fill="#F0AC5F"><tspan font-style="italic">a</tspan> = 17</text>
+        <text data-a="bL" x="236" y="86" font-size="15" fill="#C08CE8"><tspan font-style="italic">b</tspan> = 10</text>
+        <text data-a="cL" x="76" y="86" text-anchor="end" font-size="15" fill="#8C93F5"><tspan font-style="italic">c</tspan> = 9</text>
+        <path data-a="sBar" pathLength="1" d="M${x0} ${rows.s} H${xs}" stroke="#5CD0B3" stroke-width="7" stroke-linecap="round" fill="none"/>
+        ${num('s', 18)}
+        <text data-a="sL" x="${xs + 12}" y="${rows.s + 5}" font-size="15" fill="#5CD0B3"><tspan data-fly-src="s" font-style="italic">s</tspan> = 18</text>
+        <path data-a="guide" d="M${xs} ${rows.s - 8} V${rows.c + 8}" stroke="#5CD0B3" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>
+        ${gap('a')}${gap('b')}${gap('c')}${bar('a')}${bar('b')}${bar('c')}
+        ${num('a', 17)}${num('b', 10)}${num('c', 9)}
+        ${gapL('a')}${gapL('b')}${gapL('c')}
+        <text data-a="area" x="388" y="78" text-anchor="middle" font-size="18" fill="#FFFFFF"><tspan data-fly-src="area" font-style="italic">α</tspan> = √(18 · 1 · 8 · 9)</text>
+        <text data-a="area36" x="388" y="108" text-anchor="middle" font-size="18" fill="#FFFFFF">= √1,296 = 36</text>`,
+      steps: [['a', 'draw', 0, 450], ['aL', 'fade', 300, 250], ['b', 'draw', 420, 380], ['bL', 'fade', 650, 250], ['c', 'draw', 780, 360],
+        ['cL', 'fade', 1000, 250], ['fill', 'fade', 1100, 300], ['sBar', 'draw', 1250, 420], ['sNum', 'fade', 1250, 250], ['sL', 'fade', 1500, 250],
+        ['guide', 'fade', 1600, 200], ['bars', 'draw', 1650, 380], ['nums', 'fade', 1650, 250], ['gaps', 'fade', 1950, 250], ['gapL', 'fade', 2100, 300],
+        ['area', 'fade', 2350, 300], ['area36', 'fade', 2550, 300]],
+      end: 2900,
+    },
+    parts: [
+      { title: 'Three sides, no altitude', beat: 'bermuda', still: 'sides' },
+      { title: 'Same three sides, same area', beat: 'sss-guess' },
+      { title: 'Half the perimeter and the gaps', beat: 'heron', still: 's-minus' },
+      { title: 'Heron’s Theorem: area 36', beat: 'theorem', still: 'example-guess' },
+      { title: 'Why it works: two right triangles', beat: 'proof-need', still: 'proof-end' },
+      { title: 'Your turn: 4, 10, 10', beat: 'your-turn', still: 'your-turn-fix' },
+      { title: 'The equilateral triangle', beat: 'equilateral', still: 'equi-card' },
+      { title: 'Four sides, then Bermuda’s area', beat: 'four-sides', still: 'resolve' },
+    ],
+    guesses: [
+      { beat: 'size-guess', q: 'Area of the Bermuda Triangle', opts: { n3100: 'About 3,100 sq mi', n460k: 'About 460,000 sq mi', n1100k: 'About 1,100,000 sq mi' }, right: 'n460k', see: 'resolve' },
+      { beat: 'sss-guess', q: 'Same three sides, different areas?', opts: { yes: 'Yes', no: 'No' }, right: 'no' },
+      { beat: 'example-guess', q: 'Area of the 17, 10, 9 triangle', opts: { n18: '18', n36: '36', n1296: '1,296' }, right: 'n36' },
+      { beat: 'your-turn', q: 'Your turn: the isosceles triangle’s sides', opts: { t4410: '4, 4, 10', t41010: '4, 10, 10', either: 'Either one' }, right: 't41010', see: 'your-turn-why' },
+      { beat: 'four-sides', q: 'Area from a quadrilateral’s four sides?', opts: { yes: 'Yes', no: 'No' }, right: 'no' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"bermuda":"data:image/jpeg;base64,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",
+"sss-guess":"data:image/jpeg;base64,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",
+"heron":"data:image/jpeg;base64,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",
+"theorem":"data:image/jpeg;base64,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",
+"proof-need":"data:image/jpeg;base64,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",
+"your-turn":"data:image/jpeg;base64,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",
+"equilateral":"data:image/jpeg;base64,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",
+"four-sides":"data:image/jpeg;base64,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"};
+
+</script>
+<script src="../../core/shared/3195b1a35c8a8d83.js"></script>
+<script src="../../turn.js" data-turn="lesson" defer></script>
+</body>
+</html>

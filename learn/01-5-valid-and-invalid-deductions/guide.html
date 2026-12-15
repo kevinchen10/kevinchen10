@@ -1,0 +1,1460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-mLUULpllRGh6PJkeXRhFSdi/4CwIsSP7Vtoypr78ppQ=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-oB+Gr7lrxerHJvEktjlY4IZqhDUxcv0Cc6DgCC5kH2c=' 'sha256-xYwmusJgKmheed7dwuyYG1hcyvkiybUhImkXBvg6x3c=' 'sha256-qsgGLBtXRCWbggEgboJLwTrfKZgl8r3QPUweVdfjHZM=' 'sha256-MprZ3nNEfntMMc+Avk2cazVqWksG01SbA4ERlKkNukU=' 'sha256-Ta1oRDTEnArr2yAF4B2Roz11HKbwyE6f16Uua0DXNdM='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: Valid and Invalid Deductions</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"When there are disputes among persons, we can simply say: Let us calculate, without further ado, to see who is right.","who":"Gottfried Wilhelm Leibniz (1646–1716)","source":"The Art of Discovery, 1685 (trans. P. P. Wiener, Leibniz: Selections, 1951)","attributed":false,"ask":"The jury argues about the color-blind suspects. What could they “calculate” instead of arguing?","answer":"The form of each argument. “Guilty → color-blind; Mr. Black is color-blind; so he is guilty” has an invalid form, while “Miss White is not color-blind, so she is not guilty” is valid."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script>/* src/figures.js */
+// Line art for "Valid and Invalid Deductions": a courtroom (jury box), suspect cards, a classroom of pupils at desks,
+// and the next lesson's flower bed (round-petaled flowers and a tiger-lily, drawn as in that lesson). All drawings are new, stroke-only, in world units (y up). Pictures are drawn into boxes of
+// 100 x 100 "art units" (y down) and placed with art(d, { at, h, w }).
+(function (root) {
+  const { PathMob } = E;
+  const K = { text: '#ffffff', muted: '#888888', faint: '#555555', guess: '#ffff00', truth: '#58c4dd', right: '#83c167', wrong: '#fc6255',
+    guilty: '#5cd0b3', blind: '#f0ac5f', soft: '#5cd0b3', sleepy: '#f0ac5f', silent: '#ee8fc6' };
+
+  // ---------------------------------------------------------------- the path language
+  // M x y | L x y | C x1 y1 x2 y2 x y | Q x1 y1 x y | Z | O cx cy r (circle) | R x y w h (rectangle) | E cx cy rx ry (ellipse)
+  function parse(d) {
+    const tok = d.match(/[A-Za-z]|-?\d*\.?\d+/g) || [];
+    const out = [];
+    let cur = null, i = 0, last = [0, 0];
+    const num = () => parseFloat(tok[i++]);
+    const start = (p) => { cur = { pts: [p], closed: false }; out.push(cur); last = p; };
+    const poly = (n, f) => { const pts = []; for (let k = 0; k < n; k++) pts.push(f(2 * Math.PI * k / n)); out.push({ pts, closed: true }); cur = null; };
+    while (i < tok.length) {
+      const c = tok[i++];
+      if (c === 'M') start([num(), num()]);
+      else if (c === 'L') { const p = [num(), num()]; if (!cur) start(last); cur.pts.push(p); last = p; }
+      else if (c === 'C') {
+        const a = [num(), num()], b = [num(), num()], e = [num(), num()], s = last;
+        for (let k = 1; k <= 14; k++) { const t = k / 14, u = 1 - t; cur.pts.push([u * u * u * s[0] + 3 * u * u * t * a[0] + 3 * u * t * t * b[0] + t * t * t * e[0], u * u * u * s[1] + 3 * u * u * t * a[1] + 3 * u * t * t * b[1] + t * t * t * e[1]]); }
+        last = e;
+      } else if (c === 'Q') {
+        const a = [num(), num()], e = [num(), num()], s = last;
+        for (let k = 1; k <= 10; k++) { const t = k / 10, u = 1 - t; cur.pts.push([u * u * s[0] + 2 * u * t * a[0] + t * t * e[0], u * u * s[1] + 2 * u * t * a[1] + t * t * e[1]]); }
+        last = e;
+      } else if (c === 'Z') { if (cur) cur.closed = true; }
+      else if (c === 'O') { const x = num(), y = num(), r = num(); poly(32, (a) => [x + r * Math.cos(a), y + r * Math.sin(a)]); }
+      else if (c === 'E') { const x = num(), y = num(), rx = num(), ry = num(); poly(40, (a) => [x + rx * Math.cos(a), y + ry * Math.sin(a)]); }
+      else if (c === 'R') { const x = num(), y = num(), w = num(), h = num(); out.push({ pts: [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], closed: true }); cur = null; }
+      else throw new Error('art: unknown command ' + c);
+    }
+    return out;
+  }
+  const cache = new Map();
+  // Place a drawing: its 100 x 100 box is centered at `at`, `h` world units tall (and `w` wide, default h). Returns one mob per stroke.
+  function art(d, o) {
+    if (!cache.has(d)) cache.set(d, parse(d));
+    const sy = o.h / 100, sx = (o.w ?? o.h) / 100, fx = o.flip ? -1 : 1;
+    return cache.get(d).map((sp) => new PathMob(sp.pts.map(([x, y]) => [o.at[0] + (x - 50) * sx * fx, o.at[1] - (y - 50) * sy]),
+      { closed: sp.closed, stroke: o.stroke || K.text, width: o.width || 2, z: o.z ?? 5, dash: o.dash || null, opacity: o.opacity ?? 1 }));
+  }
+
+  // a ring of n small round petals around (cx, cy) at distance d
+  const petals = (cx, cy, d, r, n) => Array.from({ length: n }, (_, k) => { const a = 2 * Math.PI * k / n; return `O ${(cx + d * Math.cos(a)).toFixed(1)} ${(cy + d * Math.sin(a)).toFixed(1)} ${r}`; }).join(' ');
+
+  // ---------------------------------------------------------------- the pictures (100 x 100 boxes, y down)
+  const ART = {
+    // head and shoulders (a juror, a suspect)
+    bust: 'O 50 28 11 M42 44 C20 50 20 70 20 92 L80 92 C80 70 80 50 58 44',
+    // a pupil behind a desk: head and shoulders, the desk top and two legs
+    pupil: 'O 50 22 10 M42 36 C26 40 26 52 26 62 L74 62 C74 52 74 40 58 36 M10 62 L90 62 L90 68 L10 68 Z M20 68 L20 96 M80 68 L80 96',
+    // the next lesson's flower bed: a flower on a long stem (ring of petals, a smiling face, two leaves)
+    flower: 'O 50 24 8 ' + petals(50, 24, 13.5, 4, 8) + ' O 47 22 1.2 O 53 22 1.2 M46 27 C48 29 52 29 54 27 M50 32 L50 98 M50 70 C60 60 70 62 74 54 M50 80 C40 70 30 72 26 64',
+    // and the tall tiger-lily among them: pointed petals instead of round ones
+    lily: 'O 50 30 9 M45 22 C41 12 45 4 50 1 C55 4 59 12 55 22 M42 27 C32 22 22 14 12 12 C18 24 28 34 42 36 M58 27 C68 22 78 14 88 12 C82 24 72 34 58 36 O 46 28 1.4 O 54 28 1.4 M45 33 C48 36 52 36 55 33 M50 39 L50 98 M50 70 C60 60 70 62 74 54 M50 82 C40 72 30 74 26 66',
+  };
+
+  const ring = (c, r, o = {}) => { const pts = []; for (let k = 0; k < 40; k++) { const a = 2 * Math.PI * k / 40; pts.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]); } return new PathMob(pts, { closed: true, stroke: o.stroke || K.muted, width: o.width || 1.6, z: o.z ?? 4 }); };
+  const line = (p, q, o = {}) => new PathMob([p, q], { stroke: o.stroke || K.text, width: o.width || 2, z: o.z ?? 5, dash: o.dash || null, opacity: o.opacity ?? 1 });
+  const rect = (x0, y0, x1, y1, o = {}) => new PathMob([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], { closed: true, stroke: o.stroke || K.faint, width: o.width || 1.4, z: o.z ?? 1, join: 'miter' });
+  // a speech balloon: an oval with a tail pointing down-left to `tail`
+  function balloon(c, rx, ry, tail, o = {}) {
+    const pts = [];
+    const ta = Math.atan2(tail[1] - c[1], tail[0] - c[0]);
+    const gap = 0.32;
+    const steps = 48;
+    for (let k = 0; k <= steps; k++) {
+      const a = ta + gap + (2 * Math.PI - 2 * gap) * k / steps;
+      if (k === 0) pts.push([c[0] + rx * Math.cos(ta + gap), c[1] + ry * Math.sin(ta + gap)]);
+      pts.push([c[0] + rx * Math.cos(a), c[1] + ry * Math.sin(a)]);
+    }
+    pts.push(tail.slice());
+    pts.push([c[0] + rx * Math.cos(ta + gap), c[1] + ry * Math.sin(ta + gap)]);
+    return new PathMob(pts, { stroke: o.stroke || K.text, width: o.width || 2, z: o.z ?? 6 });
+  }
+  root.FIG = { K, ART, art, parse, ring, line, rect, balloon };
+})(window);
+
+</script>
+<script>/* src/lesson.js */
+// "Valid and Invalid Deductions": the opening quote, then 34 beats (35 steps in all). Every beat carries its own guide
+// {learn, teach, ask, answer}; the teacher's guide is built from them.
+// Colors: "guilty" is quantity a (teal) and "color-blind" is quantity b (gold) in the fact, the circles and the pattern letters.
+// The same two colors carry the classroom ("the class is boring" teal, "the students stop paying attention" gold).
+// "valid" is white and "invalid" is gray; green and red only ever mean right and wrong.
+// The captions use the same colors (LESSON.tint, then ctx.tint as each picture comes and goes): a word or letter drawn teal or
+// gold on screen is teal or gold in the words too, never more than three tinted names in one caption.
+// Sentences that are rewritten move their own words into place (flyWords: the fact as an if-then, each argument folded into
+// one if-then), and the letters fold by moving their symbols (TransformMatchingTex).
+// S holds what later beats reuse; the first real beat (trial, step 2) resets it, so replaying the beats up to any step always
+// rebuilds the same picture. A beat that starts a new picture wipes the stage; a beat that adds to the picture before it builds on S.
+(function (root) {
+  const { Text, Label, Dot, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Indicate, Track, TransformMatchingTex } = E;
+  const FG = root.FIG;
+  const { K, art } = FG;
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+  const W_ = K.text;
+
+  // ---------------------------------------------------------------- the words of the lesson
+  const FACT = [['If a person is ', W_], ['guilty', K.guilty], [', then he or she is ', W_], ['color-blind', K.blind], ['.', W_]];
+  const CONVERSE = [['If a person is ', W_], ['color-blind', K.blind], [', then he or she is ', W_], ['guilty', K.guilty], ['.', W_]];
+  const CONTRA = [['If a person is ', W_], ['not ', W_], ['color-blind', K.blind], [', then he or she is ', W_], ['not ', W_], ['guilty', K.guilty], ['.', W_]];
+  const BLACK = [[['Mr. Black is ', W_], ['color-blind', K.blind], ['.', W_]], [['So Mr. Black is ', W_], ['guilty', K.guilty], ['.', W_]]];
+  const WHITE = [[['Miss White is ', W_], ['not ', W_], ['color-blind', K.blind], ['.', W_]], [['So Miss White is ', W_], ['not ', W_], ['guilty', K.guilty], ['.', W_]]];
+  const CLASS_ARG = [
+    [['The students will ', W_], ['stop paying attention', K.blind], [' if the class is ', W_], ['boring', K.guilty], ['.', W_]],
+    [['The class isn’t ', W_], ['boring', K.guilty], ['.', W_]],
+    [['So the students will pay attention.', W_]],
+  ];
+  // the four patterns: premises and conclusion in KaTeX (a teal, b gold), where the dot starts, where it may really sit, the verdict
+  const TA = '\\textcolor{#5cd0b3}{a}', TB = '\\textcolor{#f0ac5f}{b}';
+  const NOT = '\\text{not }', SO = '\\text{so }';
+  // a pattern as two lines (the premises, then the conclusion)
+  const pat2 = (prem, concl) => `\\begin{array}{c}${prem}\\\\ ${SO}${concl}\\end{array}`;
+  const FORMS = {
+    p1: [`${TA}\\to ${TB},\\ ${TA}`, TB], p2: [`${TA}\\to ${TB},\\ ${TB}`, TA],
+    p3: [`${TA}\\to ${TB},\\ ${NOT}${TA}`, `${NOT}${TB}`], p4: [`${TA}\\to ${TB},\\ ${NOT}${TB}`, `${NOT}${TA}`],
+  };
+  const PATTERNS = [
+    { id: 'p1', tex: pat2(...FORMS.p1), start: 'a', move: null, word: 'valid' },
+    { id: 'p2', tex: pat2(...FORMS.p2), start: 'a', move: 'b', word: 'converse error' },
+    { id: 'p3', tex: pat2(...FORMS.p3), start: 'out', move: 'b', word: 'inverse error' },
+    { id: 'p4', tex: pat2(...FORMS.p4), start: 'out', move: null, word: 'valid' },
+  ];
+
+  // ---------------------------------------------------------------- helpers
+  const fs = (ctx) => (ctx.narrow ? 15 : 18); // body text, in px before teaching mode scales it
+  // the free part of the stage in px, between the side zones and the caption and top bands
+  function area(ctx) {
+    const i = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    return { x0: i.left + 8, x1: w - i.right - 8, y0: i.top + 6, y1: h - i.bottom - 6, cx: (i.left + w - i.right) / 2, w: w - i.left - i.right - 16 };
+  }
+  // fade out everything on the stage (a new scene begins)
+  async function wipe(ctx, runTime = 0.6, keep = []) {
+    const kept = new Set(keep.flat(Infinity));
+    const list = ctx.scene.mobs.filter((m) => !kept.has(m));
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+  }
+  const live = (list) => list.flat(Infinity).filter(Boolean);
+  const hide = (list) => { for (const m of live(list)) m.style.opacity = 0; };
+  const px2w = (ctx, px) => px / ctx.scene.cam.s;
+  // A colored sentence of wrapped words, placed with its top edge at at[1] (centered on at[0], or from at[0] when align is 'left').
+  // parts: [[text, color], ...]; a part that starts without a space is glued to the word before it ("guilty" + ", then").
+  function rich(ctx, parts, at, o = {}) {
+    const ui = ctx.uiScale, size = o.size ?? fs(ctx), px = size * ui, width = o.width ?? area(ctx).w, align = o.align || 'center';
+    const space = px * 0.3, lh = px * 1.5;
+    const units = [];
+    let cur = null;
+    for (const [txt, color] of parts) {
+      for (const piece of txt.match(/\s+|\S+/g) || []) {
+        if (/^\s+$/.test(piece)) { cur = null; continue; }
+        const tok = { text: piece, color, w: W.measure(piece, { size: px }).w };
+        if (cur) cur.push(tok); else { cur = [tok]; units.push(cur); }
+      }
+    }
+    const lines = [];
+    let line = null;
+    for (const u of units) {
+      const uw = u.reduce((a, t) => a + t.w, 0);
+      if (!line || line.w + space + uw > width) { line = { units: [], w: 0 }; lines.push(line); }
+      line.w += (line.units.length ? space : 0) + uw;
+      line.units.push(u);
+    }
+    const mobs = [], tokens = [];
+    let minX = Infinity, maxX = -Infinity;
+    lines.forEach((ln, i) => {
+      let x = align === 'left' ? at[0] : at[0] - ln.w / 2;
+      const yc = at[1] + i * lh + lh / 2;
+      ln.units.forEach((u, k) => {
+        if (k) x += space;
+        for (const t of u) {
+          const m = Text(t.text, { space: 'hud', at: [x + t.w / 2, yc], size, color: t.color, z: 30 });
+          mobs.push(m); tokens.push({ mob: m, text: t.text, x: x + t.w / 2, y: yc, color: t.color });
+          minX = Math.min(minX, x); maxX = Math.max(maxX, x + t.w);
+          x += t.w;
+        }
+      });
+    });
+    const it = { mobs, tokens, h: lines.length * lh, lines: lines.length, x0: minX, x1: maxX };
+    it.show = () => LaggedStart(mobs.map((m) => Write(m, { runTime: 0.45 })), { lagRatio: Math.min(0.3, 1.6 / Math.max(1, mobs.length)) });
+    return it;
+  }
+  // ---------------------------------------------------------------- a sentence rewritten by moving its own words
+  // Pair the words of two sentences (rich() tokens) the way a diff does: the longest run of equal words first (case ignored),
+  // then the next longest among what is left, so a phrase that changes places moves as one piece.
+  function pairWords(A, B) {
+    const eq = (i, j) => A[i].text.toLowerCase() === B[j].text.toLowerCase();
+    const usedA = new Set(), usedB = new Set(), pairs = [];
+    for (;;) {
+      let best = null;
+      for (let i = 0; i < A.length; i++) {
+        for (let j = 0; j < B.length; j++) {
+          let k = 0;
+          while (i + k < A.length && j + k < B.length && !usedA.has(i + k) && !usedB.has(j + k) && eq(i + k, j + k)) k++;
+          if (k && (!best || k > best.k || (k === best.k && Math.abs(i - j) < Math.abs(best.i - best.j)))) best = { i, j, k };
+        }
+      }
+      if (!best) return pairs;
+      for (let m = 0; m < best.k; m++) { pairs.push([best.i + m, best.j + m]); usedA.add(best.i + m); usedB.add(best.j + m); }
+    }
+  }
+  const hex = (c) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16));
+  const mix = (c0, c1, a) => { if (c0 === c1) return c1; const p = hex(c0), q = hex(c1); return '#' + p.map((v, k) => Math.round(v + (q[k] - v) * a).toString(16).padStart(2, '0')).join(''); };
+  // The words of `dst` fly in from the matching words of `src` (several sentences may be joined into one source: their tokens are
+  // concatenated); a word of `dst` with no partner fades in where it stands, and a word of `src` with no partner fades out.
+  // A word that travels far rises on a low arc. The source words hand over to the new ones and leave the stage at the end.
+  function flyWords(scene, srcTokens, dst, o = {}) {
+    const pairs = pairWords(srcTokens, dst.tokens), from = new Map(pairs.map(([i, j]) => [j, i]));
+    const lost = srcTokens.filter((_, i) => !pairs.some((p) => p[0] === i));
+    const ui = scene.uiScale || 1;
+    let ready = false;
+    return Track((a) => {
+      if (!ready) {
+        ready = true;
+        scene.add(...dst.mobs);
+        for (const [i] of pairs) srcTokens[i].mob.style.opacity = 0;
+      }
+      dst.tokens.forEach((t, j) => {
+        const i = from.get(j), m = t.mob;
+        if (i === undefined) { m.at = [t.x, t.y]; m.style.opacity = Math.max(0, 2 * a - 1); return; }
+        const s0 = srcTokens[i], dx = t.x - s0.x, lift = Math.min(36, Math.abs(dx) * 0.12) * ui;
+        m.at = [s0.x + dx * a, s0.y + (t.y - s0.y) * a - lift * Math.sin(Math.PI * a)];
+        m.color = mix(s0.color, t.color, a);
+        m.style.opacity = 1;
+      });
+      for (const t of lost) t.mob.style.opacity = 1 - Math.min(1, 2 * a);
+      if (a >= 1) for (const t of srcTokens) scene.remove(t.mob);
+      scene.requestRender();
+    }, { runTime: o.runTime ?? 1.5 });
+  }
+  // a plain text row, centered, with its top edge at y (px)
+  const row = (ctx, s, y, o = {}) => {
+    const px = (o.size ?? fs(ctx)) * ctx.uiScale, h = W.measure(s, { size: px }).h;
+    const m = Text(s, { space: 'hud', at: [o.x ?? area(ctx).cx, y + h / 2], size: o.size ?? fs(ctx), color: o.color || W_, z: 30 });
+    return { m, h };
+  };
+  const euler = (ctx, circles, layout, center, R, size) => LG.euler(ctx.scene, { circles, layout, center, R, labelSize: size ?? (ctx.narrow ? 14 : 16) });
+  // a person marker in a diagram: a white dot and its name beside it (right-aligned below the dot, so it stays inside the stage)
+  function person(ctx, eu, id, region, name, o = {}) {
+    const dot = eu.token(id, region, { label: '' });
+    const lab = name ? Text(name, { at: () => dot.p, dx: o.dx ?? 14, dy: o.dy ?? 14, align: o.align || 'right', valign: 'top', size: o.size ?? (ctx.narrow ? 14 : 16), z: 51 }) : null;
+    if (lab) ctx.scene.add(lab);
+    dot.set({ opacity: 0 }); if (lab) lab.set({ opacity: 0 });
+    return { dot, lab, all: live([dot, lab]), show: () => FadeIn(live([dot, lab]), { runTime: 0.8 }) };
+  }
+  // a dashed white ring, "might be here" (the same dashed look in every picture: a place that is possible, not settled).
+  // A label of "?" sits inside the ring; any other label sits beside it. o.r: the ring's radius in px (default 10, scaled).
+  function maybe(ctx, eu, region, label, o = {}) {
+    const ui = ctx.uiScale, r = o.r ?? 10 * ui, size = o.size ?? fs(ctx);
+    const where = () => (o.at ? (typeof o.at === 'function' ? o.at() : o.at.slice()) : eu.anchor(region));
+    const dot = new Dot(where(), { r, style: { fill: 'none', stroke: K.text, width: 2, dash: '4 3' }, z: 50 });
+    dot.addUpdater((m) => { m.p = where(); });
+    const inside = label === '?';
+    const lab = label ? Text(label, { at: () => dot.p, dx: inside ? 0 : o.dx ?? r + 6, dy: inside ? 1 : o.dy ?? 0, align: inside ? 'center' : o.align || 'left', valign: o.valign || 'middle', width: o.width, size, color: K.text, z: 51 }) : null;
+    ctx.scene.add(dot); if (lab) ctx.scene.add(lab);
+    dot.set({ opacity: 0 }); if (lab) lab.set({ opacity: 0 });
+    return { dot, lab, all: live([dot, lab]), show: () => FadeIn(live([dot, lab]), { runTime: 0.7 }) };
+  }
+
+  // ---------------------------------------------------------------- the courtroom
+  // a suspect card: frame, head and shoulders, name (the stamp goes between the head and the name)
+  function card(x, yc, name, w, ctx) {
+    const n = ctx.narrow;
+    return {
+      x, yc, w, frame: [FG.rect(x - w / 2, yc - 2.0, x + w / 2, yc + 2.1, { stroke: K.text, width: 2, z: 5 })],
+      bust: art(FG.ART.bust, { at: [x, yc + 1.1], h: 1.9 }),
+      name: Text(name, { at: [x, yc - 1.4], size: n ? 14 : 16, color: K.text, z: 30 }),
+    };
+  }
+  // a stamp of colored words in a gold frame, centered on `at` (or starting at `at` with align left); sizes follow the camera
+  function stamp(ctx, at, parts, o = {}) {
+    const ui = ctx.uiScale, size = o.size ?? (ctx.narrow ? 13 : 14), px = size * ui, s = ctx.scene.cam.s;
+    const ws = parts.map(([t]) => W.measure(t, { size: px }).w), gap = px * 0.3;
+    const total = ws.reduce((a, b) => a + b, 0) + gap * (parts.length - 1);
+    let x = o.align === 'left' ? 0 : -total / 2;
+    const mobs = parts.map(([t, c], i) => { const m = Text(t, { at: [at[0] + (x + ws[i] / 2) / s, at[1]], size, color: c, z: 30 }); x += ws[i] + gap; return m; });
+    const x0 = at[0] + ((o.align === 'left' ? 0 : -total / 2) - 8 * ui) / s, x1 = x0 + (total + 16 * ui) / s, hh = (px * 0.95 + 8 * ui) / s;
+    const frame = FG.rect(x0, at[1] - hh / 2, x1, at[1] + hh / 2, { stroke: K.blind, width: 2, z: 6 });
+    return { mobs, frame, parts: [...mobs, frame] };
+  }
+  // the px width a stamp of these words takes at the chip's size (the words, the gaps and the frame's padding)
+  function stampWidth(ctx, parts) {
+    const px = (ctx.narrow ? 13 : 14) * ctx.uiScale;
+    return parts.reduce((a, [t]) => a + W.measure(t, { size: px }).w, 0) + px * 0.3 * (parts.length - 1) + 16 * ctx.uiScale;
+  }
+  // the caption tints, added by the beat that first draws the words in color and taken away when their picture goes
+  const TT = {
+    blind: [['color-blind', K.blind, 'text'], ['Color-blind', K.blind, 'text']],
+    guilty: [['guilty', K.guilty, 'text']],
+    letters: [['a', K.guilty, 'tex'], ['b', K.blind, 'tex']],
+    room: [['boring', K.guilty, 'text'], ['stop paying attention', K.blind, 'text']],
+  };
+  const off = (list) => list.map(([p]) => [p, null]);
+  const STAMP_BLACK = [['color-blind', K.blind]];
+  const STAMP_WHITE = [['not', W_], ['color-blind', K.blind]];
+  // the whole courtroom: the jury box and the two suspect cards, side by side on a wide stage and the cards below the jury on a
+  // phone (and the wording below the cards when `verdicts`)
+  function court(ctx, verdicts) {
+    const n = ctx.narrow, g = {};
+    if (!n) {
+      g.jury = [FG.rect(-6.1, 0, -2.1, 3.2, { stroke: K.muted, width: 2, z: 5 })];
+      [[-5.1, 2.35], [-3.1, 2.35], [-5.1, 0.95], [-3.1, 0.95]].forEach((p) => g.jury.push(art(FG.ART.bust, { at: p, h: 1.3 })));
+      g.juryName = Text('jury', { at: [-4.1, -0.4], size: 14, color: K.muted, z: 30 });
+      g.black = card(1.3, 1.2, 'Mr. Black', 2.8, ctx);
+      g.white = card(4.7, 1.2, 'Miss White', 2.8, ctx);
+      g.box = [-6.5, verdicts ? -2.9 : -0.9, 6.3, 3.6];
+    } else {
+      g.jury = [FG.rect(-3.2, 0, 3.2, 1.4, { stroke: K.muted, width: 2, z: 5 })];
+      [-2.4, -0.8, 0.8, 2.4].forEach((x) => g.jury.push(art(FG.ART.bust, { at: [x, 0.7], h: 1.0 })));
+      g.juryName = Text('jury', { at: [0, -0.4], size: 13, color: K.muted, z: 30 });
+      g.black = card(-1.75, -3.3, 'Mr. Black', 3.1, ctx);
+      g.white = card(1.75, -3.3, 'Miss White', 3.1, ctx);
+      g.box = [-3.4, verdicts ? -7.4 : -5.5, 3.4, 1.8];
+    }
+    return g;
+  }
+  const courtParts = (g) => live([g.jury, g.juryName, g.black.frame, g.black.bust, g.black.name, g.white.frame, g.white.bust, g.white.name]);
+  // the fact on a board along the top
+  function board(ctx) {
+    const A = area(ctx), ui = ctx.uiScale;
+    const t = rich(ctx, [['Whoever committed the crime is ', W_], ['color-blind', K.blind], ['.', W_]], [A.cx, A.y0 + 14], { size: ctx.narrow ? 16 : 20, width: Math.min(A.w - 30, 620 * ui) });
+    const frame = W.rectMob([t.x0 - 14, A.y0 + 4, t.x1 - t.x0 + 28, t.h + 20], { z: 50, stroke: K.text });
+    return { text: t, frame, h: t.h + 20 };
+  }
+
+  // ================================================================== the trial
+  beat('trial', {
+    learn: 'A trial. Mr. Black and Miss White are *suspects*: one may have done it. The *jury*, in the box, gives the *verdict*: guilty or not.',
+    teach: 'A courtroom, a jury and two suspects.',
+    ask: 'Who are the suspects, and who decides?',
+    answer: 'Mr. Black and Miss White. The jury gives the verdict: whether a suspect is guilty.',
+  }, async (ctx) => {
+    for (const k of Object.keys(S)) delete S[k];
+    ctx.say();
+    const g = court(ctx, false), b = board(ctx);
+    S.board = b; // written in the next step; the courtroom already leaves room for it
+    ctx.frameNow(g.box, { insets: { top: Math.ceil(b.h + 18) }, pad: 10 });
+    await ctx.play(LaggedStart([Create(g.jury, { runTime: 1 }), Write(g.juryName, { runTime: 0.5 })], { lagRatio: 0.25 }));
+    await ctx.play(LaggedStart([Create(g.black.frame, { runTime: 0.6 }), Create(g.black.bust, { runTime: 0.7 }), Write(g.black.name, { runTime: 0.5 }),
+      Create(g.white.frame, { runTime: 0.6 }), Create(g.white.bust, { runTime: 0.7 }), Write(g.white.name, { runTime: 0.5 })], { lagRatio: 0.25 }));
+  });
+
+  beat('fact', {
+    learn: 'The court has proved one fact, now on the board. *Color-blind* people can’t tell some colors apart, such as red from green.',
+    teach: 'The one fact the court has proved.',
+    ask: 'What has the court established?',
+    answer: 'Whoever committed the crime is color-blind: if a person is guilty, then he or she is color-blind.',
+  }, async (ctx) => {
+    ctx.tint(TT.blind); // "color-blind" is gold on the board, so it is gold in the words from here on
+    ctx.say();
+    const b = S.board;
+    await ctx.play(Create(b.frame, { runTime: 0.6 }), b.text.show());
+  });
+
+  beat('black-evidence', {
+    learn: 'The *prosecutor*, the lawyer who tries to show a suspect is guilty, proves that Mr. Black is color-blind: see the stamp on his card.',
+    teach: 'Proof: Mr. Black is color-blind.',
+    ask: 'What has the prosecutor proved?',
+    answer: 'That Mr. Black is color-blind, like whoever committed the crime.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const n = ctx.narrow;
+    // the two answer boxes are built now (and shown in the next step), so the picture leaves room for them
+    const w = (S.opts = W.options(ctx.scene, [{ id: 'guilty', text: 'Yes, he must be guilty.' }, { id: 'not-necessarily', text: 'Not necessarily.' }], { size: n ? 15 : 17 }));
+    const b = (S.board = board(ctx)); // the next picture moves its words
+    // on a phone the cards are a little wider and the stamp a size smaller, so it clears the card's sides and the head above it
+    const cwid = n ? 3.7 : 3.3, cb = card(-2.0, 0, 'Mr. Black', cwid, ctx), cw = card(2.0, 0, 'Miss White', cwid, ctx);
+    ctx.frameNow([-4.0, -2.2, 4.0, 2.3], { insets: Object.assign({ top: Math.ceil(b.h + 18) }, w.inset()), pad: 8 });
+    const st = (S.stamp = stamp(ctx, [cb.x, n ? -0.5 : -0.45], STAMP_BLACK, { size: n ? 12 : 14 }));
+    await ctx.play(Create(b.frame, { runTime: 0.5 }), b.text.show());
+    await ctx.play(LaggedStart([Create(cb.frame, { runTime: 0.6 }), Create(cb.bust, { runTime: 0.7 }), Write(cb.name, { runTime: 0.5 }),
+      Create(cw.frame, { runTime: 0.6 }), Create(cw.bust, { runTime: 0.7 }), Write(cw.name, { runTime: 0.5 })], { lagRatio: 0.25 }));
+    await ctx.wait(0.3);
+    await ctx.play(Create(st.frame, { runTime: 0.4 }), Write(st.mobs, { runTime: 0.6 }));
+  });
+
+  beat('black-guess', {
+    learn: 'Must the jury decide that Mr. Black is guilty? Tap one of the two boxes below, then the arrow at right (it says “check”).',
+    teach: 'Tap a box below: must Mr. Black be guilty?',
+    ask: 'Must the jury find Mr. Black guilty?',
+    answer: 'No. Being color-blind is consistent with guilt but does not prove it.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = S.opts;
+    await ctx.play(w.show());
+    const pick = await ctx.ask(w, { default: 'not-necessarily' });
+    const ok = pick === 'not-necessarily';
+    ctx.say(ok ? 'Not necessarily. Plenty of innocent people are color-blind too. Let’s draw the fact to see why.'
+      : 'Tempting: he matches the fact. But plenty of innocent people are color-blind too. Let’s draw the fact to see why.', 'Mr. Black: let’s draw it.');
+    await ctx.play(w.reveal('not-necessarily'));
+    // a real tail after the reveal: the stamp that tempted the guess pulses
+    await ctx.wait(0.3);
+    await ctx.play(Indicate(S.stamp.parts, { scale: 1.15, runTime: 0.9 }));
+  });
+
+  // The fact as circles: color-blind (gold) outside, guilty (teal) inside, in a gray box (the "outside both" place).
+  // On a phone the outer name sits higher on its circle (120 degrees), and its size is measured against the room left of the circle
+  // at the stage's real scale (a size or two smaller in teaching mode), so it stays inside the gray box.
+  // On a wide stage the person's card sits left of the diagram, on a phone above it. `who`: null, or { name, stamp } for a card;
+  // the card is wide enough for its stamp at the stage's real scale.
+  // The scene frames itself (the card's width depends on the camera); `o.top` is the top band in px (default: the sentence),
+  // `o.bottom` a band kept free below it in px (default none).
+  function eulerScene(ctx, parts, who, o = {}) {
+    const A = area(ctx), n = ctx.narrow, ui = ctx.uiScale;
+    const sent = parts ? rich(ctx, parts, [A.cx, A.y0 + 4], { size: n ? 15 : 18 }) : { mobs: [], h: -14, show: () => E.Wait(0) };
+    const top = o.top ?? Math.ceil(sent.h + 14);
+    const R = 3, c = who ? (n ? [0, -0.6] : [3.9, 0]) : [0, 0];
+    const region = [c[0] - 1.45 * R, c[1] - 1.2 * R, c[0] + 1.45 * R, c[1] + 1.2 * R]; // what eu.region() gives
+    let box = region.slice();
+    const gray = [FG.rect(box[0], box[1], box[2], box[3], { stroke: K.muted, width: 1.5, z: 2 })];
+    const chip = {};
+    if (who) {
+      const at = n ? [0, 4.3] : [-3.65, 0], ch = 1.9, stampPx = stampWidth(ctx, who.stamp);
+      let cw = 5.5;
+      const boxFor = () => (n ? [-Math.max(4.4, cw / 2 + 0.15), box[1], Math.max(4.4, cw / 2 + 0.15), at[1] + ch / 2] : [at[0] - cw / 2, box[1], box[2], box[3]]);
+      for (let k = 0; k < 4; k++) {
+        ctx.frameNow(boxFor(), { insets: { top, bottom: o.bottom ?? 0 }, pad: 8 });
+        cw = Math.max(5.5, 1.9 + (stampPx + 24 * ui) / ctx.scene.cam.s);
+      }
+      chip.at = at; chip.cw = cw;
+      chip.frame = [FG.rect(at[0] - cw / 2, at[1] - ch / 2, at[0] + cw / 2, at[1] + ch / 2, { stroke: K.text, width: 2, z: 5 })];
+      chip.bust = art(FG.ART.bust, { at: [at[0] - cw / 2 + 0.95, at[1] - 0.05], h: 1.55 });
+      chip.name = Text(who.name, { at: [at[0] - cw / 2 + 1.9, at[1] + 0.5], align: 'left', size: n ? 14 : 16, color: K.text, z: 30 });
+      box = boxFor();
+    }
+    ctx.frameNow(box, { insets: { top, bottom: o.bottom ?? 0 }, pad: 8 });
+    // the outer name ends 3 px left of the point at 120 degrees (x = -R/2); keep 10 px between its start and the gray box
+    const outer = o.outer || 'color-blind', base = n ? 14 : 16;
+    let lsz = base;
+    if (n) {
+      const room = 0.95 * R * ctx.scene.cam.s - 3 - 10 * ui, wide = W.measure(outer, { size: base * ui }).w;
+      if (wide > room) lsz = Math.max(11, Math.floor(base * room / wide));
+    }
+    const eu = euler(ctx, [{ id: 'b', label: outer, color: o.outerColor || K.blind, angle: n ? 120 : 130 }, { id: 'a', label: o.inner || 'guilty', color: o.innerColor || K.guilty, angle: 90 }], 'nested', c, R, lsz);
+    return { sent, top, eu, gray, chip, R, c, box, ui };
+  }
+  // a spot in the gold ring's lower right (outside the teal circle), clear of the teal circle's name above it and of the tap spot
+  // a learner or the checker would use (the ring's anchor, upper right)
+  const ringSpot = (sc) => [sc.c[0] + sc.R * 0.5, sc.c[1] - sc.R * 0.5];
+  // the stamp of a chip, after the camera is set
+  function chipStamp(ctx, sc, parts) {
+    const n = ctx.narrow, at = sc.chip.at, cw = sc.chip.cw;
+    return stamp(ctx, [at[0] - cw / 2 + 1.9, at[1] - 0.4], parts, { align: 'left', size: n ? 13 : 14 });
+  }
+  const chipIn = (sc) => [Create(sc.chip.frame, { runTime: 0.6 }), Create(sc.chip.bust, { runTime: 0.7 }), Write(sc.chip.name, { runTime: 0.5 })];
+  async function drawScene(ctx, sc) {
+    await ctx.play(sc.sent.show());
+    await ctx.play(AnimGroup([sc.eu.show(), Create(sc.gray, { runTime: 0.8 }), ...chipIn(sc)]));
+  }
+  const DIRECT_TAP = 'Tap a spot in the circles or the gray box, then the arrow at right (check).';
+
+  // ================================================================== the fact as circles
+  beat('as-if-then', {
+    learn: 'First, as an if-then. “Whoever committed the crime” is the guilty person, so: if a person is guilty, then he or she is color-blind.',
+    teach: 'The fact as an if-then.',
+    ask: 'How does the fact read as an if-then?',
+    answer: 'If a person is guilty, then he or she is color-blind.',
+  }, async (ctx) => {
+    ctx.tint(TT.guilty); // "guilty" is teal from this sentence on
+    ctx.say();
+    const b = S.board;
+    // the board's words stay; everything else goes, then "is color-blind." moves into the if-then and the rest is new
+    await wipe(ctx, 0.7, [b.text.mobs]);
+    const sc = (S.sc = eulerScene(ctx, FACT, null));
+    await ctx.play(flyWords(ctx.scene, b.text.tokens, sc.sent, { runTime: 1.5 }));
+  });
+
+  beat('euler', {
+    learn: 'Draw it as circles, as in earlier lessons: “guilty” (teal) inside “color-blind” (gold), because every guilty person is color-blind.',
+    teach: 'The fact as circles.',
+    ask: 'Why does “guilty” go inside?',
+    answer: 'Every guilty person is color-blind, so the guilty circle lies inside the color-blind circle. Guilty is the hypothesis.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.sc.eu.show());
+  });
+
+  beat('regions', {
+    learn: 'Anyone fits in one of three places: 1, inside both circles; 2, in the big circle only; 3, outside both, in the gray box.',
+    teach: 'Three places: 1, 2 and 3.',
+    ask: 'Where could a person be in this diagram?',
+    answer: 'Inside both circles, in the color-blind circle only, or outside both circles.',
+  }, async (ctx) => {
+    ctx.say();
+    const sc = S.sc, eu = sc.eu, size = ctx.narrow ? 18 : 22;
+    const nums = [['1', 'a'], ['2', 'b'], ['3', 'out']].map(([t, r]) => Text(t, { at: eu.anchor(r), size, color: K.muted, z: 40 }));
+    await ctx.play(Create(sc.gray, { runTime: 0.8 }));
+    await ctx.play(LaggedStart(nums.map((m) => Write(m, { runTime: 0.6 })), { lagRatio: 0.6 }));
+  });
+
+  beat('place-black', {
+    learn: 'Mr. Black is color-blind. Where does he belong? ' + DIRECT_TAP,
+    teach: 'Tap the diagram for Mr. Black.',
+    ask: 'Where does Mr. Black belong?',
+    answer: 'Somewhere in the color-blind circle; the diagram cannot say whether he is in the guilty circle.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const sc = (S.sc = eulerScene(ctx, FACT, { name: 'Mr. Black', stamp: STAMP_BLACK }));
+    const st = chipStamp(ctx, sc, STAMP_BLACK);
+    await drawScene(ctx, sc);
+    await ctx.play(Create(st.frame, { runTime: 0.4 }), Write(st.mobs, { runTime: 0.6 }));
+    const w = sc.eu.regionChoice();
+    const pick = await ctx.ask(w, { default: 'b' });
+    const ok = pick === 'a' || pick === 'b';
+    ctx.say(ok ? 'He’s somewhere inside the color-blind circle. Inside “guilty”, or just outside it? The diagram allows both. No verdict.'
+      : 'Not outside: he is color-blind, so he’s in that circle. Inside “guilty”, or just outside it? The diagram allows both.', 'Two places he could be.');
+    await ctx.play(w.reveal(['a', 'b']));
+    const m1 = maybe(ctx, sc.eu, 'a', '?'), m2 = maybe(ctx, sc.eu, 'b', '?', { at: ringSpot(sc) });
+    S.marks = [m1, m2];
+    await ctx.play(m1.show(), m2.show());
+  });
+
+  beat('black-why', {
+    learn: 'Each dashed ring is a place he might be. The fact says the guilty are color-blind. It never says the color-blind are guilty.',
+    teach: 'Why Mr. Black could be in either place.',
+    ask: 'Why can’t the diagram place Mr. Black in one region?',
+    answer: 'The fact puts every guilty person in the color-blind circle, but nothing keeps innocent color-blind people out of it: they fill the ring.',
+  }, async (ctx) => {
+    ctx.say();
+    const [m1, m2] = S.marks;
+    await ctx.play(Indicate(m1.dot, { scale: 1.6, runTime: 0.9 }));
+    await ctx.play(Indicate(m2.dot, { scale: 1.6, runTime: 0.9 }));
+  });
+
+  beat('white-evidence', {
+    learn: 'Now Miss White. Her lawyer, who speaks for her in court, shows that she isn’t color-blind: see the stamp on her card.',
+    teach: 'Proof: Miss White is not color-blind.',
+    ask: 'What has Miss White’s lawyer proved?',
+    answer: 'That she is not color-blind.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const sc = (S.sc = eulerScene(ctx, FACT, { name: 'Miss White', stamp: STAMP_WHITE }));
+    const st = chipStamp(ctx, sc, STAMP_WHITE);
+    await drawScene(ctx, sc);
+    await ctx.play(Create(st.frame, { runTime: 0.4 }), Write(st.mobs, { runTime: 0.6 }));
+  });
+
+  beat('place-white', {
+    learn: 'Where does Miss White belong? ' + DIRECT_TAP,
+    teach: 'Tap the diagram for Miss White.',
+    ask: 'Where does Miss White belong?',
+    answer: 'Outside both circles, so she is not guilty.',
+  }, async (ctx) => {
+    ctx.say();
+    const sc = S.sc;
+    const w = sc.eu.regionChoice();
+    const pick = await ctx.ask(w, { default: 'out' });
+    const ok = pick === 'out';
+    ctx.say(ok ? 'Outside the color-blind circle, so outside the guilty circle inside it. Miss White is not guilty: that verdict is forced.'
+      : 'Not inside: she isn’t color-blind. Outside the big circle means outside “guilty” too. Miss White is not guilty.', 'Miss White: outside both.');
+    const me = person(ctx, sc.eu, 'white', 'out', 'Miss White');
+    await ctx.play(w.reveal('out'));
+    await ctx.play(me.show());
+    await ctx.play(Indicate(sc.eu.circle('a'), { scale: 1.12, runTime: 0.9 }));
+  });
+
+  // ================================================================== move it and watch: try to break each verdict
+  // The fact's diagram again, with no suspect: a white dot the learner drags anywhere in the gray box, and two readouts below
+  // the box (gold "color-blind: yes/no", teal "guilty: yes/no"). Continue opens once the dot has been in all three places.
+  const NESTED = LG.layout('nested', ['b', 'a']);
+  beat('break-it', {
+    learn: 'The white dot is any person. Drag it through all three places: is anyone color-blind but not guilty? Not color-blind but guilty?',
+    teach: 'Drag the white dot to all three places.',
+    ask: 'Is there a spot that is color-blind but not guilty? One that is not color-blind but guilty?',
+    answer: 'Color-blind but not guilty: yes, anywhere between the two circles, so the case against Mr. Black breaks. Not color-blind but guilty: nowhere, so Miss White’s conclusion holds.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx), sz = n ? 15 : 17, lineH = sz * ui * 1.5;
+    const bottom = Math.ceil(2 * lineH + 18 * ui);
+    const sc = eulerScene(ctx, FACT, null, { bottom });
+    const sn = ctx.scene, eu = sc.eu, R = sc.R, c = sc.c;
+    const home = eu.anchor('out');
+    const b = sc.box, m = 0.12;
+    const w = (S.drag = W.dragPoint(sn, home.slice(), { bounds: [b[0] + m, b[1] + m, b[2] - m, b[3] - m], label: 'The white dot: drag it around the circles' }));
+    w.mobs[2].el.setAttribute('data-drag', 'pt');
+    const yA = A.y1 - bottom + 8 * ui + lineH / 2;
+    const lineB = Text('', { space: 'hud', at: [A.cx, yA], size: sz, color: K.blind, z: 30 });
+    const lineA = Text('', { space: 'hud', at: [A.cx, yA + lineH], size: sz, color: K.guilty, z: 30 });
+    const yn = (v) => (v ? 'yes' : 'no');
+    const show = (p) => {
+      const r = LG.regionAt(NESTED, [(p[0] - c[0]) / R, (p[1] - c[1]) / R]) || 'out';
+      lineB.setContent(`color-blind: ${yn(r !== 'out')}`);
+      lineA.setContent(`guilty: ${yn(r === 'a')}`);
+      return r;
+    };
+    S.lines = [lineB, lineA];
+    const seen = new Set([show(home)]);
+    await ctx.play(AnimGroup([sc.sent.show(), eu.show(), Create(sc.gray, { runTime: 0.8 })]));
+    if (ctx.rebuilding) { sn.add(lineB, lineA); w.lock(); return; }
+    await ctx.play(AnimGroup([FadeIn(lineB, { runTime: 0.6 }), FadeIn(lineA, { runTime: 0.6 }), Indicate(w.mobs[1], { scale: 1.6, runTime: 0.8 })]));
+    let told = false;
+    w.on((v) => {
+      seen.add(show(v));
+      if (!told && seen.size >= 3) {
+        told = true;
+        try {
+          ctx.say('Between the circles: color-blind, not guilty, so Mr. Black’s case breaks. Not color-blind yet guilty? Nowhere: Miss White’s case holds.', 'His case breaks; hers holds everywhere.');
+        } catch (e) { /* the beat changed */ }
+      }
+      sn.requestRender();
+      ctx.poke();
+    });
+    await ctx.explore({ done: () => seen.size >= 3 });
+    w.lock();
+    // one press does it all: leaving the explore moves straight on to the next beat
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  });
+
+  // ================================================================== arguments, deductions, valid
+  // Both arguments as two columns (one above the other on a phone): a name, the fact, then two more lines. Lines two and three later
+  // fold into one if-then with a tag and a note under it. Everything is placed at once and shown step by step.
+  function argScene(ctx) {
+    const A = area(ctx), n = ctx.narrow, ui = ctx.uiScale;
+    const size = n ? 14 : 19, gap = (n ? 5 : 10) * ui, y0 = A.y0 + (n ? 10 : 46) * ui;
+    const colW = n ? A.w : (A.w - 36 * ui) / 2, headSize = n ? 16 : 21;
+    const blocks = [{ name: 'Mr. Black', lines: BLACK, folded: CONVERSE, tag: 'converse', note: 'may be false: not valid', noteColor: K.muted, word: 'invalid', wordColor: K.muted },
+      { name: 'Miss White', lines: WHITE, folded: CONTRA, tag: 'contrapositive', note: 'equivalent: valid', noteColor: W_, word: 'valid', wordColor: W_ }];
+    let ny = y0;
+    return blocks.map((b, k) => {
+      const x0 = n ? A.x0 : A.x0 + k * (colW + 36 * ui), xc = x0 + colW / 2;
+      let y = n ? ny : y0;
+      const head = row(ctx, b.name, y, { x: xc, size: headSize });
+      // the circles' verdict, written beside the name
+      const hw = W.measure(b.name, { size: headSize * ui }).w;
+      const word = Text(b.word, { space: 'hud', at: [xc + hw / 2 + 12 * ui, y + head.h / 2], align: 'left', size: n ? 14 : 17, color: b.wordColor, z: 30 });
+      y += head.h + gap * 1.5;
+      const l1 = rich(ctx, FACT, [xc, y], { size, width: colW });
+      y += l1.h + gap;
+      const l2 = rich(ctx, b.lines[0], [xc, y], { size, width: colW });
+      const y2 = y;
+      y += l2.h + gap;
+      const l3 = rich(ctx, b.lines[1], [xc, y], { size, width: colW });
+      const fold = rich(ctx, b.folded, [xc, y2], { size, width: colW });
+      const tag = row(ctx, b.tag, y2 + fold.h + gap, { x: xc, size: headSize });
+      const note = row(ctx, b.note, y2 + fold.h + gap + tag.h + gap * 0.6, { x: xc, size: n ? 14 : 18, color: b.noteColor });
+      const end = Math.max(y + l3.h, y2 + fold.h + gap + tag.h + gap * 0.6 + note.h);
+      ny = end + (n ? 14 : 0) * ui;
+      return { head, word, l1, l2, l3, fold, tag, note };
+    });
+  }
+  const showArg = (m) => AnimGroup([Write(m.head.m, { runTime: 0.6 }), LaggedStart([m.l1.show(), m.l2.show(), m.l3.show()], { lagRatio: 0.7 })]);
+  // lines two and three fold into one if-then: their two colored words move into it, the other words fade, the new ones fade in
+  async function foldArg(ctx, m) {
+    await ctx.play(flyWords(ctx.scene, [...m.l2.tokens, ...m.l3.tokens], m.fold, { runTime: 1.6 }));
+  }
+  const word = (r, t) => r.tokens.find((k) => k.text === t).mob;
+
+  beat('argument', {
+    learn: 'The prosecutor’s case as three sentences: the fact, what he proved, and what he says follows. Together they form an *argument*.',
+    teach: 'Mr. Black’s argument in three sentences.',
+    ask: 'What are the three sentences of the prosecutor’s argument?',
+    answer: 'If a person is guilty, then he or she is color-blind. Mr. Black is color-blind. So Mr. Black is guilty.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const made = (S.args = argScene(ctx));
+    await ctx.play(showArg(made[0]));
+  });
+
+  beat('deduction', {
+    learn: 'Beside it, the argument of Miss White’s lawyer. Getting the last sentence from the ones before it is called a *deduction*.',
+    teach: 'Miss White’s argument beside it.',
+    ask: 'What is a deduction?',
+    answer: 'Getting the last sentence of an argument from the sentences before it.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(showArg(S.args[1]));
+  });
+
+  beat('valid', {
+    learn: 'A deduction is *valid* if its conclusion, the last sentence, must be true whenever the sentences before it are true. If not, *invalid*.',
+    teach: 'Valid: the last sentence is forced.',
+    ask: 'What makes a deduction valid?',
+    answer: 'Whenever the statements before it are true, its conclusion has to be true as well.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup(S.args.map((m) => Indicate(m.l3.mobs, { scale: 1.08, runTime: 1 }))));
+  });
+
+  beat('which-valid', {
+    learn: 'The dot showed it: no spot breaks Miss White’s conclusion, so hers is valid. Mr. Black’s breaks: his is invalid.',
+    teach: 'Hers is valid; his is invalid.',
+    ask: 'Which of the two deductions is valid?',
+    answer: 'Miss White’s. Mr. Black’s conclusion does not have to be true, so his deduction is invalid.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(Write(S.args[1].word, { runTime: 0.7 }));
+    await ctx.play(Write(S.args[0].word, { runTime: 0.7 }));
+  });
+
+  // the idea before the fold: the fact runs one way, his case the other; which if-then would carry it? (a pause, then the fold)
+  beat('fold-idea', {
+    learn: 'A second check, in words. The fact goes from guilty to color-blind. His case goes the other way. What if-then would it need?',
+    teach: 'What if-then would Mr. Black’s case need?',
+    ask: 'Which if-then would carry Mr. Black’s case from “color-blind” to “guilty”?',
+    answer: 'If a person is color-blind, then he or she is guilty: the fact with its two halves swapped.',
+  }, async (ctx) => {
+    ctx.say();
+    const m = S.args[0];
+    await ctx.play(Indicate(word(m.l1, 'guilty'), { scale: 1.25, runTime: 0.8 }));
+    await ctx.play(Indicate(word(m.l1, 'color-blind'), { scale: 1.2, runTime: 0.8 }));
+    await ctx.wait(0.4);
+    await ctx.play(Indicate(word(m.l2, 'color-blind'), { scale: 1.2, runTime: 0.8 }));
+    await ctx.play(Indicate(word(m.l3, 'guilty'), { scale: 1.25, runTime: 0.8 }));
+    await ctx.wait(1.2);
+  });
+
+  beat('fold-black', {
+    learn: 'The fact turned around. His last two sentences fold into it: if a person is color-blind, then he or she is guilty.',
+    teach: 'His last two sentences fold into one if-then.',
+    ask: 'How do Mr. Black’s last two sentences fold into one if-then?',
+    answer: 'If a person is color-blind, then he or she is guilty.',
+  }, async (ctx) => {
+    ctx.say();
+    await foldArg(ctx, S.args[0]);
+  });
+
+  beat('black-converse', {
+    learn: 'It swaps the fact’s two halves, so it is the fact’s *converse*. A converse may be false even when the fact is true: invalid.',
+    teach: 'The converse: it may be false.',
+    ask: 'How is this if-then related to the fact?',
+    answer: 'It is the converse: the hypothesis and the conclusion are swapped. A converse may be false even when the statement is true.',
+  }, async (ctx) => {
+    ctx.say();
+    const m = S.args[0];
+    await ctx.play(Write(m.tag.m, { runTime: 0.8 }));
+    await ctx.play(Write(m.note.m, { runTime: 0.8 }));
+  });
+
+  beat('fold-white', {
+    learn: 'Miss White’s last two sentences fold the same way: if a person is not color-blind, then he or she is not guilty.',
+    teach: 'Miss White’s lines fold the same way.',
+    ask: 'What if-then does Miss White’s case need to get from “not color-blind” to “not guilty”?',
+    answer: 'If a person is not color-blind, then he or she is not guilty.',
+  }, async (ctx) => {
+    ctx.say();
+    await foldArg(ctx, S.args[1]);
+  });
+
+  beat('two-arguments', {
+    learn: 'Swapped, with both halves denied: the *contrapositive*. It is logically equivalent to the fact, so it is true too. Valid.',
+    teach: 'The contrapositive: equivalent, so valid.',
+    ask: 'Which argument rests on a statement equivalent to the fact?',
+    answer: 'Miss White’s: the contrapositive is equivalent. Mr. Black’s rests on the converse, which may be false.',
+  }, async (ctx) => {
+    ctx.say();
+    const m = S.args[1];
+    await ctx.play(Write(m.tag.m, { runTime: 0.8 }));
+    await ctx.play(Write(m.note.m, { runTime: 0.8 }));
+  });
+
+  // ================================================================== the four patterns
+  beat('letters', {
+    learn: 'Now in letters, as before: guilty is $a$, color-blind is $b$. Mr. Black’s argument becomes $a \\to b$, then $b$, so $a$.',
+    teach: 'Mr. Black’s argument in letters.',
+    ask: 'How is Mr. Black’s argument written in letters?',
+    answer: 'a → b; b; so a.',
+  }, async (ctx) => {
+    // from here the letters carry the colors; the two words go plain, so a caption never has more than two tinted names
+    ctx.tint([...off(TT.blind), ...off(TT.guilty), ...TT.letters]);
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const A = area(ctx), n = ctx.narrow, ui = ctx.uiScale;
+    const size = n ? 15 : 19, tsz = n ? 18 : 22, gap = (n ? 10 : 14) * ui;
+    const key = rich(ctx, [['a', K.guilty], [' stands for ', W_], ['guilty', K.guilty], [', and ', W_], ['b', K.blind], [' for ', W_], ['color-blind', K.blind], ['.', W_]], [A.cx, A.y0 + 6], { size });
+    const lines = [FACT, BLACK[0], BLACK[1]], texs = [`${TA}\\to ${TB}`, TB, `${SO}${TA}`];
+    const th = W.measure(texs[0], { tex: true, size: tsz * ui }).h;
+    let y = A.y0 + 6 + key.h + gap * 2;
+    const rows = [];
+    // one row: the sentence, and its letters beside it (below it on a phone); the folded row is placed the same way at row two
+    const colW = Math.min(A.w - 260 * ui, 520 * ui), lx = A.cx - 80 * ui, tx = lx + colW / 2 + 90 * ui;
+    const mkRow = (parts, tex, yy) => {
+      const r = n ? rich(ctx, parts, [A.cx, yy], { size }) : rich(ctx, parts, [lx, yy], { size, width: colW });
+      const t = new Label(tex, { space: 'hud', at: n ? [A.cx, yy + r.h + 4 * ui + th / 2] : [tx, yy + r.h / 2], size: tsz, color: W_, z: 30 });
+      return { r, t, y: yy, h: n ? r.h + 4 * ui + th : Math.max(r.h, th) };
+    };
+    for (let k = 0; k < 3; k++) {
+      const x = mkRow(lines[k], texs[k], y);
+      rows.push(x);
+      y += x.h + gap;
+    }
+    // the next step: lines two and three fold into the converse, b → a
+    S.letters = { rows, fold: mkRow(CONVERSE, `${TB}\\to ${TA}`, rows[1].y) };
+    await ctx.play(key.show());
+    for (const x of rows) {
+      await ctx.play(x.r.show());
+      await ctx.play(Write(x.t, { runTime: 0.7 }));
+    }
+  });
+
+  beat('letters-fold', {
+    learn: 'Fold his last two lines, as before: $b$, so $a$ becomes $b \\to a$. That is $a \\to b$ with its letters swapped: the converse.',
+    teach: 'In letters, his last two lines fold into $b \\to a$.',
+    ask: 'What do “b, so a” fold into, and how is it related to a → b?',
+    answer: 'b → a. It is a → b with its two letters swapped: the converse, which may be false.',
+  }, async (ctx) => {
+    ctx.say();
+    const { rows, fold } = S.letters;
+    // the sentences trade places plainly; the letters move: a rises from "so a", b comes from the line above it, the arrow from a → b
+    await ctx.play(FadeOut([...rows[1].r.mobs, ...rows[2].r.mobs], { runTime: 0.5 }));
+    await ctx.play(AnimGroup([fold.r.show(), FadeOut(rows[1].t, { runTime: 0.6 }),
+      TransformMatchingTex(rows[2].t, fold.t, { extra: [rows[1].t, rows[0].t], runTime: 1.3 })]));
+    await ctx.wait(0.3);
+    await ctx.play(Indicate(rows[0].t, { scale: 1.15, runTime: 0.8 }), Indicate(fold.t, { scale: 1.15, runTime: 0.8 }));
+  });
+
+  // The four pattern diagrams: a row on a wide stage, a two-by-two block on a phone. Each sits in its own gray box (the "outside
+  // both" place, as in the trial's diagram), with its pattern in symbols below the box and its verdict word under that, at measured
+  // pixel sizes so they never meet at any text size. Placed at once, shown one per step.
+  function patternScene(ctx) {
+    const n = ctx.narrow, ui = ctx.uiScale, R = n ? 2.3 : 2.0;
+    const fsT = n ? 14 : 16, fsW = n ? 15 : 18;
+    const th = Math.max(...PATTERNS.map((p) => W.measure(p.tex, { tex: true, size: fsT * ui }).h));
+    const wh = Math.max(...PATTERNS.map((p) => W.measure(p.word, { size: fsW * ui }).h));
+    const g1 = 8 * ui, g2 = 6 * ui, block = g1 + th + g2 + wh;
+    const gx = 1.45 * R, gy = 1.2 * R; // the half-size of a gray box (as eu.region() gives it)
+    let centers, box;
+    const layout = () => {
+      const s = ctx.scene.cam.s;
+      if (n) {
+        const cx = gx + 0.12, dy = 2 * gy + (block + 16 * ui) / s;
+        centers = [[-cx, dy / 2], [cx, dy / 2], [-cx, -dy / 2], [cx, -dy / 2]];
+        box = [-cx - gx - 0.05, -dy / 2 - gy - block / s - 0.1, cx + gx + 0.05, dy / 2 + gy + 0.05];
+      } else {
+        const st = 2 * gx + 0.4;
+        centers = [-1.5, -0.5, 0.5, 1.5].map((k) => [k * st, 0]);
+        box = [-1.5 * st - gx - 0.1, -gy - block / s - 0.2, 1.5 * st + gx + 0.1, gy + 0.1];
+      }
+    };
+    for (let k = 0; k < 5; k++) { layout(); ctx.frameNow(box, { pad: 8 }); }
+    layout();
+    return PATTERNS.map((p, i) => {
+      const c = centers[i];
+      const eu = euler(ctx, [{ id: 'b', label: 'b', color: K.blind, angle: n ? 155 : 130 }, { id: 'a', label: 'a', color: K.guilty, angle: 90 }], 'nested', c, R, n ? 13 : 15);
+      const sc = () => ctx.scene.cam.s;
+      // on a phone the outer name sits on the circle's left side, clear of the box's top edge
+      const r = eu.region(), gray = [FG.rect(r[0], r[1], r[2], r[3], { stroke: K.muted, width: 1.5, z: 2 })];
+      const tex = new E.Label(p.tex, { at: () => [c[0], c[1] - gy - (g1 + th / 2) / sc()], size: fsT, color: W_, z: 30 });
+      const word = Text(p.word, { at: () => [c[0], c[1] - gy - (g1 + th + g2 + wh / 2) / sc()], size: fsW, color: p.word === 'valid' ? W_ : K.muted, z: 30 });
+      const dot = person(ctx, eu, p.id, p.start, '');
+      // the dashed ring stays small enough to fit between the circle and its gray box, even on a phone in teaching mode
+      const alt = p.move ? maybe(ctx, eu, p.start, '', { r: Math.min(10 * ui, 0.22 * R * ctx.scene.cam.s) }) : null;
+      return { p, eu, gray, tex, word, dot, alt };
+    });
+  }
+  async function showPattern(ctx, c) {
+    await ctx.play(c.eu.show(), Create(c.gray, { runTime: 0.8 }), Write(c.tex, { runTime: 0.9 }));
+    await ctx.play(c.dot.show());
+    if (c.p.move) await ctx.play(c.alt.show(), c.eu.moveToken(c.p.id, c.p.move));
+    await ctx.play(Write(c.word, { runTime: 0.6 }));
+  }
+
+  beat('pattern-1', {
+    learn: 'From $a \\to b$, line two can say $a$, $b$, not $a$ or not $b$: four patterns. First $a$: $a$ is in $b$, so the dot is too: *valid*.',
+    teach: 'Pattern one: $a$, so $b$. Valid.',
+    ask: 'If the dot is in circle a, where else must it be?',
+    answer: 'In circle b too, because circle a lies inside circle b.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const cells = (S.cells = patternScene(ctx));
+    await showPattern(ctx, cells[0]);
+  });
+
+  beat('pattern-2', {
+    learn: 'Mr. Black’s: $b$, so $a$. In $b$, the dot may be in $a$ (dashed) or not. Not forced: it leans on the converse, the *converse error*.',
+    teach: 'Pattern two: $b$, so $a$. The converse error.',
+    ask: 'Which pattern did the prosecutor use against Mr. Black?',
+    answer: 'a → b, b, so a: the converse error.',
+  }, async (ctx) => {
+    ctx.say();
+    await showPattern(ctx, S.cells[1]);
+  });
+
+  beat('pattern-3', {
+    learn: 'Now not $a$, so not $b$. Outside $a$, the dot may still be in $b$. It leans on the inverse, not $a \\to$ not $b$: the *inverse error*.',
+    teach: 'Pattern three: the inverse error.',
+    ask: 'Why is “not a, so not b” an error?',
+    answer: 'A point outside circle a can still be inside circle b. The pattern relies on the inverse, which may be false.',
+  }, async (ctx) => {
+    ctx.say();
+    await showPattern(ctx, S.cells[2]);
+  });
+
+  beat('pattern-4', {
+    learn: 'Miss White’s pattern: not $b$, so not $a$. Outside $b$, the dot is outside $a$ too. Forced: *valid*. It is the contrapositive.',
+    teach: 'Pattern four: not $b$, so not $a$. Valid.',
+    ask: 'Why is “not b, so not a” valid?',
+    answer: 'Circle a lies inside circle b, so a point outside b is outside a too. It is the contrapositive of a → b.',
+  }, async (ctx) => {
+    ctx.say();
+    await showPattern(ctx, S.cells[3]);
+  });
+
+  beat('patterns', {
+    learn: 'So, four patterns. Two always work: $a$, so $b$; and not $b$, so not $a$. The other two are the converse error and the inverse error.',
+    teach: 'Four patterns of argument.',
+    ask: 'Which two patterns are valid?',
+    answer: 'a → b, a, so b; and a → b, not b, so not a.',
+  }, async (ctx) => {
+    ctx.say();
+    const c = S.cells;
+    await ctx.play(Indicate(c[0].word, { scale: 1.25, runTime: 0.9 }), Indicate(c[3].word, { scale: 1.25, runTime: 0.9 }));
+    await ctx.play(Indicate(c[1].word, { scale: 1.15, runTime: 0.9 }), Indicate(c[2].word, { scale: 1.15, runTime: 0.9 }));
+  });
+
+  beat('confess', {
+    learn: '“Invalid” doesn’t mean Mr. Black is innocent. He might be guilty. This evidence just can’t prove it.',
+    teach: 'Invalid is not the same as false.',
+    ask: 'If an argument is invalid, is its conclusion false?',
+    answer: 'Not necessarily. Invalid means the conclusion doesn’t follow from the sentences before it; it may still happen to be true.',
+  }, async (ctx) => {
+    ctx.tint([...off(TT.letters), ...TT.guilty, ...TT.blind]); // back to the trial's words and circles
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const A = area(ctx), ui = ctx.uiScale;
+    const r1 = row(ctx, 'Invalid does not mean innocent.', A.y0 + 6, { size: ctx.narrow ? 17 : 21 });
+    const r2 = rich(ctx, [['He might still be ', W_], ['guilty', K.guilty], ['.', W_]], [A.cx, A.y0 + 6 + r1.h + 6 * ui], { size: ctx.narrow ? 16 : 19 });
+    const top = Math.ceil(r1.h + r2.h + 28 * ui);
+    const sc = (S.sc = eulerScene(ctx, null, { name: 'Mr. Black', stamp: STAMP_BLACK }, { top }));
+    const st = chipStamp(ctx, sc, STAMP_BLACK);
+    const m1 = maybe(ctx, sc.eu, 'a', '?'), m2 = maybe(ctx, sc.eu, 'b', '?', { at: ringSpot(sc) });
+    const glow = new Dot(sc.eu.anchor('a'), { r: 4.5 * ui, style: { fill: K.text, stroke: 'none' }, z: 52 });
+    glow.addUpdater((m) => { m.p = sc.eu.anchor('a'); });
+    glow.set({ opacity: 0 }); ctx.scene.add(glow);
+    await ctx.play(Write(r1.m, { runTime: 1 }));
+    await ctx.play(AnimGroup([sc.eu.show(), Create(sc.gray, { runTime: 0.8 }), ...chipIn(sc)]));
+    await ctx.play(Create(st.frame, { runTime: 0.4 }), Write(st.mobs, { runTime: 0.6 }));
+    await ctx.play(m1.show(), m2.show());
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(glow, { runTime: 0.8 }), Indicate(m1.dot, { scale: 1.6, runTime: 0.9 }));
+    await ctx.play(r2.show());
+  });
+
+  // ================================================================== your turn
+  // the classroom: three pupils at desks on a floor line (the box keeps a margin around them, so they are not drawn huge)
+  function classroom(ctx) {
+    const n = ctx.narrow, g = {};
+    const xs = [-2.9, 0, 2.9];
+    g.pupils = xs.map((x) => art(FG.ART.pupil, { at: [x, 0.3], h: 2.6, w: 2.8 }));
+    g.floor = [FG.line(n ? [-4.4, -1.0] : [-4.6, -1.0], n ? [4.4, -1.0] : [4.6, -1.0], { stroke: K.muted, width: 1.6 })];
+    g.box = n ? [-4.6, -1.3, 4.6, 2.0] : [-5.8, -1.3, 5.8, 2.6];
+    return g;
+  }
+  const argLines = (ctx, y, width) => {
+    const A = area(ctx), size = ctx.narrow ? 15 : 17, gap = 4 * ctx.uiScale;
+    const out = [];
+    let yy = y;
+    for (const parts of CLASS_ARG) { const r = rich(ctx, parts, [A.cx, yy], { size, width }); out.push(r); yy += r.h + gap; }
+    return { lines: out, h: yy - y - gap };
+  };
+
+  beat('classroom', {
+    learn: 'A classroom, and an argument about it. Careful: in the first sentence, “if” sits in the middle, as in an earlier lesson.',
+    teach: 'The classroom and its argument.',
+    ask: 'What is the hypothesis of the first sentence?',
+    answer: 'The class is boring. The conclusion is that the students will stop paying attention.',
+  }, async (ctx) => {
+    ctx.tint([...off(TT.guilty), ...off(TT.blind), ...TT.room]); // a new picture: "boring" teal, "stop paying attention" gold
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const A = area(ctx), n = ctx.narrow;
+    // the three answer boxes are built now (and shown in the next step), so the picture leaves room for them
+    const w = (S.opts = W.options(ctx.scene, [{ id: 'valid', text: 'Valid: they will pay attention.' }, { id: 'converse', text: 'Invalid: the converse error.' }, { id: 'inverse', text: 'Invalid: the inverse error.' }], { size: n ? 15 : 17, markWrong: true }));
+    const arg = argLines(ctx, A.y0 + 4, Math.min(A.w, 760 * ctx.uiScale));
+    const top = Math.ceil(arg.h + 18);
+    const g = classroom(ctx);
+    S.room = { arg, top };
+    ctx.frameNow(g.box, { insets: Object.assign({ top }, w.inset()), pad: 8 });
+    await ctx.play(LaggedStart([Create(g.floor, { runTime: 0.5 }), Create(g.pupils, { runTime: 1 })], { lagRatio: 0.3 }));
+    await ctx.play(LaggedStart(arg.lines.map((r) => r.show()), { lagRatio: 0.6 }));
+  });
+
+  beat('your-turn', {
+    learn: 'Your turn. Is this argument valid, or which error does it make? Tap one of the three boxes below, then the arrow at right (check).',
+    teach: 'Your turn: tap one of the three boxes below.',
+    ask: 'Is the argument valid?',
+    answer: 'No. Its pattern is a → b, not a, so not b: the inverse error. A class that isn’t boring can still lose attention.',
+  }, async (ctx) => {
+    ctx.say();
+    const n = ctx.narrow, w = S.opts, { arg, top } = S.room;
+    await ctx.play(w.show());
+    const pick = await ctx.ask(w, { default: 'inverse' });
+    const ok = pick === 'inverse';
+    ctx.say(ok ? 'Right: the inverse error. Not boring doesn’t rule out drifting off. It could be just before lunch.'
+      : pick === 'valid' ? 'It sounds fair, which is why it’s tempting. But students drift for other reasons. Not boring doesn’t force attention: inverse error.'
+        : 'Invalid, yes, but it denies the hypothesis rather than swapping: “not boring, so not drifting”. That’s the inverse error.', 'The inverse error.');
+    const before = new Set(ctx.scene.mobs);
+    await ctx.play(w.reveal('inverse'));
+    const added = ctx.scene.mobs.filter((m) => !before.has(m));
+    await wipe(ctx, 0.6, [w.mobs, added, arg.lines.map((r) => r.mobs)]);
+    const R = n ? 2.9 : 2.6, ui = ctx.uiScale;
+    const eu = euler(ctx, [{ id: 'b', label: 'stop paying attention', color: K.blind, angle: 90 }, { id: 'a', label: '', color: K.guilty, angle: 90 }], 'nested', [0, 0], R);
+    // the gray box ("outside both") is eu.region(), grown down so "this class?" (under its ring) sits inside it, and up so the
+    // gold circle's name does; it is framed whole, so neither label meets the answer boxes
+    const tagDy = 10 * ui + 8, tagH = W.measure('this class?', { size: fs(ctx) * ui }).h, nameH = W.measure('stop paying attention', { size: (n ? 14 : 16) * ui }).h;
+    const boxFor = () => {
+      const r = eu.region(), sc = ctx.scene.cam.s;
+      return [r[0], Math.min(r[1], -0.85 * R - (tagDy + tagH + 6) / sc), r[2], Math.max(r[3], R + (6 + nameH + 6) / sc)];
+    };
+    let box = boxFor();
+    // on a wide stage, 16 px more below the box than the answer boxes take, so a check or cross beside a box never sits on the
+    // gray box (a phone stacks the answer boxes, and its marks sit beside them, clear of the diagram)
+    const ins = { top, bottom: (w.inset().bottom || 0) + (n ? 0 : 16 * ui) };
+    for (let k = 0; k < 4; k++) { ctx.frameNow(box, { insets: ins, pad: 6 }); box = boxFor(); }
+    ctx.frameNow(box, { insets: ins, pad: 6 });
+    const gray = [FG.rect(box[0], box[1], box[2], box[3], { stroke: K.muted, width: 1.5, z: 2 })];
+    // the teal circle's name sits inside it, wrapped to fit, so it never crosses a stroke
+    const nsz = n ? 13 : 16, nw = Math.ceil(W.measure('class is', { size: nsz * ctx.uiScale }).w + 6);
+    const name = Text('class is boring', { at: [R * -0.28, R * -0.18], size: nsz, width: nw, color: K.guilty, z: 40 });
+    ctx.scene.add(name); name.set({ opacity: 0 });
+    await ctx.play(eu.show(), Create(gray, { runTime: 0.8 }), FadeIn(name, { runTime: 0.8 }));
+    const me = maybe(ctx, eu, 'out', 'this class?', { dx: 14, dy: tagDy, align: 'right', valign: 'top' });
+    // the ring's label is a size smaller on a phone, so it fits between the two circles now that the gray box takes some room
+    const lsz = n ? 13 : 18;
+    const alt = maybe(ctx, eu, 'b', 'before lunch?', { at: [R * 0.57, R * 0.4], dx: 0, dy: 10 * ctx.uiScale + 3, align: 'center', valign: 'top', size: lsz, width: Math.ceil(Math.max(W.measure('before', { size: lsz * ctx.uiScale }).w, W.measure('lunch?', { size: lsz * ctx.uiScale }).w) + 4) });
+    await ctx.play(me.show());
+    await ctx.play(alt.show());
+  });
+
+  // ================================================================== back to the trial
+  beat('resolve', {
+    learn: 'The verdicts. Miss White is cleared, because that deduction is valid. Mr. Black’s color blindness proves nothing on its own.',
+    teach: 'The two verdicts.',
+    ask: 'What more would the prosecutor need?',
+    answer: 'Evidence that singles Mr. Black out; color blindness only puts him in a crowd.',
+  }, async (ctx) => {
+    ctx.tint(off(TT.room));
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const n = ctx.narrow;
+    const g = court(ctx, true);
+    ctx.frameNow(g.box, { pad: 10 });
+    const wd = (n ? 3.0 : 2.7) * ctx.scene.cam.s;
+    // both verdicts hang from the same top line, so their first lines line up
+    const py = g.black.yc - 2.35;
+    const vb = Text('no verdict from this evidence', { at: [g.black.x, py], size: n ? 14 : 15, width: wd, valign: 'top', color: K.muted, z: 30 });
+    const vw = Text('not guilty: it follows', { at: [g.white.x, py], size: n ? 14 : 15, width: wd, valign: 'top', color: W_, z: 30 });
+    for (const m of courtParts(g)) ctx.scene.add(m);
+    S.verdicts = [vb, vw];
+    await ctx.play(LaggedStart([Create(g.jury, { runTime: 0.8 }), Write(g.juryName, { runTime: 0.4 })], { lagRatio: 0.2 }));
+    await ctx.play(LaggedStart([Create(g.black.frame, { runTime: 0.5 }), Create(g.black.bust, { runTime: 0.6 }), Write(g.black.name, { runTime: 0.4 }),
+      Create(g.white.frame, { runTime: 0.5 }), Create(g.white.bust, { runTime: 0.6 }), Write(g.white.name, { runTime: 0.4 })], { lagRatio: 0.2 }));
+    await ctx.wait(0.3);
+    await ctx.play(Write(vw, { runTime: 1.2 }));
+    await ctx.wait(0.3);
+    await ctx.play(Write(vb, { runTime: 1.2 }));
+  });
+
+  // a numbered list of what to keep, centered on the stage
+  async function keepList(ctx, items) {
+    const A = area(ctx), ui = ctx.uiScale, n = ctx.narrow;
+    const size = n ? 15 : 19, indent = (n ? 24 : 36) * ui;
+    const full = n ? A.w - 4 : Math.min(A.w, 780 * ui);
+    const left = n ? A.x0 + 2 : A.cx - full / 2, width = full - indent;
+    const gap = (n ? 12 : 14) * ui;
+    const hs = items.map((p) => rich(ctx, p, [0, 0], { align: 'left', width, size }).h);
+    const total = hs.reduce((a, b) => a + b, 0) + gap * (items.length - 1);
+    let y = Math.max(A.y0 + 4, (A.y0 + A.y1) / 2 - total / 2);
+    const rows = items.map((p, k) => {
+      const r = rich(ctx, p, [left + indent, y], { align: 'left', width, size });
+      const num = Text(String(k + 1), { space: 'hud', at: [left, y + size * ui * 0.75], align: 'left', size: size + 2, color: K.muted, z: 30 });
+      y += hs[k] + gap;
+      return { r, num };
+    });
+    await ctx.play(LaggedStart(rows.map((x) => AnimGroup([FadeIn(x.num, { runTime: 0.5 }), x.r.show()])), { lagRatio: 0.7 }));
+    return rows;
+  }
+
+  beat('takeaway', {
+    learn: 'What to keep: when a deduction is valid, the two patterns that always work, the two errors, and that invalid isn’t false.',
+    teach: 'What to keep from this lesson.',
+    ask: 'From a → b, which two patterns are valid, and what are the other two called?',
+    answer: 'a, so b; and not b, so not a, are valid. b, so a is the converse error; not a, so not b is the inverse error.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.8);
+    const a = ['a', K.guilty], b = ['b', K.blind], arrow = [' → ', W_];
+    await keepList(ctx, [
+      [['A deduction is ', W_], ['valid', W_], [' if its conclusion must be true whenever the sentences before it are true.', W_]],
+      [['From ', W_], a, arrow, b, [': “', W_], a, [', so ', W_], b, ['” and “not ', W_], b, [', so not ', W_], a, ['” are valid.', W_]],
+      [['“', W_], b, [', so ', W_], a, ['” is the converse error. “not ', W_], a, [', so not ', W_], b, ['” is the inverse error.', W_]],
+      [['Invalid does not mean false: the conclusion may be true, but it does not follow.', W_]],
+    ]);
+  });
+
+  // ================================================================== the next lesson
+  beat('teaser', {
+    learn: 'Next: two if-thens in a row. In a story, a talking flower explains why the flowers in other gardens never talk.',
+    teach: 'Next: Arguments with Two Premises.',
+    ask: 'If soft beds make flowers sleepy and sleepy flowers don’t talk, what follows?',
+    answer: 'Flowers in soft beds don’t talk. The next lesson shows why that must follow.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const A = area(ctx), n = ctx.narrow, ui = ctx.uiScale;
+    const size = n ? 16 : 20, gap = 8 * ui;
+    const l1 = rich(ctx, [['too-soft bed', K.soft], [' → ', W_], ['sleepy flowers', K.sleepy]], [A.cx, A.y0 + 6], { size });
+    const l2 = rich(ctx, [['sleepy flowers', K.sleepy], [' → ', W_], ['silent flowers', K.silent]], [A.cx, A.y0 + 6 + l1.h + gap], { size });
+    const q = row(ctx, '?', A.y0 + 6 + l1.h + l2.h + 2 * gap, { size: n ? 26 : 32 });
+    const top = Math.ceil(l1.h + l2.h + q.h + 3 * gap + 14);
+    // the next lesson's flower bed: round-petaled flowers with the taller tiger-lily in the middle
+    const xs = n ? [-2.8, -1.4, 0, 1.4, 2.8] : [-4.4, -2.2, 0, 2.2, 4.4], hs = n ? [1.9, 1.9, 2.5, 1.9, 1.9] : [2.6, 2.6, 3.4, 2.6, 2.6];
+    const flowers = xs.map((x, i) => (i === 2 ? art(FG.ART.lily, { at: [x, -0.3 + hs[i] / 2], h: hs[i], w: hs[i] * 0.61 }) : art(FG.ART.flower, { at: [x, -0.3 + hs[i] / 2], h: hs[i] })));
+    const ground = [FG.line([n ? -3.4 : -5.6, -0.3], [n ? 3.4 : 5.6, -0.3], { stroke: K.muted, width: 1.6 })];
+    ctx.frameNow([n ? -3.5 : -5.8, -0.5, n ? 3.5 : 5.8, n ? 2.4 : 3.3], { insets: { top }, pad: 8 });
+    await ctx.play(LaggedStart([Create(ground, { runTime: 0.5 }), ...flowers.map((t) => Create(t, { runTime: 0.9 }))], { lagRatio: 0.2 }));
+    await ctx.play(l1.show());
+    await ctx.play(l2.show());
+    await ctx.play(Write(q.m, { runTime: 0.8 }));
+  });
+
+  root.LESSON = { title: 'Valid and Invalid Deductions', beats };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the trial's diagram: the fact as circles
+// (teal "guilty" inside gold "color-blind", in the gray box of "outside both"), then the two suspects placed in it. Mr. Black's dot
+// runs into the gold ring and splits into two dashed "?" rings (he may be in either place: invalid); Miss White's dot lands outside
+// both circles (forced: valid). Her word "valid" flies into the statement. The strip is the lesson's four patterns.
+(function () {
+  const A = '<span class="c-teal"><i>a</i></span>', B = '<span class="c-gold"><i>b</i></span>';
+  const ia = '<i class="c-teal">a</i>', ib = '<i class="c-gold">b</i>';
+  const C = [318, 150], R = 100; // the gold circle
+  const T = [C[0] - 0.28 * R, C[1] + 0.18 * R], RT = 0.48 * R; // the teal circle inside it, low and to the left, as in the lesson
+  const RING = [C[0] + 0.5 * R, C[1] + 0.5 * R], OUT = [C[0] + 1.15 * R, C[1] + 0.85 * R]; // a spot in the gold ring; outside both
+  const BOX = [C[0] - 1.45 * R, C[1] - 1.2 * R, 2.9 * R, 2.4 * R];
+  const circ = (name, c, r, color) => `<circle data-a="${name}" pathLength="1" cx="${c[0]}" cy="${c[1]}" r="${r}" transform="rotate(-90 ${c[0]} ${c[1]})" stroke="${color}" stroke-width="3" fill="none"/>`;
+  const maybe = (c) => `<g data-a="maybe"><circle cx="${c[0]}" cy="${c[1]}" r="11" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
+    <text x="${c[0]}" y="${c[1] + 5}" text-anchor="middle" fill="#FFFFFF" style="font-size:13px">?</text></g>`;
+  // a tiny pattern for the strip: gold b around teal a, a white dot, and a dashed ring where the dot might also be
+  const mini = (dot, ring) => `<circle cx="31" cy="21" r="17" stroke="#F0AC5F" stroke-width="2"/><circle cx="27" cy="24" r="8" stroke="#5CD0B3" stroke-width="2"/>`
+    + (ring ? `<circle cx="${ring[0]}" cy="${ring[1]}" r="4.6" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="2.2 1.6"/>` : '')
+    + `<circle cx="${dot[0]}" cy="${dot[1]}" r="3" fill="#FFFFFF" stroke="none"/>`;
+  window.LESSON_SUMMARY = {
+    key: `From ${A} → ${B}: ${A}, so ${B} <span class="c-gray">and</span> not ${B}, so not ${A} <span class="c-gray">are</span> <span data-fly="valid"><span class="c-white">valid</span></span>`,
+    keep: [
+      'A deduction is <span class="c-white">valid</span> when its conclusion must be true whenever the sentences before it are true. If the sentences before it can be true while the conclusion is false, it is <span class="c-gray">invalid</span>.',
+      'The court’s fact: if a person is <span class="c-teal">guilty</span>, then he or she is <span class="c-gold">color-blind</span>. Miss White is not <span class="c-gold">color-blind</span>, so she is not <span class="c-teal">guilty</span>. That is valid: it rests on the contrapositive, which is equivalent to the fact.',
+      `Mr. Black is <span class="c-gold">color-blind</span>, so he is <span class="c-teal">guilty</span>? Invalid: “${B}, so ${A}” is the converse error. “Not ${A}, so not ${B}” is the inverse error, as in “the class isn’t <span class="c-teal">boring</span>, so the students will pay attention”.`,
+      'Invalid does not mean false. Mr. Black might still be <span class="c-teal">guilty</span>; being <span class="c-gold">color-blind</span> just can’t prove it.',
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<rect data-a="box" x="${BOX[0]}" y="${BOX[1]}" width="${BOX[2]}" height="${BOX[3]}" stroke="#888888" stroke-width="1.5" fill="none"/>
+        ${circ('gold', C, R, '#F0AC5F')}${circ('teal', T, RT, '#5CD0B3')}
+        <text data-a="goldL" x="${BOX[0] + 8}" y="${BOX[1] + 20}" fill="#F0AC5F" style="font-size:15px">color-blind <tspan font-style="italic">b</tspan></text>
+        <text data-a="tealL" x="${T[0]}" y="${T[1] - RT - 9}" text-anchor="middle" fill="#5CD0B3" style="font-size:15px">guilty <tspan font-style="italic">a</tspan></text>
+        <g data-a="mb"><text x="10" y="96" fill="#FFFFFF" style="font-size:19px">Mr. Black</text></g>
+        <text data-a="bv" x="10" y="121" fill="#888888" style="font-size:18px">invalid</text>
+        <g data-a="mw"><text x="10" y="196" fill="#FFFFFF" style="font-size:19px">Miss White</text></g>
+        <text data-a="wv" x="10" y="221" fill="#FFFFFF" style="font-size:18px"><tspan data-fly-src="valid">valid</tspan></text>
+        ${maybe(T)}${maybe(RING)}
+        <g data-a="blackDot" data-from="122 89" data-to="${RING[0]} ${RING[1]}" data-leave style="opacity:0"><circle r="6" fill="#FFFFFF"/></g>
+        <g data-a="whiteDot" data-from="134 189" data-to="${OUT[0]} ${OUT[1]}" transform="translate(${OUT[0]} ${OUT[1]})"><circle r="6" fill="#FFFFFF"/></g>`,
+      steps: [['mb', 'fade', 0, 300], ['mw', 'fade', 120, 300], ['box', 'fade', 200, 400], ['gold', 'draw', 250, 600], ['goldL', 'fade', 650, 300],
+        ['teal', 'draw', 600, 450], ['tealL', 'fade', 900, 300], ['blackDot', 'move', 1100, 850], ['maybe', 'pop', 1800, 350], ['bv', 'fade', 2000, 300],
+        ['whiteDot', 'move', 2050, 600], ['wv', 'fade', 2550, 300]],
+      end: 2900,
+    },
+    strip: [
+      { svg: mini([27, 24]), value: '<span class="c-white">valid</span>', label: `${ia}, so ${ib}`, beat: 'pattern-1' },
+      { svg: mini([42, 12], [27, 24]), value: '<span class="c-gray">converse error</span>', label: `${ib}, so ${ia}`, beat: 'pattern-2' },
+      { svg: mini([42, 12], [55, 38]), value: '<span class="c-gray">inverse error</span>', label: `not ${ia}, so not ${ib}`, beat: 'pattern-3' },
+      { svg: mini([55, 38]), value: '<span class="c-white">valid</span>', label: `not ${ib}, so not ${ia}`, beat: 'pattern-4' },
+    ],
+    parts: [
+      { title: 'Must Mr. Black be guilty?', beat: 'trial', still: 'black-guess' },
+      { title: 'The fact as circles', beat: 'as-if-then', still: 'regions' },
+      { title: 'Placing the two suspects', beat: 'place-black', still: 'place-white' },
+      { title: 'Drag a person through the circles', beat: 'break-it' },
+      { title: 'When a deduction is valid', beat: 'argument', still: 'which-valid' },
+      { title: 'Converse or contrapositive?', beat: 'fold-idea', still: 'two-arguments' },
+      { title: 'Four patterns, two errors', beat: 'letters', still: 'patterns' },
+      { title: 'Your turn: the boring class', beat: 'classroom', still: 'your-turn' },
+    ],
+    guesses: [
+      { beat: 'black-guess', q: 'Must the jury find Mr. Black guilty?', opts: { guilty: 'Yes, he must be guilty.', 'not-necessarily': 'Not necessarily.' }, right: 'not-necessarily', see: 'black-why' },
+      { beat: 'place-black', q: 'Where does Mr. Black belong?', opts: { a: 'Inside “guilty”', b: 'In “color-blind”, outside “guilty”', out: 'Outside both circles' }, right: 'b', see: 'black-why' },
+      { beat: 'place-white', q: 'Where does Miss White belong?', opts: { a: 'Inside “guilty”', b: 'In “color-blind”, outside “guilty”', out: 'Outside both circles' }, right: 'out' },
+      { beat: 'your-turn', q: 'Your turn: is the class argument valid?', opts: { valid: 'Valid: they will pay attention.', converse: 'Invalid: the converse error.', inverse: 'Invalid: the inverse error.' }, right: 'inverse' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"trial":"data:image/jpeg;base64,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",
+"as-if-then":"data:image/jpeg;base64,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",
+"place-black":"data:image/jpeg;base64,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",
+"break-it":"data:image/jpeg;base64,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",
+"argument":"data:image/jpeg;base64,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",
+"fold-idea":"data:image/jpeg;base64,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",
+"letters":"data:image/jpeg;base64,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",
+"classroom":"data:image/jpeg;base64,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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "Valid and Invalid Deductions": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+// Step numbers in the summary come from beat ids (GUIDE.render turns them into numbers).
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'A deduction is valid when its conclusion is forced by the sentences before it. Starting from "if a, then b", two patterns are valid (a, so b; and not b, so not a) and two are errors (b, so a: the converse error; not a, so not b: the inverse error). The lesson opens at a trial where the court has proved that whoever committed the crime is color-blind. The fact is rewritten as an if-then and drawn as circles; the learner places each suspect and sees that Mr. Black\'s color blindness settles nothing while Miss White\'s lack of it clears her, then drags a dot around the circles trying to break each side\'s conclusion. Only then are argument, deduction and valid named; each argument is folded into one if-then (the words move into place), the same fold is shown in letters, and the four patterns are built one at a time. It ends with a classroom argument to judge, the two verdicts and a list of what to keep.',
+      time: 'About 18–22 minutes in teaching mode, with a minute or two for each guess and for the dragging step. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'Checking a deduction with an Euler diagram', beats: ['trial', 'fact', 'black-evidence', 'black-guess', 'as-if-then', 'euler', 'regions', 'place-black', 'black-why', 'white-evidence', 'place-white', 'break-it'],
+        how: 'The courtroom words (suspect, jury, verdict, prosecutor, lawyer) and color-blind are explained as they appear. The fact is rewritten as "if a person is guilty, then he or she is color-blind" (its words move from the board into the if-then) and drawn as a small circle inside a big one, in a gray box; the three places a person can be are numbered before any tap. Mr. Black can sit in two places, so no verdict is justified; Miss White can only sit outside both circles, so she is not guilty. Then the learner drags a dot, standing for any person, through all three places, reading "color-blind" and "guilty" below the box: between the circles the dot is color-blind but not guilty, which breaks the case against Mr. Black; no spot is not color-blind yet guilty, so Miss White\'s conclusion holds wherever she stands.' },
+      { name: 'Arguments, deductions and validity', beats: ['argument', 'deduction', 'valid', 'which-valid'],
+        how: 'Each side\'s case is written as three sentences and called an argument; reaching the last sentence from the others is a deduction. A deduction is valid when its last sentence must be true whenever the sentences before it are. The dragged dot already showed that Miss White\'s is valid and Mr. Black\'s is invalid.' },
+      { name: 'Folding an argument into one if-then', beats: ['fold-idea', 'fold-black', 'black-converse', 'fold-white', 'two-arguments'],
+        how: 'First the need: the fact runs from guilty to color-blind, but the prosecutor\'s case runs from color-blind to guilty, so which if-then would it need? After a pause, his last two sentences fold into that if-then: "color-blind" and "guilty" move out of them into "if a person is color-blind, then he or she is guilty", the converse of the fact, which may be false. Miss White\'s fold the same way into the contrapositive, which is logically equivalent to the fact.' },
+      { name: 'The four patterns and the two named errors', beats: ['letters', 'letters-fold', 'pattern-1', 'pattern-2', 'pattern-3', 'pattern-4', 'patterns', 'classroom', 'your-turn', 'takeaway'],
+        how: 'Mr. Black\'s argument is first written in letters, and its last two lines fold into b → a: the letter a rises from "so a", b comes from the line above, the arrow from a → b. Then four small diagrams are built one per step, simplest first: a dot that is forced in the valid patterns and free to move in the two errors. The learner then judges one everyday argument about a classroom. The takeaway lists the patterns.' },
+      { name: 'Invalid is not the same as false', beats: ['confess', 'takeaway'],
+        how: 'An invalid argument can still have a true conclusion: Mr. Black might be guilty. The evidence simply cannot prove it.' },
+    ],
+    examples: [
+      { name: 'The trial (two verdicts)', beats: ['trial', 'fact', 'black-evidence', 'black-guess', 'place-black', 'white-evidence', 'place-white', 'resolve'],
+        onScreen: 'A courtroom with a jury box and two suspect cards, and a board with the one fact the court has proved. Later each suspect\'s card is stamped and the suspect is placed in the circles.',
+        predict: 'Must the jury find Mr. Black guilty? Where does each suspect belong in the diagram?',
+        reveal: 'Mr. Black: somewhere inside the color-blind circle, no verdict. Miss White: outside both circles, so not guilty.' },
+      { name: 'Breaking a conclusion (the dragged dot)', beats: ['break-it'],
+        onScreen: 'The fact\'s circles in their gray box with a white dot to drag, and two lines below: "color-blind: yes/no" in gold and "guilty: yes/no" in teal.',
+        predict: 'Is there a spot that is color-blind but not guilty? One that is not color-blind but guilty?',
+        reveal: 'The first: anywhere between the circles, so the case against Mr. Black breaks. The second: nowhere, so Miss White\'s conclusion holds.' },
+      { name: 'The two arguments folded', beats: ['argument', 'deduction', 'which-valid', 'fold-idea', 'fold-black', 'black-converse', 'fold-white', 'two-arguments'],
+        onScreen: 'Two columns of three sentences each, Mr. Black\'s first. The words valid and invalid are written beside the names. In each column the colored words of sentences two and three move into one if-then that takes their place, tagged "converse" and "contrapositive". Under "converse" a gray line says "may be false: not valid"; under "contrapositive" a white line says "equivalent: valid".',
+        predict: 'Which if-then would Mr. Black\'s case need? Which argument rests on a statement equivalent to the fact?',
+        reveal: 'If a person is color-blind, then he or she is guilty: the converse. Miss White\'s rests on the contrapositive, which is equivalent to the fact.' },
+      { name: 'Four patterns of argument', beats: ['letters', 'letters-fold', 'pattern-1', 'pattern-2', 'pattern-3', 'pattern-4', 'patterns'],
+        onScreen: 'Mr. Black\'s argument with its letters beside it, folded into b → a. Then four diagrams in a row (a two-by-two block on a phone), drawn one per step, each in its own gray box with its pattern in symbols on two lines (what is known, then "so" and what follows), a white dot, and the word valid, converse error, inverse error, valid.',
+        predict: 'Which pattern did the prosecutor use against Mr. Black?',
+        reveal: 'a → b, b, so a: the converse error.' },
+      { name: 'The classroom (judged)', beats: ['classroom', 'your-turn'],
+        onScreen: 'A classroom with three pupils at desks, and the argument written along the top. After the guess, an Euler diagram in a gray box with a dashed "this class?" marker outside the circles and a dashed "before lunch?" marker in the ring.',
+        predict: 'Is the argument valid?',
+        reveal: 'No: the inverse error. A class that is not boring can still lose attention.' },
+    ],
+    mistakes: [
+      { wrong: 'The converse error: "Mr. Black is color-blind, so he is guilty."', say: 'Draw it. He is somewhere in the big circle, and the diagram allows two places. Turned around, a statement may be false.' },
+      { wrong: 'The inverse error: "not boring, so they pay attention" (the classroom).', say: 'Denying the hypothesis does not deny the conclusion. A class can drift for other reasons, such as just before lunch.' },
+      { wrong: '"Invalid means the conclusion is false."', say: 'Not so. Invalid means the argument does not force the conclusion. Mr. Black might still be guilty.' },
+      { wrong: '"Valid means the conclusion is true."', say: 'Only if the sentences before it are true. Validity is about the form: if they hold, the conclusion must hold.' },
+    ],
+    // What is on screen at each step, keyed by beat id (a test checks that no step is left blank).
+    screens: {
+      'trial': 'A courtroom draws on: a jury box of four heads labeled "jury", and two suspect cards beside it (below it on a phone), Mr. Black and Miss White. Room is left at the top for a board.',
+      'fact': 'A board along the top writes the fact: "Whoever committed the crime is color-blind", with color-blind in gold.',
+      'black-evidence': 'The board and the two suspect cards, larger. A gold stamp, "color-blind", lands on Mr. Black\'s card.',
+      'black-guess': 'Two boxes appear below: "Yes, he must be guilty." and "Not necessarily." After the guess the right box has a blue frame beside the yellow pick, and the "color-blind" stamp on Mr. Black\'s card pulses.',
+      'as-if-then': 'Everything but the board\'s words fades; "is color-blind." moves from the board into the fact as an if-then, the other words fade and the new ones fade in, "guilty" in teal and "color-blind" in gold.',
+      'euler': 'Two circles draw on under the sentence: the gold color-blind circle, then the teal guilty circle inside it.',
+      'regions': 'A gray box draws around the circles, and the gray numbers 1, 2, 3 write in the three places: inside both circles, in the gold ring, outside both.',
+      'place-black': 'The diagram is redrawn in its gray box (without the numbers), with Mr. Black\'s card beside it (above it on a phone), stamped "color-blind". A yellow dot marks the learner\'s tap. After the tap the circles tint blue and two dashed white "?" markers appear, one in each region.',
+      'black-why': 'The two dashed "?" markers pulse in turn.',
+      'white-evidence': 'The same diagram with Miss White\'s card, stamped "not color-blind".',
+      'place-white': 'A yellow dot marks the tap. After the tap the gray box outside the circles tints blue, Miss White\'s dot settles there, and the teal circle pulses once.',
+      'break-it': 'A new picture: the fact along the top, the two circles in their gray box with a white dot to drag (it starts outside both), and below the box two lines, "color-blind: no" in gold and "guilty: no" in teal, which change as the dot moves.',
+      'argument': 'A new picture: "Mr. Black" and his argument in three sentences: the fact, "Mr. Black is color-blind.", "So Mr. Black is guilty."',
+      'deduction': 'Beside it (below it on a phone), "Miss White" and her argument in three sentences.',
+      'valid': 'The last sentence of each argument pulses.',
+      'which-valid': 'Beside the names, "valid" in white for Miss White, then "invalid" in gray for Mr. Black.',
+      'fold-idea': 'In Mr. Black\'s column the fact\'s "guilty" and "color-blind" pulse in turn, then "color-blind" in his second sentence and "guilty" in his third. A pause.',
+      'fold-black': 'Mr. Black\'s last two sentences fold into one: "color-blind" and "guilty" move out of them into "If a person is color-blind, then he or she is guilty.", the other words fade and the new ones fade in.',
+      'black-converse': 'Under it, "converse", then in gray "may be false: not valid".',
+      'fold-white': 'Miss White\'s last two sentences fold the same way, their words moving into "If a person is not color-blind, then he or she is not guilty."',
+      'two-arguments': 'Under it, "contrapositive", then in white "equivalent: valid".',
+      'letters': 'A new picture: "a stands for guilty, and b for color-blind" along the top, then Mr. Black\'s three sentences, each with its letters beside it (below it on a phone): a → b, b, so a.',
+      'letters-fold': 'Sentences two and three fade and "If a person is color-blind, then he or she is guilty." writes in their place. Beside it the letters move: a rises from "so a", b comes from the line above, the arrow flies down from a → b, making b → a. Then a → b and b → a pulse together.',
+      'pattern-1': 'A new picture: the first of four small diagrams, circle a inside circle b in a gray box, with "a → b, a" over "so b" below it. A white dot appears in a, and the word valid writes.',
+      'pattern-2': 'The second diagram, in its own gray box: "a → b, b / so a". The dot starts in a, then slides into the ring of b, leaving a dashed ring where it was. "converse error" writes in gray.',
+      'pattern-3': 'The third diagram, in its own gray box: "a → b, not a / so not b". The dot starts outside both circles, inside the box, then slides into the ring, leaving a dashed ring. "inverse error" writes in gray.',
+      'pattern-4': 'The fourth diagram, in its own gray box: "a → b, not b / so not a". The dot sits outside both circles and stays. "valid" writes.',
+      'patterns': 'All four diagrams in a row (two by two on a phone). The two "valid" words pulse, then the two errors.',
+      'confess': '"Invalid does not mean innocent." above Mr. Black\'s card and the diagram. Two dashed white markers, one in each region; the one inside the guilty circle gets a solid white dot. "He might still be guilty." writes under the heading.',
+      'classroom': 'A new picture: three pupils at desks on a floor line; the classroom argument writes along the top, "boring" in teal and "stop paying attention" in gold.',
+      'your-turn': 'Three boxes appear below. After the guess an Euler diagram in a gray box: boring inside stop paying attention, a dashed "this class?" marker outside the circles (inside the box), and a dashed "before lunch?" marker in the ring. A red cross marks a wrong pick.',
+      'resolve': 'The courtroom again: the jury box and the two cards. Under Miss White "not guilty: it follows" in white; under Mr. Black "no verdict from this evidence" in gray.',
+      'takeaway': 'A numbered list of four lines: what makes a deduction valid; the two valid patterns; the converse error and the inverse error; invalid does not mean false.',
+      'teaser': 'A flower bed: four flowers with tiny faces and, in the middle, a taller tiger-lily. Two if-thens write above them: "too-soft bed → sleepy flowers" and "sleepy flowers → silent flowers", then a question mark.',
+    },
+    background: [
+      'The valid patterns are traditionally called modus ponens (a → b, a, so b) and modus tollens (a → b, not b, so not a). The two errors are called affirming the consequent (the converse error) and denying the antecedent (the inverse error).',
+      'Validity belongs to the form of an argument: every argument with a valid form is valid, whatever it is about. An Euler diagram tests a form by looking for a picture in which the premises hold and the conclusion fails.',
+      'Dragging the dot is that search done by hand: a deduction is invalid exactly when some spot makes the sentences before the conclusion true and the conclusion false.',
+      'The opening quote is an early dream of settling disputes by calculation. Checking the form of an argument is a small step in that direction.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

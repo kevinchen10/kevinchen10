@@ -1,0 +1,1293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-R1x9HRkuxwXp7ruBnDdVxWtskTskxuG4gbBLNXw3IEk=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-ZcVO5iAWqNfm+oMqBDustbZQa2mvjqAcOOe09HXVDbU=' 'sha256-b5NZ4FVR4yFaZdAS5DmY72GMM/Y8cTSOstZcjZn1Hc0=' 'sha256-pzc7/wmgmMydBeTTRxOWn5cUtvV2NKJXZl26FnW6jS0=' 'sha256-Dm5vCDQOcaHz2AUj+z2MJxpte8HYudgAOvmrQY8/jek=' 'sha256-MhRp0khxW/bCo26Zam+7bBl+x+mF0agWV8RADIey5TU='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: Squares and Rectangles</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"Of all the rectangles formed by parts of a straight line, the one of greatest area is obtained when the line is divided into two equal parts.","who":"Galileo Galilei (1564–1642)","source":"Two New Sciences, Fourth Day, 1638 (Crew and de Salvio translation)","attributed":false,"ask":"You have a fixed length of fence for a rectangle. Which shape holds the most area, and what does that tell you about squares?","answer":"The square holds the most: splitting the length equally gives the biggest product, so the square is the best rectangle."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script>/* src/rects.js */
+// World constants and pure helpers for "Squares and Rectangles" (window.RECTS; also require() in Node for the tests).
+// World units, y up. On the court 1 unit = 1 yard; elsewhere 1 unit = 1 unit of length, except the √6 square (1 unit = 1.5).
+(function (root) {
+  const R = {};
+  const rect = (x0, y0, w, h) => [[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]];
+  R.rect = rect;
+  R.box = (pts, pad = 0) => [Math.min(...pts.map((p) => p[0])) - pad, Math.min(...pts.map((p) => p[1])) - pad, Math.max(...pts.map((p) => p[0])) + pad, Math.max(...pts.map((p) => p[1])) + pad];
+  R.join = (...bs) => [Math.min(...bs.map((b) => b[0])), Math.min(...bs.map((b) => b[1])), Math.max(...bs.map((b) => b[2])), Math.max(...bs.map((b) => b[3]))];
+  R.perimeter = (b, h) => 2 * b + 2 * h;
+  R.area = (b, h) => b * h;
+
+  // ------------------------------------------------------------ the basketball court, 28 by 15 yards
+  const C = (R.COURT = { x0: -14, y0: -7.5, W: 28, H: 15, circle: 2, laneDepth: 6.3, laneHalf: 2 });
+  R.COURT_BOX = [-15, -8.5, 15, 8.5];
+  R.court = () => {
+    const x1 = C.x0 + C.W;
+    return {
+      outline: rect(C.x0, C.y0, C.W, C.H),
+      center: [[0, C.y0], [0, C.y0 + C.H]],
+      circle: Array.from({ length: 49 }, (_, i) => [C.circle * Math.cos(i * Math.PI / 24), C.circle * Math.sin(i * Math.PI / 24)]),
+      laneL: [[C.x0, -C.laneHalf], [C.x0 + C.laneDepth, -C.laneHalf], [C.x0 + C.laneDepth, C.laneHalf], [C.x0, C.laneHalf]],
+      laneR: [[x1, -C.laneHalf], [x1 - C.laneDepth, -C.laneHalf], [x1 - C.laneDepth, C.laneHalf], [x1, C.laneHalf]],
+    };
+  };
+  R.YARD = rect(C.x0, C.y0, 1, 1); // the square yard in the court's bottom-left corner
+  R.YARD_BOX = [-15.6, -8.6, -11.4, -5.4];
+  // the hook's numbers
+  R.COURT_AREA = C.W * C.H; // 420 square yards
+  R.COURT_PERIM = R.perimeter(C.W, C.H); // 86 yards
+  R.FEET = { W: 3 * C.W, H: 3 * C.H }; // 84 by 45 feet
+  R.SQFT = R.FEET.W * R.FEET.H; // 3,780 square feet
+
+  // ------------------------------------------------------------ the small squares and rectangles
+  R.THREE = rect(-1.5, -1.5, 3, 3);
+  R.SMALL = rect(-4, -2.5, 8, 5); // 8 by 5
+  R.HALF = rect(-3.75, -3.75, 7.5, 7.5); // 7.5 by 7.5, its grid from the bottom-left corner
+  R.FIVE = rect(-2.5, -2.5, 5, 5);
+  R.SQ = rect(-2, -2, 4, 4); // the square with side s
+  // whole, half and quarter unit squares in an s-by-s square counted from one corner (s a whole number or a whole and a half)
+  R.pieces = (s) => {
+    const n = Math.floor(s + 1e-9), f = s - n;
+    if (f < 1e-9) return { whole: n * n, half: 0, quarter: 0, total: n * n };
+    if (Math.abs(f - 0.5) > 1e-9) throw new Error('RECTS.pieces: whole or half sides only');
+    return { whole: n * n, half: 2 * n, quarter: 1, total: n * n + n + 0.25 };
+  };
+
+  // ------------------------------------------------------------ the √6 square: 1 unit of length = 1.5 world units
+  R.ROOT6 = { k: 1.5, s: Math.sqrt(6) };
+  R.ROOT6.half = R.ROOT6.k * R.ROOT6.s / 2;
+  R.ROOT6.pts = rect(-R.ROOT6.half, -R.ROOT6.half, 2 * R.ROOT6.half, 2 * R.ROOT6.half);
+  // the strips left over beside the 2-by-2 whole squares (world points): right, top, and the corner
+  R.root6Strips = () => {
+    const h = R.ROOT6.half, k = R.ROOT6.k, a = -h + 2 * k; // a: where the whole squares end
+    return { right: [[a, -h], [h, -h], [h, a], [a, a]], top: [[-h, a], [a, a], [a, h], [-h, h]], corner: [[a, a], [h, a], [h, h], [a, h]], width: R.ROOT6.s - 2 };
+  };
+
+  // ------------------------------------------------------------ the drag-rect explore: fixed corner, a whole-number b and h
+  R.DRAG = { O: [-6, -3.5], P0: [2, 1.5], bounds: [-5, -2.5, 6, 3.5], box: [-6.5, -4, 6.5, 4] };
+  R.dragSize = (P) => ({ b: Math.round((P[0] - R.DRAG.O[0]) * 1e9) / 1e9, h: Math.round((P[1] - R.DRAG.O[1]) * 1e9) / 1e9 });
+
+  // ------------------------------------------------------------ the perimeter rectangle: corner (-5, -3), b + h = 10
+  R.PER = { O: [-5, -3], P0: [1, 1], sum: 10, bMin: 1, bMax: 9, step: 0.5, box: [-5.6, -3.6, 5.2, 6.6] };
+  // the corner P for a base b: on the line x + y = 2 (so b + h = 10)
+  R.perCorner = (b) => [R.PER.O[0] + b, R.PER.O[1] + (R.PER.sum - b)];
+  // a dragged point onto that line, its base clamped to [1, 9] and rounded to 0.5
+  R.perSnap = (q) => {
+    const P = R.PER, x = q[0] - P.O[0], y = q[1] - P.O[1];
+    let b = (x - y + P.sum) / 2; // the foot of q on b + h = 10, in (b, h) coordinates
+    b = Math.min(P.bMax, Math.max(P.bMin, b));
+    b = Math.round(b / P.step) * P.step;
+    return R.perCorner(b);
+  };
+  R.perSize = (Q) => ({ b: Math.round((Q[0] - R.PER.O[0]) * 1e9) / 1e9, h: Math.round((Q[1] - R.PER.O[1]) * 1e9) / 1e9 });
+  // the three rectangles compared after the explore, side by side (or stacked on a phone), bottoms or lefts aligned
+  R.GHOSTS = [{ id: 'g64', b: 6, h: 4 }, { id: 'g82', b: 8, h: 2 }, { id: 'g55', b: 5, h: 5 }];
+  R.ghostLayout = (narrow) => {
+    const out = [];
+    if (!narrow) {
+      let x = -11.5;
+      for (const g of R.GHOSTS) { out.push(Object.assign({}, g, { pts: rect(x, -2.5, g.b, g.h) })); x += g.b + 2; }
+    } else {
+      let y = 7.5;
+      for (const g of R.GHOSTS) { y -= g.h; out.push(Object.assign({}, g, { pts: rect(-g.b / 2, y, g.b, g.h) })); y -= 2.6; }
+    }
+    return out;
+  };
+
+  // ------------------------------------------------------------ the teaser: a rectangle and its two halves, a mast and a hull
+  R.SAIL = { rect: rect(-2, -3, 4, 6), low: [[-2, -3], [2, -3], [-2, 3]], high: [[2, -3], [2, 3], [-2, 3]],
+    mast: [[-2, -3.6], [-2, 3.8]], hull: [[-4.2, -3.6], [4.6, -3.6], [3.6, -4.8], [-3.4, -4.8]] };
+
+  root.RECTS = R;
+  if (typeof module !== 'undefined' && module.exports) module.exports = R;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* src/lesson.js */
+// "Squares and Rectangles": the opening quote, then the beats, written for someone meeting area formulas for the first time:
+// every figure is on screen before it is named or asked about, one idea per beat, a reason after each reveal.
+// Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
+// beats reuse; the first real beat (court) resets it, so replaying the beats up to any step always rebuilds the same picture.
+// Colors, one per quantity: gold the base b and a square's side s (and their numbers), pink the altitude h (and its numbers),
+// teal the area α and the filled unit squares, violet the perimeter ρ; white outlines, gray grid lines, court lines and cuts.
+// The learner's guess yellow, the truth blue; green and red only mean right and wrong.
+(function (root) {
+  const { Dot, Label, Text, Line, Poly, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Indicate, ShowPassingFlash, TransformMatchingTex, Anim } = E;
+  const RX = root.RECTS;
+  const K = { text: '#FFFFFF', muted: '#888888', teal: '#5CD0B3', gold: '#F0AC5F', pink: '#EE8FC6', violet: '#8C93F5', truth: '#58C4DD' };
+  // Colors in the words: b and s gold, h pink, α teal, ρ violet, inside $...$ TeX only (a plain "a" or "s" stays white).
+  const TINT = [['b', K.gold, 'tex'], ['s', K.gold, 'tex'], ['h', K.pink, 'tex'], ['\\alpha', K.teal, 'tex'], ['\\rho', K.violet, 'tex']];
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const hasKid = (m) => m && m.scene;
+  const ins = (...is) => E.mergeInsets(...is.map((x) => x || {}));
+  const T = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: 16, color: K.text, z: 30 }, o));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const centerX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
+  const pad = (ctx) => (ctx.narrow ? 10 : 20);
+  const cam = (ctx, box, extra, runTime = 1) => ctx.frame(box, { insets: extra, pad: pad(ctx), runTime });
+  const camNow = (ctx, box, extra) => ctx.frameNow(box, { insets: extra, pad: pad(ctx) });
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+  }
+  const fadeOf = (mobs, runTime = 0.5) => { const list = [...new Set(mobs.flat(Infinity).filter(hasKid))]; return list.length ? FadeOut(list, { runTime }) : E.Wait(0.01); };
+  async function fadeAway(ctx, mobs, runTime = 0.5) {
+    const list = [...new Set(mobs.flat(Infinity).filter(hasKid))];
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+  }
+  const outline = (pts, o = {}) => Poly(pts, Object.assign({ closed: true, stroke: K.text, width: 2.5, z: 12, join: 'round' }, o));
+  const labSize = (ctx) => (ctx.narrow ? 16 : 18);
+  // a label beside a world point: below, above, left or right of it, a few px away
+  const lab = (ctx, tex, at, where, o = {}) => {
+    const g = (o.gap ?? 10) * ctx.uiScale;
+    const op = { at, size: o.size || labSize(ctx), color: o.color || K.text, z: o.z || 26 };
+    if (where === 'below') Object.assign(op, { valign: 'top', dy: g });
+    else if (where === 'above') Object.assign(op, { valign: 'bottom', dy: -g });
+    else if (where === 'left') Object.assign(op, { align: 'right', dx: -g });
+    else if (where === 'right') Object.assign(op, { align: 'left', dx: g });
+    return new Label(tex, op);
+  };
+  const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  // TeX for the quantities, colored like the figure
+  const col = (c, s) => `\\textcolor{${c}}{${s}}`;
+  const A = col(K.teal, '\\alpha'), B = col(K.gold, 'b'), H = col(K.pink, 'h'), SS = col(K.gold, 's'), RHO = col(K.violet, '\\rho');
+  const gold = (s) => col(K.gold, s), pink = (s) => col(K.pink, s), teal = (s) => col(K.teal, s);
+  const eqsOf = (ctx, o = {}) => CH9.eqs(ctx.scene, Object.assign({ reserve: ctx.narrow ? 2 : undefined }, o));
+  const counterTex = (n) => CH9.num(n, { dp: 2, tex: true });
+  const gridOf = (ctx, origin, u, nu, nv, o = {}) => CH9.grid(ctx.scene, origin, [u, 0], [0, u], nu, nv, Object.assign({ color: K.muted, width: 1, fill: K.teal, fillOpacity: 0.35, z: 3 }, o));
+  const worldCounter = (ctx) => ({ place: 'world', size: ctx.narrow ? 18 : 20, color: K.teal, tex: counterTex });
+  // where the explore counter sits: just above the caption band
+  const counterAt = (ctx) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 14 * ctx.uiScale];
+  const counterIns = (ctx) => ({ bottom: Math.round(30 * ctx.uiScale) });
+  // a guess beat's reveal caption: the learn text, and the teach line that follows a reveal
+  const tell = (ctx, learn, teach) => ctx.say(learn, teach);
+  // a box around points, padded more on the sides that carry labels
+  const padBox = (pts, p = {}) => { const b = RX.box(pts); return [b[0] - (p.l ?? 0.6), b[1] - (p.b ?? 0.6), b[2] + (p.r ?? 0.6), b[3] + (p.t ?? 0.6)]; };
+  // one press does it all: leaving an explore moves straight on to the next beat
+  async function moveOn(ctx) {
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+
+  // ================================================================== the court (hook)
+  // the court with its labels; a phone gets more room on the left so "15 yd" clears the Back arrow
+  const courtBox = (ctx) => [ctx.narrow ? -20.6 : -18.4, -9.8, ctx.narrow ? 16.2 : 15.2, 8.6];
+  function buildCourt(ctx) {
+    const c = RX.court();
+    const ln = { stroke: K.muted, width: 1.5, z: 11 };
+    const court = {
+      outline: outline(c.outline, { width: 2.5 }),
+      inner: [Line(c.center[0], c.center[1], ln), Poly(c.circle, ln), Poly(c.laneL, ln), Poly(c.laneR, ln)],
+      fill: CH9.region(ctx.scene, c.outline, { color: K.text, width: 0, fill: K.teal, fillOpacity: 0, z: 4 }),
+    };
+    const C = RX.COURT;
+    court.lab28 = lab(ctx, '28\\,\\text{yd}', [0, C.y0], 'below');
+    court.lab15 = lab(ctx, '15\\,\\text{yd}', [C.x0, 0], 'left');
+    S.court = court;
+    return court;
+  }
+  const courtMobs = (c) => [c.outline, ...c.inner, c.lab28, c.lab15];
+  beat('court', {
+    learn: 'Volleyball, tennis and basketball are all played on rectangles. This basketball court is 28 yards long and 15 yards wide.',
+    teach: 'Watch the basketball court draw on.',
+    ask: 'What shape are the courts for volleyball, tennis and basketball?',
+    answer: 'Rectangles. The basketball court here is 28 yards long and 15 yards wide.',
+  }, async (ctx) => {
+    reset();
+    ctx.say();
+    const ui = ctx.uiScale, y = ctx.insets.top + 16 * ui, w = ctx.size.w - ctx.insets.left - ctx.insets.right, cx = centerX(ctx);
+    const gapX = Math.min(170 * ui, 0.31 * w), sz = ctx.narrow ? 16 : 19;
+    S.words = [T('volleyball', [cx - gapX, y], { size: sz, color: K.muted }), T('tennis', [cx, y], { size: sz, color: K.muted }), T('basketball', [cx + gapX, y], { size: sz, color: K.text })];
+    const c = buildCourt(ctx);
+    camNow(ctx, courtBox(ctx), { top: Math.round(34 * ui) });
+    await ctx.play(LaggedStart(S.words.map((t) => FadeIn(t, { runTime: 0.6 })), { lagRatio: 0.5 }));
+    await ctx.play(Create(c.outline, { runTime: 1.6 }));
+    await ctx.play(LaggedStart(c.inner.map((m) => Create(m, { runTime: 0.7 })), { lagRatio: 0.3 }));
+    ctx.scene.add(...c.fill.mobs.filter((m) => m !== c.fill.label));
+    await ctx.play(AnimGroup([FadeOut([S.words[0], S.words[1]], { runTime: 0.6 }), Write(c.lab28, { runTime: 0.6 }), Write(c.lab15, { runTime: 0.6 })]));
+  });
+
+  beat('square-yard', {
+    learn: 'A floor is measured in *square yards*. A square yard is a square 1 yard on each side; for short we write sq yd.',
+    teach: 'Watch one square yard fill in the corner.',
+    ask: 'What is a square yard?',
+    answer: 'A square 1 yard on each side, written sq yd. A floor is measured by how many of them it takes to cover it.',
+  }, async (ctx) => {
+    ctx.say();
+    const c = S.court, Y = RX.YARD;
+    S.yard = CH9.region(ctx.scene, Y, { color: K.teal, fill: K.teal, fillOpacity: 0.55, width: 2, z: 14 });
+    const sz = ctx.narrow ? 15 : 17;
+    S.yd = [lab(ctx, '1\\,\\text{yd}', mid(Y[0], Y[1]), 'below', { size: sz }), lab(ctx, '1\\,\\text{yd}', mid(Y[0], Y[3]), 'left', { size: sz })];
+    S.yardLab = lab(ctx, '1\\,\\text{sq yd}', [Y[2][0], Y[2][1]], 'right', { color: K.teal, size: sz, gap: 6 });
+    S.yardLab.valign = 'bottom';
+    await ctx.play(AnimGroup([fadeOf(S.words, 0.5), fadeOf([c.lab28, c.lab15], 0.5), cam(ctx, RX.YARD_BOX, null, 1.4)]));
+    await ctx.play(S.yard.show({ runTime: 1 }));
+    await ctx.play(LaggedStart(S.yd.map((l) => Write(l, { runTime: 0.5 })), { lagRatio: 0.5 }));
+    await ctx.play(Write(S.yardLab, { runTime: 0.6 }));
+    await ctx.play(S.yard.flash());
+    await ctx.play(AnimGroup([fadeOf(S.yd, 0.4), cam(ctx, courtBox(ctx), null, 1.4)]));
+    await ctx.play(AnimGroup([FadeIn(c.lab28, { runTime: 0.5 }), FadeIn(c.lab15, { runTime: 0.5 })]));
+  });
+
+  const COURT_OPTS = [{ id: 'n43', text: '43 sq yd' }, { id: 'n86', text: '86 sq yd' }, { id: 'n420', text: '420 sq yd' }];
+  const courtQBox = (ctx) => { const b = courtBox(ctx); return [b[0], b[1], b[2], 10.6]; };
+  beat('court-guess', {
+    learn: 'How many square yards cover the whole court? That number is its area, $\\alpha$. Guess now; we\'ll check it at the end.',
+    teach: 'Tap 43, 86 or 420 in the boxes below.',
+    ask: 'How many square yards does the court cover?',
+    answer: 'Held until the end of the lesson. (It is 420 square yards: 28 · 15.)',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, COURT_OPTS));
+    S.aQ = lab(ctx, `${A} = \\,?`, [0, RX.COURT.y0 + RX.COURT.H], 'above', { size: ctx.narrow ? 20 : 24 });
+    await ctx.play(cam(ctx, courtQBox(ctx), { bottom: w.inset().bottom }, 0.8));
+    await ctx.play(Write(S.aQ, { runTime: 0.6 }));
+    await ctx.play(w.show());
+    S.courtGuess = await ctx.ask(w, { default: 'n420' });
+    tell(ctx, 'Your guess is kept. Once we know how to measure area, we\'ll come back to this court and check it.', 'Your guess is kept for the end.');
+    await ctx.wait(1.5);
+  });
+
+  // ================================================================== counting unit squares
+  beat('three-squared', {
+    learn: 'Start small. A *unit square* is 1 unit on each side, as a square yard is 1 yard. A square 3 units on a side holds ${3 \\cdot 3 = 9}$ of them.',
+    teach: 'Watch the nine unit squares fill and count.',
+    ask: 'How many unit squares fill a square 3 units on a side?',
+    answer: '3 rows of 3: 3 · 3 = 9.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const P = RX.THREE;
+    const eq = (S.eqs = eqsOf(ctx));
+    camNow(ctx, padBox(P, { l: 1.2, b: 1.1, t: 1.3 }), eq.inset());
+    S.sq3 = outline(P);
+    S.g3 = gridOf(ctx, P[0], 1, 3, 3, { order: 'cell', counter: worldCounter(ctx) });
+    S.l3 = [lab(ctx, '3', mid(P[0], P[1]), 'below'), lab(ctx, '3', mid(P[0], P[3]), 'left')];
+    await ctx.play(Create(S.sq3, { runTime: 1 }));
+    await ctx.play(AnimGroup([S.g3.showLines({ runTime: 0.8 }), ...S.l3.map((l) => Write(l, { runTime: 0.5 }))]));
+    await ctx.play(S.g3.fill({ by: 'cell', lag: 0.3 }));
+    await ctx.play(eq.add('3 \\cdot 3 = 9', { id: 'sq' }).anim);
+  });
+
+  beat('squared', {
+    learn: 'As in the lesson on equality, 3 · 3 is written $3^2$, "3 squared": it counts the unit squares in a square of side 3.',
+    teach: 'Watch 3 · 3 become 3².',
+    ask: 'Why is 3 · 3 called "3 squared"?',
+    answer: 'It counts the unit squares in a square 3 units on a side. It is written 3².',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.eqs.replace('sq', '3^2 = 9', { runTime: 1.3 }));
+    await ctx.play(ShowPassingFlash(S.sq3, { color: K.text, strokeWidth: 5, runTime: 1 }));
+  });
+
+  // ================================================================== the 8-by-5 rectangle
+  const SM = RX.SMALL;
+  const smallBox = (ctx) => padBox(SM, { l: ctx.narrow ? 2.4 : 1.1, b: 1.1, t: 1.4, r: ctx.narrow ? 1.2 : 0.6 });
+  beat('small', {
+    learn: 'Now a rectangle that isn\'t a square: 8 units long and 5 units high. The gray lines mark off its unit squares.',
+    teach: 'Watch the 8-by-5 rectangle draw on.',
+    ask: 'How long and how high is the rectangle?',
+    answer: '8 units long and 5 units high.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    camNow(ctx, smallBox(ctx));
+    const s = (S.sm = {});
+    s.line = outline(SM);
+    s.grid = gridOf(ctx, SM[0], 1, 8, 5, { counter: worldCounter(ctx) });
+    s.l8 = lab(ctx, '8', mid(SM[0], SM[1]), 'below');
+    s.l5 = lab(ctx, '5', mid(SM[0], SM[3]), 'left');
+    await ctx.play(Create(s.line, { runTime: 1.2 }));
+    await ctx.play(AnimGroup([s.grid.showLines({ runTime: 1 }), Write(s.l8, { runTime: 0.5 }), Write(s.l5, { runTime: 0.5 })]));
+  });
+
+  const SMALL_OPTS = [{ id: 'n13', text: '13' }, { id: 'n26', text: '26' }, { id: 'n40', text: '40' }];
+  const SMALL_SAY = {
+    n40: '40 is right: five rows of 8 squares each.',
+    n26: '26 is the distance around, 8 + 5 + 8 + 5: the perimeter. Area counts the squares inside: five rows of 8, so 40.',
+    n13: '13 = 8 + 5 adds two sides. Area counts the squares inside: five rows of 8, so 40.',
+  };
+  beat('small-guess', {
+    learn: 'How many unit squares cover the 8-by-5 rectangle?',
+    teach: 'Tap 13, 26 or 40 in the boxes below.',
+    ask: 'How many unit squares cover the 8-by-5 rectangle?',
+    answer: '40: five rows of 8 squares.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, SMALL_OPTS));
+    await ctx.play(cam(ctx, smallBox(ctx), { bottom: w.inset().bottom }, 0.8));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'n40' });
+    tell(ctx, SMALL_SAY[g] || SMALL_SAY.n40, 'The count: 40.');
+    await ctx.play(w.reveal('n40'));
+    await ctx.wait(2);
+  });
+
+  beat('rows', {
+    learn: 'Row by row: 8, 16, 24, 32, 40. The squares don\'t overlap, so part (b) of the Area Postulate adds them: area 40 *square units*.',
+    teach: 'Watch the rows fill and count.',
+    ask: 'Why is the count 5 · 8, and why is it the area?',
+    answer: 'Five rows, each of 8 squares: 5 · 8 = 40. The squares don\'t overlap, so part (b) of the Area Postulate adds their areas: 40 square units.',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = (S.eqs = eqsOf(ctx));
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, smallBox(ctx), eq.inset(), 0.8)]));
+    await ctx.play(S.sm.grid.fill({ by: 'row', lag: 0.12 }));
+    await ctx.play(eq.add('5 \\cdot 8 = 40', { id: 'rows' }).anim);
+  });
+
+  beat('base-altitude', {
+    learn: 'Two sides that meet, like the bottom and the left, can be the *base* $b$ and the *altitude* $h$ (h for height). Here ${b = 8}$ and ${h = 5}$.',
+    teach: 'Watch b and h get their colors.',
+    ask: 'What are the base and the altitude of a rectangle?',
+    answer: 'Any two sides that meet at a corner (at a right angle): here the base b along the bottom and the altitude h up the left side, b = 8 and h = 5.',
+  }, async (ctx) => {
+    ctx.say();
+    const s = S.sm;
+    await ctx.play(AnimGroup([S.eqs.clear(), cam(ctx, smallBox(ctx), null, 0.8)]));
+    s.base = Line(SM[0], SM[1], { stroke: K.gold, width: 5, z: 14 });
+    s.alt = Line(SM[0], SM[3], { stroke: K.pink, width: 5, z: 14 });
+    s.right = AN.arc(ctx.scene, SM[0], SM[1], SM[3], { rpx: ctx.narrow ? 14 : 18, color: K.text, width: 2, right: true, fill: 0, label: '', z: 15 });
+    s.lb = lab(ctx, `b = 8`, mid(SM[0], SM[1]), 'below', { color: K.gold });
+    s.lh = lab(ctx, `h = 5`, mid(SM[0], SM[3]), 'left', { color: K.pink });
+    await ctx.play(s.right.show());
+    await ctx.play(AnimGroup([Create(s.base, { runTime: 0.8 }), FadeOut(s.l8, { runTime: 0.4 }), Write(s.lb, { runTime: 0.8 })]));
+    await ctx.play(AnimGroup([Create(s.alt, { runTime: 0.8 }), FadeOut(s.l5, { runTime: 0.4 }), Write(s.lh, { runTime: 0.8 })]));
+  });
+
+  beat('formula', {
+    learn: 'Each of the $h$ rows holds $b$ squares, so a rectangle\'s area is its base times its altitude: $\\alpha = b\\,h$. Here that is ${8 \\cdot 5 = 40}$.',
+    teach: 'Watch 8 and 5 fly into the formula.',
+    ask: 'What formula gives the area of a rectangle?',
+    answer: 'α = b h, base times altitude: here α = 8 · 5 = 40 square units.',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = (S.eqs = eqsOf(ctx));
+    await ctx.play(cam(ctx, smallBox(ctx), eq.inset(), 0.8));
+    await ctx.play(eq.add(`${A} = ${B}\\,${H}`, { id: 'f' }).anim);
+    await ctx.wait(0.4);
+    await ctx.play(eq.replace('f', `${A} = ${gold('8')} \\cdot ${pink('5')}`, { extra: [S.sm.lb, S.sm.lh], runTime: 1.4 }));
+    await ctx.play(eq.add(`${A} = ${teal('40')}`, { id: 'f40' }).anim);
+  });
+
+  // ================================================================== drag the corner (live: the count is always b h)
+  const DR = RX.DRAG;
+  const SIZES_NEEDED = 3;
+  beat('drag-rect', {
+    learn: 'Does that hold for every rectangle? Drag the white dot at the corner to 3 other sizes, and compare $\\alpha$ with $b$ and $h$.',
+    teach: 'Drag the white dot to 3 new sizes.',
+    ask: 'For each new rectangle, how does the count of unit squares compare with base times altitude?',
+    answer: 'It always equals b · h: h rows of b squares each.',
+  }, async (ctx) => {
+    ctx.say();
+    const s = S.sm;
+    await ctx.play(AnimGroup([S.eqs.clear(), fadeOf([s.line, s.grid.mobs, s.base, s.alt, s.right, s.lb, s.lh], 0.5)]));
+    // the same 8-by-5 rectangle, now with a corner to drag; the grid and the readout follow it
+    const d = (S.dr = { P: DR.P0.slice() });
+    const O = DR.O, P = () => d.P;
+    const size = () => RX.dragSize(d.P);
+    d.rect = CH9.region(ctx.scene, () => [O, [P()[0], O[1]], P(), [O[0], P()[1]]], { color: K.text, width: 2.5, fillOpacity: 0, z: 12 });
+    d.grid = gridOf(ctx, O, 1, 8, 5);
+    d.lb = new Label('b', { at: () => [(O[0] + P()[0]) / 2, O[1]], valign: 'top', dy: 8 * ctx.uiScale, size: labSize(ctx), color: K.gold, z: 26 });
+    d.lh = new Label('h', { at: () => [O[0], (O[1] + P()[1]) / 2], align: 'right', dx: -10 * ctx.uiScale, size: labSize(ctx), color: K.pink, z: 26 });
+    const ro = (S.dro = CH9.readout(ctx.scene, [
+      { id: 'b', tex: 'b', color: K.gold, dp: 0, value: () => size().b, max: 12 },
+      { id: 'h', tex: 'h', color: K.pink, dp: 0, value: () => size().h, max: 12 },
+      { id: 'a', tex: '\\alpha', color: K.teal, dp: 0, value: () => d.grid.count(), max: 120 },
+    ], ctx.narrow ? { place: 'top' } : { place: 'right' }));
+    S.counter = T(`sizes tried: 0 of ${SIZES_NEEDED}`, counterAt(ctx), { size: ctx.narrow ? 15 : 17, color: K.muted });
+    camNow(ctx, DR.box, ins(ro.inset(), counterIns(ctx)));
+    d.grid.set({ upTo: 'all' });
+    ctx.scene.add(...d.rect.mobs.filter((m) => m !== d.rect.label), d.grid.lines);
+    await ctx.play(AnimGroup([FadeIn([d.lb, d.lh], { runTime: 0.5 }), ro.show(), FadeIn(S.counter, { runTime: 0.5 })]));
+    const seen = new Set(['8x5']);
+    let tried = 0;
+    const h = (S.handle = CH9.handle(ctx.scene, DR.P0, {
+      id: 'corner', label: 'The white dot at the corner: drag it to resize the rectangle', bounds: DR.bounds, snap: 1, keyStep: 1,
+      onRelease: (v) => {
+        const z = RX.dragSize(v), key = `${z.b}x${z.h}`;
+        if (!seen.has(key)) { seen.add(key); tried++; }
+        ctx.store.P = v.slice(); ctx.store.n = tried;
+        S.counter.setContent(`sizes tried: ${Math.min(tried, SIZES_NEEDED)} of ${SIZES_NEEDED}`);
+        if (tried === SIZES_NEEDED) { try { tell(ctx, 'Every size agrees: $h$ rows of $b$ squares make $b\\,h$ unit squares, so $\\alpha = b\\,h$.', 'Area is always b h.'); } catch (e) { /* the beat has moved on */ } }
+        ctx.poke();
+      },
+    }));
+    h.on((v) => { d.P = v.slice(); const z = size(); d.grid.set({ nu: z.b, nv: z.h, upTo: 'all' }); ctx.scene.requestRender(); ctx.poke(); });
+    if (ctx.rebuilding) {
+      if (ctx.store.P) h.setDraft(ctx.store.P);
+      S.counter.setContent(`sizes tried: ${Math.min(ctx.store.n || 0, SIZES_NEEDED)} of ${SIZES_NEEDED}`);
+      h.lock();
+      return;
+    }
+    await ctx.explore({ done: () => tried >= SIZES_NEEDED, progress: () => tried });
+    h.lock();
+    await moveOn(ctx);
+  });
+
+  // ================================================================== sides that aren't whole numbers
+  const HF = RX.HALF;
+  const HALF_BOX = padBox(HF, { l: 1.4, b: 1.2, t: 1.4 });
+  beat('half', {
+    learn: 'Sides don\'t have to be whole numbers. This 7.5‑by‑7.5 square holds 49 whole squares, 14 half squares and one quarter square.',
+    teach: 'Watch whole, half and quarter squares fill.',
+    ask: 'What pieces fill a 7.5-by-7.5 square?',
+    answer: '49 whole unit squares (7 rows of 7), 14 half squares along two sides (7 + 7), and one quarter square in the corner.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    camNow(ctx, HALF_BOX);
+    const hf = (S.hf = {});
+    hf.line = outline(HF);
+    hf.grid = gridOf(ctx, HF[0], 1, 7.5, 7.5, { counter: worldCounter(ctx) });
+    hf.lb = lab(ctx, '7.5', mid(HF[0], HF[1]), 'below', { color: K.gold });
+    hf.lh = lab(ctx, '7.5', mid(HF[0], HF[3]), 'left', { color: K.pink });
+    await ctx.play(Create(hf.line, { runTime: 1 }));
+    await ctx.play(AnimGroup([hf.grid.showLines({ runTime: 1 }), Write(hf.lb, { runTime: 0.5 }), Write(hf.lh, { runTime: 0.5 })]));
+    await ctx.play(hf.grid.fill({ only: (c) => c.frac === 1, by: 'row', lag: 0.1 }));
+    await ctx.wait(0.4);
+    await ctx.play(hf.grid.fill({ only: (c) => c.frac === 0.5, by: 'cell', lag: 0.1 }));
+    await ctx.wait(0.4);
+    await ctx.play(hf.grid.fill({ only: (c) => c.frac === 0.25, by: 'cell' }));
+  });
+
+  beat('half-sum', {
+    learn: '14 halves make 7 and a quarter is 0.25: ${49 + 7 + 0.25 = 56.25}$. And ${7.5 \\cdot 7.5 = 56.25}$ too, so base times altitude still counts.',
+    teach: 'Watch the pieces add up.',
+    ask: 'Do the pieces agree with 7.5 · 7.5?',
+    answer: 'Yes: 49 + 14 · ½ + ¼ = 49 + 7 + 0.25 = 56.25, and 7.5 · 7.5 = 56.25.',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = (S.eqs = eqsOf(ctx, { reserve: ctx.narrow ? 3 : undefined }));
+    await ctx.play(cam(ctx, HALF_BOX, eq.inset(), 0.8));
+    await ctx.play(eq.add(`${A} = 49 + 14 \\cdot \\tfrac{1}{2} + \\tfrac{1}{4}`, { id: 'h1' }).anim);
+    await ctx.wait(0.4);
+    await ctx.play(eq.replace('h1', `${A} = 49 + 7 + 0.25`, { runTime: 1.3 }));
+    await ctx.play(eq.add(`${A} = ${teal('56.25')}`, { id: 'h2' }).anim);
+    await ctx.play(eq.add(`${gold('7.5')} \\cdot ${pink('7.5')} = ${teal('56.25')}`, { id: 'h3' }).anim);
+  });
+
+  // ================================================================== the √6 square (confession)
+  const R6 = RX.ROOT6;
+  const R6_BOX = padBox(R6.pts, { l: 1.3, b: 1.1, t: 0.8, r: 0.8 });
+  beat('confess', {
+    learn: 'I have to confess: counting squares doesn\'t prove the rule. Take a square whose sides are $\\sqrt{6}$ units long, about 2.45.',
+    teach: 'Watch the grid miss the square\'s sides.',
+    ask: 'Why can\'t counting squares prove the rule for every rectangle?',
+    answer: 'A side like √6 (about 2.45) does not end on a grid line, so the square cannot be filled with whole and half squares.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    camNow(ctx, R6_BOX);
+    const r = (S.r6 = {});
+    r.reg = CH9.region(ctx.scene, R6.pts, { color: K.text, width: 2.5, fill: K.teal, fillOpacity: 0, z: 12 });
+    r.grid = gridOf(ctx, R6.pts[0], R6.k, R6.s, R6.s);
+    r.lb = lab(ctx, '\\sqrt{6}', mid(R6.pts[0], R6.pts[1]), 'below', { color: K.gold });
+    r.lh = lab(ctx, '\\sqrt{6}', mid(R6.pts[0], R6.pts[3]), 'left', { color: K.pink });
+    await ctx.play(r.grid.showLines({ runTime: 1.2 }));
+    await ctx.play(Create(r.reg.line, { runTime: 1.2 }));
+    ctx.scene.add(r.reg.fillMob);
+    await ctx.play(AnimGroup([Write(r.lb, { runTime: 0.5 }), Write(r.lh, { runTime: 0.5 })]));
+  });
+
+  beat('strips', {
+    learn: 'Four whole squares fit, leaving strips about 0.45 wide. No size of small square fits $\\sqrt{6}$ exactly, so no count gives the exact area.',
+    teach: 'Watch the strips that are left over.',
+    ask: 'What is left after the whole squares fill the √6 square?',
+    answer: 'Strips about 0.45 of a unit wide. No size of small square fits a side of √6 exactly (no fraction times itself makes 6), so counting cannot reach the exact area.',
+  }, async (ctx) => {
+    ctx.say();
+    const r = S.r6, st = RX.root6Strips();
+    await ctx.play(r.grid.fill({ only: (c) => c.frac === 1, by: 'cell', lag: 0.25 }));
+    r.strips = [st.right, st.top, st.corner].map((p) => CH9.region(ctx.scene, p, { color: K.muted, width: 0, fill: K.muted, fillOpacity: 0.5, z: 6 }));
+    r.w = lab(ctx, '\\approx 0.45', mid(st.right[0], st.right[1]), 'below', { color: K.muted, size: ctx.narrow ? 14 : 16, gap: 30 });
+    await ctx.play(LaggedStart(r.strips.map((s) => s.show({ runTime: 0.6 })), { lagRatio: 0.4 }));
+    await ctx.play(Write(r.w, { runTime: 0.5 }));
+    await ctx.play(AnimGroup(r.strips.map((s) => s.flash())));
+  });
+
+  const POSTULATE = { name: 'Rectangle Area Postulate', text: `Every rectangle's area equals the length of its base multiplied by the length of its altitude: $${A} = ${B}\\,${H}$.` };
+  const cardOf = (ctx, content, place) => CH9.card(ctx.scene, content, Object.assign({ place, size: ctx.narrow ? 15 : 17 }, ctx.narrow ? { width: ctx.size.w - ctx.insets.left - ctx.insets.right - 8 } : {}));
+  beat('postulate', {
+    learn: 'We accept the rule without proof as a second postulate, beside the Area Postulate: the *Rectangle Area Postulate*.',
+    teach: 'Read the postulate on the card.',
+    ask: 'What does the Rectangle Area Postulate say?',
+    answer: 'Every rectangle\'s area equals the length of its base multiplied by the length of its altitude: α = b h.',
+  }, async (ctx) => {
+    ctx.say();
+    const card = (S.card = cardOf(ctx, POSTULATE, 'top'));
+    await ctx.play(cam(ctx, R6_BOX, card.inset(), 0.8));
+    await ctx.play(card.show());
+    await ctx.play(card.flash());
+  });
+
+  beat('root6', {
+    learn: 'Now the $\\sqrt{6}$ square has area $\\sqrt{6} \\cdot \\sqrt{6} = 6$ exactly, since $\\sqrt{6}$ times itself is 6. No count of squares could show that.',
+    teach: 'Watch √6 · √6 become 6.',
+    ask: 'What is the area of the square with side √6?',
+    answer: '√6 · √6 = 6 square units, by the postulate: √6 is the number that times itself makes 6.',
+  }, async (ctx) => {
+    ctx.say();
+    const r = S.r6, eq = (S.eqs = eqsOf(ctx));
+    await ctx.play(AnimGroup([S.card.hide(), fadeOf([r.strips.map((s) => s.mobs), r.w, r.grid.mobs], 0.5), cam(ctx, R6_BOX, eq.inset(), 0.8)]));
+    await ctx.play(r.reg.fill(null, { opacity: 0.35, runTime: 0.8 }));
+    await ctx.play(eq.add(`${A} = ${gold('\\sqrt{6}')} \\cdot ${pink('\\sqrt{6}')}`, { id: 'r6' }).anim);
+    await ctx.wait(0.3);
+    await ctx.play(eq.replace('r6', `${A} = ${teal('6')}`, { runTime: 1.3 }));
+    await ctx.play(r.reg.flash());
+  });
+
+  // ================================================================== the square
+  const SQ = RX.SQ;
+  const SQ_BOX = padBox(SQ, { l: 1, b: 1, t: 0.6, r: 0.6 });
+  const SQ_OPTS = [{ id: 'four-s', text: '4s', tex: true }, { id: 's-sq', text: 's^2', tex: true }, { id: 'two-s', text: '2s', tex: true }];
+  const SQ_SAY = {
+    's-sq': '$s^2$ is right: base $s$ times altitude $s$ is $s \\cdot s$, written $s^2$ and read "s squared".',
+    'four-s': '$4\\,s$ is the perimeter, the distance around. Area is base times altitude: $s \\cdot s = s^2$.',
+    'two-s': '$2\\,s$ is $s + s$, the sum of two sides. Area multiplies them: $s \\cdot s = s^2$.',
+  };
+  beat('square-guess', {
+    learn: 'In a square, base and altitude have the same length: its side $s$. A square is a rectangle, so what is its area?',
+    teach: 'Tap 4s, s² or 2s in the boxes below.',
+    ask: 'What is the area of a square with side s?',
+    answer: 's², which is s · s: base s times altitude s.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const q = (S.sq = {});
+    q.line = outline(SQ);
+    q.lb = lab(ctx, 's', mid(SQ[0], SQ[1]), 'below', { color: K.gold });
+    q.lh = lab(ctx, 's', mid(SQ[0], SQ[3]), 'left', { color: K.gold });
+    const eq = (S.eqs = eqsOf(ctx));
+    const w = (S.opts = options(ctx, SQ_OPTS, { size: ctx.narrow ? 18 : 20 }));
+    camNow(ctx, SQ_BOX, ins(eq.inset(), { bottom: w.inset().bottom }));
+    await ctx.play(Create(q.line, { runTime: 1 }));
+    await ctx.play(AnimGroup([Write(q.lb, { runTime: 0.5 }), Write(q.lh, { runTime: 0.5 })]));
+    await ctx.play(eq.add(`${A} = ${B}\\,${H}`, { id: 'sq' }).anim);
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 's-sq' });
+    tell(ctx, SQ_SAY[g] || SQ_SAY['s-sq'], 'Area of a square: s · s.');
+    await ctx.play(w.reveal('s-sq'));
+    await ctx.play(eq.replace('sq', `${A} = ${SS} \\cdot ${SS}`, { key: [['b', 's'], ['h', 's']], runTime: 1.3 }));
+    await ctx.wait(1.5);
+  });
+
+  const COROLLARY = { name: 'Square Corollary', text: `Every square's area equals the length of its side multiplied by itself, the square of its side: $${A} = ${SS}^2$.` };
+  beat('corollary', {
+    learn: 'That\'s the *Square Corollary*, a result that follows at once from the postulate: a square\'s area is its side squared.',
+    teach: 'Read the corollary on the card.',
+    ask: 'What does the Square Corollary say?',
+    answer: 'Every square\'s area equals its side times itself, the square of its side: α = s².',
+  }, async (ctx) => {
+    ctx.say();
+    const card = (S.card = cardOf(ctx, COROLLARY, 'bottom'));
+    await ctx.play(AnimGroup([S.opts.hide(), cam(ctx, SQ_BOX, ins(S.eqs.inset(), card.inset()), 0.8)]));
+    await ctx.play(S.eqs.replace('sq', `${A} = ${SS}^2`, { runTime: 1.3 }));
+    await ctx.play(card.show());
+    await ctx.play(card.flash());
+  });
+
+  const FV = RX.FIVE;
+  const FIVE_BOX = padBox(FV, { l: 1, b: 1, t: 1.3 });
+  beat('five-squared', {
+    learn: 'Try it on a 5‑by‑5 square: 5 rows of 5 unit squares, so its area is $5^2 = 25$ square units.',
+    teach: 'Watch the 5-by-5 square fill.',
+    ask: 'What is the area of a square with sides 5 units long?',
+    answer: '5² = 25 square units.',
+  }, async (ctx) => {
+    ctx.tint([['5', K.gold, 'tex'], ['25', K.teal, 'tex']]); // like the gold sides and the teal count; the table removes them
+    ctx.say();
+    const eq = S.eqs;
+    await ctx.play(AnimGroup([S.card.hide(), eq.clear(), fadeOf([S.sq.line, S.sq.lb, S.sq.lh], 0.5)]));
+    const eq2 = (S.eqs = eqsOf(ctx));
+    const f = (S.five = {});
+    f.line = outline(FV);
+    f.grid = gridOf(ctx, FV[0], 1, 5, 5, { counter: worldCounter(ctx) });
+    f.lb = lab(ctx, '5', mid(FV[0], FV[1]), 'below', { color: K.gold });
+    f.lh = lab(ctx, '5', mid(FV[0], FV[3]), 'left', { color: K.gold });
+    await ctx.play(cam(ctx, FIVE_BOX, eq2.inset(), 0.8));
+    await ctx.play(Create(f.line, { runTime: 0.8 }));
+    await ctx.play(AnimGroup([f.grid.showLines({ runTime: 0.8 }), Write(f.lb, { runTime: 0.5 }), Write(f.lh, { runTime: 0.5 })]));
+    await ctx.play(f.grid.fill({ by: 'row', lag: 0.1 }));
+    await ctx.play(eq2.add(`${gold('5')}^2 = ${teal('25')}`, { id: 'five' }).anim);
+  });
+
+  // ================================================================== perimeter and area side by side
+  beat('table', {
+    learn: 'Perimeter adds the sides: $s$ four times, or $b$ twice and $h$ twice. Area multiplies base by altitude. Don\'t mix them up.',
+    teach: 'Read the table of ρ and α.',
+    ask: 'What are the perimeter and the area of a square and of a rectangle?',
+    answer: 'Square with side s: ρ = 4s and α = s². Rectangle: ρ = 2b + 2h and α = b h.',
+  }, async (ctx) => {
+    ctx.tint([['5', null], ['25', null]]);
+    await wipe(ctx);
+    ctx.say();
+    const i = ctx.insets, ui = ctx.uiScale, n = ctx.narrow;
+    const size = n ? 16 : 20, rowH = (n ? 46 : 54) * ui;
+    const avail = ctx.size.w - i.left - i.right, width = Math.min(avail - 16 * ui, (n ? 340 : 560) * ui);
+    const x0 = i.left + (avail - width) / 2, c1 = x0 + width * 0.42, c2 = x0 + width * 0.74;
+    const y0 = Math.max(i.top + 12 * ui, (i.top + ctx.size.h - i.bottom) / 2 - 1.5 * rowH);
+    const L = (tex, x, y, o = {}) => new Label(tex, Object.assign({ space: 'hud', at: [x, y], size, color: K.text, z: 30 }, o));
+    const head = [
+      L(`${RHO}\\ \\text{perimeter}`, (c1 + c2) / 2 - (c2 - c1) * 0.02, y0 + rowH / 2, { size: size - 2 }),
+      L(`${A}\\ \\text{area}`, (c2 + x0 + width) / 2, y0 + rowH / 2, { size: size - 2 }),
+    ];
+    const rows = [
+      [L(`\\text{square, side } ${SS}`, x0 + 6 * ui, y0 + 1.5 * rowH, { align: 'left' }), L(`4${SS}`, (c1 + c2) / 2, y0 + 1.5 * rowH), L(`${SS}^2`, (c2 + x0 + width) / 2, y0 + 1.5 * rowH)],
+      [L('\\text{rectangle}', x0 + 6 * ui, y0 + 2.5 * rowH, { align: 'left' }), L(`2${B} + 2${H}`, (c1 + c2) / 2, y0 + 2.5 * rowH), L(`${B}\\,${H}`, (c2 + x0 + width) / 2, y0 + 2.5 * rowH)],
+    ];
+    const lines = [
+      Line([x0, y0 + rowH], [x0 + width, y0 + rowH], { space: 'hud', stroke: K.muted, width: 1.5, z: 29 }),
+      Line([c1, y0 + 8 * ui], [c1, y0 + 3 * rowH], { space: 'hud', stroke: K.muted, width: 1.5, z: 29 }),
+      Line([c2, y0 + 8 * ui], [c2, y0 + 3 * rowH], { space: 'hud', stroke: K.muted, width: 1.5, z: 29 }),
+    ];
+    S.table = { head, rows, lines };
+    await ctx.play(LaggedStart(lines.map((l) => Create(l, { runTime: 0.6 })), { lagRatio: 0.3 }));
+    await ctx.play(LaggedStart(head.map((l) => Write(l, { runTime: 0.6 })), { lagRatio: 0.4 }));
+    for (const r of rows) await ctx.play(LaggedStart(r.map((l) => Write(l, { runTime: 0.6 })), { lagRatio: 0.35 }));
+  });
+
+  // ================================================================== a rectangle with perimeter 20 and altitude 4 (need, idea, do)
+  const PR = RX.PER;
+  const P64 = RX.rect(PR.O[0], PR.O[1], 6, 4);
+  const P64_BOX = padBox(P64, { l: 1.2, b: 1.1, t: 1.4, r: 0.8 });
+  beat('perim-20', {
+    learn: 'This rectangle has perimeter $\\rho = 20$ and altitude 4. Its area needs its base $b$, which isn\'t marked. Can the perimeter tell us $b$?',
+    teach: 'Look at ρ = 20 and the altitude 4.',
+    ask: 'What do we need for the area, and what do we know?',
+    answer: 'We need the base b. We know ρ = 20 and h = 4, and ρ = 2b + 2h ties them together.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    camNow(ctx, P64_BOX);
+    const p = (S.p = {});
+    p.reg = CH9.region(ctx.scene, P64, { color: K.text, width: 2.5, fill: K.teal, fillOpacity: 0, z: 12 });
+    p.alt = Line(P64[0], P64[3], { stroke: K.pink, width: 5, z: 14 });
+    p.base = Line(P64[0], P64[1], { stroke: K.gold, width: 5, z: 14 });
+    p.lh = lab(ctx, '4', mid(P64[0], P64[3]), 'left', { color: K.pink });
+    p.lb = lab(ctx, `${B} = \\,?`, mid(P64[0], P64[1]), 'below');
+    p.rho = lab(ctx, `${RHO} = ${col(K.violet, '20')}`, mid(P64[2], P64[3]), 'above', { size: ctx.narrow ? 18 : 20 });
+    await ctx.play(Create(p.reg.line, { runTime: 1 }));
+    ctx.scene.add(p.reg.fillMob);
+    await ctx.play(ShowPassingFlash(p.reg.line, { color: K.violet, strokeWidth: 6, runTime: 1.2 }));
+    await ctx.play(Write(p.rho, { runTime: 0.6 }));
+    await ctx.play(AnimGroup([Create(p.alt, { runTime: 0.6 }), Write(p.lh, { runTime: 0.5 })]));
+    await ctx.play(AnimGroup([Create(p.base, { runTime: 0.6 }), Write(p.lb, { runTime: 0.5 })]));
+  });
+
+  beat('perim-sub', {
+    learn: 'The table says $\\rho = 2\\,b + 2\\,h$. Put in what we know, 20 for $\\rho$ and 4 for $h$: that gives $20 = 2\\,b + 8$.',
+    teach: 'Watch 20 and 4 fly into ρ = 2b + 2h.',
+    ask: 'What equation do ρ = 20 and h = 4 give?',
+    answer: '20 = 2b + 2 · 4, that is, 20 = 2b + 8.',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = (S.eqs = eqsOf(ctx, { reserve: ctx.narrow ? 3 : undefined }));
+    await ctx.play(cam(ctx, P64_BOX, eq.inset(), 0.8));
+    await ctx.play(eq.add(`${RHO} = 2${B} + 2${H}`, { id: 'p1' }).anim);
+    await ctx.wait(0.3);
+    await ctx.play(eq.replace('p1', `${col(K.violet, '20')} = 2${B} + 2 \\cdot ${pink('4')}`, { extra: [S.p.rho, S.p.lh], runTime: 1.4 }));
+    await ctx.play(eq.add(`${col(K.violet, '20')} = 2${B} + 8`, { id: 'p2' }).anim);
+  });
+
+  beat('perim-solve', {
+    learn: 'Take 8 from both sides: $12 = 2\\,b$. Half of 12 is 6, so the base is $b = 6$.',
+    teach: 'Watch the equation give the base.',
+    ask: 'What is the base?',
+    answer: 'Subtracting 8 from both sides gives 12 = 2b; dividing by 2 gives b = 6.',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = S.eqs;
+    await ctx.play(eq.replace('p2', `12 = 2${B}`, { runTime: 1.3 }));
+    await ctx.play(eq.add(`${B} = ${gold('6')}`, { id: 'p3' }).anim);
+  });
+
+  beat('perim-area', {
+    learn: 'Now its area: $\\alpha = b\\,h = 6 \\cdot 4 = 24$ square units.',
+    teach: 'Watch 6 and 4 fly into the formula.',
+    ask: 'What is the area of the rectangle?',
+    answer: 'α = 6 · 4 = 24 square units.',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = S.eqs, p = S.p;
+    p.l6 = lab(ctx, '6', mid(P64[0], P64[1]), 'below', { color: K.gold });
+    await ctx.play(AnimGroup([eq.remove('p1'), eq.remove('p2'), FadeOut(p.lb, { runTime: 0.4 }), Write(p.l6, { runTime: 0.6 })]));
+    await ctx.play(eq.add(`${A} = ${B}\\,${H}`, { id: 'p4' }).anim);
+    await ctx.wait(0.3);
+    await ctx.play(eq.replace('p4', `${A} = ${gold('6')} \\cdot ${pink('4')}`, { extra: [eq.line('p3'), p.lh], key: [['b', null], ['h', null]], runTime: 1.4 }));
+    await ctx.play(AnimGroup([eq.add(`${A} = ${teal('24')}`, { id: 'p5' }).anim, p.reg.fill(null, { opacity: 0.35, runTime: 0.8 })]));
+  });
+
+  // ================================================================== keep ρ = 20, change the shape (live)
+  beat('perimeter-drag', {
+    learn: 'Keep the perimeter at 20: along the dashed line $b + h$ is always 10. Drag the white dot along it. Which shape gives the most area?',
+    teach: 'Drag the white dot along the dashed line.',
+    ask: 'With the perimeter fixed at 20, which rectangle has the most area?',
+    answer: 'The 5-by-5 square, with area 25. The ρ bar never moves while the α bar does.',
+  }, async (ctx) => {
+    ctx.say();
+    const p = S.p;
+    await ctx.play(AnimGroup([S.eqs.clear(), fadeOf([p.reg.mobs, p.alt, p.base, p.lh, p.l6, p.rho], 0.5)]));
+    const d = (S.pd = { P: PR.P0.slice() });
+    const O = PR.O, P = () => d.P, size = () => RX.perSize(d.P);
+    d.track = Line(RX.perCorner(PR.bMin), RX.perCorner(PR.bMax), { stroke: K.muted, width: 1.5, dash: '6 5', z: 8 });
+    d.rect = CH9.region(ctx.scene, () => [O, [P()[0], O[1]], P(), [O[0], P()[1]]], { color: K.text, width: 2.5, fill: K.teal, fillOpacity: 0.3, z: 10 });
+    d.base = Line(O, [P()[0], O[1]], { stroke: K.gold, width: 5, z: 14 });
+    d.alt = Line(O, [O[0], P()[1]], { stroke: K.pink, width: 5, z: 14 });
+    d.base.addUpdater(() => { d.base.pts = [O, [P()[0], O[1]]]; });
+    d.alt.addUpdater(() => { d.alt.pts = [O, [O[0], P()[1]]]; });
+    // live side lengths
+    d.lb = new Label(CH9.num(6), { at: () => [(O[0] + P()[0]) / 2, O[1]], valign: 'top', dy: 8 * ctx.uiScale, size: labSize(ctx), color: K.gold, z: 26 });
+    d.lh = new Label(CH9.num(4), { at: () => [O[0], (O[1] + P()[1]) / 2], align: 'right', dx: -10 * ctx.uiScale, size: labSize(ctx), color: K.pink, z: 26 });
+    d.lb.addUpdater(() => { const s = CH9.num(size().b); if (s !== d.lb.content) d.lb.setContent(s); });
+    d.lh.addUpdater(() => { const s = CH9.num(size().h); if (s !== d.lh.content) d.lh.setContent(s); });
+    const ro = (S.pro = CH9.readout(ctx.scene, [
+      { id: 'r', tex: '\\rho', color: K.violet, dp: 2, value: () => RX.perimeter(size().b, size().h), bar: { max: 20 }, max: 20 },
+      { id: 'a', tex: '\\alpha', color: K.teal, dp: 2, value: () => RX.area(size().b, size().h), bar: { max: 25 }, max: 25 },
+    ], ctx.narrow ? { place: 'top' } : { place: 'right' }));
+    let best = 24, rel = 0;
+    S.counter = T('largest so far: 24', counterAt(ctx), { size: ctx.narrow ? 15 : 17, color: K.muted });
+    await ctx.play(cam(ctx, PR.box, ins(ro.inset(), counterIns(ctx)), 0.8));
+    ctx.scene.add(d.rect.fillMob, d.rect.line, d.base, d.alt);
+    await ctx.play(AnimGroup([Create(d.track, { runTime: 0.8 }), FadeIn([d.lb, d.lh], { runTime: 0.5 }), ro.show(), FadeIn(S.counter, { runTime: 0.5 })]));
+    const h = (S.handle = CH9.handle(ctx.scene, PR.P0, {
+      id: 'corner', label: 'The white dot at the corner: drag it along the dashed line', bounds: [RX.perCorner(PR.bMin)[0], RX.perCorner(PR.bMax)[1], RX.perCorner(PR.bMax)[0], RX.perCorner(PR.bMin)[1]],
+      snap: RX.perSnap, keyStep: 0.5,
+      onRelease: (v) => {
+        const z = RX.perSize(v);
+        rel++; best = Math.max(best, z.b * z.h);
+        ctx.store.P = v.slice(); ctx.store.best = best; ctx.store.rel = rel;
+        S.counter.setContent(`largest so far: ${CH9.num(best, { dp: 2 })}`);
+        // the starting 6 by 4 (24) is already a comparison, so the first release on the 5-by-5 square opens Continue
+        if (z.b * z.h >= 25 - 1e-9) { try { tell(ctx, 'Found it: $b = h = 5$, a square, gives 25, the most. And all the while $\\rho$ stayed 20.', 'The most area: the 5‑by‑5 square.'); } catch (e) { /* the beat has moved on */ } }
+        ctx.poke();
+      },
+    }));
+    h.on((v) => { d.P = v.slice(); ctx.scene.requestRender(); ctx.poke(); });
+    if (ctx.rebuilding) {
+      if (ctx.store.P) h.setDraft(ctx.store.P);
+      S.counter.setContent(`largest so far: ${CH9.num(ctx.store.best || 24, { dp: 2 })}`);
+      h.lock();
+      return;
+    }
+    await ctx.explore({ done: () => best >= 25 - 1e-9, progress: () => rel });
+    h.lock();
+    await moveOn(ctx);
+  });
+
+  beat('perim-why', {
+    learn: 'All three have perimeter 20, yet 6 by 4 gives 24, 8 by 2 only 16, and the 5-by-5 square 25. Equal perimeters don\'t mean equal areas.',
+    teach: 'Compare the three rectangles on screen.',
+    ask: 'Do rectangles with equal perimeters have equal areas?',
+    answer: 'No. With perimeter 20, the 6-by-4 has area 24, the 8-by-2 has 16, and the 5-by-5 square has the most, 25.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const gs = RX.ghostLayout(ctx.narrow);
+    const box = RX.join(...gs.map((g) => padBox(g.pts, { l: 0.4, r: 0.4, t: 0.4, b: ctx.narrow ? 1.9 : 1.7 })));
+    camNow(ctx, box);
+    const sz = ctx.narrow ? 15 : 17;
+    S.ghosts = gs.map((g) => ({
+      reg: CH9.region(ctx.scene, g.pts, { color: K.text, width: 2, fill: K.teal, fillOpacity: 0.3, z: 10 }),
+      lab: lab(ctx, `${gold(CH9.num(g.b))} \\cdot ${pink(CH9.num(g.h))} = ${teal(CH9.num(g.b * g.h))}`, mid(g.pts[0], g.pts[1]), 'below', { size: sz }),
+      g,
+    }));
+    await ctx.play(LaggedStart(S.ghosts.map((x) => AnimGroup([x.reg.show({ runTime: 0.8 }), Write(x.lab, { runTime: 0.6 })])), { lagRatio: 0.5 }));
+    const top = gs[2].pts, k = 0.3, kb = ctx.narrow ? 1.45 : 1.3; // the frame takes in the 5 · 5 = 25 label below the square
+    S.best = Poly([[top[0][0] - k, top[0][1] - kb], [top[1][0] + k, top[1][1] - kb], [top[2][0] + k, top[2][1] + k], [top[3][0] - k, top[3][1] + k]], { closed: true, stroke: K.truth, width: 2.5, z: 13 });
+    await ctx.play(Create(S.best, { runTime: 0.8 }));
+    await ctx.play(S.ghosts[2].reg.flash());
+  });
+
+  // ================================================================== the court again (hook resolved)
+  beat('resolve', {
+    learn: 'Back to the court: $\\alpha = 28 \\cdot 15 = 420$ square yards. 86 is its perimeter, and 43 just adds two sides.',
+    teach: 'Watch 28 and 15 fly into α = b h.',
+    ask: 'How many square yards does the court cover?',
+    answer: '420: base 28 times altitude 15. 86 is the perimeter (28 + 15 + 28 + 15) and 43 adds just two sides.',
+  }, async (ctx) => {
+    ctx.tint([['28', K.gold, 'tex'], ['15', K.pink, 'tex']]);
+    await wipe(ctx);
+    ctx.say();
+    const c = buildCourt(ctx);
+    c.lab28.color = K.gold; c.lab15.color = K.pink;
+    const w = (S.opts = options(ctx, COURT_OPTS));
+    w.setDraft(S.courtGuess || 'n420');
+    w.lock();
+    const eq = (S.eqs = eqsOf(ctx));
+    camNow(ctx, courtBox(ctx), ins(eq.inset(), { bottom: w.inset().bottom }));
+    await ctx.play(AnimGroup([Create(c.outline, { runTime: 1 }), ...c.inner.map((m) => Create(m, { runTime: 1 }))]));
+    ctx.scene.add(...c.fill.mobs.filter((m) => m !== c.fill.label));
+    await ctx.play(AnimGroup([Write(c.lab28, { runTime: 0.6 }), Write(c.lab15, { runTime: 0.6 })]));
+    await ctx.play(w.show());
+    await ctx.play(eq.add(`${A} = ${B}\\,${H}`, { id: 'c1' }).anim);
+    await ctx.wait(0.3);
+    await ctx.play(eq.replace('c1', `${A} = ${gold('28')} \\cdot ${pink('15')}`, { extra: [c.lab28, c.lab15], runTime: 1.4 }));
+    await ctx.play(AnimGroup([eq.add(`${A} = ${teal('420')}\\,\\text{sq yd}`, { id: 'c2' }).anim, c.fill.fill(null, { opacity: 0.3, runTime: 1 })]));
+    await ctx.play(w.reveal('n420'));
+  });
+
+  // ================================================================== your turn: the court in square feet
+  const FT_OPTS = [{ id: 'n140', text: '140 sq ft' }, { id: 'n1260', text: '1,260 sq ft' }, { id: 'n3780', text: '3,780 sq ft' }];
+  const FT_SAY = {
+    n3780: '3,780 is right: in feet the court is 84 by 45, and 84 · 45 = 3,780. Each square yard holds 9 square feet.',
+    n1260: '1,260 = 420 · 3 multiplies by 3 only once. The next picture shows why a square yard holds 9 square feet, not 3.',
+    n140: 'Feet are shorter than yards, so it takes more square feet, not fewer: 420 · 9 = 3,780.',
+  };
+  beat('your-turn', {
+    learn: 'Your turn. A yard is 3 feet. How many square feet does the same court cover?',
+    teach: 'Tap 140, 1,260 or 3,780 below.',
+    ask: 'How many square feet does the court cover?',
+    answer: '3,780 square feet: each of the 420 square yards holds 9 square feet.',
+  }, async (ctx) => {
+    ctx.tint([['28', null], ['15', null]]);
+    ctx.say();
+    const c = S.court;
+    await ctx.play(AnimGroup([S.opts.hide(), S.eqs.clear(), c.fill.fill(null, { opacity: 0, runTime: 0.6 })]));
+    const eq = (S.eqs = eqsOf(ctx));
+    const w = (S.opts = options(ctx, FT_OPTS, { markWrong: true }));
+    await ctx.play(cam(ctx, courtBox(ctx), ins(eq.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(eq.add(`${A} = ${teal('420')}\\,\\text{sq yd}`, { id: 'y1' }).anim);
+    await ctx.play(eq.add(`${A} = \\,?\\,\\text{sq ft}`, { id: 'y2' }).anim);
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'n3780' });
+    tell(ctx, FT_SAY[g] || FT_SAY.n3780, 'The court: 3,780 square feet.');
+    await ctx.play(w.reveal('n3780'));
+    await ctx.wait(2);
+  });
+
+  beat('your-turn-why', {
+    learn: 'Multiplying by 3 is the tempting mistake. A square yard is 3 feet by 3 feet, so it holds ${3 \\cdot 3 = 9}$ square feet, not 3.',
+    teach: 'Watch one square yard split up.',
+    ask: 'How many square feet are in one square yard, and why?',
+    answer: '9: a square yard is 3 feet by 3 feet, and 3 · 3 = 9.',
+  }, async (ctx) => {
+    ctx.say();
+    const Y = RX.YARD;
+    // close in on the corner yard; the court's outline dims to gray and its inner lines fade, so only the yard stands out
+    await ctx.play(AnimGroup([S.opts.hide(), S.eqs.clear(), fadeOf([S.court.lab28, S.court.lab15, S.court.inner], 0.4),
+      E.Transform(S.court.outline, { stroke: K.muted }, { runTime: 0.8 }), cam(ctx, RX.YARD_BOX, null, 1.6)]));
+    const y = (S.ysplit = {});
+    y.cell = outline(Y, { width: 2.5, z: 16 });
+    y.grid = gridOf(ctx, Y[0], 1 / 3, 3, 3, { order: 'cell', z: 14, counter: worldCounter(ctx) });
+    const sz = ctx.narrow ? 15 : 17;
+    y.ft = [lab(ctx, '3\\,\\text{ft}', mid(Y[0], Y[1]), 'below', { size: sz }), lab(ctx, '3\\,\\text{ft}', mid(Y[0], Y[3]), 'left', { size: sz })];
+    await ctx.play(Create(y.cell, { runTime: 0.8 }));
+    await ctx.play(AnimGroup([y.grid.showLines({ runTime: 0.8 }), ...y.ft.map((l) => Write(l, { runTime: 0.5 }))]));
+    await ctx.play(y.grid.fill({ by: 'cell', lag: 0.25 }));
+  });
+
+  beat('feet-check', {
+    learn: 'So the court covers ${420 \\cdot 9 = 3{,}780}$ square feet. In feet it is $84$ by $45$ (28 · 3 by 15 · 3), and ${84 \\cdot 45 = 3{,}780}$ too.',
+    teach: 'Watch 84 and 45 fly into the formula.',
+    ask: 'How can we check 3,780 square feet a second way?',
+    answer: 'In feet the court is 84 by 45 (28 · 3 and 15 · 3), and 84 · 45 = 3,780.',
+  }, async (ctx) => {
+    ctx.tint([['84', K.gold, 'tex'], ['45', K.pink, 'tex']]);
+    ctx.say();
+    const c = S.court, C = RX.COURT;
+    const eq = (S.eqs = eqsOf(ctx, { reserve: ctx.narrow ? 3 : undefined }));
+    await ctx.play(AnimGroup([fadeOf([...S.ysplit.ft, S.ysplit.grid.counter].filter((m) => m && m.scene), 0.4), cam(ctx, courtBox(ctx), eq.inset(), 1.4),
+      E.Transform(c.outline, { stroke: K.text }, { runTime: 0.8 }), FadeIn(c.inner, { runTime: 0.8 })]));
+    await ctx.play(eq.add(`420 \\cdot 9 = ${teal('3{,}780')}`, { id: 'k1' }).anim);
+    await ctx.play(eq.add(`${A} = ${gold('28')} \\cdot ${pink('15')}`, { id: 'k2' }).anim);
+    c.lab84 = lab(ctx, '84\\,\\text{ft}', [0, C.y0], 'below', { color: K.gold });
+    c.lab45 = lab(ctx, '45\\,\\text{ft}', [C.x0, 0], 'left', { color: K.pink });
+    await ctx.play(AnimGroup([Write(c.lab84, { runTime: 0.6 }), Write(c.lab45, { runTime: 0.6 })]));
+    await ctx.play(eq.replace('k2', `${A} = ${gold('84')} \\cdot ${pink('45')}`, { extra: [c.lab84, c.lab45], runTime: 1.4 }));
+    await ctx.play(AnimGroup([eq.add(`${A} = ${teal('3{,}780')}\\,\\text{sq ft}`, { id: 'k3' }).anim, c.fill.fill(null, { opacity: 0.3, runTime: 1 })]));
+  });
+
+  // ================================================================== takeaway and teaser
+  const KEEP = [
+    'Rectangle Area Postulate: a rectangle\'s area is its base times its altitude, α = b h.',
+    'Square Corollary: a square\'s area is the square of its side, α = s².',
+    'Area multiplies lengths, so its units are squared too: 1 square yard = 3 · 3 = 9 square feet.',
+  ];
+  beat('takeaway', {
+    learn: 'Keep these: a rectangle\'s area is $b\\,h$ and a square\'s is $s^2$. Area multiplies lengths, so its units are squared too.',
+    teach: 'Read the three lines on screen.',
+    ask: 'What are the three things to keep from this lesson?',
+    answer: 'The Rectangle Area Postulate (α = b h), the Square Corollary (α = s²), and that area units are squared: 1 square yard is 9 square feet.',
+  }, async (ctx) => {
+    ctx.tint([['84', null], ['45', null]]);
+    await wipe(ctx, 0.8);
+    ctx.say();
+    const i = ctx.insets, n = ctx.narrow, ui = ctx.uiScale;
+    const avail = ctx.size.w - i.left - i.right, width = n ? avail - 16 * ui : Math.min(avail - 80 * ui, 700 * ui);
+    const left = n ? i.left + 8 * ui : i.left + (avail - width) / 2;
+    const numW = (n ? 26 : 36) * ui, size = n ? 15 : 18, lh = size * ui * 1.25;
+    const textW = width - numW;
+    const hs = KEEP.map((s) => W.measure(s, { size: size * ui, width: textW }).h || lh);
+    const gap = 14 * ui;
+    const total = hs.reduce((a, b) => a + b, 0) + gap * (KEEP.length - 1);
+    let y = Math.max(i.top + 10 * ui, (i.top + ctx.size.h - i.bottom) / 2 - total / 2);
+    const rows = KEEP.map((s, k) => {
+      const r = [
+        T(`${k + 1}`, [left, y], { align: 'left', valign: 'top', size: size + 2, color: K.muted }),
+        Text(s, { space: 'hud', at: [left + numW, y], align: 'left', valign: 'top', width: textW, size, color: K.text, z: 30 }),
+      ];
+      y += hs[k] + gap;
+      return r;
+    });
+    S.keep = rows.flat();
+    await ctx.play(LaggedStart(rows.map((r) => AnimGroup([FadeIn(r[0], { runTime: 0.5 }), Write(r[1], { runTime: 1.0 })])), { lagRatio: 0.6 }));
+  });
+
+  const SL = RX.SAIL;
+  beat('teaser', {
+    learn: 'Next: cut a rectangle along its diagonal. A racing yacht\'s mainsail is shaped like one of the two halves.',
+    teach: 'Next: Triangles',
+    ask: 'How might the area of half a rectangle be found?',
+    answer: 'The next lesson shows a right triangle is half a rectangle, so its area is half of base times altitude.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    camNow(ctx, [-5, -5.4, 5.4, 4.4]);
+    const t = (S.sail = {});
+    t.rect = outline(SL.rect, { width: 2.5 });
+    t.diag = Line(SL.rect[1], SL.rect[3], { stroke: K.muted, width: 2, dash: '6 5', z: 13 });
+    t.low = CH9.region(ctx.scene, SL.low, { color: K.text, width: 2.5, fill: K.teal, fillOpacity: 0.3, z: 10 });
+    t.high = CH9.region(ctx.scene, SL.high, { color: K.text, width: 2.5, fill: K.teal, fillOpacity: 0.15, z: 10 });
+    t.mast = Line(SL.mast[0], SL.mast[1], { stroke: K.text, width: 3, z: 14 });
+    t.hull = outline(SL.hull, { width: 2.5 });
+    await ctx.play(Create(t.rect, { runTime: 1 }));
+    await ctx.play(Create(t.diag, { runTime: 0.8 }));
+    ctx.scene.add(...t.low.mobs.filter((m) => m !== t.low.label), ...t.high.mobs.filter((m) => m !== t.high.label));
+    ctx.scene.remove(t.rect);
+    await ctx.play(AnimGroup([t.high.isometry({ shift: [3, 0.6] }, { runTime: 1.2 }), FadeOut(t.diag, { runTime: 0.6 })]));
+    await ctx.play(t.high.hide());
+    await ctx.play(LaggedStart([Create(t.mast, { runTime: 0.8 }), Create(t.hull, { runTime: 0.8 })], { lagRatio: 0.5 }));
+    await ctx.play(t.low.flash());
+  });
+
+  root.LESSON = { title: 'Squares and Rectangles', beats, tint: TINT };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the 8-by-5 rectangle from the middle
+// of the lesson: its outline and unit grid, the base b = 8 (gold) and the altitude h = 5 (pink), then its 5 rows of 8 unit
+// squares filling teal with the running count 8, 16, 24, 32, 40, and α = 8 · 5 = 40. "α", "b" and "h" fly into the formula.
+(function () {
+  const u = 40, x0 = 80, x1 = x0 + 8 * u, yT = 50, yB = yT + 5 * u, cells = [], rows = [], sums = [];
+  for (let k = 1; k < 8; k++) cells.push(`M${x0 + k * u} ${yT} V${yB}`);
+  for (let k = 1; k < 5; k++) cells.push(`M${x0} ${yT + k * u} H${x1}`);
+  for (let k = 0; k < 5; k++) {
+    const y = yB - (k + 1) * u;
+    rows.push(`<rect data-a="r${k + 1}" x="${x0}" y="${y}" width="${8 * u}" height="${u}" fill="#5CD0B3" fill-opacity="0.35"/>`);
+    sums.push(`<text data-a="r${k + 1}" x="${x1 + 10}" y="${y + u / 2 + 6}" fill="#5CD0B3" font-size="16">${8 * (k + 1)}</text>`);
+  }
+  const ab = '<span data-fly="a"><span class="c-teal"><i>α</i></span></span>';
+  window.LESSON_SUMMARY = {
+    key: `${ab} = <span data-fly="b"><span class="c-gold"><i>b</i></span></span> <span data-fly="h"><span class="c-pink"><i>h</i></span></span><span class="c-gray" style="margin:0 .6em">and</span><span class="c-teal"><i>α</i></span> = <span class="c-gold"><i>s</i></span><sup>2</sup>`,
+    keep: [
+      'A rectangle’s area is its <span class="c-gold">base</span> times its <span class="c-pink">altitude</span>. The 8-by-5 rectangle holds <span class="c-pink">5</span> rows of <span class="c-gold">8</span> unit squares, so its area is <span class="c-teal">40</span> square units.',
+      'Counting can’t handle a side like √6, so <span class="c-teal">α</span> = <span class="c-gold">b</span> <span class="c-pink">h</span> is taken as the Rectangle Area Postulate. A square’s base and altitude are both its side <span class="c-gold">s</span>, so its area is <span class="c-teal">α</span> = <span class="c-gold">s</span>².',
+      '<span class="c-peri">Perimeter</span> adds the sides, <span class="c-peri">ρ</span> = 2<span class="c-gold">b</span> + 2<span class="c-pink">h</span>; area multiplies them. With perimeter 20, a 6-by-4 rectangle has area 24, but the 5-by-5 square has 25.',
+      'Area units are squared: a square yard is 3 feet by 3 feet, so it holds 9 square feet. The 28-by-15-yard court covers <span class="c-teal">420</span> square yards, or <span class="c-teal">3,780</span> square feet.',
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `${rows.join('')}
+        <path data-a="cells" d="${cells.join('')}" stroke="#888888" stroke-width="1" fill="none"/>
+        <path data-a="outline" pathLength="1" d="M${x0} ${yB} H${x1} V${yT} H${x0} Z" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+        <path data-a="base" pathLength="1" d="M${x0} ${yB} H${x1}" stroke="#F0AC5F" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <path data-a="alt" pathLength="1" d="M${x0} ${yB} V${yT}" stroke="#EE8FC6" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <path data-a="sq" d="M${x0} ${yB - 16} H${x0 + 16} V${yB}" stroke="#FFFFFF" stroke-width="1.5" fill="none"/>
+        <text data-a="bL" x="${(x0 + x1) / 2}" y="${yB + 28}" text-anchor="middle" fill="#F0AC5F"><tspan data-fly-src="b" font-style="italic">b</tspan> = 8</text>
+        <text data-a="hL" x="${x0 - 10}" y="${(yT + yB) / 2 + 6}" text-anchor="end" fill="#EE8FC6"><tspan data-fly-src="h" font-style="italic">h</tspan> = 5</text>
+        ${sums.join('')}
+        <text data-a="aL" x="${(x0 + x1) / 2}" y="${yT - 16}" text-anchor="middle" fill="#5CD0B3"><tspan data-fly-src="a" font-style="italic">α</tspan> = <tspan fill="#F0AC5F">8</tspan> · <tspan fill="#EE8FC6">5</tspan> = 40</text>`,
+      steps: [['outline', 'draw', 0, 650], ['cells', 'fade', 450, 450], ['base', 'draw', 850, 450], ['bL', 'fade', 1050, 300], ['alt', 'draw', 1150, 400],
+        ['sq', 'fade', 1150, 250], ['hL', 'fade', 1350, 300], ['r1', 'fade', 1550, 250], ['r2', 'fade', 1750, 250], ['r3', 'fade', 1950, 250],
+        ['r4', 'fade', 2150, 250], ['r5', 'fade', 2350, 250], ['aL', 'fade', 2500, 400]],
+      end: 2950,
+    },
+    parts: [
+      { title: 'How big is the court?', beat: 'court' },
+      { title: 'Counting unit squares', beat: 'three-squared', still: 'rows' },
+      { title: 'Base times altitude', beat: 'base-altitude', still: 'formula' },
+      { title: 'Halves, then a side of √6', beat: 'half', still: 'strips' },
+      { title: 'A square’s area is s²', beat: 'square-guess', still: 'corollary' },
+      { title: 'Same perimeter, different areas', beat: 'perim-20', still: 'perim-why' },
+      { title: 'Back to the court', beat: 'resolve' },
+      { title: 'Your turn: square feet', beat: 'your-turn', still: 'your-turn-why' },
+    ],
+    guesses: [
+      { beat: 'court-guess', q: 'Square yards that cover the court', opts: { n43: '43 sq yd', n86: '86 sq yd', n420: '420 sq yd' }, right: 'n420', see: 'resolve' },
+      { beat: 'small-guess', q: 'Unit squares in the 8-by-5 rectangle', opts: { n13: '13', n26: '26', n40: '40' }, right: 'n40', see: 'rows' },
+      { beat: 'square-guess', q: 'Area of a square with side s', opts: { 'four-s': '4s', 's-sq': 's²', 'two-s': '2s' }, right: 's-sq', see: 'corollary' },
+      { beat: 'your-turn', q: 'Your turn: the court in square feet', opts: { n140: '140 sq ft', n1260: '1,260 sq ft', n3780: '3,780 sq ft' }, right: 'n3780', see: 'your-turn-why' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"court":"data:image/jpeg;base64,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",
+"three-squared":"data:image/jpeg;base64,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",
+"base-altitude":"data:image/jpeg;base64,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",
+"half":"data:image/jpeg;base64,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",
+"square-guess":"data:image/jpeg;base64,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",
+"perim-20":"data:image/jpeg;base64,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",
+"resolve":"data:image/jpeg;base64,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",
+"your-turn":"data:image/jpeg;base64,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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "Squares and Rectangles": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'A rectangle\'s area is its base times its altitude, α = b h, and a square\'s is the square of its side, α = s². Counting unit squares shows why for whole and half sides, but counting cannot reach a side like √6, so the rectangle\'s rule is taken as a postulate (the Rectangle Area Postulate) and the square\'s follows from it (the Square Corollary). Perimeter adds lengths while area multiplies them, so the two are easy to mix up, equal perimeters do not give equal areas, and area units are squared: a square yard is 9 square feet, not 3.',
+      time: 'About 12–15 minutes in teaching mode, with a minute for each prediction and two for each of the two drags and the "your turn". Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'Square units and counting', beats: ['square-yard', 'three-squared', 'squared', 'small', 'small-guess', 'rows'],
+        how: 'A square yard fills the corner of the court. A unit square is 1 unit on each side; a 3-by-3 square fills one cell at a time to 9, and 3 · 3 becomes 3² ("3 squared", as in the lesson on equality) on screen. The class predicts the count for an 8-by-5 rectangle; the grid then fills row by row, 8, 16, 24, 32, 40. The squares don\'t overlap, so part (b) of the Area Postulate (from the previous lesson) adds them: an area of 40 square units.' },
+      { name: 'Base, altitude and α = b h', beats: ['base-altitude', 'formula', 'drag-rect'],
+        how: 'Two sides that meet at a corner can serve as the base and the altitude: here the bottom turns gold (the base b) and the left side pink (the altitude h, h for height). The formula α = b h writes on, and 8 and 5 fly in from the side labels. Then the class drags the corner to three other sizes, snapped to whole units, and reads b, h and the count α beside the figure.' },
+      { name: 'Sides that aren\'t whole numbers', beats: ['half', 'half-sum', 'confess', 'strips'],
+        how: 'A 7.5-by-7.5 square fills with 49 whole squares, 14 half squares and one quarter square: 49 + 7 + 0.25 = 56.25 = 7.5 · 7.5. Then the confession: counting doesn\'t prove the rule. A square of side √6 (about 2.45) holds 4 whole squares, and the strips left over are about 0.45 wide; no size of small square fits √6 exactly, so no count gives the exact area.' },
+      { name: 'The Rectangle Area Postulate and the Square Corollary', beats: ['postulate', 'root6', 'square-guess', 'corollary', 'five-squared'],
+        how: 'The rule is accepted without proof as the Rectangle Area Postulate, a second postulate beside the Area Postulate, so the √6 square has area √6 · √6 = 6 exactly. A square is a rectangle with base and altitude both s; the class predicts its area, α = b h morphs into α = s · s and then α = s², and the Square Corollary appears on a card. A 5-by-5 square fills to 25.' },
+      { name: 'Perimeter against area', beats: ['table', 'perim-20', 'perim-sub', 'perim-solve', 'perim-area', 'perimeter-drag', 'perim-why'],
+        how: 'A table sets ρ = 4s and α = s² beside ρ = 2b + 2h and α = b h: perimeter adds the sides (s four times, or b twice and h twice), area multiplies base by altitude. A rectangle with perimeter 20 and altitude 4 needs its base: 20 and 4 fly into ρ = 2b + 2h, 20 = 2b + 8 becomes 12 = 2b, so b = 6 and α = 6 · 4 = 24. The class then slides the corner along a dashed line where b + h is always 10, so the perimeter stays 20: the ρ bar stays put while the α bar changes, and the 5-by-5 square gives the most, 25.' },
+      { name: 'Converting square units', beats: ['your-turn', 'your-turn-why', 'feet-check'],
+        how: 'The court covers 420 square yards; how many square feet? One square yard splits into a 3-by-3 grid of square feet that counts to 9, so 420 · 9 = 3,780. Measured in feet the court is 84 by 45, and α = 28 · 15 morphs into α = 84 · 45 = 3,780.' },
+    ],
+    examples: [
+      { name: 'The basketball court (hook and resolve)', beats: ['court', 'square-yard', 'court-guess', 'resolve'],
+        onScreen: 'A basketball court 28 yards by 15 yards with its center line, center circle and lanes in gray; one square yard fills teal in its corner.',
+        predict: 'How many square yards cover the court: 43, 86 or 420 (held until the end).',
+        reveal: '420 square yards: α = 28 · 15. 86 is the perimeter and 43 adds two sides.' },
+      { name: 'The 8-by-5 rectangle', beats: ['small', 'small-guess', 'rows', 'base-altitude', 'formula'],
+        onScreen: 'A rectangle 8 units by 5, with its unit squares marked by gray lines.',
+        predict: 'How many unit squares cover it: 13, 26 or 40.',
+        reveal: '40: five rows of 8. 26 is the perimeter and 13 adds two sides. Then α = b h = 8 · 5.' },
+      { name: 'The 7.5-by-7.5 and √6-by-√6 squares', beats: ['half', 'half-sum', 'confess', 'strips', 'root6'],
+        onScreen: 'A 7.5 square filled with whole, half and quarter squares; a √6 square over a unit grid whose lines miss its sides.',
+        predict: 'No prediction; the class watches the pieces add up.',
+        reveal: '7.5 · 7.5 = 56.25 = 49 + 7 + 0.25. The √6 square can\'t be counted; by the postulate its area is √6 · √6 = 6.' },
+      { name: 'The square with side s', beats: ['square-guess', 'corollary', 'five-squared'],
+        onScreen: 'A square with both labeled sides s in gold, and α = b h beside it.',
+        predict: 'Its area: 4s, s² or 2s.',
+        reveal: 's² (s · s). 4s is the perimeter; 2s adds two sides. A 5-by-5 square has area 5² = 25.' },
+      { name: 'Perimeter 20, altitude 4', beats: ['perim-20', 'perim-sub', 'perim-solve', 'perim-area', 'perimeter-drag', 'perim-why'],
+        onScreen: 'A rectangle with ρ = 20, its altitude 4 in pink and its base "?" in gold; later a corner that slides along a dashed line.',
+        predict: 'Which rectangle with perimeter 20 has the most area.',
+        reveal: 'The base is 6 and the area 24; along b + h = 10 the 5-by-5 square gives 25 and the 8-by-2 only 16.' },
+      { name: 'The court in square feet (your turn)', beats: ['your-turn', 'your-turn-why', 'feet-check'],
+        onScreen: 'The court with α = 420 sq yd; then one square yard split into 9 square feet; then the court relabeled 84 ft by 45 ft.',
+        predict: 'How many square feet: 140, 1,260 or 3,780.',
+        reveal: '3,780 = 420 · 9 = 84 · 45. 1,260 = 420 · 3 is the tempting wrong answer.' },
+    ],
+    mistakes: [
+      { wrong: 'Giving the perimeter as the area (26 for the 8-by-5, 4s for a square, 86 for the court).',
+        say: 'Perimeter adds the sides; area counts the unit squares inside, rows times squares per row: base times altitude.' },
+      { wrong: 'Converting square yards to square feet by multiplying by 3.',
+        say: 'A square yard is 3 feet by 3 feet, so it holds 3 · 3 = 9 square feet. Square units are squared too.' },
+      { wrong: 'Thinking the counting pictures prove α = b h.',
+        say: 'They show it for whole and half sides. A side like √6 can\'t be counted, which is why the rule is a postulate.' },
+      { wrong: 'Believing equal perimeters mean equal areas.',
+        say: 'With perimeter 20, a 6-by-4 rectangle has area 24, an 8-by-2 has 16, and a 5-by-5 square has 25.' },
+    ],
+    screens: {
+      'court': 'The words volleyball, tennis and basketball appear at the top; a basketball court draws on in white with its center line, center circle and lanes in gray; volleyball and tennis fade; "28 yd" writes under the court and "15 yd" beside it.',
+      'square-yard': 'The camera closes in on the court\'s bottom-left corner; one square fills teal, with "1 yd" on two sides and "1 sq yd" beside it; the camera pulls back out.',
+      'court-guess': '"α = ?" writes above the court. Three boxes: 43 sq yd, 86 sq yd, 420 sq yd. After the tap the pick stays yellow; nothing is revealed.',
+      'three-squared': 'A white 3-by-3 square with gray grid lines and sides labeled 3; its nine cells fill teal one at a time as a teal count above it goes 1 to 9; "3 · 3 = 9" writes beside it (above it on a phone).',
+      'squared': '"3 · 3 = 9" morphs into "3² = 9": the dot and one 3 fade and a small 2 appears. The square\'s outline flashes.',
+      'small': 'A white 8-by-5 rectangle with gray grid lines; "8" under it and "5" beside it.',
+      'small-guess': 'Three boxes: 13, 26, 40. After the tap 40 is framed blue.',
+      'rows': 'The grid fills row by row as the teal count above it reads 8, 16, 24, 32, 40; "5 · 8 = 40" writes beside it.',
+      'base-altitude': 'A right-angle mark at the bottom-left corner; the bottom side turns gold with "b = 8", the left side pink with "h = 5".',
+      'formula': '"α = b h" writes in teal, gold and pink; it morphs into "α = 8 · 5" as the 8 and the 5 fly in from the side labels; "α = 40" writes below.',
+      'drag-rect': 'The rectangle\'s top-right corner becomes a white dot that can be dragged in whole units; the grid fills to match; a readout shows b, h and α; "sizes tried: 0 of 3" above the caption.',
+      'half': 'A 7.5-by-7.5 square with gray grid lines and sides 7.5 (gold below, pink beside); 49 whole squares fill row by row, then 14 half squares along the top and right, then the quarter square in the corner; a teal count above reads 49, then 56, then 56.25.',
+      'half-sum': '"α = 49 + 14 · ½ + ¼" writes and morphs into "α = 49 + 7 + 0.25"; then "α = 56.25" and "7.5 · 7.5 = 56.25" write below.',
+      'confess': 'A unit grid (gray) and a square with sides √6 (gold below, pink beside) drawn over it; the square\'s sides fall between the grid lines.',
+      'strips': 'Four whole squares fill teal; the strips left over along the top and right fill gray and flash; "≈ 0.45" marks the strip\'s width.',
+      'postulate': 'A card at the top: "Rectangle Area Postulate": every rectangle\'s area is its base\'s length times its altitude\'s length, α = b h (α teal, b gold, h pink).',
+      'root6': 'The card, the grid and the strips fade; the √6 square fills teal; "α = √6 · √6" morphs into "α = 6".',
+      'square-guess': 'A white square with both sides labeled s in gold, and "α = b h" beside it. Three boxes: 4s, s², 2s. After the tap s² is framed blue and the line morphs into "α = s · s".',
+      'corollary': '"α = s · s" morphs into "α = s²"; a card at the bottom: "Square Corollary": every square\'s area is its side times itself, α = s² (α teal, s gold).',
+      'five-squared': 'A 5-by-5 square (sides 5 in gold) fills row by row as the teal count reaches 25; "5² = 25" writes beside it, 5 gold and 25 teal.',
+      'table': 'A table with gray lines: columns ρ perimeter (violet) and α area (teal); rows "square, side s" (4s, s²) and "rectangle" (2b + 2h, b h).',
+      'perim-20': 'A white rectangle; a violet flash runs around it and "ρ = 20" writes above; its left side turns pink with "4", its bottom gold with "b = ?".',
+      'perim-sub': '"ρ = 2b + 2h" writes; it morphs into "20 = 2b + 2 · 4" as 20 flies from "ρ = 20" and 4 from the altitude\'s label; "20 = 2b + 8" writes below.',
+      'perim-solve': '"20 = 2b + 8" morphs into "12 = 2b"; "b = 6" writes below.',
+      'perim-area': 'The base label becomes 6; the first two lines leave; "α = b h" writes and morphs into "α = 6 · 4" (6 from "b = 6", 4 from the altitude); "α = 24" writes and the rectangle fills teal.',
+      'perimeter-drag': 'A gray dashed line where b + h = 10; the corner becomes a white dot that slides along it in half units; the base (gold) and altitude (pink) relabel live; bars for ρ (violet, always full at 20) and α (teal) beside the figure (above it on a phone); "largest so far: 24" above the caption. Continue opens once the dot reaches the 5-by-5 square.',
+      'perim-why': 'Three rectangles side by side (stacked on a phone): 6 · 4 = 24, 8 · 2 = 16, 5 · 5 = 25; the square is framed blue and flashes.',
+      'resolve': 'The court returns with 28 yd in gold and 15 yd in pink; the held boxes return with the learner\'s pick; "α = b h" morphs into "α = 28 · 15" as the numbers fly in from the sides; "α = 420 sq yd" writes, the court fills teal, and 420 sq yd is framed blue.',
+      'your-turn': 'The court empties; "α = 420 sq yd" and "α = ? sq ft" write beside it. Three boxes: 140 sq ft, 1,260 sq ft, 3,780 sq ft. After the tap 3,780 is framed blue; a wrong pick gets a red cross.',
+      'your-turn-why': 'The court\'s outline dims to gray and its inner lines fade as the camera closes in on the corner square yard; it splits into a 3-by-3 grid with "3 ft" on two sides, and its nine small squares fill teal as a count goes 1 to 9.',
+      'feet-check': 'The camera pulls back and the court\'s lines return; "420 · 9 = 3,780" and "α = 28 · 15" write; the sides relabel "84 ft" (gold) and "45 ft" (pink); the second line morphs into "α = 84 · 45"; "α = 3,780 sq ft" writes and the court fills teal.',
+      'takeaway': 'Three numbered lines: the Rectangle Area Postulate (α = b h), the Square Corollary (α = s²), and that area units are squared (1 square yard = 9 square feet).',
+      'teaser': 'A tall rectangle draws on and a dashed diagonal cuts it; the upper half slides away and fades; a mast and a hull draw on, and the remaining half stands as a sail.',
+    },
+    background: [
+      'Why a postulate: for rectangles whose sides are whole numbers or simple fractions, counting small squares proves α = b h. For a side like √6 no finite count of squares fits exactly; proving the rule there needs a limit argument. Taking the rule as a postulate avoids that, and every other area formula in the chapter follows from it and the Area Postulate.',
+      'With the perimeter fixed, b + h is fixed, and b h is largest when b = h: the square. With b + h = 10, b h = 25 − (b − 5)², which is 25 at b = 5 and drops on either side. This is the idea of the opening quote.',
+      'Problem to try: which square has a perimeter equal to its area? 4s = s² gives s = 4: perimeter 16 and area 16 (though the two are measured in different units, so the match depends on the unit).',
+      'Problem to try: a room is 288 square feet and carpet costs 20 dollars a square yard. Dividing by 3 (96 square yards, 1,920 dollars) is the slip from the lesson; 288 ÷ 9 = 32 square yards, and 32 · 20 = 640 dollars.',
+      'Problem to try: a rectangle has perimeter 48 and its base is twice its altitude. Then 2(2h) + 2h = 48, so h = 8, b = 16 and α = 128.',
+      'The courts for volleyball and tennis are also rectangles; only the basketball court\'s size (28 by 15 yards, which is 84 by 45 feet) is used in the lesson.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

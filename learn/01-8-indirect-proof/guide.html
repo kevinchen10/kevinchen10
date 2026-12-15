@@ -1,0 +1,1713 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-E8BbZ0EE6fcv2mxEJT0b1rtKu3MPbjtkw06b8c67ibY=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-fsp83DYJv5e9Q9qFkj6CNCEm2Cv8WX4ru3FMFH9ISMo=' 'sha256-NIZCp6FTA9BgjjhpVW01slefJFrphaSQSrS4i1iAdMc=' 'sha256-KgId7N7bGgXgWn46MYSbNeR6b3gG3g2Dpcyx/ZTGIrU=' 'sha256-To938tBSoQcgsfub/hwrJdjtFDPRvh23ubr9U7my1iI=' 'sha256-NsGFyND3Iq5zR3gg701aUL+/2C7lUfKTZ9xttny0DOU=' 'sha256-sh3Bk1QdubJk9ivmWoDdOQ2DMZbOuFJQ8NfGXjWhSgY='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: Indirect Proof</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"Reductio ad absurdum, which Euclid loved so much, is one of a mathematician's finest weapons. … A chess player may offer the sacrifice of a pawn or even a piece, but a mathematician offers the game.","who":"G. H. Hardy (1877–1947)","source":"A Mathematician's Apology, 1940","attributed":false,"ask":"In the lady-or-the-tiger puzzle, what did we “offer” at the start, the way Hardy's mathematician offers the whole game?","answer":"The very thing we wanted: we assumed the lady is not in room B. That led to a contradiction (both signs true), so the assumption was false and she is in room B."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script>/* src/puzzles.js */
+// The math behind the lesson's two puzzles, kept apart from the drawing so tests can pin the numbers.
+//   doors:    the lady-or-tiger signs and the king's rule (exactly one sign is true)
+//   football: half-time 7 to 6 (Bears ahead), then points come 6 or 7 at a time, final 18 to 13
+(function (root) {
+  // ---------------------------------------------------------------- the two doors
+  // Sign A: "A lady is in this room, and a tiger is in the other room."  True exactly when the lady is in room A.
+  // Sign B: "One of these rooms holds a lady, and one holds a tiger."     True whichever room holds the lady.
+  const signs = (lady) => ({ A: lady === 'A', B: true });
+  const trueCount = (lady) => Object.values(signs(lady)).filter(Boolean).length;
+  const fitsRule = (lady) => trueCount(lady) === 1; // the king: one sign is true and one is false
+  const DOORS = ['A', 'B'];
+  const ladyRooms = () => DOORS.filter(fitsRule);
+
+  // ---------------------------------------------------------------- the football game
+  const GAME = { half: { bears: 7, packers: 6 }, final: [18, 13], steps: [6, 7] };
+  // can n points be made from touchdowns (6) and touchdowns with a conversion (7)?
+  function makeable(n, steps = GAME.steps) {
+    if (n < 0) return false;
+    for (let a = 0; a * steps[0] <= n; a++) if ((n - a * steps[0]) % steps[1] === 0) return true;
+    return false;
+  }
+  // the whole numbers from 0 to hi that can be made, in order
+  const makeableUpTo = (hi) => { const out = []; for (let n = 0; n <= hi; n++) if (makeable(n)) out.push(n); return out; };
+  // if a team scored `total` in the game, how many second-half points did it need, and can that be made?
+  const secondHalfNeeded = (team, total) => total - GAME.half[team];
+  const canScore = (team, total) => makeable(secondHalfNeeded(team, total));
+  // which team can have scored 18 (the larger final number)? exactly one answer
+  function winner() {
+    const big = Math.max(...GAME.final), small = Math.min(...GAME.final);
+    const teams = Object.keys(GAME.half);
+    return teams.filter((t) => canScore(t, big) && teams.filter((u) => u !== t).every((u) => canScore(u, small)));
+  }
+
+  const PUZ = { signs, trueCount, fitsRule, ladyRooms, GAME, makeable, makeableUpTo, secondHalfNeeded, canScore, winner };
+  if (typeof module !== 'undefined' && module.exports) module.exports = PUZ;
+  else root.PUZ = PUZ;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* src/figures.js */
+// Line art for "Indirect Proof": a stone wall with two arched doors, a young man, a lady and a tiger, a tailor with a
+// coat and a pair of pants, and a few small helpers for zigzags and boxes.
+// All drawings are new and stroke-only. Pictures are drawn into boxes of 100 x 100 "art units" (y down) and placed
+// with art(d, { at, h, w }); the doors are built from points so that a door leaf can swing open.
+(function (root) {
+  const { PathMob } = E;
+  const K = { text: '#ffffff', muted: '#888888', faint: '#444444', guess: '#ffff00', truth: '#58c4dd', right: '#83c167', wrong: '#fc6255',
+    a: '#5cd0b3', b: '#f0ac5f', suppose: '#8c93f5' };
+
+  // ---------------------------------------------------------------- the path language
+  // M x y | L x y | C x1 y1 x2 y2 x y | Q x1 y1 x y | Z | O cx cy r (circle) | R x y w h (rectangle) | E cx cy rx ry (ellipse)
+  function parse(d) {
+    const tok = d.match(/[A-Za-z]|-?\d*\.?\d+/g) || [];
+    const out = [];
+    let cur = null, i = 0, last = [0, 0];
+    const num = () => parseFloat(tok[i++]);
+    const start = (p) => { cur = { pts: [p], closed: false }; out.push(cur); last = p; };
+    const poly = (n, f) => { const pts = []; for (let k = 0; k < n; k++) pts.push(f(2 * Math.PI * k / n)); out.push({ pts, closed: true }); cur = null; };
+    while (i < tok.length) {
+      const c = tok[i++];
+      if (c === 'M') start([num(), num()]);
+      else if (c === 'L') { const p = [num(), num()]; if (!cur) start(last); cur.pts.push(p); last = p; }
+      else if (c === 'C') {
+        const a = [num(), num()], b = [num(), num()], e = [num(), num()], s = last;
+        for (let k = 1; k <= 14; k++) { const t = k / 14, u = 1 - t; cur.pts.push([u * u * u * s[0] + 3 * u * u * t * a[0] + 3 * u * t * t * b[0] + t * t * t * e[0], u * u * u * s[1] + 3 * u * u * t * a[1] + 3 * u * t * t * b[1] + t * t * t * e[1]]); }
+        last = e;
+      } else if (c === 'Q') {
+        const a = [num(), num()], e = [num(), num()], s = last;
+        for (let k = 1; k <= 10; k++) { const t = k / 10, u = 1 - t; cur.pts.push([u * u * s[0] + 2 * u * t * a[0] + t * t * e[0], u * u * s[1] + 2 * u * t * a[1] + t * t * e[1]]); }
+        last = e;
+      } else if (c === 'Z') { if (cur) cur.closed = true; }
+      else if (c === 'O') { const x = num(), y = num(), r = num(); poly(32, (a) => [x + r * Math.cos(a), y + r * Math.sin(a)]); }
+      else if (c === 'E') { const x = num(), y = num(), rx = num(), ry = num(); poly(40, (a) => [x + rx * Math.cos(a), y + ry * Math.sin(a)]); }
+      else if (c === 'R') { const x = num(), y = num(), w = num(), h = num(); out.push({ pts: [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], closed: true }); cur = null; }
+      else throw new Error('art: unknown command ' + c);
+    }
+    return out;
+  }
+  const cache = new Map();
+  // Place a drawing: its 100 x 100 box is centered at `at`, `h` world units tall (and `w` wide, default h). One mob per stroke.
+  function art(d, o) {
+    if (!cache.has(d)) cache.set(d, parse(d));
+    const sy = o.h / 100, sx = (o.w ?? o.h) / 100, fx = o.flip ? -1 : 1;
+    return cache.get(d).map((sp) => new PathMob(sp.pts.map(([x, y]) => [o.at[0] + (x - 50) * sx * fx, o.at[1] - (y - 50) * sy]),
+      { closed: sp.closed, stroke: o.stroke || K.text, width: o.width || 2, z: o.z ?? 5, dash: o.dash || null, opacity: o.opacity ?? 1 }));
+  }
+
+  // ---------------------------------------------------------------- the pictures (100 x 100 boxes, y down)
+  const ART = {
+    // a young man standing, hands a little out from his sides, a cap on his head
+    man: 'O 50 15 8 M43 11 C46 4 56 4 58 11 L63 11 M50 23 L50 62 M50 31 L30 50 M50 31 L70 50 M50 62 L36 98 M50 62 L64 98 O 47 14 1 O 53 14 1 M47 19 C49 21 52 21 54 19',
+    // a lady in a long dress, hair in a loop at the neck
+    lady: 'O 50 17 9 M42 13 C44 5 56 5 58 13 M50 26 L50 38 M50 38 C32 54 24 78 18 97 L82 97 C76 78 68 54 50 38 M50 36 L33 56 M50 36 L67 56 M44 18 L45 18 M55 18 L56 18 M46 22 C49 24 52 24 55 22',
+    // a tiger crouched, facing right, with stripes and a long tail
+    tiger: 'E 44 58 30 16 O 82 46 11 M75 37 L73 26 L84 34 M86 34 L93 26 L93 39 M24 70 L22 93 M36 73 L34 93 M56 73 L58 93 M67 68 L71 91 M15 54 C4 44 3 30 11 22 M32 44 L35 56 M42 42 L45 55 M53 44 L55 56 O 84 44 1.4 M88 53 L95 53 M80 50 L79 54',
+    // a tailor with a tape measure hanging from his neck
+    tailor: 'O 50 14 8 O 47 13 1 O 53 13 1 M47 18 C49 20 51 20 53 18 M50 22 L50 60 M50 30 L31 49 M50 30 L69 49 M50 60 L38 98 M50 60 L62 98 M43 25 L40 56 M57 25 L60 56 M39 34 L43 34 M39 42 L42 42 M39 50 L42 50 M61 34 L57 34 M61 42 L58 42 M61 50 L58 50',
+    // a coat: shoulders, lapels, two buttons
+    coat: 'M30 10 L12 24 L16 62 L27 60 L27 94 L73 94 L73 60 L84 62 L88 24 L70 10 L58 16 L50 42 L42 16 Z M50 42 L50 94 O 44 58 1.6 O 44 74 1.6',
+    // a pair of pants: waistband, two legs
+    pants: 'M26 6 L74 6 L79 96 L56 96 L50 38 L44 96 L21 96 Z M26 14 L74 14',
+  };
+
+  // ---------------------------------------------------------------- doors
+  // A door is centered at cx, w wide and h tall (an arch on top), standing on y = 0.
+  function archPts(cx, w, h, n = 20, ground = 0) {
+    const r = w / 2, pts = [[cx - r, ground], [cx - r, h - r]];
+    for (let k = 1; k < n; k++) { const a = Math.PI - Math.PI * k / n; pts.push([cx + r * Math.cos(a), h - r + r * Math.sin(a)]); }
+    pts.push([cx + r, h - r], [cx + r, ground]);
+    return pts;
+  }
+  // the door leaf: the same arch, a little smaller, closed along the bottom. open (0..1) swings it toward its left hinge,
+  // which sits `hinge` in from the doorway's left edge whatever the leaf's own inset is (so an inner panel swings with the leaf).
+  function leafPts(cx, w, h, inset = 0.14, open = 0, hinge = 0.14) {
+    const pts = archPts(cx, w - 2 * inset, h - inset, 20, 0);
+    const hx = cx - w / 2 + hinge, width = w - 2 * hinge;
+    const k = 1 - 0.84 * open;
+    return pts.map(([x, y]) => { const t = (x - hx) / width; return [hx + (x - hx) * k, y * (1 - 0.12 * open * t)]; });
+  }
+
+  // ---------------------------------------------------------------- small helpers
+  const line = (p, q, o = {}) => new PathMob([p, q], { space: o.space || 'world', stroke: o.stroke || K.text, width: o.width || 2, z: o.z ?? 5, dash: o.dash || null, opacity: o.opacity ?? 1 });
+  const poly = (pts, o = {}) => new PathMob(pts, { space: o.space || 'world', closed: !!o.closed, stroke: o.stroke || K.text, width: o.width || 2, z: o.z ?? 5, dash: o.dash || null, fill: o.fill, join: o.join });
+  // a white zigzag from (x0, y) to (x1, y) in screen px, with teeth `amp` tall
+  function zigPts(x0, x1, y, amp, teeth = 6) {
+    const pts = [[x0, y]];
+    for (let j = 1; j < teeth * 2; j++) pts.push([x0 + (x1 - x0) * j / (teeth * 2), y + (j % 2 ? -amp : amp)]);
+    pts.push([x1, y]);
+    return pts;
+  }
+  const rectPts = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+
+  root.FIG = { K, ART, art, parse, archPts, leafPts, line, poly, zigPts, rectPts };
+})(window);
+
+</script>
+<script>/* src/lesson.js */
+// "Indirect Proof": the opening quote, then 41 beats, written for someone meeting proofs by contradiction for the first time:
+// every object is drawn before it is named or asked about, one idea per caption, and the reason follows every reveal.
+// Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them.
+// Colors: the supposition (the assumed opposite of what we want) is periwinkle in every proof; a hypothesis is teal and a
+// conclusion gold; the contradiction is a white zigzag; the learner's guess is yellow and the truth blue; green and red
+// only mean right and wrong. Statement truth is a lamp: white and filled for true, gray and hollow for false.
+// The captions use the same colors (ctx.tint, set beat by beat with tints()): a phrase or letter drawn periwinkle, teal or
+// gold on screen is that color in the words while its picture is up, never more than three tinted pieces in one caption.
+// Before the doors proof supposes anything, two beats say what a proof may use (no peeking behind a door, only the signs
+// and the king's rule) and ask how door A was ruled out, so the supposition arrives as the answer to a need. In the football proof the Bears' 18 becomes
+// 7 + ? = 18 and then ? = 18 - 7 = 11 (TransformMatchingTex), and hops of 6 and 7 along a strip run through every mix.
+// Each beat clears the stage itself (or keeps what it says it keeps), so replaying the beats up to any step rebuilds the same picture.
+(function (root) {
+  const { Text, Label, PathMob, Glyph, Create, Write, FadeIn, FadeOut, Transform, TransformMatchingTex, LaggedStart, AnimGroup, Succession, Indicate, Shift } = E;
+  const FG = root.FIG, PZ = root.PUZ;
+  const { K, art } = FG;
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const fs = (ctx) => (ctx.narrow ? 15 : 18);
+  // the free part of the stage in px, between the side zones and the caption and top bands
+  function area(ctx) {
+    const i = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    return { x0: i.left + 8, x1: w - i.right - 8, y0: i.top + 6, y1: h - i.bottom - 6, cx: (i.left + w - i.right) / 2, w: w - i.left - i.right - 16 };
+  }
+  const live = (list) => list.flat(Infinity).filter(Boolean);
+  const hide = (list) => { for (const m of live(list)) m.style.opacity = 0; };
+  // fade out everything on the stage (a new scene begins)
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+  }
+  const measure = (ctx, s, size, width) => W.measure(s, { size: size * ctx.uiScale, width });
+  const hud = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, color: K.text, size: 17, z: 30 }, o));
+  const hline = (a, b, o = {}) => new PathMob([a, b], { space: 'hud', stroke: o.stroke || K.muted, width: o.width || 1.6, dash: o.dash || null, z: o.z ?? 29 });
+  const hbox = (x0, y0, x1, y1, o = {}) => new PathMob(FG.rectPts(x0, y0, x1, y1), { space: 'hud', closed: true, stroke: o.stroke || K.muted, width: o.width || 1.6, dash: o.dash || null, z: o.z ?? 29 });
+  const zig = (x0, x1, y, ctx, o = {}) => new PathMob(FG.zigPts(x0, x1, y, 6 * ctx.uiScale, o.teeth || 4), { space: 'hud', stroke: K.text, width: 2, z: 31 });
+  const tick = (at, ctx, o = {}) => new Glyph(GLYPH.check, { at, space: 'hud', size: (o.size || 22), style: { stroke: K.text, width: 3 }, z: 31 });
+  const settle = (ctx, anim) => { anim.begin(ctx.scene); anim.finish(); ctx.scene.render(); };
+  const to = (m, props, runTime = 0.45) => Transform(m, props, { runTime });
+  // ---------------------------------------------------------------- caption tints
+  // Each list is a quantity the figure draws in color; tints(ctx, ...lists) turns exactly those on for this beat and the
+  // rest off, so a caption is tinted only while its picture is up. The letters a and b are tinted only inside $...$.
+  const TT = {
+    supp: [['she is not in room B', K.suppose, 'text']],
+    concl: [['she is in room B', K.b, 'text']],
+    thm: [['the king’s rule', K.a, 'text'], ['the lady is in room B', K.b, 'text']],
+    room: [['the lady is in room B', K.b, 'text']],
+    ab: [['a', K.a, 'tex'], ['b', K.b, 'tex'], ['not b', K.suppose, 'text']],
+    tailor: [['make the coat last', K.a, 'text'], ['sews the pants first', K.b, 'text'], ['sew the pants first', K.b, 'text']],
+    bears: [['the Bears scored 18', K.suppose, 'text'], ['?', K.suppose, 'tex'], ['11', K.suppose]],
+    packers: [['the Packers scored 18', K.b, 'text']],
+  };
+  const ALLT = Object.values(TT).flat();
+  function tints(ctx, ...lists) {
+    const on = lists.flat(), keep = new Set(on.map(([p]) => p));
+    ctx.tint([...ALLT.filter(([p]) => !keep.has(p)).map(([p]) => [p, null]), ...on]);
+  }
+
+  // A colored sentence of wrapped words, placed with its top edge at at[1] (centered on at[0]).
+  // parts: [[text, color], ...]; a part that starts without a space is glued to the word before it.
+  function rich(ctx, parts, at, o = {}) {
+    const ui = ctx.uiScale, size = o.size ?? fs(ctx), px = size * ui, width = o.width ?? area(ctx).w;
+    const space = px * 0.3, lh = px * 1.45;
+    const units = [];
+    let cur = null;
+    for (const [txt, color] of parts) {
+      for (const piece of txt.match(/\s+|\S+/g) || []) {
+        if (/^\s+$/.test(piece)) { cur = null; continue; }
+        const tok = { text: piece, color, w: W.measure(piece, { size: px }).w };
+        if (cur) cur.push(tok); else { cur = [tok]; units.push(cur); }
+      }
+    }
+    const lines = [];
+    let line = null;
+    for (const u of units) {
+      const uw = u.reduce((a, t) => a + t.w, 0);
+      if (!line || line.w + space + uw > width) { line = { units: [], w: 0 }; lines.push(line); }
+      line.w += (line.units.length ? space : 0) + uw;
+      line.units.push(u);
+    }
+    const mobs = [], tokens = [];
+    lines.forEach((ln, i) => {
+      let x = at[0] - ln.w / 2;
+      const yc = at[1] + i * lh + lh / 2;
+      ln.units.forEach((u, k) => {
+        if (k) x += space;
+        for (const t of u) {
+          const m = Text(t.text, { space: 'hud', at: [x + t.w / 2, yc], size, color: t.color, z: 30 });
+          mobs.push(m); tokens.push({ mob: m, color: t.color, at: [x + t.w / 2, yc] });
+          x += t.w;
+        }
+      });
+    });
+    const it = { mobs, tokens, h: lines.length * lh, lineW: lines.map((ln) => ln.w) };
+    it.show = () => LaggedStart(mobs.map((m) => Write(m, { runTime: 0.4 })), { lagRatio: Math.min(0.3, 1.4 / Math.max(1, mobs.length)) });
+    return it;
+  }
+  const heightRich = (ctx, parts, o) => rich(ctx, parts, [0, 0], o).h;
+
+  // ---------------------------------------------------------------- the doors
+  // the scene's geometry: wide stages get a low wall, phones a narrower and taller one (the drawing is width-limited there)
+  const GEO_WIDE = { DOOR: { A: { cx: 3, w: 2.6, h: 3.8 }, B: { cx: 9, w: 2.6, h: 3.8 } }, wallW: 12, wallH: 5.2, region: [-0.4, -0.35, 12.4, 5.3], man: { at: [6, 1.3], h: 2.6 }, letterY: 4.5, courses: [1.1, 2.2, 3.3], top: 4.95 };
+  const GEO_NARROW = { DOOR: { A: { cx: 2.3, w: 2.4, h: 4.6 }, B: { cx: 6.7, w: 2.4, h: 4.6 } }, wallW: 9, wallH: 6.6, region: [-0.3, -0.3, 9.3, 6.7], man: { at: [4.5, 1.6], h: 3.2 }, letterY: 5.65, courses: [1.3, 2.6, 3.9], top: 6.2 };
+  const geoFor = (ctx) => (ctx.narrow ? GEO_NARROW : GEO_WIDE);
+  const SIGN = { A: 'Sign A: a lady is in this room, and a tiger is in the other room.', B: 'Sign B: one of these rooms holds a lady, and one holds a tiger.' };
+  const RULE = 'One sign is true. The other is false.';
+  const VERDICT = { A: 'Both true: breaks the rule.', B: 'One true, one false: fits.' };
+  const ROOMS = ['A', 'B'];
+
+  function buildDoors(G) {
+    const d = { frames: {}, leaves: {}, hits: {}, letters: {} };
+    const x1 = G.wallW, gapsOf = () => { const ds = ROOMS.map((X) => G.DOOR[X]); return [[0, ds[0].cx - ds[0].w / 2], [ds[0].cx + ds[0].w / 2, ds[1].cx - ds[1].w / 2], [ds[1].cx + ds[1].w / 2, x1]]; };
+    d.ground = [FG.line([G.region[0], 0], [G.region[2], 0], { stroke: K.muted, width: 1.6 })];
+    d.wall = [FG.poly([[0, 0], [0, G.wallH], [x1, G.wallH], [x1, 0]], { stroke: K.text, width: 2.4 })];
+    for (const y of G.courses) for (const [a, b] of gapsOf()) d.wall.push(FG.line([a, y], [b, y], { stroke: K.faint, width: 1.2, z: 1 }));
+    d.wall.push(FG.line([0, G.top], [x1, G.top], { stroke: K.faint, width: 1.2, z: 1 }));
+    for (const X of ROOMS) {
+      const { cx, w, h } = G.DOOR[X];
+      d.frames[X] = FG.poly(FG.archPts(cx, w, h), { stroke: K.text, width: 2.2, z: 6 });
+      d.leaves[X] = [FG.poly(FG.leafPts(cx, w, h, 0.14, 0), { closed: true, stroke: K.text, width: 2, z: 7 }), FG.poly(FG.leafPts(cx, w, h, 0.42, 0), { closed: true, stroke: K.muted, width: 1.5, z: 7 })];
+      d.letters[X] = Text(X, { at: [cx, G.letterY], size: 26, color: K.text, z: 8 });
+      d.hits[X] = new PathMob(FG.rectPts(cx - w / 2 - 0.15, 0, cx + w / 2 + 0.15, h + 0.2), { closed: true, stroke: 'none', hit: 'all', z: 45, attrs: { 'data-door': X } });
+    }
+    d.man = art(FG.ART.man, { at: G.man.at, h: G.man.h });
+    d.all = () => live([d.ground, d.wall, ROOMS.map((X) => [d.frames[X], d.leaves[X], d.letters[X]]), d.man]);
+    return d;
+  }
+  // swing a door leaf open (1) or shut (0)
+  const swing = (X, open, runTime = 0.7) => {
+    const { cx, w, h } = S.geo.DOOR[X], d = S.d;
+    return AnimGroup([Transform(d.leaves[X][0], { pts: FG.leafPts(cx, w, h, 0.14, open) }, { runTime }), Transform(d.leaves[X][1], { pts: FG.leafPts(cx, w, h, 0.42, open) }, { runTime })]);
+  };
+
+  // The layout of the door scene: a band of signs above the wall, the wall below it, sized so signs never overlap.
+  // Returns px positions and the insets that make the camera keep the wall under the band.
+  function doorLayout(ctx) {
+    const base = ctx.insets, ui = ctx.uiScale, n = ctx.narrow, size = ctx.size;
+    const PAD = 8;
+    const availW = size.w - base.left - base.right - 2 * PAD, V = size.h - base.top - base.bottom - 2 * PAD;
+    const REGION = S.geo.region;
+    const rw = REGION[2] - REGION[0], rh = REGION[3] - REGION[1];
+    const signFs = n ? 14 : 14.5, ruleSize = n ? 14 : 16, pad = 8 * ui, gap = 6 * ui;
+    const cx = base.left + PAD + availW / 2;
+    const ruleH = measure(ctx, RULE, ruleSize, availW).h, verdictH = 24 * ui, lampH = 22 * ui;
+    let signW = Math.min(340 * ui, availW / 2 - 6), L = null;
+    for (let it = 0; it < 8; it++) {
+      const signH = Math.max(measure(ctx, SIGN.A, signFs, signW - 2 * pad).h, measure(ctx, SIGN.B, signFs, signW - 2 * pad).h) + 2 * pad;
+      const band = ruleH + verdictH + signH + lampH + 3 * gap;
+      const insTop = Math.ceil(band + 4 + 6);
+      const s = Math.max(8, Math.min(availW / rw, (V - insTop) / rh));
+      L = { s, band, signH, signW, ruleH, verdictH, lampH, gap, pad, signFs, ruleSize, insTop };
+      const next = Math.min(340 * ui, (S.geo.DOOR.B.cx - S.geo.DOOR.A.cx) * s - 14 * ui);
+      if (Math.abs(next - signW) < 0.5) break;
+      signW = Math.max(90, next);
+    }
+    L.insBottom = Math.max(0, Math.floor(V - L.insTop - rh * L.s));
+    // on phones the drawing is width-limited: center the band and the wall in the spare height
+    const lift = n ? Math.floor(L.insBottom / 2) : 0;
+    L.insTop += lift; L.insBottom -= lift;
+    L.cx = cx; L.availW = availW;
+    const f = ctx.scene.cam.fit(REGION, size, ctx.scene.fitOpts({ pad: PAD, insets: { top: L.insTop, bottom: L.insBottom } }));
+    L.fit = f;
+    L.xs = { A: f.ox + (S.geo.DOOR.A.cx - f.cx) * f.s, B: f.ox + (S.geo.DOOR.B.cx - f.cx) * f.s };
+    L.top = base.top + 6 + lift;
+    L.ruleY = L.top + L.ruleH / 2;
+    L.verdictY = L.top + L.ruleH + gap + L.verdictH / 2;
+    L.signTop = L.top + L.ruleH + L.verdictH + 2 * gap;
+    L.lampY = L.signTop + L.signH + gap + L.lampH / 2;
+    L.opts = { pad: PAD, insets: { top: L.insTop, bottom: L.insBottom } };
+    return L;
+  }
+  const frameDoors = (ctx, L) => ctx.frameNow(S.geo.region, L.opts);
+
+  // the king's rule, a verdict row, two signs and their truth lamps (all hud, positions from the layout)
+  function buildSigns(ctx, L, truth = [null, null]) {
+    const ui = ctx.uiScale, g = { frames: {}, texts: {}, lamps: {} };
+    g.rule = hud(RULE, [L.cx, L.ruleY], { width: L.availW, size: L.ruleSize });
+    for (const [k, X] of ROOMS.entries()) {
+      const x = L.xs[X];
+      g.frames[X] = hbox(x - L.signW / 2, L.signTop, x + L.signW / 2, L.signTop + L.signH, { stroke: K.text, width: 1.8 });
+      g.texts[X] = hud(SIGN[X], [x, L.signTop + L.signH / 2], { width: L.signW - 2 * L.pad, size: L.signFs });
+      g.lamps[X] = LG.truth(ctx.scene, [x - 30 * ui, L.lampY], truth[k], { space: 'hud', size: 14 });
+    }
+    // the verdict row: a zigzag and "both true", or a white tick and "one true, one false"; both start hidden
+    const vs = L.ruleSize - 1;
+    const wBoth = W.measure(VERDICT.A, { size: vs * ui }).w, wOne = W.measure(VERDICT.B, { size: vs * ui }).w;
+    const zw = 34 * ui;
+    g.zig = zig(L.cx - (wBoth + zw + 8 * ui) / 2, L.cx - (wBoth + zw + 8 * ui) / 2 + zw, L.verdictY, ctx);
+    g.both = hud(VERDICT.A, [L.cx + (zw + 8 * ui) / 2, L.verdictY], { size: vs, color: K.text });
+    const x0 = L.cx - (wOne + 24 * ui + 8 * ui) / 2;
+    g.tick = tick([x0 + 12 * ui, L.verdictY], ctx, { size: 18 });
+    g.one = hud(VERDICT.B, [x0 + 24 * ui + 8 * ui + wOne / 2, L.verdictY], { size: vs, color: K.text });
+    g.verdict = { both: [g.zig, g.both], one: [g.tick, g.one] };
+    hide([g.verdict.both, g.verdict.one]);
+    ctx.scene.add(...live([g.verdict.both, g.verdict.one]));
+    g.mobs = () => live([g.rule, ROOMS.map((X) => [g.frames[X], g.texts[X], g.lamps[X]]), g.verdict.both, g.verdict.one]);
+    return g;
+  }
+
+  // an imagined lady and tiger, dashed, standing inside the open doorways
+  const occupant = (kind, X) => {
+    const { cx, w, h } = S.geo.DOOR[X], lh = h * 0.78, tg = w * 0.95;
+    return kind === 'lady' ? art(FG.ART.lady, { at: [cx, lh / 2 + 0.05], h: lh, w: lh * 0.66, stroke: K.text, dash: '5 5', width: 1.8, z: 6 })
+      : art(FG.ART.tiger, { at: [cx, tg * 0.48], h: tg, w: tg, stroke: K.text, dash: '5 5', width: 1.8, z: 6 });
+  };
+  // imagine the lady behind door X: both doors swing open, a dashed lady stands behind X and a dashed tiger behind the
+  // other, the lamps show which signs would be true, and the verdict row says whether that fits the king's rule
+  async function imagine(ctx, X) {
+    const other = X === 'A' ? 'B' : 'A', g = S.sg;
+    const truth = PZ.signs(X), both = PZ.trueCount(X) === 2;
+    const gone = S.imagined || [];
+    S.imagined = [...occupant('lady', X), ...occupant('tiger', other)];
+    const anims = [swing('A', 1), swing('B', 1)];
+    if (gone.length) anims.push(FadeOut(gone, { runTime: 0.35 }));
+    await ctx.play(AnimGroup(anims));
+    const ins = [FadeIn(S.imagined, { runTime: 0.5 }), g.lamps.A.set(truth.A), g.lamps.B.set(truth.B)];
+    const show = both ? g.verdict.both : g.verdict.one, hideV = both ? g.verdict.one : g.verdict.both;
+    ins.push(Transform(hideV, { opacity: 0 }, { runTime: 0.35 }), Transform(show, { opacity: 1 }, { runTime: 0.5 }));
+    await ctx.play(AnimGroup(ins));
+  }
+
+  // 2 ------------------------------------------------------------------
+  beat('doors', {
+    learn: 'An old story: a king sends a young man to open door A or B. Behind one is a lady he would marry; behind the other, a tiger.',
+    teach: 'A king, two doors, a lady and a tiger.',
+    ask: 'What happens if he picks the wrong door?',
+    answer: 'He faces the tiger.',
+  }, async (ctx) => {
+    for (const k of Object.keys(S)) delete S[k];
+    ctx.say();
+    await wipe(ctx, 0.5);
+    S.geo = geoFor(ctx);
+    const G = S.geo, d = (S.d = buildDoors(G));
+    ctx.frameNow(G.region, { pad: 10 });
+    // the man starts off to the left, then walks on
+    const dx = -(G.DOOR.B.cx - G.DOOR.A.cx) * 0.75;
+    await ctx.play(LaggedStart([Create(d.ground, { runTime: 0.6 }), Create(d.wall, { runTime: 1.1 }), Create(ROOMS.map((X) => d.frames[X]), { runTime: 0.9 }),
+      Create(ROOMS.map((X) => d.leaves[X]), { runTime: 0.9 }), Write(ROOMS.map((X) => d.letters[X]), { runTime: 0.5 })], { lagRatio: 0.3 }));
+    for (const m of d.man) { m.pts = m.pts.map(([x, y]) => [x + dx, y]); }
+    await ctx.play(FadeIn(d.man, { runTime: 0.3 }));
+    await ctx.play(Shift(d.man, [-dx, 0], { runTime: 1.5 }));
+    // after Shift the points are where they should be; keep them there
+  });
+
+  // 3 ------------------------------------------------------------------
+  // the band above the wall is laid out for the rule, the verdict row, both signs and their lamps at once; the signs come first
+  beat('signs', {
+    learn: 'To help him, the king hangs a sign over each door. Door A opens into room A, door B into room B. Read what each sign says.',
+    teach: 'A sign over each door.',
+    ask: 'What does each sign say?',
+    answer: 'Sign A: the lady is behind A and the tiger behind B. Sign B: one of the two rooms has the lady, the other has the tiger.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = doorLayout(ctx);
+    const g = (S.sg = buildSigns(ctx, L, [null, null]));
+    S.L = L;
+    await ctx.play(ctx.frame(S.geo.region, Object.assign({ runTime: 0.9 }, L.opts)));
+    await ctx.play(LaggedStart([Create(g.frames.A, { runTime: 0.6 }), Write(g.texts.A, { runTime: 1.2 }), Create(g.frames.B, { runTime: 0.6 }), Write(g.texts.B, { runTime: 1.2 })], { lagRatio: 0.35 }));
+  });
+
+  beat('rule', {
+    learn: 'Then the king adds a rule: one of the two signs is true, and the other is false. He doesn’t say which is which.',
+    teach: 'The king’s rule: one true, one false.',
+    ask: 'What do we know for certain?',
+    answer: 'Exactly one sign is true.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(Write(S.sg.rule, { runTime: 1.1 }));
+    await ctx.play(Indicate(S.sg.rule, { scale: 1.08, runTime: 0.8 }));
+  });
+
+  beat('lamps', {
+    learn: 'Under each sign, a small circle will show whether that sign is true or false. For now each shows a question mark: we don’t know yet.',
+    teach: 'A circle under each sign: true, false or ?.',
+    ask: 'Can both circles end up saying true?',
+    answer: 'Not if the king’s rule holds: one sign must be false.',
+  }, async (ctx) => {
+    ctx.say();
+    const g = S.sg;
+    await ctx.play(FadeIn(ROOMS.map((X) => g.lamps[X]), { runTime: 0.6 }));
+    await ctx.play(Indicate(ROOMS.map((X) => g.lamps[X]), { scale: 1.4, runTime: 0.9 }));
+    await ctx.wait(0.8); // a moment to read before the next tap
+  });
+
+  // 4 ------------------------------------------------------------------
+  beat('door-guess', {
+    learn: 'Where is the lady? Tap the door you would open, then press the arrow on the right (it says “check”) to lock in your guess.',
+    teach: 'Tap door A or B, then press the arrow.',
+    ask: 'Which door did you pick, and why?',
+    answer: 'Any reason is fine for now; the next step tests both doors.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = (S.L = doorLayout(ctx));
+    frameDoors(ctx, L);
+    const d = S.d;
+    const w = (S.pickW = W.choice(ctx.scene, ROOMS.map((X) => ({ id: X, mob: d.frames[X], hit: d.hits[X], label: `door ${X}` }))));
+    const pick = await ctx.ask(w, { default: 'B' });
+    S.pick = pick;
+    ctx.say('Your pick is framed in yellow. Hold that guess: before anyone opens a door, we test each door against the signs.', 'Guess marked. Now test both doors.');
+    // a real tail after the guess: the picked door pulses (a beat that ended here would end inside the next tap's double-tap guard)
+    await ctx.play(Indicate([d.frames[pick], d.letters[pick]], { scale: 1.08, runTime: 0.9 }));
+    await ctx.wait(1.2); // a moment to read: a beat this short would end inside the next tap's double-tap guard
+  });
+
+  // 5 ------------------------------------------------------------------
+  beat('try-rooms', {
+    learn: 'Tap door A to imagine the lady behind it (dashed outlines mean imagined). Watch the circles under the signs. Then tap door B.',
+    teach: 'Tap door A, then door B; watch the signs.',
+    ask: 'What goes wrong if the lady is in room A?',
+    answer: 'Both signs are true, but the king said one is false.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = (S.L = doorLayout(ctx)), d = S.d, st = ctx.store;
+    frameDoors(ctx, L);
+    st.tried = st.tried || [];
+    S.imagined = [];
+    for (const X of ROOMS) { d.hits[X].set({ hit: 'all' }); d.hits[X].el.setAttribute('tabindex', 0); d.hits[X].el.style.cursor = 'pointer'; d.hits[X].el.setAttribute('aria-label', `imagine the lady in door ${X}`); }
+    const tell = () => {
+      try {
+        if (st.tried.length >= 2) ctx.say('Lady in A makes both signs true, which breaks the rule. Lady in B makes exactly one true. Only B fits. Press the arrow.', 'Only door B fits. Press the arrow.');
+        else if (st.tried.length === 1) ctx.say('The line under the king’s rule checks it: a zigzag means the rule is broken, a tick means it fits. Now tap the other door.', 'Now tap the other door.');
+      } catch (e) { /* the beat changed */ }
+    };
+    let queue = Promise.resolve();
+    const go = (X) => {
+      queue = queue.then(async () => {
+        if (!st.tried.includes(X)) st.tried.push(X);
+        st.cur = X;
+        tell();
+        ctx.poke();
+        await imagine(ctx, X);
+        ctx.poke();
+      }).catch(() => { /* the beat changed under the animation */ });
+    };
+    if (!ctx.rebuilding) for (const X of ROOMS) d.hits[X].el.addEventListener('click', () => go(X));
+    if (st.cur && !ctx.rebuilding) { await imagine(ctx, st.cur); tell(); }
+    await ctx.explore({ done: () => st.tried.length >= 2, progress: () => st.tried.length });
+    // one press does it all: leaving the explore moves straight on to the next beat (a replay must not do this)
+    if (ctx.rebuilding) return;
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  });
+
+  // the reasons behind the lamps, one sign at a time (a replay of try-rooms leaves the doors shut and both lamps at "?")
+  beat('sign-b', {
+    learn: 'Why? Sign B just repeats the setup: one lady, one tiger. So it is true whichever room she is in.',
+    teach: 'Sign B is true whatever the door.',
+    ask: 'Why is sign B true whichever door hides the lady?',
+    answer: 'It only repeats how the rooms are set up: a lady in one, a tiger in the other. That is so wherever she is.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = (S.L = doorLayout(ctx)), g = S.sg;
+    frameDoors(ctx, L);
+    await ctx.play(Indicate([g.frames.B, g.texts.B], { scale: 1.06, runTime: 0.9 }));
+    await ctx.play(g.lamps.B.set(true));
+    await ctx.wait(0.8); // a moment to read before the next tap
+  });
+
+  beat('sign-a', {
+    learn: 'Sign A is true only if the lady is in room A. But then both signs would be true, and the rule allows just one. So door A is out.',
+    teach: 'Lady in A: two true signs. Door A is out.',
+    ask: 'When is sign A true?',
+    answer: 'Only when the lady is behind door A. Then both signs are true, which the rule forbids.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = (S.L = doorLayout(ctx)), g = S.sg;
+    frameDoors(ctx, L);
+    await ctx.play(Indicate([g.frames.A, g.texts.A], { scale: 1.06, runTime: 0.9 }));
+    await imagine(ctx, 'A');
+    await ctx.play(Indicate(g.verdict.both, { scale: 1.15, runTime: 0.9 }));
+  });
+
+  // the need before the trick: a proof can't peek behind a door; it may only reason from the signs and the king's rule
+  beat('need', {
+    learn: 'But a proof can’t peek at who is really behind a door. It may only reason from the two signs and the king’s rule.',
+    teach: 'No peeking: a proof can only reason.',
+    ask: 'What may a proof use?',
+    answer: 'Only the signs and the king’s rule; it can’t check behind a door.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = (S.L = doorLayout(ctx)), g = S.sg;
+    frameDoors(ctx, L);
+    // the imagined pair leaves, the doors shut, the lamps go back to "?" and the verdict row empties
+    const gone = S.imagined || [];
+    S.imagined = [];
+    const out = [swing('A', 0), swing('B', 0), Transform(live([g.verdict.both, g.verdict.one]), { opacity: 0 }, { runTime: 0.4 }), g.lamps.A.set(null), g.lamps.B.set(null)];
+    if (gone.length) out.push(FadeOut(gone, { runTime: 0.4 }));
+    await ctx.play(AnimGroup(out));
+    await ctx.play(Indicate(g.rule, { scale: 1.08, runTime: 0.9 }));
+    await ctx.play(Indicate(ROOMS.map((X) => g.lamps[X]), { scale: 1.4, runTime: 0.9 }));
+  });
+
+  // the idea, as a question: how was door A ruled out without opening it? (a pause; the next beat answers)
+  beat('idea', {
+    learn: 'Yet we ruled out door A without knowing who is really behind it. How did we do that? Think back before you go on.',
+    teach: 'Ask: how did we rule out door A?',
+    ask: 'How did we rule out door A without knowing who is really behind it?',
+    answer: 'We imagined the lady behind it and found that both signs would then be true, which breaks the king’s rule.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = (S.L = doorLayout(ctx)), d = S.d;
+    frameDoors(ctx, L);
+    await ctx.play(Indicate([d.frames.A, d.letters.A], { scale: 1.08, runTime: 1 }));
+    await ctx.wait(2); // a pause to think
+    await ctx.play(Indicate([d.frames.A, d.letters.A], { scale: 1.08, runTime: 0.9 }));
+  });
+
+  // ---------------------------------------------------------------- the chains
+  const CH = {
+    s1: { id: 's1', text: 'Suppose the lady is not in room B.', color: K.suppose },
+    s2: { id: 's2', text: 'Then she is in room A.' },
+    s3: { id: 's3', text: 'Then both signs are true.' },
+    bad: { id: 'bad', text: 'This contradicts the rule: one sign is false.', plain: true, zig: true },
+    s5: { id: 's5', text: 'So the lady is in room B.', color: K.b },
+  };
+  const chainSize = (ctx) => (ctx.narrow ? 15 : 17);
+  // Strike out the supposition box. The chain's own strike is one line at mid-height; where the text wraps (phones) that line
+  // runs between the text lines, so it is swapped for one white strike through each wrapped line.
+  async function strikeSupposition(ctx, ch) {
+    const before = new Set(ctx.scene.mobs);
+    await ctx.play(ch.strike('s1'));
+    if (!ctx.narrow) return;
+    const ui = ctx.uiScale, size = chainSize(ctx), r = ch.box('s1'), width = r.w - 24 * ui;
+    const lh = 1.25 * size * ui, px = size * ui;
+    const lines = [];
+    let cur = '';
+    for (const wd of CH.s1.text.split(' ')) {
+      const next = cur ? cur + ' ' + wd : wd;
+      if (cur && W.measure(next, { size: px }).w > width) { lines.push(cur); cur = wd; } else cur = next;
+    }
+    lines.push(cur);
+    if (lines.length < 2) return;
+    const mid = ctx.scene.mobs.filter((m) => !before.has(m) && m instanceof PathMob);
+    // the chain re-centers as boxes are added below, so each strike follows the box
+    const strikes = lines.map((ln, i) => {
+      const hw = W.measure(ln, { size: px }).w / 2 + 4;
+      const m = new PathMob([[0, 0], [1, 0]], { space: 'hud', stroke: '#FFFFFF', width: 2.5, z: 34 });
+      m.addUpdater((mm) => { const b = ch.box('s1'), y = b.y + b.h / 2 - lines.length * lh / 2 + (i + 0.5) * lh, x = b.x + b.w / 2; mm.pts = [[x - hw, y], [x + hw, y]]; });
+      return m;
+    });
+    await ctx.play(AnimGroup([FadeOut(mid, { runTime: 0.3 }), Create(strikes, { runTime: 0.4 })]));
+  }
+
+  // 6 ------------------------------------------------------------------
+  // the proof of the doors, one link per beat: the supposition, where it leads, the contradiction, the conclusion, the name
+  beat('suppose', {
+    learn: 'We imagined her in A. A proof, to show she is in B, takes the opposite, “she is not in room B”, as true for now: a *supposition*.',
+    teach: 'The proof starts: suppose not B.',
+    ask: 'Where does the proof start, and why there?',
+    answer: 'With the opposite of what it wants to prove, “she is not in room B”, taken as true for now to see whether it breaks the rule.',
+  }, async (ctx) => {
+    tints(ctx, TT.supp); // the supposition box is periwinkle
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const ch = (S.chain = LG.chain(ctx.scene, [CH.s1, CH.s2, CH.s3], { layout: 'column', place: 'center', size: chainSize(ctx) }));
+    await ctx.play(ch.show({ upTo: 's1' }));
+    await ctx.wait(0.8); // a moment to read before the next tap
+  });
+
+  beat('then', {
+    learn: 'Follow where it leads. Say she is not in room B: the only other room is A, so she is there. Then both signs are true, as we saw.',
+    teach: 'Then she is in A, and both signs are true.',
+    ask: 'Why must she be in room A?',
+    answer: 'There are only two rooms, and we supposed she is not in B.',
+  }, async (ctx) => {
+    tints(ctx, TT.supp);
+    ctx.say();
+    await ctx.play(S.chain.show({ upTo: 's2' }));
+    await ctx.wait(0.3);
+    await ctx.play(S.chain.show());
+  });
+
+  beat('contradict', {
+    learn: 'That clashes with the king’s rule. Two claims that cannot both be true form a *contradiction*. The zigzag marks it, as before.',
+    teach: 'A contradiction with the king’s rule.',
+    ask: 'Which two claims clash?',
+    answer: '“Both signs are true” and the king’s rule, which says one sign is false.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.chain.contradiction('s3', CH.bad.text));
+    await ctx.wait(0.8); // a moment to read before the next tap
+  });
+
+  beat('conclude', {
+    learn: 'Our supposition, “she is not in room B”, led to a contradiction, so it must be false. Strike it out: she is in room B.',
+    teach: 'The supposition is false: she is in B.',
+    ask: 'Why does the contradiction prove she is in room B?',
+    answer: 'Supposing she was not in B led to the impossible, so that supposition is false, and she is in B.',
+  }, async (ctx) => {
+    tints(ctx, TT.supp, TT.concl); // the struck supposition is periwinkle, the new last box gold
+    ctx.say();
+    await strikeSupposition(ctx, S.chain);
+    await ctx.play(S.chain.append(CH.s5));
+    await ctx.wait(0.8); // a moment to read before the next tap
+  });
+
+  beat('indirect', {
+    learn: 'This is an *indirect proof*: suppose the opposite, reach a contradiction, conclude. It reaches room B by ruling out the opposite.',
+    teach: 'This is an indirect proof.',
+    ask: 'What are the three steps of this proof?',
+    answer: 'Suppose the opposite of what we want, follow it to a contradiction, then conclude that what we want is true.',
+  }, async (ctx) => {
+    ctx.say();
+    const ch = S.chain, pad = 5 * ctx.uiScale;
+    // a frame glows around each of the three parts in turn, in that part's color
+    for (const [id, color] of [['s1', K.suppose], ['_contradiction', K.text], ['s5', K.b]]) {
+      const r = ch.box(id);
+      const glow = hbox(r.x - pad, r.y - pad, r.x + r.w + pad, r.y + r.h + pad, { stroke: color, width: 3, z: 33 });
+      await ctx.play(Create(glow, { runTime: 0.5 }));
+      await ctx.play(FadeOut(glow, { runTime: 0.5 }));
+    }
+  });
+
+  // 7 ------------------------------------------------------------------
+  // a row of boxes joined by arrows (one arrow may be a zigzag); items: [{ parts: [[text, color], ...], zig?: true }]
+  function flow(ctx, items, y, o = {}) {
+    const ui = ctx.uiScale, A = area(ctx);
+    let size = o.size ?? (ctx.narrow ? 17 : 24), pad, gap, boxes, total;
+    for (let tries = 0; tries < 12; tries++) {
+      const px = size * ui;
+      pad = Math.max(5, px * 0.45); gap = Math.max(18 * ui, px * 1.1);
+      const sg = px * 0.3; // a space between the words of one box
+      boxes = items.map((it) => { const ws = it.parts.map(([s]) => W.measure(s, { size: px }).w); return { ws, sg, w: ws.reduce((a, b) => a + b, 0) + sg * (ws.length - 1) + 2 * pad, h: px * 1.25 + 2 * pad }; });
+      total = boxes.reduce((a, b) => a + b.w, 0) + gap * (items.length - 1);
+      if (total <= A.w || size <= 9) break;
+      size -= 0.5;
+    }
+    const mobs = { boxes: [], texts: [], arrows: [], words: [] }, px = size * ui;
+    let x = A.cx - total / 2;
+    const H = Math.max(...boxes.map((b) => b.h));
+    boxes.forEach((b, i) => {
+      const x0 = x, x1 = x + b.w, cy = y + H / 2;
+      mobs.boxes.push(hbox(x0, y, x1, y + H, { stroke: K.muted, width: 1.5 }));
+      let tx = x0 + pad;
+      items[i].parts.forEach(([s, c], k) => { if (k) tx += b.sg; const t = Text(s, { space: 'hud', at: [tx + b.ws[k] / 2, cy], size, color: c, z: 30 }); mobs.texts.push(t); mobs.words.push(t); tx += b.ws[k]; });
+      if (i < items.length - 1) {
+        const ax0 = x1 + 3 * ui, ax1 = x1 + gap - 3 * ui;
+        if (items[i + 1].zig) mobs.arrows.push(zig(ax0, ax1, cy, ctx, { teeth: 3 }));
+        else {
+          const h = 6 * ui;
+          mobs.arrows.push(new PathMob([[ax0, cy], [ax1, cy], [ax1 - h, cy - h * 0.7], [ax1, cy], [ax1 - h, cy + h * 0.7]], { space: 'hud', stroke: K.muted, width: 1.8, z: 31 }));
+        }
+      }
+      x = x1 + gap;
+    });
+    mobs.H = H; mobs.size = size;
+    mobs.all = live([mobs.boxes, mobs.texts, mobs.arrows]);
+    mobs.show = () => LaggedStart(boxes.map((b, i) => AnimGroup([Create(mobs.boxes[i], { runTime: 0.5 }), Write(items[i].parts.map((_, k) => mobs.texts[boxesTextIndex(boxes, i) + k]), { runTime: 0.5 }), ...(mobs.arrows[i] ? [Create(mobs.arrows[i], { runTime: 0.5 })] : [])])), { lagRatio: 0.4 });
+    function boxesTextIndex(bs, i) { let n = 0; for (let k = 0; k < i; k++) n += items[k].parts.length; return n; }
+    return mobs;
+  }
+  const tg = (s) => [s, K.a], gd = (s) => [s, K.b], wt = (s) => [s, K.text], sp = (s) => [s, K.suppose];
+
+  // the same boxes stacked in a column (a phone): returns the mobs and the width
+  function flowCol(ctx, items, cx, y, size) {
+    const ui = ctx.uiScale, px = size * ui, pad = Math.max(5, px * 0.45), gap = Math.max(22 * ui, px * 1.2), sg = px * 0.3;
+    const boxes = items.map((it) => { const ws = it.parts.map(([s]) => W.measure(s, { size: px }).w); return { ws, w: ws.reduce((a, b) => a + b, 0) + sg * (ws.length - 1) + 2 * pad, h: px * 1.25 + 2 * pad }; });
+    const W_ = Math.max(...boxes.map((b) => b.w));
+    const out = { boxes: [], texts: [], arrows: [], words: [], w: W_ };
+    let yy = y;
+    boxes.forEach((b, i) => {
+      out.boxes.push(hbox(cx - b.w / 2, yy, cx + b.w / 2, yy + b.h, { stroke: K.muted, width: 1.5 }));
+      let tx = cx - (b.w - 2 * pad) / 2;
+      items[i].parts.forEach(([s, c], k) => { if (k) tx += sg; const t = Text(s, { space: 'hud', at: [tx + b.ws[k] / 2, yy + b.h / 2], size, color: c, z: 30 }); out.texts.push(t); out.words.push(t); tx += b.ws[k]; });
+      if (i < items.length - 1) {
+        const ay0 = yy + b.h + 3 * ui, ay1 = yy + b.h + gap - 3 * ui, h = 6 * ui;
+        if (items[i + 1].zig) out.arrows.push(new PathMob(FG.zigPts(ay0, ay1, cx, 5 * ui, 3).map(([a, bb]) => [bb, a]), { space: 'hud', stroke: K.text, width: 2, z: 31 }));
+        else out.arrows.push(new PathMob([[cx, ay0], [cx, ay1], [cx - h * 0.7, ay1 - h], [cx, ay1], [cx + h * 0.7, ay1 - h]], { space: 'hud', stroke: K.muted, width: 1.8, z: 31 }));
+      }
+      yy += b.h + gap;
+    });
+    out.H = yy - gap - y;
+    let n0 = 0;
+    out.show = () => LaggedStart(boxes.map((b, i) => { const k0 = n0; n0 += items[i].parts.length; return AnimGroup([Create(out.boxes[i], { runTime: 0.5 }), Write(out.texts.slice(k0, k0 + items[i].parts.length), { runTime: 0.5 }), ...(out.arrows[i] ? [Create(out.arrows[i], { runTime: 0.5 })] : [])]); }), { lagRatio: 0.4 });
+    return out;
+  }
+
+  // both rows are laid out at once (so neither moves when the other appears); 'direct' shows the first, 'pattern' the second
+  function patternRows(ctx) {
+    const A = area(ctx), ui = ctx.uiScale, n = ctx.narrow;
+    const direct = [{ parts: [tg('a')] }, { parts: [wt('…')] }, { parts: [gd('b')] }];
+    const indirect = [{ parts: [sp('not b')] }, { parts: [wt('…')] }, { parts: [wt('contradiction with'), tg('a')], zig: true }, { parts: [wt('so'), gd('b')] }];
+    if (n) {
+      // two columns side by side: direct on the left, indirect on the right
+      const size = 17, probe = flowCol(ctx, indirect, 0, 0, size), probeD = flowCol(ctx, direct, 0, 0, size);
+      const gapC = 26 * ui, total = probeD.w + gapC + probe.w;
+      const xd = A.cx - total / 2 + probeD.w / 2, xi = A.cx - total / 2 + probeD.w + gapC + probe.w / 2;
+      const y0 = A.y0 + 30 * ui + Math.max(0, (A.y1 - A.y0 - probe.H - 50 * ui) / 2);
+      const cap = (s, x) => hud(s, [x, y0 - 16 * ui], { size: 15, color: K.muted });
+      return [{ title: cap('direct proof', xd), row: flowCol(ctx, direct, xd, y0 + 4 * ui, size) }, { title: cap('indirect proof', xi), row: flowCol(ctx, indirect, xi, y0 + 4 * ui, size) }];
+    }
+    const lab = (s, y) => hud(s, [A.cx, y], { size: 18, color: K.muted });
+    const mk = (title, items, y) => ({ title: lab(title, y), row: flow(ctx, items, y + 22 * ui) });
+    const rowH = 96 * ui;
+    const y1 = A.y0 + 14 * ui + (A.y1 - A.y0 - 2 * rowH) / 2;
+    return [mk('direct proof', direct, y1), mk('indirect proof', indirect, y1 + rowH + 18 * ui)];
+  }
+
+  // 1b -----------------------------------------------------------------
+  // once the method has a name, link it to the Latin in the opening quote
+  beat('reductio', {
+    learn: 'The quote’s Latin, *reductio ad absurdum*, “reducing to the absurd”, names this: we pushed “she is not in room B” till it broke.',
+    teach: 'Latin: reductio ad absurdum.',
+    ask: 'What does reductio ad absurdum mean?',
+    answer: 'Reducing to the absurd: we supposed the opposite of what we wanted and followed it until it was impossible.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    await wipe(ctx, 0.6);
+    const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx), cy = (A.y0 + A.y1) / 2;
+    const t1 = hud('indirect proof', [A.cx, cy - 22 * ui], { size: n ? 30 : 42, width: A.w });
+    const t2 = hud('Latin: reductio ad absurdum', [A.cx, cy + 22 * ui], { size: n ? 16 : 22, color: K.muted, width: A.w });
+    await ctx.play(Write(t1, { runTime: 1 }));
+    await ctx.play(FadeIn(t2, { runTime: 0.8 }));
+  });
+
+  // what the doors proof showed, as one "if..., then..." sentence, and then the letters a and b for its two parts
+  const THM = [['If ', K.text], ['the king’s rule holds', K.a], [', then ', K.text], ['the lady is in room B', K.b], ['.', K.text]];
+  const THM_KEYS = [[['a', K.a], [' = the if-part, the hypothesis', K.text]], [['b', K.b], [' = the then-part, the conclusion', K.text]]];
+  function thmLayout(ctx) {
+    const A = area(ctx), ui = ctx.uiScale, n = ctx.narrow;
+    const size = n ? 19 : 26, ks = n ? 16 : 20, width = Math.min(A.w, 840 * ui), gap = 26 * ui;
+    const h0 = heightRich(ctx, THM, { width, size }), hk = THM_KEYS.map((k) => heightRich(ctx, k, { width, size: ks }));
+    const total = h0 + gap + hk[0] + hk[1] + 10 * ui;
+    const y0 = A.y0 + Math.max(0, (A.y1 - A.y0 - total) / 2);
+    return { A, size, ks, width, y0, yk: [y0 + h0 + gap, y0 + h0 + gap + hk[0] + 10 * ui] };
+  }
+  beat('doors-if', {
+    learn: 'What we proved fits one sentence, a *theorem*: “If the king’s rule holds, then the lady is in room B.”',
+    teach: 'The doors result as an if-then sentence.',
+    ask: 'What did the doors proof show, as an if-then sentence?',
+    answer: 'If the king’s rule holds (one sign true, one false), then the lady is in room B.',
+  }, async (ctx) => {
+    tints(ctx, TT.thm); // the if-part is teal, the then-part gold, in the sentence and in the words
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const T = thmLayout(ctx);
+    S.thm = rich(ctx, THM, [T.A.cx, T.y0], { width: T.width, size: T.size });
+    await ctx.play(S.thm.show());
+    await ctx.wait(0.8); // a moment to read before the next tap
+  });
+
+  beat('letters', {
+    learn: 'As before, its if-part is the *hypothesis* and its then-part the *conclusion*. Now write $a$ for the if-part and $b$ for the then-part.',
+    teach: '$a$ is the if-part, $b$ the then-part.',
+    ask: 'What do a and b stand for?',
+    answer: 'a stands for the if-part (the hypothesis), b for the then-part (the conclusion). Here a is the king’s rule, b is “the lady is in room B”.',
+  }, async (ctx) => {
+    tints(ctx, TT.thm, TT.ab);
+    ctx.say();
+    const T = thmLayout(ctx);
+    const keys = THM_KEYS.map((k, i) => rich(ctx, k, [T.A.cx, T.yk[i]], { width: T.width, size: T.ks }));
+    const tok = (c) => S.thm.tokens.filter((t) => t.color === c).map((t) => t.mob);
+    await ctx.play(AnimGroup([Indicate(tok(K.a), { scale: 1.15, runTime: 0.9 })]));
+    await ctx.play(keys[0].show());
+    await ctx.play(AnimGroup([Indicate(tok(K.b), { scale: 1.15, runTime: 0.9 })]));
+    await ctx.play(keys[1].show());
+  });
+
+  beat('direct', {
+    learn: 'Last lesson’s proofs were *direct*: to prove “if a, then b”, start from $a$ and chain straight to $b$, one step at a time.',
+    teach: 'A direct proof: from $a$ straight to $b$.',
+    ask: 'Where does a direct proof start, and where does it end?',
+    answer: 'It starts from a, the hypothesis, and ends at b, the conclusion.',
+  }, async (ctx) => {
+    tints(ctx, TT.ab); // the rows show a, b and not b in their colors
+    ctx.say();
+    await wipe(ctx, 0.7);
+    S.pat = patternRows(ctx);
+    const p = S.pat[0];
+    await ctx.play(AnimGroup([Write(p.title, { runTime: 0.5 }), p.row.show()]));
+    await ctx.wait(0.8); // a moment to read before the next tap
+  });
+
+  beat('pattern', {
+    learn: 'An indirect proof starts from *not b*, which denies the conclusion, and chains on until it clashes with something, like $a$.',
+    teach: 'Indirect: from not b to a contradiction.',
+    ask: 'What does an indirect proof assume first?',
+    answer: 'The opposite of the conclusion it wants to prove.',
+  }, async (ctx) => {
+    ctx.say();
+    const p = S.pat[1];
+    await ctx.play(AnimGroup([Write(p.title, { runTime: 0.5 }), p.row.show()]));
+    await ctx.wait(0.2);
+    await ctx.play(Indicate(p.row.words[0], { scale: 1.3, runTime: 0.9 }));
+  });
+
+  // the indirect row's words: 0 "not b", 1 "…", 2 "contradiction with", 3 "a", 4 "so", 5 "b"
+  beat('doors-ab', {
+    learn: 'Back to the doors: not b was “she is not in room B”. It led to a clash with $a$, the king’s rule. So $b$ holds: room B.',
+    teach: 'Doors: not b clashes with $a$, the rule.',
+    ask: 'In the doors proof, what were a and b?',
+    answer: 'a: the king’s rule (one sign true, one false). b: the lady is in room B.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = S.pat[1].row.words;
+    await ctx.play(Indicate(w[0], { scale: 1.3, runTime: 0.9 }));
+    await ctx.play(Indicate(w[3], { scale: 1.5, runTime: 0.9 }));
+  });
+
+  beat('so-b', {
+    learn: 'So if $a$ is true, “not b” can’t be: they clash. Then $b$ is true. That proves “if a, then b”, just as a direct proof does.',
+    teach: 'Both kinds prove “if a, then b”.',
+    ask: 'Why does a contradiction with a prove b?',
+    answer: 'If a is true, then not b is impossible, so b must be true.',
+  }, async (ctx) => {
+    ctx.say();
+    const d = S.pat[0].row.words, w = S.pat[1].row.words;
+    await ctx.play(Indicate([w[4], w[5]], { scale: 1.3, runTime: 0.9 }));
+    await ctx.play(Indicate([d[0], d[2], w[3], w[5]], { scale: 1.3, runTime: 0.9 }));
+  });
+
+  // 9 ------------------------------------------------------------------
+  beat('confess', {
+    learn: 'Is it fair to suppose something that might be false? Yes: if it leads to the impossible, that proves it false.',
+    teach: 'Why supposing the opposite is fair.',
+    ask: 'Why is it fair to assume something we believe is false?',
+    answer: 'We only assume it to show it leads to a contradiction; that proves it false, which proves the conclusion.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const ch = (S.chain = LG.chain(ctx.scene, [CH.s1, CH.s2, CH.s3, CH.bad, CH.s5], { layout: 'column', place: 'center', size: chainSize(ctx) }));
+    await ctx.play(ch.show());
+    await ctx.wait(0.3);
+    // the periwinkle supposition glows, then is struck out
+    const r = ch.box('s1'), pad = 5 * ctx.uiScale;
+    const glow = hbox(r.x - pad, r.y - pad, r.x + r.w + pad, r.y + r.h + pad, { stroke: K.suppose, width: 3.5, z: 33 });
+    await ctx.play(Create(glow, { runTime: 0.7 }));
+    await ctx.play(Indicate(glow, { scale: 1.06, runTime: 0.9 }));
+    await strikeSupposition(ctx, ch);
+    await ctx.play(FadeOut(glow, { runTime: 0.6 }));
+  });
+
+  // 10 -----------------------------------------------------------------
+  const TAILOR = [['If ', K.text], ['a tailor wants to make the coat last', K.a], [', ', K.text], ['he sews the pants first', K.b], ['.', K.text]];
+  // wide stages: the tailor, the coat and the pants in a row; phones: the tailor beside the coat stacked over the pants,
+  // so the drawings stay tall on a narrow stage
+  const TL = { region: [-5.6, -0.3, 5.6, 3.5], tailor: { at: [-3.4, 1.6], h: 3.4 }, coat: { at: [0, 1.55], h: 2.8 }, pants: { at: [3.4, 1.5], h: 2.7, w: 2.2 } };
+  const TL_NARROW = { region: [-2.9, -0.3, 2.9, 4.2], tailor: { at: [-1.4, 2.0], h: 4.0 }, coat: { at: [1.4, 3.05], h: 1.9 }, pants: { at: [1.4, 0.95], h: 1.8, w: 1.45 } };
+  const SUP = [['Suppose the tailor does not sew the pants first.', K.suppose]], KEEP = [['The tailor still wants to make the coat last.', K.a]];
+  // the theorem at the top, the two lines of the proof's start under it (after the guess), the drawings below
+  function tailorLayout(ctx) {
+    const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx);
+    const size = n ? 15 : 18, width = Math.min(A.w, 760 * ui), gap = 6 * ui;
+    const thH = heightRich(ctx, TAILOR, { width, size });
+    const h2 = heightRich(ctx, SUP, { width, size }), h3 = heightRich(ctx, KEEP, { width, size });
+    return { A, size, width, gap, thH, h2, h3, region: (n ? TL_NARROW : TL).region, art: n ? TL_NARROW : TL,
+      top1: Math.ceil(thH + 14 * ui), top2: Math.ceil(thH + h2 + h3 + 2 * gap + 18 * ui) };
+  }
+
+  beat('tailor', {
+    learn: 'A *tailor* sews clothes. Here is a joke theorem about one: “If a tailor wants to make the coat last, he sews the pants first.”',
+    teach: 'A theorem about a tailor.',
+    ask: 'What does the theorem say?',
+    answer: 'If a tailor wants to make the coat last, he sews the pants first.',
+  }, async (ctx) => {
+    tints(ctx, TT.tailor); // the theorem's if-part is teal and its then-part gold, on screen and in the words
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const T = tailorLayout(ctx), P = T.art;
+    const th = rich(ctx, TAILOR, [T.A.cx, T.A.y0 + 2], { width: T.width, size: T.size });
+    ctx.frameNow(T.region, { insets: { top: T.top1 }, pad: 8 });
+    const tailor = art(FG.ART.tailor, P.tailor), coat = art(FG.ART.coat, P.coat), pants = art(FG.ART.pants, P.pants);
+    S.tl = { th, coat, pants };
+    await ctx.play(th.show());
+    await ctx.play(LaggedStart([Create(tailor, { runTime: 1 }), Create(coat, { runTime: 0.9 }), Create(pants, { runTime: 0.9 })], { lagRatio: 0.3 }));
+  });
+
+  beat('tailor-joke', {
+    learn: 'The joke: “make the coat last” can mean sew it last, or make it wear well. If he sews the pants first, the coat comes last.',
+    teach: 'The joke: the coat comes last.',
+    ask: 'What is the joke?',
+    answer: '“Make the coat last” can mean make it wear well, or make it at the end: sew the pants first and the coat comes last.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(Indicate(S.tl.pants, { scale: 1.12, runTime: 0.9 }));
+    await ctx.play(Indicate(S.tl.coat, { scale: 1.12, runTime: 0.9 }));
+  });
+
+  beat('parts', {
+    learn: 'Like the doors theorem, it has a hypothesis, “make the coat last” (the if-part), and a conclusion, “sews the pants first”.',
+    teach: 'The hypothesis and the conclusion.',
+    ask: 'What is the hypothesis, and what is the conclusion?',
+    answer: 'Hypothesis: a tailor wants to make the coat last. Conclusion: he sews the pants first.',
+  }, async (ctx) => {
+    ctx.say();
+    const tok = (c) => S.tl.th.tokens.filter((t) => t.color === c).map((t) => t.mob);
+    await ctx.play(Indicate(tok(K.a), { scale: 1.2, runTime: 1 }));
+    await ctx.play(Indicate(tok(K.b), { scale: 1.2, runTime: 1 }));
+  });
+
+  // a worked step, no tap: the then-part copies itself down from the theorem and turns into the supposition (the matching
+  // words "the pants first." slide across; "he sews" gives way to "Suppose the tailor does not sew"), then the kept if-part
+  beat('assume', {
+    learn: 'To prove it indirectly, which part does the proof flip? Not the if-part: he still wants the coat to last. It flips the then-part.',
+    teach: 'The proof flips the then-part only.',
+    ask: 'Which part does the proof flip, and which part stays?',
+    answer: 'It flips the then-part: “Suppose the tailor does not sew the pants first.” The if-part stays: he still wants to make the coat last.',
+  }, async (ctx) => {
+    ctx.say();
+    const ui = ctx.uiScale, T = tailorLayout(ctx), A = T.A, th = S.tl.th;
+    const gold = th.tokens.filter((t) => t.color === K.b);
+    // the two new lines, each centered under the theorem (a plain Text wraps on phones as rich() would)
+    const supTop = A.y0 + 2 + T.thH + T.gap + 4 * ui, keepTop = supTop + T.h2 + T.gap;
+    const sup = hud(SUP[0][0], [A.cx, supTop + T.h2 / 2], { width: T.width, size: T.size, color: K.suppose });
+    const keep = rich(ctx, KEEP, [A.cx, keepTop], { width: T.width, size: T.size });
+    // the then-part as one line, sliding down from where it sits in the theorem to where the supposition will be
+    const thenTxt = TAILOR[3][0] + TAILOR[4][0];
+    const gx = gold.reduce((a, t) => a + t.at[0], 0) / gold.length, gy = gold.reduce((a, t) => a + t.at[1], 0) / gold.length;
+    const copy = hud(thenTxt, [A.cx, supTop + T.h2 / 2], { width: T.width, size: T.size, color: K.b });
+    await ctx.play(ctx.frame(T.region, { insets: { top: T.top2 }, pad: 8, runTime: 0.8 }));
+    await ctx.play(Indicate(gold.map((t) => t.mob), { scale: 1.2, runTime: 0.9 }));
+    await ctx.play(FadeIn(copy, { shift: [gx - A.cx, gy - (supTop + T.h2 / 2)], runTime: 0.8 }));
+    await ctx.wait(0.2);
+    await ctx.play(TransformMatchingTex(copy, sup, { runTime: 1.2 }));
+    S.tl.sup = sup;
+    await ctx.play(keep.show());
+  });
+
+  beat('tailor-stop', {
+    learn: 'That is only step 1 of an indirect proof. Here we stop: this example is about what to suppose, not about finishing the proof.',
+    teach: 'The tailor example is step 1 only.',
+    ask: 'What did the tailor example show?',
+    answer: 'Choosing the first line of an indirect proof: suppose the opposite of the conclusion and keep the hypothesis.',
+  }, async (ctx) => {
+    ctx.say();
+    // the supposition, step 1, pulses once (a beat that ended at once would end inside the next tap's double-tap guard)
+    await ctx.play(Indicate(S.tl.sup, { scale: 1.08, runTime: 0.9 }));
+    await ctx.wait(1.2);
+  });
+
+  // ---------------------------------------------------------------- the football game
+  const G = PZ.GAME;
+  const STRIP_TO = 14;
+  function footLayout(ctx) {
+    const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx);
+    const fsz = n ? Math.min(16, A.w / (14.8 * ui)) : 19;
+    const unit = fsz * ui;
+    const cw = [5.6 * unit, 4.2 * unit, 4.8 * unit];
+    const bw = cw[0] + cw[1] + cw[2], rh = 1.9 * unit;
+    const wide = !n;
+    // wide: the scoreboard starts in the middle and slides left when the working appears on its right
+    const gapC = 40 * ui, rw = wide ? Math.max(200 * ui, Math.min(470 * ui, A.w - bw - gapC)) : Math.min(A.w, 460 * ui);
+    const xFinal = wide ? A.cx - (bw + gapC + rw) / 2 : A.cx - bw / 2;
+    const x0 = wide ? A.cx - bw / 2 : xFinal;
+    const y0 = A.y0 + 6 * ui;
+    const L = { fsz, unit, cw, bw, rh, wide, x0, y0, dx: xFinal - x0 };
+    L.rows = { head: y0 + rh / 2, half: y0 + rh * 1.5, fin: y0 + rh * 2.5 };
+    L.boardBottom = y0 + rh * 3;
+    L.colX = [x0 + cw[0] / 2, x0 + cw[0] + cw[1] / 2, x0 + cw[0] + cw[1] + cw[2] / 2];
+    L.noteTop = L.boardBottom + 10 * ui;
+    L.noteW = wide ? bw + 10 * ui : Math.min(A.w, 420 * ui);
+    L.noteX = x0 + bw / 2;
+    L.noteH = measure(ctx, NOTE, fsz - 1, L.noteW).h;
+    L.rx0 = wide ? xFinal + bw + gapC : A.x0; L.rw = rw; L.rcx = L.rx0 + (wide ? rw / 2 : A.w / 2);
+    L.rtop = wide ? y0 : L.noteTop + L.noteH + 16 * ui;
+    return L;
+  }
+  const NOTE = 'In this game, second-half points come only 6 or 7 at a time.';
+  const FOOT = ['Suppose the Bears scored 18.', 'But 6s and 7s can’t make 11.', 'So the Packers scored 18.'];
+  // the contradiction line in colored pieces: its 11 is periwinkle, as in the equation and on the strip
+  const FOOT2 = [['But 6s and 7s can’t make ', K.text], ['11', K.suppose], ['.', K.text]];
+  // the Bears' 18 as an equation, then the 7 taken across: ? is their second-half points (periwinkle, like the ring at 11)
+  const QM = `{\\textcolor{${K.suppose}}{?}}`; // braced: a bare ? is a closing symbol in TeX, which would squeeze the + before it
+  const EQ_A = `7 + ${QM} = 18`, EQ_B = `${QM} = 18 - 7 = \\textcolor{${K.suppose}}{11}`;
+  // the hops of the strip: one score from 0, then a second score from 6 or 7 (7 + 6 is the same total as 6 + 7)
+  const HOPS = [[0, 6, '6'], [0, 7, '7'], [6, 12, '6 + 6 = 12'], [6, 13, '6 + 7 = 13'], [7, 14, '7 + 7 = 14']];
+  // each hop's own height (times arcH): first-score hops low, second-score hops taller and staggered by where they land
+  const HOP_H = [0.7, 0.9, 1.4, 1.7, 2.0];
+  const NUMBERED = new Set([0, 6, 7, 11, 12, 13, 14]);
+
+  // the scoreboard: a frame, the team names, the half-time row and the final row (still one cell), and the note under it
+  function buildBoard(ctx) {
+    const L = footLayout(ctx);
+    const T = (s, at, o = {}) => hud(s, at, Object.assign({ size: L.fsz }, o));
+    const frame = hbox(L.x0, L.y0, L.x0 + L.bw, L.y0 + L.rh * 3, { stroke: K.text, width: 1.8 });
+    const hl = [hline([L.x0, L.y0 + L.rh], [L.x0 + L.bw, L.y0 + L.rh]), hline([L.x0, L.y0 + L.rh * 2], [L.x0 + L.bw, L.y0 + L.rh * 2]),
+      hline([L.x0 + L.cw[0], L.y0], [L.x0 + L.cw[0], L.y0 + L.rh * 3]), hline([L.x0 + L.cw[0] + L.cw[1], L.y0], [L.x0 + L.cw[0] + L.cw[1], L.y0 + L.rh * 2])];
+    const head = [T('Bears', [L.colX[1], L.rows.head]), T('Packers', [L.colX[2], L.rows.head])];
+    const half = [T('Half-time', [L.x0 + L.cw[0] / 2, L.rows.half], { color: K.muted }), T(String(G.half.bears), [L.colX[1], L.rows.half]), T(String(G.half.packers), [L.colX[2], L.rows.half])];
+    const finLab = T('Final', [L.x0 + L.cw[0] / 2, L.rows.fin], { color: K.muted });
+    // KaTeX, so the 18 can later fly from here into the equation glyph by glyph
+    const finBoth = new Label(`${G.final[0]}\\text{ to }${G.final[1]}`, { space: 'hud', at: [(L.colX[1] + L.colX[2]) / 2, L.rows.fin], size: L.fsz, color: K.text, z: 30 });
+    const note = hud(NOTE, [L.noteX, L.noteTop + L.noteH / 2], { width: L.noteW, size: L.fsz - 1, color: K.muted });
+    return { L, T, frame, hl, head, half, finLab, finBoth, note };
+  }
+
+  // where the working goes (right of the board on wide stages, under it on phones): the supposition, the equation,
+  // the strip of second-half totals with room for the hops above it, then the contradiction and the conclusion
+  function footWork(ctx, L) {
+    const ui = ctx.uiScale, rw = L.rw, cx = L.rcx, W_ = {};
+    let y = L.rtop;
+    const h1 = measure(ctx, FOOT[0], L.fsz, rw).h;
+    W_.l1Y = y + h1 / 2; y += h1 + 8 * ui;
+    W_.eqSize = L.fsz + 2;
+    const eqH = W.measure(EQ_B, { tex: true, size: W_.eqSize * ui }).h;
+    W_.eqX = cx - W.measure(EQ_B, { tex: true, size: W_.eqSize * ui }).w / 2; // both rows share this left edge, so nothing re-centers
+    W_.eqY = y + eqH / 2; y += eqH + 10 * ui;
+    W_.labText = 'filled dots: totals that 6s and 7s can make';
+    const labH = measure(ctx, W_.labText, L.fsz - 2, rw).h;
+    W_.labY = y + labH / 2; y += labH + 4 * ui;
+    W_.step = Math.min(30 * ui, rw / (STRIP_TO + 1)); W_.sx0 = cx - W_.step * STRIP_TO / 2;
+    // only the totals that matter are numbered (0, 6, 7, 11, 12, 13, 14), so the numbers can be larger than the step allows
+    // for every total; 12, 13 and 14 still sit one step apart, which caps the size
+    W_.dotR = Math.min(5 * ui, W_.step * 0.28); W_.numSize = Math.max(9, Math.min(ctx.narrow ? 17 : 15, 0.66 * W_.step / ui));
+    W_.arcH = 40 * ui;
+    W_.sy = y + W_.arcH * Math.max(...HOP_H) + 6 * ui + W_.dotR;
+    y = W_.sy + W_.dotR + 4 * ui + W_.numSize * ui * 1.2 + 14 * ui;
+    W_.h2 = measure(ctx, FOOT[1], L.fsz, rw - 44 * ui).h;
+    W_.l2Y = y + W_.h2 / 2; y += W_.h2 + 10 * ui;
+    const h3 = measure(ctx, FOOT[2], L.fsz, rw).h;
+    W_.l3Y = y + h3 / 2;
+    W_.x = (v) => W_.sx0 + v * W_.step;
+    return W_;
+  }
+  // a hop along the strip from total a to total b: an arc above the dots with an arrowhead at its end
+  function hop(ctx, F, a, b, k) {
+    const ui = ctx.uiScale, xa = F.x(a), xb = F.x(b), base = F.sy - F.dotR - 3 * ui, H = F.arcH * HOP_H[k];
+    const pts = [];
+    for (let k = 0; k <= 24; k++) { const t = k / 24; pts.push([xa + (xb - xa) * t, base - H * 4 * t * (1 - t)]); }
+    const e = pts[24], p = pts[22], ang = Math.atan2(e[1] - p[1], e[0] - p[0]), hh = 6 * ui;
+    pts.push([e[0] - hh * Math.cos(ang - 0.5), e[1] - hh * Math.sin(ang - 0.5)], e, [e[0] - hh * Math.cos(ang + 0.5), e[1] - hh * Math.sin(ang + 0.5)]);
+    return new PathMob(pts, { space: 'hud', stroke: K.text, width: 1.6, z: 31 });
+  }
+
+  beat('game', {
+    learn: 'A football game: the Bears against the Packers. At half-time, the middle of the game, the Bears lead 7 to 6.',
+    teach: 'Half-time: Bears 7, Packers 6.',
+    ask: 'Who is ahead at half-time?',
+    answer: 'The Bears, 7 to 6.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const B = (S.board = buildBoard(ctx));
+    await ctx.play(AnimGroup([Create(B.frame, { runTime: 0.8 }), Create(B.hl, { runTime: 0.8 })]));
+    await ctx.play(LaggedStart([Write(B.head, { runTime: 0.5 }), Write(B.half, { runTime: 0.7 })], { lagRatio: 0.35 }));
+  });
+
+  beat('scoring', {
+    learn: 'In this game, second-half points come only 6 at a time (a touchdown) or 7 (a touchdown plus an extra point).',
+    teach: 'Second half: points come 6 or 7 at a time.',
+    ask: 'Could a team score exactly 8 points in the second half?',
+    answer: 'No. Sixes and sevens make 6, 7, 12, 13, 14 and so on, but never 8.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(Write(S.board.note, { runTime: 1.1 }));
+    await ctx.wait(0.8); // a moment to read before the next tap
+  });
+
+  beat('your-turn', {
+    learn: 'Your turn. It ends 18 to 13. Which team scored the 18? Tap “The Bears.” or “The Packers.”, then press the arrow.',
+    teach: 'Your turn: tap a team, then the arrow.',
+    ask: 'Who won, and how do you know?',
+    answer: 'The Packers. Suppose the Bears scored 18; then they scored 11 in the second half, which no combination of 6s and 7s gives. So the Bears scored 13 (7 + 6) and the Packers 18 (6 + 6 + 6).',
+  }, async (ctx) => {
+    ctx.say();
+    const n = ctx.narrow;
+    const w = (S.opts = W.options(ctx.scene, [{ id: 'bears', text: 'The Bears.' }, { id: 'packers', text: 'The Packers.' }], { size: n ? 15 : 17, markWrong: true }));
+    const { L, frame, hl, head, half, finLab, finBoth, note } = S.board;
+    await ctx.play(AnimGroup([Write(finLab, { runTime: 0.5 }), Write(finBoth, { runTime: 0.9 })]));
+    await ctx.play(w.show());
+    const pick = await ctx.ask(w, { default: 'packers' });
+    ctx.say(pick === 'packers' ? 'Right. Now prove it: an indirect proof shows the Bears can’t have scored 18.'
+      : 'Not quite. The half-time lead tempts you. But Bears 18 needs 11 more after their 7, and 6s and 7s can’t make 11.', 'The Packers. Now prove it.');
+    await ctx.play(w.reveal('packers'));
+    // a real tail after the reveal: on wide stages the board slides left to make room for the proof; the final row pulses
+    if (L.dx) await ctx.play(Shift(live([frame, hl, head, half, finLab, finBoth, note]), [L.dx, 0], { runTime: 0.9 }));
+    await ctx.play(Indicate(finBoth, { scale: 1.15, runTime: 0.9 }));
+  });
+
+  // the supposition, then the Bears' 18 as an equation: the 7 flies in from the half-time row, the 18 from the final row
+  beat('suppose-18', {
+    learn: 'Now the proof. Suppose the Bears scored 18. Their 7 at half-time plus their second-half points, $?$, would make 18.',
+    teach: 'Suppose Bears 18: $7 + {?} = 18$.',
+    ask: 'What does the proof suppose, and why that?',
+    answer: 'That the Bears scored 18: the opposite of what we want to prove. Then 7 + ? = 18, where ? is their second-half points.',
+  }, async (ctx) => {
+    tints(ctx, TT.bears);
+    ctx.say();
+    const B = S.board, L = B.L, F = (S.fw = footWork(ctx, L));
+    await ctx.play(S.opts.hide()); // the two answers have done their job
+    const l1 = hud(FOOT[0], [L.rcx, F.l1Y], { width: L.rw, size: L.fsz, color: K.suppose });
+    const eqA = new Label(EQ_A, { space: 'hud', at: [F.eqX, F.eqY], align: 'left', size: F.eqSize, color: K.text, z: 30 });
+    const blank = new Label('', { space: 'hud', at: [F.eqX, F.eqY], align: 'left', size: F.eqSize, color: K.text, z: 30 });
+    S.foot = { l1, eqA };
+    await ctx.play(Write(l1, { runTime: 1.1 }));
+    await ctx.play(TransformMatchingTex(blank, eqA, { extra: [B.half[1], B.finBoth], runTime: 1.4 }));
+  });
+
+  // the 7 crosses to the other side: ? = 18 - 7 = 11
+  beat('need-11', {
+    learn: 'Take the 7 away from the 18: $? = 18 - 7 = 11$. The Bears would need exactly 11 points in the second half.',
+    teach: 'So $? = 18 - 7 = 11$.',
+    ask: 'How many second-half points would the Bears need for 18?',
+    answer: '18 − 7 = 11.',
+  }, async (ctx) => {
+    ctx.say();
+    const F = S.fw, f = S.foot;
+    const eqB = new Label(EQ_B, { space: 'hud', at: [F.eqX, F.eqY], align: 'left', size: F.eqSize, color: K.text, z: 30 });
+    f.eqB = eqB;
+    await ctx.play(TransformMatchingTex(f.eqA, eqB, { runTime: 1.3 }));
+    await ctx.play(Indicate(eqB, { scale: 1.12, runTime: 0.9 }));
+  });
+
+  // every mix of 6s and 7s, as hops along a strip of totals: one score lands on 6 or 7, two on 12 to 14; 11 is jumped over
+  beat('eleven', {
+    learn: 'Can 6s and 7s make 11? Watch: one score gives 6 or 7, too few. Two give 12, 13 or 14, too many. More scores only add more.',
+    teach: 'Watch the hops: 6s and 7s skip 11.',
+    ask: 'Why can’t the Bears have scored 18?',
+    answer: 'They would need exactly 11 points in the second half, and no mix of 6s and 7s makes 11: one score is at most 7, two are at least 12.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = S.board.L, F = S.fw, ui = ctx.uiScale, cx = L.rcx;
+    const lab = hud(F.labText, [cx, F.labY], { size: L.fsz - 2, color: K.muted, width: L.rw });
+    const base = hline([F.x(0) - F.step * 0.4, F.sy], [F.x(STRIP_TO) + F.step * 0.4, F.sy], { stroke: K.faint, width: 1.5 });
+    // hollow rings for every total; the ring at 11, the total the Bears would need, is dashed periwinkle
+    const rings = [], fills = [], nums = [];
+    for (let v = 0; v <= STRIP_TO; v++) {
+      const need = v === 11, x = F.x(v);
+      rings.push(new E.Dot([x, F.sy], { space: 'hud', r: need ? F.dotR * 1.25 : F.dotR, style: { fill: '#000000', stroke: need ? K.suppose : K.muted, width: need ? 2.2 : 1.5, dash: need ? '3 3' : null }, z: 31 }));
+      fills.push(new E.Dot([x, F.sy], { space: 'hud', r: F.dotR, style: { fill: K.text, stroke: 'none', width: 0 }, z: 32 }));
+      if (NUMBERED.has(v)) nums[v] = Text(String(v), { space: 'hud', at: [x, F.sy + F.dotR + 4 * ui + F.numSize * ui * 0.6], size: F.numSize, color: need ? K.suppose : K.muted, z: 31 });
+    }
+    const sum = hud(HOPS[0][2], [cx, F.l2Y], { size: L.fsz, color: K.text });
+    Object.assign(S.foot, { rings, fills, nums, lab, base, sum });
+    await ctx.play(AnimGroup([Create(base, { runTime: 0.5 }), Write(lab, { runTime: 0.8 })]));
+    await ctx.play(LaggedStart([...rings.map((d) => FadeIn(d, { runTime: 0.3 })), ...live(nums).map((t) => FadeIn(t, { runTime: 0.3 }))], { lagRatio: 0.04 }));
+    await ctx.play(FadeIn(fills[0], { runTime: 0.4 })); // 0: no points yet
+    const made = new Set([0]);
+    for (const [k, [a, b, s]] of HOPS.entries()) {
+      sum.setContent(s);
+      const anims = [Create(hop(ctx, F, a, b, k), { runTime: 0.55 })];
+      if (!made.has(b)) { made.add(b); anims.push(Succession([E.Wait(0.4), FadeIn(fills[b], { runTime: 0.3 })])); } // the dot fills as the hop lands
+      if (a === 0 && b === 6) anims.push(FadeIn(sum, { runTime: 0.3 }));
+      else anims.push(Indicate(sum, { scale: 1.08, runTime: 0.5 }));
+      await ctx.play(AnimGroup(anims));
+    }
+    await ctx.play(Indicate([rings[11], nums[11]], { scale: 1.8, runTime: 1 }));
+  });
+
+  // the contradiction and the conclusion; the scoreboard fills in
+  beat('packers', {
+    learn: 'So Bears 18 would need 11, which 6s and 7s can’t make: a contradiction. The supposition is false, so the Packers scored 18.',
+    teach: 'Contradiction, so the Packers scored 18.',
+    ask: 'What does the contradiction prove?',
+    answer: 'That the supposition (the Bears scored 18) is false. So the Packers scored 18 and won, 18 to 13.',
+  }, async (ctx) => {
+    tints(ctx, TT.bears, TT.packers); // the conclusion line is gold on screen and in the words
+    ctx.say();
+    const B = S.board, L = B.L, F = S.fw, f = S.foot, ui = ctx.uiScale, cx = L.rcx, rw = L.rw;
+    const o2 = { width: rw - 44 * ui, size: L.fsz }, h2 = heightRich(ctx, FOOT2, o2);
+    const l2 = rich(ctx, FOOT2, [cx + 20 * ui, F.l2Y - h2 / 2], o2), lw = l2.lineW[0];
+    const zg = zig(cx + 20 * ui - lw / 2 - 40 * ui, cx + 20 * ui - lw / 2 - 8 * ui, F.l2Y, ctx, { teeth: 3 });
+    const l3 = hud(FOOT[2], [cx, F.l3Y], { width: rw, size: L.fsz, color: K.b });
+    await ctx.play(FadeOut(f.sum, { runTime: 0.4 }));
+    await ctx.play(AnimGroup([l2.show(), Create(zg, { runTime: 0.8 })]));
+    await ctx.play(Write(l3, { runTime: 1 }));
+    // the scoreboard fills in: Bears 13, Packers 18, in the truth color; the final row's cell splits only now
+    const f1 = B.T(String(G.final[1]), [L.colX[1] + L.dx, L.rows.fin], { color: K.truth }), f2 = B.T(String(G.final[0]), [L.colX[2] + L.dx, L.rows.fin], { color: K.truth });
+    const xs = L.x0 + L.dx + L.cw[0] + L.cw[1];
+    const finDiv = hline([xs, L.y0 + L.rh * 2], [xs, L.y0 + L.rh * 3]);
+    await ctx.play(FadeOut(B.finBoth, { runTime: 0.4 }));
+    await ctx.play(AnimGroup([Create(finDiv, { runTime: 0.4 }), LaggedStart([Write(f1, { runTime: 0.5 }), Write(f2, { runTime: 0.5 })], { lagRatio: 0.4 })]));
+    Object.assign(f, { l2, zg, l3, f1, f2 });
+  });
+
+  beat('check-scores', {
+    learn: 'Check the real scores. Bears: 7 at half-time + a touchdown (6) = 13. Packers: 6 + two touchdowns (6 + 6) = 18.',
+    teach: 'Bears 7+6=13; Packers 6+6+6=18.',
+    ask: 'Can the real scores be made from 6s and 7s?',
+    answer: 'Yes. Bears 7 + 6 = 13. Packers 6 + 6 + 6 = 18.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    await ctx.play(Indicate([S.foot.f1, S.foot.f2], { scale: 1.3, runTime: 0.9 }));
+    await ctx.wait(1.2); // a moment to read: a beat this short would end inside the next tap's double-tap guard
+  });
+
+  // 12 -----------------------------------------------------------------
+  beat('resolve', {
+    learn: 'Back to the doors. The old story never says which door he opened, but the proof says where the lady is: room B.',
+    teach: 'Back to the doors: the lady is in room B.',
+    ask: 'Which sign is false?',
+    answer: 'Sign A: it says the lady is in room A. Sign B is true.',
+  }, async (ctx) => {
+    tints(ctx, TT.room); // the proof's conclusion is gold on screen and in the words
+    ctx.say();
+    await wipe(ctx, 0.7);
+    S.geo = geoFor(ctx);
+    const G = S.geo, d = (S.d = buildDoors(G));
+    const L = (S.L = doorLayout(ctx));
+    frameDoors(ctx, L);
+    const truth = PZ.signs('B');
+    const g = (S.sg = buildSigns(ctx, L, [null, null]));
+    // the learner's door keeps its yellow frame, the right door gets a blue one just outside
+    const pick = S.pick || 'B';
+    d.frames[pick].set({ stroke: K.guess, width: 2.6 });
+    const bl = G.DOOR.B;
+    const blue = FG.poly(FG.archPts(bl.cx, bl.w + 0.36, bl.h + 0.18), { stroke: K.truth, width: 2.6, z: 5 });
+    const check = pick === 'B' ? W.mark([bl.cx + bl.w / 2 + 0.35, bl.h + 0.15], true, { dx: 6, dy: -6, mobOpts: { z: 53 } }) : null;
+    S.verdictMarks = { blue, check };
+    // the proof's own last line, in the conclusion's gold, where the verdict row was; no door is opened
+    const concl = hud('So the lady is in room B.', [L.cx, L.verdictY], { size: L.ruleSize, color: K.b });
+    await ctx.play(LaggedStart([Create(d.ground, { runTime: 0.4 }), Create(d.wall, { runTime: 0.7 }), Create(ROOMS.map((X) => d.frames[X]), { runTime: 0.5 }),
+      Create(ROOMS.map((X) => d.leaves[X]), { runTime: 0.5 }), Write(ROOMS.map((X) => d.letters[X]), { runTime: 0.4 }), Create(d.man, { runTime: 0.6 })], { lagRatio: 0.2 }));
+    await ctx.play(LaggedStart([Write(g.rule, { runTime: 0.6 }), Create([g.frames.A, g.frames.B], { runTime: 0.5 }), Write([g.texts.A, g.texts.B], { runTime: 0.9 }), FadeIn(ROOMS.map((X) => g.lamps[X]), { runTime: 0.4 })], { lagRatio: 0.2 }));
+    await ctx.wait(0.2);
+    await ctx.play(Write(concl, { runTime: 1 }));
+    await ctx.play(AnimGroup([g.lamps.A.set(truth.A), g.lamps.B.set(truth.B)]));
+    await ctx.play(Indicate(concl, { scale: 1.1, runTime: 0.9 }));
+  });
+
+  // the frames come in their own step: blue is the true door, yellow the learner's guess
+  // the learn line is what a right pick shows; a pick of A gets its own line, with the same point (no door was opened)
+  const RG = {
+    B: 'You guessed B, and the proof agrees, without opening a door. The blue frame marks the true door; yellow was your guess.',
+    A: 'You guessed A, but the proof shows B, without opening a door. The blue frame marks the true door; yellow was your guess.',
+  };
+  beat('resolve-guess', {
+    learn: RG.B,
+    teach: 'Blue: the true door. Yellow: your guess.',
+    ask: 'Did he need to see behind the doors to know?',
+    answer: 'No. The proof settled it without opening a door.',
+  }, async (ctx) => {
+    const pick = S.pick || 'B';
+    ctx.say(RG[pick] || RG.B, 'Blue: the true door. Yellow: your guess.');
+    const { blue, check } = S.verdictMarks;
+    await ctx.play(AnimGroup([Create(blue, { runTime: 0.8 }), ...(check ? [FadeIn(check, { runTime: 0.5 })] : [])]));
+    await ctx.wait(1.2); // a moment to read: a beat this short would end inside the next tap's double-tap guard
+  });
+
+  // what to keep: the three steps of every indirect proof in the lesson
+  beat('takeaway', {
+    learn: 'Three steps to keep. The doors proof and the football proof both followed them.',
+    teach: 'The three steps of an indirect proof.',
+    ask: 'What are the three steps of an indirect proof?',
+    answer: 'Suppose the opposite of what you want to prove. Reason until you reach a contradiction. Conclude that the supposition is false, so what you wanted is true.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx);
+    const size = n ? 17 : 22, width = Math.min(A.w, 720 * ui), gap = (n ? 22 : 20) * ui;
+    const items = [
+      [['1. ', K.muted], ['Suppose the opposite', K.suppose], [' of what you want to prove.', K.text]],
+      [['2. ', K.muted], ['Reason step by step until you reach a ', K.text], ['contradiction', K.text], [': a clash with something you know.', K.text]],
+      [['3. ', K.muted], ['So the supposition is false, and ', K.text], ['what you wanted is true', K.b], ['.', K.text]],
+    ];
+    const hs = items.map((it) => heightRich(ctx, it, { width, size }));
+    const total = hs.reduce((a, b) => a + b, 0) + gap * (items.length - 1);
+    let y = A.y0 + Math.max(0, (A.y1 - A.y0 - total) / 2);
+    const rows = items.map((it, k) => { const r = rich(ctx, it, [A.cx, y], { width, size }); y += hs[k] + gap; return r; });
+    S.take = rows;
+    for (const r of rows) await ctx.play(r.show());
+  });
+
+  // 13 -----------------------------------------------------------------
+  // the next lesson's opening: three dictionary entries, each sending the reader on to the next; where the trail goes after
+  // "circle" is left open (a dashed arrow to a question mark), since the next lesson asks it
+  const TRAIL = [['ecology', '… cycle …'], ['cycle', '… circle …'], ['circle', '…']];
+  beat('teaser', {
+    learn: 'Next: someone looks up “ecology” and is sent to “cycle”, then to “circle”. Where does the trail of definitions end?',
+    teach: 'Next: A Deductive System.',
+    ask: 'Where does the trail of definitions end?',
+    answer: 'Leave it open: the next lesson follows the trail.',
+  }, async (ctx) => {
+    tints(ctx);
+    ctx.say();
+    await wipe(ctx, 0.7);
+    const n = ctx.narrow, ui = ctx.uiScale, A = area(ctx);
+    const hs = n ? 19 : 24, ds = n ? 15 : 17, pad = 12 * ui;
+    const bw = Math.max(...TRAIL.map(([h, d]) => Math.max(W.measure(h, { size: hs * ui }).w, W.measure(d, { size: ds * ui }).w))) + 2 * pad;
+    const bh = hs * ui * 1.3 + ds * ui * 1.3 + 3 * pad;
+    const qs = n ? 28 : 34, qw = W.measure('?', { size: qs * ui }).w;
+    // an arrow from p to q (dashed for the last one, whose end is not known)
+    const arrow = (p, q, dash) => {
+      const ang = Math.atan2(q[1] - p[1], q[0] - p[0]), hh = 8 * ui;
+      const head = [[q[0] - hh * Math.cos(ang - 0.5), q[1] - hh * Math.sin(ang - 0.5)], q, [q[0] - hh * Math.cos(ang + 0.5), q[1] - hh * Math.sin(ang + 0.5)]];
+      return [new PathMob([p, q], { space: 'hud', stroke: dash ? K.muted : K.text, width: 2, dash: dash ? '6 5' : null, z: 31 }), new PathMob(head, { space: 'hud', stroke: dash ? K.muted : K.text, width: 2, z: 31 })];
+    };
+    // wide: the entries in a row, left to right; phones: one above the other
+    let at, step, gapA;
+    if (n) {
+      gapA = 30 * ui;
+      const total = 3 * bh + 3 * gapA + qs * ui * 1.2;
+      const y0 = A.y0 + Math.max(0, (A.y1 - A.y0 - total) / 2);
+      at = (k) => [A.cx, y0 + k * (bh + gapA) + bh / 2];
+      step = (k) => [[A.cx, at(k)[1] + bh / 2 + 4 * ui], [A.cx, at(k)[1] + bh / 2 + gapA - 4 * ui]];
+    } else {
+      gapA = Math.min(70 * ui, (A.w - 3 * bw - qw - 20 * ui) / 3);
+      const total = 3 * bw + 3 * gapA + qw;
+      const x0 = A.cx - total / 2, cy = (A.y0 + A.y1) / 2;
+      at = (k) => [x0 + k * (bw + gapA) + bw / 2, cy];
+      step = (k) => [[at(k)[0] + bw / 2 + 4 * ui, cy], [at(k)[0] + bw / 2 + gapA - 4 * ui, cy]];
+    }
+    const cards = TRAIL.map(([h, d], k) => {
+      const [x, y] = at(k), top = y - bh / 2;
+      return {
+        box: hbox(x - bw / 2, top, x + bw / 2, top + bh, { stroke: K.text, width: 1.8 }),
+        head: hud(h, [x, top + pad + hs * ui * 0.65], { size: hs }),
+        def: hud(d, [x, top + bh - pad - ds * ui * 0.65], { size: ds, color: K.muted }),
+      };
+    });
+    const arrows = [0, 1, 2].map((k) => arrow(...step(k), k === 2));
+    const qEnd = step(2)[1];
+    const q = hud('?', n ? [A.cx, qEnd[1] + qs * ui * 0.6 + 4 * ui] : [qEnd[0] + 6 * ui + qw / 2, qEnd[1]], { size: qs, color: K.muted });
+    S.trail = { cards, arrows, q };
+    for (const [k, c] of cards.entries()) {
+      await ctx.play(AnimGroup([Create(c.box, { runTime: 0.5 }), Write(c.head, { runTime: 0.5 }), Write(c.def, { runTime: 0.6 })]));
+      await ctx.play(Create(arrows[k], { runTime: 0.6 }));
+    }
+    await ctx.play(FadeIn(q, { runTime: 0.5 }));
+  });
+
+  beat('teaser-ask', {
+    learn: 'Can every word be defined using other words?',
+    teach: 'Can every word be defined?',
+    ask: 'Can every word be defined using other words?',
+    answer: 'Leave it open; the next lesson answers it.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(Indicate(S.trail.q, { scale: 1.3, runTime: 0.9 }));
+    await ctx.wait(1.2); // a moment to read: a beat this short would end inside the next tap's double-tap guard
+  });
+
+  root.LESSON = { title: 'Indirect Proof', beats };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the doors proof: on the left the wall,
+// doors A and B, the young man, the two signs and the king's rule (teal, the hypothesis a); on the right the proof's chain,
+// box by box. "Suppose the lady is not in room B" (periwinkle, not b) puts an imagined, dashed lady behind door A; both
+// signs come out true; a zigzag marks the clash with the rule; the gold "So the lady is in room B" (b) closes the chain.
+// Then the supposition is struck out, the imagined lady leaves and door B is framed gold. "not b", "a" and "b" fly into
+// the key, which is the lesson's own pattern row. No strip: the lesson's proofs are one method, not a set of kinds.
+(function () {
+  const PERI = '#8C93F5', TEAL = '#5CD0B3', GOLD = '#F0AC5F', GRAY = '#888888', WHITE = '#FFFFFF';
+  // the chain: five rows down the right side, boxes 244 wide centered on CX
+  const CX = 288, X0 = 166, X1 = 410, BH = 30;
+  const box = (name, y, c) => `<path data-a="${name}" pathLength="1" d="M${X0} ${y} H${X1} V${y + BH} H${X0} Z" stroke="${c}" stroke-width="1.6" fill="none"/>`;
+  const say = (name, y, s, c) => `<text data-a="${name}" x="${CX}" y="${y + 20}" text-anchor="middle" fill="${c}" style="font-size:14.5px">${s}</text>`;
+  const arrow = (name, y0, y1) => `<path data-a="${name}" pathLength="1" d="M${CX} ${y0} V${y1} M${CX - 4} ${y1 - 5} L${CX} ${y1} L${CX + 4} ${y1 - 5}" stroke="${GRAY}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+  const Y = [36, 86, 136, 234]; // box tops: the supposition, two steps, the conclusion
+  const zig = [[CX, 169]];
+  for (let k = 1; k < 8; k++) zig.push([CX + (k % 2 ? -5 : 5), 169 + k * 2.75]);
+  zig.push([CX, 191]);
+  // the door scene on the left: the ground at y 262, doors A and B with arched tops
+  const G = 262, door = (cx, r) => `M${cx - r} ${G} V200 A${r} ${r} 0 0 1 ${cx + r} 200 V${G}`;
+  window.LESSON_SUMMARY = {
+    key: `Suppose <span data-fly="notb"><span class="c-peri">not <i>b</i></span></span> → … → contradiction with <span data-fly="a"><i class="c-teal">a</i></span>, <span class="c-gray">so</span> <span data-fly="b"><i class="c-gold">b</i></span>`,
+    keep: [
+      'An indirect proof has three steps: <span class="c-peri">suppose the opposite</span> of what you want to prove, reason until you reach a contradiction, then conclude that <span class="c-gold">what you wanted is true</span>. Its Latin name is <i>reductio ad absurdum</i>.',
+      'The doors: suppose <span class="c-peri">the lady is not in room B</span>. Then she is in room A and both signs are true, which breaks <span class="c-teal">the king’s rule</span>. So <span class="c-gold">the lady is in room B</span>, found without opening a door.',
+      'To prove “if <i class="c-teal">a</i>, then <i class="c-gold">b</i>” indirectly, keep the hypothesis <i class="c-teal">a</i> and flip only the conclusion. The tailor proof starts: <span class="c-peri">suppose the tailor does not sew the pants first</span>.',
+      'Football: if the Bears had scored 18, they would need <span class="c-peri">11</span> second-half points, and 6s and 7s can’t make 11 (one score is at most 7, two are at least 12). So <span class="c-gold">the Packers scored 18</span>.',
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<path data-a="ground" d="M0 ${G} H166" stroke="${GRAY}" stroke-width="1.5" fill="none"/>
+        <path data-a="wall" pathLength="1" d="M10 ${G} V146 H156 V${G}" stroke="${WHITE}" stroke-width="2" fill="none"/>
+        <path data-a="doors" pathLength="1" d="${door(46, 22)}" stroke="${WHITE}" stroke-width="2" fill="none"/>
+        <path data-a="doors" pathLength="1" d="${door(120, 22)}" stroke="${WHITE}" stroke-width="2" fill="none"/>
+        <text data-a="letters" x="46" y="166" text-anchor="middle" fill="${WHITE}" style="font-size:16px">A</text>
+        <text data-a="letters" x="120" y="166" text-anchor="middle" fill="${WHITE}" style="font-size:16px">B</text>
+        <g data-a="man" stroke="${WHITE}" stroke-width="1.8" stroke-linecap="round" fill="none"><circle cx="83" cy="224" r="5"/><path d="M83 229 V246 M83 234 L75 242 M83 234 L91 242 M83 246 L77 ${G} M83 246 L89 ${G}"/></g>
+        <g data-a="rule"><text x="83" y="44" text-anchor="middle" fill="${TEAL}" style="font-size:14px">the king’s rule:</text>
+          <text x="83" y="62" text-anchor="middle" fill="${TEAL}" style="font-size:13px">one sign true,</text>
+          <text x="83" y="79" text-anchor="middle" fill="${TEAL}" style="font-size:13px">one sign false</text></g>
+        <g data-a="signs"><path d="M12 96 H78 V124 H12 Z M88 96 H154 V124 H88 Z" stroke="${WHITE}" stroke-width="1.4" fill="none"/>
+          <text x="45" y="115" text-anchor="middle" fill="${WHITE}" style="font-size:13px">Sign A</text>
+          <text x="121" y="115" text-anchor="middle" fill="${WHITE}" style="font-size:13px">Sign B</text></g>
+        <g data-a="ladyGo" data-from="0 0" data-to="0 0" data-leave style="opacity:0"><g data-a="lady" stroke="${WHITE}" stroke-width="1.5" stroke-dasharray="3 3" fill="none"><circle cx="46" cy="213" r="5"/><path d="M46 218 V225 L35 260 H57 L46 225"/></g></g>
+        <path data-a="goldB" pathLength="1" d="${door(120, 27)}" stroke="${GOLD}" stroke-width="2.5" fill="none"/>
+        ${box('b1', Y[0], PERI)}${say('t1', Y[0], 'Suppose the lady is not in room B.', PERI)}
+        <text data-a="notbL" x="420" y="${Y[0] + 20}" fill="${PERI}" style="font-size:16px"><tspan data-fly-src="notb">not <tspan font-style="italic">b</tspan></tspan></text>
+        ${arrow('ar1', 68, 84)}${box('b2', Y[1], GRAY)}${say('t2', Y[1], 'Then she is in room A.', WHITE)}
+        ${arrow('ar2', 118, 134)}${box('b3', Y[2], GRAY)}${say('t3', Y[2], 'Then both signs are true.', WHITE)}
+        <path data-a="zig" pathLength="1" d="M${zig.join(' L')}" stroke="${WHITE}" stroke-width="2" stroke-linejoin="round" fill="none"/>
+        <text data-a="t4" x="${CX}" y="210" text-anchor="middle" fill="${WHITE}" style="font-size:14.5px">contradiction with <tspan fill="${TEAL}">the rule</tspan></text>
+        <text data-a="aL" x="420" y="210" fill="${TEAL}" font-style="italic" style="font-size:17px"><tspan data-fly-src="a">a</tspan></text>
+        ${arrow('ar3', 216, 232)}${box('b5', Y[3], GOLD)}${say('t5', Y[3], 'So the lady is in room B.', GOLD)}
+        <text data-a="bL" x="420" y="${Y[3] + 20}" fill="${GOLD}" font-style="italic" style="font-size:17px"><tspan data-fly-src="b">b</tspan></text>
+        <path data-a="strike" pathLength="1" d="M176 ${Y[0] + 15} H400" stroke="${WHITE}" stroke-width="2.5" stroke-linecap="round" fill="none"/>`,
+      steps: [['ground', 'fade', 0, 300], ['wall', 'draw', 0, 500], ['doors', 'draw', 200, 500], ['letters', 'fade', 450, 250], ['man', 'fade', 500, 300],
+        ['rule', 'fade', 600, 350], ['signs', 'fade', 750, 350],
+        ['b1', 'draw', 1000, 350], ['t1', 'fade', 1150, 300], ['notbL', 'fade', 1300, 250],
+        ['ar1', 'draw', 1450, 150], ['b2', 'draw', 1550, 300], ['t2', 'fade', 1650, 250], ['lady', 'fade', 1650, 300],
+        ['ar2', 'draw', 1850, 150], ['b3', 'draw', 1950, 300], ['t3', 'fade', 2050, 250],
+        ['zig', 'draw', 2250, 250], ['t4', 'fade', 2350, 250], ['aL', 'fade', 2400, 250],
+        ['ar3', 'draw', 2500, 120], ['b5', 'draw', 2560, 250], ['t5', 'fade', 2620, 250], ['bL', 'fade', 2680, 220],
+        ['strike', 'draw', 2560, 300], ['ladyGo', 'move', 1750, 1050], ['goldB', 'draw', 2620, 330]],
+      end: 3000,
+    },
+    parts: [
+      { title: 'A lady, a tiger, two signs', beat: 'doors', still: 'rule' },
+      { title: 'Door A breaks the rule', beat: 'door-guess', still: 'sign-a' },
+      { title: 'Suppose she is not in room B', beat: 'suppose', still: 'indirect' },
+      { title: 'Direct and indirect proofs', beat: 'doors-if', still: 'pattern' },
+      { title: 'The tailor: what to suppose', beat: 'tailor', still: 'assume' },
+      { title: 'Your turn: who scored 18?', beat: 'game', still: 'packers' },
+      { title: 'Room B, without opening a door', beat: 'resolve', still: 'resolve-guess' },
+    ],
+    guesses: [
+      { beat: 'door-guess', q: 'Where is the lady?', opts: { A: 'door A', B: 'door B' }, right: 'B', see: 'sign-a' },
+      { beat: 'your-turn', q: 'Your turn: who scored the 18?', opts: { bears: 'The Bears.', packers: 'The Packers.' }, right: 'packers', see: 'eleven' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"doors":"data:image/jpeg;base64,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",
+"door-guess":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCADGAeADASIAAhEBAxEB/8QAGwABAQADAQEBAAAAAAAAAAAAAAUBAgMEBgf/xAAXAQEBAQEAAAAAAAAAAAAAAAAAAQMC/9oADAMBAAIQAxAAAAH83xnAAAAAAAAAAALJGVexEVOpGV/OeBf8ZMXfITVj0Hz6lNAAAAAAAAM4ABtrsYxnAAAAAAAAAAAOprv9LwIPP3egjqmxL1qdCSpdSNtQ6ElnAAAAAAAAAAA212MYzgAAAAAAVZVI6Ydji03D0+I6Z5+g5Y06mudO5zzpodnHoNuvEw25nXXOTRp1Nc5DX0Tz0yqU0AAAAAAba7GMZwAAAAAAKU2mTFQezxhjbA178hrvgbSqYl0Og5z6g8lXyjT0cgzgdNMDb0eUTdag1m05gAAAAAA212MYzgAAAAAAAAA/UfioYr+LygAAAAB+t/kgpdo49HnAAAAAAAAABtrsYxnAAAAAAA+q+VrHVEFtEFtEFt1+fLaILaILaILaILaILaILaJ9YTkQW0QW0QfVfK1pIAAAAAA212MYzgAAAAAAVpNYkgAFU8vlq4JTOAAAAAbRr7u7KylSX3A7AVpNaSAAAAAANtdjGM4AAAAAAFiPWJjQb+vw/TnL56xGALE7hXJbQbtBu0G7QU/Z6fBjYw2mbMVm6YpyTdo0WI9aSAAAAAANtdjGM4AAAAAAFaTYI7cafV/L/AFJLj2I59J85YjCrKqkpuNNs/SnzWn2PyJo3H1MunNxsYbQCpLqTsbo3bSnJsRwAAAAABtrsYxnAAAAAAArSaxJA+r+U+rJkex4yr8919hOqyqpKAreGgaybE884PsY9uVjYCi2njz7e4i34GNDaVpNaSAAAAAANtdjGM4AAAAAAFiPWJjQb/U/J/Vkzxe3xnj9fk9J5qsqqTWg39ngqHLx0ZZu0H1fDvxxvz/bvptN+mkwsyaMvG7tG0sR60kAAAAAAba7GMZwAAAAAAZrTdji6jl9Z8xuUeHl0Ou/nG3un5OLqOVTwD3y+o5Oo+m80Vwy5u3TzdR75fbHDk6u1GT21OQAAAAAG2uxjAAAAAAAAAAAAAAAAAAAAAAAAAAAAANg//8QALxAAAAUCBQMBCAMBAAAAAAAAAAECAwQREwUQEhU1FCJAICEjJDAxMkVQJTRgBv/aAAgBAQABBQL9sR0H18xDTKkORWktohoWl+M22hcVq+URoydaSw4tphYOM2T/AErFp2O02hyO0Thx2TJ6MltP680KIFcbPQ44REas9J6QpJpOh6RpMk/r2123E4gw4l/E9bLEomWuuIgmWlKurRbblkgimoq5LQtPXJCZRJWcxFs/r+mZJlES7FpfiC/EF6KL0UXoovRReii/EF+IL8QX4gvRQuw7ERYaiXYovxBeikL8QX4guxhfiC/EF+IL8QXoouxRfiB4mVxPO/FtSGyZkOxg4+2tm+wSikRjNLzWg3mTYKWzS8ySifjVdcYcI5EWqn2Vm3x7nHtSEEzIdjEHZKHI9+OLzF4pSOo6iMDeZ134wVIjqLqWTT1jAUto4/4vzvxeRKiLSbscnUuRicbeYQ8tcUyQ/GQHFxtFyILkTSf1DfHuceGFpQsnIlUnGJd6KQQuIRE9HQ4l2IQddjuKS5GJbpwkLVTUPxfnMusdLSAKQBSAKQBSCKQBSAKQBSAKQBSAKQBSAFuR0xUOR1RaQBSAKQBSAKQRSAKQBSAKQBSAKQBSAKQA86x0v6P/AJtuGqDL6VOMl0YkWrny8CagqwhfTlP+CMP27v8AoJ02QzO3KWNyljcpY3KWNyljcpY3KWNyljcpY3KWNyljcpY3KWNyljcpY3KWNyljcpY3KWNyljcpY3KWNyljcpY3KWNyljcpY3KWIM2Q9O87FOU9TUVC4HzlttKa9WF8p52Kcp6ilPE+ftP5qpj6kerC+U87FOU9O3uJLp4g6BSwZGk/lEk1H0JoHTxAcBai+npwvlPOxNJ7poMaDGgxEjHJlyDRhwMzM8kSESSdZWy9oMaDGgxoMaDGgxoMaDEGJ1UmSsoC8iMyNLqZwU2pDmgxoMaDGGJPdPOxTlM8LbtxpPvMN9CviMO+RERYwid3MeiR7+JnhfKedinKZtezCvrgoJdHzKhiF7SzSk1KWhTas3e3CXfbhHoj+2DnhfKedidN07R2jtCOOb4cdShUbKB9/aO0dow0qRp7hpg9o7R2iRx6uF9ET+t2jtHaMMpunnYpymaONb4gIZT02UD788NQ6qZiSHUzM1JSqGrhcm0EtyyurSLTeeF8p52KcpmjjW+Ii2+oN1anZmlbggffkw2TrhSCXJOQSJL7ZNOZUNURLS3sITFKnSFpZbOPLRJXY+h54XynnYmf8pUhUhUgjjm+ISeiKElriiB99SFSFSEMtc2YWibUhUhUg/x8pWrBtRWTdQa4S1E+ciPcZcNxupCpCpDCz/lPOxTlM0ca3xEjUkhHobogffnH91Fke9i5v8cwpJYQlEVbbLcdR69UMRf62eF8p5tDGKEe6UMUMUMII9ubL+JdZbXJJgjSTds3klfgEeuhihihiZ7sofvCoYoYoYfI9vR24PX4WOq3IboSaGIpfDUMUMUMYWR7pQ/NuuA33TO84LzgvOApL5A5LxlecF5wXnBecF90hecF5wXnBdcF1wXnBecF5wdS+DkPGLzgvOC84Lzgvui84LzgvOAn3SO65/i//8QAGREAAgMBAAAAAAAAAAAAAAAAAUARUGBw/9oACAEDAQE/AejRdl4vHE//xAAoEQABAQUGBwEAAAAAAAAAAAACAQMQETJAABIxQXHwEyEzUFFwscH/2gAIAQIBAT8B9jcYMvi2ExLCsgjTHBxgha2ZleTnVsZEezmLX8SrYyI8Ji3klWx6aPCYt5JVgN0YPEYKq+e0f//EAEgQAAECAgQIDAMGBAQHAAAAAAEAAgMRBBIhMRMiMjNBkZLRECA0UWFxcnOTobHBI0BCMFB0gcPwJEOy4QVSYGIURGNkgqKj/9oACAEBAAY/Avvaz51t1Uty521k5wizlosQAiAl0j06VNrzMG4iXPuTBhBJ7yDLQs7bKZuVkojRzqIzFZVIkQegqphJiU9FvUiMJMm51nSnERC4iUrrUw1xJz6pA5kXTaK1nVaFixK5t+8DNpsvsRIDmkXoxKrnDSVYJ8NaVl0+CThIqtKzgBlYbvvBr6odK2RuTRHrHDcoPVkqs0fFjZ4EWHmTm1K0z7SVkKX7O9PODynVgOZSwONK+xOBh1gXVrUK0EG/mThgpEiV6tg1hfI/luTjUnWcDouRbgtEpqy77nMWLCMQ16uVLQuRHxCuRnxSuRnxSuRnxCuRnxCuRnxCuRnxCuRnxCuRnxSuRnxSuRnxSuRnxSuRnxCnvhwTDcxwGXO+aY+JBMRz3EZcrpLkR8QrkZ8UrkZ8QrkZ8UrkZ8UofwRt/wCoVyM+KVyM+KVyM+KVyM+KVyM+IVyI+IVyP/6lCLChGGa9XKno+fPe+ybDeCf2U5jGNPMQEGVCKgk0oVWOAqVT0otbDqtcbZpwdDvJkquDxqspoAw7Bbd1blPBfRL81mP7oSZVI5hf+7VmMXq6v7qKXMJLmgNsusUftM91A7T/AGQhuBP7Kc1jGmywgXJrJGYA9FmETgcWVgRiFtmLV6JSQ+BbpsU2wQBUlLpWYR+DIy0BNrwploAnqRnDJnKfSqoYa9ac+hDvfb58977cLzIYtzTYmFjJAPmepZJqVRMfmq9WWSbtaZKGb8ZWMvsNl9yIhw7ZWTWbKlg7ef8AZVl3BH7TPdQO0/24DWnItIRaxtj5TrJ1aZBbZIXFPLGFpLSLuvp6kJwyf2P7rFZi1JGelEVXydvTDI3itZoknybIE2dUlIMDuqasu4B3vt8+YMbCDGrAsksqkbI3rKpGyN6yqRsjesqkbI3rKpGyN6yqRsjesqkbI3rKpGyN6yqRsjesqkbI3rKpGyN6yqRsjesqkbI3p8ODhSXuBxgNCZDjYUFjicUDSsqkbI3rKpGyN6yqRsjesqkbI3rKpGyN6yqRsjesqkbI3rKpGyN6yqRsjesqkbI3rKpGyN6yqRsjesqkbI3oQYOEONWJfL7kfNsN0WeNW5k/ByNHr6LlI2WC220r4OT9oCWwi63C1lGq2wZuqeyOiXXbYjgsn/UMWHDexrGukBUbuWdZsN3LOs2G7lnWbDdyzrNhu5Z1mw3cs6zYbuWdZsN3LOs2G7lnWbDdyzrNhu5Z1mw3cs6zYbuWdZsN3LOs2G7lnWbDdyzrNhu5Z1mw3cs6zYbuWdZsN3LOs2G7lnWbDdyzrNhu5Z1mw3cs6zYbuWdZsN3LOs2G7lnWbDdyzrNhu5QocR7HMc6RFRu75+kdvjubi4YtwrbbbNGqZ+3qhsMvNHDw0NkZymTPj0ft/P0jt8cRg+TxcZKf21UxLJVbtHNx6P2/n6R2+NOO+HR+8Nuq9cuHhlfw8WHH6GnG1FSIkR9nJomSv4iLDgdDjjaguWjwypwHspHdm3VfxqP2/n6R2+IyDbbzINo1r3ithTbLoG9TNp4cFSzb9MbS3r5wjDeJOH2ODM5AFxkjAopvFsbS4Hm5hwzBkVg45DY30xefodvRY4Sc2wjiUft/P0jt8Sk0o3hhaz3/AH0qjxOYuaeKH/XR8U9nR9jSKR9b8UdSosX/ADQ5ajxYdI+tvw39PMdXpxKP2/n6R2+IR/27na4kvZH/AGx/bgZRIbK1HcBMNAm/pmiOCks0GCfK3iSaCSdAVV7S08xHEe3mhwvMkqjH/K949OLS29DXef8AfiUft/P0i361f5K/yV/kj+E/VUbvW+/BWexuHYWhhbYevhjdy/0V/kr/ACV/kopgmJhCZEw8oCVnmobaQ1z3/SY2XKVt3Sr/ACV/kr/JRe7gehUPvneg4tL7sf1BX+Sv8lf5Kj2/X8/SO3xD+E/VUfvG+/B/wbmypMT4gJPRYPXy4Y3cv9OI10N1QNIrOnKQT3RHVw4mq+c5jiPD3VG4ODM/kUzvj6cIaXhk9JUqpM7R0hU5lYOqsvGnGHEo/b+fpHb4h/CfqqP3jfdNMZrnQm2uAWELjWnOabGa0NwraxA59PBG7l/pwydEENotLioEKEKkFrxJvP0npUeFFFeC55m3m6R0qTYgiNNocOGKwEAvgwW29RTGsbM4Vx8lBc+M1rYum+SikRWzhGRHROU0HuFdsPGnDtWOWYAGRhg1Tav8QxBDxckaMYcSj9v5+kWfWskLJCyQj+E/VUfvG+6dKJa81S3ov4HgME2GsXdF3BG7l/oskLJCyQoIDRlBRgWjKKyQskLJCi93A9CoDpME3nJ02KrLGnOc1EODqhwuablg8IWQ4lj+pB2BLgxkmtPP0qnRHXuZP/2CyQskLJCo9n1/P0jt8Q/hP1VH7xvuocI1cRujpt4KpDjWEpN59HnwRu5f6cSNH0n4Tfzv8vVQY+kfCd+V3l6cSL3cD0KAeyu0xH6P9qLi+JDlKyx0ym14jhfOyXmorYcGTa4JdeZc3BS+7H9Q4lH7fz9I7auVyuRs/wCU/VUaYOdb7p1WLCYx1ovkOi5NOGhitotsRe2OytDNkp29VifUdXbOx0r1G7l/pwXcEKjj+W3G7Rv3fkotHP8AMbNvaF278+C7giWfy4HoUMapjv0X4tyqSFrp9KY6QMj9VyiBxda2yXPwUvux/UFcrlcqP2/nst2tTMV5PWs47Ws47Ws47WrI0TaUjGftLOO1rOO1rOO1rOO1rOP1rOO1rOO1rOO1rOO1rOO1rOO1rOO1rOO1rPRNpWxXn/yWcdrWcdrWcdrWcdrWcfrWcdrWcdrWcdrUxFeD1rLdr/0X/8QAKhAAAgECAwcFAQEBAAAAAAAAAREAITFBUWEgMHGRobHwEECBwfHRUOH/2gAIAQEAAT8h/wBYhMkYSSZLOwPcBorV2T2XlKwi9FEa5Fa2p1gogWwlGF9IXmxAsSYWbf2mQlVCOirEIIIiJoYOuYHOAZO6UIn4NRCQQeo51qs2YhQJgrUX6lasQCKBfcnxtQaxSkSBGdb2p1jSYqAKit4l+AgArUG9SnH8TGSQAeLvbn7ce5o051nGCOQ4Egc4BsANt8zDiMSJpkPXFleg/QnMBcGEYETlA6+H0JRIXWfuB7heFHQsuMNOmlMnGH3AIBcKRCg8i+IEMm/VNLkzxwgarbggjIMsE5QIhVgYCMtX8SsQyk2qgLLTrLMASI8aR1S1WN/GVJQ9N6rY2jghEIIgT+PgxJ4EKWGxbGGg5QiCRYZaRGQjA/bj2C7iAHW6AzAoz/5TwD6ngH1Ae1LytKbpDytKbpeWEI7i8soCJHdB+U8A+p4B9TwD6ngH1CO4vLKA7qJnGpwgO6iZRocYDBgo8sJ4B9QgAkbt+U8A+p4B9ToljdJ4B9TwD6ngH1PAPqEdxeWUIm6N/wApqPDSPuIQd7t+PYDoe+JQjDsA9F78bwQCggpQRlXy8DcgigLBz+WfmMxWuFU7xJXiIBIXr21leMkoKBgLtGi+AihQgp6wIACIFvNzlECaFIoWvygYksAa0GLousKdD0GBa/GcZomLSPwuaGAJyBgj0t6223fYHYB9V4iZJIQclZRDsyBcAPqAYIxUsKDL/sJUYUPkrjlRwcxyADdZlYxzEKmeKmFaVicQEwOy5zrC2mLmMvjPGUisAIFVE0lNQwH8Hg4yjlCUaFj8RNjKc1Iep7d+PYDoe/0F4bIARcNBJNK3XWEwuAN2JV4ysmhgdShOOQhsF4FyVorjEBSpVimIFYCIsjVdzQxvFIE7eJvGksQwTyFb5vpKtrA2HX+IgNngJC2bbTrhRDuI98GAAVGMXTH5hDtJ+w4SjAHgqAHFWGjiALfFj4UcTA0mLa17QCOlA5pDWukRSIAQuABZ6QAkJubgiCbzIiGUG5VDnd9FKjtL0PU9u/HsMIpEFgsd8aNGjTI0aNGjRo0aPkWREADZHWHyDImAhMzpvjRo0aZGjRo0aNGjWMUiAwWG/HtTM46QJGC+EEeANjUYpYNxlEIZMIWOalEll2a8XjvCUFUEEgvF4KJiJSLWOGuUyJGxVUPtyxAMKJL5+1H+4PYFsysAe9ePHjx48ePHjx48ePHjx48ePHjx48ePHjxj2ZIG/D2HXNsxA+yPJ15Ab8ytIw58Eytvpm/HsOubaFDACFEF2hEhXO+LjGGgBRmGG30zfj2HXNkAkoVMAABIaSvC+iUsT45jX0/RHlDk4hEEIjdi5lIAAyYs+KzqDzlLGmSCQqqH5qCCRBCI2emb8ewMIM2M0RzmiOc0Rzmr1NxQDK1pDWPFAgqKNAiCDoooREJKknH0agnkHSv0DDKMGtEPyk0RzmiOc0RzmiOc0RzmiOc0RzmiOcIe45BoamgwrC6KBwMY4A4XjfoFkAqCMIhKND0fDwawk04kURmiOc0RzmiOcEIcmO/HsOqbACxdMn5FRQYAKcFkfs7JuqmBsz+hY+Rua3oI+fXme0AAqM+ZP7sk/qR+gfybDpm/HsOubFF5niDsgfHOp/z0JlBQhVmLa4Qxy4K9K8uq+AdtgGtWAyYmH5I7BobdWXeeYWrZ4YF4gR2LY6Zvx7AawrsIs2Fmws2Epl1d08Ll6H4jADga87CXPrus2Fmws2CWQSw4oJsDdwAxjhZVeCGZWwOLNhZsLNjBQOX2SSqVLWbCzYWbA0hWYb8ew65sda7p4vL0O3YFgfbIPyghFHaPKNPqYyx42WMKFPqQzDhZYbGBnVaHcmF8x9RPg1XQ5QpgoJAKAuRpQyyLQ9jJ7HTN+PYdc2Otd08XlA21SbgfTQ+YYHDqLuGAUw6BiOCotrsnpirJBoMTpDIT51SfzdmEMhPnVJ/F3YxN1ZoNRgdPUASgG2v5Qtp0yAWpOEaxJCA0c4WLMgENFS1zDCiawCVUVEJFgoWLiNK/VKxEEmAazGD2Omb8ewEKE1ZzyDPIM8gwnTVXdPF5QElVMbjc+K5ejgQTlQVmtV67+QZ5BnkGIkVnWgBZPKMkVnWoJYPKeQZ5BnkH0wELGnH4jIwNI9poqwlULlLLZhQFSvMWmuI8AHHeIsAGwrqkL3eEEgCAfEz8gzyDPIMAaEUZ78ew65sda7p4vKGFoSO91r09KBk2MJDms2j6ts/Lc7Io2x8tzs2UipPYKyCHBGVYSKopIRsi1KdYDyxYVAAAkJrmmGMIoLJCAIQCONdp30zfjf6BlgG6aiaiaiXmuw1Qo+NOkER8a1pqRggSJVazSU9JN5r/AKQQJHbBM5YJn0DNRNAwCFYyY1OSkAIVnHE5qw0DNRNAwoYLhQcwkSBdUA5nKSq6rQO1YQiNUHchg9FJaWCel5oGEtmXqJqJqJYRsmgd8N+oLr4TEC5Jz9XP1c/VywCiutGYRkSn6ufq5+rn6uCyEwqHP1c/Vz9XP3c/dz9XP1c/VwAthC6B0GuiU/Vz9XP1c/VwBBAEDQ11n6ufq5+rgMALEHHBdfvh/uCf/9oADAMBAAIAAwAAABAAAAAAAAAAAAAwggQQQAAAAAAAABABQAAAAAAAAAAADiwgChQAAAAAAAAAABQAAAAAAASBjChSSxijQzjxggAAAAABQAAAAAABBDDjBCBCCCTDACCAAAAAABQAAAAAAAAAAgAAAAAATCAAAAAAAAABQAAAAAABAAAAAAAAAAAQAACAAAAAABQAAAAAAAAAAywgAAAAIQ0AAAAAAAABQAAAAAABABAhAAAAAACCGsCAAAAAABQAAAAAAAQBSBgQACgBoACgAgAAAAABQAAAAAAAABQTgABywAoxgIAAAAAAABQAAAAAABABRRQABCADbSAICAAAAAABQAAAAAAAzCDACDCBDCmBBHCwAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAABz//EABsRAQACAwEBAAAAAAAAAAAAAAEQMQARQFBw/9oACAEDAQE/EPo22Il9lQOsTXXaWjrtLR12lo6127lfI//EACQRAAEBBwQDAQAAAAAAAAAAAAERACExQEFRoRBhcZFQcMHh/9oACAECAQE/EPYpKPLbw8EHYBDLq1TsciInCbUFLkRW4FrhbIz1gEDUflxAsVdwhx5Hyo2m467+364KbMfXPE2YuuaJsSjpruUXAHzxH//EACkQAQABAwEHBQEBAQEAAAAAAAERACExQRAwUWFxkfAggcHR8UChULH/2gAIAQEAAT8Qf+sHYWEYacuTKsrtM7D/ADxClczQuIRMERzKjPNGk7oFqbUlsk42xSS4OGgkEolx5LK8kqr2wsMJYM8wuImhBFSRCRdYvE2uaSLFBYzmgHXgop6AkHCiCqgM24MNCrhMuNLFgClxQ5NimuEUCEzCs0YEiaMJESIhRcNnkgpxu6hDSAOCNYhkJsGKJCSEdAu0WWYH/UQnGmRCF4pjmGjFvYpwEyYKIuCMfzGdh/o0Mu8L8ck86O5IY8JHAM65mrDjSiMT2L0tIEglAVegC+22AOYxC4ApPGE2YGruE1xQiCotkAoPEh3Nkw8pS0LMOsfzmdh/nQUmJQMQ1J0p6BCJsQjVUHqa0NdOdJETwGFaUQdSYREpWyHkOmtD5wgrLfa4AFrGZ0NSfcRMa7GEiAODguleOo5FizXWVCaz9qlOQCBbJEiRfSLVYXMZcphY40jFhtiiQQRiDCNaWL3htYilaYV3ALRML8dcxeCGeQYBZiXCpFzDUGcb14JZiTcpeYTF03YLBShpLBPb+YzsO/W6SwDJNhlkrIoCCliXs2APcKEjJhLFo40FQXI2inE0xNqeFIG5EklJxpkybDy8Div6QADAAThLMJUtThwEkICMb1anDgJAAM53q48EkUxP+L7ABQwSk5OW0AwJ3Hn7XbV6QAAAARBJBJK1LIFl1mcTsaDulsAwDcIZd8Z2H+BEAiDqxAvKyS3IYKMUdNa9qXSu2VTIDI02owWCW5s5hx0RJAQKhcobW9ir8rL6RRcjCgCADrQHxCIhUSYEeBy64lghSMiAjMhIvvTOVr2wqEibrlhOKCTJA6ErnaQk3ZZNAgcSysIJacFrdUUvVsgAl6G1xHQaUslAUERbDNi4mG2rNehplAckWNFK8lwr5LhWDNETBC8NkluSXhhijDTH04pXZJk0QbzRhgCoCHVzcJCFrzJFRBlLMCIZyKcb7Uc0TJhAhlSssCZiajN5BdgeCQEl79aVzcRAwjCzIxCXnSKMIMjm7JGIXTB0q6wgmELixla4svG8TRcIPw6ANnRJw2XW9XeECRAI3vMAtxZigRgmMK1KZsQDFhdSkspyiHMl9TTTnv0RnYf4USAKSDc41DzpKtIigQJxYNlaSFTDcAlnMnF4vQC3TLHRbCmuU4TTuQQrlBAbRTEra1qeL44jEvVAsxN7ZvSMEALBffCVCZFL6EWdTkEr0RmMWS+LVZbGLbgKXi6ajBKnj4F2igkwiZAjGGdSSxKSBNFJY77PJcK+S4bKUhReYMSVZkAAgijiIHGbLxairXSpmCbJgE9UtTAOxkggkqISLOGDjd+uhXnRMtmPMRaan/uEqpODg3Rpah8CGFxUcSUiRBbnU0cYwVg5qgm5lnMUajJIZhCRmSelX9IjhCxJGILkxJDMlNu5TJoTpEtjGf4ERnYd+m6WIK0IzjpvixYsW9VixYsWLFixQgNIYyKv/mihAaQzgRP/AHvixYsW9VixYsWLFiwbJZgpADeGu+M7D/JGePZULTCM41mcUOy5IrBmTCxGhampIck2IjS5FogelKBETcir3AIhAhJJZ3kTtkhBbSsRpF8zQIrgWCJnQn7UryIhdyyJLAmtBczTjkYIlzWiTwf5DOw7+Oneo6d6jp3qOneo6d6JMP8AtQ8u9R071HTvUdO9R071HTvUdO9R071HTvUdO9R071HTvUdO9R071c1O9R071HTvUdO9R071HTvUdO9R071HTvUdO++M7Dv8b9BlEF5f2smTJkyZMmTJkyZMmTJkyZMmTJkyZMmTJkL9GSUyWlvjOw7/AMDy9coqigmsjNN+Cd0OwGIQGA0r4ifX4XnvjOw7/wADy9WGnLDoUwAIi1mMVCxIrABfkWN8SI1m0oIA2ARMevwvPfGdh3/geXpBAowBlaLuAuTiB7gqGD0L9+f8qFKaUcxyBXkGn98XIMiOHdsdoXI4AXWg5FldF0g7K0HXQ98/5Q0yUxDih2BpyyIRIR9Phee+M7DvzwIdFy51+B+6/A/dfgfuiFBbDJ5AwwQTqlSwnSllHuADdVYy5cVCVcV12CQiiXHhWFZHkpgXPHmciQlhnUCNpEcKERLIiZr8D91+B+6/A/dfgfuvwP3X4H7r8D91+B+6hAQ1IWDIKJWJVxRAjApAJJoHFdLoKSqq3XjsZcIlCjUdKaNiABqDUcGQ6jF/2EImEa/A/dfgfuvwP3R4EGi5898Z2Hf+V5ei1FwZlOgg6EQTEAGTgLF1jn6X5zXZ83jH0T03MdE8RMG+6QIRz8aFECAYLF7AOgem1riuUicVCnq19Hhee+M7Dv8AwPL0WoATjWRdk9qaJZtTgT/9Gw5HCvOdyBdwECM0LaKQ6IxsJdq7RKd7NXO1dyQwjgBdpPdEoL2b7TNFYccc03u1K7or1PTKXuHHSS9l7+jwvPfGdh37oE4SfDnXlvuvLfdeW+6ANBkSKruSmzLLkHN0ppji10ZzKqKqt1dkGVguMTqry33XlvuvLfdADxwnUEELDGWBoU56GzUUGTxrkcNeW+68t915b7oAaktMRQ5Dkvf6PSEaDIE0eW+68t915b7o0icDHjz3xnYd/wCB5etlrGQGiCA8ldDFwpEBEsjs8hxehVDhSxJDMrLlMRQoHQhmQnCrrFER6Jda94B2DVRAcUxUcqLM7WbxwS56BY6DQ5tMbISouMnJqEiYNK4uHo8Lz3xnYd/4Hl6mWu+MLpQWFMKQ0JgydMDZnlB2oDnplHAG9w8GFo2eQ4tst2LzDnUbAMvAlFTmiUeKmQ9haBkw5ohPgrgPYWkYWCxaZcahYVh4kLsfHgMSQE6KgFtKTRLnEIClRADioU8X/RTAxAJlLCwI4pk52GQggwgmWetAmk0mI7wCgLkFtaKh6z2YEMuBlmRglmIVJBoYln29Hhee+M7DvzhdlXk51+l9q/S+1fpfagWAYDZawICiKwJMgxBmU42KZyEEUkZEnyl47ECoJgeqv0vtX6X2r9L7U6NLkwIRfAFeRTo0GDBgF8KE5Nfpfav0vtX6X2pigANrhQnARtGDQrIQtYdWkRG6eDhoZUU8oqLqW7fRDUuStfkUdJ1MiBZwSQmGJ4ZoAGnZ5BRIwRJgGAoDNyTEk6zl41+l9q/S+1fpfahodlHm574zsO/8Dy9TLWn0Lse8ciI9BpsEd35VhgJqY1imzXkOL0GORMY05LoX2aMcmcxpi3Vnu+lALyKUOFi8AKjETMlDBFVawExPUiC+atJ8pRCK4C8Dii4FmoTQFEQEgCZnSPTw8Lz3xnYd9a+KnRdJeVfkNfkNfkNOIVQiVR8UlSQxp1ExzFg3OUDgRZvTTxDtvhjFtFblqtHwLsIk0IHkw2ouBvy+YhBE0LtQ8VflNfkNflNKaSaEkO8ZhUU0EwICe84hU/Ka/Ia/KaTxWwKhTv8AzMs0LQV9IaGChXBiKBiJS1yYoFZYDIbNgsX4VDkxMhNDrA6GGvymi9uGj8hr8hr8ho0nSXnVr4t6Z2HfAgICALH+07aZRq82a8E+a8E+a8E+aBAUhA8pjOJv1pIjoqYphiebXjnzXjnzXjnzXjnzTCuoocjkzivBPmvBPmvBPmvIPmvIPmvBPmvBPmvBPmh0AIgYzBnTSiZ6wRBxOa8c+a8c+a8E+a8E+aBSMAUJmG/EK8E+a8E+a8E+adtMg0eTNKiYSEbn+70zsP8A2jOx/9k=",
+"suppose":"data:image/jpeg;base64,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",
+"doors-if":"data:image/jpeg;base64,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",
+"tailor":"data:image/jpeg;base64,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",
+"game":"data:image/jpeg;base64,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",
+"resolve":"data:image/jpeg;base64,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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "Indirect Proof": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+// Step numbers in the summary come from beat ids (GUIDE.render turns them into numbers).
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'An indirect proof supposes the opposite of what it wants to prove and chains that supposition to a contradiction. The supposition must then be false, so the conclusion is true. The lesson starts with an old lady-or-tiger puzzle: two doors, a sign on each, and a king who says that exactly one of the two signs tells the truth. Once the method has been named, a step links Hardy’s Latin to it. Students guess, test each door against the signs and learn why each sign is true or false. Two steps then say what a proof may use (not a peek behind a door, only the signs and the king’s rule) and ask how door A was ruled out without knowing who is behind it, so the proof’s first line arrives as the answer. The proof is written out one link at a time, the result becomes an if-then theorem with a and b, and the pattern is set beside a direct proof. The tailor is a worked example of the first line only, with no tap; the football score is the one problem students solve themselves, and its proof follows step by step. A closing step lists the three steps.',
+      time: 'About 18–20 minutes in teaching mode, with a minute or two for each guess. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'Testing each case against a rule', beats: ['signs', 'rule', 'lamps', 'door-guess', 'try-rooms', 'sign-b', 'sign-a'],
+        how: 'The signs, the king’s rule and a truth lamp under each sign are shown one at a time. The class guesses a door, then taps each door in turn: the lamps light up as true or false. Two steps then give the reasons: sign B is true wherever the lady is, and sign A only when she is behind A, so door A would make both signs true and break the rule.' },
+      { name: 'The indirect-proof pattern: suppose, contradict, conclude', beats: ['need', 'idea', 'suppose', 'then', 'contradict', 'conclude', 'indirect', 'reductio', 'your-turn', 'suppose-18', 'need-11', 'eleven', 'packers', 'check-scores', 'takeaway'],
+        how: 'First the need: a proof can’t peek at who is behind a door; it may only reason from the two signs and the king’s rule. Then a pause: how did we rule out door A without knowing who is behind it? (We imagined the lady there and the rule broke.) The doors proof then does the same in writing, one link per step: the supposition (periwinkle, with “suppose” explained as taking the opposite of what we want to prove as true for now), where it leads, the contradiction (a white zigzag, with the word defined), and the conclusion (amber) after the supposition is struck out. Only then is it named an indirect proof, and the Latin phrase from the opening quote is explained as another name for it. A contradiction is a clash with something known: the king’s rule, the scoring rule. The football score follows the same three steps: the supposition becomes 7 + ? = 18, the 7 moves across to give ? = 18 − 7 = 11, and hops of 6 and 7 along a strip, each arc at its own height, show that 11 is never reached. The closing step lists the three steps.' },
+      { name: 'Direct versus indirect', beats: ['doors-if', 'letters', 'direct', 'pattern', 'doors-ab', 'so-b'],
+        how: 'The doors result is first written as one sentence, “If the king’s rule holds, then the lady is in room B”, and the letters a (hypothesis) and b (conclusion) are introduced. Then the direct row alone: from a straight to b. Then the indirect row: from not b to a contradiction with a, so b. The doors proof is mapped onto it (not b is “she is not in room B”, a is the king’s rule), and the last step says why both kinds prove “if a, then b”: if a is true, not b is impossible.' },
+      { name: 'What to suppose: the opposite of the conclusion', beats: ['tailor', 'tailor-joke', 'parts', 'assume', 'tailor-stop'],
+        how: 'The tailor’s theorem is shown with its drawings, the pun is explained, and its hypothesis (teal) and conclusion (amber) are pointed out. Then a worked step, with no tap: the proof keeps the if-part (he still wants the coat to last) and flips the then-part, so “he sews the pants first” slides down and turns into “Suppose the tailor does not sew the pants first.” The example stops there: it shows the first step only.' },
+      { name: 'Why the method is fair', beats: ['confess'],
+        how: 'The proof is shown again with its first line struck out: we assume it only to show that it cannot be true.' },
+    ],
+    examples: [
+      { name: 'The lady or the tiger', beats: ['doors', 'signs', 'rule', 'lamps', 'door-guess', 'try-rooms', 'sign-b', 'sign-a', 'need', 'idea', 'suppose', 'then', 'contradict', 'conclude', 'indirect', 'resolve', 'resolve-guess'],
+        onScreen: 'A stone wall with two arched doors lettered A and B and a young man between them; then a sign (labeled Sign A, Sign B) over each door, the king’s rule above, and a truth lamp under each sign. Later the proof written as a chain, and finally the doors again with the proof’s conclusion, “So the lady is in room B.”, in amber; no door is opened, since the old story never says which one he chose.',
+        predict: 'Which door hides the lady?',
+        reveal: 'Door B. If she were behind A both signs would be true, but exactly one is.' },
+      { name: 'The tailor (first line only)', beats: ['tailor', 'tailor-joke', 'parts', 'assume', 'tailor-stop'],
+        onScreen: 'A tailor with a tape measure, a coat and a pair of pants (on phones the coat sits over the pants), and the theorem “If a tailor wants to make the coat last, he sews the pants first.”',
+        predict: 'Which part of the theorem does the first line flip? (A worked step: ask the class before the line appears.)',
+        reveal: 'Suppose the tailor does not sew the pants first.' },
+      { name: 'Bears and Packers', beats: ['game', 'scoring', 'your-turn', 'suppose-18', 'need-11', 'eleven', 'packers', 'check-scores'],
+        onScreen: 'A scoreboard (half-time 7 to 6, final 18 to 13) and a note that in this game second-half points come 6 or 7 at a time. After the guess: the supposition, the equation 7 + ? = 18 turning into ? = 18 − 7 = 11, a strip of the totals 0 to 14 where hops of 6 and 7 fill 6, 7, 12, 13 and 14 and jump over the dashed ring at 11, then the contradiction, the conclusion and the filled-in scoreboard.',
+        predict: 'Who won?',
+        reveal: 'The Packers. If the Bears had 18 they would need 11 in the second half, and 6s and 7s cannot make 11.' },
+    ],
+    mistakes: [
+      { wrong: 'Supposing the opposite of the hypothesis instead of the conclusion (the tailor).', say: 'An indirect proof keeps the hypothesis. Only the conclusion is opposed, so “he sews the pants first” becomes “he does not sew the pants first”.' },
+      { wrong: 'Stopping at the contradiction without saying what it proves.', say: 'The contradiction shows the supposition is false. That is what gives the conclusion; finish with “so the lady is in room B”.' },
+      { wrong: 'Thinking the method assumes the answer.', say: 'It assumes the opposite of the answer, only to show that this leads to the impossible.' },
+      { wrong: 'Thinking sign B could be false.', say: 'Sign B only repeats how the rooms are set up: one lady, one tiger. So it is true wherever the lady is.' },
+      { wrong: 'Trusting the half-time lead in the football puzzle.', say: 'The half-time score says who was ahead then, not who won. Ask what each team would need in the second half and whether 6s and 7s can make it.' },
+    ],
+    // What is on screen at each step, keyed by beat id (a test checks that no step is left blank).
+    screens: {
+      'reductio': 'The stage clears. “indirect proof” writes on in large white letters with “Latin: reductio ad absurdum” in gray under it.',
+      'need': 'The imagined lady and tiger fade, both doors swing shut, the lamps go back to “?” and the verdict line empties. The king’s rule pulses, then the two signs’ “?” lamps: what a proof may use.',
+      'idea': 'Nothing new is drawn: door A and its letter pulse, there is a pause to think, and they pulse again.',
+      'doors': 'A ground line, a stone wall with two arched doors lettered A and B drawn on, and a young man who walks on and stops between them.',
+      'signs': 'The wall moves down to make room, and a framed sign writes on above each door, each starting with its label (Sign A, Sign B).',
+      'rule': 'The king’s rule, “One sign is true. The other is false.”, writes on above the signs and pulses.',
+      'lamps': 'A dashed lamp with a gray “?” fades in under each sign and pulses.',
+      'door-guess': 'The same scene. Each door can be tapped; the door you tap gets a yellow frame, then the arrow on the right (labeled “check”) locks the guess and the picked door pulses. Nothing is revealed yet.',
+      'try-rooms': 'Tapping a door swings both doors open and shows a dashed lady behind the tapped one and a dashed tiger behind the other. The lamps turn white (true) or gray (false), and a line under the rule says “both true: breaks the rule” with a zigzag, or “one true, one false: fits” with a white tick. After the first tap the narration explains the zigzag and the tick.',
+      'sign-b': 'The doors are shut again and both lamps read “?”. Sign B pulses and its lamp turns white: true.',
+      'sign-a': 'Sign A pulses; the doors swing open on a dashed lady behind A and a dashed tiger behind B; sign A’s lamp turns white and “Both true: breaks the rule.” appears with its zigzag.',
+      'suppose': 'The stage clears. One periwinkle box writes on: “Suppose the lady is not in room B.”',
+      'then': 'Two more boxes write on below it, joined by arrows: “Then she is in room A.” and “Then both signs are true.”',
+      'contradict': 'A white zigzag leads down to “This contradicts the rule: one sign is false.”',
+      'conclude': 'The first box is struck out and an amber box ends the chain: “So the lady is in room B.”',
+      'indirect': 'A frame glows in turn around the supposition (periwinkle), the contradiction (white) and the conclusion (amber).',
+      'doors-if': 'The stage clears. The sentence “If the king’s rule holds, then the lady is in room B.” writes on, the if-part in teal and the then-part in amber.',
+      'letters': 'The if-part pulses and a line “a = the if-part, the hypothesis” writes on below; then the then-part pulses and “b = the then-part, the conclusion” writes on.',
+      'direct': 'The stage clears. “direct proof” and one row of boxes joined by arrows: a (teal), dots, b (amber).',
+      'pattern': '“indirect proof” and a second row: not b (periwinkle), dots, a zigzag to “contradiction with a”, then “so b” in amber. “not b” pulses.',
+      'doors-ab': '“not b” and then “a” in the indirect row pulse.',
+      'so-b': '“so b” pulses, then a and b in both rows pulse together.',
+      'confess': 'The doors proof chain again. A periwinkle frame glows around the first box and then the box is struck out.',
+      'tailor': 'The theorem “If a tailor wants to make the coat last, he sews the pants first” with its hypothesis in teal and conclusion in amber; a tailor, a coat and a pair of pants draw on below it.',
+      'tailor-joke': 'The pair of pants pulses, then the coat.',
+      'parts': 'The teal hypothesis pulses, then the amber conclusion.',
+      'assume': 'No tap. The amber then-part of the theorem pulses; a copy of it, “he sews the pants first.”, slides down under the theorem and turns into the periwinkle “Suppose the tailor does not sew the pants first.” (the words “the pants first.” stay, “he sews” gives way). Then the kept hypothesis writes on in teal.',
+      'tailor-stop': 'Nothing new is drawn: the periwinkle supposition pulses once; it and the kept hypothesis stay on screen.',
+      'game': 'A scoreboard draws on: the team names Bears and Packers, and the half-time row, 7 and 6. The final row is still empty.',
+      'scoring': 'A gray note writes on under the scoreboard: “In this game, second-half points come only 6 or 7 at a time.”',
+      'your-turn': 'The final row writes on (“18 to 13”) and two answer boxes appear. A wrong pick gets a red cross. After the guess the scoreboard slides aside (on wide screens) and the final row pulses.',
+      'suppose-18': 'The answer boxes leave. “Suppose the Bears scored 18.” writes on in periwinkle; then the equation 7 + ? = 18 builds itself, the 7 flying in from the half-time row and the 18 from the final row; the ? is periwinkle.',
+      'need-11': 'The 7 hops across the equals sign: 7 + ? = 18 becomes ? = 18 − 7 = 11, with 11 in periwinkle.',
+      'eleven': 'A strip of the totals 0 to 14 with a hollow ring at each (numbered at 0, 6, 7, 11, 12, 13 and 14) and a dashed periwinkle ring at 11, under the gray label “filled dots: totals that 6s and 7s can make”. Hops of 6 and 7 arc along it from 0 (low arcs, to 6 and 7) and then from 6 and 7 (taller arcs, to 12, 13 and 14), filling each dot they land on while a line below shows the sum (6 + 7 = 13). The ring at 11 is never filled, and pulses.',
+      'packers': 'The sum line gives way to a zigzag and “But 6s and 7s can’t make 11.” (11 in periwinkle), then “So the Packers scored 18.” in amber; the final row splits and fills in, 13 and 18 in blue.',
+      'check-scores': 'The two final scores, 13 and 18, pulse.',
+      'resolve': 'The wall and the two signs again, the learner’s door in yellow, every door shut. “So the lady is in room B.” writes on in amber under the rule; sign A’s lamp turns gray and sign B’s white.',
+      'resolve-guess': 'A blue frame draws around door B (with a green tick if it was the learner’s pick); the yellow frame stays around the learner’s door. The narration for a pick of A: “You guessed A, but the proof shows B, without opening a door…”.',
+      'takeaway': 'Three numbered lines write on: “Suppose the opposite of what you want to prove.” (the first words periwinkle), “Reason step by step until you reach a contradiction: a clash with something you know.”, and “So the supposition is false, and what you wanted is true.” (the last words amber).',
+      'teaser-ask': 'Nothing new is drawn: the gray question mark at the end of the trail pulses.',
+      'teaser': 'Three dictionary entries, one at a time, joined by arrows: “ecology” (its gray definition mentions “cycle”), “cycle” (its definition mentions “circle”), and “circle”; a dashed arrow leads on from “circle” to a gray question mark.',
+    },
+    background: [
+      'Indirect proof is also called proof by contradiction, or reductio ad absurdum. The opening quote is Hardy’s praise of it.',
+      'The lady-or-tiger signs puzzle comes from a tradition of logic puzzles built on Frank Stockton’s 1882 story, which itself ends without saying which door the young man opened. That is why the lesson ends on the proof’s conclusion rather than on an opened door.',
+      'A classic next example for curious students: the square root of 2 is not a fraction. Suppose it is, in lowest terms; both parts turn out to be even, a contradiction.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

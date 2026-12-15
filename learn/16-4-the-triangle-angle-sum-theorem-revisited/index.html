@@ -1,0 +1,1413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8z/mR148cafwnMplJlcp0D43CXJceb+3jsXfHxyGxw8=' 'sha256-nF4/T9lr3ItLweJz19g22LS7GfmZxNuq3ELwK1aQjsA=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-g0ud4Mksc08QeptTWfHWXkYfY3cFbr0Fic7vws9kqj4=' 'sha256-BMCfvyDjUhxkuTumSnaWuzCWfww1ZDXeQRfCOv5bwcA=' 'sha256-x7Kblkx6lrOLOHKtVJKJX7go9nuM06dM8l0auRsOZbA=' 'sha256-rRAki8hq6KiO1J/fLP7O9Uo5b8/JzAqTwyfpvnhshCQ='; style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'sha256-S0nRW077BIh3Rv1ElxhpOIjdqUtm9vVnsUL7v3iB+Hc='; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>The Triangle Angle Sum Theorem Revisited</title>
+<link rel="stylesheet" href="../../core/shared/6126bf3eeff8a5b9.css">
+<script>try{var m=new URLSearchParams(location.search).get('mode');if(m==='teach'||m==='learn')document.documentElement.setAttribute('data-skip-chooser','')}catch(e){}</script>
+<style id="quantl-home-css">
+#quantl-home{position:absolute;top:10px;right:calc(var(--zone) + 8px);z-index:21;width:68px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0;
+  font-family:var(--text-serif);font-size:15px;letter-spacing:.02em;color:var(--muted);text-decoration:none;-webkit-tap-highlight-color:transparent}
+#quantl-home:hover{color:var(--text)}
+#quantl-home:focus-visible{outline:2px solid var(--text);outline-offset:0}
+#mode-label{right:calc(var(--zone) + 8px + 68px)}
+@media (max-width: 699px){#quantl-home{right:calc(var(--zone) + 4px)}#mode-label{right:calc(var(--zone) + 4px + 68px)}}
+</style>
+<link rel="stylesheet" href="../../turn.css">
+</head>
+<body>
+<div id="app" data-next-href="../17-1-coordinate-systems/" data-next-title="Coordinate Systems">
+  <a id="quantl-home" href="../../#/learn/geometry/16" aria-label="QuantL: back to the lessons">QuantL</a>
+  <main class="stage-wrap" id="stage-wrap">
+    <svg id="stage" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Lesson stage">
+      <g id="world"></g>
+      <g id="hud"></g>
+    </svg>
+    <div id="labels"></div>
+    <p id="direction" aria-live="polite"></p>
+    <p id="caption" aria-live="polite"></p>
+  </main>
+  <button id="back" class="zone" inert type="button" aria-label="Back" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 L7 12 L15 20"/></svg></button>
+  <button id="next" class="zone" inert type="button" aria-label="Continue" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 L17 12 L9 20"/></svg><span class="check"></span></button>
+  <div id="progress" aria-hidden="true"><i></i></div>
+  <button id="mode-label" type="button" hidden inert></button>
+  <section id="chooser" aria-label="Choose a mode">
+    <div class="chooser-in">
+      <h1>The Triangle Angle Sum Theorem Revisited</h1>
+      <div class="choices">
+        <button type="button" class="k" data-mode="teach"><span class="kl"><b>Teach</b><span>project it and click through with your class</span></span></button>
+        <button type="button" class="k" data-mode="learn"><span class="kl"><b>Learn</b><span>work through it on your own</span></span></button>
+      </div>
+      <a id="guide-link" href="guide.html">Teacher's guide</a>
+    </div>
+  </section>
+</div>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"I am becoming more and more convinced that the necessity of our geometry cannot be proved, at least not by human reason nor for human reason.","who":"Carl Friedrich Gauss (1777–1855)","source":"Letter to Heinrich Olbers, 28 April 1817","attributed":false,"ask":"What did Gauss doubt could ever be proved about “our geometry”, the Euclidean one?","answer":"That it must be the true geometry of space. Logic alone cannot rule out the other geometries, so the question has to be settled by measuring, which is what he tried to do."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/b48274d8e9a84bc5.js"></script>
+<script src="../../core/shared/3c4adf7df4c25dd1.js"></script>
+<script src="../../core/shared/c84213a69668758e.js"></script>
+<script>/* src/figures.js */
+// Line art and world constants for "The Triangle Angle Sum Theorem Revisited" (window.FIG): the triangle of three mountain tops
+// (hook and resolve) with its light rays, the midsegment figure's numbers, the quadrilateral with its diagonal, the triangles
+// whose old facts fail, the triangle EDA with its exterior angle, the triangle on the sphere, the two similar triangles with the
+// copy GEH, the semicircle of the your-turn, and the grid of the teaser. All drawings are new: white
+// strokes for what the geometry uses, gray for helpers; the quantity colors are passed in by the lesson.
+(function (root) {
+  const { Line, Dot, Label, Create, Write, FadeIn, FadeOut, AnimGroup, LaggedStart, Succession } = E;
+  const K = {
+    text: '#FFFFFF', muted: '#888888', gold: '#F0AC5F', teal: '#5CD0B3', lav: '#C08CE8', peri: '#8C93F5',
+    guess: '#FFFF00', truth: '#58C4DD', black: '#000000',
+  };
+  const F = { K };
+  const pt = (p) => (typeof p === 'function' ? p() : p);
+  const RAD = Math.PI / 180;
+
+  // ---------------------------------------------------------------- labels
+  // a label with a thin black halo, so it stays readable over lines
+  const halo = (lab) => {
+    const sh = '0 0 3px #000, 0 0 3px #000, 0 0 2px #000';
+    const orig = lab.createEl.bind(lab);
+    lab.createEl = () => { const el = orig(); el.style.textShadow = sh; return el; };
+    if (lab.el) lab.el.style.textShadow = sh;
+    return lab;
+  };
+  F.halo = halo;
+  // a label beside a point, pushed gap px along the heading (degrees, y up; a number or a function), clear of its own box
+  F.name = (ctx, p, tex, head, o = {}) => {
+    const u = ctx.uiScale, size = o.size || (ctx.narrow ? 17 : 19);
+    if (/^[A-Za-z0-9]+$/.test(tex)) tex = `\\mathrm{${tex}}`;
+    const lab = halo(new Label(tex, { at: () => pt(p), size, color: o.color || K.text, z: o.z || 22 }));
+    lab.addUpdater(() => {
+      const h = (typeof head === 'function' ? head() : head) * RAD, ux = Math.cos(h), uy = Math.sin(h);
+      const m = W.measure(lab.content, { tex: true, size: lab.size * u });
+      const off = (o.gap ?? 7) * u + Math.min(Math.abs(m.w / 2 / (ux || 1e-9)), Math.abs(m.h / 2 / (uy || 1e-9)));
+      lab.dx = ux * off; lab.dy = -uy * off;
+    });
+    return lab;
+  };
+  // gray words beside a point
+  F.word = (ctx, p, text, head, o = {}) => F.name(ctx, p, `\\text{${text}}`, head, Object.assign({ color: o.color || K.muted, size: o.size || (ctx.narrow ? 14 : 16), gap: o.gap ?? 8 }, o));
+  // a white dot at a world point (or a function returning one)
+  F.dot = (p, o = {}) => {
+    const d = new Dot(pt(p), { r: o.r || 4, style: { fill: o.color || K.text, stroke: 'none', width: 0 }, z: o.z || 15 });
+    d.addUpdater((m) => { m.p = pt(p); });
+    return d;
+  };
+  // a straight segment between two live points
+  F.seg = (p, q, o = {}) => {
+    const m = Line(pt(p), pt(q), { stroke: o.color || K.text, width: o.width || 2, z: o.z || 6, dash: o.dash || null });
+    m.addUpdater(() => { m.pts = [pt(p), pt(q)]; });
+    return m;
+  };
+  F.mid = (p, q) => () => { const a = pt(p), b = pt(q); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
+  const cen3 = (P) => [(P[0][0] + P[1][0] + P[2][0]) / 3, (P[0][1] + P[1][1] + P[2][1]) / 3];
+  // the heading (degrees) of the outward normal of side pq of a polygon whose center is c
+  F.outward = (p, q, c) => {
+    const a = pt(p), b = pt(q), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    let n = [-(b[1] - a[1]), b[0] - a[0]];
+    if (n[0] * (m[0] - c[0]) + n[1] * (m[1] - c[1]) < 0) n = [-n[0], -n[1]];
+    return Math.atan2(n[1], n[0]) / RAD;
+  };
+  // an angle mark at v from the direction of p to the direction of q, never drawn as a square (Lobachevskian figures are
+  // pictures, not measurements), labeled with its number
+  F.angle = (scene, v, p, q, o = {}) => AN.arc(scene, v, p, q, Object.assign({ rpx: 30, color: K.text, width: 2.5, right: false, label: '', size: 17, labelGap: 8, z: 12 }, o));
+
+  // ---------------------------------------------------------------- the three mountain tops (hook, resolve, stars)
+  // sides 8.4, 6.5 and 4.6 world units, in the ratio of about 110 : 85 : 60 km
+  F.PEAKS = [[-4.2, -1.6], [4.2, -1.6], [1.26, 1.93]];
+  F.PEAKS_BOX = [-4.8, -2.4, 4.8, 2.6];
+  F.STARS = [[-4.5, 2], [4.3, 1.4], [0.5, -2.2]];
+  F.STARS_BOX = [-5, -2.7, 4.9, 2.5];
+  // st = { k }: the triangle is scaled by k about (0, 0)
+  F.peaks = (ctx, st) => {
+    const sc = ctx.scene, n = ctx.narrow;
+    const P = [0, 1, 2].map((i) => () => [F.PEAKS[i][0] * st.k, F.PEAKS[i][1] * st.k]);
+    const C = () => cen3(P.map((f) => f()));
+    const rays = [0, 1, 2].map((i) => F.seg(P[i], P[(i + 1) % 3], { color: K.muted, width: 1.5, dash: '6 5', z: 4 }));
+    const sides = [0, 1, 2].map((i) => F.seg(P[i], P[(i + 1) % 3], { color: K.text, width: 2, z: 5 }));
+    const dots = P.map((p) => F.dot(p, { r: 5 }));
+    const sz = n ? 14 : 16;
+    const km = [
+      F.name(ctx, F.mid(P[0], P[1]), '\\approx 110\\text{ km}', 270, { size: sz, gap: 10, color: K.text }),
+      F.name(ctx, F.mid(P[1], P[2]), '\\approx 60\\text{ km}', () => F.outward(P[1], P[2], C()), { size: sz, gap: 10, color: K.text }),
+    ];
+    // the three angles, white, each between its two sides
+    const marks = [0, 1, 2].map((i) => F.angle(sc, P[i], P[(i + 1) % 3], P[(i + 2) % 3], { rpx: n ? 20 : 26 }));
+    // on a narrow stage the triangle is too small to hold the note: it goes under the 110 km label
+    const note = n
+      ? F.name(ctx, F.mid(P[0], P[1]), '\\text{sum: } 180^{\\circ} \\text{ and a few seconds}', 270, { size: 14, gap: 32, color: K.text })
+      : halo(new Label('\\text{sum: } 180^{\\circ} \\text{ and a few seconds}', { at: C, size: 18, color: K.text, z: 9 }));
+    const lines = [...rays, ...sides];
+    return {
+      P, rays, sides, dots, km, marks, note, C,
+      mobs: [...lines, ...dots, ...km, ...marks, note],
+      // the dots appear, the light rays draw from top to top, and turn into white sides
+      show: () => Succession([
+        AnimGroup(dots.map((d) => FadeIn(d, { runTime: 0.4 }))),
+        LaggedStart(rays.map((r) => Create(r, { runTime: 0.8 })), { lagRatio: 0.5 }),
+        AnimGroup([...sides.map((s) => Create(s, { runTime: 0.8 })), ...rays.map((r) => FadeOut(r, { runTime: 0.8 }))]),
+        AnimGroup(km.map((l) => Write(l, { runTime: 0.5 }))),
+      ]),
+      // at once (a rebuild, or a later beat bringing it back): the white sides, dots and km labels
+      quick: () => AnimGroup([...sides.map((s) => Create(s, { runTime: 0.6 })), ...dots.map((d) => FadeIn(d, { runTime: 0.4 })), ...km.map((l) => Write(l, { runTime: 0.4 }))]),
+      showSum: () => Succession([AnimGroup(marks.map((m) => m.show({ runTime: 0.5 }))), Write(note, { runTime: 0.8 })]),
+    };
+  };
+  // a small white four-pointed star at p
+  F.star = (p, o = {}) => {
+    const r = o.r || 0.22, w = r * 0.28, [x, y] = p;
+    const pts = [[x, y + r], [x + w, y + w], [x + r, y], [x + w, y - w], [x, y - r], [x - w, y - w], [x - r, y], [x - w, y + w]];
+    return E.Poly(pts, { closed: true, stroke: 'none', width: 0, z: 15, style: { fill: K.text, fillOpacity: 1 } });
+  };
+
+  // ---------------------------------------------------------------- the midsegment figure (the same as the previous lesson)
+  F.MID = { A: [0, 3], B: [-3.5, -2], C: [2.8, -2], bow: 0.06 };
+  F.MID_BOX = [-4.2, -2.5, 3.6, 3.4];
+  F.MID_NARROW = { A: [0, 3.3], B: [-2.9, -2.1], C: [2.3, -2.1], bow: 0.06 };
+  F.midAt = (ctx) => (ctx.narrow ? F.MID_NARROW : F.MID);
+  F.midBox = (ctx) => (ctx.narrow ? [-3.55, -2.5, 2.95, 3.75] : F.MID_BOX);
+
+  // ---------------------------------------------------------------- the quadrilateral and its diagonal
+  F.QUAD = { A: [-2.4, 1.6], B: [-3, -1.8], C: [2.8, -1.8], D: [2.0, 1.9] };
+  F.QUAD_BOX = [-3.6, -2.4, 3.4, 2.5];
+
+  // ---------------------------------------------------------------- the old facts that fail
+  F.PAIR = [[[-4.6, -1.5], [-2.4, -1.5], [-3.7, 0.4]], [[-1.9, -1.5], [0.6, -1.5], [-0.6, 0.6]]];
+  F.RIGHT = [[1.4, -1.5], [4.4, -1.5], [1.4, 1.2]];
+  // on a narrow stage the right triangle sits under the pair, so each stays big enough to read
+  F.RIGHT_NARROW = [[-3.5, -4.6], [-0.5, -4.6], [-3.5, -1.9]];
+  F.rightAt = (ctx) => (ctx.narrow ? F.RIGHT_NARROW : F.RIGHT);
+  F.PAIR_BOX = [-5.1, -2.1, 1.1, 1.1];
+  F.brokenBox = (ctx, both) => (ctx.narrow ? (both ? [-5.1, -5.5, 1.1, 1.1] : F.PAIR_BOX) : (both ? [-5.1, -2.1, 5.0, 1.8] : [-5.1, -2.1, 5.0, 1.8]));
+
+  // ---------------------------------------------------------------- the triangle EDA and its exterior angle at A
+  F.EXT = { E: [-2.8, -1.5], A: [2.2, -1.5], D: [1.2, 2], X: [4, -1.5] };
+  F.EXT_BOX = [-3.5, -2.2, 4.4, 2.6];
+
+  // ---------------------------------------------------------------- the triangle on the sphere
+  F.R = 3;
+  F.VIEW = { yaw: 0, pitch: 20 };
+  F.SPHERE_BOX = [-3.4, -3.4, 3.4, 3.4];
+  F.SIZE = { c: [20, 0], from: 3, to: 60, start: 30, small: 5, big: 50, low: 8, high: 40 };
+
+  // ---------------------------------------------------------------- the two similar triangles and the copy GEH
+  F.SIM = {
+    D: [1.5, 2], E: [0, -2], F: [5, -2],
+    A: [-4.3, 0.4], B: [-5.2, -2], C: [-2.2, -2],
+    G: [0.9, 0.4], H: [3, -2],
+  };
+  F.SIM_BOX = [-5.8, -2.6, 5.6, 2.6];
+  // on a narrow stage △ABC sits above △DEF, so both stay big enough to read
+  F.SIM_NARROW = Object.assign({}, F.SIM, { A: [3.9, 6.0], B: [3.0, 3.6], C: [6.0, 3.6] });
+  F.SIM_NARROW_BOX = [-0.6, -2.6, 6.5, 6.5];
+  F.simAt = (ctx) => (ctx.narrow ? F.SIM_NARROW : F.SIM);
+  F.simBox = (ctx) => (ctx.narrow ? F.SIM_NARROW_BOX : F.SIM_BOX);
+  F.DEF_BOX = [-0.6, -2.6, 5.6, 2.6]; // △DEF alone (the end of the proof on a narrow stage)
+
+  // ---------------------------------------------------------------- the semicircle of the your-turn
+  F.OLLIE = { U: [0, -1.5], r: 3, A: [-3, -1.5], B: [3, -1.5], L: [3 * Math.cos(115 * RAD), -1.5 + 3 * Math.sin(115 * RAD)] };
+  F.OLLIE_BOX = [-3.7, -2.2, 3.7, 2.0];
+  F.semicircle = (o = {}) => {
+    const U = F.OLLIE.U, r = F.OLLIE.r, pts = [];
+    for (let d = 0; d <= 180; d += 3) pts.push([U[0] + r * Math.cos(d * RAD), U[1] + r * Math.sin(d * RAD)]);
+    return E.Poly(pts, { closed: false, stroke: o.color || K.text, width: 2, z: 5 });
+  };
+
+  // ---------------------------------------------------------------- the grid of the teaser
+  F.GRID = { x0: -2, x1: 6, y0: -2, y1: 4, P: [3, 2] };
+  F.GRID_BOX = [-2.6, -2.5, 6.6, 4.6];
+  F.grid = (ctx) => {
+    const G = F.GRID, lines = [];
+    for (let x = G.x0; x <= G.x1; x++) if (x !== 0) lines.push(Line([x, G.y0], [x, G.y1], { stroke: K.muted, width: 1, z: 2 }));
+    for (let y = G.y0; y <= G.y1; y++) if (y !== 0) lines.push(Line([G.x0, y], [G.x1, y], { stroke: K.muted, width: 1, z: 2 }));
+    const axes = [Line([G.x0, 0], [G.x1, 0], { stroke: K.text, width: 2, z: 3 }), Line([0, G.y0], [0, G.y1], { stroke: K.text, width: 2, z: 3 })];
+    const dot = F.dot(G.P, { r: 5 });
+    const lab = F.name(ctx, G.P, '(3,\\,2)', 45, { gap: 6 });
+    return {
+      mobs: [...lines, ...axes, dot, lab],
+      show: () => Succession([LaggedStart(lines.map((l) => Create(l, { runTime: 0.5 })), { lagRatio: 0.05 }), AnimGroup(axes.map((a) => Create(a, { runTime: 0.7 }))), FadeIn(dot, { runTime: 0.4 }), Write(lab, { runTime: 0.5 })]),
+    };
+  };
+
+  root.FIG = F;
+})(window);
+
+</script>
+<script>/* src/lesson.js */
+// "The Triangle Angle Sum Theorem Revisited": the opening quote, then the beats, written for someone meeting the topic for the
+// first time: every object is on screen before it is named or asked about, one idea per beat, a reason after each reveal. Every
+// beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later beats
+// reuse; the first real beat (mountains) resets it, so replaying the beats up to any step always rebuilds the same picture.
+// Colors by quantity: teal the first pair of equal angles (∠1 and ∠5 in the angle-sum proof; ∠1 with ∠A and ∠D in the
+// similarity proof; ∠1 and ∠2 in the semicircle), gold the second pair (∠4 and ∠6; ∠2 with ∠C and ∠F; ∠3 and ∠4), violet ∠3 and
+// ∠4 of the similarity proof (the angles that make linear pairs), lavender the inscribed angle ∠ALB. Segments, points, names and
+// every other angle white; helpers, notes and light rays gray. The learner's guess yellow, the truth blue; green and red only
+// mean right and wrong.
+(function (root) {
+  const { Line, Label, Text, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate } = E;
+  const FIG = root.FIG, K = FIG.K, ll = CH16.ll;
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const ins = (...is) => is.reduce((a, b) => E.mergeInsets(a, b || {}), {});
+  const T = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: 16, color: K.text, z: 30 }, o));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const centerX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
+  const pad = (ctx) => (ctx.narrow ? 10 : 20);
+  const cam = (ctx, box, extra, runTime = 1) => ctx.frame(box, { insets: extra, pad: pad(ctx), runTime });
+  const camNow = (ctx, box, extra) => ctx.frameNow(box, { insets: extra, pad: pad(ctx) });
+  const hasKid = (m) => m && m.scene;
+  const fadeOf = (mobs, runTime = 0.5) => { const list = [...new Set([mobs].flat(Infinity).filter(hasKid))]; return list.length ? FadeOut(list, { runTime }) : E.Wait(0.01); };
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+    ctx.scene.remove(...ctx.scene.mobs.slice());
+    if (S.sp) { S.sp.destroy(); S.sp = null; }
+    S.card = null;
+  }
+  const sayNow = (ctx, l, t) => { try { ctx.say(l, t); } catch (e) { /* moved on */ } };
+  const col = (c, s) => `\\textcolor{${c}}{${s}}`;
+  const mA = (v) => `\\measuredangle ${v}`;
+  const DEG = '^{\\circ}';
+  const tl = (v) => col(K.teal, mA(v)), gd = (v) => col(K.gold, mA(v)), vi = (v) => col(K.peri, mA(v));
+  // the card's name does not wrap: where it would stick out of a narrow card, it leads the text instead
+  const cardOf = (ctx, name, text, o = {}) => {
+    const u = ctx.uiScale, width = o.width || (ctx.narrow ? 360 : 560);
+    const w = Math.min(width * u, ctx.size.w - ctx.insets.left - ctx.insets.right - 16 * u);
+    if (W.measure(name, { size: 15 * u }).w > w - 36 * u) { text = `${name}. ${text}`; name = ''; }
+    return CH10.card(ctx.scene, { name, text }, Object.assign({ place: 'bottom', width }, o));
+  };
+  // one card at a time: a new card sends the last one away
+  const newCard = (ctx, C, o) => { const was = S.card; S.card = cardOf(ctx, C.name, C.text, o); return { card: S.card, away: was ? was.hide() : E.Wait(0.01) }; };
+  const cardAway = () => { const c = S.card; S.card = null; return c ? c.hide() : E.Wait(0.01); };
+  // a gray counter just above the caption band, and a line of words at the top of the stage
+  const counterAt = (ctx) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 14 * ctx.uiScale];
+  const counterIns = (ctx) => ({ bottom: Math.round(30 * ctx.uiScale) });
+  const topAt = (ctx) => [centerX(ctx), ctx.insets.top + 16 * ctx.uiScale];
+  const topIns = (ctx) => ({ top: Math.round(34 * ctx.uiScale) });
+  // one press does it all: leaving an explore moves straight on to the next beat
+  async function moveOn(ctx) {
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+  const readout = (ctx, rows, o = {}) => CH10.readout(ctx.scene, rows, Object.assign({ place: 'top', size: ctx.narrow ? 16 : 19 }, o));
+  const eqsOf = (ctx, o = {}) => CH10.eqs(ctx.scene, Object.assign({ size: ctx.narrow ? 19 : 23, gap: ctx.narrow ? 6 : 10, width: 320, place: ctx.narrow ? 'top' : 'right' }, o));
+  const recolor = (mobs, color, runTime = 0.6) => AnimGroup([mobs].flat().filter(Boolean).map((m) => E.Transform(m, { stroke: color }, { runTime })));
+  const arcColor = (arc, color) => AnimGroup([E.Transform(arc, { stroke: color }, { runTime: 0.6 }), new E.Anim({ runTime: 0.01 }, { finish: () => { arc.set({ color }); } })]);
+  const sz = (ctx) => (ctx.narrow ? 17 : 19);
+
+  // ---------------------------------------------------------------- tints: each set colors the symbols of one figure
+  const pair = (n, c) => [[`\\angle ${n}`, c], [`\\measuredangle ${n}`, c]];
+  const TH3 = [...pair(1, K.teal), ...pair(5, K.teal), ...pair(4, K.gold), ...pair(6, K.gold)];   // the angle-sum proof
+  const TH4 = [...pair(1, K.teal), ...pair('A', K.teal), ...pair('D', K.teal), ...pair(2, K.gold), ...pair('C', K.gold), ...pair('F', K.gold),
+    ...pair(3, K.peri), ...pair(4, K.peri)];                                                        // the similarity proof
+  const TYT = [...pair(1, K.teal), ...pair(2, K.teal), ...pair(3, K.gold), ...pair(4, K.gold), ...pair('ALB', K.lav)]; // the semicircle
+  const ALL = [...new Set([...TH3, ...TH4, ...TYT].map(([p]) => p))];
+  const tintOnly = (ctx, ...sets) => { ctx.tint([...ALL.map((p) => [p, null]), ...sets.flat()]); };
+
+  // ---------------------------------------------------------------- the table of the three geometries
+  const COLS = ['Euclidean', 'Lobachevskian', 'Riemannian'];
+  const ROW = {
+    sum: (lob) => ({ id: 'sum', label: 'angle sum of a triangle', cells: [`180${DEG}`, lob, `\\text{more than } 180${DEG}`] }),
+    par: { id: 'par', label: 'parallels through a point off a line', cells: ['\\text{exactly one}', '\\text{more than one}', '\\text{none}'] },
+    top: { id: 'top', label: 'summit angles of a Saccheri quadrilateral', cells: ['\\text{right}', '\\text{acute}', '\\text{obtuse}'] },
+  };
+  const LESS = `\\text{less than } 180${DEG}`;
+  const makeTable = (ctx, rows, o = {}) => CH16.table(ctx.scene, Object.assign({ cols: COLS, rows, size: ctx.narrow ? 14 : 17 }, o));
+
+  // ================================================================== Gauss's triangle of mountain tops (hook)
+  beat('mountains', {
+    learn: 'In Lobachevsky’s day, Gauss measured a giant triangle whose sides were beams of light between three mountain tops.',
+    teach: 'Gauss’s triangle of mountain tops.',
+    ask: 'What did Gauss measure?',
+    answer: 'A huge triangle whose corners were three mountain tops in Germany and whose sides were beams of light sent between them. Its sides ran from about 60 to 110 kilometers.',
+  }, async (ctx) => {
+    reset();
+    tintOnly(ctx);
+    ctx.say();
+    S.mt = { k: 1 };
+    S.pk = FIG.peaks(ctx, S.mt);
+    camNow(ctx, FIG.PEAKS_BOX);
+    await ctx.play(S.pk.show());
+  });
+
+  beat('predictions', {
+    learn: 'He was testing which geometry fits space: Euclidean says the angles add to 180°, Riemannian (as on a sphere) says more.',
+    teach: 'What each geometry predicts.',
+    ask: 'What does each geometry predict for the angle sum of a triangle?',
+    answer: 'Euclidean geometry: exactly 180° (the Triangle Angle Sum Theorem). Riemannian geometry: more than 180°, as on a sphere. The Lobachevskian entry is left open, to be predicted and then proved.',
+  }, async (ctx) => {
+    ctx.say();
+    const n = ctx.narrow;
+    S.tabOff = { b: 0 };
+    const tb = (S.table = makeTable(ctx, [ROW.sum(null)], { place: n ? 'full' : 'bottom', offset: { bottom: () => S.tabOff.b } }));
+    if (n) await ctx.play(fadeOf(S.pk.mobs, 0.6));
+    else await ctx.play(cam(ctx, FIG.PEAKS_BOX, tb.inset(), 0.9));
+    await ctx.play(tb.show({ lag: 0.5 }));
+  });
+
+  const LOB_OPTS = [{ id: 'less', text: 'Less than 180°' }, { id: 'eq', text: 'Exactly 180°' }, { id: 'more', text: 'More than 180°' }];
+  beat('lob-q', {
+    learn: 'And in Lobachevskian geometry? Predict a triangle’s angle sum there: tap one of the three boxes below. We will prove the answer soon.',
+    teach: 'Tap one of the three angle sums below.',
+    ask: 'What do the angles of a triangle add to in Lobachevskian geometry?',
+    answer: 'Held until the proof: less than 180° (the Lobachevskian Angle Sum Theorem).',
+  }, async (ctx) => {
+    ctx.say();
+    const tb = S.table, w = (S.opts = options(ctx, LOB_OPTS));
+    const wb = w.inset().bottom || 0, tbB = (tb.inset().bottom || 0) + wb;
+    await ctx.play(AnimGroup([E.tween(S.tabOff, { b: wb }, { runTime: 0.6 }), ctx.narrow ? E.Wait(0.01) : cam(ctx, FIG.PEAKS_BOX, { bottom: tbB }, 0.6)]));
+    await ctx.play(w.show());
+    await ctx.play(tb.flash('sum'));
+    S.lobGuess = await ctx.ask(w, { default: 'less' });
+    ctx.say('Your guess is saved. We will prove the answer from the Lobachevskian Postulate in a moment.', 'Guess saved; we prove it soon.');
+    await ctx.wait(2.5);
+  });
+
+  beat('seconds', {
+    learn: 'His angles added to within a few seconds of 180°, a bit more. A second is 1/60 of a minute; a minute is 1/60 of a degree.',
+    teach: '180° plus a few seconds.',
+    ask: 'What did the angles of Gauss’s triangle add to?',
+    answer: 'To within a few seconds of 180°, slightly more. A second is 1/60 of a minute, and a minute is 1/60 of a degree, so a few seconds is a tiny fraction of a degree.',
+  }, async (ctx) => {
+    ctx.say();
+    const tb = S.table, n = ctx.narrow;
+    // the table has done its job (the answer boxes carry it from here): it leaves rather than shrink to unreadable print
+    await ctx.play(AnimGroup([S.opts.hide(), tb.hide()]));
+    S.table = null;
+    if (n) { camNow(ctx, FIG.PEAKS_BOX); await ctx.play(S.pk.quick()); } else await ctx.play(cam(ctx, FIG.PEAKS_BOX, null, 0.8));
+    await ctx.play(S.pk.showSum());
+  });
+
+  const GAUSS_OPTS = [{ id: 'riem', text: 'Riemannian: the sum was over 180°' }, { id: 'euc', text: 'Euclidean: the sum was about 180°' }, { id: 'none', text: 'Nothing certain yet' }];
+  beat('gauss-q', {
+    learn: 'So which geometry did Gauss’s measurement show our space follows? Tap one of the three boxes below; we will come back to it.',
+    teach: 'Tap one of the three answers below.',
+    ask: 'Which geometry did Gauss’s measurement show that space follows?',
+    answer: 'Held until the end: nothing certain. A few seconds over 180° could be measuring error, and the triangle was far too small, since in both non-Euclidean geometries small triangles come very close to 180°.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, GAUSS_OPTS));
+    await ctx.play(cam(ctx, FIG.PEAKS_BOX, { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    S.gaussGuess = await ctx.ask(w, { default: 'none' });
+    ctx.say('Your guess is saved. First, let’s prove what Lobachevskian geometry really says about the angle sum.', 'Guess saved; we return at the end.');
+    await ctx.play(S.pk.note.scene ? Indicate(S.pk.note, { scale: 1.1, runTime: 0.8 }) : E.Wait(0.01));
+    await ctx.wait(1.5);
+  });
+
+  // ================================================================== the Lobachevskian Angle Sum Theorem
+  // the figure draws no names and no ticks of its own: the lesson places them (as in the previous lesson), so D and E sit above
+  // line FH, clear of the slanted sides
+  const MID_HEAD = { A: 90, B: 225, C: 315, D: 118, E: 62, G: 270, F: 135, H: 45 };
+  const makeMid = (ctx) => {
+    const MF = FIG.midAt(ctx);
+    const m = CH16.midfig(ctx.scene, { A: MF.A, B: MF.B, C: MF.C, bow: MF.bow, names: false, ticks: { AD: 0, AE: 0, DF: 0, EH: 0 } });
+    const P = (id) => m.p(id), sc = ctx.scene;
+    S.mNames = {};
+    for (const id of Object.keys(MID_HEAD)) S.mNames[id] = FIG.name(ctx, P(id), id, MID_HEAD[id], { gap: 8 });
+    const at = (p, q, t) => () => { const a = p(), b = q(); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
+    S.tMid = [[P('A'), P('D'), 1], [P('D'), P('B'), 1], [P('A'), P('E'), 2], [P('E'), P('C'), 2]].map(([p, q, k]) => CH5.ticks(sc, p, q, k, { color: K.text }));
+    S.tEnds = [[P('D'), at(P('D'), P('F'), 0.84), 1], [P('D'), P('G'), 1], [P('G'), P('E'), 2], [P('E'), at(P('E'), P('H'), 0.84), 2]].map(([p, q, k]) => CH5.ticks(sc, p, q, k, { color: K.text }));
+    return m;
+  };
+  const stageOf = (m, name, ids, runTime = 0.8) => Succession([m.stage(name, { runTime }), AnimGroup(ids.map((i) => Write(S.mNames[i], { runTime: 0.4 })))]);
+  const midBox = (ctx) => { const b = FIG.midBox(ctx); return [b[0], b[1] - 0.5, b[2], b[3]]; };
+  const midIns = (ctx, ...more) => ins(S.eqs ? S.eqs.inset() : null, ...more);
+
+  beat('th3-need', {
+    learn: 'Now let’s test it: is $\\measuredangle A + \\measuredangle B + \\measuredangle C < 180°$? The Euclidean proof drew a parallel through A, which needs the Parallel Postulate.',
+    teach: 'Test: is $\\measuredangle A + \\measuredangle B + \\measuredangle C < 180°$?',
+    ask: 'Why can’t the Euclidean proof of the angle sum be used in Lobachevskian geometry?',
+    answer: 'It drew the parallel to BC through A and used the angles that parallel makes; that rests on the Parallel Postulate, which Lobachevskian geometry replaces. We need a proof that uses only what still holds.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tintOnly(ctx, TH3);
+    ctx.say();
+    const m = (S.mf = makeMid(ctx));
+    const eq = (S.eqs = eqsOf(ctx));
+    camNow(ctx, midBox(ctx), eq.inset());
+    await ctx.play(stageOf(m, 'tri', ['A', 'B', 'C'], 0.9));
+    S.bent = FIG.word(ctx, () => m.bc.at(0.5)(), 'drawn bent, as before', 270, { gap: 10, size: ctx.narrow ? 13 : 15 });
+    await ctx.play(Write(S.bent, { runTime: 0.6 }));
+    await ctx.play(eq.add(`${mA('A')} + ${mA('B')} + ${mA('C')} < 180${DEG} \\;?`, { id: 'goal', color: K.muted }).anim);
+  });
+
+  const IDEA_OPTS = [{ id: 'bfhc', text: 'The Saccheri quadrilateral BFHC again' }, { id: 'par', text: 'A parallel to BC through A' }, { id: 'alt', text: 'An altitude from A to BC' }];
+  const IDEA_SAY = {
+    bfhc: 'Yes. The midsegment proof built a Saccheri quadrilateral BFHC on any triangle, and its summit angles are acute. We can use that.',
+    par: 'That is the Euclidean proof, and it needs the Parallel Postulate. Build the Saccheri quadrilateral BFHC instead.',
+    alt: 'An altitude makes two right triangles, but we know nothing new about their angle sums. Build the Saccheri quadrilateral BFHC instead.',
+  };
+  beat('th3-idea', {
+    learn: 'What can we build on △ABC instead, using only what still holds here? Tap one of the three boxes below.',
+    teach: 'Tap BFHC, a parallel or an altitude below.',
+    ask: 'What can be built on △ABC to compare its angles with 180°, without the Parallel Postulate?',
+    answer: 'The Saccheri quadrilateral BFHC from the proof of the Lobachevskian Midsegment Theorem: it can be built on any triangle, and its summit angles are acute.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, IDEA_OPTS));
+    await ctx.play(cam(ctx, midBox(ctx), midIns(ctx, { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'bfhc' });
+    ctx.say(IDEA_SAY[g] || IDEA_SAY.bfhc, 'Build BFHC again.');
+    await ctx.play(w.reveal('bfhc'));
+    await ctx.wait(1.5);
+  });
+
+  beat('th3-build', {
+    learn: 'As before: midpoints D and E, AG ⊥ line DE, DF = DG and EH = EG, then BF and CH. BFHC is a Saccheri quadrilateral.',
+    teach: 'BFHC: a Saccheri quadrilateral.',
+    ask: 'How is the Saccheri quadrilateral BFHC built on △ABC?',
+    answer: 'D and E are the midpoints of AB and AC; AG is perpendicular to line DE; F and H lie on that line with DF = DG and EH = EG; BF and CH are drawn. As the previous lesson proved, BF = AG = CH and the angles at F and H are right, so BFHC is a Saccheri quadrilateral with base FH and summit BC.',
+  }, async (ctx) => {
+    ctx.say();
+    const m = S.mf;
+    await ctx.play(AnimGroup([S.opts.hide(), fadeOf(S.bent, 0.4)]));
+    await ctx.play(cam(ctx, midBox(ctx), midIns(ctx), 0.5));
+    await ctx.play(stageOf(m, 'mid', ['D', 'E'], 0.5));
+    await ctx.play(AnimGroup(S.tMid.map((t) => t.show())));
+    await ctx.play(stageOf(m, 'foot', ['G'], 0.5));
+    await ctx.play(AnimGroup(S.tMid.map((t) => t.hide())));
+    await ctx.play(stageOf(m, 'ends', ['F', 'H'], 0.5));
+    await ctx.play(AnimGroup(S.tEnds.map((t) => t.show())));
+    await ctx.play(m.stage('legs', { runTime: 0.5 }));
+    await ctx.play(m.stage('quad', { runTime: 0.5 }));
+    // the shading follows the bent summit BC, not a straight one
+    const P = (id) => m.p(id)(), arc = m.bc.pts().slice(1, -1).reverse();
+    S.quadFill = E.Poly([P('B'), P('F'), P('H'), P('C'), ...arc], { closed: true, stroke: 'none', width: 0, z: 4, style: { fill: K.text, fillOpacity: 0.1 } });
+    await ctx.play(FadeIn(S.quadFill, { runTime: 0.5 }));
+  });
+
+  // a gray word inside an angle mark
+  const angleWord = (ctx, arc, s) => FIG.halo(new Label(`\\text{${s}}`, { at: () => arc.mid(2.4), size: ctx.narrow ? 13 : 15, color: K.muted, z: 22 }));
+  beat('th3-acute', {
+    learn: 'By the Lobachevskian Postulate the summit angles are acute, so together under 180°. Split each in two: $\\measuredangle 1 + \\measuredangle 2 + \\measuredangle 3 + \\measuredangle 4 < 180°$.',
+    teach: '$\\measuredangle 1 + \\measuredangle 2 + \\measuredangle 3 + \\measuredangle 4 < 180°$.',
+    ask: 'Why is ∡1 + ∡2 + ∡3 + ∡4 < 180°?',
+    answer: 'BFHC is a Saccheri quadrilateral, so by the Lobachevskian Postulate its summit angles ∠FBC and ∠HCB are acute: each is under 90°, so together they are under 180°. ∠FBC splits into ∠1 and ∠2, and ∠HCB into ∠3 and ∠4.',
+  }, async (ctx) => {
+    ctx.say();
+    const m = S.mf, eq = S.eqs;
+    await ctx.play(fadeOf(S.quadFill, 0.4));
+    S.sB = m.summitAngle('B', { color: K.text, radius: 30, right: false });
+    S.sC = m.summitAngle('C', { color: K.text, radius: 30, right: false });
+    S.acute = [angleWord(ctx, S.sB, 'acute'), angleWord(ctx, S.sC, 'acute')];
+    await ctx.play(AnimGroup([S.sB.show({ runTime: 0.5 }), S.sC.show({ runTime: 0.5 })]));
+    await ctx.play(AnimGroup(S.acute.map((w) => Write(w, { runTime: 0.5 }))));
+    await ctx.play(eq.add(`${mA('FBC')} + ${mA('HCB')} < 180${DEG}`, { id: 'l' }).anim);
+    await ctx.play(AnimGroup([S.sB.hide(), S.sC.hide(), fadeOf(S.acute, 0.4)]));
+    S.a = {
+      1: m.angle(1, { color: K.teal, radius: 34 }), 2: m.angle(2, { color: K.text, radius: 34 }),
+      3: m.angle(3, { color: K.text, radius: 34 }), 4: m.angle(4, { color: K.gold, radius: 34 }),
+    };
+    await ctx.play(LaggedStart([1, 2, 3, 4].map((k) => S.a[k].show({ runTime: 0.5 })), { lagRatio: 0.3 }));
+    await ctx.play(eq.replace('l', `${tl(1)} + ${mA(2)} + ${mA(3)} + ${gd(4)} < 180${DEG}`,
+      { extra: [1, 2, 3, 4].map((k) => S.a[k].parts.label), runTime: 1.2 }));
+  });
+
+  const PICK_OPTS = [{ id: 'a5', text: '∠5' }, { id: 'a6', text: '∠6' }, { id: 'a2', text: '∠2' }];
+  const PICK_SAY = {
+    a5: 'Yes: △ADG ≅ △BDF (last lesson), so $\\measuredangle 1 = \\measuredangle 5$. Likewise △AEG ≅ △CEH, so $\\angle 6$ matches the outer angle at C.',
+    a6: 'No: $\\angle 6$ lies in △AEG, the partner of △CEH, and matches the outer angle at C. $\\angle 1$ lies in △BDF, whose partner △ADG holds $\\angle 5$.',
+    a2: '$\\angle 2$ is an angle of △ABC itself. $\\angle 1$ lies in △BDF, which is congruent to △ADG, where its partner is $\\angle 5$.',
+  };
+  const T56 = [...pair(5, null), ...pair(6, null)];
+  beat('th3-pick', {
+    learn: '$\\measuredangle 2$ and $\\measuredangle 3$ are already $\\measuredangle B$ and $\\measuredangle C$; only $\\angle A$ is missing. AG splits it into $\\angle 5$ and $\\angle 6$. Which angle equals $\\angle 1$? Tap a box below.',
+    teach: 'Tap ∠5, ∠6 or ∠2 below.',
+    ask: 'Which angle equals ∠1?',
+    answer: '∠5: △ADG ≅ △BDF (S.A.S., as the previous lesson proved), and ∠1 and ∠5 are matching angles. Likewise △AEG ≅ △CEH, so ∠4 = ∠6.',
+  }, async (ctx) => {
+    ctx.tint(T56);
+    ctx.say();
+    const m = S.mf;
+    S.a[5] = m.angle(5, { color: K.text, radius: 34 });
+    S.a[6] = m.angle(6, { color: K.text, radius: 34 });
+    await ctx.play(AnimGroup([S.a[5].show({ runTime: 0.5 }), S.a[6].show({ runTime: 0.5 })]));
+    const w = (S.opts = options(ctx, PICK_OPTS));
+    await ctx.play(cam(ctx, midBox(ctx), midIns(ctx, { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'a5' });
+    ctx.tint(TH3);
+    ctx.say(PICK_SAY[g] || PICK_SAY.a5, '$\\measuredangle 1 = \\measuredangle 5$, and likewise for ∠6.');
+    const t1 = m.tri(['A', 'D', 'G'], { fill: K.teal, opacity: 0.18 }), t2 = m.tri(['B', 'D', 'F'], { fill: K.teal, opacity: 0.18 });
+    await ctx.play(AnimGroup([t1.show(), t2.show()]));
+    await ctx.play(AnimGroup([arcColor(S.a[5], K.teal), S.a[1].flash()]));
+    await ctx.play(AnimGroup([t1.hide(), t2.hide()]));
+    const t3 = m.tri(['A', 'E', 'G'], { fill: K.gold, opacity: 0.18 }), t4 = m.tri(['C', 'E', 'H'], { fill: K.gold, opacity: 0.18 });
+    await ctx.play(AnimGroup([t3.show(), t4.show()]));
+    await ctx.play(AnimGroup([arcColor(S.a[6], K.gold), S.a[4].flash()]));
+    await ctx.play(AnimGroup([t3.hide(), t4.hide()]));
+    await ctx.play(w.reveal('a5'));
+  });
+
+  beat('th3-sub', {
+    learn: 'Replace the two angles outside the triangle by their equals at A: $\\measuredangle 5 + \\measuredangle 2 + \\measuredangle 3 + \\measuredangle 6 < 180°$. Equal angles leave the sum unchanged.',
+    teach: '$\\measuredangle 5 + \\measuredangle 2 + \\measuredangle 3 + \\measuredangle 6 < 180°$.',
+    ask: 'Why is ∡5 + ∡2 + ∡3 + ∡6 < 180°?',
+    answer: '∡1 = ∡5 and ∡4 = ∡6, so putting ∡5 and ∡6 in place of ∡1 and ∡4 leaves the sum the same: still under 180°.',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = S.eqs;
+    await ctx.play(S.opts.hide());
+    await ctx.play(cam(ctx, midBox(ctx), midIns(ctx), 0.5));
+    await ctx.play(AnimGroup([S.a[5].flash(), S.a[6].flash()]));
+    await ctx.play(eq.replace('l', `${tl(5)} + ${mA(2)} + ${mA(3)} + ${gd(6)} < 180${DEG}`, { extra: [S.a[5].parts.label, S.a[6].parts.label], runTime: 1.2 }));
+  });
+
+  const THM_L3 = { name: 'Lobachevskian Angle Sum Theorem', text: 'In Lobachevskian geometry, the angles of any triangle add up to less than 180°.' };
+  beat('th3-done', {
+    learn: '$\\measuredangle 5 + \\measuredangle 6$ is $\\measuredangle A$, $\\measuredangle 2$ is $\\measuredangle B$ and $\\measuredangle 3$ is $\\measuredangle C$: $\\measuredangle A + \\measuredangle B + \\measuredangle C < 180°$. This is the *Lobachevskian Angle Sum Theorem*.',
+    teach: '$\\measuredangle A + \\measuredangle B + \\measuredangle C < 180°$.',
+    ask: 'What does the Lobachevskian Angle Sum Theorem say, and how does it follow?',
+    answer: '∠5 and ∠6 together make ∠A, ∠2 is ∠B and ∠3 is ∠C, so ∡A + ∡B + ∡C < 180°: in Lobachevskian geometry the angles of any triangle add up to less than 180°.',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = S.eqs;
+    await ctx.play(eq.remove('goal'));
+    await ctx.play(eq.replace('l', `${mA('A')} + ${mA('B')} + ${mA('C')} < 180${DEG}`, { runTime: 1.2 }));
+    const { card } = newCard(ctx, THM_L3);
+    await ctx.play(cam(ctx, midBox(ctx), ins(eq.inset(), card.inset()), 0.6));
+    await ctx.play(card.show());
+  });
+
+  // the held prediction is judged: the table returns with its empty cell, and the saved pick beside the truth
+  const LOB_SAY = {
+    less: 'Your prediction was right: in Lobachevskian geometry every triangle’s angles add to less than 180°. That fills the empty cell.',
+    eq: 'Exactly 180° needs the Parallel Postulate. With the Lobachevskian Postulate in its place, the sum comes out under 180°.',
+    more: 'More than 180° is the Riemannian answer, as on a sphere. In Lobachevskian geometry the proof gives less than 180°.',
+  };
+  beat('lob-judge', {
+    learn: LOB_SAY.less,
+    teach: 'The empty cell: less than 180°.',
+    ask: 'Back to the prediction: what is a triangle’s angle sum in Lobachevskian geometry?',
+    answer: 'Less than 180°, as just proved. Exactly 180° belongs to Euclidean geometry and more than 180° to Riemannian geometry.',
+  }, async (ctx) => {
+    tintOnly(ctx);
+    const g = S.lobGuess;
+    ctx.say(LOB_SAY[g] || LOB_SAY.less, 'The empty cell: less than 180°.');
+    await wipe(ctx);
+    const w = (S.opts = options(ctx, LOB_OPTS));
+    w.setDraft(g); w.lock();
+    const tb = (S.table = makeTable(ctx, [ROW.sum(null)], { place: 'full', offset: { bottom: () => w.inset().bottom || 0 } }));
+    await ctx.play(tb.show({ lag: 0.3 }));
+    await ctx.play(w.show());
+    await ctx.play(tb.fill('sum', 1, LESS, { color: K.truth }));
+    tb.mark('sum', 1);
+    await ctx.play(w.reveal('less'));
+  });
+
+  // ================================================================== the Lobachevskian Quadrilateral Corollary
+  const makeQuadFig = (ctx) => {
+    const Q = FIG.QUAD, sc = ctx.scene;
+    const q = CH10.poly(sc, ['A', 'B', 'C', 'D'].map((id) => ({ id, p: Q[id] })), { nameSize: sz(ctx), z: 5 });
+    const ac = Line(Q.A, Q.C, { stroke: K.text, width: 2, z: 5 });
+    const mk = {
+      1: FIG.angle(sc, Q.A, Q.B, Q.C, { label: '1', rpx: 34 }), 2: FIG.angle(sc, Q.C, Q.A, Q.B, { label: '2', rpx: 34 }),
+      3: FIG.angle(sc, Q.A, Q.C, Q.D, { label: '3', rpx: 34 }), 4: FIG.angle(sc, Q.C, Q.D, Q.A, { label: '4', rpx: 34 }),
+      B: q.mark('B', { right: false, radius: 26 }), D: q.mark('D', { right: false, radius: 26 }),
+    };
+    const fills = [[Q.A, Q.B, Q.C], [Q.A, Q.C, Q.D]].map((pts) => E.Poly(pts, { closed: true, stroke: 'none', width: 0, z: 3, style: { fill: K.text, fillOpacity: 0.15 } }));
+    return { q, ac, mk, fills };
+  };
+  beat('quad-cor', {
+    learn: 'The diagonal AC splits quadrilateral ABCD into two triangles. Each triangle’s angles add to less than 180°, so all six add to less than 360°.',
+    teach: 'Two triangles: less than 360° in all.',
+    ask: 'Why do the six angles of the two triangles add to less than 360°?',
+    answer: 'The diagonal AC makes △ABC and △ACD. By the Lobachevskian Angle Sum Theorem, ∡1 + ∡B + ∡2 < 180° and ∡3 + ∡D + ∡4 < 180°; adding the two gives less than 360°.',
+  }, async (ctx) => {
+    tintOnly(ctx);
+    ctx.say();
+    await wipe(ctx);
+    const f = (S.qf = makeQuadFig(ctx));
+    const eq = (S.eqs = eqsOf(ctx, { width: 360 }));
+    camNow(ctx, FIG.QUAD_BOX, eq.inset());
+    await ctx.play(f.q.show({ runTime: 1 }));
+    await ctx.play(Create(f.ac, { runTime: 0.7 }));
+    await ctx.play(AnimGroup([FadeIn(f.fills[0], { runTime: 0.5 }), f.mk[1].show({ runTime: 0.5 }), f.mk.B.show({ runTime: 0.5 }), f.mk[2].show({ runTime: 0.5 })]));
+    await ctx.play(eq.add(`${mA(1)} + ${mA('B')} + ${mA(2)} < 180${DEG}`, { id: 'u' }).anim);
+    await ctx.play(AnimGroup([FadeOut(f.fills[0], { runTime: 0.4 }), FadeIn(f.fills[1], { runTime: 0.5 }), f.mk[3].show({ runTime: 0.5 }), f.mk.D.show({ runTime: 0.5 }), f.mk[4].show({ runTime: 0.5 })]));
+    await ctx.play(eq.add(`${mA(3)} + ${mA('D')} + ${mA(4)} < 180${DEG}`, { id: 'v' }).anim);
+    await ctx.play(FadeOut(f.fills[1], { runTime: 0.4 }));
+    await ctx.play(eq.merge(['u', 'v'], `${mA(1)} + ${mA('B')} + ${mA(2)} + ${mA(3)} + ${mA('D')} + ${mA(4)} < 360${DEG}`, { runTime: 1.2 }));
+  });
+
+  const COR = { name: 'Lobachevskian Quadrilateral Corollary', text: 'In Lobachevskian geometry, the angles of any quadrilateral add up to less than 360°.' };
+  beat('quad-done', {
+    learn: '$\\measuredangle 1 + \\measuredangle 3$ is $\\measuredangle A$ and $\\measuredangle 2 + \\measuredangle 4$ is $\\measuredangle C$, so ${\\measuredangle A + \\measuredangle B + \\measuredangle C + \\measuredangle D < 360°}$. This is the *Lobachevskian Quadrilateral Corollary*.',
+    teach: 'Any quadrilateral: angles under 360°.',
+    ask: 'What does the Lobachevskian Quadrilateral Corollary say?',
+    answer: 'In Lobachevskian geometry the angles of any quadrilateral add up to less than 360°: ∠1 and ∠3 make ∠A, ∠2 and ∠4 make ∠C, so ∡A + ∡B + ∡C + ∡D < 360°.',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = S.eqs, f = S.qf;
+    await ctx.play(AnimGroup([f.mk[1].flash(), f.mk[3].flash()]));
+    await ctx.play(AnimGroup([f.mk[2].flash(), f.mk[4].flash()]));
+    await ctx.play(eq.replace('u', `${mA('A')} + ${mA('B')} + ${mA('C')} + ${mA('D')} < 360${DEG}`, { runTime: 1.2 }));
+    const { card } = newCard(ctx, COR);
+    await ctx.play(cam(ctx, FIG.QUAD_BOX, ins(eq.inset(), card.inset()), 0.6));
+    await ctx.play(card.show());
+  });
+
+  // ================================================================== old facts that fail
+  // the pair of triangles with two pairs of equal angles, and a gray "?" on the third pair
+  const brokenPair = (ctx) => {
+    const sc = ctx.scene, out = [];
+    for (const P of FIG.PAIR) {
+      const t = CH10.poly(sc, [{ id: 'P', p: P[0] }, { id: 'Q', p: P[1] }, { id: 'R', p: P[2] }], { names: false, z: 5 });
+      const one = CH4.arcs(sc, P[0], P[1], P[2], 1, { color: K.text, rpx: 22 });
+      const two = CH4.arcs(sc, P[1], P[2], P[0], 2, { color: K.text, rpx: 22 });
+      const q = FIG.halo(new Label('?', { at: P[2], dy: 26 * ctx.uiScale, size: ctx.narrow ? 16 : 19, color: K.muted, z: 9 }));
+      out.push({ t, one, two, q });
+    }
+    return out;
+  };
+  beat('broken', {
+    learn: 'In Euclidean geometry, two equal angle pairs force a third. Here each sum is only known to be under 180°, so third angles may differ.',
+    teach: 'Two equal pairs; the third may differ.',
+    ask: 'In Lobachevskian geometry, if two angles of one triangle equal two angles of another, must the third angles be equal?',
+    answer: 'No. The Third Angles Corollary used sums of exactly 180°. Here each triangle’s sum is under 180° by an amount of its own, so the third angles need not match.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([cardAway(), S.eqs.clear()]));
+    await wipe(ctx, 0.5);
+    S.pair = brokenPair(ctx);
+    camNow(ctx, FIG.brokenBox(ctx, false));
+    await ctx.play(LaggedStart(S.pair.map((x) => x.t.show({ runTime: 0.8 })), { lagRatio: 0.4 }));
+    await ctx.play(AnimGroup(S.pair.map((x) => x.one.show())));
+    await ctx.play(AnimGroup(S.pair.map((x) => x.two.show())));
+    await ctx.play(AnimGroup(S.pair.map((x) => Write(x.q, { runTime: 0.5 }))));
+  });
+
+  beat('broken-right', {
+    learn: 'And a right triangle’s two acute angles no longer add to 90°: with the right angle, all three must add to less than 180°.',
+    teach: 'Acute angles: less than 90° together.',
+    ask: 'In Lobachevskian geometry, do a right triangle’s two acute angles still add to 90°?',
+    answer: 'No. The right angle takes 90° of a sum that is less than 180°, so the two acute angles add to less than 90°: the Right Triangle Corollary fails.',
+  }, async (ctx) => {
+    ctx.say();
+    const sc = ctx.scene, P = FIG.rightAt(ctx);
+    S.rt = CH10.poly(sc, [{ id: 'P', p: P[0] }, { id: 'Q', p: P[1] }, { id: 'R', p: P[2] }], { names: false, z: 5 });
+    const sq = CH4.arcs(sc, P[0], P[1], P[2], 1, { color: K.text, right: true, rpx: 18 });
+    const a1 = FIG.angle(sc, P[1], P[2], P[0], { rpx: 30 }), a2 = FIG.angle(sc, P[2], P[0], P[1], { rpx: 30 });
+    // on two lines just outside the middle of the long side on a wide stage; under the base on a narrow one, where the right
+    // edge is close
+    const note = ctx.narrow
+      ? FIG.word(ctx, FIG.mid(P[0], P[1]), 'acute angles: under 90° in all', 270, { gap: 12, size: 13 })
+      : FIG.name(ctx, FIG.mid(P[1], P[2]), '\\begin{array}{l}\\text{acute angles:} \\\\ \\text{under 90° in all}\\end{array}', 42, { gap: 28, size: 15, color: K.muted });
+    S.rtParts = [sq, a1, a2, note];
+    await ctx.play(cam(ctx, FIG.brokenBox(ctx, true), null, 0.6));
+    await ctx.play(S.rt.show({ runTime: 0.8 }));
+    await ctx.play(sq.show());
+    await ctx.play(AnimGroup([a1.show({ runTime: 0.5 }), a2.show({ runTime: 0.5 })]));
+    await ctx.play(Write(note, { runTime: 0.6 }));
+  });
+
+  beat('exterior', {
+    learn: '△EDA’s angles add to under 180°, the linear pair to 180°. So $\\measuredangle E + \\measuredangle D < \\measuredangle 2$, not equal as in Euclidean geometry.',
+    teach: '$\\measuredangle E + \\measuredangle D < \\measuredangle 2$.',
+    ask: 'How does the exterior angle ∠2 of △EDA compare with ∡E + ∡D in Lobachevskian geometry?',
+    answer: 'It is larger. ∡E + ∡D + ∡1 < 180° (Lobachevskian Angle Sum Theorem) and ∡1 + ∡2 = 180° (Linear Pair Theorem), so ∡E + ∡D < ∡2. In Euclidean geometry the two are equal (the Exterior Angle Sum Theorem).',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.5);
+    const X = FIG.EXT, sc = ctx.scene;
+    S.eda = CH10.poly(sc, [{ id: 'E', p: X.E }, { id: 'D', p: X.D }, { id: 'A', p: X.A }], { nameSize: sz(ctx), z: 5 });
+    S.ray = Line(X.A, X.X, { stroke: K.text, width: 2, z: 5 });
+    S.ext = {
+      E: FIG.angle(sc, X.E, X.A, X.D, { rpx: 30 }), D: FIG.angle(sc, X.D, X.E, X.A, { rpx: 26 }),
+      1: FIG.angle(sc, X.A, X.D, X.E, { label: '1', rpx: 30 }), 2: FIG.angle(sc, X.A, X.X, X.D, { label: '2', rpx: 26 }),
+    };
+    const eq = (S.eqs = eqsOf(ctx));
+    camNow(ctx, FIG.EXT_BOX, eq.inset());
+    await ctx.play(S.eda.show({ runTime: 1 }));
+    await ctx.play(Create(S.ray, { runTime: 0.6 }));
+    await ctx.play(AnimGroup(['E', 'D', 1, 2].map((k) => S.ext[k].show({ runTime: 0.5 }))));
+    await ctx.play(eq.add(`${mA('E')} + ${mA('D')} + ${mA(1)} < 180${DEG}`, { id: 'a' }).anim);
+    await ctx.play(eq.add(`${mA(1)} + ${mA(2)} = 180${DEG}`, { id: 'b' }).anim);
+    await ctx.wait(0.4);
+    await ctx.play(eq.merge(['a', 'b'], `${mA('E')} + ${mA('D')} < ${mA(2)}`, { runTime: 1.2 }));
+  });
+
+  // ================================================================== small triangles: the sphere
+  const SZ = FIG.SIZE;
+  const SIZES = (k) => `a small triangle and a big one: ${Math.min(k, 2)} of 2`;
+  beat('size', {
+    learn: 'Back to the sphere, our Riemannian model. Drag the white dot: make the triangle very small, then very big. Watch its angle sum.',
+    teach: 'Drag the white dot: tiny, then huge.',
+    ask: 'On a sphere, how does a triangle’s angle sum change as the triangle shrinks or grows?',
+    answer: 'It is always more than 180°, and it comes ever closer to 180° as the triangle shrinks: about 180.2° when its corners are 3° from its center, 202.1° at 30°, 294.6° at 60°.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const n = ctx.narrow;
+    const sp = (S.sp = CH16.sphere(ctx.scene, { R: FIG.R, yaw: FIG.VIEW.yaw, pitch: FIG.VIEW.pitch }));
+    const c = ll(SZ.c[0], SZ.c[1]);
+    S.rho = SZ.start;
+    const pts = [0, 120, 240].map((d) => () => CH16.smallPt(c, S.rho, d));
+    S.tri = sp.poly('tri', pts, { color: K.text, width: 2.5 });
+    const radius = () => Math.min(0.35, 0.3 * FIG.R * CH16.arc(pts[0](), pts[1]()));
+    S.marks = [0, 1, 2].map((i) => S.tri.mark(i, { color: K.text, radius: radius() }));
+    const fit = () => { const r = radius(); for (let i = 0; i < 3; i++) S.tri.mark(i, { radius: r }); };
+    const ro = (S.ro = readout(ctx, [{ id: 'sum', tex: '\\text{angle sum}', value: () => S.tri.sum(), unit: '°', dp: 1 }]));
+    S.counter = T(SIZES(0), counterAt(ctx), { size: n ? 14 : 16, color: K.muted });
+    camNow(ctx, FIG.SPHERE_BOX, ins(ro.inset(), counterIns(ctx)));
+    const tr = sp.onGreat(CH16.pole(c, ll(90, 0)), { zero: c, from: SZ.from, to: SZ.to });
+    sp.spot('small', tr.p3(SZ.small));
+    sp.spot('big', tr.p3(SZ.big));
+    const h = (S.hS = CH10.handle(ctx.scene, tr.at(S.rho), { id: 'size', project: tr, value: (q) => tr.param(q),
+      valueText: () => `angle sum ${S.tri.sum().toFixed(1)} degrees` }));
+    let small = false, big = false;
+    const got = () => (small ? 1 : 0) + (big ? 1 : 0);
+    const DONE = ['As the triangle shrinks, its sum comes ever closer to 180°. Lobachevskian triangles do the same, from below.', 'Small triangles: nearly 180°.'];
+    h.on('change', (v) => { S.rho = v.value; fit(); ctx.scene.requestRender(); });
+    h.on('release', () => {
+      const last = h.releases[h.releases.length - 1];
+      if (last && last.moved) { if (S.rho <= SZ.low) small = true; if (S.rho >= SZ.high) big = true; }
+      ctx.store.rho = S.rho; ctx.store.small = small; ctx.store.big = big;
+      S.counter.setContent(SIZES(got()));
+      if (got() >= 2) sayNow(ctx, DONE[0], DONE[1]);
+      ctx.poke();
+    });
+    if (ctx.rebuilding) {
+      small = ctx.store.small ?? true; big = ctx.store.big ?? true;
+      S.rho = ctx.store.rho ?? SZ.big;
+      h.setDraft(tr.at(S.rho));
+      fit();
+      S.counter.setContent(SIZES(got()));
+      h.lock();
+      return;
+    }
+    await ctx.play(sp.outline.show({ runTime: 0.8 }));
+    await ctx.play(S.tri.show({ runTime: 0.8 }));
+    await ctx.play(AnimGroup(S.marks.map((m) => m.show({ runTime: 0.5 }))));
+    await ctx.play(AnimGroup([ro.show(), FadeIn(S.counter, { runTime: 0.4 })]));
+    await ctx.play(h.show());
+    await ctx.explore({ done: () => got() >= 2 });
+    h.lock();
+    await moveOn(ctx);
+  });
+
+  // ================================================================== the Lobachevskian Similarity Theorem
+  let SM = FIG.SIM;
+  const makeSim = (ctx) => {
+    const sc = ctx.scene, nz = sz(ctx);
+    SM = FIG.simAt(ctx);
+    const abc = CH10.poly(sc, [{ id: 'A', p: SM.A }, { id: 'B', p: SM.B }, { id: 'C', p: SM.C }], { nameSize: nz, z: 5 });
+    const def = CH10.poly(sc, [{ id: 'D', p: SM.D }, { id: 'E', p: SM.E }, { id: 'F', p: SM.F }], { nameSize: nz, z: 5 });
+    const r = ctx.narrow ? 20 : 26;
+    const mk = {
+      A: abc.mark('A', { color: K.teal, right: false, radius: r }), B: abc.mark('B', { color: K.text, right: false, radius: r }), C: abc.mark('C', { color: K.gold, right: false, radius: r }),
+      D: def.mark('D', { color: K.teal, right: false, radius: r + 4 }), E: def.mark('E', { color: K.text, right: false, radius: r + 4 }), F: def.mark('F', { color: K.gold, right: false, radius: r + 4 }),
+    };
+    return { abc, def, mk };
+  };
+  const SIM_OPTS = [{ id: 'yes', text: 'Yes, at any size' }, { id: 'no', text: 'No, never' }];
+  const SIM_SAY = {
+    no: 'Right, and it is surprising. In Lobachevskian geometry, similar triangles must be congruent: there are no scale models. Let’s see why.',
+    yes: 'Surprisingly, no. In Lobachevskian geometry, similar triangles must be congruent: there are no scale models. Let’s see why.',
+  };
+  beat('sim-q', {
+    learn: 'A *scale model* has the same shape but another size. Can Lobachevskian triangles be similar but not congruent? Tap a box below.',
+    teach: 'Tap “Yes, at any size” or “No, never” below.',
+    ask: 'In Lobachevskian geometry, can two triangles be similar without being congruent?',
+    answer: 'No: in Lobachevskian geometry similar triangles are always congruent, so there are no scale models.',
+  }, async (ctx) => {
+    tintOnly(ctx);
+    ctx.say();
+    await wipe(ctx);
+    const f = (S.sim = makeSim(ctx));
+    const w = (S.opts = options(ctx, SIM_OPTS));
+    camNow(ctx, FIG.simBox(ctx), { bottom: w.inset().bottom });
+    await ctx.play(AnimGroup([f.abc.show({ runTime: 0.9 }), f.def.show({ runTime: 0.9 })]));
+    await ctx.play(LaggedStart(['A', 'D', 'B', 'E', 'C', 'F'].map((k) => f.mk[k].show({ runTime: 0.4 })), { lagRatio: 0.25 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'no' });
+    ctx.say(SIM_SAY[g] || SIM_SAY.no, 'No scale models. Let’s see why.');
+    await ctx.play(w.reveal('no'));
+    await ctx.wait(1.5);
+  });
+
+  beat('th4-need', {
+    learn: 'An indirect proof: suppose △ABC ∼ △DEF but they are not congruent, and hunt for a contradiction.',
+    teach: 'Suppose similar, not congruent.',
+    ask: 'How can we prove that similar Lobachevskian triangles must be congruent?',
+    answer: 'Indirectly: suppose △ABC ∼ △DEF but not congruent, and look for a contradiction. If one appears, the supposition was false.',
+  }, async (ctx) => {
+    tintOnly(ctx, TH4);
+    ctx.say();
+    await ctx.play(S.opts.hide());
+    S.sup = FIG.halo(T('suppose: △ABC ∼ △DEF, but not ≅', topAt(ctx), { size: ctx.narrow ? 14 : 16, color: K.muted }));
+    await ctx.play(cam(ctx, FIG.simBox(ctx), topIns(ctx), 0.6));
+    await ctx.play(FadeIn(S.sup, { runTime: 0.5 }));
+  });
+
+  beat('th4-sides', {
+    learn: 'Then BA ≠ ED: else BA and its two angles would match ED and its two, and A.S.A. would apply. Likewise BC ≠ EF.',
+    teach: 'BA ≠ ED and BC ≠ EF, or A.S.A.',
+    ask: 'If △ABC ∼ △DEF but they are not congruent, why must BA ≠ ED and BC ≠ EF?',
+    answer: 'Similar triangles have equal angles. If BA = ED, the side BA and its two angles ∠B and ∠A would match ED with ∠E and ∠D, and A.S.A. would make the triangles congruent. The same goes for BC and EF.',
+  }, async (ctx) => {
+    ctx.say();
+    const f = S.sim;
+    await ctx.play(AnimGroup([E.ShowPassingFlash(f.abc.side('BA').line, { color: K.text, runTime: 0.9 }), E.ShowPassingFlash(f.def.side('ED').line, { color: K.text, runTime: 0.9 })]));
+    await ctx.play(AnimGroup([f.mk.B.flash(), f.mk.A.flash(), f.mk.E.flash(), f.mk.D.flash()]));
+    await ctx.play(AnimGroup([E.ShowPassingFlash(f.abc.side('BC').line, { color: K.text, runTime: 0.9 }), E.ShowPassingFlash(f.def.side('EF').line, { color: K.text, runTime: 0.9 })]));
+  });
+
+  beat('th4-idea', {
+    learn: 'We know a fact about a quadrilateral’s angles. Can we make one here? Copy △ABC into the corner at E, where $\\measuredangle B = \\measuredangle E$.',
+    teach: 'Make a quadrilateral: copy △ABC at E.',
+    ask: 'Which fact we already know could help here, and how can we put it to work?',
+    answer: 'The Lobachevskian Quadrilateral Corollary limits a quadrilateral’s angles, so we want a quadrilateral. A copy of △ABC fits into △DEF’s corner at E, because ∠B = ∠E (the triangles are similar); it cuts a quadrilateral off △DEF.',
+  }, async (ctx) => {
+    ctx.say();
+    const f = S.sim;
+    await ctx.wait(1.2); // a moment to think before the copy moves
+    await ctx.play(AnimGroup([f.mk.B.flash(), f.mk.E.flash()]));
+    S.ghost = f.abc.copy({ color: K.muted });
+    await ctx.play(S.ghost.show({ runTime: 0.4 }));
+    await ctx.play(S.ghost.moveTo([SM.G, SM.E, SM.H], { runTime: 1.6 }));
+    await ctx.wait(0.4);
+    await ctx.play(S.ghost.hide());
+  });
+
+  beat('th4-copy', {
+    learn: 'Mark G on ED with EG = BA, and H on EF with EH = BC: △GEH ≅ △ABC by S.A.S. As BA ≠ ED, G is not D; likewise H is not F.',
+    teach: '△GEH ≅ △ABC by S.A.S.',
+    ask: 'Why is △GEH congruent to △ABC, and why are G and H not D and F?',
+    answer: 'EG = BA and EH = BC by construction, and the included angles ∠E and ∠B are equal because the triangles are similar; so △GEH ≅ △ABC by S.A.S. Since BA ≠ ED and BC ≠ EF, G is not D and H is not F, so D, G, H and F are the corners of a real quadrilateral.',
+  }, async (ctx) => {
+    ctx.say();
+    const sc = ctx.scene, f = S.sim, nz = sz(ctx);
+    S.G = FIG.dot(SM.G); S.H = FIG.dot(SM.H);
+    S.gName = FIG.name(ctx, SM.G, 'G', 160, { size: nz, gap: 8 });
+    S.hName = FIG.name(ctx, SM.H, 'H', 270, { size: nz, gap: 8 });
+    await ctx.play(AnimGroup([FadeIn(S.G, { runTime: 0.4 }), Write(S.gName, { runTime: 0.4 })]));
+    S.t1 = [CH5.ticks(sc, SM.E, SM.G, 1, { color: K.text }), CH5.ticks(sc, SM.B, SM.A, 1, { color: K.text })];
+    await ctx.play(AnimGroup(S.t1.map((t) => t.show())));
+    await ctx.play(AnimGroup([FadeIn(S.H, { runTime: 0.4 }), Write(S.hName, { runTime: 0.4 })]));
+    S.t2 = [CH5.ticks(sc, SM.E, SM.H, 2, { color: K.text }), CH5.ticks(sc, SM.B, SM.C, 2, { color: K.text })];
+    await ctx.play(AnimGroup(S.t2.map((t) => t.show())));
+    S.gh = Line(SM.G, SM.H, { stroke: K.text, width: 2, z: 5 });
+    await ctx.play(Create(S.gh, { runTime: 0.6 }));
+    S.gehFill = E.Poly([SM.G, SM.E, SM.H], { closed: true, stroke: 'none', width: 0, z: 3, style: { fill: K.text, fillOpacity: 0.15 } });
+    await ctx.play(AnimGroup([FadeIn(S.gehFill, { runTime: 0.6 }), f.abc.fill(K.text, { opacity: 0.15 })]));
+  });
+
+  // the angles of △GEH and DGHF: smaller numbers on a narrow stage, so they stay clear of each other and of side DF
+  const simAngle = (ctx, v, p, q, color, label) => FIG.angle(ctx.scene, v, p, q, ctx.narrow ? { color, label, rpx: 16, size: 14, labelGap: 4 } : { color, label, rpx: 26 });
+  beat('th4-angles', {
+    learn: '△GEH matches △ABC part for part, so its angle at G, $\\measuredangle 1$, equals $\\measuredangle A$, and its angle at H, $\\measuredangle 2$, equals the angle at C.',
+    teach: 'Matching parts of △GEH and △ABC.',
+    ask: 'Which angles of △ABC do ∠1 and ∠2 equal, and why?',
+    answer: '∡1 = ∡A and ∡2 = ∡C: they are corresponding parts of the congruent triangles △GEH and △ABC.',
+  }, async (ctx) => {
+    ctx.say();
+    const f = S.sim;
+    await ctx.play(AnimGroup([FadeOut(S.gehFill, { runTime: 0.4 }), f.abc.fill(null)]));
+    S.b = { 1: simAngle(ctx, SM.G, SM.E, SM.H, K.teal, '1'), 2: simAngle(ctx, SM.H, SM.G, SM.E, K.gold, '2') };
+    const eq = (S.eqs = eqsOf(ctx, { width: 300 }));
+    // the equations need the room the supposition note had: the captions and, later, the struck line carry it from here
+    if (S.sup) { await ctx.play(fadeOf(S.sup, 0.4)); S.sup = null; }
+    await ctx.play(cam(ctx, FIG.simBox(ctx), eq.inset(), 0.6));
+    await ctx.play(S.b[1].show({ runTime: 0.5 }));
+    await ctx.play(AnimGroup([S.b[1].flash(), f.mk.A.flash()]));
+    await ctx.play(S.b[2].show({ runTime: 0.5 }));
+    await ctx.play(AnimGroup([S.b[2].flash(), f.mk.C.flash()]));
+    await ctx.play(eq.add(`${tl(1)} = ${tl('A')}, \\;\\; ${gd(2)} = ${gd('C')}`, { id: 'r' }).anim);
+  });
+
+  beat('th4-similar', {
+    learn: 'Similar triangles have equal angles, so $\\measuredangle A = \\measuredangle D$. Swap it in: $\\measuredangle 1 = \\measuredangle D$. The angles at C and F chain the same way.',
+    teach: 'Swap in the equal angles of △DEF.',
+    ask: 'Why is ∡1 = ∡D and ∡2 = ∡F?',
+    answer: '△ABC ∼ △DEF, so ∡A = ∡D and ∡C = ∡F. With ∡1 = ∡A and ∡2 = ∡C, each pair of equals chains: ∡1 = ∡D and ∡2 = ∡F.',
+  }, async (ctx) => {
+    ctx.say();
+    const f = S.sim, eq = S.eqs;
+    await ctx.play(AnimGroup([f.mk.A.flash(), f.mk.D.flash()]));
+    await ctx.play(AnimGroup([f.mk.C.flash(), f.mk.F.flash()]));
+    const nt = eq.note(`${tl('A')} = ${tl('D')}, \\;\\; ${gd('C')} = ${gd('F')}`, { id: 'n1', near: 'r' });
+    await ctx.play(nt.anim);
+    await ctx.play(eq.replace('r', `${tl(1)} = ${tl('D')}, \\;\\; ${gd(2)} = ${gd('F')}`, { extra: [nt.label], runTime: 1.2 }));
+  });
+
+  beat('th4-sum', {
+    learn: 'The two angles at G make a linear pair, and so do the two at H: all four add to 360°. Swap in their equals $\\measuredangle D$ and $\\measuredangle F$.',
+    teach: 'Two linear pairs make 360°.',
+    ask: 'Why is ∡D + ∡F + ∡3 + ∡4 = 360°?',
+    answer: '∠1 and ∠3 form a linear pair, so ∡1 + ∡3 = 180°; likewise ∡2 + ∡4 = 180° (Linear Pair Theorem). Adding, ∡1 + ∡2 + ∡3 + ∡4 = 360°, and replacing ∡1 by ∡D and ∡2 by ∡F gives ∡D + ∡F + ∡3 + ∡4 = 360°.',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = S.eqs;
+    await ctx.play(eq.remove('n1'));
+    S.b[3] = simAngle(ctx, SM.G, SM.H, SM.D, K.peri, '3');
+    S.b[4] = simAngle(ctx, SM.H, SM.F, SM.G, K.peri, '4');
+    await ctx.play(AnimGroup([S.b[3].show({ runTime: 0.5 }), S.b[1].flash()]));
+    await ctx.play(AnimGroup([S.b[4].show({ runTime: 0.5 }), S.b[2].flash()]));
+    await ctx.play(eq.add(`${tl(1)} + ${gd(2)} + ${vi(3)} + ${vi(4)} = 360${DEG}`, { id: 's' }).anim);
+    await ctx.wait(0.3);
+    await ctx.play(eq.replace('s', `${tl('D')} + ${gd('F')} + ${vi(3)} + ${vi(4)} = 360${DEG}`, { extra: [eq.line('r')], runTime: 1.2 }));
+  });
+
+  beat('th4-contra', {
+    learn: 'But they are the angles of quadrilateral DGHF: by the Lobachevskian Quadrilateral Corollary, under 360°. Contradiction!',
+    teach: 'DGHF: under 360°. Contradiction!',
+    ask: 'Where is the contradiction?',
+    answer: '∠D, ∠F, ∠3 and ∠4 are the four angles of quadrilateral DGHF, so by the Lobachevskian Quadrilateral Corollary they add to less than 360°, not exactly 360°. One statement cannot be both.',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = S.eqs;
+    S.dghf = E.Poly([SM.D, SM.G, SM.H, SM.F], { closed: true, stroke: K.text, width: 2, z: 3, style: { fill: K.text, fillOpacity: 0.15 } });
+    await ctx.play(FadeIn(S.dghf, { runTime: 0.6 }));
+    await ctx.play(AnimGroup([S.sim.mk.D.flash(), S.sim.mk.F.flash(), S.b[3].flash(), S.b[4].flash()]));
+    // on a narrow stage the card needs the room: △ABC and the first line have done their job and leave, and the camera keeps
+    // △DEF
+    const f = S.sim, n = ctx.narrow;
+    if (n) await ctx.play(AnimGroup([f.abc.hide(), f.mk.A.hide(), f.mk.B.hide(), f.mk.C.hide(), S.t1[1].hide(), S.t2[1].hide(), eq.remove('r')]));
+    const c1 = newCard(ctx, COR, { width: n ? 360 : 440 });
+    await ctx.play(cam(ctx, n ? FIG.DEF_BOX : FIG.simBox(ctx), ins(eq.inset(), c1.card.inset()), 0.6));
+    await ctx.play(c1.card.show());
+    await ctx.play(eq.add(`${tl('D')} + ${gd('F')} + ${vi(3)} + ${vi(4)} < 360${DEG}`, { id: 'q' }).anim);
+    await ctx.play(eq.strike('s'));
+  });
+
+  const THM_L4 = { name: 'Lobachevskian Similarity Theorem', text: 'In Lobachevskian geometry, two triangles that are similar are also congruent.' };
+  beat('th4-done', {
+    learn: 'So the supposition was false: in Lobachevskian geometry, similar triangles are congruent. This is the *Lobachevskian Similarity Theorem*.',
+    teach: 'So similar means congruent.',
+    ask: 'What does the contradiction prove?',
+    answer: 'The supposition, that △ABC ∼ △DEF without being congruent, was false. So in Lobachevskian geometry two similar triangles are always congruent: the Lobachevskian Similarity Theorem. There are no scale models.',
+  }, async (ctx) => {
+    ctx.say();
+    const n = ctx.narrow, eq = S.eqs;
+    const c2 = newCard(ctx, THM_L4, { width: n ? 360 : 440 });
+    // on a narrow stage the struck line leaves too, so △DEF keeps its size beside the larger card
+    await ctx.play(AnimGroup([c2.away, n ? eq.remove('s') : E.Wait(0.01)]));
+    await ctx.play(cam(ctx, n ? FIG.DEF_BOX : FIG.simBox(ctx), ins(eq.inset(), c2.card.inset()), 0.6));
+    await ctx.play(c2.card.show());
+  });
+
+  // ================================================================== your turn: Obtuse Ollie's angle in a semicircle
+  const OL = FIG.OLLIE;
+  const YT_OPTS = [{ id: 'lt', text: 'Less than 90°' }, { id: 'eq', text: 'Still exactly 90°' }, { id: 'gt', text: 'More than 90°' }];
+  const YT_SAY = {
+    lt: 'Yes. UA = UL = UB, so both small triangles are isosceles. The angles of △ALB then add to twice $\\measuredangle ALB$, which must be under 180°.',
+    eq: '90° rests on a 180° angle sum. Here the angles of △ALB add to twice $\\measuredangle ALB$, and that is under 180°: $\\measuredangle ALB$ is less than 90°.',
+    gt: 'It shrinks instead: the angles of △ALB add to twice $\\measuredangle ALB$, and that is under 180°, so it is less than 90°.',
+  };
+  beat('your-turn', {
+    learn: 'Your turn. Obtuse Ollie loves the Semicircle Corollary: with U the center, ∠ALB is right. In Lobachevskian geometry? Tap a box below.',
+    teach: 'Tap one of the three sizes of ∡ALB.',
+    ask: 'In Lobachevskian geometry, L is on a semicircle with center U and diameter AB. Is the inscribed angle ∠ALB still 90°?',
+    answer: 'No, it is less than 90°. UA = UL = UB, so △AUL and △LUB are isosceles: ∡1 = ∡2 and ∡4 = ∡3. The angles of △ALB add to 2∡2 + 2∡3 = 2∡ALB, which is under 180°.',
+  }, async (ctx) => {
+    tintOnly(ctx);
+    ctx.say();
+    await wipe(ctx);
+    const sc = ctx.scene, nz = sz(ctx), n = ctx.narrow;
+    S.arc = FIG.semicircle();
+    S.diam = Line(OL.A, OL.B, { stroke: K.text, width: 2, z: 5 });
+    S.ol = [Line(OL.A, OL.L, { stroke: K.text, width: 2, z: 5 }), Line(OL.L, OL.B, { stroke: K.text, width: 2, z: 5 }), Line(OL.U, OL.L, { stroke: K.text, width: 2, z: 5 })];
+    S.olDots = [OL.A, OL.B, OL.L, OL.U].map((p) => FIG.dot(p));
+    S.olNames = [FIG.name(ctx, OL.A, 'A', 200, { size: nz }), FIG.name(ctx, OL.B, 'B', -20, { size: nz }), FIG.name(ctx, OL.L, 'L', 115, { size: nz }), FIG.name(ctx, OL.U, 'U', 270, { size: nz })];
+    // smaller arcs and numbers on a narrow stage, so 1 and 2 stay apart
+    const r = n ? 18 : 30, lo = n ? { rpx: r, size: 14, labelGap: 4 } : { rpx: r };
+    S.o = {
+      1: FIG.angle(sc, OL.A, OL.U, OL.L, Object.assign({ label: '1' }, lo)), 2: FIG.angle(sc, OL.L, OL.A, OL.U, Object.assign({ label: '2' }, lo)),
+      3: FIG.angle(sc, OL.L, OL.U, OL.B, Object.assign({ label: '3' }, lo)), 4: FIG.angle(sc, OL.B, OL.L, OL.U, Object.assign({ label: '4' }, lo)),
+    };
+    S.alb = FIG.angle(sc, OL.L, OL.A, OL.B, { rpx: r + (n ? 38 : 42), width: 2 });
+    const w = (S.opts = options(ctx, YT_OPTS, { markWrong: true }));
+    camNow(ctx, FIG.OLLIE_BOX, { bottom: w.inset().bottom });
+    await ctx.play(AnimGroup([Create(S.arc, { runTime: 1 }), Create(S.diam, { runTime: 0.8 })]));
+    await ctx.play(AnimGroup([...S.olDots.map((d) => FadeIn(d, { runTime: 0.3 })), ...S.olNames.map((l) => Write(l, { runTime: 0.4 }))]));
+    await ctx.play(LaggedStart(S.ol.map((l) => Create(l, { runTime: 0.6 })), { lagRatio: 0.4 }));
+    await ctx.play(LaggedStart([1, 2, 3, 4].map((k) => S.o[k].show({ runTime: 0.4 })), { lagRatio: 0.25 }));
+    await ctx.play(S.alb.show({ runTime: 0.5 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'lt' });
+    ctx.tint(TYT);
+    ctx.say(YT_SAY[g] || YT_SAY.lt, '$\\measuredangle ALB < 90°$.');
+    S.olTicks = [[OL.U, OL.A], [OL.U, OL.L], [OL.U, OL.B]].map(([p, q]) => CH5.ticks(sc, p, q, 1, { color: K.text }));
+    await ctx.play(AnimGroup(S.olTicks.map((t) => t.show())));
+    await ctx.play(AnimGroup([arcColor(S.o[1], K.teal), arcColor(S.o[2], K.teal)]));
+    await ctx.play(AnimGroup([arcColor(S.o[3], K.gold), arcColor(S.o[4], K.gold)]));
+    await ctx.play(arcColor(S.alb, K.lav));
+    await ctx.play(w.reveal('lt'));
+  });
+
+  // the step the answer rests on: the angles of △ALB, with the isosceles pairs swapped in (∠2 and ∠3 fly from their marks)
+  beat('your-turn-sum', {
+    learn: 'The angles of △ALB add to under 180°. △AUL and △LUB are isosceles, so swap the angle at A for $\\measuredangle 2$ and the angle at B for $\\measuredangle 3$.',
+    teach: 'Swap in the isosceles pairs.',
+    ask: 'What do the angles of △ALB add to, written with ∠2 and ∠3 only?',
+    answer: 'The angles of △ALB are ∡1, ∡2 + ∡3 and ∡4, under 180° in all (Lobachevskian Angle Sum Theorem). △AUL and △LUB are isosceles, so ∡1 = ∡2 and ∡4 = ∡3, and the sum becomes ∡2 + ∡2 + ∡3 + ∡3 < 180°: twice ∡2 plus twice ∡3.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.opts.hide());
+    const eq = (S.eqs = eqsOf(ctx, { width: 300 }));
+    await ctx.play(cam(ctx, FIG.OLLIE_BOX, eq.inset(), 0.6));
+    await ctx.play(eq.add(`${tl(1)} + ${tl(2)} + ${gd(3)} + ${gd(4)} < 180${DEG}`, { id: 'y' }).anim);
+    await ctx.play(AnimGroup([S.o[1].flash(), S.o[2].flash()]));
+    await ctx.play(AnimGroup([S.o[3].flash(), S.o[4].flash()]));
+    await ctx.play(eq.replace('y', `${tl(2)} + ${tl(2)} + ${gd(3)} + ${gd(3)} < 180${DEG}`, { extra: [S.o[2].parts.label, S.o[3].parts.label], runTime: 1.2 }));
+  });
+
+  beat('your-turn-why', {
+    learn: '“Still 90°” trusts a corollary proved with a 180° sum. Here, halving gives $\\measuredangle 2 + \\measuredangle 3 < 90°$, and that sum is $\\measuredangle ALB$.',
+    teach: '$\\measuredangle ALB = \\measuredangle 2 + \\measuredangle 3 < 90°$.',
+    ask: 'Why is “still exactly 90°” wrong in Lobachevskian geometry?',
+    answer: 'The Semicircle Corollary was proved with angle sums of exactly 180°. Here the angles of △ALB give ∡2 + ∡2 + ∡3 + ∡3 < 180°; halving, ∡2 + ∡3 < 90°, and ∡ALB = ∡2 + ∡3.',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = S.eqs;
+    await ctx.play(eq.replace('y', `${tl(2)} + ${gd(3)} < 90${DEG}`, { runTime: 1.2 }));
+    await ctx.play(eq.note(`${col(K.lav, mA('ALB'))} = ${tl(2)} + ${gd(3)}`, { id: 'n', near: 'y' }).anim);
+    await ctx.play(S.alb.flash());
+  });
+
+  // ================================================================== back to Gauss (hook resolved)
+  const RES_SAY = {
+    none: 'Back to Gauss. A few seconds may be measuring error, and his triangle counts as small: near 180° in both new geometries.',
+    riem: 'A few seconds over 180° proves nothing: it could be measuring error, and small triangles sit near 180° in both new geometries.',
+    euc: 'About 180° proves nothing either: in both new geometries a triangle this small sits near 180°, and errors hide the rest.',
+  };
+  beat('resolve', {
+    learn: RES_SAY.none,
+    teach: 'Too small, and too close to call.',
+    ask: 'Back to Gauss: what did his measurement show?',
+    answer: 'Nothing certain. A few seconds over 180° is within measuring error, and in both Lobachevskian and Riemannian geometry a triangle as small as his comes very close to 180°, so its sum could not tell the geometries apart.',
+  }, async (ctx) => {
+    tintOnly(ctx);
+    const g = S.gaussGuess;
+    ctx.say(RES_SAY[g] || RES_SAY.none, 'Too small, and too close to call.');
+    await wipe(ctx);
+    S.mt = { k: 1 };
+    S.pk = FIG.peaks(ctx, S.mt);
+    const w = (S.opts = options(ctx, GAUSS_OPTS));
+    w.setDraft(g); w.lock();
+    camNow(ctx, FIG.PEAKS_BOX, { bottom: w.inset().bottom });
+    await ctx.play(S.pk.quick());
+    await ctx.play(S.pk.showSum());
+    await ctx.play(w.show());
+    await ctx.play(w.reveal('none'));
+  });
+
+  beat('stars', {
+    learn: 'It would take a triangle of three stars to settle it. And Einstein’s relativity suggests that space may not be Euclidean.',
+    teach: 'It would take a triangle of stars.',
+    ask: 'What would it take to find out which geometry fits space?',
+    answer: 'A much larger triangle, with three stars for its corners instead of three mountain tops. Einstein’s theory of relativity suggests that space may in fact be non-Euclidean.',
+  }, async (ctx) => {
+    ctx.say();
+    const pk = S.pk;
+    await ctx.play(AnimGroup([S.opts.hide(), fadeOf([pk.km, pk.marks, pk.note], 0.5)]));
+    await ctx.play(cam(ctx, FIG.STARS_BOX, null, 0.6));
+    await ctx.play(E.tween(S.mt, { k: 0.15 }, { runTime: 1.4 }));
+    const P = FIG.STARS;
+    S.stars = P.map((p) => FIG.star(p));
+    S.starSides = [0, 1, 2].map((i) => Line(P[i], P[(i + 1) % 3], { stroke: K.muted, width: 1.5, dash: '6 5', z: 4 }));
+    await ctx.play(LaggedStart(S.stars.map((s) => FadeIn(s, { runTime: 0.5 })), { lagRatio: 0.4 }));
+    await ctx.play(LaggedStart(S.starSides.map((s) => Create(s, { runTime: 0.8 })), { lagRatio: 0.4 }));
+  });
+
+  beat('rules', {
+    learn: 'Geometry is like a game whose nature depends on its rules. Change the rule about parallels and you get a new game.',
+    teach: 'Change a rule, get a new geometry.',
+    ask: 'In what sense is geometry like a game?',
+    answer: 'A deductive system, like a game, depends on its rules. Changing one postulate, the one about parallels, gives a different geometry with different theorems, such as different angle sums. Many other geometries have been invented since.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const tb = (S.table = makeTable(ctx, [ROW.par, ROW.top, ROW.sum(LESS)], { place: 'full' }));
+    await ctx.play(tb.show({ lag: 0.4 }));
+    await ctx.play(tb.flash('par'));
+    await ctx.play(tb.flash('sum'));
+  });
+
+  // ================================================================== takeaway and teaser
+  const KEEP = [
+    'Lobachevskian: a triangle’s angles add to less than 180°, a quadrilateral’s to less than 360°.',
+    'Riemannian: more than 180°. In both, small triangles come close to 180°.',
+    'In Lobachevskian geometry similar triangles are congruent: there are no scale models.',
+  ];
+  beat('takeaway', {
+    learn: 'Keep these: angle sums sort the geometries, small triangles come close to 180°, and Lobachevskian similar triangles are congruent.',
+    teach: 'Takeaway: the angle sum decides.',
+    ask: 'What should you keep from this lesson?',
+    answer: 'In Lobachevskian geometry a triangle’s angles add to less than 180° and a quadrilateral’s to less than 360°; in Riemannian geometry a triangle’s add to more than 180°; in both, small triangles come close to 180°. In Lobachevskian geometry similar triangles are congruent, so there are no scale models.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.8);
+    tintOnly(ctx);
+    ctx.say();
+    S.keep = CH8.list(ctx.scene, KEEP, { numbered: true });
+    await ctx.play(S.keep.show({ lag: 0.6 }));
+  });
+
+  beat('teaser', {
+    learn: 'Next: a new tool. Two numbers can pin down any point of a plane, the way a map grid locates a place. Geometry meets algebra.',
+    teach: 'Next: coordinate geometry.',
+    ask: 'What comes next?',
+    answer: 'Coordinate geometry: two perpendicular number lines locate every point of a plane with a pair of numbers, as a map grid does, so geometry can be done with algebra.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    S.grid = FIG.grid(ctx);
+    camNow(ctx, FIG.GRID_BOX);
+    await ctx.play(S.grid.show());
+  });
+
+  root.LESSON = { title: 'The Triangle Angle Sum Theorem Revisited', beats, tint: TH3 };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the proof of the Lobachevskian Angle Sum
+// Theorem: △ABC with its summit BC drawn bent, the midpoints D and E on line FH, AG perpendicular to it, the legs BF and CH that
+// make the Saccheri quadrilateral BFHC, its summit angles split into ∡1 (teal), ∡2, ∡3 and ∡4 (gold), then the congruent pairs
+// △ADG ≅ △BDF (teal) and △AEG ≅ △CEH (gold) that move ∡1 to ∡5 and ∡4 to ∡6 at A, and last the sum under 180°. "∡5", "∡6" and
+// the final sum fly into the key.
+(function () {
+  const WHITE = '#FFFFFF', TEAL = '#5CD0B3', GOLD = '#F0AC5F', GRAY = '#888888';
+  const A = [190, 36], B = [55, 256], C = [325, 256], D = [122.5, 146], E = [257.5, 146], G = [190, 146], F = [55, 146], H = [325, 146], grid = [];
+  for (let x = 20; x <= 450; x += 20) grid.push(`M${x} 8 V292`);
+  for (let y = 10; y <= 290; y += 20) grid.push(`M20 ${y} H450`);
+  const seg = (name, p, q, color = WHITE, w = 2.5) => `<path data-a="${name}" pathLength="1" d="M${p} L${q}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
+  const name = (n, x, y, s) => `<text data-a="${n}" x="${x}" y="${y}" text-anchor="middle" fill="${WHITE}">${s}</text>`;
+  const num = (n, x, y, s, color) => `<text data-a="${n}" x="${x}" y="${y}" text-anchor="middle" fill="${color}" style="font-size:14px">${s}</text>`;
+  const arc = (n, d, color) => `<path data-a="${n}" pathLength="1" d="${d}" stroke="${color}" stroke-width="2.5" fill="none"/>`;
+  const ang = (v) => `∡<i>${v}</i>`;
+  window.LESSON_SUMMARY = {
+    key: '<span style="white-space:nowrap"><span data-fly="a5"><span class="c-teal">∡5</span></span> + <span data-fly="a6"><span class="c-gold">∡6</span></span> + ∡2 + ∡3</span> = '
+      + `<span data-fly="sum"><span style="white-space:nowrap">${ang('A')} + ${ang('B')} + ${ang('C')} &lt; 180°</span></span>`,
+    keep: [
+      'In Lobachevskian geometry every triangle’s angles add to less than 180°. On △ABC build the Saccheri quadrilateral BFHC: its two acute summit angles, together under 180°, hold ∡B and ∡C plus <span class="c-teal">∡1</span> and <span class="c-gold">∡4</span>, which equal <span class="c-teal">∡5</span> and <span class="c-gold">∡6</span>, the two halves of ∡A.',
+      'A diagonal splits a quadrilateral into two triangles, so its angles add to less than 360°. Facts that needed exactly 180° fail: a right triangle’s acute angles add to under 90°, and an angle inscribed in a semicircle is under 90°.',
+      'Similar triangles are always congruent, so there are no scale models. Supposing otherwise gives a quadrilateral DGHF whose angles add to exactly 360° (two linear pairs), but the quadrilateral rule says under 360°.',
+      'Small triangles come close to 180° in both new geometries. So Gauss’s triangle of mountain tops, 180° and a few seconds, could not tell the geometries apart.',
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<path data-a="grid" d="${grid.join('')}" stroke="#161616" stroke-width="1" fill="none"/>
+        <path data-a="quad" d="M${B} L${F} L${H} L${C} Q190 216 ${B} Z" fill="${WHITE}" fill-opacity="0.07" stroke="none"/>
+        <path data-a="pairT" d="M${A} L${D} L${G} Z M${B} L${D} L${F} Z" fill="${TEAL}" fill-opacity="0.2" stroke="none"/>
+        <path data-a="pairG" d="M${A} L${E} L${G} Z M${C} L${E} L${H} Z" fill="${GOLD}" fill-opacity="0.2" stroke="none"/>
+        ${seg('tri', A, B)}${seg('tri', A, C)}
+        <path data-a="tri" pathLength="1" d="M${B} Q190 216 ${C}" stroke="${WHITE}" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        ${name('names', A[0], A[1] - 10, 'A')}${name('names', B[0] - 12, B[1] + 16, 'B')}${name('names', C[0] + 12, C[1] + 16, 'C')}
+        ${seg('fh', F, H, WHITE, 2)}
+        <circle data-a="mids" cx="${D[0]}" cy="${D[1]}" r="4" fill="${WHITE}"/><circle data-a="mids" cx="${E[0]}" cy="${E[1]}" r="4" fill="${WHITE}"/>
+        ${name('midN', D[0] - 9, D[1] - 9, 'D')}${name('midN', E[0] + 9, E[1] - 9, 'E')}
+        ${seg('ag', A, G, WHITE, 2)}
+        <path data-a="sqG" d="M${G[0]} ${G[1] - 13} H${G[0] + 13} V${G[1]}" stroke="${WHITE}" stroke-width="1.5" fill="none"/>
+        ${name('gN', G[0], G[1] + 18, 'G')}
+        <path data-a="ticks" d="M88.75 140 V152 M156.25 140 V152 M222 140 V152 M226 140 V152 M289.25 140 V152 M293.25 140 V152" stroke="${WHITE}" stroke-width="1.8" fill="none"/>
+        ${seg('legs', F, B)}${seg('legs', H, C)}
+        <circle data-a="ends" cx="${F[0]}" cy="${F[1]}" r="4" fill="${WHITE}"/><circle data-a="ends" cx="${H[0]}" cy="${H[1]}" r="4" fill="${WHITE}"/>
+        ${name('endN', F[0] - 13, F[1] + 5, 'F')}${name('endN', H[0] + 14, H[1] + 5, 'H')}
+        <path data-a="sqFH" d="M${F[0]} ${F[1] + 13} H${F[0] + 13} V${F[1]} M${H[0]} ${H[1] + 13} H${H[0] - 13} V${H[1]}" stroke="${WHITE}" stroke-width="1.5" fill="none"/>
+        ${arc('a14', 'M55 226 A30 30 0 0 1 70.7 230.4', TEAL)}${arc('a14', 'M325 226 A30 30 0 0 0 309.3 230.4', GOLD)}
+        ${arc('a23', 'M70.7 230.4 A30 30 0 0 1 83.8 247.5', WHITE)}${arc('a23', 'M309.3 230.4 A30 30 0 0 0 296.2 247.5', WHITE)}
+        ${num('n14', 66, 216, '1', TEAL)}${num('n14', 314, 216, '4', GOLD)}${num('n23', 92, 236, '2', WHITE)}${num('n23', 288, 236, '3', WHITE)}
+        ${arc('a5', 'M174.3 61.6 A30 30 0 0 0 190 66', TEAL)}${num('n5', 179, 85, '5', TEAL)}
+        ${arc('a6', 'M190 66 A30 30 0 0 0 205.7 61.6', GOLD)}${num('n6', 201, 85, '6', GOLD)}
+        <text data-a="eq5" x="402" y="92" text-anchor="middle" fill="${TEAL}">∡1 = <tspan data-fly-src="a5">∡5</tspan></text>
+        <text data-a="eq6" x="402" y="120" text-anchor="middle" fill="${GOLD}">∡4 = <tspan data-fly-src="a6">∡6</tspan></text>
+        <text data-a="sumL" x="190" y="294" text-anchor="middle" fill="${WHITE}" style="font-size:19px"><tspan data-fly-src="sum">∡<tspan font-style="italic">A</tspan> + ∡<tspan font-style="italic">B</tspan> + ∡<tspan font-style="italic">C</tspan> &lt; 180°</tspan></text>
+        <text data-a="acute" x="402" y="182" text-anchor="middle" fill="${GRAY}" style="font-size:14px">acute summit angles:</text>
+        <text data-a="acute" x="402" y="202" text-anchor="middle" style="font-size:14px"><tspan fill="${TEAL}">∡1</tspan><tspan fill="${GRAY}">+∡2+∡3+</tspan><tspan fill="${GOLD}">∡4</tspan></text>
+        <text data-a="acute" x="402" y="220" text-anchor="middle" fill="${GRAY}" style="font-size:14px">&lt; 180°</text>`,
+      steps: [['grid', 'fade', 0, 400], ['tri', 'draw', 100, 600], ['names', 'fade', 400, 300],
+        ['mids', 'pop', 700, 250], ['midN', 'fade', 750, 250], ['fh', 'draw', 850, 350], ['ag', 'draw', 950, 300], ['sqG', 'fade', 1150, 200], ['gN', 'fade', 1150, 200],
+        ['ticks', 'fade', 1250, 250], ['ends', 'pop', 1250, 250], ['endN', 'fade', 1300, 250], ['legs', 'draw', 1350, 350], ['sqFH', 'fade', 1600, 200], ['quad', 'fade', 1650, 300],
+        ['a14', 'draw', 1800, 300], ['a23', 'draw', 1800, 300], ['n14', 'fade', 1950, 250], ['n23', 'fade', 1950, 250], ['acute', 'fade', 2000, 300],
+        ['pairT', 'fade', 2200, 300], ['a5', 'draw', 2250, 300], ['n5', 'fade', 2350, 200], ['eq5', 'fade', 2300, 250],
+        ['pairG', 'fade', 2400, 300], ['a6', 'draw', 2450, 300], ['n6', 'fade', 2550, 200], ['eq6', 'fade', 2500, 250], ['sumL', 'fade', 2650, 300]],
+      end: 2950,
+    },
+    strip: [
+      { svg: '<path d="M31 5 L56 37 L6 37 Z"/>', value: '180°', label: 'Euclidean', beat: 'predictions' },
+      { svg: '<path d="M31 5 Q37 25 56 37 Q31 30 6 37 Q25 25 31 5 Z"/>', value: 'under 180°', label: 'Lobachevskian', beat: 'th3-done' },
+      { svg: '<path d="M31 4 Q51 14 56 35 Q31 42 6 35 Q11 14 31 4 Z"/>', value: 'over 180°', label: 'Riemannian, as on a sphere', beat: 'size' },
+    ],
+    parts: [
+      { title: 'Gauss’s triangle of mountain tops', beat: 'mountains', still: 'seconds' },
+      { title: 'Under 180°, from BFHC', beat: 'th3-need', still: 'th3-done' },
+      { title: 'Quadrilaterals: under 360°', beat: 'quad-cor', still: 'quad-done' },
+      { title: 'Old facts that fail', beat: 'broken', still: 'exterior' },
+      { title: 'Small triangles, nearly 180°', beat: 'size' },
+      { title: 'Similar means congruent', beat: 'sim-q', still: 'th4-contra' },
+      { title: 'Your turn: angle in a semicircle', beat: 'your-turn', still: 'your-turn-why' },
+      { title: 'Back to Gauss, then the stars', beat: 'resolve', still: 'stars' },
+    ],
+    guesses: [
+      { beat: 'lob-q', q: 'Angle sum in Lobachevskian geometry', opts: { less: 'Less than 180°', eq: 'Exactly 180°', more: 'More than 180°' }, right: 'less', see: 'th3-done' },
+      { beat: 'gauss-q', q: 'What Gauss’s measurement showed', opts: { riem: 'Riemannian: the sum was over 180°', euc: 'Euclidean: the sum was about 180°', none: 'Nothing certain yet' }, right: 'none', see: 'resolve' },
+      { beat: 'th3-idea', q: 'What to build on △ABC', opts: { bfhc: 'The Saccheri quadrilateral BFHC again', par: 'A parallel to BC through A', alt: 'An altitude from A to BC' }, right: 'bfhc' },
+      { beat: 'th3-pick', q: 'Which angle equals ∠1?', opts: { a5: '∠5', a6: '∠6', a2: '∠2' }, right: 'a5' },
+      { beat: 'sim-q', q: 'Similar but not congruent?', opts: { yes: 'Yes, at any size', no: 'No, never' }, right: 'no', see: 'th4-done' },
+      { beat: 'your-turn', q: 'Your turn: ∡ALB in a semicircle', opts: { lt: 'Less than 90°', eq: 'Still exactly 90°', gt: 'More than 90°' }, right: 'lt', see: 'your-turn-why' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"mountains":"data:image/jpeg;base64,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",
+"th3-need":"data:image/jpeg;base64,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",
+"quad-cor":"data:image/jpeg;base64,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",
+"broken":"data:image/jpeg;base64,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",
+"size":"data:image/jpeg;base64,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",
+"sim-q":"data:image/jpeg;base64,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",
+"your-turn":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCADGAeADASIAAhEBAxEB/8QAGwABAAMBAQEBAAAAAAAAAAAAAAIEBQEDBgf/xAAWAQEBAQAAAAAAAAAAAAAAAAAAAQL/2gAMAwEAAhADEAAAAfzfneEkRJESREkR6Q4AAAAAAAAAAAAAAB7p4LHkQeliapvb2sptrMPAAHeAAlGRzneAAAAAAAAAAAAAAAAAAAHbVQlqVce063nnVl5+Ws7ONPksRQAACUZHOd4AAAAALNayVl/1MvulEdz4mpHNGnR8rxRaYzFuoAAAAAAJwFxTV7x8kW68CWfPyTQWAAAJRkc53gAAAALpV1vGyn0Hy0rsfOtihbWAAABZuZQs1rvsZgAAAAAAAAAAAAAEoyOc7wAAAGiPGNcueeliHtfz/RJ2O1GrmT3VTJXKYAAA9PMa+R3XMcAAAAAAAAAAAACUZHOd4AAAW5WMoa1ORXsU1XFMa+RchFYFq5kiUdPzKAAAHp5jTzLkCsAAAAAAAAAAABKMjnO8AAGpl6hmcaZPJnAAAb+BfKD28QB7+A1s7y0DPaWaAANXKslZbqAAAAAAAAAAACUZHOd4AAaNDRzD2s++SAAAAamXpUCAAAJ6WULFe77mWADTzNPMAAAAAAAAAAAEoyOc7wAA04e0Uo+Pp5gKAAA1crUMt3gAAA7walapaKrVzC15eGkZoAAAAAAAAAAEoyOc7wATfQEszRqM5fnqFy2oXLalowWoMtqDL7phl/UZZltQZbUGW1LBhtXhltQV7/h6ZtX199fU+OaWaAAAAAAAAAAJRkc53gA7wAAAAAAAbeIAAAAAADvB3gAAAAAAAAAAJRkc53gAAAAAAAAAAAAAAAAAAAAAAAAAAAAlGRzgAAAAAAAAAAAAAAAAAAAAAAAAAAAAJB//xAArEAACAgIBAQgCAgMBAAAAAAACAwEEABMRMAUSFCAjJEBQECIhMRUyNID/2gAIAQEAAQUC/H95xnGcZxnGcZxnP6/VxPGf39cK+carXkj3YEe9mj24KNmJr7mT2aYk1cLn7KP7JoFLXd9jLLGBDRhfiPQF8wCmwps9pMIvtYWUlrLg1kH4hZzGCBFkxIl8dCd7PzESUjQtFHgW54Gc8Cef461hqYufggUCQOhZw8Yk294u/wAlujO9+uweGHsZ8dDtDNLrE+FBWb668m/ZmJKSnyLu2V54sTzVWbjqzUfXCJGQVVqZPaAsrnVgg6SbDUTzWs46uxE/VIrE6CtQsKy9VdVe0lzoVQf31WodXYgukm0SYOsLF/UIQPcfYJ81Uw5lh0vca5AV+4oG0Zr1GnGTWB/TWwlMkAuj9NXQMi95PZEczZWVerhsk4rulD3U9bmNiRieJ8QuzjqxpjoxMjJxF1f0ldG9ll+4sre2SLDAt8TmxOeI7uSU2qP5TYYidKbWEJAXQWwlMsALF/R2PbJyumXusuhzfJVdCLFhMof5BtQwW1ZAOhWdCWWEyh30NT0omeZxvta3mJO/s3yqcxB8It4xRpPzj7ml9Dc9KMqjCxIpM/NTaK3tUSXeZdrgDq8h5q7tD7SoTY+fRGPEkUmSVE91pokXQf69TzgZLPvptY5DEF5Wer2f88fT7Nz/AJKnRpFGwxkD6CbJKGawvjyU/wBx+fa/VFVQzLWk5vSt+sroxPE712MdWNP5qM1XHL1P+ddCS7QuTrzuTr6VL1Mn+J6SbBozSqzhDIlnaH83fmhHJ2p8M7nxFbvzr6UTxN2NnUQIFC2C6s2rIBd/2+YASwyFFS5dv1bVsLdcM31c31c31c31c31cbaqErfVzfVzfVzfVzfVzfVxPaFEKW+rm+rm+rm+rm+rm+rlezUCzL6vO+rm+rm+rm+rni6+pV1KSZYqdo3LihX83nrqbEVutzxnPP/gj/8QAHhEAAgIBBQEAAAAAAAAAAAAAAREAQAIQMEFgYXD/2gAIAQMBAT8BqguK4oAozdeiUe4SpiRlzeHvxLIPuv8A/8QAHREAAwAABwAAAAAAAAAAAAAAARFAABASITBgcP/aAAgBAgEBPwGZ3abXmuU7XgKx4fgKPaP/xABEEAACAAMDBQsKBAQHAAAAAAABAgADERIhMQQiMkFREyAwNFBSYXGBo9EQIzNAQkNykbHBFCRToWLh8PEFc4CDkpOi/9oACAEBAAY/AvLjGMYxjGMYxjFLVw5Mu5PFWC2sKwhrUOKwp5wrGwDExuoeM0XDE6hDi0KIpYnqiha9q2LsaLa+8CjWq8p33wCZeHTAdVsU6YVS7UAob4sFP3gyxLAtAAmLDAOmwxas3X64tEC0K2eiopytZAvhbtLCM4eStm7yXCKEUI9YK2gtFLX9G8oBWK7g4HTdGc0leuascYyf/si6bIP+6sXSrXwkN9Io6MvWKepVIrFoJ8zCHc9DphTTRFIBYVh829umKQosaPTBelK+sFrIbNK39MBpeTtZNwsqaR+Ynqp5iZzeEeayYN0zTX9ooJu5jZLzfpFSane0Wc9Nlbo89k0p+lRYP7R5ucZTc2bh8xFXTNODC8Ht5OCqCzHUICzqzZpuEmWfqYmf4cJaGXLWoCEi1TSp/WqDMyZt1QYj2l6xwfm2pXEaj2RnD8NM2jQPhAti44EXg8llyQkpdJzgIMvJQZanFvab+tkGbaVZ0wUl2jS7WftCzVl0Kmta3Ru0o1Z86VTBPGPPDcZh94Bmt1jwgBxjgRgergyhAeUcUbCDNyYllGkh0k8RyTu88lZWqmLnYIFwVF0UGAjPNJSC056IL0oMAuwbIBqDXZDS/bk56/Dr8fnCy86oNb4KGjSMXVsP7wWyQkn9JtLs28GHRirDAiC0pQk8Yyxg3SPDkcz51RJT5sdgi01wwCjBRsiggSFFRWs1hztnZ5BcBTYIWYBWmrbBz7MnFWOsRuaCzLH79cVEUyoZ36y49u2A1zyzg64Hgqg0IhpqimULe688c4ffkWlbKC9m2CAEFmUlyLs8hys6WjK69vZFpWIMZ8pG6cPpHoP/AHHm5aJ00qf3gljWbI/dT4H67w2TccVN4Mfl/Nzf0mOPUYKsCpGo8CHQ2WW8GPxUoUUmjqPYbw5E/CrpYzevZ2eQJWyMWbYNsZosy1FlBsG9DNehuYbRrhpda0wO0b0S8qUzFGDjTXxjdZbCbJ541dezgc8WpT5rrtEFK1GIO0beQmypvd6HS2rxip8m4e9mZ0zoGpfvv0nu6qZQs7Sw1eG+tS2smLrOTztnsN4RYmKVbp4Ar7yReOldf9dfIUvJR7oZ3xHHw7PI2VTBVZeiD7TQWY1Y3k7+kz0cwWH6oaW2kppv9ynLusrYcV6jqgzcnbdZYxHtL1jfrMpWmI2iGUXrip2jVyBujaMoboez+cFmNSbzCy0xaFlyvQyrl6engZeUe0vm3+x+X04AOjFWGsR52kmbzwM09YijjHA6jvpcz2pR3M9WI+/IDtrmvY7Beft5Ke+nj/in8+CMlzRJwsHo2H5wVYUZTQ8DYIEyUcUbD+UWslJbbKOkPHezpPPSo6xfyBk0vYlr5n+0NOm+ilXn+LYIaY5qzcHLyrW2a/xDx4KouMUykUf9Vce3bAa5kODrgfLKfUGFYmS+axHr+5IKkWZYHZSBkqaMrH+JtZi3qrTg3yU4TtH4tXh2xTgzZvU4qbwY/L5kz9Jj9DBVgQRqPkZueA3zFfXgNpjKJ3vZrssvoWt5+3zg2vSSRUHasWNVa8HWEyoYTtL4tfj28JMtEVCmlYc5XVlSiqw043RGE2Vzxq69kSTtkr9PXQiipN0ZNlBl25GsbSLj4w838IaHa9INnJMRT0hjifeGOJ94Y4n3hjifeGOJ94YkgZLWytDnm68xxPvDHE+8McT7wxxPvDHE+8McT7wxNkvkRJa9c6t/2jifeGOJ94Y4n3hjifeGOJ94Y4n3hiUxyWyAwNbZNIP5TvDHE+8McT7wxxPvDHE+8Mbn+Eza19IYtS8mKn/MMZKkrJLAVSGESiq2baVI7eTJNGAMtmtfb7/6GP/EACoQAQABAgQEBwEBAQEAAAAAAAERACExQVFhIDBxgRBAkaGxwfBQ8eHR/9oACAEBAAE/IfC10w1DT71DT71DT71DT71DT71DT71DT70yDzAUuRh/LRSoaVUrLwH8oseEZHV2qAFo7Q4p9U6kYD1T6qcy4rQpEyIIRGbNp1tNTrLiFuo00DGa9tFGC4Bol2lh3oAGCeUfyUBRCbmtSuNGFNKuJdCafsgDiutXqTOIy61AhWBnDM9d6LkLJlOzlSUtgAtSTUpq8jc5XvsHLP5cmLGY7TVw9VjlSJYnC8+CkpBLUWrManTrBHlHOYG4AOAlw2OCcJaBNQxqBj71F+XdaIMPtqT2v7mrEt+xdUybo3kgO15U4lS3uW0rEMhHRf5pCIWGc/pqxAGVYocMTlrRmOlH/fXerTJZg5RzmBkQE4CHDZpsfieWb04fX4iz1oxoH+Wg+anu0YPwqaJM1nhBhteXobVh/wBEcHtR26j8uoUMKMQdkLfwTmu3CAJWkmSMwaZPQntVyGsAuC9Uxnqp091HH1m5bpy1Uo3PUVmssJlr1DHsk2omjGXQdRLPnzmKBT4YauxRRSh/fcjZ3mnIcjssA75O+lPqCKHumkCzQYBznMXO1IkeG9OXz6KtIzLpHVZ8vWoLlvs7lAuGfVH2HePPHLs6LA/IZuVGGB8K/s8WlKkQ8tm7gbtKgYSwKwOhTrFOJaVqOXeWHtagGS2AWrSvZkmu2iL0eGruF/OV9qRGGzyknHKISiSFNpsuuvo086cqa0Igt+VLkdqsYAwTIDakAJXAKilEonqxh9l8AVjYLFXHjdYDBO5JRLgsYs9yDNijUsTDitaICIlxKCTtIe3/AL61PnEfP/k7N+UZciRMSh7BhYZm5o76+cOS08ln4Hi/s6FVJtWru4r4AA40X1/rFNKnb+KONZ39BOn7qK1m/AypkjJVxVwCNJtnh7lYlDbDqvh9WnJlCEJyUnqgZNHx/FMbsTuZebOQEsFODOjmeX9Yzp4RoXUYHjQ1Nsxftxd3hAS41zYelI+5sdQe5DwnQSPaDk2far9Cj4QxXJcCA/IxMTcpWDCeDXB1PNHIIOkiBzfpfsNaRkVbq+FsbAeqfY7acc5DFL0GYXmTtxTnwxbM0TMrVVmY6Tn9ulNwrIci5bi762dlnv5ocjrAb73ot4BwFRhsk6GL6Z0+5qjFeOQV51GfZh7US8KXG4hPBo/E22o2O4ij8mJbjQ6B3OgnckpW/Vzdej5k40QZcOuQ7wO9TWHJq0IRNF8Dd2p8mD7z3X6MuTaF4+2e9ZyF/AIkJWHCd87WHU9KAR4SDI6jgnFrpfVT9Pt5k49vIfgxfT4Oyufxj8OvKxfmHBfRDtNS/AByTkrHBPuhq3KSPMfY2npfasOC48/0H8J38ycfd76s/FCwmIdX2/A1NwEvLsq49sx7Ies8pCRC4mVF7sgvZ+WPWg0zeT39dm/jITHZk39q/wAsljzBxr2HAzQfKhz6v/AZGxvSBkSW7loSSCJZH/dAURCZctKQsT92Vi1N1HWx6N+tJhaEITwiPh6G/bzBxbHhUh+6kO7goR92oGAj0pixIZF+WgBhMEoEGxIMjh+OYKUgAovRNZOIuBOZA2farmxj4QzdaP5HB9eYOFLC4BUsHLbP/CHdUpWGJVEaFik1DM9Bx4ta1rUlwgRYqN8ePWta1pr65EQiZb9nHrWta1L2MzRjGdPa+/Da1pXpP5kRVikQxEmiZlT8pbBtJEaVvG2F5GDcw+/LnCKMjDSkhWOfOLPKJhDuo35wlIo0pSqu/lz+4f3D+4f3Cv/aAAwDAQACAAMAAAAQAAAAAAAAAAAAAAAAAAAABBAAMAAQAUAAAAAAAAAAAAAAAAAAAAAHr1LAAAAUAAAAAAAAcQQAMAAAAAAAQTiQgAAAAUAAAAAANtAAAAAQAAAAAAAAAAAAAAAUAAAAAAa4TQAAAAQoAAAAAAAAAAAAAUAAAEIEhzAAAoAAAAsAAAAAAAAAAAAUAAAEEgAAAAAAUAAAAIAAAAAAAAAAAUAAAYwAAAAgAAAwAAAoAAAAAAAAAAAUAAANBAAAAAAAAAAgAEAAAAAAAAAAAUAAIQhAAAAAIAAEIAVQIAAAAAAAAAAUAAgAAAAAAAwAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAc//xAAcEQEAAgIDAQAAAAAAAAAAAAABABExQCEwQWD/2gAIAQMBAT8Q1FDMAWQTjcQtsoUSiCOJTnbtHmAwinjsAWxKgb1qhb5dy0lvy1+Qbxu0LMkAMdgnp9R//8QAHhEBAAEFAAMBAAAAAAAAAAAAAREAECExQDBBYHD/2gAIAQIBAT8Q5kG+2GkTm0kx1GKnSzlsAZ8qhrtRN2Ey9gjFTrf4A+h+o//EACoQAQABAwIEBgMBAQEAAAAAAAERACExQVEQMGFxIECBkdHwUKHxscHh/9oACAEBAAE/EGphkzTMqVmS36r+L8K/i/Cv4vwr+L8K/i/Cv4vwr+L8KQNWQDZYlx0KNAIGJ16/iw7CwjDTlyZVleJngfxOAisoBMLaD9+lFmPeEWCS6qL3IaaFCQODI9VTOgEjR/1cBU9cpsuCOokhiEvU1QZUE6kB6tGIJ3eUsbStoxRTU8FZJXZkM5GCaPUSkAi/RbOTDGQ5JngfxEWlDJENpqY6ZKcFnEIIsRgoYpREzI2ZcQQAWAq40SIcRj1D0qelrtLiSENwt2XelHpGNjiG+w7DBNMHRN3olKFMdtxp33ms6EhFydSHUi1C3CjicEMwI0uSWZjlGeB/FREBs5AkXaAmsLQ4tTdom17XoNycgBhRuMWROErqUaELPsL2vipXQxiaVu3xtfP+C9hp5xQEI8kzwPNVDpIEkrFmSKSFBnrxGp+FJ9Cp0V/7yJU+HtgvsNpSVRo/86c6diL6BSsaxPzhXUS7P2HkiMC8TBOjhqfAduChLo3ZnpQHCJm7ydmql7RQRIkiq5ZXVlfqt4qziahTbRLnMwBh22thilptxMwnFCmMmREkvYZm57XKVpqvAckzwPNVCtEElrhmSOtFAiJEiG6ZbK33xQy5KE7TIXvM2pWH5hz7kP2Sn8xqWZetI8/FJ9XhPAUZLJQMMtJbvMvaogh1ureYv1dRYwgJaehR7LrWHYCd8Fej+AM8DzJ+cnp2Au0CV5SzYLoU2ut2kDrpFTN1sKHIUbQVirYLcMjr7tHLQR+GA+0wO40NTDyG9Xv9goOsBzqzB2bax54zwPLI84kyZgLuYvPQlJzhvItQP8zdlR3G2OVcbCvKmsuKOwcjIZvYRw3w01BjMtJIsIhC0yZxSbadwboLO5d1mgwETm3mw7esctqjzP6NF9th9LVNG5olqo9ito1ecM8DylNDmgFmXAWlsHVQUuGZs6YcrlUpdaW8rNGhEtZC2NJqH8hW3dkAOuctQzTKS8JP2XLZ2auK73KAPui6SpQSCUaFLZJxiCS80bYKVYiMI6SYlDFBkxcId0WHoGuqkQIMI5HlXMSiDvSBiGwS7ojke+sebM8DyW9CNbHI2jF+oZQxONGwmDoPdVWVWkwOgEq7BVnaCjGQSUCpDlNyOBjq3Ujrv/670Tg7+ZL6Inek0iusE1WYCFhEUpCUQScabV2MA21VMLiEImEaGG4lu0wg6268KYiuJj7TncAG3KCxx9ELiJhKRgs0AYBg5DOOg80Z4HkOUDMmElNW4Bqg1qZw9M3ZdxuoXYAoAVkWSFnYpH+xTbMRx3Tv613fFK+qD3KZZFOz/wAU/ujR8yBF6kPQKmqLedeOWX22ngj6cE7M9nvk0RqwzQv/AN9352oRKZcnZG48kHMUYQw0YvxECCwNIXZjQL5kzwPjQgVWAKFNCSsGrsG5v2OAsIBEiS3QDGrAXajDE/MyJ3RU1TwuNMPo/USU2QdKJ0dlMQ+iB38MuMEAOgtg7ezR1DCCknC/dWdF5MZwYyqMmzAmgaTUQxg9m7Ig9LmTzJngfGOlIiQT6gidiiUXUJVcq8NeymvtJwO6crxqbvVxWd9hhBBf4gUzGwRsosmoiNZfUEHUu2zPXjV+9LEY0TcdEs6chZUz1/xHem15kzwPiCWKRCAsWiJew9ZvwOvgiVEua+xBoU9UYZUyr1V8dgS0UxH7yHqaK1AvCjEm45HZ8f77yQrj2XWqoPStpXSm3e3Rjxle2lMS+iJ3p37onRnrAnrPmDPA+IoF+MAT6xUUoinKMr7tNIQCoDKmgBV0BamaCiQtZJ3XQOSB70DW5dh7+vkL76XI6JTtBkDphe7cb6qhY4PbY56gfFlWQUt5e/sPMGeB8TJIJ0LxnvcIxFid6XDopPaacq8zqpNF+wl3bqXdmFIhHsnJul/CpxIX6oO8lqGgSQIYvbAG4NwzSKRITTwObKHT+4nmMM8D4danaCQ+8Pb+lMTBIxK2XdjOydKkHG4QHQNAIA0AOWP0sMhL/wBbo8pb4iEKMI6NDipAOv2Q9EdeFMa2nbsaBqANTic7AlrED1SUyqqzPU/48uZ4HwlXuoKMHHoafQyraThk0Qdw1VKNhI2IDf0TljqDRQT1dJVOi2pUToUQjtyz45BAdns9HJolYOzpg/uR7Gq4kKEGiNxopAkA+s1+15czwPh/rQIVPiL0X7BWD6jQpLcxN5YlrNEdlNCkIlhdRAb9g5aYnCiEdyg9CyII50JUOg25k/LTbBImi6B16VGAC5LMLsabsQAyqaAgCwnC79Cx0XNFuWvp5dGeB8BQnjSqsFOpMkgpgWJVgYwocNBHgBqYMG9A4UteSgY2r6Phr6Phr6Phr6Phr6PhrLQ+VSSjIDPWNK+j4a+j4a+j4a+j4a+j4a+j4aNyk57EBDcM4cV9Hw19Hw19Hw19Hw19Hw19Hw1jKveBWxhExrQkiUjlv2r6Phr6Phr6Phr7fhrRktV6yY2qXw3T1SCE1ERqEgylAYByiGGyzin5gG6KZkbIlvEIGDypngfACQGEYoYkGYW3PUxUo8PDczACYXSaSlbrzutEBim7llUr5YzwP5ozwP5ozwP5ozwP5ozwf//Z",
+"resolve":"data:image/jpeg;base64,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"};
+
+</script>
+<script src="../../core/shared/3195b1a35c8a8d83.js"></script>
+<script src="../../turn.js" data-turn="lesson" defer></script>
+</body>
+</html>

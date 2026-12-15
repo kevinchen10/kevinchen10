@@ -1,0 +1,1476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-XRItZLaYFShNkzSEmtyENYA5Tv0bcup6+x3VfOx18Ao=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-LYaE/3kGUFfHC0SCL+tjftE8RglKby6iOvEemuUY5pY=' 'sha256-KP6cPuiY/tYQ8+mVKwVn/ZxsUAmSsl5tuMLRhD4/c5Q=' 'sha256-KmLEjz3iLEzcVxrP48IEuJ5cI0LjvVG7WrfnUXZ3h8g=' 'sha256-wNlGXyKw1u9j4XBg3lsSkJ/Bj5hd9f/bF7k3kIVMQD0=' 'sha256-jn/jycmU95QugXGj/7V2rnpmwUutEdXjaxyruzrnwSY='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: Tangent Segments</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"From a given point to draw a straight line touching a given circle.","who":"Euclid (c. 300 BC)","source":"Elements, Book III, Proposition 17 (Heath translation)","attributed":false,"ask":"From a point outside a circle, how many tangent lines can you draw, and how do their lengths compare?","answer":"There are two, one on each side, and the two tangent segments from the outside point are equal in length."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script src="../../core/shared/e7346e25fddbdb80.js"></script>
+<script>/* src/figures.js */
+// "Tangent Segments": colors, the world coordinates every beat shares, and the pure maths of tangents from a point:
+// where the two tangents from an outside point touch a circle, the eclipse's shadow lines (tangent to two circles), the
+// two compass constructions, and the your turn's triangle cut off by a third tangent.
+// World units, y up; angles in degrees counterclockwise from +x.
+(function (root) {
+  const RAD = Math.PI / 180;
+  const F = {};
+  F.K = {
+    text: '#FFFFFF', muted: '#888888',
+    teal: '#5CD0B3',     // tangent lines and tangent segments (EA, EC, EB, ED; PA, PB; EN; AD, AE, BC in the your turn)
+    gold: '#F0AC5F',     // radii to the points of contact (OA, OB; OP in the tangent at a point; YE = 1)
+    lav: '#C08CE8',      // the angle in focus (∡Y), later the triangle whose perimeter is asked (never on screen together)
+  };
+  const polar = F.polar = (c, r, deg) => [c[0] + r * Math.cos(deg * RAD), c[1] + r * Math.sin(deg * RAD)];
+  const dist = F.dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  F.mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  F.norm = (d) => ((d % 360) + 360) % 360;
+  F.degOf = (p, c = [0, 0]) => F.norm(Math.atan2(p[1] - c[1], p[0] - c[0]) / RAD);
+  F.tc = (color, s) => `\\textcolor{${color}}{${s}}`;
+  // the angle at v between the rays to p and to q, in [0, 180]
+  F.angleAt = (v, p, q) => {
+    const a = Math.atan2(p[1] - v[1], p[0] - v[0]), b = Math.atan2(q[1] - v[1], q[0] - v[0]);
+    const d = Math.abs(a - b) / RAD;
+    return d > 180 ? 360 - d : d;
+  };
+  // the two points where tangents from P (outside the circle c, r) touch it: [A, B], A counterclockwise from the
+  // direction c -> P, B clockwise; null when P is not outside
+  F.tangentPoints = (c, r, P) => {
+    const d = dist(c, P);
+    if (d <= r + 1e-12) return null;
+    const h = F.degOf(P, c), th = Math.acos(r / d) / RAD;
+    return [polar(c, r, h + th), polar(c, r, h - th)];
+  };
+  // where the line through p and q meets the line through r and s (null when parallel)
+  F.meet = (p, q, r, s) => {
+    const d1 = [q[0] - p[0], q[1] - p[1]], d2 = [s[0] - r[0], s[1] - r[1]], den = d1[0] * d2[1] - d1[1] * d2[0];
+    if (Math.abs(den) < 1e-12) return null;
+    const t = ((r[0] - p[0]) * d2[1] - (r[1] - p[1]) * d2[0]) / den;
+    return [p[0] + t * d1[0], p[1] + t * d1[1]];
+  };
+  // where the line through p at `heading` first crosses the circle (c, r) going forward: the nearer crossing, or null
+  F.hitForward = (c, r, p, heading) => {
+    const u = [Math.cos(heading * RAD), Math.sin(heading * RAD)], d = [p[0] - c[0], p[1] - c[1]];
+    const b = d[0] * u[0] + d[1] * u[1], cc = d[0] * d[0] + d[1] * d[1] - r * r, disc = b * b - cc;
+    if (disc < 0) return null;
+    const ts = [-b - Math.sqrt(disc), -b + Math.sqrt(disc)].filter((t) => t > 1e-9);
+    return ts.length ? [p[0] + ts[0] * u[0], p[1] + ts[0] * u[1]] : null;
+  };
+  const arcPts = F.arcPts = (c, r, from, to, step = 2) => {
+    const n = Math.max(2, Math.ceil(Math.abs(to - from) / step));
+    return Array.from({ length: n + 1 }, (_, i) => polar(c, r, from + (to - from) * i / n));
+  };
+
+  // ------------------------------------------------------------ the world
+  F.W = {
+    // the eclipse, not to scale: the sun S, the moon M (it slides down from MOON0), a stretch of the earth's surface
+    ECL: { BOX: [-7.6, -3.6, 5, 3.6], SUN: [-5.2, 0], SR: 2, MOON: [0.8, 0], MOON0: [0.8, 2.4], MR: 0.55, EARTH: [10.076, 0], ER: 7,
+      ARC: [150, 210], STARS: [[-1.6, 3.0], [1.9, 2.7], [-3.1, -3.1], [-0.6, -2.6], [4.2, 3.1], [-7.2, -2.3], [2.6, -3.2], [-2.4, 2.2]] },
+    // one circle O and an outside point P (P is dragged outside the disk, within DRAG)
+    ONE: { BOX: [-2.8, -3.4, 5.4, 3.4], R: 2, P: [4.4, 0], MARGIN: 0.6, DRAG: [-2.6, -3, 5.2, 3], GAP: 1.5 },
+    // the tangent at a point of the circle: P at 40°; the compass marks two points 0.8 from P along line OP, then swings
+    // arcs of radius 1.2 from them
+    C9: { BOX: [-2.8, -3, 4.2, 3.4], R: 2, DEG: 40, MARK: 0.8, SWING: 1.2 },
+    // the tangents from an outside point: arcs of radius 3 from O and from P bisect OP
+    // P is dragged within DRAG and kept MIN..MAX from O, so the helper circle (center OP/2, radius |OP|/2) stays in BOX
+    C10: { BOX: [-2.8, -3.4, 5.4, 3.4], R: 2, P: [4.4, 0], SWING: 3, DRAG: [-2.2, -2.4, 4.4, 2.4], MIN: 2.6, MAX: 4.4 },
+    // the two meanings: 1 unit = 2.4 world units; circle Y of radius 1 unit; N rides the tangent at E in steps of 0.01 unit
+    TWO: { BOX: [-3, -3, 3.8, 3.2], U: 2.4, N0: [2.4, 1.68], LO: [2.4, 0.24], HI: [2.4, 2.88], STEP: 1 / 110 },
+    // your turn: 1 unit = 0.401 world units; the circle (center not marked) and the point A; F, where BC touches, at 160°
+    YT: { BOX: [-3.6, -2.2, 2.4, 2.2], A: [-3, 0], C: [0.5, 0], R: 1.4, FDEG: 160, AD: 8 },
+    // the teaser: the earth, two cities and two straight tunnels that cross inside it (X1 to X2 crosses LA to NY)
+    TEASE: { BOX: [-5, -4.2, 5, 4.6], R: 3.4, LA: 150, NY: 30, X1: 115, X2: 260 },
+  };
+
+  // ------------------------------------------------------------ the eclipse
+  // The outer shadow lines touch the sun and the moon on the same side and meet at E beyond the moon (on the earth's
+  // surface); the inner ones cross between the sun and the moon and reach the earth around E, bounding the partial
+  // eclipse. Returns { E, A, C (sun), B, D (moon), I (where the inner lines cross), inner: [[sunPt, earthPt] x 2], band: [deg, deg] }.
+  F.eclipse = () => {
+    const W = F.W.ECL;
+    const E = [(W.MOON[0] * W.SR - W.SUN[0] * W.MR) / (W.SR - W.MR), 0];
+    const [A, C] = F.tangentPoints(W.SUN, W.SR, E), [B, D] = F.tangentPoints(W.MOON, W.MR, E);
+    const I = [(W.MOON[0] * W.SR + W.SUN[0] * W.MR) / (W.SR + W.MR), 0];
+    const inner = [1, -1].map((s) => {
+      // the inner line through I touching the moon above (s = 1) meets the sun below
+      const th = Math.asin(W.MR / dist(I, W.MOON)) / RAD * s;
+      const sunPt = F.tangentPoints(W.SUN, W.SR, I)[s === 1 ? 1 : 0];
+      const earth = F.hitForward(W.EARTH, W.ER, I, th);
+      return [sunPt, earth];
+    });
+    const band = inner.map((l) => F.norm(F.degOf(l[1], W.EARTH))).sort((a, b) => a - b);
+    return { E, A, C, B, D, I, inner, band };
+  };
+
+  // ------------------------------------------------------------ the tangent at a point of the circle
+  F.c9 = () => {
+    const W = F.W.C9, P = polar([0, 0], W.R, W.DEG), u = [Math.cos(W.DEG * RAD), Math.sin(W.DEG * RAD)], n = [-u[1], u[0]];
+    const Q1 = [P[0] - W.MARK * u[0], P[1] - W.MARK * u[1]], Q2 = [P[0] + W.MARK * u[0], P[1] + W.MARK * u[1]];
+    const h = Math.sqrt(W.SWING * W.SWING - W.MARK * W.MARK);
+    return { P, Q1, Q2, X1: [P[0] + h * n[0], P[1] + h * n[1]], X2: [P[0] - h * n[0], P[1] - h * n[1]], heading: W.DEG + 90 };
+  };
+
+  // ------------------------------------------------------------ the tangents from an outside point
+  // for P: the crossings X1, X2 of the compass arcs about O and P (radius `swing`), the midpoint M, the helper circle's
+  // radius, and the points of contact A, B (where the helper circle meets circle O)
+  F.c10 = (P, R = F.W.C10.R, swing = F.W.C10.SWING) => {
+    const M = F.mid([0, 0], P), d = dist([0, 0], P), h = Math.sqrt(Math.max(0, swing * swing - d * d / 4));
+    const u = [P[0] / d, P[1] / d], n = [-u[1], u[0]];
+    const [A, B] = F.tangentPoints([0, 0], R, P);
+    return { M, r: d / 2, X1: [M[0] + h * n[0], M[1] + h * n[1]], X2: [M[0] - h * n[0], M[1] - h * n[1]], A, B };
+  };
+  // where the dragged P may go: inside DRAG, then MIN..MAX from O (pushed out or pulled in along its direction from O)
+  F.c10Clamp = (p) => {
+    const W = F.W.C10, cl = (v, a, b) => Math.min(b, Math.max(a, v));
+    const inBox = (q) => [cl(q[0], W.DRAG[0], W.DRAG[2]), cl(q[1], W.DRAG[1], W.DRAG[3])];
+    let q = inBox(p);
+    const d = Math.hypot(q[0], q[1]), u = d < 1e-12 ? [1, 0] : [q[0] / d, q[1] / d];
+    if (d < W.MIN) {
+      q = inBox([u[0] * W.MIN, u[1] * W.MIN]);
+      // stopped short by an edge of DRAG: slide along that edge out to MIN
+      if (Math.hypot(q[0], q[1]) < W.MIN - 1e-9) {
+        const sg = (v) => (v < 0 ? -1 : 1);
+        if (q[0] <= W.DRAG[0] + 1e-9 || q[0] >= W.DRAG[2] - 1e-9) q[1] = sg(q[1]) * Math.sqrt(W.MIN * W.MIN - q[0] * q[0]);
+        else q[0] = sg(q[0]) * Math.sqrt(W.MIN * W.MIN - q[1] * q[1]);
+      }
+    } else if (d > W.MAX) q = [u[0] * W.MAX, u[1] * W.MAX];
+    return q;
+  };
+
+  // ------------------------------------------------------------ the two meanings
+  // for N on the tangent at E: EN in units and the angle at Y in degrees
+  F.two = (N) => {
+    const U = F.W.TWO.U;
+    return { en: N[1] / U, deg: Math.atan2(N[1], U) / RAD };
+  };
+
+  // ------------------------------------------------------------ your turn
+  // D (upper) and E (lower) where the tangents from A touch; F at fdeg (default FDEG); the tangent at F meets AD at B and AE
+  // at C; the perimeter of △ABC in the lesson's units (16 for every F on the near arc)
+  F.yt = (fdeg = F.W.YT.FDEG) => {
+    const W = F.W.YT;
+    const [E, D] = F.tangentPoints(W.C, W.R, W.A);      // D above the line through A and the center, E below
+    const Fp = polar(W.C, W.R, fdeg), t = [Math.cos((fdeg + 90) * RAD), Math.sin((fdeg + 90) * RAD)];
+    const F2 = [Fp[0] + t[0], Fp[1] + t[1]];
+    const B = F.meet(W.A, D, Fp, F2), C = F.meet(W.A, E, Fp, F2), unit = dist(W.A, D) / W.AD;
+    return { A: W.A, D, E, F: Fp, B, C, unit, per: (dist(W.A, B) + dist(B, C) + dist(C, W.A)) / unit };
+  };
+
+  root.FIG = F;
+  if (typeof module !== 'undefined') module.exports = F;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* src/lesson.js */
+// "Tangent Segments": the opening quote, then the beats, written for someone meeting tangent segments for the first time:
+// every figure and mark is on screen before it is named or asked about, one idea per beat, a reason after each reveal,
+// and before the proof and each construction a beat on what we need and a question on how to get it. Every beat
+// carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them.
+// S holds what later beats reuse; the first real beat (eclipse) resets it, so replaying the beats up to any step always
+// rebuilds the same picture. The hook's guess is held in S.pick and judged near the end (eclipse-back).
+// Colors, one per quantity: teal tangent lines and tangent segments; gold the radii to the points of contact (and OP in
+// the tangent at a point, YE = 1); lavender ∡Y in the two meanings, later the triangle whose perimeter is asked (never on
+// screen together). Circles, points, PO and the marks are white; the sun, moon, earth, shadow, compass marks and the
+// helper circle gray. The learner's guess yellow, the truth blue; green and red only mean right and wrong.
+(function (root) {
+  const { Dot, Label, Text, PathMob, Create, Write, FadeIn, FadeOut, Transform, LaggedStart, AnimGroup, Indicate, ShowPassingFlash, Anim } = E;
+  const FIG = root.FIG, K = FIG.K, WD = FIG.W;
+  const { polar, dist, degOf, tc } = FIG;
+  const RAD = Math.PI / 180;
+  const O = [0, 0];
+  const S = {};
+  const beats = [];
+  // Every beat lasts at least MIN_BEAT seconds of animation time: on a phone, a tap on Continue that comes too soon
+  // after the one that started the beat reads as a double tap and is ignored.
+  const MIN_BEAT = 1.5;
+  const beat = (id, guide, run) => beats.push({ id, guide, run: async (ctx) => {
+    const t0 = performance.now();
+    await run(ctx);
+    if (ctx.rebuilding) return;
+    const spent = (performance.now() - t0) / 1000 / (ctx.scene.timeScale || 1);
+    if (spent < MIN_BEAT) await ctx.wait(MIN_BEAT - spent);
+  } });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const keepPick = () => { for (const k of Object.keys(S)) if (k !== 'pick') delete S[k]; };
+  const hasKid = (m) => m && m.scene;
+  const live = (...ms) => ms.flat(Infinity).filter(hasKid);
+  const merge = (...is) => is.reduce((a, b) => E.mergeInsets(a, b || {}), {});
+  const at0 = (p) => (typeof p === 'function' ? p() : p);
+  const fn = (p) => (typeof p === 'function' ? p : () => p);
+  const lw = (ctx) => (ctx.narrow ? 1.8 : 2);
+  const say = (ctx, learn, teach) => { try { ctx.say(learn, teach); } catch (e) { /* the beat changed */ } };
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+    ctx.scene.clear();
+  }
+  const fadeAnim = (mobs, runTime = 0.6) => { const list = live(mobs); return list.length ? FadeOut(list, { runTime }) : null; };
+  const group = (anims) => AnimGroup(anims.filter(Boolean));
+  const kill = (...ms) => { const l = live(ms); if (l.length) l[0].scene.remove(...l); };
+  // tween a number held in S
+  const tweenS = (key, to, runTime = 1) => {
+    let from = null;
+    return new Anim({ runTime }, { begin: () => { from = S[key]; }, update: (a) => { S[key] = from + (to - from) * a; }, finish: () => { S[key] = to; } });
+  };
+  // a passing flash along a world segment
+  const segFlash = (p, q, color = K.text, runTime = 0.8, width = 6) => ShowPassingFlash(new PathMob([at0(p), at0(q)], { stroke: color, width: 3 }), { color, strokeWidth: width, runTime, width: 0.4 });
+
+  // the camera: a world box framed with the given HUD insets
+  const camOpts = (ctx, ins, extra) => Object.assign({ insets: ins || {}, pad: ctx.narrow ? 10 : 20 }, extra);
+  const cam = (ctx, box, ins, runTime = 0.8) => ctx.frame(box, camOpts(ctx, ins, { runTime }));
+  const camNow = (ctx, box, ins) => ctx.frameNow(box, camOpts(ctx, ins));
+
+  // a named point: a white dot and its name, pushed `dir` (a heading, or a function returning one) away from the point
+  // by 12 px plus half the name's size; with no dir the name sits outward from `from` (default O)
+  function ptMob(ctx, p, name, o = {}) {
+    const P = fn(p), ui = ctx.uiScale, size = o.size || (ctx.narrow ? 16 : 18), st = { dir: o.dir };
+    const dot = new Dot(P(), { r: o.r ?? 4.5, style: { fill: o.color || K.text, stroke: 'none' }, z: o.z ?? 16 });
+    dot.addUpdater((m) => { m.p = P(); });
+    let lab = null;
+    if (name) {
+      lab = new Label(/^[A-Za-z]+$/.test(name) ? `\\mathrm{${name}}` : name, { at: P, size, color: o.labColor || o.color || K.text, z: 17 });
+      lab.addUpdater(() => {
+        const q = P(), c = at0(o.from || O);
+        const d = st.dir != null ? at0(st.dir) : (Math.hypot(q[0] - c[0], q[1] - c[1]) < 1e-6 ? -135 : Math.atan2(q[1] - c[1], q[0] - c[0]) / RAD);
+        const ux = Math.cos(d * RAD), uy = Math.sin(d * RAD), off = (o.gap ?? 10 + 0.42 * size) * ui;
+        lab.dx = ux * off; lab.dy = -uy * off;
+      });
+    }
+    const mobs = [dot, lab].filter(Boolean);
+    return {
+      dot, lab, mobs, p: P,
+      show: (rt = 0.5) => AnimGroup([FadeIn(dot, { runTime: rt * 0.8 }), lab && Write(lab, { runTime: rt })].filter(Boolean)),
+      flash: () => Indicate(mobs, { scale: 1.5, runTime: 0.8 }),
+    };
+  }
+  // a live segment between two (function) points
+  function segMob(p, q, color, width = 2, z = 9, dash = null) {
+    const m = new PathMob([at0(p), at0(q)], { stroke: color, width, z, dash });
+    m.addUpdater(() => { m.pts = [at0(p), at0(q)]; });
+    return m;
+  }
+  // a live line through p and q, clipped to box
+  function lineMob(p, q, box, color, width = 2, z = 8, dash = null) {
+    const ends = () => G.clipLine(at0(p), at0(q), box) || [at0(p), at0(p)];
+    const m = new PathMob(ends(), { stroke: color, width, z, dash });
+    m.addUpdater(() => { m.pts = ends(); });
+    return m;
+  }
+  // a live polygon fill through (function) points
+  function fillMob(pts, color = K.text, opacity = 0.12, z = 3) {
+    const m = new PathMob(pts.map(at0), { closed: true, stroke: 'none', width: 0, z, style: { fill: color, fillOpacity: opacity } });
+    m.addUpdater(() => { m.pts = pts.map(at0); });
+    return m;
+  }
+  const ringMob = (c, r, color = K.muted, width = 1.5, z = 5, from = 0, to = 360) => new PathMob(FIG.arcPts(c, r, from, to, 3), { closed: to - from >= 360, stroke: color, width, z });
+  const rightMark = (ctx, v, p, q, color = K.text, o = {}) => AN.arc(ctx.scene, v, p, q, Object.assign({ right: true, rpx: ctx.narrow ? 12 : 14, color, width: 2, label: '', z: 13 }, o));
+  const angMark = (ctx, v, p, q, o = {}) => AN.arc(ctx.scene, v, p, q, Object.assign({ dir: 'short', color: K.lav, rpx: ctx.narrow ? 26 : 32, width: 2.5, label: '', labelColor: o.color || K.lav, size: ctx.narrow ? 15 : 17, right: false, z: 13 }, o));
+  const ticks = (ctx, p, q, n = 1, color = K.text) => CH5.ticks(ctx.scene, p, q, n, { color, len: 11, z: 14 });
+  const gnote = (ctx, s, at, o = {}) => Text(s, Object.assign({ at, size: ctx.narrow ? 13 : 15, color: K.muted, z: 18 }, o));
+  const glabel = (ctx, tex, at, o = {}) => new Label(tex, Object.assign({ at, size: ctx.narrow ? 17 : 19, color: K.text, z: 18 }, o));
+
+  // A card sizes its box from a measurement of its text: measured before the bold face has loaded, the box comes out a
+  // line short. So the faces are loaded first (at most 1.5 s).
+  async function cardFonts() {
+    if (!document.fonts || !document.fonts.load) return;
+    const wait = new Promise((r) => setTimeout(r, 1500));
+    try { await Promise.race([Promise.all(['500', '400'].map((w) => document.fonts.load(`${w} 17px Newsreader`, 'Tangent Segments Theorem'))), wait]); } catch (e) { /* measure anyway */ }
+  }
+  async function showCard(ctx, spec, box, extra) {
+    await cardFonts();
+    const C = CH6.card(ctx, spec, { place: 'top' });
+    await ctx.play(cam(ctx, box, merge(C.inset(), extra), 0.7));
+    await ctx.play(C.show());
+    return C;
+  }
+  const hideCard = () => { const c = S.card; S.card = null; return c ? c.hide() : null; };
+  const hideOpts = () => { const w = S.opts; S.opts = null; return w ? w.hide() : null; };
+  const hideRead = () => { const r = S.read; S.read = null; return r ? r.hide() : null; };
+  const hideEqs = () => { const q = S.eqs; S.eqs = null; return q ? q.clear() : null; };
+
+  // explores: Continue stays locked until done(); on a rebuild the explored state comes back and the handle is locked;
+  // leaving an explore moves straight on to the next beat
+  async function runExplore(ctx, h, done) {
+    if (ctx.rebuilding) { if (ctx.store.p) h.setDraft(ctx.store.p); h.lock(); return; }
+    await ctx.explore({ done });
+    h.lock();
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+  // a release counts as a new spot when it lands at least `gap` from the start and from every spot so far
+  const SPOTS = 3;
+  function spotCounter(ctx, h, start, gap, onDone) {
+    const st = ctx.store;
+    if (!st.spots) st.spots = [];
+    let told = st.spots.length >= SPOTS;
+    h.on('release', (ev) => {
+      const p = ev.p;
+      if (st.spots.length < SPOTS && [start, ...st.spots].every((q) => dist(p, q) >= gap - 1e-9)) st.spots.push(p.slice());
+      st.p = p;
+      ctx.poke(); ctx.scene.requestRender(); // the readout's counter row redraws now
+      if (!told && st.spots.length >= SPOTS) { told = true; onDone(); }
+    });
+    return () => st.spots.length >= SPOTS;
+  }
+  const counter = (ctx) => ({ id: 'n', text: () => `spots: ${Math.min(SPOTS, (ctx.store.spots || []).length)} of ${SPOTS}`, color: K.muted });
+
+  // ---- KaTeX bits
+  const rm = (s) => `\\mathrm{${s}}`;
+  const tl = (s) => tc(K.teal, s);
+  const gd = (s) => tc(K.gold, s);
+
+  // ---- cards (our wording)
+  const CARDS = {
+    seg: { name: 'Tangent segment', text: 'A tangent segment is a piece of a tangent line that has the point of contact as one end.' },
+    thm: { name: 'Tangent Segments Theorem', text: 'From a point outside a circle, the two tangent segments to the circle have equal lengths.' },
+  };
+
+  // ================================================================== the hook: a total eclipse of the sun
+  const EC = WD.ECL;
+  const ECG = FIG.eclipse();
+  // the moon's center: S.mt runs from 0 (above, out of line) to 1 (in line between the sun and the earth)
+  const moonC = () => { const t = S.mt ?? 1; return [EC.MOON0[0] + (EC.MOON[0] - EC.MOON0[0]) * t, EC.MOON0[1] + (EC.MOON[1] - EC.MOON0[1]) * t]; };
+  const sunMob = () => ringMob(EC.SUN, EC.SR, K.muted, 1.5, 5);
+  function moonMob() {
+    const m = ringMob(moonC(), EC.MR, K.muted, 1.5, 6);
+    m.addUpdater(() => { m.pts = FIG.arcPts(moonC(), EC.MR, 0, 360, 6); });
+    return m;
+  }
+  // the words beside the bodies and the "not to scale" note
+  const eclWords = (ctx) => {
+    const sz = ctx.narrow ? 12 : 14;
+    return [gnote(ctx, 'sun', ctx.narrow ? [EC.SUN[0] - 1.4, EC.SUN[1] - EC.SR - 0.8] : [EC.SUN[0], EC.SUN[1] - EC.SR - 0.95], { size: sz }),
+      gnote(ctx, 'moon', ctx.narrow ? [EC.MOON[0] - 1.7, -1.8] : [EC.MOON[0] - 0.2, EC.MOON[1] - EC.MR - 1.0], { size: sz }),
+      gnote(ctx, 'earth', [ECG.E[0] + 1.0, -2.7], { size: sz, align: 'left' }),
+      gnote(ctx, 'not to scale', [EC.BOX[0] + 0.2, ctx.narrow ? EC.BOX[3] + 0.5 : EC.BOX[3] - 0.3], { size: ctx.narrow ? 11 : 13, align: 'left' })];
+  };
+  const stars = () => EC.STARS.map((p) => new Dot(p, { r: 1.8, style: { fill: K.muted, stroke: 'none' }, z: 4 }));
+  // the outer shadow lines (A to E, C to E) and the cone from the moon to E
+  function shadowMobs() {
+    const lines = [new PathMob([ECG.A, ECG.E], { stroke: K.muted, width: 1.5, z: 6 }), new PathMob([ECG.C, ECG.E], { stroke: K.muted, width: 1.5, z: 6 })];
+    const b = degOf(ECG.B, EC.MOON), d = degOf(ECG.D, EC.MOON) - 360;
+    const cone = new PathMob([ECG.B, ECG.E, ECG.D, ...FIG.arcPts(EC.MOON, EC.MR, d, b, 6)], { closed: true, stroke: 'none', width: 0, z: 3, style: { fill: K.muted, fillOpacity: 0.3 } });
+    return { lines, cone };
+  }
+  // the inner lines (crossing between the sun and the moon) and the band of the partial eclipse on the earth
+  function partialMobs() {
+    const inner = ECG.inner.map(([a, b]) => new PathMob([a, b], { stroke: K.muted, width: 1.2, z: 6, dash: '5 5' }));
+    const band = new PathMob(FIG.arcPts(EC.EARTH, EC.ER, ECG.band[0], ECG.band[1], 1), { stroke: K.muted, width: 8, z: 4, style: { strokeOpacity: 0.5 } });
+    return { inner, band };
+  }
+  // the whole eclipse at once (for the end of the lesson)
+  function eclipseNow(ctx) {
+    S.mt = 1;
+    const sun = sunMob(), moon = moonMob(), earth = new PathMob(FIG.arcPts(EC.EARTH, EC.ER, EC.ARC[0], EC.ARC[1], 2), { stroke: K.muted, width: 1.5, z: 5 });
+    const sh = shadowMobs(), pa = partialMobs(), words = eclWords(ctx);
+    return [sun, moon, earth, ...sh.lines, sh.cone, ...pa.inner, pa.band, ...words];
+  }
+  const eclPoints = (ctx) => {
+    const small = ctx.narrow ? 14 : 16;
+    return {
+      E: ptMob(ctx, ECG.E, 'E', { dir: 0, size: small + 1 }),
+      A: ptMob(ctx, ECG.A, 'A', { from: EC.SUN, size: small, r: 3.5 }),
+      C: ptMob(ctx, ECG.C, 'C', { from: EC.SUN, size: small, r: 3.5 }),
+      B: ptMob(ctx, ECG.B, 'B', { dir: 100, size: small, r: 3.5 }),
+      D: ptMob(ctx, ECG.D, 'D', { dir: -100, size: small, r: 3.5 }),
+    };
+  };
+
+  beat('eclipse', {
+    learn: 'In a total eclipse of the sun, the sky goes dark, stars come out, flowers close and birds act as if it’s night, for a few minutes at most.',
+    teach: 'Watch the moon slide into line.',
+    ask: 'What happens during a total eclipse of the sun, and how long does it last?',
+    answer: 'The moon passes exactly between the earth and the sun. The sky darkens, stars appear, flowers close and birds behave as if night had come, for a few minutes (about seven at most).',
+  }, async (ctx) => {
+    for (const k of Object.keys(S)) delete S[k];
+    await wipe(ctx, 0.3);
+    ctx.say();
+    camNow(ctx, EC.BOX);
+    S.mt = 0;
+    const sun = sunMob();
+    S.earth = new PathMob(FIG.arcPts(EC.EARTH, EC.ER, EC.ARC[0], EC.ARC[1], 2), { stroke: K.muted, width: 1.5, z: 5 });
+    await ctx.play(AnimGroup([Create(sun, { runTime: 0.9 }), Create(S.earth, { runTime: 0.9 })]));
+    S.moon = moonMob();
+    await ctx.play(Create(S.moon, { runTime: 0.6 }));
+    S.words = eclWords(ctx);
+    await ctx.play(AnimGroup(S.words.slice(0, 3).map((m) => FadeIn(m, { runTime: 0.5 }))));
+    await ctx.play(tweenS('mt', 1, 2.2));
+    S.stars = stars();
+    await ctx.play(LaggedStart(S.stars.map((m) => FadeIn(m, { runTime: 0.4 })), { lagRatio: 0.3 }));
+  });
+
+  beat('shadow', {
+    learn: 'The moon’s shadow is a cone whose edges are tangent to both circles. Where its tip meets the earth, at E, the eclipse is total.',
+    teach: 'Follow the two shadow lines to E.',
+    ask: 'What shape is the moon’s shadow, and where is the eclipse total?',
+    answer: 'A cone whose edges are lines tangent to both the sun’s and the moon’s circles. The eclipse is total where the tip of the cone touches the earth, at E.',
+  }, async (ctx) => {
+    ctx.say();
+    const sh = (S.shadow = shadowMobs());
+    await ctx.play(LaggedStart(sh.lines.map((m) => Create(m, { runTime: 1.1 })), { lagRatio: 0.3 }));
+    await ctx.play(FadeIn(sh.cone, { runTime: 0.7 }));
+    S.pts = eclPoints(ctx);
+    await ctx.play(S.pts.E.show());
+    await ctx.play(FadeIn(S.words[3], { runTime: 0.5 }));
+  });
+
+  beat('partial', {
+    learn: 'Two more lines, crossing between the circles, mark a wider band around E. There the moon hides only part of the sun: a partial eclipse.',
+    teach: 'Look at the wider band around E.',
+    ask: 'Where can a partial eclipse be seen?',
+    answer: 'Over a much larger region around the spot of totality, between the two inner lines that touch both circles and cross between the sun and the moon. There the moon covers only part of the sun.',
+  }, async (ctx) => {
+    ctx.say();
+    const pa = (S.partial = partialMobs());
+    await ctx.play(LaggedStart(pa.inner.map((m) => Create(m, { runTime: 1.1 })), { lagRatio: 0.3 }));
+    await ctx.play(FadeIn(pa.band, { runTime: 0.7 }));
+    await ctx.play(S.pts.E.flash());
+  });
+
+  beat('tangent-segs', {
+    learn: '$EA$ and $EC$ are pieces of tangents that end at the points of contact: *tangent segments* from E to the sun’s circle. EB and ED go to the moon’s.',
+    teach: 'Read the card: Tangent segment.',
+    ask: 'What is a tangent segment? Name the tangent segments from E.',
+    answer: 'A piece of a tangent line with the point of contact as one end. EA and EC are tangent segments from E to the sun’s circle; EB and ED play the same part for the moon’s circle.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.pts;
+    await ctx.play(LaggedStart(['A', 'C', 'B', 'D'].map((n) => P[n].show(0.4)), { lagRatio: 0.3 }));
+    S.segEA = segMob(ECG.E, ECG.A, K.teal, 3, 8);
+    S.segEC = segMob(ECG.E, ECG.C, K.teal, 3, 8);
+    await ctx.play(AnimGroup([Create(S.segEA, { runTime: 0.9 }), Create(S.segEC, { runTime: 0.9 })]));
+    await ctx.play(AnimGroup([segFlash(ECG.E, ECG.B, K.teal, 0.8, 8), segFlash(ECG.E, ECG.D, K.teal, 0.8, 8)]));
+    S.card = await showCard(ctx, CARDS.seg, EC.BOX);
+  });
+
+  const HOOK_ITEMS = [{ id: 'always', text: 'Equal, wherever the point is' }, { id: 'sym', text: 'Equal only when lined up like this' }, { id: 'never', text: 'Usually not equal' }];
+  const hookOptions = (ctx) => options(ctx, HOOK_ITEMS, { layout: ctx.narrow ? 'column' : 'auto' });
+  beat('eclipse-guess', {
+    learn: '$EA$ and $EC$ look equal here. Guess: from any point outside a circle, are the two tangent segments always equal? We’ll check at the end.',
+    teach: 'Tap one of the three boxes below.',
+    ask: 'From a point outside a circle, are the two tangent segments to the circle always equal, equal only in a lined-up picture like this one, or usually not equal?',
+    answer: 'Held until the end of the lesson: always equal, wherever the point is (the Tangent Segments Theorem).',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(group([hideCard()]));
+    const w = (S.opts = hookOptions(ctx));
+    await ctx.play(cam(ctx, EC.BOX, w.inset(), 0.7));
+    await ctx.play(w.show());
+    S.pick = await ctx.ask(w, { default: 'always' });
+    say(ctx, 'Saved. Your guess waits in its box while we look at one circle and one point outside it.', 'Your guess is saved for later.');
+    await ctx.wait(2); // a moment on the saved guess (a quick second tap on Continue reads as a double tap)
+  });
+
+  // ================================================================== one circle, one outside point
+  const ONE = WD.ONE;
+  // P: the handle while dragged, else the fixed start; A and B where the tangents from P touch
+  const Pf = () => (S.hP ? S.hP.p() : S.P0 || ONE.P);
+  const tp = (k) => () => { const t = FIG.tangentPoints(O, ONE.R, Pf()); return t ? t[k] : polar(O, ONE.R, k ? -60 : 60); };
+  const Af = tp(0), Bf = tp(1);
+
+  beat('simplest', {
+    learn: 'Here is circle O and a point P outside it, an *external point*. From P, tangents touch at A and B: tangent segments $PA$ and $PB$.',
+    teach: 'Look at the two tangent segments.',
+    ask: 'From an external point P, how many tangents touch circle O, and what are the tangent segments?',
+    answer: 'Two tangents, touching at A and at B. The tangent segments are PA and PB, each running from P to a point of contact.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(group([hideOpts()]));
+    await wipe(ctx, 0.6);
+    keepPick();
+    camNow(ctx, ONE.BOX);
+    S.P0 = ONE.P;
+    S.circ = CH12.circle(ctx.scene, { r: ONE.R, width: lw(ctx) });
+    await ctx.play(S.circ.show({ runTime: 0.9 }));
+    S.pP = ptMob(ctx, Pf, 'P');
+    await ctx.play(S.pP.show());
+    // the two tangent lines, run on a little past their points of contact
+    const past = (a) => () => { const p = Pf(), q = a(), d = dist(p, q); return [q[0] + (q[0] - p[0]) / d * 1.1, q[1] + (q[1] - p[1]) / d * 1.1]; };
+    S.tLines = [segMob(Pf, past(Af), K.text, 1.5, 7), segMob(Pf, past(Bf), K.text, 1.5, 7)];
+    await ctx.play(AnimGroup(S.tLines.map((m) => Create(m, { runTime: 0.9 }))));
+    S.pA = ptMob(ctx, Af, 'A'); S.pB = ptMob(ctx, Bf, 'B');
+    await ctx.play(AnimGroup([S.pA.show(), S.pB.show()]));
+    S.PA = segMob(Pf, Af, K.teal, 3, 9); S.PB = segMob(Pf, Bf, K.teal, 3, 9);
+    await ctx.play(AnimGroup([Create(S.PA, { runTime: 0.8 }), Create(S.PB, { runTime: 0.8 })]));
+  });
+
+  beat('tseg-need', {
+    learn: 'To prove $PA = PB$, we could show they’re matching sides of congruent triangles. But $PA$ and $PB$ aren’t sides of any triangles yet.',
+    teach: 'Look at PA and PB.',
+    ask: 'How have we usually proved two segments equal, and what is missing here?',
+    answer: 'By showing they are corresponding sides of congruent triangles. Here PA and PB are not yet sides of any triangles, so we must draw some.',
+  }, async (ctx) => {
+    ctx.say();
+    S.q = gnote(ctx, '?', [3.0, 0], { size: ctx.narrow ? 20 : 24 });
+    await ctx.play(Write(S.q, { runTime: 0.5 }));
+    await ctx.play(AnimGroup([segFlash(Pf, Af, K.teal, 0.9, 7), segFlash(Pf, Bf, K.teal, 0.9, 7)]));
+  });
+
+  beat('tseg-idea', {
+    learn: 'Idea: what do we already know about a tangent where it touches the circle? Think back to the lesson on tangents.',
+    teach: 'Think: what is true at a point of contact?',
+    ask: 'What do we know about a tangent at its point of contact that could give us triangles?',
+    answer: 'A radius to a point of contact meets the tangent there at a right angle (the Tangent Radius Theorem). Radii OA and OB, with PO, make two right triangles.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeAnim([S.q], 0.4));
+    S.q = null;
+    await ctx.play(LaggedStart([S.pA.flash(), S.pB.flash()], { lagRatio: 0.4 }));
+    await ctx.wait(1);
+  });
+
+  beat('tseg-radii', {
+    learn: 'The radius! Radii $OA$ and $OB$ meet the tangents at right angles, by the Tangent Radius Theorem. Then PO closes two triangles.',
+    teach: 'Watch the radii and PO draw on.',
+    ask: 'Why are the angles at A and at B right angles?',
+    answer: 'A tangent meets the radius to its point of contact at a right angle (the Tangent Radius Theorem); OA goes to A and OB goes to B.',
+  }, async (ctx) => {
+    ctx.say();
+    S.OA = segMob(O, Af, K.gold, 3, 10); S.OB = segMob(O, Bf, K.gold, 3, 10);
+    await ctx.play(AnimGroup([Create(S.OA, { runTime: 0.8 }), Create(S.OB, { runTime: 0.8 })]));
+    S.rA = rightMark(ctx, Af, O, Pf); S.rB = rightMark(ctx, Bf, O, Pf);
+    await ctx.play(AnimGroup([S.rA.show(), S.rB.show()]));
+    S.PO = segMob(Pf, O, K.text, 2, 8);
+    await ctx.play(Create(S.PO, { runTime: 0.8 }));
+  });
+
+  const HL_SAY = {
+    hl: 'HL: the hypotenuse and a leg of one right triangle equal the hypotenuse and a leg of the other. So they’re congruent.',
+    sas: 'S.A.S. needs the angle between the two sides, and the right angle isn’t between $OA$ and PO. A hypotenuse and a leg match: it’s HL.',
+    aa: 'A.A. gives the same shape, not the same size, so it proves similar, not congruent. A hypotenuse and a leg match: it’s HL.',
+  };
+  beat('hl-guess', {
+    learn: '△PAO and △PBO are right triangles with equal legs $OA$ and $OB$ (radii) and the same hypotenuse PO. What proves them congruent?',
+    teach: 'Tap one of the three boxes below.',
+    ask: '△PAO and △PBO are right triangles with equal legs OA and OB and the same hypotenuse PO. Which theorem proves them congruent: HL, S.A.S. or A.A.?',
+    answer: 'HL: two right triangles with equal hypotenuses and one pair of equal legs are congruent. (S.A.S. would need the angle between the two sides; A.A. only proves similarity.)',
+  }, async (ctx) => {
+    ctx.say();
+    S.fills = [fillMob([Pf, Af, O]), fillMob([Pf, Bf, O])];
+    await ctx.play(AnimGroup(S.fills.map((m) => FadeIn(m, { runTime: 0.6 }))));
+    S.tkO = [ticks(ctx, O, Af, 1), ticks(ctx, O, Bf, 1)];
+    await ctx.play(AnimGroup(S.tkO.map((t) => t.show())));
+    await ctx.play(segFlash(Pf, O, K.text, 0.8, 7));
+    const w = (S.opts = options(ctx, [{ id: 'hl', text: 'HL' }, { id: 'sas', text: 'S.A.S.' }, { id: 'aa', text: 'A.A.' }], { layout: 'row' }));
+    await ctx.play(cam(ctx, ONE.BOX, w.inset(), 0.7));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'hl' });
+    say(ctx, HL_SAY[g] || HL_SAY.hl, 'HL: hypotenuse PO and legs OA, OB.');
+    await ctx.play(w.reveal('hl'));
+    await ctx.wait(1.5); // time to read the verdict (a quick second tap on Continue reads as a double tap)
+  });
+
+  beat('tseg-do', {
+    learn: 'So △PAO ≅ △PBO, and matching sides of congruent triangles are equal: $PA = PB$. Two ticks on each show it.',
+    teach: 'Watch the ticks land on PA and PB.',
+    ask: 'Once △PAO ≅ △PBO, why is PA = PB?',
+    answer: 'PA and PB are corresponding sides of the congruent triangles, so they are equal.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(group([hideOpts(), cam(ctx, ONE.BOX, {}, 0.7)]));
+    await ctx.play(AnimGroup(S.fills.map((m) => Indicate(m, { scale: 1.04, runTime: 0.8 }))));
+    S.tkP = [ticks(ctx, Pf, Af, 2), ticks(ctx, Pf, Bf, 2)];
+    await ctx.play(AnimGroup(S.tkP.map((t) => t.show())));
+  });
+
+  beat('tseg-card', {
+    learn: 'That’s the Tangent Segments Theorem: from a point outside a circle, the two tangent segments to the circle are equal.',
+    teach: 'Read the theorem card.',
+    ask: 'What does the Tangent Segments Theorem say?',
+    answer: 'From a point outside a circle, the two tangent segments to the circle have equal lengths.',
+  }, async (ctx) => {
+    ctx.say();
+    S.card = await showCard(ctx, CARDS.thm, ONE.BOX);
+  });
+
+  beat('drag-p', {
+    learn: 'Does it hold wherever P is? Drag the white dot P to three spots outside the circle, near and far, and watch $PA$ and $PB$.',
+    teach: 'Drag the white dot P to 3 spots.',
+    ask: 'As P moves anywhere outside the circle, how do PA and PB compare?',
+    answer: 'They change as P moves, but they always match: the proof used nothing about where P is.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(group([hideCard(), fadeAnim([S.fills, S.tkO.map((t) => t.mobs), S.tkP.map((t) => t.mobs), S.PO, S.OA, S.OB, S.rA, S.rB, S.tLines], 0.5)]));
+    kill(S.fills, S.PO, S.OA, S.OB, S.tLines);
+    S.fills = S.PO = S.OA = S.OB = S.tLines = null;
+    const proj = CH12.outDisk(O, ONE.R, { margin: ONE.MARGIN, box: ONE.DRAG, snap: 0.05 });
+    kill(S.pP.dot);
+    const h = (S.hP = CH12.handle(ctx.scene, ONE.P, { id: 'P', label: '', project: proj }));
+    const R = (S.read = CH7.readout(ctx.scene, [
+      { id: 'pa', label: 'PA', value: () => dist(Pf(), Af()), dp: 2, color: K.teal },
+      { id: 'pb', label: 'PB', value: () => dist(Pf(), Bf()), dp: 2, color: K.teal },
+      counter(ctx),
+    ]));
+    await ctx.play(AnimGroup([R.show(), cam(ctx, ONE.BOX, R.inset(), 0.7)]));
+    const done = spotCounter(ctx, h, ONE.P, ONE.GAP,
+      () => say(ctx, '$PA$ and $PB$ match everywhere: near or far, on any side of the circle. The proof never used where P was.', 'PA = PB every time.'));
+    await runExplore(ctx, h, done);
+  });
+
+  // ================================================================== the tangent at a point of the circle
+  const C9 = WD.C9, C9G = FIG.c9();
+  beat('c9-need', {
+    learn: 'How do we draw a tangent? Start with a point P on the circle. We need the one line through P that touches the circle only there.',
+    teach: 'Look at the point P on the circle.',
+    ask: 'What are we trying to construct?',
+    answer: 'The tangent to circle O at a given point P of the circle: the line through P that meets the circle only at P.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(group([hideRead()]));
+    await wipe(ctx, 0.6);
+    keepPick();
+    camNow(ctx, C9.BOX);
+    S.circ = CH12.circle(ctx.scene, { r: C9.R, width: lw(ctx) });
+    await ctx.play(S.circ.show({ runTime: 0.8 }));
+    S.pP = ptMob(ctx, C9G.P, 'P', { dir: 15 });
+    await ctx.play(S.pP.show());
+    // a gray trial line through P, turning: which way does the tangent go?
+    S.h9 = 95;
+    const dir = () => [C9G.P[0] + Math.cos(S.h9 * RAD), C9G.P[1] + Math.sin(S.h9 * RAD)];
+    S.trial = lineMob(C9G.P, dir, [-2.6, -0.2, 4.0, 3.3], K.muted, 1.5, 7, '6 5');
+    S.trialQ = gnote(ctx, '?', () => polar(C9G.P, 1.3, S.h9 + 180 + 12), { size: ctx.narrow ? 18 : 22 });
+    await ctx.play(AnimGroup([Create(S.trial, { runTime: 0.7 }), FadeIn(S.trialQ, { runTime: 0.5 })]));
+    await ctx.play(tweenS('h9', 160, 1.2));
+    await ctx.play(tweenS('h9', 112, 1.0));
+  });
+
+  beat('c9-idea', {
+    learn: 'Idea: we know what angle a tangent makes with the radius to its point of contact. What if we draw radius $OP$ and build that angle at P?',
+    teach: 'Watch radius OP extend past P.',
+    ask: 'What angle does a tangent make with the radius to its point of contact, and how could that help us draw it?',
+    answer: 'A right angle. So draw radius OP and build a right angle at P: the line perpendicular to OP at P.',
+  }, async (ctx) => {
+    ctx.tint([['OP', K.gold, 'tex']]);
+    ctx.say();
+    S.OP = segMob(O, C9G.P, K.gold, 3, 10);
+    await ctx.play(Create(S.OP, { runTime: 0.8 }));
+    S.OPx = segMob(C9G.P, polar(O, 3.1, C9.DEG), K.muted, 1.5, 7, '6 5');
+    await ctx.play(Create(S.OPx, { runTime: 0.6 }));
+    await ctx.wait(0.8);
+    S.ghost = rightMark(ctx, C9G.P, O, C9G.X1, K.muted, { rpx: ctx.narrow ? 14 : 16 });
+    await ctx.play(S.ghost.show());
+  });
+
+  beat('c9-why', {
+    learn: 'By the Converse of the Tangent Radius Theorem, a line that meets radius $OP$ at 90° at its outer end P is the tangent.',
+    teach: 'Look at the right angle at P.',
+    ask: 'Why is the line perpendicular to OP at P a tangent?',
+    answer: 'A line at right angles to a radius, through the radius’s end on the circle, meets the circle only there (the Converse of the Tangent Radius Theorem).',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeAnim([S.trial, S.trialQ], 0.4));
+    kill(S.trial, S.trialQ); S.trial = S.trialQ = null;
+    await ctx.play(S.ghost.flash());
+  });
+
+  beat('c9-do', {
+    learn: 'The compass builds that perpendicular the way we built perpendiculars in the constructions lessons.',
+    teach: 'Watch the compass build the tangent.',
+    ask: 'How do we construct the perpendicular to OP at P?',
+    answer: 'As any perpendicular at a point of a line: mark two points of line OP equally far from P, swing equal arcs from them, and join P to where the arcs cross.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeAnim([S.ghost], 0.4));
+    const cp = (S.comp = CH6.compass(ctx.scene, { color: K.muted }));
+    // two points on line OP, equally far from P
+    await ctx.play(cp.arc(C9G.P, C9.MARK, C9.DEG - 14, C9.DEG + 14, { runTime: 0.8 }));
+    await ctx.play(cp.arc(C9G.P, C9.MARK, C9.DEG + 166, C9.DEG + 194, { runTime: 0.8 }));
+    // equal arcs from each that cross on both sides of the line
+    for (const Q of [C9G.Q1, C9G.Q2]) {
+      const a = degOf(C9G.X1, Q), b = degOf(C9G.X2, Q);
+      await ctx.play(cp.arc(Q, C9.SWING, a - 12, a + 12, { runTime: 0.6 }));
+      await ctx.play(cp.arc(Q, C9.SWING, b - 12, b + 12, { runTime: 0.6 }));
+    }
+    const se = cp.straightedge(C9G.X1, C9G.X2, { box: [-2.6, -0.6, 4.0, 3.3], color: K.teal });
+    S.tan9 = se.line;
+    await ctx.play(se.anim);
+    S.r9 = rightMark(ctx, C9G.P, O, C9G.X1, K.text, { rpx: ctx.narrow ? 14 : 16 });
+    await ctx.play(S.r9.show());
+  });
+
+  // ================================================================== the tangents from an outside point
+  const C10 = WD.C10;
+  const P10 = () => (S.hP ? S.hP.p() : C10.P);
+  const g10 = () => FIG.c10(P10());
+  const A10 = () => g10().A, B10 = () => g10().B, M10 = () => g10().M;
+  beat('c10-need', {
+    learn: 'Harder: tangents from P outside. Where one touches, at A, the Tangent Radius Theorem makes ∠OAP right. Where are such points?',
+    teach: 'Look at P and the circle.',
+    ask: 'What must be true at a point A where a tangent from P touches circle O?',
+    answer: 'By the Tangent Radius Theorem the radius OA is perpendicular to the tangent there, so ∠OAP = 90°. We must find the points of the circle where that happens.',
+  }, async (ctx) => {
+    ctx.tint([['OP', null]]);
+    ctx.say();
+    await wipe(ctx, 0.6);
+    keepPick();
+    camNow(ctx, C10.BOX);
+    S.circ = CH12.circle(ctx.scene, { r: C10.R, width: lw(ctx) });
+    await ctx.play(S.circ.show({ runTime: 0.8 }));
+    S.pP = ptMob(ctx, P10, 'P');
+    await ctx.play(S.pP.show());
+    // a gray trial point A on the circle, with its angle OAP: not right yet
+    S.tr = polar(O, C10.R, 80);
+    const tA = ptMob(ctx, S.tr, 'A', { color: K.muted, r: 4, z: 12 });
+    const legs = [segMob(O, S.tr, K.muted, 1.5, 7), segMob(S.tr, P10, K.muted, 1.5, 7)];
+    S.trial = [...legs, ...tA.mobs];
+    await ctx.play(AnimGroup([...legs.map((m) => Create(m, { runTime: 0.7 })), tA.show(0.5)]));
+    S.trialA = angMark(ctx, S.tr, O, P10, { color: K.muted, width: 2, label: '?', rpx: ctx.narrow ? 22 : 26, labelColor: K.muted });
+    await ctx.play(S.trialA.show());
+  });
+
+  const C10_SAY = {
+    semi: 'Yes: by the Semicircle Corollary, every point of the circle with diameter OP sees O and P at a right angle.',
+    perp: 'On the bisector the angle changes from point to point. The Semicircle Corollary says: the circle with diameter OP.',
+    line: 'On line OP the angle is flat or zero, never right. The Semicircle Corollary says: the circle with diameter OP.',
+  };
+  beat('c10-guess', {
+    learn: 'Here is segment OP. Which curve passes through every point A where ∠OAP = 90°? Think back to inscribed angles.',
+    teach: 'Tap one of the three boxes below.',
+    ask: 'With O and P fixed, which curve passes through every point A where ∠OAP = 90°: the circle with diameter OP, OP’s perpendicular bisector, or the line OP?',
+    answer: 'The circle with diameter OP: by the Semicircle Corollary, an inscribed angle whose sides pass through a diameter’s ends is 90°, so every point of that circle (except O and P) makes ∠OAP = 90°.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeAnim([S.trial, S.trialA], 0.4));
+    kill(S.trial); S.trial = null;
+    S.OP = segMob(O, P10, K.text, 2, 8);
+    await ctx.play(Create(S.OP, { runTime: 0.8 }));
+    const w = (S.opts = options(ctx, [{ id: 'semi', text: 'The circle with diameter OP' }, { id: 'perp', text: 'OP’s perpendicular bisector' }, { id: 'line', text: 'The line OP itself' }], { layout: ctx.narrow ? 'column' : 'auto' }));
+    await ctx.play(cam(ctx, C10.BOX, w.inset(), 0.7));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'semi' });
+    say(ctx, C10_SAY[g] || C10_SAY.semi, 'The circle with diameter OP.');
+    await ctx.play(w.reveal('semi'));
+    await ctx.wait(1.5); // time to read the verdict (a quick second tap on Continue reads as a double tap)
+  });
+
+  beat('c10-mid', {
+    learn: 'That circle’s center is the midpoint of its diameter OP. So bisect OP with the compass to find the midpoint, M.',
+    teach: 'Watch the compass bisect OP.',
+    ask: 'Where is the center of the circle with diameter OP, and how do we find it?',
+    answer: 'At the midpoint M of OP, since the center of a circle is the midpoint of every diameter. Bisect OP with the compass: equal arcs from O and from P cross above and below OP, and the line through the crossings cuts OP at M.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(group([hideOpts(), cam(ctx, C10.BOX, {}, 0.7)]));
+    const G0 = g10(), cp = (S.comp = CH6.compass(ctx.scene, { color: K.muted }));
+    for (const c of [O, C10.P]) {
+      const a = degOf(G0.X1, c), b = degOf(G0.X2, c);
+      await ctx.play(cp.arc(c, C10.SWING, a - 13, a + 13, { runTime: 0.6 }));
+      await ctx.play(cp.arc(c, C10.SWING, b - 13, b + 13, { runTime: 0.6 }));
+    }
+    const se = cp.straightedge(G0.X1, G0.X2, { span: [-0.4, 0.4 + dist(G0.X1, G0.X2)], color: K.muted, arrows: false });
+    await ctx.play(se.anim);
+    // M's name sits below OP, clear of OP and of the gray bisector: on P's side on wide screens; on phones, where PB runs
+    // close under M, just inside circle O
+    const mTurn = ctx.narrow ? -150 : -35;
+    S.pM = ptMob(ctx, M10, 'M', { dir: () => degOf(M10(), O) + mTurn, r: 4, gap: ctx.narrow ? 22 : 28 });
+    await ctx.play(S.pM.show());
+  });
+
+  beat('c10-do', {
+    learn: 'Now draw a *helper circle* centered at M through O and P. It crosses circle O at two points, A and B.',
+    teach: 'Watch the helper circle find A and B.',
+    ask: 'How do we construct the points where the tangents from P touch circle O?',
+    answer: 'Draw the helper circle with center M through O and P (its diameter is OP); the two points where it crosses circle O are the points of contact A and B.',
+  }, async (ctx) => {
+    ctx.say();
+    S.helper = CH12.circle(ctx.scene, { c: M10, r: () => g10().r, color: K.muted, width: 1.5, center: false });
+    await ctx.play(S.helper.show({ runTime: 1.2 }));
+    S.pA = ptMob(ctx, A10, 'A'); S.pB = ptMob(ctx, B10, 'B');
+    await ctx.play(LaggedStart([S.pA.show(), S.pB.show()], { lagRatio: 0.4 }));
+  });
+
+  beat('c10-join', {
+    learn: 'Join P to A and to B. Are $PA$ and $PB$ really tangents? Each angle at A and B must be right.',
+    teach: 'Watch PA and PB draw on.',
+    ask: 'After finding A and B, what do we draw, and what must we check?',
+    answer: 'Draw PA and PB. They are tangents only if ∠OAP and ∠OBP are right angles, which the next step checks.',
+  }, async (ctx) => {
+    ctx.say();
+    S.PA = segMob(P10, A10, K.teal, 3, 9); S.PB = segMob(P10, B10, K.teal, 3, 9);
+    await ctx.play(AnimGroup([Create(S.PA, { runTime: 0.8 }), Create(S.PB, { runTime: 0.8 })]));
+  });
+
+  beat('c10-why', {
+    learn: 'Draw radii $OA$ and $OB$. ∠OAP and ∠OBP are inscribed in semicircles of the helper circle, so they’re right angles (Semicircle Corollary).',
+    teach: 'Look at the right angles at A and B.',
+    ask: 'Why are ∠OAP and ∠OBP right angles, and why does that make PA and PB tangents?',
+    answer: 'Each is inscribed in a semicircle of the helper circle, whose diameter is OP, so each is 90° (Semicircle Corollary). So PA ⊥ OA and PB ⊥ OB at the radii’s outer ends, and by the Converse of the Tangent Radius Theorem PA and PB are tangents.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeAnim(S.comp.mobs, 0.5));
+    S.OA = segMob(O, A10, K.gold, 3, 10); S.OB = segMob(O, B10, K.gold, 3, 10);
+    await ctx.play(AnimGroup([Create(S.OA, { runTime: 0.8 }), Create(S.OB, { runTime: 0.8 })]));
+    S.rA = rightMark(ctx, A10, O, P10); S.rB = rightMark(ctx, B10, O, P10);
+    await ctx.play(AnimGroup([S.rA.show(), S.rB.show()]));
+    // the two halves of the helper circle, from O to P through A and through B
+    const half = (s) => { const G0 = g10(), a = degOf(O, G0.M); return new PathMob(FIG.arcPts(G0.M, G0.r, a, a - s * 180, 3), { stroke: K.text, width: 3 }); };
+    await ctx.play(AnimGroup([ShowPassingFlash(half(1), { color: K.text, strokeWidth: 5, runTime: 1, width: 0.5 }), S.rA.flash()]));
+    await ctx.play(AnimGroup([ShowPassingFlash(half(-1), { color: K.text, strokeWidth: 5, runTime: 1, width: 0.5 }), S.rB.flash()]));
+  });
+
+  beat('c10-tangent', {
+    learn: '$PA$ and $PB$ each meet a radius at a right angle at its outer end, so by the Converse of the Tangent Radius Theorem they’re tangents.',
+    teach: 'Look at the finished tangents from P.',
+    ask: 'Which theorem makes PA and PB tangents once the angles at A and B are right?',
+    answer: 'The Converse of the Tangent Radius Theorem: a line at right angles to a radius, through the radius’s end on the circle, is a tangent.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([segFlash(P10, A10, K.teal, 0.9, 7), segFlash(P10, B10, K.teal, 0.9, 7)]));
+    await ctx.play(AnimGroup([S.rA.flash(), S.rB.flash()]));
+  });
+
+  beat('c10-drag', {
+    learn: 'Drag the white dot P to three spots. M and the helper circle follow, and it always crosses circle O right where the tangents touch.',
+    teach: 'Drag the white dot P to 3 spots.',
+    ask: 'Does the construction work wherever P is outside the circle?',
+    answer: 'Yes: the circle with diameter OP always crosses circle O at the two points of contact, and the angles there stay right.',
+  }, async (ctx) => {
+    ctx.say();
+    // P stays 2.6 to 4.4 from O with |y| <= 2.4, so the helper circle stays on screen
+    const snap = (v) => Math.round(v / 0.05) * 0.05;
+    const proj = Object.assign((p) => FIG.c10Clamp([snap(p[0]), snap(p[1])]), { kind: 'outdisk', away: (p) => degOf(p, O), snapWorld: () => 0.05 });
+    kill(S.pP.dot);
+    const h = (S.hP = CH12.handle(ctx.scene, C10.P, { id: 'P', label: '', project: proj }));
+    const R = (S.read = CH7.readout(ctx.scene, [counter(ctx)]));
+    await ctx.play(AnimGroup([R.show(), cam(ctx, C10.BOX, R.inset(), 0.7)]));
+    const done = spotCounter(ctx, h, C10.P, ONE.GAP,
+      () => say(ctx, 'Wherever P is, the circle with diameter OP finds both points of contact, and the construction gives both tangents.', 'It works wherever P is.'));
+    await runExplore(ctx, h, done);
+  });
+
+  // ================================================================== the two meanings of "tangent"
+  const TW = WD.TWO;
+  const Y = [0, 0], Ept = [TW.U, 0];
+  const Nf = () => (S.hN ? S.hN.p() : TW.N0);
+  beat('two-meanings', {
+    learn: 'The word *tangent* has two meanings: a line touching a circle once, and a ratio of two legs in a right triangle. Here is where they meet.',
+    teach: 'Look at circle Y and triangle YEN.',
+    ask: 'What two things does the word tangent name?',
+    answer: 'A line in a circle’s plane that touches the circle at exactly one point, and, in a right triangle, the ratio of the leg opposite an acute angle to the leg beside it.',
+  }, async (ctx) => {
+    ctx.tint([['EN', K.teal, 'tex'], ['YE', K.gold, 'tex'], ['\\tan Y', K.lav, 'tex'], ['\\angle Y', K.lav, 'tex'], ['\\measuredangle Y', K.lav, 'tex']]);
+    ctx.say();
+    await ctx.play(group([hideRead()]));
+    await wipe(ctx, 0.6);
+    keepPick();
+    camNow(ctx, TW.BOX);
+    S.circ = CH12.circle(ctx.scene, { r: TW.U, width: lw(ctx), center: 'Y', centerDir: 200 });
+    await ctx.play(S.circ.show({ runTime: 0.9 }));
+    S.YE = segMob(Y, Ept, K.gold, 3, 10);
+    await ctx.play(Create(S.YE, { runTime: 0.7 }));
+    S.one = glabel(ctx, gd('1'), [TW.U / 2, -0.42], { color: K.gold });
+    S.pE = ptMob(ctx, Ept, 'E', { dir: -45 });
+    S.pN = ptMob(ctx, Nf, 'N', { dir: 0 });
+    await ctx.play(AnimGroup([Write(S.one, { runTime: 0.5 }), S.pE.show(), S.pN.show()]));
+    S.EN = segMob(Ept, Nf, K.text, 2, 9); S.YN = segMob(Y, Nf, K.text, 2, 8);
+    await ctx.play(AnimGroup([Create(S.EN, { runTime: 0.7 }), Create(S.YN, { runTime: 0.7 })]));
+    S.rE = rightMark(ctx, Ept, Y, Nf);
+    await ctx.play(S.rE.show());
+  });
+
+  beat('en-tangent', {
+    learn: '$EN$ meets the radius $YE = 1$ at 90° at E, on the circle. By the Converse of the Tangent Radius Theorem, it lies on a tangent.',
+    teach: 'Watch the tangent at E draw on.',
+    ask: 'Why does EN lie on a tangent to circle Y?',
+    answer: 'EN is perpendicular to the radius YE at E, the radius’s outer end, so by the Converse of the Tangent Radius Theorem the line EN is tangent to circle Y.',
+  }, async (ctx) => {
+    ctx.say();
+    S.tanLine = new PathMob([[TW.U, -2.6], [TW.U, 3.0]], { stroke: K.teal, width: 1.6, z: 7 });
+    await ctx.play(Create(S.tanLine, { runTime: 0.9 }));
+    S.ENt = segMob(Ept, Nf, K.teal, 3.5, 10);
+    await ctx.play(Create(S.ENt, { runTime: 0.6 }));
+    await ctx.play(segFlash(Ept, Nf, K.teal, 0.8, 7));
+  });
+
+  const TAN_SAY = {
+    en: 'Yes: the leg opposite $\\angle Y$ is EN and the leg beside it is $YE = 1$, so $\\tan Y$ = EN ÷ 1 = EN.',
+    yn: 'YN is the hypotenuse; the tangent ratio uses the two legs. Opposite over adjacent is EN ÷ 1, which is just EN.',
+    one: 'Only $YE$ is 1, and it’s the leg beside $\\angle Y$. Opposite over adjacent is EN ÷ 1, which is just EN.',
+  };
+  beat('tan-guess', {
+    learn: 'The tangent ratio of $\\angle Y$ is the leg opposite it over the leg beside it. With $YE = 1$, which length equals $\\tan Y$?',
+    teach: 'Tap one of the three boxes below.',
+    ask: 'In right △YEN with YE = 1, which length equals tan Y: EN, YN, or is it always 1?',
+    answer: 'EN: tan Y = opposite ÷ adjacent = EN ÷ YE = EN ÷ 1 = EN.',
+  }, async (ctx) => {
+    ctx.say();
+    S.angY = angMark(ctx, Y, Ept, Nf, { rpx: ctx.narrow ? 30 : 36 });
+    await ctx.play(S.angY.show());
+    const w = (S.opts = options(ctx, [{ id: 'en', text: 'The length EN' }, { id: 'yn', text: 'The length YN' }, { id: 'one', text: 'Always 1' }], { layout: ctx.narrow ? 'column' : 'row' }));
+    await ctx.play(cam(ctx, TW.BOX, w.inset(), 0.7));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'en' });
+    say(ctx, TAN_SAY[g] || TAN_SAY.en, 'tan Y is the length EN.');
+    await ctx.play(w.reveal('en'));
+    await ctx.wait(1.5); // time to read the verdict (a quick second tap on Continue reads as a double tap)
+  });
+
+  beat('tan-tmt', {
+    learn: 'Put in $YE = 1$: dividing by 1 changes nothing. So $\\tan Y$ is just the tangent segment’s length.',
+    teach: 'Watch 1 fly in from the radius.',
+    ask: 'What does tan Y = EN ÷ YE become when YE = 1, and what does that link?',
+    answer: 'tan Y = EN ÷ 1 = EN. On a circle of radius 1, the tangent ratio of the central angle equals the length of the tangent segment EN: the two meanings of tangent meet.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(group([hideOpts()]));
+    const Q = (S.eqs = CH12.eqs(ctx.scene, { maxNarrow: 2 }));
+    await ctx.play(cam(ctx, TW.BOX, Q.inset(), 0.7));
+    await ctx.play(Q.add('\\tan Y = \\frac{EN}{YE}', { id: 't' }).anim);
+    await ctx.wait(0.4);
+    await ctx.play(Q.replace('t', `\\tan Y = \\frac{EN}{${gd('1')}}`, { extra: [S.one], key: [['YE', null]], runTime: 1.3 }));
+    await ctx.play(Q.append('t', '= EN', { runTime: 0.8 }));
+  });
+
+  beat('tan-drag', {
+    learn: 'Slide the white dot N up and down the tangent to three heights. Watch $EN$ and the tangent of $\\angle Y$.',
+    teach: 'Drag the white dot N to 3 heights.',
+    ask: 'As N slides along the tangent, how do EN and tan ∡Y compare?',
+    answer: 'They change together and always match: on a circle of radius 1, tan Y is the length EN at every angle.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(group([hideEqs()]));
+    const proj = CH12.onSegment(TW.LO, TW.HI, { snapT: TW.STEP });
+    kill(S.pN.dot);
+    const h = (S.hN = CH12.handle(ctx.scene, TW.N0, { id: 'N', label: '', project: proj }));
+    const two = () => FIG.two(Nf());
+    const R = (S.read = CH7.readout(ctx.scene, [
+      { id: 'deg', label: '\\measuredangle Y', value: () => two().deg, unit: '°', dp: 0, color: K.lav },
+      { id: 'en', label: 'EN', value: () => two().en, dp: 3, color: K.teal },
+      { id: 'tan', label: '\\tan Y', value: () => Math.tan(two().deg * RAD), dp: 3, color: K.lav },
+      counter(ctx),
+    ]));
+    await ctx.play(AnimGroup([R.show(), cam(ctx, TW.BOX, R.inset(), 0.7)]));
+    const done = spotCounter(ctx, h, TW.N0, 0.3,
+      () => say(ctx, '$EN$ and $\\tan Y$ match at every angle. When the radius is 1, the tangent ratio is a length on a tangent line.', 'EN = tan Y every time.'));
+    await runExplore(ctx, h, done);
+  });
+
+  // ================================================================== your turn: a third tangent cuts off △ABC
+  const YT = WD.YT, YTP = FIG.yt();
+  // F (and with it B, C and the third tangent) can slide along the near arc: S.fdeg, FDEG when unset
+  const ytG = () => FIG.yt(S.fdeg ?? YT.FDEG);
+  const Bq = () => ytG().B, Cq = () => ytG().C, Fq = () => ytG().F;
+  const ytLabel = (ctx, s, p, q, side) => {
+    const m = FIG.mid(p, q), d = dist(p, q), n = [-(q[1] - p[1]) / d * side, (q[0] - p[0]) / d * side];
+    return glabel(ctx, tl(s), [m[0] + n[0] * 0.38, m[1] + n[1] * 0.38], { color: K.teal, size: ctx.narrow ? 16 : 18 });
+  };
+  const YT_SAY = {
+    p16: 'Yes, 16, wherever BC touches. Tangent segments let the sides trade lengths. Here’s how.',
+    pcant: 'It seems we need to know where B and C are, but we don’t: equal tangent segments let the sides trade lengths. Here’s how.',
+    p24: '24 counts an 8 three times, as if BC were 8 too. Tangent segments trade lengths so the 8s are used just twice. Here’s how.',
+  };
+  beat('your-turn', {
+    learn: 'Your turn. $AD$ and $AE$ are tangent segments, each 8 long. BC touches the circle at F. What is the perimeter of △ABC?',
+    teach: 'Tap 16, 24 or “It can’t be found” below.',
+    ask: 'AD and AE are tangent segments of length 8; BC touches the circle at F, with B on AD and C on AE. What is the perimeter of △ABC?',
+    answer: '16. BF = BD and FC = CE (tangent segments from B and from C), so AB + BC + CA = AB + BD + CE + CA = AD + AE = 8 + 8 = 16, wherever F is.',
+  }, async (ctx) => {
+    ctx.tint([['EN', null], ['YE', null], ['\\tan Y', null], ['\\angle Y', null], ['\\measuredangle Y', null],
+      ['AD', K.teal, 'tex'], ['AE', K.teal, 'tex'], ['perimeter', K.lav, 'text'], ['p', K.lav, 'tex']]);
+    ctx.say();
+    await ctx.play(group([hideRead()]));
+    await wipe(ctx, 0.6);
+    keepPick();
+    const w = (S.opts = options(ctx, [{ id: 'p16', text: '16' }, { id: 'p24', text: '24' }, { id: 'pcant', text: 'It can’t be found' }], { layout: 'row', markWrong: true }));
+    camNow(ctx, YT.BOX, w.inset());
+    S.circ = CH12.circle(ctx.scene, { c: YT.C, r: YT.R, width: lw(ctx), center: false });
+    await ctx.play(S.circ.show({ runTime: 0.8 }));
+    const P = YTP;
+    S.tri = fillMob([P.A, Bq, Cq], K.lav, 0.22, 3);
+    S.yAD = segMob(P.A, P.D, K.teal, 2.5, 9); S.yAE = segMob(P.A, P.E, K.teal, 2.5, 9);
+    await ctx.play(AnimGroup([Create(S.yAD, { runTime: 0.8 }), Create(S.yAE, { runTime: 0.8 })]));
+    S.ytPts = {
+      A: ptMob(ctx, P.A, 'A', { dir: 180 }), D: ptMob(ctx, P.D, 'D', { dir: 80 }), E: ptMob(ctx, P.E, 'E', { dir: -80 }),
+      B: ptMob(ctx, Bq, 'B', { dir: 110 }), C: ptMob(ctx, Cq, 'C', { dir: -65 }), F: ptMob(ctx, Fq, 'F', { dir: -5, gap: 13 }),
+    };
+    await ctx.play(LaggedStart(['A', 'D', 'E'].map((n) => S.ytPts[n].show(0.4)), { lagRatio: 0.3 }));
+    S.eight = [ytLabel(ctx, '8', P.A, P.D, 1), ytLabel(ctx, '8', P.A, P.E, -1)];
+    await ctx.play(AnimGroup(S.eight.map((m) => Write(m, { runTime: 0.5 }))));
+    // the third tangent, run a little past B and C (it follows F when F slides)
+    const ext = (p, q, k) => [p[0] + (p[0] - q[0]) * k, p[1] + (p[1] - q[1]) * k];
+    const bcEnds = () => { const b = Bq(), c = Cq(); return [ext(b, c, 0.25), ext(c, b, 0.25)]; };
+    S.yBC = new PathMob(bcEnds(), { stroke: K.teal, width: 2.5, z: 9 });
+    S.yBC.addUpdater((m) => { m.pts = bcEnds(); });
+    await ctx.play(Create(S.yBC, { runTime: 0.8 }));
+    await ctx.play(LaggedStart(['B', 'C', 'F'].map((n) => S.ytPts[n].show(0.4)), { lagRatio: 0.3 }));
+    await ctx.play(FadeIn(S.tri, { runTime: 0.6 }));
+    await ctx.play(w.show());
+    const pick = await ctx.ask(w, { default: 'p16' });
+    say(ctx, YT_SAY[pick] || YT_SAY.p16, 'The perimeter is 16.');
+    await ctx.play(w.reveal('p16'));
+    await ctx.wait(1.5); // time to read the verdict (a quick second tap on Continue reads as a double tap)
+  });
+
+  beat('your-turn-why', {
+    learn: 'Call the perimeter $p$. Side BC is BF + FC. By the Tangent Segments Theorem BF = BD and FC = CE, so BC becomes BD + CE.',
+    teach: 'Watch BC split into BD and CE.',
+    ask: 'Why can side BC of the perimeter be replaced by BD + CE?',
+    answer: 'BC = BF + FC. BF and BD are tangent segments from B, so BF = BD; FC and CE are tangent segments from C, so FC = CE (Tangent Segments Theorem). So BC = BD + CE.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(group([hideOpts()]));
+    const P = YTP;
+    S.tkB = [ticks(ctx, Bq, Fq, 1), ticks(ctx, Bq, P.D, 1)];
+    S.tkC = [ticks(ctx, Cq, Fq, 2), ticks(ctx, Cq, P.E, 2)];
+    await ctx.play(AnimGroup([...S.tkB.map((t) => t.show()), segFlash(P.B, P.F, K.text, 0.8), segFlash(P.B, P.D, K.text, 0.8)]));
+    await ctx.play(AnimGroup([...S.tkC.map((t) => t.show()), segFlash(P.C, P.F, K.text, 0.8), segFlash(P.C, P.E, K.text, 0.8)]));
+    const Q = (S.eqs = CH12.eqs(ctx.scene, { maxNarrow: 3 }));
+    await ctx.play(cam(ctx, YT.BOX, Q.inset(), 0.7));
+    await ctx.play(Q.add('p = AB + BC + CA', { id: 'p' }).anim);
+    await ctx.play(Q.note('BF = BD,\\ \\ FC = CE', { id: 'why', near: 'p' }).anim);
+    await ctx.play(Q.replace('p', 'p = AB + BD + CE + CA', { extra: ['why'], key: [['BC', null]], runTime: 1.4 }));
+  });
+
+  beat('your-turn-sum', {
+    learn: 'Since B lies on $AD$, AB and BD make up all of it. Since C lies on $AE$, CE and CA make up all of it.',
+    teach: 'Watch the pieces join into AD and AE.',
+    ask: 'Why is AB + BD + CE + CA the same as AD + AE?',
+    answer: 'B lies between A and D, so AB + BD = AD; C lies between A and E, so CE + CA = AE (Betweenness of Points).',
+  }, async (ctx) => {
+    ctx.say();
+    const P = YTP, Q = S.eqs;
+    await ctx.play(Q.remove('why'));
+    await ctx.play(AnimGroup([segFlash(P.A, P.B, K.text, 0.9), segFlash(P.B, P.D, K.text, 0.9)]));
+    await ctx.play(AnimGroup([segFlash(P.A, P.C, K.text, 0.9), segFlash(P.C, P.E, K.text, 0.9)]));
+    await ctx.play(Q.replace('p', 'p = AD + AE', { runTime: 1.4 }));
+  });
+
+  beat('your-turn-16', {
+    learn: '$AD$ and $AE$ are each 8, so the perimeter is 8 + 8 = 16. We never needed to know where B and C are: it’s 16 wherever BC touches.',
+    teach: 'Watch the 8s fly in, then F slide.',
+    ask: 'What is the perimeter of △ABC, and why doesn’t it depend on where BC touches the circle?',
+    answer: '8 + 8 = 16. The perimeter always equals AD + AE, whatever the position of F, so B and C never need to be found. As F slides along the near arc, the live perimeter stays 16.00.',
+  }, async (ctx) => {
+    ctx.say();
+    const Q = S.eqs;
+    await ctx.play(Q.replace('p', `p = ${tl('8')} + ${tl('8')}`, { extra: S.eight, key: [['AD', null], ['AE', null]], runTime: 1.3 }));
+    await ctx.play(Q.append('p', '= 16', { runTime: 0.8 }));
+    // move it and watch: F slides along the near arc, B, C and the triangle follow, and the live perimeter stays 16
+    const perTex = () => `\\text{perimeter} = ${ytG().per.toFixed(2)}`;
+    S.perLab = glabel(ctx, perTex(), [-2.2, -1.85], { color: K.lav, size: ctx.narrow ? 15 : 17 });
+    S.perLab.addUpdater((m) => m.setContent(perTex()));
+    await ctx.play(FadeIn(S.perLab, { runTime: 0.5 }));
+    S.fdeg = YT.FDEG;
+    await ctx.play(tweenS('fdeg', 130, 1.0));
+    await ctx.play(tweenS('fdeg', 230, 2.2));
+    await ctx.play(tweenS('fdeg', YT.FDEG, 1.0));
+    await ctx.play(Indicate(S.tri, { scale: 1.05, runTime: 0.8 }));
+  });
+
+  // ================================================================== the hook resolved
+  const BACK_SAY = {
+    always: 'Right: equal for every point outside every circle, by the Tangent Segments Theorem. You saw it as you dragged P around.',
+    sym: 'Lining up doesn’t matter: you dragged P all around one circle and $PA = PB$ every time. The theorem holds for any external point.',
+    never: 'They’re always equal: you dragged P all around one circle and $PA = PB$ every time. The theorem holds for any external point.',
+  };
+  beat('eclipse-back', {
+    learn: 'Back to the eclipse: $EA = EC$, and EB = ED. By the Tangent Segments Theorem, that holds from any point outside any circle.',
+    teach: 'Compare your guess with the readout.',
+    ask: 'From E, how do the tangent segments to the sun’s circle compare, and those to the moon’s? (The guess from the start is judged here.)',
+    answer: 'EA = EC and EB = ED. By the Tangent Segments Theorem the two tangent segments from any point outside a circle are equal, wherever the point is.',
+  }, async (ctx) => {
+    ctx.tint([['AD', null], ['AE', null], ['perimeter', null], ['p', null]]);
+    ctx.say();
+    await ctx.play(group([hideEqs()]));
+    await wipe(ctx);
+    keepPick();
+    const w = (S.opts = hookOptions(ctx));
+    w.setDraft(S.pick || 'always');
+    w.lock();
+    const R = (S.read = CH7.readout(ctx.scene, [
+      { id: 'ea', label: 'EA', value: () => dist(ECG.E, ECG.A), dp: 2, color: K.teal },
+      { id: 'ec', label: 'EC', value: () => dist(ECG.E, ECG.C), dp: 2, color: K.teal },
+      { id: 'eb', label: 'EB', value: () => dist(ECG.E, ECG.B), dp: 2, color: K.teal },
+      { id: 'ed', label: 'ED', value: () => dist(ECG.E, ECG.D), dp: 2, color: K.teal },
+    ]));
+    camNow(ctx, EC.BOX, merge(w.inset(), R.inset()));
+    const ms = eclipseNow(ctx);
+    await ctx.play(AnimGroup(ms.map((m) => FadeIn(m, { runTime: 0.6 }))));
+    S.pts = eclPoints(ctx);
+    S.segEA = segMob(ECG.E, ECG.A, K.teal, 3, 8); S.segEC = segMob(ECG.E, ECG.C, K.teal, 3, 8);
+    await ctx.play(AnimGroup([...['E', 'A', 'C', 'B', 'D'].map((n) => S.pts[n].show(0.4)), Create(S.segEA, { runTime: 0.7 }), Create(S.segEC, { runTime: 0.7 })]));
+    await ctx.play(w.show());
+    await ctx.play(R.show());
+    // on phones the cone's tip is too small for ticks on EB and ED: the readout shows EB = ED
+    S.tk = [ticks(ctx, ECG.A, ECG.B, 1), ticks(ctx, ECG.C, ECG.D, 1), ...(ctx.narrow ? [] : [ticks(ctx, ECG.B, ECG.E, 2), ticks(ctx, ECG.D, ECG.E, 2)])];
+    await ctx.play(AnimGroup(S.tk.map((t) => t.show())));
+    say(ctx, BACK_SAY[S.pick] || BACK_SAY.always, 'Always equal: EA = EC and EB = ED.');
+    await ctx.play(w.reveal('always'));
+    await ctx.wait(1.5); // time to read the verdict (a quick second tap on Continue reads as a double tap)
+  });
+
+  // ================================================================== takeaway and teaser
+  const KEEP = [
+    'From a point outside a circle, the two tangent segments are equal.',
+    'The tangent at a point P of the circle is the perpendicular to radius OP at P.',
+    'From an outside point P, the circle with diameter OP crosses circle O at the points of contact.',
+  ];
+  beat('takeaway', {
+    learn: 'What to keep: two tangent segments from one point are equal, and the right angle at each point of contact is how we construct tangents.',
+    teach: 'Read the three rows.',
+    ask: 'What are the three things to keep from this lesson?',
+    answer: 'The two tangent segments from an outside point are equal (Tangent Segments Theorem); the tangent at P is the perpendicular to radius OP at P; the tangents from an outside point P touch where the circle with diameter OP crosses circle O.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(group([hideOpts(), hideRead()]));
+    await wipe(ctx, 0.7);
+    S.keep = CH6.keep(ctx, KEEP);
+    await ctx.play(S.keep.show());
+  });
+
+  const TZ = WD.TEASE;
+  beat('teaser', {
+    learn: 'Next: straight tunnels through the earth. When two of them cross, a surprising rule links the four distances from the crossing.',
+    teach: 'Next: Chord and Secant Segments',
+    ask: 'When two straight tunnels through the earth cross, what might link the four distances from the crossing point?',
+    answer: 'The next lesson shows that the two pieces of one tunnel have the same product as the two pieces of the other.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.6);
+    camNow(ctx, TZ.BOX);
+    const earth = ringMob(O, TZ.R, K.muted, 1.5, 5);
+    await ctx.play(Create(earth, { runTime: 1 }));
+    const la = polar(O, TZ.R, TZ.LA), ny = polar(O, TZ.R, TZ.NY), x1 = polar(O, TZ.R, TZ.X1), x2 = polar(O, TZ.R, TZ.X2);
+    const sz = ctx.narrow ? 12 : 14;
+    const cities = [new Dot(la, { r: 4, style: { fill: K.muted, stroke: 'none' }, z: 8 }), new Dot(ny, { r: 4, style: { fill: K.muted, stroke: 'none' }, z: 8 }),
+      gnote(ctx, 'Los Angeles', [la[0] - 0.15, la[1] + 0.4], { size: sz, align: 'right' }), gnote(ctx, 'New York', [ny[0] + 0.15, ny[1] + 0.4], { size: sz, align: 'left' })];
+    await ctx.play(AnimGroup(cities.map((m) => FadeIn(m, { runTime: 0.5 }))));
+    const t1 = new PathMob([la, ny], { stroke: K.muted, width: 2, z: 6 });
+    await ctx.play(Create(t1, { runTime: 0.9 }));
+    const t2 = new PathMob([x1, x2], { stroke: K.muted, width: 2, z: 6 });
+    await ctx.play(Create(t2, { runTime: 0.9 }));
+    const X = FIG.meet(la, ny, x1, x2);
+    const xd = [new Dot(X, { r: 4.5, style: { fill: K.muted, stroke: 'none' }, z: 9 }), new Label(rm('P'), { at: [X[0] + 0.4, X[1] + 0.38], size: ctx.narrow ? 16 : 18, color: K.muted, z: 9 })];
+    await ctx.play(AnimGroup(xd.map((m) => FadeIn(m, { runTime: 0.5 }))));
+  });
+
+  root.LESSON = { title: 'Tangent Segments', beats,
+    tint: [['tangent segment', K.teal, 'text'], ['tangent segments', K.teal, 'text'], ['PA', K.teal, 'tex'], ['PB', K.teal, 'tex'],
+      ['EA', K.teal, 'tex'], ['EC', K.teal, 'tex'], ['OA', K.gold, 'tex'], ['OB', K.gold, 'tex'], ['radius', K.gold, 'text'], ['radii', K.gold, 'text']] };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the proof's figure: circle O and a
+// point P outside it, the tangent segments PA and PB (teal), the radii OA and OB (gold) at right angles to them, PO
+// closing the two right triangles, then the ticks that say PA = PB; "PA" and "PB" fly into the formula.
+(function () {
+  const O = [150, 150], P = [400, 150], A = [182.4, 66], B = [182.4, 234], grid = [];
+  for (let x = 10; x <= 460; x += 20) grid.push(`M${x} 8 V292`);
+  for (let y = 10; y <= 290; y += 20) grid.push(`M10 ${y} H460`);
+  const seg = (a, b) => `M${a} L${b}`;
+  window.LESSON_SUMMARY = {
+    key: `<span data-fly="pa"><span class="c-teal"><i>PA</i></span></span> = <span data-fly="pb"><span class="c-teal"><i>PB</i></span></span>`,
+    keep: [
+      'From a point P outside a circle, the two <span class="c-teal">tangent segments</span> <span class="c-teal"><i>PA</i></span> and <span class="c-teal"><i>PB</i></span> are equal: the Tangent Segments Theorem. It holds wherever P is.',
+      'Why: the <span class="c-gold">radii</span> <i>OA</i> and <i>OB</i> meet the tangents at right angles, and PO closes two right triangles with equal legs and the same hypotenuse, so △PAO ≅ △PBO by HL.',
+      'To draw a tangent at P on the circle, build a perpendicular to <span class="c-gold">radius OP</span> at P. From P outside, bisect OP at M: the helper circle on diameter OP crosses circle O exactly where the tangents touch.',
+      'Tangent segments <span class="c-teal">AD</span> and <span class="c-teal">AE</span> are 8 each, and BC touches the circle at F. Since BF = BD and FC = CE, the <span class="c-lav">perimeter</span> of △ABC is <span class="c-teal">AD</span> + <span class="c-teal">AE</span> = 8 + 8 = 16, wherever F is.',
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<path data-a="grid" d="${grid.join('')}" stroke="#161616" stroke-width="1" fill="none"/>
+        <path data-a="fill" d="M${P} L${A} L${O} Z M${P} L${B} L${O} Z" fill="#FFFFFF" fill-opacity="0.1" stroke="none"/>
+        <circle data-a="circ" pathLength="1" cx="${O[0]}" cy="${O[1]}" r="90" stroke="#FFFFFF" stroke-width="2.5" fill="none" transform="rotate(180 ${O[0]} ${O[1]})"/>
+        <path data-a="ext" d="M${A} L154.4 55.2 M${B} L154.4 244.8" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+        <path data-a="pa" pathLength="1" d="${seg(P, A)}" stroke="#5CD0B3" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path data-a="pb" pathLength="1" d="${seg(P, B)}" stroke="#5CD0B3" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path data-a="oa" pathLength="1" d="${seg(O, A)}" stroke="#F0AC5F" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <path data-a="oa" pathLength="1" d="${seg(O, B)}" stroke="#F0AC5F" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <path data-a="sq" d="M178.08 77.2 L189.28 81.52 L193.6 70.32 M178.08 222.8 L189.28 218.48 L193.6 229.68" stroke="#FFFFFF" stroke-width="1.5" fill="none"/>
+        <path data-a="po" pathLength="1" d="${seg(P, O)}" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path data-a="tk1" d="M171.8 110.16 L160.6 105.84 M171.8 189.84 L160.6 194.16" stroke="#FFFFFF" stroke-width="1.8" fill="none"/>
+        <path data-a="tk2" d="M290.56 101.32 L286.24 112.52 M296.16 103.48 L291.84 114.68 M290.56 198.68 L286.24 187.48 M296.16 196.52 L291.84 185.32" stroke="#FFFFFF" stroke-width="1.8" fill="none"/>
+        <circle data-a="op" cx="${O[0]}" cy="${O[1]}" r="4.5" fill="#FFFFFF"/><circle data-a="op" cx="${P[0]}" cy="${P[1]}" r="5" fill="#FFFFFF"/>
+        <circle data-a="ab" cx="${A[0]}" cy="${A[1]}" r="5" fill="#FFFFFF"/><circle data-a="ab" cx="${B[0]}" cy="${B[1]}" r="5" fill="#FFFFFF"/>
+        <text data-a="opL" x="134" y="170" text-anchor="middle" fill="#FFFFFF">O</text><text data-a="opL" x="418" y="156" fill="#FFFFFF">P</text>
+        <text data-a="abL" x="182" y="50" text-anchor="middle" fill="#FFFFFF">A</text><text data-a="abL" x="182" y="262" text-anchor="middle" fill="#FFFFFF">B</text>
+        <text data-a="paL" x="306" y="88" text-anchor="middle" fill="#5CD0B3" font-style="italic"><tspan data-fly-src="pa">PA</tspan></text>
+        <text data-a="pbL" x="306" y="228" text-anchor="middle" fill="#5CD0B3" font-style="italic"><tspan data-fly-src="pb">PB</tspan></text>
+        <text data-a="hl" x="460" y="284" text-anchor="end" fill="#888888">△PAO ≅ △PBO (HL)</text>`,
+      steps: [['grid', 'fade', 0, 500], ['circ', 'draw', 120, 650], ['op', 'pop', 600, 300], ['opL', 'fade', 700, 300],
+        ['pa', 'draw', 850, 500], ['pb', 'draw', 850, 500], ['ab', 'pop', 1300, 300], ['abL', 'fade', 1350, 300], ['ext', 'fade', 1350, 300],
+        ['oa', 'draw', 1550, 400], ['sq', 'fade', 1900, 250], ['po', 'draw', 2000, 400], ['fill', 'fade', 2250, 400], ['tk1', 'fade', 2250, 250],
+        ['hl', 'fade', 2400, 350], ['tk2', 'fade', 2550, 250], ['paL', 'fade', 2600, 300], ['pbL', 'fade', 2600, 300]],
+      end: 2950,
+    },
+    parts: [
+      { title: 'Tangents in an eclipse', beat: 'eclipse', still: 'tangent-segs' },
+      { title: 'Proving PA = PB', beat: 'simplest', still: 'tseg-do' },
+      { title: 'A tangent at a point on the circle', beat: 'c9-need', still: 'c9-do' },
+      { title: 'Tangents from a point outside', beat: 'c10-need', still: 'c10-tangent' },
+      { title: 'Tangent as a ratio', beat: 'two-meanings', still: 'tan-tmt' },
+      { title: 'Your turn: a perimeter of 16', beat: 'your-turn', still: 'your-turn-16' },
+      { title: 'Back to the eclipse', beat: 'eclipse-back' },
+    ],
+    guesses: [
+      { beat: 'eclipse-guess', q: 'Two tangent segments from one point', opts: { always: 'Equal, wherever the point is', sym: 'Equal only when lined up like this', never: 'Usually not equal' }, right: 'always', see: 'eclipse-back' },
+      { beat: 'hl-guess', q: 'What proves △PAO ≅ △PBO?', opts: { hl: 'HL', sas: 'S.A.S.', aa: 'A.A.' }, right: 'hl' },
+      { beat: 'c10-guess', q: 'Every point A where ∠OAP = 90°', opts: { semi: 'The circle with diameter OP', perp: 'OP’s perpendicular bisector', line: 'The line OP itself' }, right: 'semi' },
+      { beat: 'tan-guess', q: 'Which length equals tan Y?', opts: { en: 'The length EN', yn: 'The length YN', one: 'Always 1' }, right: 'en' },
+      { beat: 'your-turn', q: 'Your turn: perimeter of △ABC', opts: { p16: '16', p24: '24', pcant: 'It can’t be found' }, right: 'p16', see: 'your-turn-why' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"eclipse":"data:image/jpeg;base64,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",
+"simplest":"data:image/jpeg;base64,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",
+"c9-need":"data:image/jpeg;base64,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",
+"c10-need":"data:image/jpeg;base64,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",
+"two-meanings":"data:image/jpeg;base64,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",
+"your-turn":"data:image/jpeg;base64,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",
+"eclipse-back":"data:image/jpeg;base64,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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "Tangent Segments": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'From a point outside a circle, the two tangent segments to the circle are equal (the Tangent Segments Theorem), proved with HL once the radii to the points of contact are drawn. The same right angle at each point of contact lets us construct tangents: at a point of the circle, the perpendicular to the radius; from an outside point, the circle on that point and the center as diameter finds the points of contact. On a circle of radius 1, the tangent ratio of the center angle is the length of a tangent segment, which links the two meanings of the word.',
+      time: 'About 15 minutes in teaching mode, with a minute for each prediction. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'Tangent segment and external point', beats: ['shadow', 'partial', 'tangent-segs', 'simplest'],
+        how: 'The eclipse’s shadow lines touch the sun’s and the moon’s circles; from E, the pieces EA and EC that end at the points of contact are tangent segments to the sun’s circle, and EB and ED to the moon’s. Then one circle O with a point P outside it (an external point) and its two tangent segments PA and PB.' },
+      { name: 'Tangent Segments Theorem', beats: ['eclipse-guess', 'tseg-need', 'tseg-idea', 'tseg-radii', 'hl-guess', 'tseg-do', 'tseg-card', 'drag-p', 'eclipse-back'],
+        how: 'To prove PA = PB we want congruent triangles, but PA and PB are not in any triangle yet. The class is asked what we know at a point of contact; the radii OA and OB meet the tangents at right angles (Tangent Radius Theorem), and PO closes right triangles PAO and PBO with equal legs OA and OB and a shared hypotenuse PO. HL makes them congruent, so PA = PB. Dragging P anywhere outside the circle keeps PA = PB on a live readout.' },
+      { name: 'The tangent at a point of the circle', beats: ['c9-need', 'c9-idea', 'c9-why', 'c9-do'],
+        how: 'We need the one line through P that touches the circle only at P. A tangent makes a right angle with the radius to its point of contact, so draw radius OP and construct the perpendicular to it at P (mark two points of line OP equally far from P, swing equal arcs, join P to the crossing). By the Converse of the Tangent Radius Theorem it is the tangent.' },
+      { name: 'The tangents from an outside point', beats: ['c10-need', 'c10-guess', 'c10-mid', 'c10-do', 'c10-join', 'c10-why', 'c10-tangent', 'c10-drag'],
+        how: 'A tangent from P touches at a point A with ∠OAP = 90°. The class predicts which curve passes through all such points: the circle with diameter OP (Semicircle Corollary). So bisect OP at M, draw the helper circle centered at M through O and P, and join P to the two points A and B where it crosses circle O. ∠OAP and ∠OBP are inscribed in semicircles, so they are right, and the converse makes PA and PB tangents. Dragging P shows the helper circle always finds both points.' },
+      { name: 'The two meanings of tangent', beats: ['two-meanings', 'en-tangent', 'tan-guess', 'tan-tmt', 'tan-drag'],
+        how: 'In right △YEN with the right angle at E, Y is the center of a circle of radius 1. EN is perpendicular to radius YE at its outer end, so it lies on a tangent (the converse). The tangent ratio of ∠Y is EN ÷ YE = EN ÷ 1 = EN: the ratio is the length of the tangent segment. Sliding N keeps EN and tan ∡Y equal.' },
+      { name: 'Using equal tangent segments (your turn)', beats: ['your-turn', 'your-turn-why', 'your-turn-sum', 'your-turn-16'],
+        how: 'AD and AE are tangent segments of length 8, and a third tangent touches at F, cutting off △ABC. BF = BD and FC = CE, so BC can be replaced by BD + CE; then AB + BD = AD and CE + CA = AE, and the perimeter is 8 + 8 = 16 wherever F is: F then slides along the arc and a live perimeter stays 16.00.' },
+    ],
+    examples: [
+      { name: 'The eclipse', beats: ['eclipse', 'shadow', 'partial', 'tangent-segs', 'eclipse-guess', 'eclipse-back'],
+        onScreen: 'Gray sun, moon and a stretch of the earth’s surface (not to scale); the two outer shadow lines touch both circles and meet at E on the earth; the cone from the moon to E shaded; two dashed inner lines and a lighter band for the partial eclipse; EA and EC teal.',
+        predict: 'From any point outside a circle, are the two tangent segments always equal, equal only in a lined-up picture, or usually not equal? (Held to the end.)',
+        reveal: 'Always equal: EA = EC ≈ 8.03 and EB = ED ≈ 2.21 on the readout, and the Tangent Segments Theorem holds for every external point.' },
+      { name: 'Circle O and an external point P', beats: ['simplest', 'tseg-need', 'tseg-idea', 'tseg-radii', 'hl-guess', 'tseg-do', 'tseg-card', 'drag-p'],
+        onScreen: 'Circle O of radius 2, P at distance 4.4 from O; tangent segments PA and PB teal (about 3.92 each); radii OA and OB gold with right-angle marks; PO white; one tick on each radius, two on each tangent segment.',
+        predict: 'Which theorem proves △PAO ≅ △PBO: HL, S.A.S. or A.A.?',
+        reveal: 'HL (hypotenuse PO shared, legs OA = OB). Dragged around, PA and PB stay equal.' },
+      { name: 'The two constructions', beats: ['c9-need', 'c9-idea', 'c9-why', 'c9-do', 'c10-need', 'c10-guess', 'c10-mid', 'c10-do', 'c10-join', 'c10-why', 'c10-tangent', 'c10-drag'],
+        onScreen: 'The tangent at P (at 40° on circle O) built as the perpendicular to the gold radius OP; then from P outside, the gray helper circle on diameter OP (center M) crossing circle O at A and B, teal PA and PB.',
+        predict: 'Which curve passes through every point A where ∠OAP = 90°?',
+        reveal: 'The circle with diameter OP (Semicircle Corollary).' },
+      { name: 'Circle Y of radius 1', beats: ['two-meanings', 'en-tangent', 'tan-guess', 'tan-tmt', 'tan-drag'],
+        onScreen: 'Circle Y, radius YE labeled 1 (gold), tangent at E (teal), N on it, ∡Y lavender (35° at the start, EN = 0.700).',
+        predict: 'Which length equals tan Y: EN, YN, or is it always 1?',
+        reveal: 'EN, since tan Y = EN ÷ 1. The readout shows EN and tan ∡Y equal at every angle.' },
+      { name: 'The triangle cut off by a third tangent (your turn)', beats: ['your-turn', 'your-turn-why', 'your-turn-sum', 'your-turn-16'],
+        onScreen: 'Tangent segments AD and AE labeled 8 (teal); tangent BC touching at F; △ABC shaded lavender.',
+        predict: 'The perimeter of △ABC: 16, 24, or it can’t be found.',
+        reveal: '16, wherever BC touches: p = AB + BC + CA = AB + BD + CE + CA = AD + AE = 8 + 8.' },
+    ],
+    mistakes: [
+      { wrong: 'Thinking the perimeter in the your turn can’t be found, because B and C are not located.', say: 'Each piece of BC trades for a tangent segment of the same length from the same point: BF = BD and FC = CE. Then the perimeter is AD + AE, whatever F is.' },
+      { wrong: 'Proving △PAO ≅ △PBO by S.A.S. with the right angles.', say: 'S.A.S. needs the angle between the two sides used. The right angle at A lies between OA and PA, not between OA and PO. Use HL: hypotenuse PO and leg OA.' },
+      { wrong: 'In the construction from an outside point, drawing the perpendicular bisector of OP and stopping there.', say: 'The bisector only finds the midpoint M. The points of contact lie on the circle with center M through O and P.' },
+      { wrong: 'Confusing a tangent segment with the segment from the outside point to the center.', say: 'A tangent segment ends at the point of contact, on the circle. PO runs to the center; it is the hypotenuse of the right triangles, not a tangent segment.' },
+      { wrong: 'Taking tan Y as YN, or as 1.', say: 'The tangent ratio is the opposite leg over the adjacent leg: EN ÷ YE. YN is the hypotenuse; only YE is 1.' },
+    ],
+    screens: {
+      eclipse: 'A gray circle for the sun at the left and a gray stretch of the earth’s surface at the right; the gray moon slides down into line between them; a few small gray stars appear.',
+      shadow: 'Two gray lines draw, each touching the sun and the moon, and meet at E on the earth’s surface; the cone from the moon to E fills gray; “not to scale” in the corner.',
+      partial: 'Two dashed gray lines touch both circles and cross between them; a lighter gray band appears on the earth around E.',
+      'tangent-segs': 'The points A and C on the sun and B and D on the moon are named; EA and EC turn teal; EB and ED flash; the card “Tangent segment”.',
+      'eclipse-guess': 'The card fades; answer boxes “Equal, wherever the point is”, “Equal only when lined up like this”, “Usually not equal”; the pick stays yellow, nothing is revealed.',
+      simplest: 'The eclipse fades; circle O (radius 2) and a point P outside it; two white tangent lines from P; their points of contact A and B; the tangent segments PA and PB turn teal.',
+      'tseg-need': 'A gray “?” between PA and PB; both flash.',
+      'tseg-idea': 'The “?” fades; the points A and B pulse: a pause on the question.',
+      'tseg-radii': 'Gold radii OA and OB draw, with right-angle marks at A and B; the white segment PO draws.',
+      'hl-guess': 'The triangles PAO and PBO shade faintly; one tick on each radius; PO flashes; answer boxes HL, S.A.S., A.A.',
+      'tseg-do': 'The triangles pulse; two ticks land on PA and on PB.',
+      'tseg-card': 'The card “Tangent Segments Theorem”.',
+      'drag-p': 'The card, shading, ticks, radii and PO fade; P becomes a white handle; a readout of PA and PB (teal) and a counter “spots: n of 3”.',
+      'c9-need': 'A new circle O with a point P on it at the upper right; a dashed gray trial line through P turns back and forth with a gray “?”.',
+      'c9-idea': 'The gold radius OP draws and runs on past P as a dashed gray line; after a pause a gray right-angle mark appears at P.',
+      'c9-why': 'The trial line and its “?” fade; the gray right-angle mark at P pulses.',
+      'c9-do': 'The gray mark fades; a gray compass marks two points of line OP on each side of P, then swings arcs from each that cross on both sides; a ruler lays down the teal tangent through P; a white right-angle mark at P.',
+      'c10-need': 'A new circle O and a point P outside it at the right; a gray trial point A on the circle with gray segments to O and P and a gray “?” angle at it.',
+      'c10-guess': 'The trial fades; the white segment OP draws; answer boxes “The circle with diameter OP”, “OP’s perpendicular bisector”, “The line OP itself”.',
+      'c10-mid': 'The answer boxes fade; a gray compass swings arcs from O and from P that cross above and below OP; a gray line through the crossings marks the midpoint M.',
+      'c10-do': 'The gray helper circle with center M through O and P draws on; A and B appear where it crosses circle O.',
+      'c10-join': 'Teal segments PA and PB draw from P to A and B.',
+      'c10-why': 'The compass marks fade; gold radii OA and OB draw with right-angle marks; each half of the helper circle flashes with the right angle it holds.',
+      'c10-tangent': 'PA and PB flash teal; the right-angle marks at A and B flash.',
+      'c10-drag': 'P becomes a white handle (kept 2.6 to 4.4 from O so the helper circle stays on screen); M, the helper circle, A, B, the radii, the right-angle marks and the tangents follow it; a counter “spots: n of 3”.',
+      'two-meanings': 'A new circle Y; the gold radius YE labeled 1; the point N above E; segments EN and YN and a right-angle mark at E: right triangle YEN.',
+      'en-tangent': 'A teal vertical line, the tangent at E, draws through E and N; EN turns teal.',
+      'tan-guess': 'A lavender mark at ∠Y; answer boxes “The length EN”, “The length YN”, “Always 1”.',
+      'tan-tmt': 'A column writes tan Y = EN/YE; YE fades and the gold 1 flies in from the radius’s label: tan Y = EN/1; then “= EN” writes.',
+      'tan-drag': 'The column fades; N becomes a white handle on the tangent; a readout of ∡Y (lavender), EN (teal), tan Y (lavender) and a counter.',
+      'your-turn': 'A new circle (center not marked); from A, teal tangent segments AD and AE labeled 8; a teal tangent touching at F meets them at B and C; △ABC shaded lavender; answer boxes 16, 24, “It can’t be found” (a red cross marks a wrong pick).',
+      'your-turn-why': 'One tick on BF and BD, two on FC and CE; a column writes p = AB + BC + CA with the gray note BF = BD, FC = CE; BC fades and BD + CE fly in from the note.',
+      'your-turn-sum': 'The note fades; AB and BD flash along AD, CE and CA along AE; the line becomes p = AD + AE.',
+      'your-turn-16': 'AD and AE give way to the teal 8s, which fly in from the figure’s labels: p = 8 + 8; then “= 16” writes; a lavender “perimeter = 16.00” appears in the figure; F slides along the near arc and back, B, C, the ticks and the triangle following, while the perimeter stays 16.00; the triangle pulses.',
+      'eclipse-back': 'The eclipse returns with all its lines, the points named, EA and EC teal; the saved answer boxes; a readout of EA, EC, EB, ED; one tick on each of EA and EC near the sun, two on EB and ED (on phones the cone’s tip is too small, so only the readout shows EB = ED); the blue frame lands on “Equal, wherever the point is”.',
+      takeaway: 'Three numbered rows: the Tangent Segments Theorem, the tangent at a point, the tangents from an outside point.',
+      teaser: 'A gray circle for the earth with two gray dots, Los Angeles and New York; a straight gray tunnel draws between them; a second tunnel crosses it at a gray point P.',
+    },
+    background: [
+      'At any one place a total eclipse lasts about seven minutes at the most. When the moon is farther from the earth, the tip of its shadow cone falls short of the earth, and an annular eclipse, a ring of sun around the moon, is seen instead.',
+      'The word “tangent” for the ratio was introduced in 1583 by the Danish mathematician Thomas Fincke, after this very segment: on a circle of radius 1, the tangent of the center angle is the length of a tangent segment.',
+      'The figure PAOB, with two tangent segments and two radii, has two pairs of equal sides next to each other: it is a kite, and PO bisects the angle at P (the congruent triangles give it).',
+      'The your turn’s answer is the same for every position of F on the arc between D and E: the perimeter of △ABC always equals AD + AE.',
+      'Proof sources: the Tangent Radius Theorem and its converse, the HL Congruence Theorem, the Semicircle Corollary, the construction of a perpendicular at a point of a line and of a segment’s perpendicular bisector, and the definition of the tangent ratio.',
+      'Numbers used on screen. The eclipse is not to scale: the sun has radius 2, the moon 0.55, their centers 6 apart, and E falls 2.276 beyond the moon’s center, so EA = EC ≈ 8.03 and EB = ED ≈ 2.21. Circle O has radius 2 and P starts 4.4 from O (PA = PB ≈ 3.92); the tangent at a point uses P at 40°; the helper circle starts with center (2.2, 0) and radius 2.2, and while P is dragged it stays 2.6 to 4.4 from O. Circle Y has radius 1 drawn as 2.4 units, with ∡Y about 35° at the start (EN = 0.700). In the your turn F sits at 160° on a circle of radius 1.4 figure units (about 3.49 in the lesson’s units, where AD = 8), so BF = BD ≈ 1.50 and FC = CE ≈ 3.28 in the lesson’s units. These positions are figure values of ours, chosen for clear drawings.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

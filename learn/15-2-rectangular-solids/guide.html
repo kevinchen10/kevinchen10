@@ -1,0 +1,1315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-GTeoIDXKTAsSUeXb0hMLykvsrMuj7oOoeVyTh8RbdXo=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-rmFndXsFwcvXKp53vuNd0oOcM8etedZnVmtm6NVW6T0=' 'sha256-X15787U4IXG9uFOEaiWjJsd+G/V0F0Y11X602th2xc0=' 'sha256-cMzVkcHrFGoZCjqvrmioNwjyjMcD7BeYNMk0uygA85A=' 'sha256-02mhEU+7fZNRAK7WRQS9/LTgG7ZZyVgkbqLWdZjJXRM=' 'sha256-yIybpcn6oBfVS0Q4dUZqnMllFZUPb98n0GkDAPcW+Ek='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: Rectangular Solids</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"To earth, then, let us assign the cubical form; for earth is the most immoveable of the four.","who":"Plato (c. 428–348 BC)","source":"Timaeus, c. 360 BC (trans. Benjamin Jowett, 1871)","attributed":false,"ask":"Why might a box with square corners seem the steadiest shape to rest on the ground?","answer":"Its flat faces meet at right angles, so it sits flat and does not roll or tip easily. That same corner geometry is what makes its volume length times width times height."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script src="../../core/shared/859e6d789bc8ceea.js"></script>
+<script>/* src/figures.js */
+// Figures for "Rectangular Solids": the colors, the worlds (3D coordinates, z up, x right, y away from the viewer at yaw 0)
+// and the lesson's own numbers: the broom closet and the skis, the brick, the box ABCDEFGH that the learner turns and
+// stretches, the cube it becomes, and the cube with edge 5. Pure numbers are also exported for Node (module.exports) so the
+// tests can pin them.
+(function (root) {
+  const K = {
+    text: '#FFFFFF', muted: '#888888', light: '#BBBBBB',
+    lav: '#C08CE8',    // the length l
+    pink: '#EE8FC6',   // the width w
+    gold: '#F0AC5F',   // the height h
+    teal: '#5CD0B3',   // a face's diagonal: the bottom's diagonal y (AC), CH in the your turn
+    peri: '#8C93F5',   // a diagonal of the solid: x, AG, BH, CE, DF, the closet's diagonal (called violet in words)
+    guess: '#FFFF00', truth: '#58C4DD',
+  };
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+  const len = (a) => Math.hypot(a[0], a[1], a[2]);
+  const unit = (a) => mul(a, 1 / len(a));
+  const diag = (l, w, h) => Math.sqrt(l * l + w * w + h * h);
+
+  // ---------------------------------------------------------------- the closet and the skis (feet)
+  // the closet: 2 ft wide (x), 3 ft deep (y), 6 ft high (z); its front face (y = 0) is the doorway
+  const CLOSET = { corner: [0, 0, 0], dims: [2, 3, 6] };
+  const SKI = 6 + 10 / 12;                       // 6 ft 10 in
+  const WALL = Math.hypot(3, 6);                 // the side wall's diagonal: √45 ≈ 6.708 ft
+  const BACKWALL = Math.hypot(2, 6);             // the back wall's diagonal: √40 = 2√10 ≈ 6.325 ft (guide only)
+  const ROOM = diag(2, 3, 6);                    // the closet's diagonal: √49 = 7 ft
+  const inches = (ft) => ft * 12;
+  const tooLong = inches(SKI - WALL);            // 1.5 in
+  const spare = inches(ROOM - SKI);              // 2 in
+  // three placements of the skis: [foot, top]
+  const SKI_AT = {
+    // standing upright just right of the closet
+    stand: [[3.1, 1.5, 0], [3.1, 1.5, SKI]],
+    // leaning corner to corner across the left wall (x = 0.1), from its bottom front corner toward its top back corner
+    wall: [[0.1, 0, 0], add([0.1, 0, 0], mul(unit([0, 3, 6]), SKI))],
+    // along the closet's diagonal, from the bottom front left corner toward the top back right corner
+    diag: [[0, 0, 0], mul(unit([2, 3, 6]), SKI)],
+  };
+  // where the left wall's diagonal ends (the top back corner of that wall)
+  const WALL_TOP = [0.1, 3, 6];
+
+  // ---------------------------------------------------------------- the brick
+  const BRICK = { corner: [-4, -2, -1.25], dims: [8, 4, 2.5] };
+
+  // ---------------------------------------------------------------- the box ABCDEFGH
+  // A is the corner; B = A + l x, D = A + w y, E = A + h z. Centered near the origin, so a turning view keeps it in frame.
+  const BOX = { corner: [-2, -1.5, -1], dims: [4, 3, 2] };
+  // the drag: length 3 to 7, height 2.5 to 5 (the box first grows from height 2 to 2.5), width 3. With the height never below
+  // 2.5, no reachable box has the closet's sizes 6, 3 and 2.
+  const STRETCH = { l: [3, 7], h: [2.5, 5], h0: 2.5, w: 3, spots: { l6: 6, h4: 4 } };
+  const CUBE = 3;
+  // the four diagonals' end vertices
+  const DIAGS = [['A', 'G'], ['B', 'H'], ['C', 'E'], ['D', 'F']];
+  // the box's vertices for corner c and dims [l, w, h], in the order A..H
+  const OFF = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]];
+  const boxVerts = (c, d) => OFF.map((m) => [c[0] + m[0] * d[0], c[1] + m[1] * d[1], c[2] + m[2] * d[2]]);
+  const NAMES = 'ABCDEFGH'.split('');
+  const vert = (c, d, name) => boxVerts(c, d)[NAMES.indexOf(name)];
+  // two vertices are opposite when no face holds both: they differ in all three coordinates
+  const opposite = (name) => {
+    const m = OFF[NAMES.indexOf(name)], o = [1 - m[0], 1 - m[1], 1 - m[2]];
+    return NAMES[OFF.findIndex((q) => q[0] === o[0] && q[1] === o[1] && q[2] === o[2])];
+  };
+  // the faces through a vertex (names of the box's faces)
+  const facesAt = (name) => {
+    const m = OFF[NAMES.indexOf(name)];
+    return [m[2] ? 'top' : 'bottom', m[1] ? 'back' : 'front', m[0] ? 'right' : 'left'];
+  };
+  // the edges of a box, counted as the lesson counts them: around the bottom, around the top, standing up
+  const EDGE_ORDER = ['AB', 'BC', 'CD', 'DA', 'EF', 'FG', 'GH', 'HE', 'AE', 'BF', 'CG', 'DH'];
+
+  // ---------------------------------------------------------------- the cube with edge 5 (your turn)
+  const YT = { e: 5, corner: [-2.5, -2.5, -2.5] };
+  const ytBH = YT.e * Math.sqrt(3);            // 5√3 ≈ 8.66
+  const ytCH = YT.e * Math.sqrt(2);            // 5√2 ≈ 7.07
+
+  // ---------------------------------------------------------------- the teaser: three six-sided columns (our line art)
+  const COLUMNS = [{ c: [-2.2, 0.4, 0], r: 0.95, h: 7.2 }, { c: [0, -0.4, 0], r: 1, h: 9 }, { c: [2.2, 0.5, 0], r: 0.9, h: 6.2 }];
+
+  const FIG = { K, diag, CLOSET, SKI, WALL, BACKWALL, ROOM, inches, tooLong, spare, SKI_AT, WALL_TOP, BRICK, BOX, STRETCH, CUBE, DIAGS,
+    boxVerts, vert, opposite, facesAt, EDGE_ORDER, NAMES, YT, ytBH, ytCH, COLUMNS };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = FIG; return; }
+  root.FIG = FIG;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* src/lesson.js */
+// "Rectangular Solids": the opening quote, then the beats, written for someone meeting solids for the first time: every object
+// is on screen before it is named or asked about, one idea per beat, a reason after each reveal. Every beat carries its own
+// guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later beats reuse; the first real
+// beat (skis) resets it, so replaying the beats up to any step always rebuilds the same picture.
+// Colors by quantity: lavender the length l, pink the width w, gold the height h, teal a face's diagonal (the bottom's diagonal
+// y = AC; CH in the your turn), periwinkle (called violet) a diagonal of the solid (x, AG, BH, CE, DF, the closet's diagonal).
+// Edges, points, the closet and the skis white; hidden edges gray and dashed. The learner's guess yellow, the truth blue;
+// green and red only mean right and wrong.
+(function (root) {
+  const { Label, Text, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Indicate } = E;
+  const FIG = root.FIG, K = FIG.K;
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const ins = (...is) => is.reduce((a, b) => E.mergeInsets(a, b || {}), {});
+  const T = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: 16, color: K.text, z: 30 }, o));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const centerX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
+  const pad = (ctx) => (ctx.narrow ? 10 : 20);
+  const cam = (ctx, box, extra, runTime = 1) => ctx.frame(box, { insets: extra, pad: pad(ctx), runTime });
+  const camNow = (ctx, box, extra) => ctx.frameNow(box, { insets: extra, pad: pad(ctx) });
+  const hasKid = (m) => m && m.scene;
+  const fadeOf = (mobs, runTime = 0.5) => { const list = [...new Set([mobs].flat(Infinity).filter(hasKid))]; return list.length ? FadeOut(list, { runTime }) : E.Wait(0.01); };
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+    if (S.sp) { S.sp.destroy(); S.sp = null; }
+  }
+  const newSpace = (ctx, o = {}) => { if (S.sp) S.sp.destroy(); S.sp = CH15.space(ctx.scene, o); return S.sp; };
+  // the box of some 3D points as the space projects them now (pts may hold functions)
+  const P3 = (p) => (typeof p === 'function' ? p() : p);
+  const boxOf = (sp, pts, p = 0.5) => {
+    const q = pts.map((x) => sp.view().project(P3(x)));
+    return [Math.min(...q.map((v) => v[0])) - p, Math.min(...q.map((v) => v[1])) - p, Math.max(...q.map((v) => v[0])) + p, Math.max(...q.map((v) => v[1])) + p];
+  };
+  const col = (c, s) => `\\textcolor{${c}}{${s}}`;
+  const Ll = col(K.lav, 'l'), Lw = col(K.pink, 'w'), Lh = col(K.gold, 'h'), Lx = col(K.peri, 'x'), Ly = col(K.teal, 'y');
+  const ROOT_TEX = `${Lx} = \\sqrt{${Ll}^2 + ${Lw}^2 + ${Lh}^2}`;
+  // the card's name does not wrap: where it would stick out of a narrow card, it leads the text instead
+  const cardOf = (ctx, name, text, o = {}) => {
+    const u = ctx.uiScale, width = ctx.narrow ? 360 : 560;
+    const w = Math.min(width * u, ctx.size.w - ctx.insets.left - ctx.insets.right - 16 * u);
+    if (W.measure(name, { size: 15 * u }).w > w - 36 * u) { text = `${name}. ${text}`; name = ''; }
+    return CH10.card(ctx.scene, { name, text }, Object.assign({ place: 'bottom', width }, o));
+  };
+  // a gray counter just above the caption band, and a line at the top of the stage
+  const counterAt = (ctx) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 14 * ctx.uiScale];
+  const counterIns = (ctx) => ({ bottom: Math.round(30 * ctx.uiScale) });
+  const topAt = (ctx, k = 0) => [centerX(ctx), ctx.insets.top + (16 + 26 * k) * ctx.uiScale];
+  const topIns = (ctx, rows = 1) => ({ top: Math.round((8 + 26 * rows) * ctx.uiScale) });
+  // one press does it all: leaving an explore moves straight on to the next beat
+  async function moveOn(ctx) {
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+  const sayNow = (ctx, l, t) => { try { ctx.say(l, t); } catch (e) { /* moved on */ } };
+  const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  // a face of a solid lights up light gray for a moment
+  const blink = (solid, k, opacity = 0.3) => E.Succession([solid.fillFace(k, K.muted, { opacity, runTime: 0.35 }), E.Wait(0.2), solid.fillFace(k, null, { runTime: 0.35 })]);
+  // a label that should not appear with its object's show(): take it out now, and get an Anim that writes it later
+  const later = (ob) => {
+    const labs = ob.labels.splice(0);
+    return () => { ob.labels.push(...labs); return AnimGroup(labs.map((l) => Write(l, { runTime: 0.5 }))); };
+  };
+  // a label drawn on a small black patch (it hides the lines it sits on)
+  const backed = (lab) => {
+    const mk = lab.createEl;
+    lab.backed = true;
+    lab.createEl = function () { const el = mk.call(this); el.style.background = '#000'; el.style.padding = '0 3px'; el.style.borderRadius = '3px'; return el; };
+    return lab;
+  };
+  // a gray word at a 3D point (plain text, never tinted)
+  const word = (sp, p3, s, o = {}) => Text(s, { at: () => sp.view().project(P3(p3)), size: o.size || 15, color: o.color || K.muted, z: 9, dx: o.dx || 0, dy: o.dy || 0 });
+
+  // ================================================================== the closet and the skis (hook)
+  const CL = FIG.CLOSET;
+  const closetWorld = (ctx) => {
+    const sp = newSpace(ctx);
+    S.closet = sp.box(CL.corner, CL.dims);
+    // the edges' lengths: 2 ft across the doorway, 3 ft deep, 6 ft high
+    S.dimW = sp.dim([0, 0, 0], [2, 0, 0], '2\\text{ ft}', { side: -1 });
+    S.dimL = sp.dim([2, 0, 0], [2, 3, 0], '3\\text{ ft}', { side: -1 });
+    S.dimH = sp.dim([2, 0, 0], [2, 0, 6], '6\\text{ ft}', { side: -1 });
+    S.ski = { a: FIG.SKI_AT.stand[0].slice(), b: FIG.SKI_AT.stand[1].slice(), cut: false };
+    // the part of the skis past the wall's top back corner, gray and dashed while they jam
+    S.skiSeg = sp.seg(() => S.ski.a, () => (S.ski.cut ? FIG.WALL_TOP : S.ski.b), { color: K.text, width: 4 });
+    S.skiOver = sp.seg(() => FIG.WALL_TOP, () => S.ski.b, { color: K.muted, width: 2, dash: '5 4' });
+    S.skiOver.mob.addUpdater(() => { S.skiOver.mob.style.strokeOpacity = S.ski.cut ? 1 : 0; });
+    return sp;
+  };
+  const skiTo = (ctx, name, runTime = 1.4) => {
+    let a0, b0;
+    const [a1, b1] = FIG.SKI_AT[name];
+    const an = new E.Anim({ runTime }, {
+      begin: () => { a0 = S.ski.a.slice(); b0 = S.ski.b.slice(); },
+      update: (t) => { S.ski.a = lerp3(a0, a1, t); S.ski.b = lerp3(b0, b1, t); ctx.scene.requestRender(); },
+      finish: () => { S.ski.a = a1.slice(); S.ski.b = b1.slice(); ctx.scene.requestRender(); },
+    });
+    an.scene = ctx.scene;
+    return an;
+  };
+  const CLOSET_PTS = [[0, 0, 0], [2, 0, 0], [2, 3, 0], [0, 3, 0], [0, 0, 6], [2, 0, 6], [2, 3, 6], [0, 3, 6]];
+  const closetBox = (sp, extra = []) => boxOf(sp, [...CLOSET_PTS, ...extra], 0.9);
+
+  beat('skis', {
+    learn: 'Dilcue bought skis 6 feet 10 inches long. He wants to keep them in a broom closet 6 feet high, 3 feet deep and 2 feet wide.',
+    teach: 'Skis 6 ft 10 in long; a closet 2 by 3 by 6 ft.',
+    ask: 'What does Dilcue want to do with his new skis?',
+    answer: 'Keep them in a broom closet 6 feet high, 3 feet deep and 2 feet wide. The skis are 6 feet 10 inches long: longer than the closet is high.',
+  }, async (ctx) => {
+    reset();
+    ctx.say();
+    const sp = closetWorld(ctx);
+    camNow(ctx, closetBox(sp, [FIG.SKI_AT.stand[1], [ctx.narrow ? 4.4 : 3.6, 1.5, 0]]));
+    S.skiName = word(sp, [3.1, 1.5, FIG.SKI / 2], '6 ft 10 in', { color: K.text, size: 15, dx: 44 });
+    await ctx.play(S.closet.show({ runTime: 1.2 }));
+    await ctx.play(LaggedStart([S.dimW, S.dimL, S.dimH].map((d) => d.show({ runTime: 0.5 })), { lagRatio: 0.5 }));
+    await ctx.play(AnimGroup([S.skiSeg.show({ runTime: 0.9 }), FadeIn(S.skiName, { runTime: 0.6 })]));
+  });
+
+  const WALL_OPTS = [{ id: 'r45', text: '√45 ft, about 6.71 ft' }, { id: 'nine', text: '9 ft' }, { id: 'six', text: '6 ft' }];
+  const WALL_SAY = {
+    r45: 'Yes. By the Pythagorean Theorem the diagonal is √(3² + 6²) = √45, about 6.71 feet, or 6 feet 8½ inches: 1½ inches too short.',
+    nine: '3 + 6 adds the two sides, but the diagonal is a shortcut. By the Pythagorean Theorem it is √(3² + 6²) = √45, about 6.71 feet.',
+    six: '6 feet is the height alone; the diagonal is longer. By the Pythagorean Theorem it is √(3² + 6²) = √45, about 6.71 feet.',
+  };
+  beat('wall-q', {
+    learn: 'Leaned corner to corner across the 3-foot by 6-foot side wall, they jam. How long is that wall’s diagonal? Tap one of the boxes below.',
+    teach: 'Tap one of the three length boxes below.',
+    ask: 'Leaned corner to corner across the 3-foot by 6-foot side wall, the skis jam. How long is that wall’s diagonal?',
+    answer: 'By the Pythagorean Theorem, √(3² + 6²) = √45, about 6.71 feet (6 feet 8½ inches): 1½ inches shorter than the skis.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(FadeOut(S.skiName, { runTime: 0.4 }));
+    await ctx.play(skiTo(ctx, 'wall', 1.6));
+    await ctx.play(S.closet.fillFace('left', K.muted, { opacity: 0.18, runTime: 0.6 }));
+    const w = (S.opts = options(ctx, WALL_OPTS));
+    await ctx.play(cam(ctx, closetBox(sp), { bottom: w.inset().bottom, left: ctx.narrow ? 76 : 0 }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'r45' });
+    ctx.say(WALL_SAY[g] || WALL_SAY.r45, '√45 ≈ 6.71 ft: the skis are too long.');
+    await ctx.play(w.reveal('r45'));
+    // the wall's right triangle: legs 3 (along the floor) and 6 (up the back corner)
+    S.wallRight = sp.right([0, 3, 0], [0, -1, 0], [0, 0, 1], { size: 0.45 });
+    S.wallLegs = [sp.seg([0, 0, 0], [0, 3, 0], { color: K.text, width: 2.5 }), sp.seg([0, 3, 0], [0, 3, 6], { color: K.text, width: 2.5 })];
+    S.wallHyp = word(sp, [0.1, 1.5, 3], '√45 ≈ 6.71 ft', { color: K.text, size: 15, dx: ctx.narrow ? -86 : -82, dy: 4 });
+    S.over = word(sp, FIG.WALL_TOP, '1½ in too long', { size: 14, dy: -16 });
+    await ctx.play(LaggedStart([...S.wallLegs.map((m) => m.show({ runTime: 0.5 })), S.wallRight.show({ runTime: 0.4 })], { lagRatio: 0.5 }));
+    await ctx.play(FadeIn(S.wallHyp, { runTime: 0.5 }));
+    S.ski.cut = true;
+    ctx.scene.requestRender();
+    await ctx.play(FadeIn(S.over, { runTime: 0.5 }));
+  });
+
+  const SKIS_OPTS = [{ id: 'yes', text: 'Yes, placed the right way' }, { id: 'no', text: 'No, the closet is too small' }];
+  beat('skis-q', {
+    learn: 'Is there any way to fit the skis inside the closet with the door shut? Tap one of the two boxes below; we come back to it at the end.',
+    teach: 'Tap one of the two boxes below.',
+    ask: 'Is there any way to fit the skis inside the closet with the door shut?',
+    answer: 'Held until the end: yes. Along the closet’s own diagonal, from a bottom front corner to the opposite top back corner, there are 7 feet of room.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(AnimGroup([S.opts.hide(), fadeOf([S.wallHyp, S.over, ...S.wallLegs.map((m) => m.mobs), S.wallRight.mobs], 0.5), S.closet.fillFace('left', null, { runTime: 0.5 })]));
+    S.ski.cut = false;
+    await ctx.play(skiTo(ctx, 'stand', 1.2));
+    const w = (S.opts = options(ctx, SKIS_OPTS));
+    await ctx.play(cam(ctx, closetBox(sp, [FIG.SKI_AT.stand[1], [3.6, 1.5, 0]]), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    S.skisGuess = await ctx.ask(w, { default: 'yes' });
+    ctx.say('Your guess is saved. The closet is a solid, a shape that fills a piece of space; to answer, we need to know solids like it.', 'Guess saved; we return to it at the end.');
+    // the boxes go and the closet settles back to the middle (long enough that a quick second tap is not read as a double tap)
+    await ctx.play(AnimGroup([w.hide(), cam(ctx, closetBox(sp, [FIG.SKI_AT.stand[1], [3.6, 1.5, 0]]), null, 2.8)]));
+    S.opts = null;
+  });
+
+  beat('informal', {
+    learn: 'To cover more of solids, we now reason informally: we take what some words mean for granted and make results believable.',
+    teach: 'From here on: informal reasons.',
+    ask: 'How will the reasoning in this chapter differ from earlier chapters?',
+    answer: 'It is informal, so that we can see more of solids: the meanings of some words are taken for granted, and results are made believable by reasons rather than proved step by step.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    if (S.opts) await ctx.play(S.opts.hide());
+    S.closet.set({ color: K.muted });
+    S.skiSeg.set({ color: K.muted });
+    const b = closetBox(sp, [FIG.SKI_AT.stand[1]]), wd = b[2] - b[0], ht = b[3] - b[1];
+    // the closet's sizes go with it: the picture stays only as a reminder
+    await ctx.play(AnimGroup([fadeOf([S.dimW.mobs, S.dimL.mobs, S.dimH.mobs], 0.6), cam(ctx, [b[0] - 0.2 * wd, b[1] - 0.2 * ht, b[2] + 2.2 * wd, b[3] + 1.2 * ht], null, 1.4)]));
+  });
+
+  // ================================================================== a brick, a polyhedron
+  const BR = FIG.BRICK, BX = FIG.BOX;
+  const brickBox = (sp) => boxOf(sp, FIG.boxVerts(BR.corner, BR.dims), 0.8);
+  beat('brick', {
+    learn: 'Take a brick. It is a solid too. Every face of it is flat, and every face is a polygon.',
+    teach: 'A brick: flat faces, each a polygon.',
+    ask: 'What do the faces of a brick have in common?',
+    answer: 'Each is flat, and each is a polygon (here every one is a rectangle).',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const sp = newSpace(ctx);
+    S.boxC = BR.corner.slice();
+    S.box = sp.box(() => S.boxC, BR.dims, { names: true });
+    // the vertex names and dots wait for the beat that names them
+    S.boxLabels = S.box.labels.splice(0);
+    S.boxDots = S.box.dots.splice(0);
+    camNow(ctx, brickBox(sp));
+    await ctx.play(S.box.show({ runTime: 1.2 }));
+    await ctx.play(E.Succession(['front', 'right', 'top', 'back', 'left', 'bottom'].map((k) => blink(S.box, k, 0.3))));
+  });
+
+  beat('polyhedron', {
+    learn: 'A solid whose whole surface is made of flat polygons is called a polyhedron. A brick is one.',
+    teach: 'Polyhedron: a solid with flat faces.',
+    ask: 'What is a polyhedron?',
+    answer: 'A solid whose whole surface is made of flat polygons, pieces of planes that meet. A brick is one.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    const c = (S.card = cardOf(ctx, 'Polyhedron (definition)', 'A polyhedron is a solid whose whole surface is made of flat polygons, pieces of planes. The pieces are its faces; their sides are its edges and their corners its vertices.'));
+    await ctx.play(cam(ctx, brickBox(sp), c.inset(), 0.8));
+    await ctx.play(c.show());
+  });
+
+  beat('parts', {
+    learn: 'Its flat pieces are its faces. Two faces meet along an edge, and edges meet at a corner, a vertex (plural: vertices).',
+    teach: 'Faces, edges, vertices.',
+    ask: 'What are the faces, edges and vertices of a polyhedron?',
+    answer: 'The faces are its flat polygon pieces; an edge is where two faces meet; a vertex is a corner, where edges meet.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp, c0 = BR.corner, [l, w, h] = BR.dims;
+    await ctx.play(S.card.hide());
+    await ctx.play(cam(ctx, brickBox(sp), null, 0.6));
+    const fc = [c0[0] + l * 0.35, c0[1], c0[2] + h * 0.3];
+    const e0 = [c0[0] + l, c0[1], c0[2]], e1 = [c0[0] + l, c0[1], c0[2] + h];
+    const v = [c0[0], c0[1], c0[2] + h];
+    S.partEdge = sp.seg(e0, e1, { color: K.text, width: 5 });
+    S.partDot = sp.point(v, { size: 6 });
+    S.partWords = [word(sp, fc, 'face', { color: K.text, size: 17 }), word(sp, [e0[0], e0[1], c0[2] + h * 0.72], 'edge', { color: K.text, size: 17, dx: -30 }),
+      word(sp, v, 'vertex', { color: K.text, size: 17, dx: ctx.narrow ? 0 : -28, dy: ctx.narrow ? -20 : -16 })];
+    await ctx.play(AnimGroup([S.box.fillFace('front', K.muted, { opacity: 0.3, runTime: 0.6 }), FadeIn(S.partWords[0], { runTime: 0.6 })]));
+    await ctx.play(AnimGroup([S.partEdge.show({ runTime: 0.6 }), FadeIn(S.partWords[1], { runTime: 0.6 })]));
+    await ctx.play(AnimGroup([S.partDot.show({ runTime: 0.5 }), FadeIn(S.partWords[2], { runTime: 0.6 })]));
+  });
+
+  // the box world: the brick becomes the box ABCDEFGH (A at the corner, l = 4, w = 3, h = 2)
+  const V = (n) => () => S.box.vertex3(n);
+  const boxPts = () => FIG.NAMES.map((n) => S.box.vertex3(n));
+  const boxFrame = (sp, extra = []) => boxOf(sp, [...boxPts(), ...extra], 0.9);
+  beat('rect-solid', {
+    learn: 'Each of a brick’s six faces is a rectangle. A polyhedron like that is a rectangular solid. Here is a smaller one to study.',
+    teach: 'Rectangular solid: six rectangle faces.',
+    ask: 'What is a rectangular solid?',
+    answer: 'A polyhedron whose six faces are all rectangles, like a brick or a box.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(AnimGroup([fadeOf([S.partWords, S.partEdge.mobs, S.partDot.mobs], 0.5), S.box.fillFace('front', null, { runTime: 0.5 })]));
+    // the marks leave the space for good: the turning view later frames the box alone
+    S.partEdge.destroy(); S.partDot.destroy();
+    // the brick shrinks into the box: its corner and its dimensions move together
+    const end = FIG.boxVerts(BX.corner, BX.dims);
+    const c0 = S.boxC.slice(), d0 = S.box.dims();
+    const morph = new E.Anim({ runTime: 1.4 }, {
+      update: (t) => { S.boxC = lerp3(c0, BX.corner, t); S.box.setDims(lerp3(d0, BX.dims, t)); },
+      finish: () => { S.boxC = BX.corner.slice(); S.box.setDims(BX.dims); },
+    });
+    morph.scene = ctx.scene;
+    const c = (S.card = cardOf(ctx, 'Rectangular solid (definition)', 'A rectangular solid is a polyhedron with six faces, all rectangles.'));
+    await ctx.play(AnimGroup([morph, cam(ctx, boxOf(sp, end, 0.9), c.inset(), 1.4)]));
+    await ctx.play(c.show());
+  });
+
+  // ================================================================== turning the box
+  const TURN_NEED = 90;
+  const turnText = (d) => `turned: ${Math.min(TURN_NEED, Math.round(d))}° of ${TURN_NEED}°`;
+  beat('turn', {
+    learn: 'Drag across the picture to turn the box. Edges hidden behind it are drawn gray and dashed. Watch them change as it turns.',
+    teach: 'Drag the picture to turn the box.',
+    ask: 'As the box turns, what happens to its hidden edges?',
+    answer: 'They change: which edges hide depends on where you stand. From most spots you see three faces, and the other three hide behind.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp, n = ctx.narrow;
+    await ctx.play(S.card.hide());
+    S.counter = T(turnText(0), counterAt(ctx), { size: n ? 14 : 16, color: K.muted });
+    await ctx.play(AnimGroup([cam(ctx, sp.region(0.12, { anyView: true }), counterIns(ctx), 0.8), FadeIn(S.counter, { runTime: 0.4 })]));
+    const ob = (S.orbit = sp.orbit({ id: 'box', yaw: [-120, 60], pitch: [5, 45] }));
+    ob.on('change', () => S.counter.setContent(turnText(ob.turned())));
+    ob.on('release', () => {
+      ctx.store.view = ob.draft(); ctx.store.turned = ob.turned();
+      if (Math.round(ob.turned()) >= TURN_NEED) sayNow(ctx, 'Which edges hide depends on where you stand. From most spots you see three faces; the other three hide behind.', 'Hidden edges depend on the view.');
+      ctx.poke();
+    });
+    if (ctx.rebuilding) {
+      if (ctx.store.view) ob.setDraft(ctx.store.view);
+      S.counter.setContent(turnText(ctx.store.turned || TURN_NEED));
+      ob.lock();
+      return;
+    }
+    await ctx.explore({ done: () => Math.round(ob.turned()) >= TURN_NEED });
+    ob.lock();
+    await moveOn(ctx);
+  });
+
+  beat('faces-planes', {
+    learn: 'Opposite faces, like front and back, lie in parallel planes. Faces that meet, like front and side, lie in perpendicular planes.',
+    teach: 'Opposite faces ∥; faces that meet ⊥.',
+    ask: 'How do the planes of two faces of a rectangular solid sit?',
+    answer: 'Opposite faces (front and back) lie in parallel planes, which never meet; faces that meet (front and right side) lie in perpendicular planes.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    if (S.orbit) { S.orbit.destroy(); S.orbit = null; }
+    await ctx.play(AnimGroup([fadeOf(S.counter, 0.4), sp.turnTo({ yaw: -30, pitch: 20 }, { runTime: 1.2 })]));
+    await ctx.play(cam(ctx, boxFrame(sp), null, 0.6));
+    const pair = (a, b) => AnimGroup([S.box.fillFace(a, K.muted, { opacity: 0.3, runTime: 0.5 }), S.box.fillFace(b, K.muted, { opacity: 0.3, runTime: 0.5 })]);
+    const off = (a, b) => AnimGroup([S.box.fillFace(a, null, { runTime: 0.5 }), S.box.fillFace(b, null, { runTime: 0.5 })]);
+    await ctx.play(pair('front', 'back'));
+    await ctx.wait(0.8);
+    await ctx.play(off('front', 'back'));
+    const [x0, y0, z0] = BX.corner, [l, , h] = BX.dims;
+    S.facesRight = sp.right([x0 + l, y0, z0 + h / 2], [-1, 0, 0], [0, 1, 0], { size: 0.9 });
+    await ctx.play(pair('front', 'right'));
+    await ctx.play(S.facesRight.show({ runTime: 0.4 }));
+  });
+
+  // ================================================================== counting: edges, vertices
+  const EDGES_OPTS = [{ id: 'e12', text: '12' }, { id: 'e8', text: '8' }, { id: 'e6', text: '6' }, { id: 'e24', text: '24' }];
+  const EDGES_SAY = {
+    e12: 'Yes, 12: four around the bottom, four around the top, and four standing up between them.',
+    e8: '8 is the number of corners. Count the edges: four around the bottom, four around the top, four standing up. That is 12.',
+    e6: '6 is the number of faces. Count the edges: four around the bottom, four around the top, four standing up. That is 12.',
+    e24: 'Each face has 4 edges, but each edge is shared by two faces, so 6 · 4 = 24 counts every edge twice. 24 ÷ 2 = 12.',
+  };
+  beat('edges-q', {
+    learn: 'How many edges does a rectangular solid have? Count the hidden ones too. Tap one of the four number boxes below.',
+    teach: 'Tap one of the four number boxes below.',
+    ask: 'How many edges does a rectangular solid have?',
+    answer: '12: four around the bottom, four around the top, and four standing up between them. (It also has 8 vertices and 6 faces.)',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(AnimGroup([fadeOf(S.facesRight.mobs, 0.4), S.box.fillFace('front', null, { runTime: 0.4 }), S.box.fillFace('right', null, { runTime: 0.4 })]));
+    S.box.set({ color: K.muted });
+    const w = (S.opts = options(ctx, EDGES_OPTS));
+    await ctx.play(cam(ctx, boxFrame(sp), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'e12' });
+    ctx.say(EDGES_SAY[g] || EDGES_SAY.e12, '12 edges, 8 vertices, 6 faces.');
+    await ctx.play(w.reveal('e12'));
+    const counting = S.box.countEdges(FIG.EDGE_ORDER, { runTime: 4 });
+    // where edges cross in the drawing, each number sits on a small black patch so it stays readable
+    for (const m of S.box.extra) if (m instanceof E.Label && !m.backed) backed(m);
+    await ctx.play(counting);
+  });
+
+  beat('vertices', {
+    learn: 'We name the 8 vertices: A, B, C and D around the bottom, and E, F, G and H right above them. D hides, so it is gray.',
+    teach: 'Vertices A to H.',
+    ask: 'How are the vertices of the rectangular solid named?',
+    answer: 'A, B, C and D around the bottom; E, F, G and H right above them (E over A, F over B, and so on). D is hidden at the back.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(AnimGroup([S.opts.hide(), S.box.uncount()]));
+    S.box.set({ color: K.text });
+    S.box.labels.push(...S.boxLabels);
+    S.box.dots.push(...S.boxDots);
+    S.boxLabels[3].color = K.muted;
+    await ctx.play(cam(ctx, boxFrame(sp), null, 0.6));
+    const order = [0, 1, 2, 3, 4, 5, 6, 7];
+    await ctx.play(LaggedStart(order.map((i) => AnimGroup([FadeIn(S.boxDots[i], { runTime: 0.3 }), Write(S.boxLabels[i], { runTime: 0.4 })])), { lagRatio: 0.45 }));
+  });
+
+  const OPP_SAY = {
+    G: 'Yes, G. Each of the three faces through A misses G, so A and G share no face.',
+    edge: 'A and that vertex share an edge, so they lie on a face together. The vertex that shares no face with A is G.',
+    C: 'A and C both lie on the bottom face, ABCD. The vertex that shares no face with A is G.',
+    F: 'A and F both lie on the front face, ABFE. The vertex that shares no face with A is G.',
+    H: 'A and H both lie on the left face, ADHE. The vertex that shares no face with A is G.',
+  };
+  beat('opposite-q', {
+    learn: 'Two vertices that share no face are called opposite vertices. Tap the vertex opposite A in the picture.',
+    teach: 'Tap the vertex opposite A.',
+    ask: 'Two vertices that share no face are called opposite vertices. Which vertex is opposite A?',
+    answer: 'G: each of the three faces through A (bottom, front, left) misses G, so A and G share no face.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(Indicate([S.box.dot('A'), S.boxLabels[0]], { scale: 1.6, runTime: 0.9 }));
+    const items = S.box.items({ vertices: ['B', 'C', 'D', 'E', 'F', 'G', 'H'] });
+    const w = (S.pick = CH7.pick(ctx.scene, items));
+    const g = await ctx.ask(w, { default: 'G' });
+    ctx.say(OPP_SAY[g] || OPP_SAY.edge, 'A and G are opposite.');
+    await ctx.play(w.reveal('G'));
+    await ctx.play(E.Succession(FIG.facesAt('A').map((k) => blink(S.box, k, 0.3))));
+  });
+
+  beat('diagonal', {
+    learn: 'A segment joining opposite vertices is a diagonal of the solid. AG is one. It runs through the inside, not along a face.',
+    teach: 'AG: a diagonal of the solid.',
+    ask: 'What is a diagonal of a rectangular solid?',
+    answer: 'A segment joining two opposite vertices, like AG. It runs through the inside of the solid, not along a face.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    // the blue ring, the mark and the yellow of the guess go; the dots stay white
+    if (S.pick) { await ctx.play(S.pick.hide()); S.pick.destroy(); S.pick = null; }
+    S.AG = sp.seg(V('A'), V('G'), { color: K.peri, width: 2.5 });
+    await ctx.play(S.AG.show({ runTime: 1 }));
+  });
+
+  const FOUR_OPTS = [{ id: 'd4', text: '4' }, { id: 'd8', text: '8' }, { id: 'd12', text: '12' }];
+  const FOUR_SAY = {
+    d4: 'Yes, 4: AG, BH, CE and DF. Each vertex has one opposite vertex, and each diagonal joins two of them.',
+    d8: 'Each of the 8 vertices has one opposite, but each diagonal uses two of them: 8 ÷ 2 = 4. They are AG, BH, CE and DF.',
+    d12: '12 is the number of edges. Each diagonal joins a pair of opposite vertices, and there are 4 such pairs: AG, BH, CE and DF.',
+  };
+  beat('four-q', {
+    learn: 'How many diagonals does a rectangular solid have? Tap one of the three number boxes below.',
+    teach: 'Tap one of the three number boxes below.',
+    ask: 'How many diagonals does a rectangular solid have?',
+    answer: '4: AG, BH, CE and DF. Each of the 8 vertices has one opposite vertex, and each diagonal joins two of them.',
+  }, async (ctx) => {
+    ctx.tint([['AG', null], ['BH', null]]); // the reason names all four diagonals: none tinted rather than two of four
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(LaggedStart(FIG.NAMES.filter((n) => n !== 'A' && n !== 'G').map((n) => Indicate(S.box.dot(n), { scale: 1.8, runTime: 0.5 })), { lagRatio: 0.2 }));
+    const w = (S.opts = options(ctx, FOUR_OPTS));
+    await ctx.play(cam(ctx, boxFrame(sp), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'd4' });
+    ctx.say(FOUR_SAY[g] || FOUR_SAY.d4, '4 diagonals: AG, BH, CE, DF.');
+    await ctx.play(w.reveal('d4'));
+    S.others = FIG.DIAGS.slice(1).map(([a, b]) => sp.seg(V(a), V(b), { color: K.peri, width: 2.5 }));
+    await ctx.play(LaggedStart(S.others.map((s) => s.show({ runTime: 0.7 })), { lagRatio: 0.7 }));
+  });
+
+  // the three edges at B, in their colors
+  const makeDims = (sp) => {
+    S.eL = sp.seg(V('B'), V('A'), { color: K.lav, width: 3.5, label: 'l' });
+    S.eW = sp.seg(V('B'), V('C'), { color: K.pink, width: 3.5, label: 'w' });
+    S.eH = sp.seg(V('B'), V('F'), { color: K.gold, width: 3.5 });
+    // BF's h sits high on the edge, clear of the point where AC (drawn later) crosses BF in the picture
+    const hLab = sp.label(() => CH15.v3.lerp(S.box.vertex3('B'), S.box.vertex3('F'), 0.82), 'h', { color: K.gold, size: 20, dir: 0, gap: 8 });
+    S.eH.labels.push(hLab.label);
+    S.eH.label = hLab.label;
+  };
+  beat('dims', {
+    learn: 'The three edges at one vertex give the solid’s dimensions: its length $l$, width $w$ and height $h$.',
+    teach: 'Dimensions: length $l$, width $w$, height $h$.',
+    ask: 'What are the dimensions of a rectangular solid?',
+    answer: 'The lengths of the three edges that meet at one vertex: its length l, width w and height h (here BA, BC and BF).',
+  }, async (ctx) => {
+    ctx.tint([['AG', K.peri], ['BH', K.peri]]); // four-q left them white; from here on they match the drawing again
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(AnimGroup([S.opts.hide(), ...S.others.map((s) => s.hide())]));
+    makeDims(sp);
+    await ctx.play(LaggedStart([S.eL, S.eW, S.eH].map((s) => s.show({ runTime: 0.6 })), { lagRatio: 0.6 }));
+  });
+
+  // ================================================================== the diagonal's length
+  beat('need', {
+    learn: 'How long is AG? Call its length $x$. On a face we’d use a right triangle, but AG lies on no face. Could one stand up inside the box?',
+    teach: 'Goal: the length $x$ of AG.',
+    ask: 'Why can’t we find AG with a right triangle drawn on one face of the box?',
+    answer: 'AG lies on no face: it cuts through the inside. We need a right triangle standing up inside the box, with AG as its longest side.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.AG.flash());
+    await ctx.play(E.Succession(['front', 'right', 'top'].map((k) => blink(S.box, k, 0.25))));
+  });
+
+  const IDEA_OPTS = [{ id: 'yes', text: 'Yes: CG ⊥ the bottom’s plane' }, { id: 'no', text: 'No, it only looks like one' }, { id: 'cant', text: 'Can’t tell: AC is not an edge' }];
+  const IDEA_SAY = {
+    yes: 'Yes. CG stands straight up from the bottom, like every upright edge, so it is ⊥ the bottom and every line in it through C.',
+    no: 'It is one; drawings distort angles. CG stands straight up from the bottom, so it is ⊥ the bottom and every line in it through C.',
+    cant: 'AC needn’t be an edge. CG stands straight up from the bottom, so it is ⊥ the bottom and every line in it through C, AC too.',
+  };
+  beat('idea', {
+    learn: 'Try C, the corner right under G. Draw AC across the bottom. Is ∠ACG a right angle? Tap one of the three boxes below.',
+    teach: 'Tap one of the three boxes below.',
+    ask: 'With AC drawn across the bottom face, is ∠ACG a right angle?',
+    answer: 'Yes. CG is an upright edge, standing straight up from the bottom face, so it is perpendicular to that face’s plane and makes a right angle with every line of the plane through C, including AC.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    S.AC = sp.seg(V('A'), V('C'), { color: K.teal, width: 2.5, label: 'y' });
+    S.yName = later(S.AC);
+    S.triACG = sp.poly([V('A'), V('C'), V('G')], { color: K.muted, width: 1.5, dash: '6 5' });
+    // the question mark sits inside the angle at C, between CA and CG, clear of the letter C
+    S.qC = sp.label(() => { const c = V('C')(); return CH15.v3.add(c, CH15.v3.add(CH15.v3.scale(CH15.v3.sub(V('A')(), c), 0.16), CH15.v3.scale(CH15.v3.sub(V('G')(), c), 0.16))); }, '?', { color: K.muted, size: 22, gap: 0 });
+    await ctx.play(S.AC.show({ runTime: 0.8 }));
+    await ctx.play(AnimGroup([S.triACG.show({ runTime: 0.8 }), S.qC.show({ runTime: 0.5 })]));
+    const w = (S.opts = options(ctx, IDEA_OPTS));
+    await ctx.play(cam(ctx, boxFrame(sp), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'yes' });
+    ctx.tint([['CG', K.gold]]); // CG turns gold with its h as the answer is revealed
+    ctx.say(IDEA_SAY[g] || IDEA_SAY.yes, '∠ACG is a right angle.');
+    await ctx.play(w.reveal('yes'));
+    S.eCG = sp.seg(V('C'), V('G'), { color: K.gold, width: 3.5, label: 'h' });
+    S.rC = sp.right(V('C'), () => [0, 0, 1], () => CH15.v3.sub(S.box.vertex3('A'), S.box.vertex3('C')), { size: 0.35 });
+    await ctx.play(AnimGroup([S.qC.hide({ runTime: 0.3 }), S.eCG.show({ runTime: 0.7 })]));
+    await ctx.play(S.rC.show({ runTime: 0.4 }));
+  });
+
+  const eqsOf = (ctx) => CH10.eqs(ctx.scene, { size: ctx.narrow ? 19 : 24, gap: ctx.narrow ? 6 : 10, width: 300, maxNarrow: 2 });
+  beat('floor-diag', {
+    learn: 'Call the bottom’s diagonal $y$. The bottom is a rectangle, so △ABC is right at B. By the Pythagorean Theorem, $y^2 = l^2 + w^2$.',
+    teach: 'On the bottom face: $y^2 = l^2 + w^2$.',
+    ask: 'How long is y, the diagonal AC of the bottom face?',
+    answer: 'The bottom face is a rectangle, so △ABC has a right angle at B, with legs l and w. By the Pythagorean Theorem y² = l² + w².',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(S.opts.hide());
+    const q = (S.eq = eqsOf(ctx));
+    await ctx.play(cam(ctx, boxFrame(sp), q.inset(), 0.8));
+    await ctx.play(S.yName());
+    S.rB = sp.right(V('B'), () => CH15.v3.sub(S.box.vertex3('A'), S.box.vertex3('B')), () => CH15.v3.sub(S.box.vertex3('C'), S.box.vertex3('B')), { size: 0.35 });
+    S.triABC = sp.poly([V('A'), V('B'), V('C')], { color: K.text, width: 1, fill: K.muted, fillOpacity: 0.3 });
+    await ctx.play(AnimGroup([S.triABC.show({ runTime: 0.6 }), S.rB.show({ runTime: 0.4 })]));
+    await ctx.play(q.add(`${Ly}^2 = ${Ll}^2 + ${Lw}^2`, { id: 'y-line' }).anim);
+  });
+
+  beat('up', {
+    learn: 'Like every upright edge, the one at C is $h$ long. △ACG stands inside, right at C, with legs $y$ and $h$: $x^2 = y^2 + h^2$.',
+    teach: 'Standing inside: $x^2 = y^2 + h^2$.',
+    ask: 'What does the Pythagorean Theorem say in △ACG?',
+    answer: 'CG is an upright edge, as long as BF, so it is h long. △ACG has its right angle at C and legs y (AC) and h (CG), so x² = y² + h², where x is AG.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp, q = S.eq;
+    await ctx.play(AnimGroup([S.triABC.hide({ runTime: 0.5 }), S.rB.hide({ runTime: 0.5 })]));
+    S.triACGf = sp.poly([V('A'), V('C'), V('G')], { color: K.text, width: 1, fill: K.muted, fillOpacity: 0.3 });
+    await ctx.play(AnimGroup([S.triACG.hide({ runTime: 0.4 }), S.triACGf.show({ runTime: 0.7 })]));
+    // AG gets the name x that the goal gave it; it sits just below AG, clear of the edges that cross AG in the picture
+    S.xLab = sp.label(() => CH15.v3.lerp(S.box.vertex3('A'), S.box.vertex3('G'), 0.42), 'x', { color: K.peri, size: 20, dir: -70, gap: 6 });
+    await ctx.play(S.xLab.show({ runTime: 0.5 }));
+    await ctx.play(q.add(`${Lx}^2 = ${Ly}^2 + ${Lh}^2`, { id: 'x-line' }).anim);
+  });
+
+  beat('substitute', {
+    learn: 'By the first line, $y^2$ is the same as $l^2 + w^2$. So put that in its place.',
+    teach: 'Substitute $l^2 + w^2$ for $y^2$.',
+    ask: 'How do we get rid of y in x² = y² + h²?',
+    answer: 'y² = l² + w² (the first line), so substitute l² + w² for y²: x² = l² + w² + h².',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.eq.replace('x-line', `${Lx}^2 = ${Ll}^2 + ${Lw}^2 + ${Lh}^2`, { extra: ['y-line'], key: [['y^2', null]], runTime: 1.3 }));
+  });
+
+  beat('root', {
+    learn: '$x$ is a length, so it is the square root that isn’t negative, by the square roots property.',
+    teach: 'Take the square root.',
+    ask: 'How do we get x from x² = l² + w² + h²?',
+    answer: 'x is a length, so it is the square root that isn’t negative (the square roots property): x = √(l² + w² + h²).',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.eq.replace('x-line', ROOT_TEX, { runTime: 1.2 }));
+  });
+
+  const THEOREM_TEXT = `A rectangular solid with dimensions $${Ll}$, $${Lw}$ and $${Lh}$ has diagonals of length $\\sqrt{${Ll}^2 + ${Lw}^2 + ${Lh}^2}$.`;
+  beat('theorem', {
+    learn: 'That is the Box Diagonal Theorem. The letters stand for any dimensions, so it holds for every rectangular solid.',
+    teach: 'Diagonal: $\\sqrt{l^2 + w^2 + h^2}$.',
+    ask: 'What does the Box Diagonal Theorem say?',
+    answer: 'A rectangular solid with dimensions l, w and h has diagonals of length √(l² + w² + h²). It holds for every rectangular solid, since the letters stand for any dimensions.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp, q = S.eq;
+    const c = (S.card = cardOf(ctx, 'Box Diagonal Theorem', THEOREM_TEXT));
+    await ctx.play(cam(ctx, boxFrame(sp), ins(q.inset(), c.inset()), 0.8));
+    await ctx.play(c.show());
+    await ctx.play(Indicate(q.line('x-line'), { scale: 1.12, runTime: 0.9 }));
+  });
+
+  // ================================================================== stretch: every box, four equal diagonals
+  const ST = FIG.STRETCH;
+  const C0 = BX.corner;
+  const dist = (a, b) => CH15.v3.dist(S.box.vertex3(a), S.box.vertex3(b));
+  const formula = () => { const [l, w, h] = S.box.dims(); return FIG.diag(l, w, h); };
+  const stretchFrame = (sp) => boxOf(sp, FIG.boxVerts(C0, [ST.l[1], ST.w, ST.h[1]]), 0.9);
+  beat('stretch', {
+    learn: 'Drag the white dot at B to change the length, and the one at E to change the height. Watch all four diagonals at the top.',
+    teach: 'Drag the white dots at B and at E.',
+    ask: 'As the box is stretched, how do its four diagonals compare, and how do they compare with √(l² + w² + h²)?',
+    answer: 'They stay equal to one another, and each equals √(l² + w² + h²) for the box’s current dimensions.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp, n = ctx.narrow, q = S.eq;
+    const gone = [S.AC, S.triACGf, S.eCG, S.rC].map((o) => o.hide({ runTime: 0.5 }));
+    // the equations rest while the live lengths fill the top of the stage (the formula comes back in the next beat)
+    await ctx.play(AnimGroup([S.card.hide(), ...gone, fadeOf(q.mobs, 0.4)]));
+    S.others = FIG.DIAGS.slice(1).map(([a, b]) => sp.seg(V(a), V(b), { color: K.peri, width: 2.5 }));
+    const row = (a, b) => ({ id: a + b, tex: col(K.peri, `${a}${b}`), value: () => dist(a, b), dp: 2 });
+    S.ro = CH10.readout(ctx.scene, [row('A', 'G'), row('B', 'H'), row('C', 'E'), row('D', 'F'),
+      { id: 'f', tex: `\\sqrt{${Ll}^2 + ${Lw}^2 + ${Lh}^2}`, value: formula, dp: 2 }], { place: 'top', size: n ? 15 : 18 });
+    // the box first grows to height 2.5, the drag's lowest: no box it can reach has the closet's sizes 6, 3 and 2
+    const grow = S.box.toDims([BX.dims[0], ST.w, ST.h0], { runTime: 0.8 });
+    await ctx.play(AnimGroup([cam(ctx, stretchFrame(sp), S.ro.inset(), 0.8), grow, S.ro.show(), LaggedStart(S.others.map((s) => s.show({ runTime: 0.6 })), { lagRatio: 0.4 })]));
+    // B rides the x-axis (l from 3 to 7), E rides the z-axis (h from 2.5 to 5); w stays 3
+    const tl = sp.track.segment([C0[0] + ST.l[0], C0[1], C0[2]], [C0[0] + ST.l[1], C0[1], C0[2]]);
+    const th = sp.track.segment([C0[0], C0[1], C0[2] + ST.h[0]], [C0[0], C0[1], C0[2] + ST.h[1]]);
+    const lOf = (t) => ST.l[0] + (ST.l[1] - ST.l[0]) * t, hOf = (t) => ST.h[0] + (ST.h[1] - ST.h[0]) * t;
+    const tOfL = (l) => (l - ST.l[0]) / (ST.l[1] - ST.l[0]), tOfH = (h) => (h - ST.h[0]) / (ST.h[1] - ST.h[0]);
+    sp.spot('l6', [C0[0] + ST.spots.l6, C0[1], C0[2]]);
+    sp.spot('h4', [C0[0], C0[1], C0[2] + ST.spots.h4]);
+    const d0 = S.box.dims();
+    S.dl = d0[0]; S.dh = d0[2];
+    const set = () => { S.box.setDims([S.dl, ST.w, S.dh]); ctx.scene.requestRender(); };
+    const fmt = (v) => (Math.round(v * 100) / 100).toString();
+    const hL = (S.hL = CH10.handle(ctx.scene, tl.at(tOfL(S.dl)), { id: 'l', project: tl, valueText: () => `length ${fmt(S.dl)}` }));
+    const hH = (S.hH = CH10.handle(ctx.scene, th.at(tOfH(S.dh)), { id: 'h', project: th, valueText: () => `height ${fmt(S.dh)}` }));
+    hL.on('change', (v) => { S.dl = lOf(tl.param(v.p)); set(); });
+    hH.on('change', (v) => { S.dh = hOf(th.param(v.p)); set(); });
+    const done = () => !!(ctx.store.movedL && ctx.store.movedH);
+    const rel = () => {
+      if (Math.abs(S.dl - BX.dims[0]) >= 1 - 1e-6) ctx.store.movedL = true;
+      if (Math.abs(S.dh - ST.h0) >= 1 - 1e-6) ctx.store.movedH = true;
+      ctx.store.dl = S.dl; ctx.store.dh = S.dh;
+      if (done()) sayNow(ctx, 'However the box is stretched, the four diagonals stay equal: each joins opposite corners, so the theorem gives each $\\sqrt{l^2 + w^2 + h^2}$.', 'All four diagonals are equal.');
+      ctx.poke();
+    };
+    hL.on('release', rel); hH.on('release', rel);
+    if (ctx.rebuilding) {
+      S.dl = ctx.store.dl ?? ST.spots.l6; S.dh = ctx.store.dh ?? ST.spots.h4;
+      hL.setDraft(tl.at(tOfL(S.dl))); hH.setDraft(th.at(tOfH(S.dh)));
+      set();
+      hL.lock(); hH.lock();
+      return;
+    }
+    await ctx.play(AnimGroup([hL.show(), hH.show()]));
+    await ctx.explore({ done });
+    hL.lock(); hH.lock();
+    await moveOn(ctx);
+  });
+
+  // ================================================================== the cube
+  const CU = FIG.CUBE;
+  const cubeFrame = (sp) => boxOf(sp, FIG.boxVerts(C0, [CU, CU, CU]), 0.9);
+  beat('cube', {
+    learn: 'When all three dimensions are equal, the rectangular solid is a cube. Call its edge $e$; each of $l$, $w$ and $h$ is $e$ now.',
+    teach: 'A cube: $l$, $w$ and $h$ are all $e$.',
+    ask: 'What is a cube, and what becomes of the diagonal’s formula for a cube with edge e?',
+    answer: 'A rectangular solid whose three dimensions are equal. With l = w = h = e, x = √(l² + w² + h²) becomes x = √(e² + e² + e²).',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp, q = S.eq;
+    await ctx.play(AnimGroup([S.ro.hide(), S.hL.hide(), S.hH.hide(), ...S.others.map((s) => s.hide({ runTime: 0.5 }))]));
+    // the line y² = l² + w² is done with; only the formula stays
+    await ctx.play(q.remove('y-line'));
+    await ctx.play(FadeIn(q.line('x-line'), { runTime: 0.4 }));
+    await ctx.play(AnimGroup([S.box.toDims([CU, CU, CU], { runTime: 1.2 }), cam(ctx, cubeFrame(sp), q.inset(), 1.2)]));
+    await ctx.play(AnimGroup([S.eL.hide({ runTime: 0.4 }), S.eW.hide({ runTime: 0.4 }), S.eH.hide({ runTime: 0.4 })]));
+    S.eDims = [['B', 'A'], ['B', 'C'], ['B', 'F']].map(([a, b]) => sp.seg(V(a), V(b), { color: K.text, width: 3, label: 'e' }));
+    await ctx.play(LaggedStart(S.eDims.map((s) => s.show({ runTime: 0.5 })), { lagRatio: 0.4 }));
+    await ctx.play(q.replace('x-line', `${Lx} = \\sqrt{e^2 + e^2 + e^2}`, { extra: S.eDims.map((s) => s.label), key: [['l', null], ['w', null], ['h', null]], runTime: 1.4 }));
+  });
+
+  beat('cube-three', {
+    learn: 'Three copies of $e^2$ add up to $3e^2$, so $x = \\sqrt{3e^2}$.',
+    teach: 'Add: $e^2 + e^2 + e^2 = 3e^2$.',
+    ask: 'What is e² + e² + e²?',
+    answer: '3e², so x = √(3e²).',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.eq.replace('x-line', `${Lx} = \\sqrt{3e^2}`, { runTime: 1.2 }));
+  });
+
+  beat('cube-cor', {
+    learn: 'The root of a product is the product of the roots, and $\\sqrt{e^2} = e$. So a cube’s diagonal is $e\\sqrt3$ long. This is the Cube Diagonal Corollary.',
+    teach: 'A cube’s diagonal: $e\\sqrt3$.',
+    ask: 'How long is the diagonal of a cube with edge e?',
+    answer: 'x = √(3e²) = √3 · √(e²) = e√3, since the root of a product is the product of the roots and √(e²) = e. That is the Cube Diagonal Corollary.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp, q = S.eq;
+    await ctx.play(q.replace('x-line', `${Lx} = e\\sqrt{3}`, { runTime: 1.2 }));
+    const c = (S.card = cardOf(ctx, 'Cube Diagonal Corollary', 'A cube with edge $e$ has diagonals of length $e\\sqrt{3}$.'));
+    await ctx.play(cam(ctx, cubeFrame(sp), ins(q.inset(), c.inset()), 0.8));
+    await ctx.play(c.show());
+  });
+
+  // ================================================================== your turn: the cube with edge 5
+  const YT = FIG.YT;
+  const YT_OPTS = [{ id: 'r3', text: '5√3, about 8.66' }, { id: 'r2', text: '5√2, about 7.07' }, { id: 'f15', text: '15' }];
+  const YT_SAY = {
+    r3: 'Yes. By the Cube Diagonal Corollary, BH = e√3 = 5√3, about 8.66.',
+    r2: '5√2 is the diagonal of one face, like C to H across the back. BH cuts through the inside, so it is longer: 5√3, about 8.66.',
+    f15: '15 walks along three edges, from B to C to D to H, say. The diagonal is a shortcut: 5√3, about 8.66.',
+  };
+  const ytFrame = (sp) => boxOf(sp, FIG.boxVerts(YT.corner, [YT.e, YT.e, YT.e]), 1);
+  beat('your-turn', {
+    learn: 'Your turn. Every edge of this cube is 5 long. How long is its diagonal BH? Tap one of the three boxes below.',
+    teach: 'Tap one of the three length boxes below.',
+    ask: 'Every edge of a cube is 5 long. How long is its diagonal BH?',
+    answer: 'By the Cube Diagonal Corollary, BH = 5√3, about 8.66.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const sp = newSpace(ctx);
+    S.yc = sp.box(YT.corner, [YT.e, YT.e, YT.e], { names: true });
+    S.yc.labels[3].color = K.muted;
+    S.ydim = sp.dim(() => S.yc.vertex3('A'), () => S.yc.vertex3('B'), '5', { side: -1 });
+    S.BH = sp.seg(() => S.yc.vertex3('B'), () => S.yc.vertex3('H'), { color: K.peri, width: 2.5 });
+    const w = (S.opts = options(ctx, YT_OPTS, { markWrong: true }));
+    camNow(ctx, ytFrame(sp), { bottom: w.inset().bottom });
+    await ctx.play(S.yc.show({ runTime: 1.2 }));
+    await ctx.play(AnimGroup([S.ydim.show({ runTime: 0.5 }), S.BH.show({ runTime: 0.8 })]));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'r3' });
+    ctx.say(YT_SAY[g] || YT_SAY.r3, 'BH = 5√3.');
+    await ctx.play(w.reveal('r3'));
+    await ctx.play(Indicate(S.BH.mob, { runTime: 1.8 }));
+  });
+
+  const BHt = col(K.peri, '\\mathrm{BH}'), CHt = col(K.teal, '5\\sqrt{2}');
+  beat('your-turn-why', {
+    learn: 'CH crosses the back face, a square with side 5: CH = 5√2 (Square Diagonal Corollary). BC ⊥ that face, so △BCH is right at C.',
+    teach: 'CH = 5√2, and △BCH is right at C.',
+    ask: 'Why is CH = 5√2, and why does △BCH have a right angle at C?',
+    answer: 'CH is the diagonal of the back face, a square with side 5, so CH = 5√2 (Square Diagonal Corollary). BC is perpendicular to the back face, so △BCH is right at C, and BH² = 5² + (5√2)² = 25 + 50 = 75.',
+  }, async (ctx) => {
+    ctx.tint([['CH', K.teal], ['5√2', K.teal]]);
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(S.opts.hide());
+    const P = (nm) => () => S.yc.vertex3(nm);
+    S.CH = sp.seg(P('C'), P('H'), { color: K.teal, width: 2.5, behind: true });
+    // the length sits on the lower part of CH, nearer C: its middle is drawn right beside F
+    S.CHlen = sp.label(() => CH15.v3.lerp(S.yc.vertex3('C'), S.yc.vertex3('H'), 0.3), '5\\sqrt{2}', { color: K.teal, size: 20, dir: 15, gap: 16 });
+    S.triBCH = sp.poly([P('B'), P('C'), P('H')], { color: K.muted, width: 1.5, fill: K.muted, fillOpacity: 0.2 });
+    S.rC2 = sp.right(P('C'), () => CH15.v3.sub(S.yc.vertex3('B'), S.yc.vertex3('C')), () => CH15.v3.sub(S.yc.vertex3('H'), S.yc.vertex3('C')), { size: 0.55 });
+    const q = (S.eq = eqsOf(ctx));
+    await ctx.play(cam(ctx, ytFrame(sp), q.inset(), 0.8));
+    await ctx.play(S.CH.show({ runTime: 0.8 }));
+    await ctx.play(S.CHlen.show({ runTime: 0.4 }));
+    await ctx.play(AnimGroup([S.triBCH.show({ runTime: 0.6 }), S.rC2.show({ runTime: 0.4 })]));
+    await ctx.play(q.add(`${BHt}^2 = 5^2 + (${CHt})^2`, { id: 'bh' }).anim);
+    await ctx.play(q.replace('bh', `${BHt}^2 = 25 + 50 = 75`, { runTime: 1.3 }));
+  });
+
+  beat('your-turn-root', {
+    learn: 'BH is a length, so $\\mathrm{BH} = \\sqrt{75} = \\sqrt{25}\\cdot\\sqrt{3} = 5\\sqrt{3}$, about 8.66. 5√2 was only a face’s diagonal, shorter.',
+    teach: 'BH = √75 = 5√3, longer than CH.',
+    ask: 'How long is BH, and why is the tempting 5√2 wrong?',
+    answer: 'BH = √75 = √25 · √3 = 5√3, about 8.66. 5√2 is only CH, a diagonal of one face; BH is the hypotenuse of right △BCH, which has CH as a leg, so BH is longer.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.eq.replace('bh', `${BHt} = \\sqrt{75} = 5\\sqrt{3}`, { runTime: 1.3 }));
+    await ctx.play(Indicate(S.BH.mob, { runTime: 1.2 }));
+  });
+
+  // ================================================================== the closet again (hook resolved)
+  // the 2, 3 and 6 in the colors of the closet's edges, as in the line on screen (the exponents stay white)
+  const CLOSET_ROOT = `\\sqrt{${col(K.pink, '2')}^2 + ${col(K.lav, '3')}^2 + ${col(K.gold, '6')}^2}`;
+  const RESOLVE_SAY = {
+    yes: `You said yes. Try the closet’s own diagonal, corner to opposite corner. The Box Diagonal Theorem gives $${CLOSET_ROOT}$ feet.`,
+    no: `Try the closet’s own diagonal, from a bottom corner to the opposite top corner. The Box Diagonal Theorem gives $${CLOSET_ROOT}$ feet.`,
+  };
+  beat('resolve', {
+    learn: RESOLVE_SAY.no,
+    teach: 'Try the closet’s own diagonal.',
+    ask: 'Back to the skis: which line through the closet is the longest, and how long is it?',
+    answer: 'The closet’s own diagonal, from a bottom front corner to the opposite top back corner: by the Box Diagonal Theorem it is √(2² + 3² + 6²) feet.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    const g = S.skisGuess;
+    ctx.say(g === 'yes' ? RESOLVE_SAY.yes : RESOLVE_SAY.no, 'Try the closet’s own diagonal.');
+    const sp = closetWorld(ctx);
+    S.ski.a = FIG.SKI_AT.wall[0].slice(); S.ski.b = FIG.SKI_AT.wall[1].slice(); S.ski.cut = true;
+    const w = (S.opts = options(ctx, SKIS_OPTS));
+    w.setDraft(g); w.lock();
+    const q = (S.eq = eqsOf(ctx));
+    camNow(ctx, closetBox(sp), ins(q.inset(), { bottom: w.inset().bottom }));
+    await ctx.play(AnimGroup([S.closet.show({ runTime: 1 }), w.show()]));
+    await ctx.play(AnimGroup([S.skiSeg.show({ runTime: 0.6 }), S.skiOver.show({ runTime: 0.6 })]));
+    // the closet's edges in their colors: 3 ft its length, 2 ft its width, 6 ft its height
+    S.cL = sp.seg([2, 0, 0], [2, 3, 0], { color: K.lav, width: 3.5 });
+    S.cW = sp.seg([0, 0, 0], [2, 0, 0], { color: K.pink, width: 3.5 });
+    S.cH = sp.seg([2, 0, 0], [2, 0, 6], { color: K.gold, width: 3.5 });
+    S.dimL.set({ color: K.lav }); S.dimW.set({ color: K.pink }); S.dimH.set({ color: K.gold });
+    await ctx.play(AnimGroup([S.cL.show({ runTime: 0.5 }), S.cW.show({ runTime: 0.5 }), S.cH.show({ runTime: 0.5 }), ...[S.dimW, S.dimL, S.dimH].map((d) => d.show({ runTime: 0.5 }))]));
+    S.room = sp.seg([0, 0, 0], [2, 3, 6], { color: K.peri, width: 2.5 });
+    await ctx.play(S.room.show({ runTime: 1 }));
+    await ctx.play(q.add(`${Lx} = \\sqrt{\\phantom{0}}`, { id: 'c' }).anim);
+    const fill = `${Lx} = \\sqrt{${col(K.pink, '2')}^2 + ${col(K.lav, '3')}^2 + ${col(K.gold, '6')}^2}`;
+    await ctx.play(q.replace('c', fill, { extra: [S.dimW.label, S.dimL.label, S.dimH.label], runTime: 1.4 }));
+  });
+
+  beat('resolve-fit', {
+    learn: '$\\sqrt{4 + 9 + 36} = \\sqrt{49} = 7$ feet, and the skis are 6 feet 10 inches. Corner to corner through the middle, they fit with 2 inches to spare.',
+    teach: '7 ft > 6 ft 10 in: the skis fit.',
+    ask: 'Do the skis fit along the closet’s diagonal?',
+    answer: 'Yes: √(4 + 9 + 36) = √49 = 7 feet, longer than the skis’ 6 feet 10 inches, with 2 inches to spare.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp, q = S.eq, w = S.opts;
+    await ctx.play(q.replace('c', `${Lx} = \\sqrt{49} = 7`, { runTime: 1.3 }));
+    S.ski.cut = false;
+    ctx.scene.requestRender();
+    await ctx.play(skiTo(ctx, 'diag', 1.6));
+    S.spare = word(sp, [2, 3, 6], '2 in to spare', { size: 14, dx: ctx.narrow ? 0 : 52, dy: ctx.narrow ? -18 : -8 });
+    await ctx.play(FadeIn(S.spare, { runTime: 0.5 }));
+    await ctx.play(w.reveal('yes'));
+  });
+
+  // ================================================================== takeaway and teaser
+  const KEEP = [
+    'A polyhedron has flat polygon faces. A rectangular solid has six, all rectangles.',
+    'A diagonal of the solid joins opposite vertices. There are four, all equal.',
+    `Box Diagonal Theorem: the diagonal is $\\sqrt{${Ll}^2 + ${Lw}^2 + ${Lh}^2}$. A cube’s is $e\\sqrt{3}$.`,
+  ];
+  beat('takeaway', {
+    learn: 'Keep these: the parts of a rectangular solid, its four equal diagonals, and their length, found with the Pythagorean Theorem twice.',
+    teach: 'Takeaway: parts and diagonals.',
+    ask: 'What are the things to keep from this lesson?',
+    answer: 'A polyhedron has flat polygon faces; a rectangular solid has six rectangles. A diagonal joins opposite vertices; there are four, all equal. Their length is √(l² + w² + h²); a cube’s is e√3.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.8);
+    ctx.say();
+    S.keep = CH8.list(ctx.scene, KEEP, { numbered: true });
+    await ctx.play(S.keep.show({ lag: 0.6 }));
+  });
+
+  const noteText = (ctx) => (ctx.narrow ? 'Standing in for a photograph of the Devils Postpile' : 'A drawing standing in for a photograph of the Devils Postpile, California');
+  beat('teaser', {
+    learn: 'Next: in the Sierra Nevada stand columns of rock, some 60 feet tall, most with six sides. What kind of solid is each one?',
+    teach: 'Next: Prisms.',
+    ask: 'What kind of solid is each six-sided column of rock?',
+    answer: 'The next lesson names it: a prism.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const sp = newSpace(ctx, { pitch: 14 });
+    const cols = FIG.COLUMNS.map((c) => sp.prism(CH15.ngon(6, c.r, 90, c.c), [0, 0, c.h], { hidden: 'hide' }));
+    const pts = FIG.COLUMNS.flatMap((c) => [[c.c[0] - c.r, c.c[1], 0], [c.c[0] + c.r, c.c[1], 0], [c.c[0], c.c[1], c.h]]);
+    camNow(ctx, boxOf(sp, pts, 0.8), topIns(ctx));
+    S.note = T(noteText(ctx), topAt(ctx), { size: ctx.narrow ? 12 : 14, color: K.muted });
+    await ctx.play(LaggedStart(cols.map((c) => c.show({ runTime: 1 })), { lagRatio: 0.4 }));
+    await ctx.play(FadeIn(S.note, { runTime: 0.6 }));
+  });
+
+  root.LESSON = {
+    title: 'Rectangular Solids', beats,
+    tint: [['l', K.lav, 'tex'], ['w', K.pink, 'tex'], ['h', K.gold, 'tex'], ['y', K.teal, 'tex'], ['x', K.peri, 'tex'],
+      ['AC', K.teal], ['AG', K.peri], ['BH', K.peri]],
+  };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the lesson's box ABCDEFGH (4 by 3 by 2)
+// seen as the lesson draws it: the frame with D's edges hidden, then the dimensions l (lavender), w (pink) and h (gold), the
+// bottom's diagonal y = AC (teal) with y² = l² + w², the right triangle ACG standing inside, right at C, and last the solid's
+// diagonal x = AG (periwinkle) with x² = y² + h². "x", "l", "w" and "h" fly into the Box Diagonal Theorem.
+(function () {
+  const LAV = '#C08CE8', PINK = '#EE8FC6', GOLD = '#F0AC5F', TEAL = '#5CD0B3', PERI = '#8C93F5', GRAY = '#888888', WHITE = '#FFFFFF';
+  // the lesson's view: turned 30° and tipped 20° (z up, x along AB, y along BC)
+  const S = 62, O = [52, 214], cy = Math.cos(-30 * Math.PI / 180), sy = Math.sin(-30 * Math.PI / 180);
+  const cp = Math.cos(20 * Math.PI / 180), spt = Math.sin(20 * Math.PI / 180);
+  const pr = (x, y, z) => {
+    const X = x * cy - y * sy, D = x * sy + y * cy;
+    return [+(O[0] + S * X).toFixed(1), +(O[1] - S * (z * cp + D * spt)).toFixed(1)];
+  };
+  const l = 4, w = 3, h = 2;
+  const P = { A: pr(0, 0, 0), B: pr(l, 0, 0), C: pr(l, w, 0), D: pr(0, w, 0), E: pr(0, 0, h), F: pr(l, 0, h), G: pr(l, w, h), H: pr(0, w, h) };
+  const seg = (a, b) => `M${P[a]} L${P[b]}`;
+  const mid = (a, b, t = 0.5) => [P[a][0] + (P[b][0] - P[a][0]) * t, P[a][1] + (P[b][1] - P[a][1]) * t];
+  // the right angle at C, between CA and CG
+  const k = 0.32, ua = [-l / Math.hypot(l, w), -w / Math.hypot(l, w)];
+  const rC = `M${pr(l + k * ua[0], w + k * ua[1], 0)} L${pr(l + k * ua[0], w + k * ua[1], k)} L${pr(l, w, k)}`;
+  const line = (d, color, width, extra = '') => `<path d="${d}" stroke="${color}" stroke-width="${width}" stroke-linecap="round" fill="none"${extra}/>`;
+  const frame = ['AE', 'EF', 'FG', 'GH', 'HE'].map(([a, b]) => line(seg(a, b), WHITE, 2, ' data-a="frame" pathLength="1"')).join('')
+    + ['AD', 'DC', 'DH'].map(([a, b]) => line(seg(a, b), GRAY, 1.3, ' data-a="hidden" stroke-dasharray="5 4"')).join('');
+  const nameAt = { A: [-16, 6], B: [0, 24], C: [16, 6], D: [-14, -4], E: [-16, 4], F: [14, 12], G: [14, 4], H: [0, -12] };
+  const names = Object.keys(nameAt).map((n) => `<text data-a="names" x="${P[n][0] + nameAt[n][0]}" y="${P[n][1] + nameAt[n][1]}" text-anchor="middle" fill="${n === 'D' ? GRAY : WHITE}" font-size="15">${n}</text>`).join('');
+  const dots = Object.keys(P).filter((n) => n !== 'D').map((n) => `<circle data-a="dots" cx="${P[n][0]}" cy="${P[n][1]}" r="3.5" fill="${WHITE}"/>`).join('')
+    + `<circle data-a="dots" cx="${P.D[0]}" cy="${P.D[1]}" r="3" fill="${GRAY}"/>`;
+  const it = (s, color, src) => `<tspan fill="${color}" font-style="italic"${src ? ` data-fly-src="${src}"` : ''}>${s}</tspan>`;
+  const label = (a, at, s, color, src) => `<text data-a="${a}" x="${at[0].toFixed(1)}" y="${at[1].toFixed(1)}" text-anchor="middle" font-size="18">${it(s, color, src)}</text>`;
+  const ml = mid('A', 'B'), mw = mid('B', 'C'), mh = mid('C', 'G'), my = mid('A', 'C', 0.56), mx = mid('A', 'G', 0.42);
+  const v = (s, c) => `<span class="${c}"><i>${s}</i></span>`;
+  const nw = (s) => `<span style="white-space:nowrap">${s}</span>`;
+  const fv = (s, c) => `<span data-fly="${s}">${v(s, c)}</span>`;
+  window.LESSON_SUMMARY = {
+    key: `${fv('x', 'c-peri')} = √<span style="border-top:0.07em solid currentColor;padding:0.06em 0.08em 0 0.04em">${fv('l', 'c-lav')}<sup>2</sup> + ${fv('w', 'c-pink')}<sup>2</sup> + ${fv('h', 'c-gold')}<sup>2</sup></span>`,
+    keep: [
+      'A polyhedron is a solid whose surface is made of flat polygons. A rectangular solid, like a brick, has 6 rectangle faces, 12 edges and 8 vertices; opposite faces lie in parallel planes.',
+      'A diagonal of the solid joins two opposite vertices, like A and G, and runs through the inside. Every rectangular solid has 4 of them, and stretching the box keeps all 4 equal.',
+      `Use the Pythagorean Theorem twice: across the bottom, ${nw(`${v('y', 'c-teal')}<sup>2</sup> = ${v('l', 'c-lav')}<sup>2</sup> + ${v('w', 'c-pink')}<sup>2</sup>`)}; then up through △ACG, right at C, ${nw(`${v('x', 'c-peri')}<sup>2</sup> = ${v('y', 'c-teal')}<sup>2</sup> + ${v('h', 'c-gold')}<sup>2</sup>`)}.`,
+      `A cube with edge <i>e</i> has diagonals <i>e</i>√3: edge 5 gives <span class="c-peri" style="white-space:nowrap">5√3 ≈ 8.66</span>, longer than a face’s <span class="c-teal">5√2</span>. The 2 by 3 by 6 ft closet’s diagonal is <span class="c-peri" style="white-space:nowrap">√49 = 7 ft</span>, so the 6 ft 10 in skis fit.`,
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<path data-a="tri" d="M${P.A} L${P.C} L${P.G} Z" fill="${GRAY}" fill-opacity="0.28" stroke="none"/>
+        ${frame}
+        ${line(seg('A', 'B'), LAV, 3.5, ' data-a="l" pathLength="1"')}
+        ${line(seg('B', 'C'), PINK, 3.5, ' data-a="w" pathLength="1"')}
+        ${line(seg('B', 'F'), GOLD, 3.5, ' data-a="h" pathLength="1"')}${line(seg('C', 'G'), GOLD, 3.5, ' data-a="h" pathLength="1"')}
+        ${line(seg('A', 'C'), TEAL, 2.5, ' data-a="y" pathLength="1"')}
+        <path data-a="rC" d="${rC}" stroke="${WHITE}" stroke-width="1.3" fill="none"/>
+        ${line(seg('A', 'G'), PERI, 3, ' data-a="x" pathLength="1"')}
+        ${dots}${names}
+        ${label('lL', [ml[0] - 6, ml[1] + 24], 'l', LAV, 'l')}
+        ${label('wL', [mw[0] + 14, mw[1] + 20], 'w', PINK, 'w')}
+        ${label('hL', [mh[0] + 13, mh[1] + 6], 'h', GOLD, 'h')}
+        ${label('yL', [my[0] + 2, my[1] + 17], 'y', TEAL)}
+        ${label('xL', [mx[0] + 6, mx[1] + 20], 'x', PERI, 'x')}
+        <text data-a="eq1" x="300" y="32" font-size="18" fill="${WHITE}">${it('y', TEAL)}² = ${it('l', LAV)}² + ${it('w', PINK)}²</text>
+        <text data-a="eq2" x="300" y="60" font-size="18" fill="${WHITE}">${it('x', PERI)}² = ${it('y', TEAL)}² + ${it('h', GOLD)}²</text>`,
+      steps: [['frame', 'draw', 0, 700], ['hidden', 'fade', 350, 450], ['dots', 'pop', 550, 300], ['names', 'fade', 650, 350],
+        ['l', 'draw', 850, 380], ['lL', 'fade', 1050, 250], ['w', 'draw', 1100, 360], ['wL', 'fade', 1300, 250], ['h', 'draw', 1350, 360], ['hL', 'fade', 1550, 250],
+        ['y', 'draw', 1700, 450], ['yL', 'fade', 1950, 250], ['eq1', 'fade', 2000, 300],
+        ['tri', 'fade', 2200, 350], ['rC', 'pop', 2250, 250], ['x', 'draw', 2350, 450], ['xL', 'fade', 2650, 250], ['eq2', 'fade', 2650, 300]],
+      end: 2950,
+    },
+    parts: [
+      { title: 'Skis in a broom closet', beat: 'skis', still: 'wall-q' },
+      { title: 'A brick, a polyhedron', beat: 'brick', still: 'parts' },
+      { title: '12 edges, 8 vertices, 4 diagonals', beat: 'edges-q', still: 'four-q' },
+      { title: 'A right triangle inside the box', beat: 'dims', still: 'up' },
+      { title: 'The Box Diagonal Theorem', beat: 'theorem' },
+      { title: 'A cube’s diagonal is e√3', beat: 'cube', still: 'cube-cor' },
+      { title: 'Your turn: a cube with edge 5', beat: 'your-turn', still: 'your-turn-why' },
+      { title: 'The skis fit after all', beat: 'resolve', still: 'resolve-fit' },
+    ],
+    guesses: [
+      { beat: 'wall-q', q: 'Diagonal of the 3 ft by 6 ft wall', opts: { r45: '√45 ft, about 6.71 ft', nine: '9 ft', six: '6 ft' }, right: 'r45' },
+      { beat: 'skis-q', q: 'Can the skis fit in the closet?', opts: { yes: 'Yes, placed the right way', no: 'No, the closet is too small' }, right: 'yes', see: 'resolve-fit' },
+      { beat: 'edges-q', q: 'Edges of a rectangular solid', opts: { e12: '12', e8: '8', e6: '6', e24: '24' }, right: 'e12' },
+      { beat: 'opposite-q', q: 'The vertex opposite A', opts: { B: 'B', C: 'C', D: 'D', E: 'E', F: 'F', G: 'G', H: 'H' }, right: 'G' },
+      { beat: 'four-q', q: 'Diagonals of a rectangular solid', opts: { d4: '4', d8: '8', d12: '12' }, right: 'd4' },
+      { beat: 'idea', q: 'Is ∠ACG a right angle?', opts: { yes: 'Yes: CG ⊥ the bottom’s plane', no: 'No, it only looks like one', cant: 'Can’t tell: AC is not an edge' }, right: 'yes' },
+      { beat: 'your-turn', q: 'Your turn: BH in a cube with edge 5', opts: { r3: '5√3, about 8.66', r2: '5√2, about 7.07', f15: '15' }, right: 'r3', see: 'your-turn-why' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"skis":"data:image/jpeg;base64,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",
+"brick":"data:image/jpeg;base64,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",
+"edges-q":"data:image/jpeg;base64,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",
+"dims":"data:image/jpeg;base64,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",
+"theorem":"data:image/jpeg;base64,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",
+"cube":"data:image/jpeg;base64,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",
+"your-turn":"data:image/jpeg;base64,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",
+"resolve":"data:image/jpeg;base64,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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "Rectangular Solids": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'A rectangular solid is a polyhedron with six rectangular faces. It has 6 faces, 12 edges and 8 vertices; a segment joining two opposite vertices (vertices that share no face) is a diagonal of the solid, and there are four, all of the same length. That length comes from the Pythagorean Theorem used twice, once across the bottom face and once standing up inside the solid: the Box Diagonal Theorem, √(l² + w² + h²). For a cube with edge e it is e√3 (the Cube Diagonal Corollary).',
+      time: 'About 25 minutes in teaching mode, with a minute or two for each prediction and each drag. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'An informal approach to solids', beats: ['informal'],
+        how: 'So that the class can see more of solids, from this lesson on the meanings of some words (solid, surface, inside) are taken for granted, and results are made believable by informal reasons rather than proved step by step.' },
+      { name: 'Polyhedron: faces, edges and vertices', beats: ['brick', 'polyhedron', 'parts'],
+        how: 'A brick draws on and its six flat faces light up one by one. A solid whose whole surface is made of flat polygons (pieces of planes) is a polyhedron; the pieces are its faces, two faces meet along an edge, and edges meet at a vertex.' },
+      { name: 'Rectangular solid; parallel and perpendicular faces', beats: ['rect-solid', 'turn', 'faces-planes'],
+        how: 'The brick shrinks into a smaller box: a rectangular solid has six rectangular faces. The class turns it to see hidden edges change with the view. Opposite faces lie in parallel planes, faces that meet in perpendicular planes (the ideas of the lesson on lines and planes in space).' },
+      { name: 'Counting edges and naming vertices', beats: ['edges-q', 'vertices'],
+        how: 'The class guesses the number of edges; the edges light up and are numbered: four around the bottom, four around the top, four standing up. The vertices are named A, B, C, D around the bottom and E, F, G, H above them.' },
+      { name: 'Opposite vertices and diagonals', beats: ['opposite-q', 'diagonal', 'four-q'],
+        how: 'Two vertices that share no face are opposite: the class taps the vertex opposite A (G). A segment joining opposite vertices is a diagonal of the solid; there are four: AG, BH, CE and DF.' },
+      { name: 'Dimensions', beats: ['dims'],
+        how: 'The three edges at one vertex give the dimensions: length l, width w and height h, each in its own color for the rest of the lesson.' },
+      { name: 'The Box Diagonal Theorem', beats: ['need', 'idea', 'floor-diag', 'up', 'substitute', 'root', 'theorem'],
+        how: 'AG lies on no face, so the class looks for a right triangle standing inside: △ACG, right-angled at C because CG, an upright edge, stands straight up from the bottom and so is perpendicular to the bottom\'s plane. The bottom is a rectangle, so on it y² = l² + w²; CG is h long like BF, so inside x² = y² + h²; substituting and taking the root that isn\'t negative gives x = √(l² + w² + h²).' },
+      { name: 'The four diagonals are equal', beats: ['stretch'],
+        how: 'The box first grows to height 2.5; the class drags B (the length, from 3 to 7) and E (the height, from 2.5 to 5); the four diagonals\' lengths and √(l² + w² + h²) update at the top and stay equal. Each diagonal joins opposite corners of the same box, so the theorem gives each the same length.' },
+      { name: 'The cube and the Cube Diagonal Corollary', beats: ['cube', 'cube-three', 'cube-cor'],
+        how: 'The box becomes a cube (all three dimensions equal, edge e); the formula becomes √(e² + e² + e²) = √(3e²) = e√3, since the root of a product is the product of the roots.' },
+      { name: 'Face diagonal versus solid diagonal', beats: ['your-turn', 'your-turn-why', 'your-turn-root'],
+        how: 'For a cube with edge 5, BH is 5√3 ≈ 8.66, not the face diagonal 5√2 ≈ 7.07: CH, across the square back face, is 5√2 by the Square Diagonal Corollary; BC is perpendicular to that face, so △BCH is right at C, BH² = 25 + 50 = 75 and BH = √75 = 5√3.' },
+      { name: 'The skis in the closet', beats: ['skis', 'wall-q', 'skis-q', 'resolve', 'resolve-fit'],
+        how: 'Across the side wall the skis are 1½ inches too long (√45 ≈ 6.71 feet). Along the closet\'s own diagonal there are √(2² + 3² + 6²) = √49 = 7 feet: the skis fit with 2 inches to spare.' },
+    ],
+    examples: [
+      { name: 'Dilcue\'s skis and the broom closet (hook and resolve)', beats: ['skis', 'wall-q', 'skis-q', 'resolve', 'resolve-fit'],
+        onScreen: 'A closet 6 feet high, 3 feet deep and 2 feet wide, and skis 6 feet 10 inches long. The skis lean corner to corner across the 3-by-6 side wall and jam; at the end they lie along the closet\'s diagonal.',
+        predict: 'How long is the side wall\'s diagonal? Is there any way to fit the skis inside with the door shut?',
+        reveal: 'The wall\'s diagonal is √45 ≈ 6.71 feet (6 feet 8½ inches), 1½ inches too short. The closet\'s diagonal is √(4 + 9 + 36) = √49 = 7 feet, so the skis fit along it with 2 inches to spare.' },
+      { name: 'The brick', beats: ['brick', 'polyhedron', 'parts', 'rect-solid'],
+        onScreen: 'A brick with its six faces lighting up; one face, one edge and one vertex labeled.',
+        predict: 'What do the faces of a brick have in common?',
+        reveal: 'Each is flat and a polygon (a rectangle): the brick is a polyhedron, and a rectangular solid.' },
+      { name: 'The box ABCDEFGH', beats: ['turn', 'faces-planes', 'edges-q', 'vertices', 'opposite-q', 'diagonal', 'four-q', 'dims', 'need', 'idea', 'floor-diag', 'up', 'substitute', 'root', 'theorem', 'stretch'],
+        onScreen: 'A box with length 4, width 3 and height 2 (diagonal √29 ≈ 5.39); A, B, C, D around the bottom and E, F, G, H above them. In the drag it starts at height 2.5 (diagonal √31.25 ≈ 5.59) and stretches to length 6 and height 4 (diagonal √61 ≈ 7.81).',
+        predict: 'How many edges and diagonals; which vertex is opposite A; whether ∠ACG is a right angle.',
+        reveal: '12 edges, 4 diagonals, G, and yes (CG is perpendicular to the bottom\'s plane).' },
+      { name: 'The cube with edge 5 (your turn)', beats: ['your-turn', 'your-turn-why', 'your-turn-root'],
+        onScreen: 'A cube with edges 5 long, lettered like the box, and its diagonal BH; then the back face\'s diagonal CH (dashed) and right △BCH, with BH² = 25 + 50 = 75 and BH = √75 = 5√3.',
+        predict: 'How long is BH?',
+        reveal: 'BH = 5√3 ≈ 8.66; the tempting 5√2 ≈ 7.07 is the face diagonal CH.' },
+    ],
+    mistakes: [
+      { wrong: 'Using a face\'s diagonal for the solid\'s diagonal (5√2 instead of 5√3 for a cube with edge 5).',
+        say: 'A face diagonal stays on one face; the solid\'s diagonal cuts through the inside and is the hypotenuse of a right triangle that has the face diagonal as one leg. It must be longer.' },
+      { wrong: 'Adding the dimensions instead of their squares (3 + 6 = 9 for the wall, 2 + 3 + 6 for the closet).',
+        say: 'Adding the sides walks along the edges; a diagonal is a shortcut. Square, add, then take the square root.' },
+      { wrong: 'Counting 8 edges (the corners) or 24 (four per face).',
+        say: 'Count by layers: four around the bottom, four around the top, four standing up. Counting four per face counts every edge twice, since each edge is shared by two faces.' },
+      { wrong: 'Doubting that ∠ACG is a right angle because it does not look like one in the slanted drawing.',
+        say: 'Drawings of solids distort angles. CG stands at right angles to the bottom face, so it is perpendicular to every line through C that lies in that face, AC included.' },
+      { wrong: 'Stopping at √(3e²) or writing it as 3e.',
+        say: 'The root of a product is the product of the roots: √(3e²) = √3 · √(e²) = e√3.' },
+    ],
+    screens: {
+      'skis': 'A tall white closet 2 by 3 by 6 feet draws on (hidden edges gray and dashed), its edges labeled 2 ft, 3 ft and 6 ft; a thick white segment, the skis, stands beside it, labeled 6 ft 10 in.',
+      'wall-q': 'The skis tilt into the closet and lean corner to corner across its left side wall, which fills light gray. Three boxes: √45 ft, about 6.71 ft / 9 ft / 6 ft. After the tap the wall\'s right triangle draws (its legs white, a right-angle mark at the back corner), "√45 ≈ 6.71 ft" by the skis, and the bit of the skis past the corner turns gray and dashed with "1½ in too long".',
+      'skis-q': 'The wall\'s marks fade and the skis stand beside the closet again. Two boxes: Yes, placed the right way / No, the closet is too small. Nothing is revealed: after the tap the boxes fade and the pick is kept for the end.',
+      'informal': 'The closet and the skis turn gray, the 2 ft, 3 ft and 6 ft labels fade, and the picture shrinks into a corner of the stage.',
+      'brick': 'A brick draws on in white; its six faces light up light gray one at a time.',
+      'polyhedron': 'The card "Polyhedron (definition)" writes under the brick.',
+      'parts': 'The card leaves. The brick\'s front face fills light gray with the word "face", its right front edge draws thick with "edge" beside its upper part, and its top front left corner gets a white dot with "vertex".',
+      'rect-solid': 'The brick shrinks into a smaller box (length 4, width 3, height 2); the card "Rectangular solid (definition)" writes.',
+      'turn': 'The card leaves. The learner drags across the picture to turn the box; hidden edges switch between solid white and dashed gray; a gray counter reads "turned: 0° of 90°".',
+      'faces-planes': 'The view turns back. The front and back faces light up together, then the front and right faces, with a large right-angle mark on the edge they share.',
+      'edges-q': 'The box\'s edges dim to gray. Four boxes: 12 / 8 / 6 / 24. After the tap the edges light white one by one, numbered 1 to 12 in gray, each number on a small black patch: the bottom four, the top four, the four standing up.',
+      'vertices': 'The numbers fade; white dots and the names A, B, C, D (around the bottom) and E, F, G, H (above them) appear one by one; D, hidden at the back, is gray.',
+      'opposite-q': 'A pulses. The learner taps a vertex in the picture; it turns yellow. After the tap G is ringed blue and the three faces through A (bottom, front, left) light up in turn.',
+      'diagonal': 'The ring and the yellow of the guess fade. The violet segment AG draws through the inside of the box.',
+      'four-q': 'The other vertices pulse. Three boxes: 4 / 8 / 12. After the tap BH, CE and DF draw violet in turn.',
+      'dims': 'BH, CE and DF fade. At B the three edges thicken in color: BA lavender "l", BC pink "w", BF gold "h" (written high on BF).',
+      'need': 'AG flashes; the front, right and top faces light up in turn and fade: AG lies on none of them.',
+      'idea': 'AC draws teal across the bottom; △ACG outlines in gray dashes; a gray "?" by C. Three boxes: Yes: CG ⊥ the bottom\'s plane / No, it only looks like one / Can\'t tell: AC is not an edge. After the tap CG thickens gold "h" with a right-angle mark at C; the feedback says why: CG stands straight up from the bottom.',
+      'floor-diag': 'AC gets its name y (teal). △ABC fills light gray with a right-angle mark at B. The first line writes beside the box (above it on a phone): y² = l² + w².',
+      'up': '△ABC fades; △ACG fills light gray standing inside the box; AG gets its name x (violet), written just below it. The second line writes: x² = y² + h².',
+      'substitute': 'In the second line y² fades out and l² + w² flies in from the first line: x² = l² + w² + h².',
+      'root': 'The square on x leaves and a root sign covers the right side: x = √(l² + w² + h²).',
+      'theorem': 'The card "Box Diagonal Theorem" writes under the box; the formula pulses.',
+      'stretch': 'The card, AC, △ACG, the right-angle mark and the two lines fade; the box grows to height 2.5 and the four diagonals draw violet. At the top, live lengths of AG, BH, CE, DF and √(l² + w² + h²). White dots at B and E drag the length (3 to 7) and the height (2.5 to 5).',
+      'cube': 'The dots and the lengths leave; the first line goes and the formula comes back; the box becomes a cube with edge 3; its three edges at B read e; in the formula l, w and h fade and e\'s fly in from the edges: x = √(e² + e² + e²).',
+      'cube-three': 'The three e² gather into one: x = √(3e²).',
+      'cube-cor': 'The formula becomes x = e√3; the card "Cube Diagonal Corollary" writes.',
+      'your-turn': 'A new cube draws, lettered A to H like the box, with "5" on edge AB and its diagonal BH in violet. Three boxes: 5√3, about 8.66 / 5√2, about 7.07 / 15. After the tap 5√3 is framed blue, a check by a right pick, a cross by a wrong one, and BH pulses.',
+      'your-turn-why': 'CH draws teal and dashed across the hidden back face, labeled 5√2; △BCH fills light gray with a right-angle mark at C. The line BH² = 5² + (5√2)² writes and becomes BH² = 25 + 50 = 75.',
+      'your-turn-root': 'The line becomes BH = √75 = 5√3, and BH pulses.',
+      'resolve': 'The closet returns with the skis jammed across the side wall and the saved pick in yellow. Its edges color: 3 ft lavender, 2 ft pink, 6 ft gold. The closet\'s diagonal from the bottom front left corner to the top back right corner draws violet; the line x = √(2² + 3² + 6²) writes, the 2, 3 and 6 flying in from the labels.',
+      'resolve-fit': 'The line becomes x = √49 = 7. The skis turn from the wall onto the closet\'s diagonal and fit, with "2 in to spare" at the top. The box Yes is framed blue.',
+      'takeaway': 'Three numbered lines write on: polyhedron and rectangular solid; four equal diagonals; the Box Diagonal Theorem and a cube\'s e√3.',
+      'teaser': 'Three tall six-sided columns draw side by side; a gray line at the top says they stand in for a photograph of the Devils Postpile.',
+    },
+    background: [
+      'Through the first half of the twentieth century many American high schools taught a full year of plane geometry and then a separate term of solid geometry. This chapter covers some of that second course informally, taking the meanings of some words for granted and giving reasons that make results believable rather than complete proofs.',
+      'The four diagonals of a rectangular solid bisect one another and meet at its center: any two of them are the diagonals of a rectangle through the solid (for AG and CE, the rectangle ACGE), and a rectangle\'s diagonals are equal and bisect each other. They are perpendicular only in special cases.',
+      'The back wall of the closet is 2 by 6 feet, so its diagonal is √40 = 2√10 ≈ 6.32 feet, shorter still than the side wall\'s 3√5 ≈ 6.71 feet. Ask the class whether there is any other way to put the skis in: the only longer line in the closet is its own diagonal, 7 feet.',
+      'Follow-ups with answers: a cube has 6 faces, 8 vertices and 12 edges; the vertex opposite E is C; a rectangular solid\'s diagonals are equal, bisect each other and meet in one point, but are generally not perpendicular. A cube with edge 8 has three cross sections that are regular polygons: an equilateral triangle through three vertices next to one corner (side 8√2, area 32√3 ≈ 55), a square parallel to a face (area 64), and a regular hexagon through the midpoints of six edges (side 4√2, area 48√3 ≈ 83).',
+      'The opening quote is from Plato\'s Timaeus, which matches each of the four elements with a solid: earth with the cube, the steadiest of them. The rock columns in the teaser are the Devils Postpile in the Sierra Nevada of California, some 60 feet tall, most of them six-sided; the lesson draws its own stand-in for the photograph.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

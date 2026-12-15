@@ -1,0 +1,1502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-3fwu0MmSGOkrSM2I+MsVNiGA0F46gmVbel5YbdQNdlE=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-XEhPaDi0tfRm0nce25cYXV8GjBwfveQD645leRC257k=' 'sha256-p9lfmhhF7ACfW5IdtWM1va7NlYTVjgAvoHL82XjoknQ=' 'sha256-tp3RmV+pCSOROcxxOc/NzSw7sRifS5lRHGN0YjFx5Kg=' 'sha256-uUKLGZ45As7f8TfndVdmTyokGvk7vbWhPoVH1qkbMEg=' 'sha256-JQdGQQUmge6Vp3gVG1xrpnRzfntACIsjqftmSD8Qpmc='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: Cylinders and Cones</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"Any cone is a third part of the cylinder which has the same base with it and equal height.","who":"Euclid (fl. c. 300 BC)","source":"Elements, Book XII, Proposition 10, c. 300 BC (trans. T. L. Heath)","attributed":false,"ask":"How would you check, with a cone-shaped cup and a can of the same size, that this is true?","answer":"Fill the cone and pour it into the can: it takes three cones to fill it. So the cone's volume is one third of base area times height."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script src="../../core/shared/859e6d789bc8ceea.js"></script>
+<script>/* src/figures.js */
+// Figures for "Cylinders and Cones": the colors, the worlds (3D coordinates, z up, x right, y away from the viewer at yaw 0) and
+// the lesson's own numbers: the stand-in for the painting (a tower with a cone roof, a street running to the horizon), plane A with
+// the circular region R and the point P, the cylinder swept along a line, the cylinder and cone with prisms and pyramids of more and
+// more sides inside, the cone whose radius and height are doubled, the cylinder whose lateral surface is cut and flattened, and the hourglass of two cones in a cylinder. Pure numbers and
+// the flattening's geometry are also exported for Node (module.exports) so the tests can pin them.
+(function (root) {
+  const K = {
+    text: '#FFFFFF', muted: '#888888', light: '#BBBBBB', dim: '#555555',
+    pink: '#EE8FC6',   // volume: V, filled solids, the hourglass
+    teal: '#5CD0B3',   // a base, its area B, R
+    gold: '#F0AC5F',   // the altitude and its length h
+    peri: '#8C93F5',   // the lateral surface and the lateral area (called violet in words)
+    lav: '#C08CE8',    // a radius and r
+    guess: '#FFFF00', truth: '#58C4DD',
+  };
+  const RAD = Math.PI / 180;
+  const round = (x, dp = 2) => Math.round(x * 10 ** dp) / 10 ** dp;
+  // the area of a regular n-gon whose corners lie on a circle of radius r
+  const ngonArea = (n, r) => (n / 2) * r * r * Math.sin(2 * Math.PI / n);
+  const shift = (pts, d) => pts.map((p) => [p[0] + d[0], p[1] + d[1]]);
+
+  // ---------------------------------------------------------------- the stand-in for the painting (2D line art, world units)
+  // the tower (two sides and a gray arc at its round foot), its roof, the horizon and the street; the street's triangle is the roof's
+  // shape at twice the size. On a phone the tower moves up and right and the street (with the horizon) down and left, one above the other.
+  const PAINT = {
+    wide: {
+      box: [-7, -4, 8, 4.5],
+      tower: [[-5.2, -3], [-5.2, 1], [-3.6, 1], [-3.6, -3]],
+      foot: { c: [-4.4, -3], rx: 0.8, ry: 0.22 },
+      roof: [[-5.6, 1], [-3.2, 1], [-4.4, 3.6]],
+      horizon: [[-1, 2.2], [7.5, 2.2]],
+      street: [[1, -3], [5.8, -3], [3.4, 2.2]],
+      strip: [[1, -3], [5.8, -3], [5.8, 4.5], [1, 4.5]],
+    },
+  };
+  const T_N = [4.4, 4.5], S_N = [-3.4, -2];
+  PAINT.narrow = {
+    box: [-4.5, -8, 4.5, 8],
+    tower: shift(PAINT.wide.tower, T_N),
+    foot: { c: [PAINT.wide.foot.c[0] + T_N[0], PAINT.wide.foot.c[1] + T_N[1]], rx: 0.8, ry: 0.22 },
+    roof: shift(PAINT.wide.roof, T_N),
+    horizon: shift(PAINT.wide.horizon, S_N),
+    street: shift(PAINT.wide.street, S_N),
+    strip: [[-2.4, -5], [2.4, -5], [2.4, 7], [-2.4, 7]],
+  };
+  // the roof as a solid: a right cone on the roof's base line, as tall as the roof
+  PAINT.roofCone = { r: 1.2, h: 2.6 };
+  const base = (tri) => tri[1][0] - tri[0][0], height = (tri) => tri[2][1] - tri[0][1];
+  PAINT.scale = base(PAINT.wide.street) / base(PAINT.wide.roof);                // 2: the street is the roof at twice the size
+  PAINT.sameShape = Math.abs(height(PAINT.wide.street) / base(PAINT.wide.street) - height(PAINT.wide.roof) / base(PAINT.wide.roof)) < 1e-9;
+
+  // ---------------------------------------------------------------- the cone: plane A, the circular region R about O, the point P
+  // Pob: the leaning vertex, far enough past the rim (1.4) that its drop to the plane stands apart from the cone's outline, still over the patch
+  const CONE = { r: 2, P: [0, 0, 4], Pob: [3.4, 0, 4], O: [0, 0, 0], patch: { a: [-3.5, 3.5], b: [-3, 3] } };
+  CONE.h = CONE.P[2];
+
+  // ---------------------------------------------------------------- the cylinder: R slid along a line l up to plane B
+  // l crosses both planes beside R (2.9 from O, more than the radius 2), parallel to the axis, so the slide sweeps a right cylinder
+  const CYL = { r: 2, h: 4.5, ellA: [3.1, -2.1, 0], lean: [2, 0, 4.5] };
+  CYL.ellB = [CYL.ellA[0], CYL.ellA[1], CYL.h];
+  CYL.ellMiss = Math.hypot(CYL.ellA[0], CYL.ellA[1]) - CYL.r;                     // > 0: l misses R
+
+  // ---------------------------------------------------------------- more and more sides: the prisms in a cylinder, the pyramids in a cone
+  const SIDES = { r: 2, h: 5, values: [4, 6, 8, 12, 24, 48], start: 6 };
+  SIDES.B = (n) => ngonArea(n, SIDES.r);
+  SIDES.circle = Math.PI * SIDES.r ** 2;                                        // 12.57
+  SIDES.prism = (n) => SIDES.B(n) * SIDES.h;                                    // Bh: 40 ... 62.65
+  SIDES.cyl = SIDES.circle * SIDES.h;                                           // 62.83
+  SIDES.pyr = (n) => SIDES.B(n) * SIDES.h / 3;                                  // 1/3 Bh: 13.33 ... 20.88
+  SIDES.cone = SIDES.cyl / 3;                                                   // 20.94
+  SIDES.auto = [6, 8, 12, 24, 48];                                              // the cone's pyramids, stepped by the lesson
+
+  // ---------------------------------------------------------------- doubling a cone's radius and height
+  const DBL = { r0: 1.5, h0: 3, r: [1, 3.2], h: [2, 6.5], snapR: [1.5, 3], snapH: [3, 6], tol: 0.08 };
+  DBL.V = (r, h) => r * r * h / 3;                                              // in units of pi
+  DBL.V0 = DBL.V(DBL.r0, DBL.h0);                                               // 2.25
+  DBL.times = (r, h) => DBL.V(r, h) / DBL.V0;
+  DBL.cases = { h: DBL.times(DBL.r0, 2 * DBL.h0), r: DBL.times(2 * DBL.r0, DBL.h0), both: DBL.times(2 * DBL.r0, 2 * DBL.h0) };   // 2, 4, 8
+  // track parameters (0..1 along each track) of the snaps, and the snap tolerance in those units
+  DBL.tR = (r) => (r - DBL.r[0]) / (DBL.r[1] - DBL.r[0]);
+  DBL.tH = (h) => (h - DBL.h[0]) / (DBL.h[1] - DBL.h[0]);
+
+  // ---------------------------------------------------------------- the cylinder cut and flattened
+  // The cut runs down the front (s = +/- pi r from the back line). At stage t the sheet bends with curvature (1 - t) / r about the
+  // line at the back, which stays put: t = 0 is the cylinder, t = 1 the flat rectangle, 2 pi r wide and h tall, in the plane y = r.
+  const UNR = { r: 1.5, h: 4, gap: 0.4 };
+  UNR.width = 2 * Math.PI * UNR.r;                                              // 9.42
+  UNR.lateral = UNR.width * UNR.h;                                              // 37.70 = 2 pi r h
+  UNR.total = UNR.lateral + 2 * Math.PI * UNR.r ** 2;
+  UNR.pt = (s, z, t) => {
+    const r = UNR.r, k = (1 - t) / r;
+    if (k < 1e-9) return [s, r, z];
+    const rho = 1 / k, f = s * k;
+    return [rho * Math.sin(f), r - rho + rho * Math.cos(f), z];
+  };
+  // where the two lids end up: in the plane of the flat sheet, the top one touching its top edge on the left, the bottom one its bottom
+  // edge on the right (so the long side's label and the short side's label have room)
+  UNR.lidX = UNR.width / 2 - UNR.r - UNR.gap;
+  UNR.lidTop = [-UNR.lidX, UNR.r, UNR.h + UNR.r];
+  UNR.lidBot = [UNR.lidX, UNR.r, -UNR.r];
+  // is the point of the bottom edge at s0 hidden by the sheet, looking along w (unit, toward the viewer)? A ray from the point toward the
+  // viewer climbs w_z per unit; it is hidden when its shadow on the floor crosses the sheet's floor curve at a height between 0 and h
+  UNR.hidden = (s0, t, w, N = 120) => {
+    const wz = w[2], d = [w[0], w[1]];
+    if (wz <= 1e-9 || Math.hypot(d[0], d[1]) < 1e-9) return false;
+    const P = UNR.pt(s0, 0, t), L = Math.PI * UNR.r;
+    for (let i = 0; i < N; i++) {
+      const sa = -L + 2 * L * i / N, sb = -L + 2 * L * (i + 1) / N;
+      if (Math.abs(sa - s0) < 1e-6 || Math.abs(sb - s0) < 1e-6 || (s0 > sa && s0 < sb)) continue;
+      const A = UNR.pt(sa, 0, t), B = UNR.pt(sb, 0, t);
+      const e = [B[0] - A[0], B[1] - A[1]], den = d[0] * e[1] - d[1] * e[0];
+      if (Math.abs(den) < 1e-12) continue;
+      const q = [A[0] - P[0], A[1] - P[1]];
+      const mu = (q[0] * e[1] - q[1] * e[0]) / den, nu = (q[0] * d[1] - q[1] * d[0]) / den;
+      if (nu < 0 || nu > 1 || mu <= 1e-6) continue;
+      const z = mu * wz;
+      if (z > 1e-6 && z < UNR.h) return true;
+    }
+    return false;
+  };
+
+  // ---------------------------------------------------------------- your turn: the hourglass, two cones in a right cylinder
+  const YT = { r: 2, h: 6 };
+  YT.cyl = YT.r ** 2 * YT.h;                                                    // 24 (pi)
+  YT.coneH = YT.h / 2;                                                          // 3: the vertices meet at the center
+  YT.cone = YT.r ** 2 * YT.coneH / 3;                                           // 4 (pi)
+  YT.space = YT.cyl - 2 * YT.cone;                                              // 16 (pi)
+  YT.wrongCone = YT.r ** 2 * YT.h / 3;                                          // 8: a cone as tall as the cylinder
+  YT.wrong = YT.cyl - 2 * YT.wrongCone;                                         // 8 (pi)
+  YT.oneCone = YT.cyl - YT.cone;                                                // 20 (pi): only one cone taken away
+
+  // ---------------------------------------------------------------- the teaser: a ball 3 feet across
+  const BALL = { r: 1.5 };
+
+  const FIG = { K, RAD, round, ngonArea, PAINT, CONE, CYL, SIDES, DBL, UNR, YT, BALL };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = FIG; return; }
+  root.FIG = FIG;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* src/lesson.js */
+// "Cylinders and Cones": the opening quote, then the beats, written for someone meeting cones and cylinders for the first time:
+// every object is on screen before it is named or asked about, one idea per beat, a reason after each reveal. Every beat carries its
+// own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later beats reuse; the first real beat
+// (magritte) resets it, so replaying the beats up to any step always rebuilds the same picture.
+// Colors by quantity: teal a base, its area B and R; gold the altitude and its length h; lavender a radius and r;
+// violet the lateral surface and the lateral area; pink the volume V. Edges, points and the axis white; planes and hidden edges gray.
+// The learner's guess yellow, the truth blue; green and red only mean right and wrong.
+(function (root) {
+  const { FadeIn, FadeOut, LaggedStart, AnimGroup } = E;
+  const FIG = root.FIG, K = FIG.K, v3 = CH15.v3;
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const ins = (...is) => is.reduce((a, b) => E.mergeInsets(a, b || {}), {});
+  const T = (s, at, o = {}) => E.Text(s, Object.assign({ space: 'hud', at, size: 16, color: K.text, z: 30 }, o));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const centerX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
+  const pad = (ctx) => (ctx.narrow ? 10 : 20);
+  const cam = (ctx, box, extra, runTime = 1) => ctx.frame(box, { insets: extra, pad: pad(ctx), runTime });
+  const camNow = (ctx, box, extra) => ctx.frameNow(box, { insets: extra, pad: pad(ctx) });
+  const hasKid = (m) => m && m.scene;
+  const fadeOf = (mobs, runTime = 0.5) => { const list = [...new Set([mobs].flat(Infinity).filter(hasKid))]; return list.length ? FadeOut(list, { runTime }) : E.Wait(0.01); };
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+    if (S.sp) { S.sp.destroy(); S.sp = null; }
+    S.eq = null; S.opts = null; S.card = null; S.ro = null; S.step = null;
+  }
+  const newSpace = (ctx, o = {}) => { if (S.sp) S.sp.destroy(); S.sp = CH15.space(ctx.scene, o); return S.sp; };
+  const P3 = (p) => (typeof p === 'function' ? p() : p);
+  // the box of some 3D points as the space's view projects them
+  const boxOf = (sp, pts, p = 0.5) => {
+    const v = sp.view();
+    const q = pts.map((x) => v.project(P3(x)));
+    return [Math.min(...q.map((a) => a[0])) - p, Math.min(...q.map((a) => a[1])) - p, Math.max(...q.map((a) => a[0])) + p, Math.max(...q.map((a) => a[1])) + p];
+  };
+  // the box as it will be once the view has turned to `view`
+  const boxAt = (sp, view, pts, p = 0.5) => {
+    const v0 = sp.view(), keep = { yaw: v0.yaw, pitch: v0.pitch };
+    sp.setView(view);
+    const b = boxOf(sp, pts, p);
+    sp.setView(keep);
+    return b;
+  };
+  const ring = (c, r, n = 12) => [...Array(n).keys()].map((i) => [c[0] + r * Math.cos(2 * Math.PI * i / n), c[1] + r * Math.sin(2 * Math.PI * i / n), c[2]]);
+  const col = (c, s) => `\\textcolor{${c}}{${s}}`;
+  const cV = col(K.pink, 'V'), cB = col(K.teal, 'B'), cH = col(K.gold, 'h'), cR = col(K.lav, 'r');
+  const PIR2 = `\\pi ${cR}^2`;
+  const CYL_V = `${cV} = \\pi ${cR}^2 ${cH}`, CONE_V = `${cV} = \\tfrac13 \\pi ${cR}^2 ${cH}`;
+  // the card's name does not wrap: where it would stick out of a narrow card, it leads the text instead
+  const cardOf = (ctx, name, text, o = {}) => {
+    const u = ctx.uiScale, width = ctx.narrow ? 360 : 560;
+    const w = Math.min(width * u, ctx.size.w - ctx.insets.left - ctx.insets.right - 16 * u);
+    if (W.measure(name, { size: 15 * u }).w > w - 36 * u) { text = `${name}. ${text}`; name = ''; }
+    return CH10.card(ctx.scene, { name, text }, Object.assign({ place: 'bottom', width }, o));
+  };
+  const eqsOf = (ctx, o = {}) => CH10.eqs(ctx.scene, Object.assign({ size: ctx.narrow ? 18 : 23, gap: ctx.narrow ? 6 : 10, width: 300, maxNarrow: 3 }, o));
+  // a gray counter just above the caption band (or above a HUD row at the bottom), and lines at the top of the stage
+  const counterAt = (ctx, above = 0) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 14 * ctx.uiScale - above];
+  const counterIns = (ctx, above = 0) => ({ bottom: Math.round(30 * ctx.uiScale + above) });
+  const topAt = (ctx, k = 0) => [centerX(ctx), ctx.insets.top + (16 + 24 * k) * ctx.uiScale];
+  const topIns = (ctx, rows = 1) => ({ top: Math.round((8 + 24 * rows) * ctx.uiScale) });
+  // one press does it all: leaving an explore moves straight on to the next beat
+  async function moveOn(ctx) {
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+  const sayNow = (ctx, l, t) => { try { ctx.say(l, t); } catch (e) { /* moved on */ } };
+  // a value that eases from its current number to `to` (S[key]), redrawing as it goes
+  const ease = (ctx, key, to, runTime = 1) => {
+    let a0 = null;
+    const an = new E.Anim({ runTime }, {
+      begin: () => { a0 = S[key]; },
+      update: (t) => { S[key] = a0 + (to - a0) * t; ctx.scene.requestRender(); },
+      finish: () => { S[key] = to; ctx.scene.requestRender(); },
+    });
+    an.scene = ctx.scene;
+    return an;
+  };
+  // a gray line at the top of the stage, its font made smaller until it fits the stage's width
+  const noteAt = (ctx, s, k = 0) => {
+    const u = ctx.uiScale, room = ctx.size.w - 16 * u;
+    let size = ctx.narrow ? 12 : 14;
+    while (size > 9 && W.measure(s, { size: size * u }).w > room) size -= 0.5;
+    return T(s, topAt(ctx, k), { size, color: K.muted });
+  };
+  const num = (v) => CH10.num(v, { dp: 2 });
+  // a dark halo around a label's text, so an edge or a fill behind it does not cross it
+  const halo = (lab) => {
+    const L = lab.label, set = (el) => { el.style.textShadow = '0 0 5px #000, 0 0 3px #000, 0 0 1px #000'; return el; };
+    if (L.el) set(L.el);
+    const make = L.createEl.bind(L);
+    L.createEl = () => set(make());
+    return lab;
+  };
+  // several pieces in one SVG path (world units): the flattened sheet's edge, the gaps between a polygon and its circle
+  class Multi extends E.PathMob {
+    constructor(opts = {}) { super([], opts); this.subs = []; this.closedSubs = !!opts.closedSubs; this.evenodd = !!opts.evenodd; }
+    worldPts() { return this.subs.flat(); }
+    draw() {
+      let d = '';
+      for (const s of this.subs) {
+        s.forEach((p, i) => { const q = this.toScreen(p); d += (i ? 'L' : 'M') + q[0].toFixed(2) + ' ' + q[1].toFixed(2); });
+        if (this.closedSubs && s.length) d += 'Z';
+      }
+      this.el.setAttribute('d', d || 'M0 0');
+      this.applyStyle(this.el);
+      if (this.evenodd) this.el.setAttribute('fill-rule', 'evenodd');
+      if (!d) this.el.setAttribute('opacity', 0);
+    }
+  }
+  const lerp2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+
+  // ================================================================== the painting (a stand-in), the hook
+  const PT = FIG.PAINT;
+  const paintL = (ctx) => (ctx.narrow ? PT.narrow : PT.wide);
+  const ellArc = (f, a0, a1, n = 24) => [...Array(n + 1).keys()].map((i) => { const a = (a0 + (a1 - a0) * i / n) * FIG.RAD; return [f.c[0] + f.rx * Math.cos(a), f.c[1] + f.ry * Math.sin(a)]; });
+  // the tower (its two sides and a gray arc at its round foot), its roof, the horizon and the street. The street is drawn from its
+  // far point down its left edge, across and back up its right edge; S.strip (0 to 1) opens its far point into a strip of one width
+  function paintOf(ctx) {
+    const L = paintL(ctx), line = { stroke: K.text, width: 2, z: 6 };
+    const P = { L };
+    if (S.strip == null) S.strip = 0;
+    P.tower = [E.Line(L.tower[0], L.tower[1], line), E.Line(L.tower[3], L.tower[2], line)];
+    P.foot = E.Poly(ellArc(L.foot, 180, 360), { stroke: K.muted, width: 1.5, z: 5 });
+    P.roof = E.Poly(L.roof, { closed: true, stroke: K.text, width: 2, fill: K.text, fillOpacity: 0.08, z: 6 });
+    P.horizon = E.Line(L.horizon[0], L.horizon[1], { stroke: K.muted, width: 1.5, z: 4 });
+    const st = L.street, sr = L.strip;
+    P.street = E.Poly([st[2], st[0], st[1], st[2]], { stroke: K.text, width: 2, fill: K.text, fillOpacity: 0.08, z: 6 });
+    P.street.addUpdater((m) => { const u = S.strip; m.pts = [lerp2(st[2], sr[3], u), st[0], st[1], lerp2(st[2], sr[2], u)]; });
+    P.tall = [...P.tower, P.foot, P.roof, P.horizon];
+    P.all = [...P.tall, P.street];
+    return P;
+  }
+  const standIn = (ctx) => noteAt(ctx, ctx.narrow ? 'Standing in for René Magritte’s painting Euclidean Walks' : 'A drawing standing in for René Magritte’s painting Euclidean Walks');
+  // the sides that seem to meet: the street's two edges and the roof's two sides
+  const edgesOf = (L) => [[L.street[0], L.street[2]], [L.street[1], L.street[2]], [L.roof[0], L.roof[2]], [L.roof[1], L.roof[2]]];
+  const flashEdges = (L, which = [0, 1, 2, 3]) => AnimGroup(which.map((i) => E.ShowPassingFlash(E.Line(...edgesOf(L)[i], { stroke: K.text, width: 2 }), { color: K.text, strokeWidth: 5, runTime: 1.1 })));
+
+  beat('magritte', {
+    learn: 'In a painting by René Magritte, a tower’s pointed roof and a street running off to the horizon look almost exactly alike.',
+    teach: 'A tower and a street, after a painting.',
+    ask: 'What do the tower’s roof and the street in the painting have in common?',
+    answer: 'On the canvas they look almost the same: two triangles of the same shape, one pointing up to the roof’s tip, the other narrowing to the horizon.',
+  }, async (ctx) => {
+    reset();
+    ctx.say();
+    const P = (S.paint = paintOf(ctx));
+    camNow(ctx, P.L.box, topIns(ctx));
+    S.note = standIn(ctx);
+    await ctx.play(LaggedStart(P.all.map((m) => E.Create(m, { runTime: 0.9 })), { lagRatio: 0.35 }));
+    await ctx.play(FadeIn(S.note, { runTime: 0.5 }));
+    await ctx.play(E.Indicate([P.roof, P.street], { scale: 1.08, runTime: 1 }));
+  });
+
+  const STREET_OPTS = [{ id: 'never', text: 'No, they never meet' }, { id: 'far', text: 'Yes, far away at the horizon' }, { id: 'roof', text: 'Yes, just like the roof’s sides' }];
+  beat('street-q', {
+    learn: 'The street’s edges seem to meet at the horizon, as the roof’s sides meet at its tip. Do they really meet? Tap one of the three boxes below.',
+    teach: 'Tap one of the three boxes below.',
+    ask: 'The street’s two edges seem to meet at the horizon, just as the roof’s two sides meet at its tip. Do the street’s edges really meet?',
+    answer: 'Held until the end: no. The street is a flat strip between parallel lines, the same width all along; its edges only look as if they meet because far things look small.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.paint;
+    const w = (S.opts = options(ctx, STREET_OPTS));
+    await ctx.play(cam(ctx, P.L.box, ins(topIns(ctx), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(flashEdges(P.L, [0, 1]));
+    await ctx.play(flashEdges(P.L, [2, 3]));
+    await ctx.play(w.show());
+    S.streetGuess = await ctx.ask(w, { default: 'never' });
+    ctx.say('Your guess is saved; we’ll return to it at the end. First, the roof: it is shaped like a new kind of solid.', 'Guess saved; we return to it at the end.');
+    await ctx.play(AnimGroup([w.hide(), cam(ctx, P.L.box, topIns(ctx), 0.8)]));
+    S.opts = null;
+    await ctx.play(E.Indicate(P.roof, { scale: 1.1, runTime: 1.2 }));
+  });
+
+  // ================================================================== the cone: plane A, a circular region R, a point P
+  const CN = FIG.CONE;
+  const coneBox = (sp) => boxOf(sp, [...[CN.patch.a[0], CN.patch.a[1]].flatMap((a) => [CN.patch.b[0], CN.patch.b[1]].map((b) => [a, b, 0])), [0, 0, CN.h + 0.7], [CN.Pob[0], CN.Pob[1], CN.h + 0.7]], 0.3);
+  beat('circle-region', {
+    learn: 'In plane A, draw a circle with center O. The circle together with its inside is a circular region: call it $R$.',
+    teach: 'A circular region R: a circle and its inside.',
+    ask: 'What is a circular region?',
+    answer: 'A circle together with its inside. It plays the part that a polygonal region played for prisms and pyramids.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const sp = newSpace(ctx);
+    S.pA = sp.plane({ origin: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], a: CN.patch.a, b: CN.patch.b }, { name: 'A' });
+    S.R = sp.circle3([0, 0, 0], [0, 0, 1], CN.r, { color: K.text, fill: K.teal, fillOpacity: 0.3 });
+    S.O = sp.point(CN.O, { name: 'O', dir: -60, size: 4 });
+    S.Rname = halo(sp.label([-0.9, -0.5, 0], 'R', { color: K.teal, size: 20, gap: 0 }));
+    camNow(ctx, coneBox(sp));
+    await ctx.play(S.pA.show({ runTime: 0.8 }));
+    await ctx.play(S.O.show({ runTime: 0.4 }));
+    await ctx.play(S.R.show({ runTime: 1 }));
+    await ctx.play(S.Rname.show({ runTime: 0.4 }));
+  });
+
+  beat('cone-recipe', {
+    learn: 'Now use the pyramid recipe with $R$ in place of a polygon: take a point P off the plane and join it to every point of $R$.',
+    teach: 'Join P to every point of R.',
+    ask: 'How is a cone made from a circular region R and a point P?',
+    answer: 'Take a point P that is not in the plane of R and join it with a segment to every point of R, exactly as a pyramid joins its vertex to every point of a polygonal region.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    S.apex = CN.P.slice();
+    S.P = sp.point(() => S.apex, { name: 'P', dir: 0 });
+    await ctx.play(S.P.show({ runTime: 0.5 }));
+    await ctx.play(S.Rname.hide({ runTime: 0.3 }));
+    S.cone = sp.cone({ c: [0, 0, 0], r: CN.r, apex: () => S.apex, baseFill: K.teal, fillOpacity: 0.3 });
+    await ctx.play(S.cone.sweep({ runTime: 2.2 }));
+    await ctx.play(S.R.hide({ runTime: 0.4 }));
+  });
+
+  const cRt = col(K.teal, 'R');
+  const CONE_TEXT = `Take a plane, a circular region $${cRt}$ in it, and a point $P$ not in that plane. All the segments joining $P$ to a point of $${cRt}$ make up a cone.`;
+  beat('cone-def', {
+    learn: 'All those segments together make up a cone: built like a pyramid, but on a round base instead of a polygon.',
+    teach: 'Cone: like a pyramid, on a round base.',
+    ask: 'What is a cone?',
+    answer: 'All the segments joining a point P to the points of a circular region R in a plane that does not contain P: the recipe of a pyramid with a circular region in place of the polygonal one.',
+  }, async (ctx) => {
+    ctx.say();
+    const c = (S.card = cardOf(ctx, 'Cone (definition)', CONE_TEXT));
+    await ctx.play(cam(ctx, coneBox(S.sp), c.inset(), 0.8));
+    await ctx.play(c.show());
+  });
+
+  beat('cone-parts', {
+    learn: '$R$ is the cone’s base and P its vertex, as for a pyramid. In place of flat triangles, a cone has one curved side: its lateral surface.',
+    teach: 'Base, vertex and lateral surface.',
+    ask: 'What are the base, the vertex and the lateral surface of a cone?',
+    answer: 'The base is the circular region R, the vertex is the point P, as for a pyramid; the lateral surface is the single curved surface that takes the place of a pyramid’s triangular faces.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(S.card.hide());
+    S.card = null;
+    await ctx.play(cam(ctx, coneBox(sp), null, 0.8));
+    S.baseWord = halo(sp.label([0.4, -CN.r, 0], '\\text{base}', { color: K.teal, size: 18, dir: -80, gap: 12 }));
+    S.vWord = sp.label(CN.P, '\\text{vertex}', { color: K.muted, size: 16, dir: 180, gap: 14 });
+    // on a phone the word sits beside the curved side's left slant, in the empty space above the plane, away from Back and Continue
+    S.latWord = halo(ctx.narrow ? sp.label([-1, 0, 2], '\\text{lateral surface}', { color: K.peri, size: 16, dir: 160, gap: 12 }) : sp.label([1.3, -0.5, 1.6], '\\text{lateral surface}', { color: K.peri, size: 17, dir: 0, gap: 30 }));
+    await ctx.play(AnimGroup([S.baseWord.show({ runTime: 0.5 }), E.Indicate(S.cone.base(), { scale: 1.06, runTime: 0.8 })]));
+    await ctx.play(AnimGroup([S.vWord.show({ runTime: 0.5 }), S.P.flash()]));
+    await ctx.play(AnimGroup([E.Transform(S.cone.lateral(), { fill: K.peri, fillOpacity: 0.3 }, { runTime: 0.8 }), S.latWord.show({ runTime: 0.6 })]));
+  });
+
+  beat('cone-axis', {
+    learn: 'The segment PO, from the vertex to the base’s center O, is the cone’s axis.',
+    teach: 'The axis PO, to the center of the base.',
+    ask: 'What is the axis of a cone?',
+    answer: 'The segment PO from the vertex P to the center O of the base.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(AnimGroup([S.baseWord.hide({ runTime: 0.3 }), S.vWord.hide({ runTime: 0.3 }), S.latWord.hide({ runTime: 0.3 })]));
+    S.axis = sp.seg(() => S.apex, CN.O, { color: K.text, width: 2.5 });
+    S.axWord = halo(sp.label(() => v3.lerp(S.apex, CN.O, 0.45), '\\text{axis}', { color: K.text, size: 16, dir: 180, gap: 12 }));
+    await ctx.play(S.O.flash());
+    await ctx.play(S.axis.show({ runTime: 0.9 }));
+    await ctx.play(S.axWord.show({ runTime: 0.4 }));
+  });
+
+  beat('oblique-cone', {
+    learn: 'Lean P to one side and the axis leans with it. A cone whose axis is not perpendicular to its base is oblique.',
+    teach: 'Oblique cone: the axis leans.',
+    ask: 'What is an oblique cone?',
+    answer: 'A cone whose axis is not perpendicular to its base: P is off to one side, and the axis PO leans.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(cam(ctx, coneBox(sp), null, 0.6));
+    await ctx.play(leanTo(ctx, CN.Pob, 1.6));
+    await ctx.play(S.axis.flash());
+  });
+
+  beat('cone-alt', {
+    learn: 'As for a pyramid, the altitude drops from P straight down to the base’s plane: the shortest way down, so shorter than the axis.',
+    teach: 'The altitude: straight down from P.',
+    ask: 'What is the altitude of a cone, and how does it compare with the axis of an oblique cone?',
+    answer: 'As for a pyramid, the segment from P perpendicular to the plane of the base; its length is the cone’s height h. In an oblique cone it and the axis PO are different segments, and the altitude is the shorter, since straight down is the shortest way to the plane.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    S.alt = sp.seg(() => S.apex, () => [S.apex[0], S.apex[1], 0], { color: K.gold, width: 3 });
+    S.altMark = sp.right(() => [S.apex[0], S.apex[1], 0], [0, 0, 1], [-1, 0, 0], { size: 0.32, color: K.gold });
+    S.foot = sp.point(() => [S.apex[0], S.apex[1], 0], { size: 3.5, color: K.gold });
+    await ctx.play(S.alt.show({ runTime: 0.9 }));
+    await ctx.play(AnimGroup([S.foot.show({ runTime: 0.3 }), S.altMark.show({ runTime: 0.5 })]));
+    await ctx.play(AnimGroup([S.axis.flash(), S.alt.flash()]));
+  });
+
+  const RIGHT_OPTS = [{ id: 'same', text: 'They are the same segment' }, { id: 'longer', text: 'The axis is longer' }, { id: 'radius', text: 'The axis equals the radius' }];
+  const RIGHT_SAY = {
+    same: 'Yes. Standing up, the axis runs from P to O perpendicular to the base, just as the altitude does: they are one segment.',
+    longer: 'That was the leaning cone. Standing up, the axis is perpendicular to the base, so it is the altitude itself.',
+    radius: 'The axis is as long as the cone is tall, which needn’t match the radius. Standing up, the axis is the altitude itself.',
+  };
+  beat('right-q', {
+    learn: 'Stand the cone back up, its axis perpendicular to the base: a right cone. How will the axis and the altitude compare? Tap a box below.',
+    teach: 'Tap one of the three boxes below.',
+    ask: 'A cone is right when its axis is perpendicular to its base. If this leaning cone stands back up into a right cone, how will its axis and altitude compare?',
+    answer: 'They become the same segment: the axis PO is then perpendicular to the base, which is exactly what the altitude is. (In the leaning cone the axis was longer.)',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    const w = (S.opts = options(ctx, RIGHT_OPTS));
+    await ctx.play(cam(ctx, coneBox(sp), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'same' });
+    ctx.say(RIGHT_SAY[g] || RIGHT_SAY.same, 'Right cone: the axis is the altitude.');
+    await ctx.play(w.reveal('same'));
+    // P eases back over O: the gold altitude slides onto the axis and merges with it
+    await ctx.play(leanTo(ctx, CN.P, 1.8));
+    await ctx.play(S.foot.hide({ runTime: 0.3 }));
+    await ctx.play(AnimGroup([S.axis.flash(), S.alt.flash()]));
+  });
+  // the vertex slides to `to`, the cone, its axis and its altitude following
+  function leanTo(ctx, to, runTime) {
+    let from = null;
+    const an = new E.Anim({ runTime }, {
+      begin: () => { from = S.apex.slice(); },
+      update: (t) => { S.apex = v3.lerp(from, to, t); ctx.scene.requestRender(); },
+      finish: () => { S.apex = to.slice(); ctx.scene.requestRender(); },
+    });
+    an.scene = ctx.scene;
+    return an;
+  }
+
+  // ================================================================== the cylinder: slide R along a line l
+  const CY = FIG.CYL;
+  const cylPts = () => [...[CN.patch.a[0], CN.patch.a[1]].flatMap((a) => [CN.patch.b[0], CN.patch.b[1]].flatMap((b) => [[a, b, 0], [a, b, CY.h]])), [0, 0, CY.h + 0.6]];
+  const cylBox = (sp) => boxOf(sp, cylPts(), 0.3);
+  beat('cyl-recipe', {
+    learn: 'For a prism we slid a region along a line. Slide $R$ the same way: along a line $\\ell$ that crosses plane A and a parallel plane B but misses $R$.',
+    teach: 'Slide R along ℓ up to plane B.',
+    ask: 'How is a cylinder made from a circular region R?',
+    answer: 'As a prism is made: take a plane B parallel to plane A and a line ℓ that crosses both planes but misses R, and slide R along ℓ to plane B. Every point of R traces a segment parallel to ℓ.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
+    await ctx.play(AnimGroup([S.cone.hide(), S.P.hide(), S.axis.hide(), S.axWord.hide(), S.alt.hide(), S.altMark.hide(), S.O.hide()]));
+    S.R2 = sp.circle3([0, 0, 0], [0, 0, 1], CY.r, { color: K.text, fill: K.teal, fillOpacity: 0.3 });
+    // the plane's name stays white: in this lesson a teal B is a base's area (the author's own color keeps the tint off)
+    S.pB = sp.plane({ origin: [0, 0, CY.h], u: [1, 0, 0], v: [0, 1, 0], a: CN.patch.a, b: CN.patch.b }, { name: '\\textcolor{#FFFFFF}{\\mathrm{B}}' });
+    S.ell = sp.line(CY.ellA, CY.ellB, { from: -0.2, to: 1.25 });
+    S.ellName = halo(sp.label(v3.lerp(CY.ellA, CY.ellB, 1.18), '\\ell', { color: K.text, size: 20, dir: 0, gap: 10 }));
+    await ctx.play(cam(ctx, cylBox(sp), null, 0.8));
+    await ctx.play(S.R2.show({ runTime: 0.6 }));
+    await ctx.play(S.pB.show({ runTime: 0.7 }));
+    await ctx.play(AnimGroup([S.ell.show({ runTime: 0.7 }), S.ellName.show({ runTime: 0.5 })]));
+    S.cyl = sp.cylinder({ c: [0, 0, 0], r: CY.r, top: () => [CY.lean[0] * (S.lean || 0), 0, CY.h], baseFill: K.teal, fillOpacity: 0.3 });
+    S.lean = 0;
+    await ctx.play(S.cyl.sweep({ runTime: 2.2 }));
+    await ctx.play(S.R2.hide({ runTime: 0.3 }));
+  });
+
+  const CYL_TEXT = `Take two parallel planes, a circular region $${cRt}$ in one of them, and a line $\\ell$ that crosses both planes but misses $${cRt}$. All the segments parallel to $\\ell$ from a point of $${cRt}$ to the other plane make up a cylinder.`;
+  beat('cyl-def', {
+    learn: 'The segments it sweeps out make up a cylinder: to prisms what cones are to pyramids, the same recipe on a circular region.',
+    teach: 'Cylinder: like a prism, round bases.',
+    ask: 'What is a cylinder, and how is it related to a prism?',
+    answer: 'All the segments parallel to ℓ from the points of a circular region R to the other plane: the recipe of a prism with a circular region in place of the polygonal one, just as a cone is a pyramid’s recipe on a circular region.',
+  }, async (ctx) => {
+    ctx.say();
+    const c = (S.card = cardOf(ctx, 'Cylinder (definition)', CYL_TEXT));
+    await ctx.play(cam(ctx, cylBox(S.sp), c.inset(), 0.8));
+    await ctx.play(c.show());
+  });
+
+  const cylBox2 = (sp) => boxOf(sp, [...ring([0, 0, 0], CY.r), ...ring([CY.lean[0], 0, CY.h], CY.r), ...ring([0, 0, CY.h], CY.r), [0, 0, CY.h + 0.5]], 0.6);
+  beat('cyl-parts', {
+    learn: 'A cylinder has two flat bases and one curved lateral surface. Its axis joins the centers of its bases; like a cone, it is right or oblique.',
+    teach: 'Two bases, a lateral surface and an axis.',
+    ask: 'What are the parts of a cylinder, and when is it right or oblique?',
+    answer: 'Two flat bases (congruent circular regions in the two planes) and one curved lateral surface; the axis joins the centers of the bases. It is right when the axis is perpendicular to the bases, oblique when it leans.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(S.card.hide());
+    S.card = null;
+    await ctx.play(AnimGroup([S.pA.hide(), S.pB.hide(), S.ell.hide(), S.ellName.hide(), cam(ctx, cylBox2(sp), null, 0.8)]));
+    S.baseWord2 = halo(sp.label([0.6, -CY.r, 0], '\\text{bases}', { color: K.teal, size: 18, dir: -80, gap: 12 }));
+    const lat = S.cyl.lateral();
+    lat.set({ fill: K.peri, fillOpacity: 0 });
+    S.latWord2 = halo(sp.label([CY.r, -0.4, CY.h * 0.55], '\\text{lateral surface}', { color: K.peri, size: 17, dir: 0, gap: 16 }));
+    await ctx.play(AnimGroup([S.baseWord2.show({ runTime: 0.5 }), ...S.cyl.bases().map((b) => E.Indicate(b, { scale: 1.06, runTime: 0.8 }))]));
+    await ctx.play(AnimGroup([E.Transform(lat, { fillOpacity: 0.28 }, { runTime: 0.8 }), S.latWord2.show({ runTime: 0.6 })]));
+    S.cAxis = S.cyl.axis({ width: 2.5 });
+    S.c0 = sp.point(S.cyl.c0, { size: 4 });
+    S.c1 = sp.point(S.cyl.c1, { size: 4 });
+    await ctx.play(AnimGroup([S.c0.show({ runTime: 0.3 }), S.c1.show({ runTime: 0.3 })]));
+    await ctx.play(S.cAxis.show({ runTime: 0.8 }));
+    await ctx.play(AnimGroup([S.latWord2.hide({ runTime: 0.3 }), S.baseWord2.hide({ runTime: 0.3 })]));
+    await ctx.play(ease(ctx, 'lean', 1, 1.3));
+    await ctx.wait(0.5);
+    await ctx.play(ease(ctx, 'lean', 0, 1.1));
+  });
+
+  // ================================================================== the volume: prisms and pyramids with more and more sides
+  const SD = FIG.SIDES;
+  // the rim points that carry the radius: back right on the cylinder's top (its label above the rim), front right on the cone's base (below it)
+  const RIM_TOP = [SD.r * Math.cos(60 * FIG.RAD), SD.r * Math.sin(60 * FIG.RAD), SD.h], RIM_BASE = [SD.r * Math.cos(-30 * FIG.RAD), SD.r * Math.sin(-30 * FIG.RAD), 0];
+  const sidesPts = (h = SD.h) => [...ring([0, 0, 0], SD.r), ...ring([0, 0, h], SD.r), [0, 0, h + 0.4], v3.scale(RIM_TOP, 1.35), [RIM_BASE[0] * 1.3, RIM_BASE[1] * 1.3, -0.5]];
+  // a lavender radius labeled 2 and a gold height labeled 5 up the axis, so the readout's πr² and πr²h can be checked on the picture
+  function dimsOf(sp, c, rim, labDir) {
+    const d = {};
+    d.rad = sp.seg(c, rim, { color: K.lav, width: 2.5 });
+    d.radLab = halo(sp.label(rim, String(SD.r), { color: K.lav, size: 19, dir: labDir, gap: 10 }));
+    d.alt = sp.seg([0, 0, 0], [0, 0, SD.h], { color: K.gold, width: 2.5 });
+    d.altLab = halo(sp.label([0, 0, SD.h * 0.3], String(SD.h), { color: K.gold, size: 19, dir: 180, gap: 8 }));
+    d.show = () => [AnimGroup([d.rad.show({ runTime: 0.5 }), d.radLab.show({ runTime: 0.5 })]), AnimGroup([d.alt.show({ runTime: 0.6 }), d.altLab.show({ runTime: 0.5 })])];
+    return d;
+  }
+  const sidesBox = (sp) => boxOf(sp, sidesPts(), 0.5);
+  const polyN = (n) => CH15.ngon(n, SD.r, 90, [0, 0, 0]);
+  beat('vol-need', {
+    learn: 'How much does a cylinder hold? Our formulas ${V = B h}$ and ${V = \\tfrac13 B h}$ were for prisms and pyramids, whose bases are polygons.',
+    teach: 'Goal: a cylinder’s volume.',
+    ask: 'Why can’t we simply use the formulas we have for a cylinder’s volume?',
+    answer: 'V = Bh (prisms) and V = ⅓Bh (pyramids) were found for solids whose bases are polygons. A cylinder’s base is a circle, so we need a way to carry them over.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const sp = newSpace(ctx);
+    S.cyl = sp.cylinder({ c: [0, 0, 0], r: SD.r, h: SD.h });
+    S.dims = dimsOf(sp, [0, 0, SD.h], RIM_TOP, 30);
+    S.vq = halo(sp.label([SD.r, 0, SD.h * 0.55], `${cV} = \\,?`, { color: K.muted, size: 22, dir: 0, gap: 24 }));
+    camNow(ctx, boxOf(sp, [...sidesPts(), [SD.r + 2.2, 0, SD.h * 0.55]], 0.5));
+    await ctx.play(S.cyl.show({ runTime: 1 }));
+    for (const a of S.dims.show()) await ctx.play(a);
+    await ctx.play(S.vq.show({ runTime: 0.5 }));
+  });
+
+  const SIDES_OPTS = [{ id: 'fills', text: 'It fills the cylinder more and more' }, { id: 'same', text: 'It fills the same share' }, { id: 'over', text: 'It grows past the cylinder' }];
+  const SIDES_SAY = {
+    fills: 'Yes. More sides leave smaller gaps, so the prism closes in on the cylinder, just as polygons closed in on a circle.',
+    same: 'More sides leave smaller gaps, so the share grows. The prism closes in on the cylinder, as polygons closed in on a circle.',
+    over: 'Its corners stay on the cylinder’s round edges, so it stays inside. More sides just leave smaller gaps.',
+  };
+  // the gaps between the polygon base and its circle, top and bottom, as the space projects them now
+  const gapsOf = (sp, n) => [0, SD.h].map((z) => {
+    const m = new Multi({ closedSubs: true, evenodd: true, stroke: 'none', width: 0, fill: K.pink, fillOpacity: 0.55, z: 4.6 });
+    m.addUpdater(() => { const v = sp.view(); m.subs = [ring([0, 0, z], SD.r, 72).map((p) => v.project(p)), CH15.ngon(n, SD.r, 90, [0, 0, z]).map((p) => v.project(p))]; });
+    return m;
+  });
+  beat('sides-q', {
+    learn: 'Fit a prism inside: its base a regular polygon, every corner on the circle. Give it more sides. What happens? Tap a box below.',
+    teach: 'Tap one of the three boxes below.',
+    ask: 'A prism whose base is a regular polygon fits inside the cylinder, its corners on the round edges. As the polygon gets more and more sides, what happens to the prism?',
+    answer: 'It fills the cylinder more and more: more sides leave smaller gaps, so the prism closes in on the cylinder, just as regular polygons close in on a circle.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    S.n = SD.start;
+    S.base = sp.poly(polyN(S.n), { color: K.teal, width: 0, fill: K.teal, fillOpacity: 0.35 });
+    const w = (S.opts = options(ctx, SIDES_OPTS));
+    await ctx.play(AnimGroup([S.vq.hide({ runTime: 0.3 }), cam(ctx, sidesBox(sp), { bottom: w.inset().bottom }, 0.6)]));
+    await ctx.play(S.cyl.setSides(S.n, { runTime: 1 }));
+    await ctx.play(S.base.show({ runTime: 0.5 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'fills' });
+    ctx.say(SIDES_SAY[g] || SIDES_SAY.fills, 'The prisms close in on the cylinder.');
+    await ctx.play(w.reveal('fills'));
+    const gaps = gapsOf(sp, S.n);
+    await ctx.play(FadeIn(gaps, { runTime: 0.5 }));
+    await ctx.wait(0.6);
+    await ctx.play(FadeOut(gaps, { runTime: 0.6 }));
+  });
+
+  // the stepper sits under the figure; its counter just above it
+  const stepAbove = (ctx) => (S.step ? ctx.size.h - ctx.insets.bottom - S.step.rect().y + 6 * ctx.uiScale : 0);
+  const sidesText = (n) => (n >= 48 ? 'up to 48 sides: done' : `up to 48 sides: now ${n}`);
+  beat('many-sides', {
+    learn: 'The arrows below set $n$, the number of sides. Tap the right arrow to give the prism more sides, and watch $B$ and $B h$ at the top.',
+    teach: 'Tap the right arrow below the picture.',
+    ask: 'As the prism inside the cylinder gets 4, 6, 8, 12, 24 and 48 sides, what happens to its base area B and its volume Bh?',
+    answer: 'B climbs 8, 10.39, 11.31, 12, 12.42, 12.53 toward the circle’s area πr² ≈ 12.57, and Bh climbs 40, 51.96, … 62.65 toward πr²h ≈ 62.83.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
+    const n0 = ctx.narrow;
+    S.ro = CH10.readout(ctx.scene, [
+      { id: 'B', tex: cB, value: () => SD.B(S.n), dp: 2 },
+      { id: 'circle', tex: PIR2, value: SD.circle, dp: 2 },
+      { id: 'Bh', tex: `${cB} ${cH}`, value: () => SD.prism(S.n), dp: 2 },
+      { id: 'cyl', tex: `\\pi ${cR}^2 ${cH}`, value: SD.cyl, dp: 2 },
+    ], { place: 'top', size: n0 ? 15 : 18 });
+    const st = (S.step = CH15.stepper(ctx.scene, { id: 'n', values: SD.values, start: S.n, label: 'n' }));
+    S.counter = T(sidesText(S.n), counterAt(ctx, stepAbove(ctx)), { size: n0 ? 13 : 15, color: K.muted });
+    camNow(ctx, sidesBox(sp), ins(S.ro.inset(), { bottom: st.inset().bottom + Math.round(22 * ctx.uiScale) }));
+    const apply = (n) => { S.n = n; S.cyl.placeSides(n); S.base.setPts(polyN(n)); S.counter.setContent(sidesText(n)); ctx.scene.requestRender(); };
+    const done = () => S.n >= 48;
+    const DONE_SAY = ['The prism’s base closes in on the circle’s area $\\pi r^2$, so its volume $B h$ closes in on $\\pi r^2 h$.', '${B \\to \\pi r^2}$, so ${B h \\to \\pi r^2 h}$.'];
+    if (ctx.rebuilding) {
+      st.place(); st.setDraft(48); st.lock();
+      apply(48);
+      S.ro.show().finish();
+      ctx.say(...DONE_SAY);
+      return;
+    }
+    await ctx.play(AnimGroup([S.ro.show(), st.show(), FadeIn(S.counter, { runTime: 0.4 })]));
+    st.on((e) => { apply(e.value); if (done()) sayNow(ctx, ...DONE_SAY); ctx.poke(); });
+    await ctx.explore({ done });
+    st.lock();
+    await moveOn(ctx);
+  });
+
+  const CYL_THM = `A cylinder has volume \${${CYL_V}\\text{,}}$ where $${cR}$ is the radius of each base and $${cH}$ is the cylinder’s height.`;
+  beat('cyl-thm', {
+    learn: 'So a cylinder’s volume is the circle’s area times the height: $V = \\pi r^2 h$. We state it without proof as the Cylinder Volume Theorem.',
+    teach: 'Cylinder Volume Theorem: ${V = \\pi r^2 h}$.',
+    ask: 'What does the Cylinder Volume Theorem say, and where does it come from?',
+    answer: 'A cylinder with base radius r and altitude h has volume V = πr²h. Prisms inside it with more and more sides have volumes Bh that close in on πr²h; the lesson states the theorem without a proof.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(AnimGroup([S.step.hide(), fadeOf(S.counter, 0.4)]));
+    S.step = null;
+    const q = (S.eq = eqsOf(ctx, ctx.narrow ? { place: 'top', offset: { top: () => (S.ro ? S.ro.inset().top : 0) } } : {}));
+    await ctx.play(cam(ctx, sidesBox(sp), ctx.narrow ? q.inset() : ins(S.ro.inset(), q.inset()), 0.8));
+    await ctx.play(q.add(`${cV} = ${cB} ${cH}`, { id: 'v' }).anim);
+    // the circle's area flies in from the line at the top, taking the place of B
+    await ctx.play(AnimGroup([q.replace('v', CYL_V, { extra: [S.ro.mobs[1]], key: [[cB, null]], runTime: 1.3 }), S.cyl.setSides(0, { runTime: 1 }), S.base.hide({ runTime: 0.8 }),
+      E.Transform(S.cyl.bases(), { fill: K.teal, fillOpacity: 0.3 }, { runTime: 0.8 })]));
+    await ctx.play(S.ro.hide());
+    S.ro = null;
+    const c = (S.card = cardOf(ctx, 'Cylinder Volume Theorem', CYL_THM));
+    await ctx.play(cam(ctx, sidesBox(sp), ins(c.inset(), q.inset()), 0.8));
+    await ctx.play(c.show());
+  });
+
+  // ================================================================== the cone: pyramids with more and more sides
+  beat('cone-sides', {
+    learn: 'The same works for cones. Pyramids with more and more sides close in on the cone, so $\\tfrac13 B h$ closes in on $\\tfrac13 \\pi r^2 h$.',
+    teach: 'More sides: the pyramids fill the cone.',
+    ask: 'How do pyramids inside a cone, with more and more sides, help find the cone’s volume?',
+    answer: 'Their bases close in on the circle, so their volumes ⅓Bh close in on ⅓πr²h: 17.32, 18.86, 20, 20.71, 20.88 for 6, 8, 12, 24 and 48 sides, against ⅓πr²h ≈ 20.94.',
+  }, async (ctx) => {
+    if (S.card) { await ctx.play(S.card.hide()); S.card = null; }
+    await wipe(ctx);
+    ctx.say();
+    const sp = newSpace(ctx);
+    S.n = SD.auto[0];
+    S.cone = sp.cone({ c: [0, 0, 0], r: SD.r, apex: [0, 0, SD.h], sides: S.n });
+    S.base = sp.poly(polyN(S.n), { color: K.teal, width: 0, fill: K.teal, fillOpacity: 0.35 });
+    S.dims = dimsOf(sp, [0, 0, 0], RIM_BASE, -60);
+    S.ro = CH10.readout(ctx.scene, [
+      { id: 'pyr', tex: `\\tfrac13 ${cB} ${cH}`, value: () => SD.pyr(S.n), dp: 2 },
+      { id: 'cone', tex: `\\tfrac13 \\pi ${cR}^2 ${cH}`, value: SD.cone, dp: 2 },
+    ], { place: 'top', size: ctx.narrow ? 15 : 18 });
+    const st = (S.step = CH15.stepper(ctx.scene, { id: 'n', values: SD.values, start: S.n, label: 'n' }));
+    st.lock();
+    camNow(ctx, sidesBox(sp), ins(S.ro.inset(), st.inset()));
+    await ctx.play(AnimGroup([S.cone.show({ runTime: 1.1 }), S.base.show({ runTime: 0.8 })]));
+    for (const a of S.dims.show()) await ctx.play(a);
+    await ctx.play(AnimGroup([S.ro.show(), st.show()]));
+    for (const n of SD.auto.slice(1)) {
+      await ctx.wait(0.4);
+      S.n = n; st.setDraft(n);
+      S.base.setPts(polyN(n));
+      await ctx.play(S.cone.setSides(n, { runTime: 0.6 }));
+    }
+  });
+
+  const CONE_THM = `A cone has volume \${${CONE_V}\\text{,}}$ where $${cR}$ is its base’s radius and $${cH}$ is the cone’s height.`;
+  beat('cone-thm', {
+    learn: 'So a cone holds ${V = \\tfrac13 \\pi r^2 h}$, a third of the cylinder with its radius and height. We state it without proof: the Cone Volume Theorem.',
+    teach: 'Cone volume: ${V = \\tfrac13 \\pi r^2 h}$.',
+    ask: 'What does the Cone Volume Theorem say, and how does a cone compare with a cylinder?',
+    answer: 'A cone with base radius r and altitude h has volume V = ⅓πr²h: one third of the cylinder with the same radius and height (πr²h). Like the cylinder’s, it is stated without proof.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    await ctx.play(S.step.hide());
+    S.step = null;
+    const q = (S.eq = eqsOf(ctx, ctx.narrow ? { place: 'top', offset: { top: () => (S.ro ? S.ro.inset().top : 0) } } : {}));
+    await ctx.play(cam(ctx, sidesBox(sp), ctx.narrow ? q.inset() : ins(S.ro.inset(), q.inset()), 0.8));
+    await ctx.play(q.add(`${cV} = \\tfrac13 ${cB} ${cH}`, { id: 'v' }).anim);
+    await ctx.play(AnimGroup([q.replace('v', CONE_V, { extra: [S.ro.mobs[1]], key: [[cB, null]], runTime: 1.3 }), S.cone.setSides(0, { runTime: 1 }), S.base.hide({ runTime: 0.8 }),
+      E.Transform(S.cone.base(), { fill: K.teal, fillOpacity: 0.3 }, { runTime: 0.8 })]));
+    await ctx.play(S.ro.hide());
+    S.ro = null;
+    const c = (S.card = cardOf(ctx, 'Cone Volume Theorem', CONE_THM));
+    await ctx.play(cam(ctx, sidesBox(sp), ins(c.inset(), q.inset()), 0.8));
+    await ctx.play(c.show());
+  });
+
+  // ================================================================== doubling a cone's radius, its height, or both
+  const DB = FIG.DBL;
+  // the last point leaves room for the radius label below the rim's right end
+  const dblPts = () => [...ring([0, 0, 0], DB.r[1]), [0, 0, DB.h[1] + 0.4], [DB.r[1] + 0.6, 0, 0], [DB.r[1] + 0.6, 0, -0.9]];
+  const dblBox = (sp) => boxOf(sp, dblPts(), 0.4);
+  const timesNow = () => DB.times(S.r, S.h);
+  const dblRows = () => [
+    { id: 'r', tex: cR, value: () => S.r, dp: 2 },
+    { id: 'h', tex: cH, value: () => S.h, dp: 2 },
+    { id: 'V', tex: CONE_V, value: () => `${num(DB.V(S.r, S.h))}\\pi` },
+    { id: 'x', tex: `${cV} \\div \\text{starting } ${cV}`, value: () => timesNow(), dp: 2 },
+  ];
+  const DBL_OPTS = [{ id: 'x4', text: 'It becomes 4 times as big' }, { id: 'x2', text: 'It doubles' }, { id: 'x8', text: 'It becomes 8 times as big' }];
+  const DBL_SAY = {
+    x4: 'Yes. The radius is squared in ${\\tfrac13 \\pi r^2 h}$, so twice the radius gives $2^2 = 4$ times the volume.',
+    x2: 'If the radius appeared once, yes. But $r$ is squared in ${\\tfrac13 \\pi r^2 h}$, so twice the radius gives $2^2 = 4$ times the volume.',
+    x8: 'Only the radius doubles here, and $r$ is squared in ${\\tfrac13 \\pi r^2 h}$: $2^2 = 4$ times the volume, not 8.',
+  };
+  beat('double-q', {
+    learn: 'This cone has radius $r$ and height $h$. Double its radius and keep its height. What happens to its volume? Tap one of the three boxes below.',
+    teach: 'Tap one of the three boxes below.',
+    ask: 'Double the radius of a cone’s base and keep its height. What happens to its volume?',
+    answer: 'It becomes 4 times as big: r is squared in V = ⅓πr²h, so 2r gives 2² = 4 times the volume (here 2.25π becomes 9π).',
+  }, async (ctx) => {
+    if (S.card) { await ctx.play(S.card.hide()); S.card = null; }
+    await wipe(ctx);
+    ctx.say();
+    const sp = newSpace(ctx);
+    S.r = DB.r0; S.h = DB.h0;
+    S.dcone = sp.cone({ c: [0, 0, 0], r: () => S.r, apex: () => [0, 0, S.h], baseFill: K.teal, fillOpacity: 0.25 });
+    S.dO = sp.point([0, 0, 0], { size: 3.5 });
+    S.dRad = sp.seg([0, 0, 0], () => [S.r, 0, 0], { color: K.lav, width: 2.5 });
+    // the label sits just outside the rim at the radius's end, along the rim's outward normal there, so no edge crosses it at any width
+    S.dRadLab = halo(sp.label(() => [S.r, 0, 0], 'r', { color: K.lav, size: 20, dir: -55, gap: 14 }));
+    S.dAlt = sp.seg(() => [0, 0, S.h], [0, 0, 0], { color: K.gold, width: 2.5 });
+    S.dAltLab = halo(sp.label(() => [0, 0, S.h * 0.55], 'h', { color: K.gold, size: 20, dir: 180, gap: 10 }));
+    const w = (S.opts = options(ctx, DBL_OPTS));
+    camNow(ctx, dblBox(sp), { bottom: w.inset().bottom });
+    await ctx.play(S.dcone.show({ runTime: 1 }));
+    await ctx.play(AnimGroup([S.dO.show({ runTime: 0.3 }), S.dRad.show({ runTime: 0.6 }), S.dRadLab.show({ runTime: 0.5 })]));
+    await ctx.play(AnimGroup([S.dAlt.show({ runTime: 0.6 }), S.dAltLab.show({ runTime: 0.5 })]));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'x4' });
+    ctx.say(DBL_SAY[g] || DBL_SAY.x4, 'Twice the radius: 4 times the volume.');
+    await ctx.play(w.reveal('x4'));
+    S.ro = CH10.readout(ctx.scene, dblRows(), { place: 'top', size: ctx.narrow ? 15 : 18 });
+    await ctx.play(AnimGroup([S.ro.show(), cam(ctx, dblBox(sp), ins(S.ro.inset(), { bottom: w.inset().bottom }), 0.6)]));
+    await ctx.play(ease(ctx, 'r', 2 * DB.r0, 1.4));
+    S.dRadLab.setTex('2r');
+    await ctx.play(AnimGroup([S.ro.flash('x'), S.dRadLab.flash()]));
+    // the new radius 2r goes into the formula; squaring it, its 2 comes out in front as 2² = 4
+    const n = ctx.narrow;
+    // stacked under the readout at the top (a column on the right on a laptop, a line on a phone)
+    const q = (S.eq = eqsOf(ctx, Object.assign({ offset: { top: () => (S.ro ? S.ro.inset().top : 0) } }, n ? { place: 'top', maxNarrow: 1 } : { place: 'right' })));
+    await ctx.play(cam(ctx, dblBox(sp), n ? ins(q.inset(), { bottom: w.inset().bottom }) : ins(S.ro.inset(), q.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(q.add(`${cV} = \\tfrac13 \\pi (2 ${cR})^2 ${cH}`, { id: 'd' }).anim);
+    await ctx.play(q.replace('d', `${cV} = 4 \\cdot \\tfrac13 \\pi ${cR}^2 ${cH}`, { key: [['2', '4']], runTime: 1.3 }));
+  });
+
+  // the two cases the caption asks for: the height alone (×2) and both (×8); the radius alone (×4) was the question before
+  const foundText = (f) => `height alone: ${f.includes(2) ? '×2' : '?'},  both: ${f.includes(8) ? '×8' : '?'}`;
+  beat('double', {
+    learn: 'Drag the white dot on the rim to change $r$ and the one at the top to change $h$. Find what doubling the height does, and doubling both.',
+    teach: 'Drag the white dots at the rim and at the top.',
+    ask: 'What happens to a cone’s volume when its height is doubled, and when both its radius and its height are doubled?',
+    answer: 'Twice the height: 2 times the volume (h appears once). Twice the radius: 4 times (r is squared). Both: 2 · 4 = 8 times.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
+    if (S.eq) { await ctx.play(S.eq.clear()); S.eq = null; }
+    const n = ctx.narrow;
+    if (!S.ro) S.ro = CH10.readout(ctx.scene, dblRows(), { place: 'top', size: n ? 15 : 18 });
+    const found = (ctx.store.found || []).slice();
+    S.counter = T(foundText(found), counterAt(ctx), { size: n ? 13 : 15, color: K.muted });
+    camNow(ctx, dblBox(sp), ins(S.ro.inset(), counterIns(ctx)));
+    S.dRadLab.setTex('r');
+    if (!ctx.rebuilding) await ctx.play(ease(ctx, 'r', DB.r0, 0.9));
+    const trR = sp.track.segment([DB.r[0], 0, 0], [DB.r[1], 0, 0], { snaps: DB.snapR.map(DB.tR), snapTol: DB.tol / (DB.r[1] - DB.r[0]) });
+    const trH = sp.track.segment([0, 0, DB.h[0]], [0, 0, DB.h[1]], { snaps: DB.snapH.map(DB.tH), snapTol: DB.tol / (DB.h[1] - DB.h[0]) });
+    sp.spot('r3', [3, 0, 0]); sp.spot('r15', [1.5, 0, 0]); sp.spot('h6', [0, 0, 6]); sp.spot('h3', [0, 0, 3]);
+    const hr = (S.hr = CH10.handle(ctx.scene, sp.view().project([S.r, 0, 0]), { id: 'r', label: '', project: trR, valueText: () => `radius ${num(S.r)}` }));
+    const hh = (S.hh = CH10.handle(ctx.scene, sp.view().project([0, 0, S.h]), { id: 'h', label: '', project: trH, valueText: () => `height ${num(S.h)}` }));
+    hr.on('change', (v) => { S.r = DB.r[0] + (DB.r[1] - DB.r[0]) * trR.param(v.p); ctx.scene.requestRender(); });
+    hh.on('change', (v) => { S.h = DB.h[0] + (DB.h[1] - DB.h[0]) * trH.param(v.p); ctx.scene.requestRender(); });
+    const DONE_SAY = ['Twice the height: 2 times the volume. Twice the radius: 4 times. Both: $2 \\cdot 4 = 8$ times, since $r$ is squared and $h$ is not.', 'Height: ×2; radius: ×4; both: ×8.'];
+    const done = () => { const f = ctx.store.found || []; return f.includes(2) && f.includes(8); };
+    const release = () => {
+      const x = timesNow(), f = ctx.store.found || [];
+      for (const k of [2, 8]) if (Math.abs(x - k) < 1e-6 && !f.includes(k)) f.push(k);
+      ctx.store.found = f;
+      ctx.store.rh = [S.r, S.h];
+      S.counter.setContent(foundText(f));
+      if (done()) sayNow(ctx, ...DONE_SAY);
+      ctx.poke();
+    };
+    hr.on('release', release); hh.on('release', release);
+    if (ctx.rebuilding) {
+      const rh = ctx.store.rh || [2 * DB.r0, 2 * DB.h0];
+      S.r = rh[0]; S.h = rh[1];
+      hr.setDraft(sp.view().project([S.r, 0, 0])); hh.setDraft(sp.view().project([0, 0, S.h]));
+      S.r = rh[0]; S.h = rh[1];
+      S.counter.setContent(foundText(ctx.store.found && ctx.store.found.length ? ctx.store.found : [2, 8]));
+      if (!S.ro.mobs[0].scene) S.ro.show().finish();
+      hr.lock(); hh.lock();
+      ctx.say(...DONE_SAY);
+      return;
+    }
+    await ctx.play(AnimGroup([hr.show(), hh.show(), FadeIn(S.counter, { runTime: 0.4 })]));
+    await ctx.explore({ done });
+    hr.lock(); hh.lock();
+    await moveOn(ctx);
+  });
+
+  // ================================================================== the lateral surface cut and flattened
+  const UN = FIG.UNR;
+  const FLAT_VIEW = { yaw: 0, pitch: 0 };
+  const unPts = () => [...ring([0, 0, 0], UN.r), ...ring([0, 0, UN.h], UN.r), [0, 0, UN.h + 0.4]];
+  const flatPts = () => [[-UN.width / 2, UN.r, -2 * UN.r], [UN.width / 2, UN.r, UN.h + 2 * UN.r], [-UN.width / 2, UN.r, -0.6]];
+  // the flattened sheet: its fill, its top edge, its two cut edges and its bottom edge, solid where seen and dashed gray where the sheet hides it
+  function sheetOf(sp) {
+    const L = Math.PI * UN.r, N = 72;
+    const sAt = (i) => -L + 2 * L * i / N;
+    const pr = (p) => sp.view().project(p);
+    const fill = new E.PathMob([], { closed: true, stroke: 'none', width: 0, fill: K.peri, fillOpacity: 0.25, z: 2 });
+    fill.addUpdater((m) => {
+      const t = S.ut, bot = [], top = [];
+      for (let i = 0; i <= N; i++) { bot.push(pr(UN.pt(sAt(i), 0, t))); top.push(pr(UN.pt(sAt(N - i), UN.h, t))); }
+      m.pts = [...bot, ...top];
+    });
+    const topEdge = new E.PathMob([], { stroke: K.text, width: 2, z: 6 });
+    topEdge.addUpdater((m) => { m.pts = [...Array(N + 1).keys()].map((i) => pr(UN.pt(sAt(i), UN.h, S.ut))); });
+    const cuts = [-L, L].map((s) => { const m = new E.PathMob([], { stroke: K.text, width: 2, z: 6 }); m.addUpdater(() => { m.pts = [pr(UN.pt(s, 0, S.ut)), pr(UN.pt(s, UN.h, S.ut))]; }); return m; });
+    const seen = new Multi({ stroke: K.text, width: 2, z: 6 }), hid = new Multi({ stroke: K.muted, width: 1.5, dash: '6 5', z: 3 });
+    seen.addUpdater(() => {
+      const w = sp.view().toViewer(), a = [], b = [];
+      let cur = null, curH = null;
+      for (let i = 0; i <= N; i++) {
+        const s = sAt(i), h = UN.hidden(s, S.ut, w), p = pr(UN.pt(s, 0, S.ut));
+        if (h !== curH) { if (cur && cur.length) { cur.push(p); (curH ? b : a).push(cur); } cur = [p]; curH = h; } else cur.push(p);
+      }
+      if (cur && cur.length > 1) (curH ? b : a).push(cur);
+      seen.subs = a; hid.subs = b;
+    });
+    return { mobs: [fill, topEdge, ...cuts, seen, hid], fill, topEdge, cuts, seen, hid };
+  }
+  // the two lids: circles that swing from the cylinder's ends into the plane of the sheet
+  function lidsOf(sp) {
+    const at = (k, a, b) => () => v3.lerp(a, b, S[k]);
+    const nrm = (k) => () => v3.norm(v3.lerp([0, 0, 1], [0, -1, 0], S[k] < 1 ? Math.max(S[k], 1e-3) : 1));
+    const mk = (a, b) => sp.circle3(at('lid', a, b), nrm('lid'), UN.r, { color: K.text, fill: K.teal, fillOpacity: 0 });
+    return [mk([0, 0, UN.h], UN.lidTop), mk([0, 0, 0], UN.lidBot)];
+  }
+  const UNROLL_OPTS = [{ id: 'rect', text: 'A rectangle' }, { id: 'circle', text: 'A circle' }, { id: 'para', text: 'A slanted parallelogram' }];
+  const UNROLL_SAY = {
+    rect: 'Yes. It is $h$ tall all the way across, and as long as the way around the base: the circumference $2\\pi r$.',
+    circle: 'The circles are the bases. The curved surface opens into a rectangle: $h$ tall, and as long as the circumference $2\\pi r$.',
+    para: 'A right cylinder’s cut runs straight up, perpendicular to the bases, so the corners are right angles: a rectangle.',
+  };
+  beat('wrap-need', {
+    learn: 'How much material wraps a cylinder’s lateral surface? Our area formulas are for flat shapes, and this surface is curved.',
+    teach: 'Goal: the area of the curved side.',
+    ask: 'Why can’t our area formulas measure a cylinder’s lateral surface directly?',
+    answer: 'They are for flat shapes such as rectangles, triangles and circles, and the lateral surface of a cylinder is curved.',
+  }, async (ctx) => {
+    if (S.ro) { await ctx.play(S.ro.hide()); S.ro = null; }
+    await wipe(ctx);
+    ctx.say();
+    const sp = newSpace(ctx);
+    S.ut = 0; S.lid = 0;
+    S.ucyl = sp.cylinder({ c: [0, 0, 0], r: UN.r, h: UN.h, lateralFill: K.peri, fillOpacity: 0.25 });
+    camNow(ctx, boxOf(sp, unPts(), 0.6));
+    await ctx.play(S.ucyl.show({ runTime: 1 }));
+    await ctx.play(E.Indicate(S.ucyl.lateral(), { scale: 1.04, runTime: 0.9 }));
+  });
+
+  beat('unroll-q', {
+    learn: 'Cut this right cylinder’s lateral surface along the gray line and flatten it out. What shape do you get? Tap one of the three boxes below.',
+    teach: 'Tap one of the three boxes below.',
+    ask: 'Cut the lateral surface of a right cylinder straight down and flatten it out. What shape is it?',
+    answer: 'A rectangle: h tall all the way across, and as long as the way around the base, the circumference 2πr.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    S.cutLine = sp.seg([0, -UN.r, 0], [0, -UN.r, UN.h], { color: K.muted, width: 2.5 });
+    const w = (S.opts = options(ctx, UNROLL_OPTS));
+    await ctx.play(cam(ctx, boxOf(sp, unPts(), 0.6), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(S.cutLine.show({ runTime: 0.6 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'rect' });
+    ctx.say(UNROLL_SAY[g] || UNROLL_SAY.rect, 'A rectangle, 2πr long and h tall.');
+    await ctx.play(w.reveal('rect'));
+    // the cylinder gives way to its pieces: the sheet (still rolled up) and two lids
+    const sh = (S.sheet = sheetOf(sp));
+    S.lids = lidsOf(sp);
+    S.ucyl.destroy(); S.cutLine.destroy();
+    ctx.scene.add(...sh.mobs);
+    for (const l of S.lids) l.place();
+    const fb = boxAt(sp, FLAT_VIEW, [...flatPts(), ...unPts()], 0.4);
+    await ctx.play(AnimGroup([ease(ctx, 'ut', 1, 2.4), sp.turnTo(FLAT_VIEW, { runTime: 2.4 }), cam(ctx, fb, { bottom: w.inset().bottom }, 2.4)]));
+    await ctx.play(AnimGroup([ease(ctx, 'lid', 1, 1.2), cam(ctx, boxAt(sp, FLAT_VIEW, flatPts(), 0.4), { bottom: w.inset().bottom }, 1.2)]));
+    S.lab2pir = halo(sp.label([-UN.width / 4, UN.r, 0], '2\\pi r', { color: K.text, size: 20, dir: -90, gap: 10 }));
+    // the h edge on the right, or on the left on a phone, where the right edge runs close to the Continue zone; its label on its right
+    const hx = ctx.narrow ? -UN.width / 2 : UN.width / 2;
+    S.hEdge = sp.seg([hx, UN.r, 0], [hx, UN.r, UN.h], { color: K.gold, width: 3 });
+    S.labH = halo(sp.label([hx, UN.r, UN.h / 2], 'h', { color: K.gold, size: 20, dir: 0, gap: 10 }));
+    await ctx.play(AnimGroup([S.lab2pir.show({ runTime: 0.5 }), S.hEdge.show({ runTime: 0.5 }), S.labH.show({ runTime: 0.5 })]));
+  });
+
+  const flatBox = (sp) => boxOf(sp, flatPts(), 0.4);
+  beat('lat-area', {
+    learn: 'As for prisms, the area of the curved side is the cylinder’s lateral area. Here it is the rectangle’s area: ${2\\pi r \\cdot h = 2\\pi r h}$.',
+    teach: 'Lateral area: ${2\\pi r h}$.',
+    ask: 'What is the lateral area of a right cylinder with radius r and height h?',
+    answer: '2πrh: the lateral surface flattens into a rectangle 2πr long (the circumference of a base) and h tall.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
+    const q = (S.eq = eqsOf(ctx));
+    await ctx.play(cam(ctx, flatBox(sp), q.inset(), 0.7));
+    await ctx.play(E.Indicate(S.sheet.fill, { scale: 1.04, runTime: 0.8 }));
+    await ctx.play(q.add('\\phantom{x}', { id: 'la', runTime: 0.2 }).anim);
+    // 2 pi r flies in from the long side's label, h from the short side's
+    await ctx.play(q.replace('la', `${col(K.peri, '\\text{lateral area}')} = 2\\pi ${cR} \\, ${cH}`, { extra: [S.lab2pir.label, S.labH.label], runTime: 1.4 }));
+  });
+
+  beat('total-area', {
+    learn: 'Add the two round bases, each with area $\\pi r^2$, and you get the cylinder’s total area: ${2\\pi r h + 2\\pi r^2}$.',
+    teach: 'Total area: ${2\\pi r h + 2\\pi r^2}$.',
+    ask: 'What is the total area of a right cylinder with radius r and height h?',
+    answer: '2πrh + 2πr²: the lateral area 2πrh plus the two bases, each a circle of area πr².',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp, q = S.eq;
+    S.lidLabs = [UN.lidTop, UN.lidBot].map((c) => halo(sp.label(c, PIR2, { color: K.text, size: 18, gap: 0 })));
+    await ctx.play(AnimGroup([...S.lids.map((l) => E.Transform(l.fillMob, { fillOpacity: 0.35 }, { runTime: 0.7 })), ...S.lidLabs.map((l) => l.show({ runTime: 0.6 }))]));
+    await ctx.play(q.add(`\\text{total area} = 2\\pi ${cR} \\, ${cH} + 2 \\cdot ${PIR2}`, { id: 'ta' }).anim);
+    await ctx.play(q.replace('ta', `\\text{total area} = 2\\pi ${cR} \\, ${cH} + 2\\pi ${cR}^2`, { runTime: 1.2 }));
+  });
+
+  // ================================================================== your turn: the hourglass
+  const YT = FIG.YT;
+  // the radius runs to the back right of the top rim, so its label sits outside the rim, above the picture, where no edge crosses it
+  const YT_RIM = [YT.r * Math.cos(60 * FIG.RAD), YT.r * Math.sin(60 * FIG.RAD), YT.h];
+  const ytPts = () => [...ring([0, 0, 0], YT.r), ...ring([0, 0, YT.h], YT.r), [YT.r + 1.4, 0, YT.h / 2], [0, 0, YT.h + 0.5], [YT_RIM[0] * 1.6, YT_RIM[1] * 1.6, YT.h + 0.3]];
+  const YT_OPTS = [{ id: 'v16', text: '16π cubic inches' }, { id: 'v8', text: '8π cubic inches' }, { id: 'v20', text: '20π cubic inches' }];
+  const YT_SAY = {
+    v16: 'Yes. The cylinder holds ${\\pi \\cdot 2^2 \\cdot 6 = 24\\pi}$. Each cone is 3 tall: ${\\tfrac13 \\pi \\cdot 2^2 \\cdot 3 = 4\\pi}$. So ${24\\pi - 8\\pi = 16\\pi}$.',
+    v8: 'Each cone is only 3 tall, half the cylinder, so each holds $4\\pi$, not $8\\pi$. The space: ${24\\pi - 2 \\cdot 4\\pi = 16\\pi}$.',
+    v20: 'That takes away just one cone. There are two, each $4\\pi$: ${24\\pi - 8\\pi = 16\\pi}$.',
+  };
+  beat('your-turn', {
+    learn: 'Your turn. An hourglass: two identical cones in a right cylinder 6 inches tall, radius 2 inches. How much space is around the cones?',
+    teach: 'Tap one of the three volume boxes below.',
+    ask: 'An hourglass is two identical cones inside a right cylinder 6 inches tall with base radius 2 inches; the cones’ vertices meet at the center. How much space is left in the cylinder around the cones?',
+    answer: '16π cubic inches: the cylinder holds π · 2² · 6 = 24π; each cone is 3 inches tall and holds ⅓π · 2² · 3 = 4π; 24π − 2 · 4π = 16π. (8π comes from making each cone 6 tall.)',
+  }, async (ctx) => {
+    if (S.eq) { await ctx.play(S.eq.clear()); S.eq = null; }
+    await wipe(ctx);
+    ctx.say();
+    const sp = newSpace(ctx);
+    S.hg = sp.carve({ c: [0, 0, 0], r: YT.r, h: YT.h, solidOpacity: 0.12, coneFill: K.pink, coneOpacity: 0.4 });
+    S.yRad = sp.seg([0, 0, YT.h], YT_RIM, { color: K.lav, width: 2.5 });
+    S.yRadLab = halo(sp.label(YT_RIM, '2\\text{ in}', { color: K.lav, size: 18, dir: 40, gap: 14 }));
+    const hx = YT.r + 0.7;
+    S.yH = sp.seg([hx, 0, 0], [hx, 0, YT.h], { color: K.gold, width: 2.5 });
+    S.yHLab = halo(sp.label([hx, 0, YT.h / 2], '6\\text{ in}', { color: K.gold, size: 18, dir: 0, gap: 10 }));
+    const w = (S.opts = options(ctx, YT_OPTS, { markWrong: true }));
+    camNow(ctx, boxOf(sp, ytPts(), 0.5), { bottom: w.inset().bottom });
+    await ctx.play(S.hg.show({ runTime: 1.2 }));
+    await ctx.play(AnimGroup([S.yRad.show({ runTime: 0.5 }), S.yRadLab.show({ runTime: 0.5 })]));
+    await ctx.play(AnimGroup([S.yH.show({ runTime: 0.6 }), S.yHLab.show({ runTime: 0.5 })]));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'v16' });
+    ctx.say(YT_SAY[g] || YT_SAY.v16, 'The space between: 16π cubic inches.');
+    await ctx.play(w.reveal('v16'));
+    await ctx.play(S.hg.flash());
+  });
+
+  beat('your-turn-why', {
+    learn: 'The trap is the cones’ height: they meet in the middle, so each is 3 inches tall, not 6. Each holds $4\\pi$, and the space between holds $16\\pi$.',
+    teach: 'Each cone is 3 tall, not 6.',
+    ask: 'Why is 8π a tempting answer, and why is it wrong?',
+    answer: '8π comes from giving each cone the cylinder’s full height 6 (⅓π · 4 · 6 = 8π each, 24π − 16π = 8π). The vertices meet at the center, so each cone is only 3 tall and holds 4π: 24π − 8π = 16π.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp;
+    if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
+    const q = (S.eq = eqsOf(ctx));
+    await ctx.play(cam(ctx, boxOf(sp, ytPts(), 0.5), q.inset(), 0.6));
+    S.cAlt = sp.seg([0, 0, YT.h / 2], [0, 0, 0], { color: K.gold, width: 3 });
+    S.cAltMark = sp.right([0, 0, 0], [0, 0, 1], [1, 0, 0], { size: 0.3, color: K.gold });
+    S.cAltLab = halo(sp.label([0, 0, YT.h / 4], '3', { color: K.gold, size: 19, dir: 180, gap: 10 }));
+    await ctx.play(AnimGroup([S.cAlt.show({ runTime: 0.8 }), S.cAltMark.show({ runTime: 0.5 })]));
+    await ctx.play(AnimGroup([S.cAltLab.show({ runTime: 0.4 }), S.yH.flash(), E.Indicate(S.yHLab.label, { scale: 1.3, runTime: 0.8 })]));
+    await ctx.play(q.add(`\\text{cylinder: } \\pi \\cdot ${col(K.lav, '2')}^2 \\cdot ${col(K.gold, '6')} = 24\\pi`, { id: 'cy' }).anim);
+    await ctx.play(q.add(`\\text{each cone: } \\tfrac13 \\pi \\cdot ${col(K.lav, '2')}^2 \\cdot ${col(K.gold, '3')} = 4\\pi`, { id: 'co' }).anim);
+    await ctx.play(q.add(`\\text{space} = 24\\pi - 2 \\cdot 4\\pi`, { id: 'sp' }).anim);
+    await ctx.play(q.replace('sp', `\\text{space} = 16\\pi`, { runTime: 1.2 }));
+  });
+
+  // ================================================================== back to the painting (hook resolved)
+  const RESOLVE_SAY = {
+    never: 'You said never, and that’s right. Seen from above, the street is a flat strip between parallel lines, the same width all along.',
+    other: 'They never meet. Seen from above, the street is a flat strip between parallel lines, the same width all along.',
+  };
+  // three gray arrows across the strip, each showing the same width
+  const widthArrows = (L, ctx) => {
+    const s = L.strip, xs = [s[0][0], s[1][0]], y0 = s[0][1], y1 = s[2][1];
+    const hk = 0.28;
+    return [0.2, 0.5, 0.8].map((f) => {
+      const y = y0 + (y1 - y0) * f, a = [xs[0] + 0.12, y], b = [xs[1] - 0.12, y];
+      return E.Poly([[a[0] + hk, y + hk * 0.7], a, [a[0] + hk, y - hk * 0.7], a, b, [b[0] - hk, y + hk * 0.7], b, [b[0] - hk, y - hk * 0.7]], { stroke: K.muted, width: 1.5, z: 7 });
+    });
+  };
+  beat('resolve', {
+    learn: RESOLVE_SAY.other,
+    teach: 'The street’s edges are parallel.',
+    ask: 'Back to the painting: do the street’s edges really meet at the horizon?',
+    answer: 'No. Seen from straight above, the street is a flat strip between parallel lines, the same width all along; they only look as if they meet.',
+  }, async (ctx) => {
+    if (S.eq) { await ctx.play(S.eq.clear()); S.eq = null; }
+    await wipe(ctx);
+    const g = S.streetGuess;
+    ctx.say(g === 'never' ? RESOLVE_SAY.never : RESOLVE_SAY.other, 'The street’s edges are parallel.');
+    S.strip = 0;
+    const P = (S.paint = paintOf(ctx));
+    const w = (S.opts = options(ctx, STREET_OPTS));
+    w.setDraft(g); w.lock();
+    S.note = standIn(ctx);
+    camNow(ctx, P.L.box, ins(topIns(ctx), { bottom: w.inset().bottom }));
+    await ctx.play(AnimGroup([LaggedStart(P.all.map((m) => E.Create(m, { runTime: 0.8 })), { lagRatio: 0.2 }), w.show(), FadeIn(S.note, { runTime: 0.4 })]));
+    // from above there is no tower and no horizon: only the street, opening into a strip
+    await ctx.play(fadeOf(P.tall, 0.6));
+    await ctx.play(ease(ctx, 'strip', 1, 1.6));
+    S.arrows = widthArrows(P.L, ctx);
+    await ctx.play(LaggedStart(S.arrows.map((m) => E.Create(m, { runTime: 0.5 })), { lagRatio: 0.5 }));
+    await ctx.play(w.reveal('never'));
+  });
+
+  const RC = PT.roofCone;
+  beat('resolve-roof', {
+    learn: 'The edges only seem to meet, because far things look small. The roof is truly a cone: every segment from its rim runs to one vertex.',
+    teach: 'The roof is a cone; the street is flat.',
+    ask: 'Why do the street’s edges seem to meet, and what is the roof really?',
+    answer: 'Far things look small, so the parallel edges seem to close in toward the horizon. The roof is a solid, a cone: every segment from its circular rim runs to one vertex.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.paint;
+    if (S.opts) { await ctx.play(S.opts.hide()); S.opts = null; }
+    await ctx.play(AnimGroup([fadeOf(S.arrows, 0.4), cam(ctx, P.L.box, topIns(ctx), 0.6)]));
+    await ctx.play(ease(ctx, 'strip', 0, 1.3));
+    await ctx.play(FadeIn(P.tall, { runTime: 0.6 }));
+    // the roof's triangle becomes a cone seen almost edge-on, then turns a little to show it is a solid
+    const L = P.L, at = [(L.roof[0][0] + L.roof[1][0]) / 2, L.roof[0][1]];
+    const sp = newSpace(ctx, { yaw: -30, pitch: 2, at });
+    S.roof = sp.cone({ c: [0, 0, 0], r: RC.r, apex: [0, 0, RC.h] });
+    await ctx.play(AnimGroup([FadeOut(P.roof, { runTime: 0.6 }), S.roof.sweep({ runTime: 2 })]));
+    await ctx.play(sp.turnTo({ yaw: -10, pitch: 26 }, { runTime: 1.4 }));
+  });
+
+  // ================================================================== takeaway and teaser
+  const KEEP = [
+    'A cone is built like a pyramid, and a cylinder like a prism, on circular regions. Each is right when its axis is perpendicular to its base.',
+    `Cylinder Volume Theorem: \${${CYL_V}}$. Cone Volume Theorem: \${${CONE_V}}$, one third of the cylinder.`,
+    `A right cylinder’s lateral surface flattens into a rectangle: lateral area $2\\pi ${cR} ${cH}$, total area \${2\\pi ${cR} ${cH} + 2\\pi ${cR}^2}$.`,
+  ];
+  beat('takeaway', {
+    learn: 'Keep these: cones and cylinders as round pyramids and prisms, their volumes, and a cylinder’s lateral and total areas.',
+    teach: 'Takeaway: ${V = \\pi r^2 h}$ and ${V = \\tfrac13 \\pi r^2 h}$.',
+    ask: 'What are the things to keep from this lesson?',
+    answer: 'A cone is built like a pyramid, and a cylinder like a prism, on circular regions; each is right when its axis is perpendicular to its base. A cylinder holds V = πr²h and a cone V = ⅓πr²h, one third of the cylinder. A right cylinder’s lateral area is 2πrh and its total area 2πrh + 2πr².',
+  }, async (ctx) => {
+    await wipe(ctx, 0.8);
+    ctx.say();
+    S.keep = CH8.list(ctx.scene, KEEP, { numbered: true });
+    await ctx.play(S.keep.show({ lag: 0.9 }));
+  });
+
+  const BL = FIG.BALL;
+  beat('teaser', {
+    learn: 'Next: at 81, Luke Roberts began collecting string and wound it into a ball 3 feet across. How heavy would such a ball be?',
+    teach: 'Next: spheres.',
+    ask: 'A ball of string is 3 feet across. What would we need to know to find how heavy it is?',
+    answer: 'Its volume: the next lesson finds the volume (and the surface area) of a sphere.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    const sp = newSpace(ctx, { pitch: 16 });
+    S.ball = sp.sphere({ c: [0, 0, 0], r: BL.r });
+    S.diam = sp.seg([-BL.r, 0, 0], [BL.r, 0, 0], { color: K.text, width: 2 });
+    S.diamLab = halo(sp.label([0, 0, 0], '3\\text{ ft}', { color: K.text, size: 19, dir: 90, gap: 20 }));
+    S.note = noteAt(ctx, ctx.narrow ? 'Standing in for a photo of Luke Roberts and his ball' : 'Standing in for a photograph of Luke Roberts and his ball of string');
+    camNow(ctx, boxOf(sp, [[-BL.r, 0, 0], [BL.r, 0, 0], [0, 0, BL.r], [0, 0, -BL.r]], 1.2), topIns(ctx));
+    await ctx.play(S.ball.show({ runTime: 1.1 }));
+    await ctx.play(AnimGroup([S.diam.show({ runTime: 0.5 }), S.diamLab.show({ runTime: 0.5 }), FadeIn(S.note, { runTime: 0.5 })]));
+  });
+
+  root.LESSON = {
+    title: 'Cylinders and Cones', beats,
+    tint: [['V', K.pink, 'tex'], ['B', K.teal, 'tex'], ['h', K.gold, 'tex'], ['r', K.lav, 'tex'], ['R', K.teal, 'tex'],
+      ['base', K.teal, 'text'], ['bases', K.teal, 'text'], ['altitude', K.gold, 'text'], ['lateral surface', K.peri, 'text'], ['lateral area', K.peri, 'text']],
+  };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the lesson's cylinder (radius 2, height 5,
+// as in the volume beats): its teal bases, its periwinkle lateral surface, the radius r (lavender) and the altitude h (gold), then
+// the cone on the same base with the same height (pink), which holds a third of it. "V", "r" and "h" fly into both formulas.
+(function () {
+  const cx = 170, top = 62, bot = 246, rx = 88, ry = 22, L = cx - rx, R = cx + rx;
+  // the cone's sides touch the bottom rim where the lines from the vertex are tangent to it
+  const ty = +(bot - (ry * ry) / (bot - top)).toFixed(1), tx = +(rx * Math.sqrt(1 - ((bot - ty) / ry) ** 2)).toFixed(1);
+  const cL = [+(cx - tx).toFixed(1), ty], cR = [+(cx + tx).toFixed(1), ty];
+  const ell = (y) => `M${L} ${y} A${rx} ${ry} 0 1 1 ${R} ${y} A${rx} ${ry} 0 1 1 ${L} ${y} Z`;
+  const a = -20 * Math.PI / 180, rim = [+(cx + rx * Math.cos(a)).toFixed(1), +(top + ry * Math.sin(a)).toFixed(1)];
+  const it = (s, c, src) => `<tspan font-style="italic" fill="${c}"${src ? ` data-fly-src="${src}"` : ''}>${s}</tspan>`;
+  const fv = (s, c, name) => `<span data-fly="${name}"><span class="${c}"><i>${s}</i></span></span>`;
+  const formula = (third) => `<span style="white-space:nowrap">${fv('V', 'c-pink', 'V')} = ${third}π${fv('r', 'c-lav', 'r')}<sup>2</sup>${fv('h', 'c-gold', 'h')}</span>`;
+  const tag = (s) => `<span class="c-gray" style="font-size:.6em">${s}</span>`;
+  const V = '<span class="c-pink"><i>V</i></span>', r = '<span class="c-lav"><i>r</i></span>', h = '<span class="c-gold"><i>h</i></span>';
+  window.LESSON_SUMMARY = {
+    key: `${tag('cylinder')} ${formula('')} &nbsp;${tag('cone')} ${formula('<span class="s-frac"><span>1</span><span>3</span></span>')}`,
+    keep: [
+      'A <span class="c-pink">cone</span> is a pyramid built on a circular <span class="c-teal">base</span>, and a cylinder is a prism built on one. Each is right when its axis is perpendicular to its base, and then the axis is the <span class="c-gold">altitude</span>.',
+      `A cylinder holds ${V} = π${r}<sup>2</sup>${h}, the base’s area times the height; a cone with the same base and height holds a third of that, ⅓π${r}<sup>2</sup>${h}.`,
+      `${r} is squared: twice the radius makes a cone 4 times as big, twice the height only 2 times, and both 8 times.`,
+      `A right cylinder’s <span class="c-peri">lateral surface</span> unrolls into a rectangle 2π${r} long and ${h} tall: <span class="c-peri">lateral area</span> 2π${r}${h}, total area 2π${r}${h} + 2π${r}<sup>2</sup>. In the hourglass each cone is only 3 tall, so the space is 24π − 2 · 4π = 16π.`,
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<path data-a="bfill" d="${ell(bot)}" fill="#5CD0B3" fill-opacity="0.28" stroke="none"/>
+        <path data-a="bback" d="M${L} ${bot} A${rx} ${ry} 0 0 1 ${R} ${bot}" stroke="#888888" stroke-width="1.5" stroke-dasharray="6 5" fill="none"/>
+        <path data-a="side" d="M${L} ${top} V${bot} A${rx} ${ry} 0 0 0 ${R} ${bot} V${top} A${rx} ${ry} 0 0 1 ${L} ${top} Z" fill="#8C93F5" fill-opacity="0.16" stroke="none"/>
+        <path data-a="bfront" pathLength="1" d="M${L} ${bot} A${rx} ${ry} 0 0 0 ${R} ${bot}" stroke="#FFFFFF" stroke-width="2.2" fill="none"/>
+        <path data-a="walls" pathLength="1" d="M${L} ${bot} V${top} M${R} ${bot} V${top}" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        <path data-a="tfill" d="${ell(top)}" fill="#5CD0B3" fill-opacity="0.28" stroke="none"/>
+        <path data-a="trim" pathLength="1" d="${ell(top)}" stroke="#FFFFFF" stroke-width="2.2" fill="none"/>
+        <path data-a="cfill" d="M${cx} ${top} L${cL.join(' ')} A${rx} ${ry} 0 0 0 ${cR.join(' ')} Z" fill="#EE8FC6" fill-opacity="0.38" stroke="none"/>
+        <path data-a="cone" pathLength="1" d="M${cL.join(' ')} L${cx} ${top} L${cR.join(' ')}" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+        <path data-a="h" pathLength="1" d="M${cx} ${top} V${bot}" stroke="#F0AC5F" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <text data-a="hL" x="${cx - 10}" y="214" text-anchor="end" fill="#F0AC5F">${it('h', '#F0AC5F', 'h')} = 5</text>
+        <path data-a="r" pathLength="1" d="M${cx} ${top} L${rim.join(' ')}" stroke="#C08CE8" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <text data-a="rL" x="${rim[0] + 10}" y="${rim[1] - 8}" fill="#C08CE8">${it('r', '#C08CE8', 'r')} = 2</text>
+        <circle data-a="vtx" cx="${cx}" cy="${top}" r="4.5" fill="#FFFFFF"/>
+        <text data-a="cylT" x="286" y="108" fill="#888888" style="font-size:15px">cylinder</text>
+        <text data-a="cylV" x="286" y="134" fill="#FFFFFF">${it('V', '#EE8FC6', 'V')} = π · 2² · 5 = 20π</text>
+        <text data-a="coneT" x="286" y="180" fill="#888888" style="font-size:15px">cone inside it</text>
+        <text data-a="coneV" x="286" y="206" fill="#FFFFFF">${it('V', '#EE8FC6')} = ⅓ · 20π</text>`,
+      steps: [
+        ['bfill', 'fade', 0, 450], ['bback', 'fade', 100, 350], ['bfront', 'draw', 0, 500],
+        ['walls', 'draw', 400, 550], ['side', 'fade', 600, 450], ['tfill', 'fade', 800, 400], ['trim', 'draw', 800, 550],
+        ['h', 'draw', 1250, 450], ['hL', 'fade', 1550, 300], ['r', 'draw', 1450, 350], ['rL', 'fade', 1700, 300],
+        ['cylT', 'fade', 1800, 300], ['cylV', 'fade', 1850, 350],
+        ['vtx', 'pop', 2100, 300], ['cone', 'draw', 2150, 550], ['cfill', 'fade', 2350, 400],
+        ['coneT', 'fade', 2500, 300], ['coneV', 'fade', 2550, 350],
+      ],
+      end: 2950,
+    },
+    strip: [
+      { svg: '<ellipse cx="31" cy="34" rx="14" ry="4" stroke="#5CD0B3"/><path d="M17 34 L31 5 L45 34"/><path d="M31 5 V34" stroke="#F0AC5F" stroke-width="1.5"/>', value: 'right cone', label: 'axis ⊥ base, axis = altitude', beat: 'right-q' },
+      { svg: '<ellipse cx="22" cy="34" rx="14" ry="4" stroke="#5CD0B3"/><path d="M8 34 L48 5 L36 34"/><path d="M48 5 V34" stroke="#F0AC5F" stroke-width="1.5"/>', value: 'oblique cone', label: 'axis leans, altitude shorter', beat: 'cone-alt' },
+      { svg: '<ellipse cx="31" cy="34" rx="12" ry="3.5" stroke="#5CD0B3"/><ellipse cx="31" cy="8" rx="12" ry="3.5" stroke="#5CD0B3"/><path d="M19 8 V34 M43 8 V34"/><path d="M31 8 V34" stroke="#F0AC5F" stroke-width="1.5"/>', value: 'right cylinder', label: 'axis ⊥ bases', beat: 'cyl-parts' },
+      { svg: '<ellipse cx="22" cy="34" rx="12" ry="3.5" stroke="#5CD0B3"/><ellipse cx="40" cy="8" rx="12" ry="3.5" stroke="#5CD0B3"/><path d="M10 34 L28 8 M34 34 L52 8"/><path d="M40 8 V34" stroke="#F0AC5F" stroke-width="1.5"/>', value: 'oblique cylinder', label: 'axis leans', beat: 'cyl-parts' },
+    ],
+    parts: [
+      { title: 'Does the street meet the horizon?', beat: 'magritte', still: 'street-q' },
+      { title: 'A cone: a pyramid on a circle', beat: 'circle-region', still: 'cone-parts' },
+      { title: 'A cylinder: a prism on a circle', beat: 'cyl-recipe', still: 'cyl-parts' },
+      { title: 'Cylinder volume πr²h', beat: 'vol-need', still: 'cyl-thm' },
+      { title: 'A cone holds a third', beat: 'cone-sides', still: 'cone-thm' },
+      { title: 'Double the radius, 4 times the volume', beat: 'double-q' },
+      { title: 'Unrolled: lateral and total area', beat: 'wrap-need', still: 'total-area' },
+      { title: 'Your turn: the hourglass', beat: 'your-turn', still: 'your-turn-why' },
+    ],
+    guesses: [
+      { beat: 'street-q', q: 'Do the street’s edges meet?', opts: { never: 'No, they never meet', far: 'Yes, far away at the horizon', roof: 'Yes, just like the roof’s sides' }, right: 'never', see: 'resolve' },
+      { beat: 'right-q', q: 'Right cone: axis vs. altitude', opts: { same: 'They are the same segment', longer: 'The axis is longer', radius: 'The axis equals the radius' }, right: 'same' },
+      { beat: 'sides-q', q: 'Prism with more and more sides', opts: { fills: 'It fills the cylinder more and more', same: 'It fills the same share', over: 'It grows past the cylinder' }, right: 'fills', see: 'many-sides' },
+      { beat: 'double-q', q: 'Double a cone’s radius: its volume', opts: { x4: 'It becomes 4 times as big', x2: 'It doubles', x8: 'It becomes 8 times as big' }, right: 'x4' },
+      { beat: 'unroll-q', q: 'Lateral surface, flattened', opts: { rect: 'A rectangle', circle: 'A circle', para: 'A slanted parallelogram' }, right: 'rect' },
+      { beat: 'your-turn', q: 'Your turn: space around the cones', opts: { v16: '16π cubic inches', v8: '8π cubic inches', v20: '20π cubic inches' }, right: 'v16', see: 'your-turn-why' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"magritte":"data:image/jpeg;base64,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",
+"circle-region":"data:image/jpeg;base64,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",
+"cyl-recipe":"data:image/jpeg;base64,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",
+"vol-need":"data:image/jpeg;base64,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",
+"cone-sides":"data:image/jpeg;base64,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",
+"double-q":"data:image/jpeg;base64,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",
+"wrap-need":"data:image/jpeg;base64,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",
+"your-turn":"data:image/jpeg;base64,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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "Cylinders and Cones": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'A cone is a pyramid\'s recipe on a circular region (a circle and its inside): all the segments from a point P off the plane to the points of the region. A cylinder is a prism\'s recipe on a circular region: the region slid along a line to a parallel plane. Each has a base (a cylinder two), a curved lateral surface and an axis to the center of its base; it is right when the axis is perpendicular to the base and oblique when it leans. Prisms and pyramids with more and more sides close in on them, so V = Bh and V = ⅓Bh carry over with B = πr²: a cylinder holds V = πr²h (the Cylinder Volume Theorem) and a cone V = ⅓πr²h (the Cone Volume Theorem), both stated without proof. A right cylinder\'s lateral surface flattens into a rectangle 2πr by h, so its lateral area is 2πrh and its total area 2πrh + 2πr².',
+      time: 'About 30 minutes in teaching mode, with a minute or two for each prediction and the two explorations. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'The circular region and the cone', beats: ['circle-region', 'cone-recipe', 'cone-def'],
+        how: 'In plane A a circle with center O and its inside fill teal: the circular region R. A point P above the plane is joined to every point of R by segments that sweep in until they fill the solid. The card defines a cone: the pyramid\'s recipe with a circular region in place of the polygonal one.' },
+      { name: 'The parts of a cone; right and oblique', beats: ['cone-parts', 'cone-axis', 'oblique-cone', 'cone-alt', 'right-q'],
+        how: 'R is the base (teal) and P the vertex, as for a pyramid; the single curved side fills violet, the lateral surface. PO to the base\'s center is the axis. P slides sideways and the axis leans with it: an oblique cone. The gold altitude drops straight down from P beside the leaning axis, shorter because straight down is the shortest way to the plane. Then the class predicts how the axis and the altitude will compare once the cone stands back up (a right cone, its axis perpendicular to the base); P eases back over O and the gold altitude merges into the axis: one segment.' },
+      { name: 'The cylinder and its parts', beats: ['cyl-recipe', 'cyl-def', 'cyl-parts'],
+        how: 'As for a prism: a plane B parallel to plane A and a line ℓ that crosses both but misses R; R slides along ℓ up to plane B and sweeps out a cylinder. The card defines it. Its two bases fill teal, its curved lateral surface violet, the axis joins the bases\' centers; it leans to its oblique form and back.' },
+      { name: 'Volumes by prisms and pyramids with many sides', beats: ['vol-need', 'sides-q', 'many-sides', 'cyl-thm', 'cone-sides', 'cone-thm'],
+        how: 'Our volume formulas need polygon bases. A prism on a regular polygon fits inside the cylinder (r = 2, h = 5); the class predicts what happens as it gets more sides and then steps it from 4 to 48 sides while B and Bh at the top climb toward πr² ≈ 12.57 and πr²h ≈ 62.83. V = Bh becomes V = πr²h, πr² flying in from the top line: the Cylinder Volume Theorem. The same is shown for pyramids inside a cone (⅓Bh toward ⅓πr²h ≈ 20.94): the Cone Volume Theorem. Both are stated without proof, as the lesson says.' },
+      { name: 'Doubling a cone\'s radius and height', beats: ['double-q', 'double'],
+        how: 'A right cone with r = 1.5 and h = 3 (V = 2.25π). The class predicts what doubling the radius does (4 times, since r is squared), then drags the rim and the vertex to find that doubling the height gives 2 times and doubling both 8 times; a readout shows V and how many times the start it is.' },
+      { name: 'The lateral and total area of a right cylinder', beats: ['wrap-need', 'unroll-q', 'lat-area', 'total-area'],
+        how: 'A right cylinder (r = 1.5, h = 4) with a violet lateral surface: our area formulas are for flat shapes, and this surface is curved. It is cut along a gray line down its side. The class predicts the flattened shape; the sheet unrolls into a rectangle 2πr long and h tall, and the two lids swing beside it. Its area 2πrh is the lateral area (2πr and h fly in from the labels); adding the two bases gives the total area 2πrh + 2πr².' },
+      { name: 'The hourglass', beats: ['your-turn', 'your-turn-why'],
+        how: 'Two identical cones inside a right cylinder 6 inches tall with radius 2 inches, their vertices meeting at the center. The cylinder holds 24π, each cone (3 inches tall) 4π, the space between 24π − 8π = 16π cubic inches.' },
+      { name: 'The street and the roof', beats: ['magritte', 'street-q', 'resolve', 'resolve-roof'],
+        how: 'The guess made at the start is judged at the end: seen from above, the street is a strip between parallel lines, the same width all along, so its edges never meet; they only seem to, because far things look small. The roof, which looks the same on the canvas, is a solid: a cone.' },
+    ],
+    examples: [
+      { name: 'The tower\'s roof and the street (hook and resolve)', beats: ['magritte', 'street-q', 'resolve', 'resolve-roof'],
+        onScreen: 'A line drawing standing in for the painting: a tower with a pointed roof, a horizon and a street narrowing to it, the street\'s triangle the roof\'s shape at twice the size.',
+        predict: 'Do the street\'s edges really meet?',
+        reveal: 'No: from above the street is a strip of one width; the roof is truly a cone.' },
+      { name: 'The cone on plane A', beats: ['circle-region', 'cone-recipe', 'cone-def', 'cone-parts', 'cone-axis', 'oblique-cone', 'cone-alt', 'right-q'],
+        onScreen: 'A circular region of radius 2 about O in plane A, the point P 4 above O; the segments from P sweep out a right cone; then P slides 3.4 sideways and the cone leans, its gold altitude dropping beside it; then it stands back up.',
+        predict: 'In a right cone, how do the axis and the altitude compare?',
+        reveal: 'They are the same segment; in the oblique cone they differed, the altitude the shorter.' },
+      { name: 'Prisms in a cylinder, pyramids in a cone', beats: ['vol-need', 'sides-q', 'many-sides', 'cyl-thm', 'cone-sides', 'cone-thm'],
+        onScreen: 'A cylinder and a cone with r = 2 and h = 5 (a lavender radius labeled 2 and a gold height labeled 5 on each), with regular prisms and pyramids inside of 4, 6, 8, 12, 24 and 48 sides.',
+        predict: 'What happens to the prism as its base gets more sides?',
+        reveal: 'B: 8, 10.39, 11.31, 12, 12.42, 12.53 → πr² ≈ 12.57; Bh: 40 … 62.65 → πr²h ≈ 62.83; ⅓Bh: 13.33 … 20.88 → ⅓πr²h ≈ 20.94.' },
+      { name: 'Doubling a cone', beats: ['double-q', 'double'],
+        onScreen: 'A right cone, r = 1.5 and h = 3, with white dots on its rim and at its vertex; a readout of r, h, V = ⅓πr²h and V ÷ starting V.',
+        predict: 'What does doubling the radius do to the volume?',
+        reveal: '4 times (2.25π → 9π; V = ⅓π(2r)²h becomes V = 4 · ⅓πr²h); doubling the height: 2 times; both: 8 times.' },
+      { name: 'The flattened cylinder', beats: ['wrap-need', 'unroll-q', 'lat-area', 'total-area'],
+        onScreen: 'A right cylinder, r = 1.5 and h = 4, cut down its side; it unrolls into a rectangle about 9.42 by 4 with two disks beside it.',
+        predict: 'What shape is the flattened lateral surface?',
+        reveal: 'A rectangle 2πr by h: lateral area 2πrh, total area 2πrh + 2πr².' },
+      { name: 'The hourglass (your turn)', beats: ['your-turn', 'your-turn-why'],
+        onScreen: 'A right cylinder 6 inches tall with radius 2 inches and two pink cones inside meeting at its center.',
+        predict: 'The volume of the space between?',
+        reveal: '24π − 2 · 4π = 16π cubic inches; the tempting 8π gives each cone the full height 6.' },
+    ],
+    mistakes: [
+      { wrong: 'Forgetting the one third for a cone (πr²h).',
+        say: 'πr²h is the cylinder with the same radius and height. A cone holds a third of it, as a pyramid holds a third of its prism.' },
+      { wrong: 'Doubling the volume when the radius of a cone doubles.',
+        say: 'The radius is squared in ⅓πr²h: twice the radius gives 2² = 4 times the volume. Only the height, which appears once, doubles it.' },
+      { wrong: 'Giving each cone of the hourglass the cylinder\'s full height (8π each, so 8π left over).',
+        say: 'The cones meet at the center, so each is 3 inches tall: ⅓π · 4 · 3 = 4π each, and the space holds 24π − 8π = 16π.' },
+      { wrong: 'Taking a leaning cone\'s axis for its altitude.',
+        say: 'The axis runs to the base\'s center; the altitude drops straight down to the base\'s plane. They agree only in a right cone.' },
+      { wrong: 'Leaving the bases out of a cylinder\'s total area, or counting only one.',
+        say: 'The lateral area 2πrh is the curved side only. The total area adds both bases: 2πrh + 2πr².' },
+    ],
+    screens: {
+      'magritte': 'A line drawing draws on: a tower with a gray arc at its round foot and a pointed roof, a gray horizon, and a street narrowing to the horizon; a gray line at the top says it stands in for René Magritte\'s painting. The roof and the street pulse together.',
+      'street-q': 'The street\'s two edges flash, then the roof\'s two sides. Three boxes: No, they never meet / Yes, far away at the horizon / Yes, just like the roof\'s sides. Nothing is revealed: after the tap the boxes fade and the pick is kept for the end.',
+      'circle-region': 'A new picture: a gray plane with a framed A; the point O, a white circle about it whose inside fills teal, and a teal R.',
+      'cone-recipe': 'A point P appears above O; segments from P to points of R draw in and the cone fills; R\'s own circle fades into the cone\'s base.',
+      'cone-def': 'The card "Cone (definition)" writes under the cone.',
+      'cone-parts': 'The card leaves. The teal base pulses with the word "base", P pulses with the gray word "vertex", the curved side fills violet with "lateral surface".',
+      'cone-axis': 'The words fade; O pulses and the white axis PO draws, labeled "axis".',
+      'oblique-cone': 'P slides to one side: the cone leans and the white axis leans with it, then flashes.',
+      'cone-alt': 'A gold altitude drops from P straight down to the plane beside the base, with a gold dot at its foot and a gold right-angle mark; the axis and the altitude flash.',
+      'right-q': 'Three boxes: They are the same segment / The axis is longer / The axis equals the radius. After the tap the first box is framed blue; P eases back over O, the cone stands up and the gold altitude slides onto the axis and merges with it; the gold dot fades and both flash.',
+      'cyl-recipe': 'The cone fades. R returns in teal; a second gray plane B (its name white) draws above plane A and a white line ℓ crosses both beside R; R rises along ℓ, sweeping out a cylinder with teal bases.',
+      'cyl-def': 'The card "Cylinder (definition)" writes.',
+      'cyl-parts': 'The card, the planes and ℓ leave; the teal bases pulse ("bases"), the curved side fills violet ("lateral surface"); the centers of the bases appear and the white axis joins them; the cylinder leans to one side and stands up again.',
+      'vol-need': 'A new picture: a white cylinder with a lavender radius labeled 2 on its top and a gold height labeled 5 up its axis, and a gray "V = ?" beside it.',
+      'sides-q': 'A regular hexagonal prism draws inside the cylinder with a teal hexagonal base. Three boxes: It fills the cylinder more and more / It fills the same share / It grows past the cylinder. After the tap the first is framed blue and the gaps between the hexagons and the circles flash pink.',
+      'many-sides': 'The lavender 2 and gold 5 stay on the cylinder. At the top: B, πr² = 12.57, Bh and πr²h = 62.83. Under the picture, two arrow buttons around "n = 6" and a gray counter. Each tap of the right arrow gives the prism more sides (8, 12, 24, 48) and updates B and Bh.',
+      'cyl-thm': 'The buttons leave; V = Bh writes (beside the figure, above it on a phone) and turns into V = πr²h, πr² flying in from the top line, as the prism fades and the cylinder\'s bases fill teal. The top line leaves and the card "Cylinder Volume Theorem" writes.',
+      'cone-sides': 'A new picture: a white cone with a lavender radius labeled 2 on its base and a gold height labeled 5 up its axis, with a hexagonal pyramid inside on a teal hexagon; at the top ⅓Bh and ⅓πr²h = 20.94; the arrow buttons, dimmed, step by themselves to 8, 12, 24 and 48 sides as ⅓Bh climbs to 20.88.',
+      'cone-thm': 'V = ⅓Bh writes and turns into V = ⅓πr²h, πr² flying in from the top line, as the pyramid fades and the cone\'s base fills teal; the card "Cone Volume Theorem" writes.',
+      'double-q': 'A new picture: a right cone with a teal base, a lavender radius r and a gold altitude h. Three boxes: It becomes 4 times as big / It doubles / It becomes 8 times as big. After the tap the first is framed blue; at the top r, h, V = ⅓πr²h = 2.25π and V ÷ starting V = 1; the base widens to r = 3, the radius label becomes 2r and the last row reads 4; V = ⅓π(2r)²h writes (beside the figure, above it on a phone) and turns into V = 4 · ⅓πr²h, the 2 coming out of the parentheses as the 4.',
+      'double': 'The equation leaves and the cone shrinks back to r = 1.5. White dots on the rim and at the vertex drag along the radius and the axis (they snap at 1.5 and 3, and at 3 and 6); the readout follows; a gray counter shows "height alone: ?, both: ?" and fills in ×2 and ×8 as they are found (doubling the radius alone, asked just before, does not count). Continue opens once both are found.',
+      'wrap-need': 'A new picture: a right cylinder (r = 1.5, h = 4) whose curved side is filled violet; the curved side pulses.',
+      'unroll-q': 'A gray cut line draws down the cylinder\'s front. Three boxes: A rectangle / A circle / A slanted parallelogram. After the tap the first is framed blue; the side unrolls into a flat violet rectangle as the view turns to face it, the two lids swing out beside it, and its long side is labeled 2πr, its short side h in gold.',
+      'lat-area': 'The boxes leave; the rectangle pulses; "lateral area = 2πrh" forms beside it (above it on a phone), 2πr and h flying in from the labels.',
+      'total-area': 'The two lids fill teal, each labeled πr²; "total area = 2πrh + 2 · πr²" writes and turns into "2πrh + 2πr²".',
+      'your-turn': 'A new picture: a right cylinder with two pink cones inside meeting at its center, the space between pale pink; radius 2 in (lavender) from the center of the top to the back of its rim, its label outside the rim, and height 6 in (gold) beside the cylinder. Three boxes: 16π cubic inches / 8π cubic inches / 20π cubic inches. After the tap 16π is framed blue (a check by a right pick, a cross by a wrong one).',
+      'your-turn-why': 'The boxes leave. A gold altitude drops from the center to the bottom base, labeled 3, as the 6 beside the cylinder pulses; the lines "cylinder: π · 2² · 6 = 24π" and "each cone: ⅓π · 2² · 3 = 4π" write (each 2 lavender, the 6 and the 3 gold), then "space = 24π − 2 · 4π" turns into "space = 16π".',
+      'resolve': 'The drawing returns with the saved pick in yellow; the tower, roof and horizon fade, and the street opens into a long strip of one width, with three gray arrows across it; the first box is framed blue.',
+      'resolve-roof': 'The arrows fade; the strip closes back into the narrowing street and the tower and horizon return; the roof\'s triangle gives way to a cone whose segments sweep from its rim to its vertex, and the cone turns a little to show it is a solid.',
+      'takeaway': 'Three numbered lines write on: cones and cylinders built like pyramids and prisms on circular regions, right when the axis is perpendicular; the two volume theorems; the lateral and total area of a right cylinder.',
+      'teaser': 'A ball (a circle with a gray equator) with a white diameter labeled 3 ft; a gray line says it stands in for a photograph of Luke Roberts and his ball of string.',
+    },
+    background: [
+      'René Magritte painted Euclidean Walks (Les Promenades d\'Euclide) in 1955; it hangs in the Minneapolis Institute of Art. A canvas on an easel in front of a window continues the view behind it, and on it the cone-shaped roof of a round tower stands beside an avenue that narrows to the horizon in the same triangle. The lesson draws its own plain stand-in instead of the painting.',
+      'Parallel lines that run away from the eye seem to meet at a vanishing point on the horizon; that is the basis of perspective drawing, worked out by Italian painters in the fifteenth century.',
+      'Archimedes credits Democritus with finding that a cone is one third of the cylinder with the same base and height, and Eudoxus with proving it; it appears in Euclid\'s Elements, Book XII (the opening quote). The proof uses polygons with more and more sides, the limit idea the lesson shows with the prisms and pyramids.',
+      'Follow-up with answer: a box holding six right cylinders of radius r and height h, in two rows of three, is 6r by 4r by h. The cylinders hold 6πr²h and the box 24r²h, so they fill π/4 of it, about 79%.',
+      'Follow-up with answer: a frustum of a cone is what remains when a plane parallel to the base cuts off the top. Its volume is the whole cone\'s minus the small cone cut off at the top.',
+      'Follow-up with answer: a right cone has lateral area πrl, where l is its slant height (from the vertex to the rim); its flattened lateral surface is a sector of a circle of radius l. The lesson does not show this.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

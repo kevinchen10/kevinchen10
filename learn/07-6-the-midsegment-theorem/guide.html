@@ -1,0 +1,1629 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-r10FZOeQVy8oJ5T8CdkuwsNNZXjPRMwH6TKzp+Qsu60=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-I/hQTCxWphOobNyBIigokKbXUv4rd/cfw9hxxOBYx6U=' 'sha256-xdJS7pNQWul9cIMi0dEuDWZBGSZe+yOd3j235vFHTp4=' 'sha256-2wbeKE4JprQcu4ibQu7uI7ZqNbQqA57/qoAcruhXBxo=' 'sha256-zPe/YeOrvO3sKCUzYhA05sgAZUq8NWCJ+VRgTNEh6UQ=' 'sha256-0/lpaFVRTlYbxxMdYfSPCO9mDIwW6/FvejBqz2PL+cs='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: The Midsegment Theorem</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"If a straight line be drawn parallel to one of the sides of a triangle, it will cut the sides of the triangle proportionally.","who":"Euclid (fl. 300 BC)","source":"Elements, Book VI, Proposition 2 (trans. T. L. Heath, 1908)","attributed":false,"ask":"The mirror is a segment joining two points on a triangle and parallel to its base. If it joins the midpoints, how does its length compare with the base?","answer":"It is exactly half the base. Cutting both sides in the same 1 to 1 ratio makes the joining segment parallel to the base and half as long."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script>/* src/figures.js */
+// Line art and world constants for "The Midsegment Theorem": the wall mirror (a person, the reflection, the sight lines),
+// the triangles PQR and TYE, the quadrilateral WXYZ, the small marked figures of
+// the takeaway (HUD) and the teaser's mirrored village. Line art is stroke-only and white, 2 px, drawn on with Create.
+// World units, y up. Pure numbers live in FIG.W so the tests can read them.
+(function (root) {
+  const { PathMob, Line, Create, FadeIn, LaggedStart, AnimGroup } = E;
+  const K = {
+    text: '#ffffff', muted: '#888888', dim: '#555555', guess: '#ffff00', truth: '#58c4dd',
+    gold: '#f0ac5f', pink: '#ee8fc6', teal: '#5cd0b3', lav: '#c08ce8', violet: '#8c93f5',
+  };
+  const F = { K };
+  F.tc = (color, s) => `\\textcolor{${color}}{${s}}`;
+  F.lerp = (a, b, t) => a + (b - a) * t;
+  F.lerpPt = (a, b, t) => [F.lerp(a[0], b[0], t), F.lerp(a[1], b[1], t)];
+  F.mid = (a, b) => F.lerpPt(a, b, 0.5);
+  const dist = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
+  F.dist = dist;
+
+  // ---------------------------------------------------------------- the world
+  const W = {
+    // the mirror: floor y = 0, wall x = 0; a person 5.4 tall stands at x = −4, eyes at height 5.0; the reflection stands
+    // as far behind the wall, at x = 4. The sight lines from the eyes E to the top C and the foot D of the reflection
+    // cross the wall at A and B, the midpoints of EC and ED.
+    MIRROR_BOX: [-7.4, -0.8, 7.4, 6.4],
+    HEIGHT: 5.4, EYE: 5.0, STAND: -4,
+    WALK: [-6.4, -1.5],          // how far the person may walk (x of the feet)
+    WALK_NEED: 1.5,              // total distance walked before Continue opens
+    MIRROR0: [[0, 1.9], [0, 5.6]], // the mirror as first drawn, before it shrinks to AB
+    // △PQR and its midsegment MN; F on ray MN with NF = MN
+    TRI: { P: [-1.2, 3.2], Q: [-3.6, -1.8], R: [3.6, -1.8] },
+    TRI_BOX: [-4.6, -2.6, 4.6, 3.8],
+    PROOF_BOX: [-4.6, -2.6, 5.8, 3.8],
+    // △TYE with midsegment RL (R the midpoint of TE, L of YE)
+    TYE: { T: [-3.4, -1.6], Y: [3.4, -1.6], E: [0.6, 3.0] },
+    TYE_BOX: [-4.4, -2.4, 4.4, 3.6],
+    // any quadrilateral WXYZ; G, H, J, K the midpoints of WX, XY, YZ, ZW. Its diagonals differ (5.28 and 6.79) and
+    // cross far from 90°, so GHJK starts as a plain parallelogram (sides 3.39 and 2.64, angles 70° and 110°), not a
+    // rectangle, rhombus or square
+    QUAD: { W: [-3.2, -2.2], X: [2.6, -1.0], Y: [1.6, 2.6], Z: [-2.2, 1.2] },
+    QUAD_BOX: [-4.4, -2.9, 3.8, 3.2],
+    QUAD_BOUNDS: [-4.2, -2.7, 3.6, 3.0],
+    // the teaser
+    TEASE_BOX: [-7.4, -2.6, 7.4, 4.2],
+  };
+  F.W = W;
+  W.M = F.mid(W.TRI.P, W.TRI.Q);
+  W.N = F.mid(W.TRI.P, W.TRI.R);
+  W.F = [2 * W.N[0] - W.M[0], 2 * W.N[1] - W.M[1]];
+  W.MN = dist(W.M, W.N);
+  W.QR = dist(W.TRI.Q, W.TRI.R);
+  // the your-turn: TY = x + 40 and LR = 3x + 35, with TY = 2·LR
+  W.YT = { TY: (x) => x + 40, LR: (x) => 3 * x + 35 };
+  W.YT_X = -6;
+  // the mirror at a standing place x: the eyes, the reflection's top and foot, and where the sight lines cross the wall
+  F.mirrorAt = (x) => {
+    const E0 = [x, W.EYE], C = [-x, W.HEIGHT], D = [-x, 0];
+    return { E: E0, C, D, A: F.mid(E0, C), B: F.mid(E0, D) };
+  };
+
+  // ---------------------------------------------------------------- the mirror scene
+  // st.x is where the person stands (the x of the feet); every part follows it. Returns the mobs and live points.
+  F.mirror = (ctx, st) => {
+    const w = ctx.narrow ? 1.8 : 2;
+    const at = () => F.mirrorAt(st.x);
+    const floor = Line([-7.2, 0], [7.2, 0], { stroke: K.muted, width: 1.5, z: 4 });
+    const wall = Line([0, 0], [0, 6.1], { stroke: K.muted, width: 1.5, z: 4 });
+    const live = (fn, o) => { const m = new PathMob(fn(), o); m.addUpdater(() => { m.pts = fn(); }); return m; };
+    const circle = (c, r) => { const out = []; for (let i = 0; i <= 40; i++) { const a = i * Math.PI / 20; out.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]); } return out; };
+    // a person standing at sx() (1 the person, −1 the mirror image): head, body, two legs, two arms
+    const person = (sx, o) => {
+      const s = Object.assign({ stroke: K.text, width: w, z: 6 }, o);
+      const X = () => sx * st.x;
+      return [
+        live(() => circle([X(), W.EYE], 0.4), s),
+        live(() => [[X(), W.EYE - 0.4], [X(), 2.5]], s),
+        live(() => [[X(), 2.5], [X() - 0.5, 0]], s), live(() => [[X(), 2.5], [X() + 0.5, 0]], s),
+        live(() => [[X(), 4.2], [X() - 0.6, 3.0]], s), live(() => [[X(), 4.2], [X() + 0.6, 3.0]], s),
+      ];
+    };
+    const you = person(1);
+    const ghost = person(-1, { stroke: K.muted, width: 1.5, dash: '6 5' });
+    const mirror = Line(W.MIRROR0[0], W.MIRROR0[1], { stroke: K.gold, width: 5, z: 7 });
+    const sightC = live(() => [at().E, at().C], { stroke: K.muted, width: 1.5, dash: '6 5', z: 5 });
+    const sightD = live(() => [at().E, at().D], { stroke: K.muted, width: 1.5, dash: '6 5', z: 5 });
+    const cd = live(() => [at().D, at().C], { stroke: K.pink, width: 3, z: 6 });
+    const tri = live(() => [at().E, at().C, at().D], { closed: true, stroke: 'none', width: 0, z: 3, style: { fill: K.text, fillOpacity: 0.12 } });
+    return { floor, wall, you, ghost, mirror, sightC, sightD, cd, tri, at, mobs: [floor, wall, mirror, ...you, ...ghost] };
+  };
+
+  // ---------------------------------------------------------------- small marked figures (HUD px)
+  // kind: 'mid' (a triangle with its three midpoints and one gold midsegment), 'thm' (the gold midsegment and the pink
+  // third side, each with one arrowhead), 'quad' (a quadrilateral and its midpoint parallelogram), 'mirror' (a person, a
+  // wall and a gold mirror half the person's height). (cx, cy) its center in px, w its width in px; HUD stroke mobs.
+  const TRI_S = [[-0.5, -0.38], [0.5, -0.38], [-0.1, 0.42]];
+  F.mini = (kind, cx, cy, w) => {
+    const H = (p) => [cx + w * p[0], cy - w * p[1]];
+    const sw = 1.8, out = [];
+    const line = (pts, color, o = {}) => { const m = new PathMob(pts, Object.assign({ space: 'hud', stroke: color, width: sw, z: 32, join: 'round' }, o)); out.push(m); return m; };
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const s = Math.max(5, w * 0.07);
+    const arrow = (p, q, color) => {
+      const L = dist(p, q), u = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], nn = [-u[1], u[0]], m = mid(p, q);
+      const t = [m[0] + u[0] * s * 0.5, m[1] + u[1] * s * 0.5];
+      line([[t[0] - u[0] * s + nn[0] * s * 0.6, t[1] - u[1] * s + nn[1] * s * 0.6], t, [t[0] - u[0] * s - nn[0] * s * 0.6, t[1] - u[1] * s - nn[1] * s * 0.6]], color);
+    };
+    const dot = (p) => { const r = 2.2, pts = []; for (let i = 0; i <= 12; i++) { const a = i * Math.PI / 6; pts.push([p[0] + r * Math.cos(a), p[1] + r * Math.sin(a)]); } line(pts, K.text, { closed: true, width: 1.5, style: { fill: K.text, fillOpacity: 1 } }); };
+    if (kind === 'mid' || kind === 'thm') {
+      const [A, B, C] = TRI_S.map(H);
+      const mAC = mid(A, C), mBC = mid(B, C), mAB = mid(A, B);
+      line([A, B, C], K.text, { closed: true, join: 'miter' });
+      if (kind === 'thm') {
+        line([A, B], K.pink, { width: 2.2 });
+        line([mAC, mBC], K.gold, { width: 2.2 });
+        arrow(mAC, mBC, K.gold); arrow(A, B, K.pink);
+      } else {
+        line([mAC, mBC], K.gold, { width: 2.2 });
+        line([mAC, mAB], K.muted, { width: 1.4 }); line([mBC, mAB], K.muted, { width: 1.4 });
+        for (const p of [mAC, mBC, mAB]) dot(p);
+      }
+    } else if (kind === 'quad') {
+      const V = [[-0.5, -0.36], [0.46, -0.44], [0.34, 0.3], [-0.24, 0.4]].map(H);
+      line(V, K.text, { closed: true, join: 'miter' });
+      const M = V.map((p, i) => mid(p, V[(i + 1) % 4]));
+      line([M[3], M[0]], K.gold, { width: 2.2 }); line([M[1], M[2]], K.gold, { width: 2.2 });
+      line([M[0], M[1]], K.text, { width: 1.6 }); line([M[2], M[3]], K.text, { width: 1.6 });
+    } else if (kind === 'mirror') {
+      // a wall at the right, a person at the left, the mirror on the wall from half the eye height to near the top
+      const wx = 0.3, top = 0.44, foot = -0.44, h = top - foot, px0 = -0.3;
+      line([H([wx, foot - 0.02]), H([wx, top + 0.04])], K.muted, { width: 1.4 });
+      line([H([px0 - 0.25, foot]), H([wx + 0.15, foot])], K.muted, { width: 1.4 });
+      const head = H([px0, top - 0.07]), r = 0.07 * w, ring = [];
+      for (let i = 0; i <= 20; i++) { const a = i * Math.PI / 10; ring.push([head[0] + r * Math.cos(a), head[1] + r * Math.sin(a)]); }
+      line(ring, K.text, { closed: true });
+      line([H([px0, top - 0.14]), H([px0, foot + 0.4 * h])], K.text);
+      line([H([px0, foot + 0.4 * h]), H([px0 - 0.08, foot])], K.text); line([H([px0, foot + 0.4 * h]), H([px0 + 0.08, foot])], K.text);
+      line([H([wx, foot + 0.5 * h - 0.04]), H([wx, top - 0.02])], K.gold, { width: 3.2 });
+    }
+    return out;
+  };
+  F.showMini = (mobs) => LaggedStart([Create(mobs[0], { runTime: 0.6 }), AnimGroup(mobs.slice(1).map((m) => FadeIn(m, { runTime: 0.4 })))], { lagRatio: 0.7 });
+
+  // ---------------------------------------------------------------- the teaser: one village and its mirror image
+  // a river, two houses, a church with a steeple and a windmill on the left; the same flipped on the right of a dashed
+  // mirror line; a few birds above. Returns { left, right, line, birds }.
+  F.village = (ctx) => {
+    const w = ctx.narrow ? 1.6 : 2;
+    const side = (sx, color) => {
+      const o = { stroke: color, width: w, z: 6, join: 'round' };
+      const X = (p) => [sx * p[0], p[1]];
+      const P = (pts, more = {}) => new PathMob(pts.map(X), Object.assign({}, o, more));
+      const river = [];
+      for (let i = 0; i <= 24; i++) { const t = i / 24, x = -7 + 6.4 * t; river.push([x, -1.6 + 0.5 * t + 0.25 * Math.sin(t * 7)]); }
+      const river2 = river.map((p, i) => [p[0], p[1] - 0.55 + 0.12 * (i / 24)]);
+      const house = (x, y, s) => [P([[x, y], [x + s, y], [x + s, y + 0.8 * s], [x + s / 2, y + 1.35 * s], [x, y + 0.8 * s]], { closed: true, join: 'miter' })];
+      const church = [P([[-3.0, 0.1], [-1.8, 0.1], [-1.8, 1.0], [-3.0, 1.0]], { closed: true, join: 'miter' }),
+        P([[-2.2, 1.0], [-2.2, 1.7], [-1.95, 3.0], [-1.7, 1.7], [-1.7, 1.0]], { join: 'miter' })];
+      const mill = [P([[-6.4, -0.2], [-6.1, 1.4], [-5.8, -0.2]], { join: 'miter' }), P([[-6.8, 1.0], [-5.4, 1.8]]), P([[-6.8, 1.8], [-5.4, 1.0]])];
+      return [P(river), P(river2), ...house(-4.9, 0.0, 0.9), ...house(-3.9, 0.3, 0.7), ...church, ...mill];
+    };
+    const left = side(1, K.text), right = side(-1, K.text);
+    const line = Line([0, -2.4], [0, 3.6], { stroke: K.muted, width: 1.5, dash: '6 5', z: 5 });
+    const bird = (x, y, s) => new PathMob([[x - s, y + 0.35 * s], [x, y], [x + s, y + 0.35 * s]], { stroke: K.text, width: w, z: 6, join: 'round' });
+    const birds = [[-4.6, 3.3, 0.35], [-3.2, 3.7, 0.3], [-1.6, 3.4, 0.32]].flatMap(([x, y, s]) => [bird(x, y, s), bird(-x, y, s)]);
+    return { left, right, line, birds };
+  };
+
+  root.FIG = F;
+})(window);
+
+</script>
+<script>/* src/lesson.js */
+// "The Midsegment Theorem": the opening quote, then the beats, written for someone meeting the topic for the first time:
+// every figure and mark is on screen before it is named or asked about, one idea per beat, a reason after each reveal,
+// and before each construction (the point F, the diagonal XZ) a beat on what we need and a question on how to get it.
+// Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
+// beats reuse; the first real beat (mirror) resets it, so replaying the beats up to any step always rebuilds the same picture.
+// Colors, one per quantity: gold the midsegment (the mirror AB, MN and NF, RN, LR, and GK and HJ once they are shown to be
+// midsegments); pink the third side, twice as long (CD, QR, UA, TY, the diagonal XZ). Teal the vertical angles ∠1 and ∠2,
+// lavender ∠3 and ∠4. Points, the other sides and the sight lines are white or gray. The learner's guess yellow, the truth
+// blue; green and red only mean right and wrong.
+(function (root) {
+  const { Dot, Label, Text, Line, PathMob, Create, Write, FadeIn, FadeOut, Transform, LaggedStart, AnimGroup, Indicate, ShowPassingFlash, Anim, TransformMatchingTex } = E;
+  const FIG = root.FIG, K = FIG.K, WD = FIG.W;
+  const { tc, lerp, lerpPt, mid } = FIG;
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const hasKid = (m) => m && m.scene;
+  const live = (...ms) => ms.flat(Infinity).filter(hasKid);
+  const merge = (...is) => is.reduce((a, b) => E.mergeInsets(a, b || {}), {});
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const stageW = (ctx) => ctx.size.w - ctx.insets.left - ctx.insets.right - 16;
+  const centerX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
+  const say = (ctx, learn, teach) => { try { ctx.say(learn, teach); } catch (e) { /* the beat changed */ } };
+
+  // A caption must not wrap inside an equation ("MN =" at a line's end, "½ QR" on the next): each =, ∥ or ≅ that stands
+  // as a word is tied, with the words on both sides of it, into one span that does not wrap.
+  const OPS = new Set(['=', '+', '−', '≅', '∥', '⊥', '≠']);
+  // a control's mark stays with its name: "the › arrow" never breaks after the ›
+  const tieNext = (cap, a, b) => {
+    const box = document.createElement('span');
+    box.style.whiteSpace = 'nowrap';
+    cap.insertBefore(box, a);
+    for (let n = a; n;) { const next = n.nextSibling; box.appendChild(n); if (n === b) break; n = next; }
+  };
+  function tieEquations(cap) {
+    const ws0 = [...cap.children].filter((e) => e.classList.contains('w'));
+    for (let k = 0; k + 1 < ws0.length; k++) if (ws0[k].textContent === '›') tieNext(cap, ws0[k], ws0[k + 1]);
+    const ws = [...cap.children].filter((e) => e.classList.contains('w'));
+    for (let k = 0; k < ws.length;) {
+      if (!(k + 2 < ws.length && OPS.has(ws[k + 1].textContent))) { k++; continue; }
+      let j = k + 2;
+      while (j + 2 < ws.length && OPS.has(ws[j + 1].textContent)) j += 2;
+      const box = document.createElement('span');
+      box.className = 'eq';
+      box.style.whiteSpace = 'nowrap';
+      cap.insertBefore(box, ws[k]);
+      for (let n = ws[k]; n;) { const next = n.nextSibling; box.appendChild(n); if (n === ws[j]) break; n = next; }
+      k = j + 1;
+    }
+  }
+  function watchCaptions() {
+    const el = document.getElementById('caption');
+    if (el) new MutationObserver(() => { for (const c of el.querySelectorAll('.cap:not([data-tied])')) { c.dataset.tied = '1'; tieEquations(c); } }).observe(el, { childList: true });
+  }
+  if (typeof MutationObserver !== 'undefined' && root.document) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchCaptions); else watchCaptions();
+  }
+  const lw = (ctx) => (ctx.narrow ? 1.8 : 2);
+
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+  }
+  const fadeAnim = (mobs, runTime = 0.6) => { const list = live(mobs); return list.length ? FadeOut(list, { runTime }) : null; };
+  const group = (anims) => AnimGroup(anims.filter(Boolean));
+  const at0 = (p) => (typeof p === 'function' ? p() : p);
+  // a passing flash along a world polyline
+  const pathFlash = (pts, color = K.text, closed = false, runTime = 1) => ShowPassingFlash(new PathMob(closed ? [...pts, pts[0]] : pts, { stroke: color, width: 3 }), { color, strokeWidth: 6, runTime, width: 0.4 });
+  const segFlash = (p, q, color = K.text, runTime = 0.6) => pathFlash([at0(p), at0(q)], color, false, runTime);
+  // tween the fields of a plain object (points too)
+  const tweenTo = (obj, to, runTime = 1) => {
+    let from = null;
+    return new Anim({ runTime }, {
+      begin: () => { from = {}; for (const k in to) from[k] = Array.isArray(obj[k]) ? obj[k].slice() : obj[k]; },
+      update: (a) => { for (const k in to) obj[k] = Array.isArray(to[k]) ? [lerp(from[k][0], to[k][0], a), lerp(from[k][1], to[k][1], a)] : lerp(from[k], to[k], a); },
+      finish: () => { for (const k in to) obj[k] = Array.isArray(to[k]) ? to[k].slice() : to[k]; },
+    });
+  };
+  const instant = (fn) => new Anim({ runTime: 0.01 }, { finish: fn });
+
+  // The camera region for a picture whose extent is x0..x1, y0..y1 in world units plus `topPx`/`botPx` screen pixels of
+  // labels, so the labels always have room whatever the zoom. `ins` are extra insets (an options band, rows of text).
+  function fitBox(ctx, o) {
+    const i = ctx.insets, ui = ctx.uiScale, pad = ctx.narrow ? 10 : 20, ex = o.ins || {};
+    const bw = ctx.size.w - i.left - i.right - 2 * pad - (ex.left || 0) - (ex.right || 0);
+    const bh = ctx.size.h - i.top - i.bottom - 2 * pad - (ex.top || 0) - (ex.bottom || 0);
+    const tp = (o.topPx || 0) * ui, bp = (o.botPx || 0) * ui;
+    let s = Math.max(4, Math.min(bw / (o.x1 - o.x0), (bh - tp - bp) / Math.max(1e-6, o.y1 - o.y0)));
+    if (o.maxS) s = Math.min(s, o.maxS * ui);
+    return [o.x0, o.y0 - bp / s, o.x1, o.y1 + tp / s];
+  }
+  const camOpts = (ctx, o, extra) => Object.assign({ insets: o.ins, pad: ctx.narrow ? 10 : 20 }, extra);
+  const camNow = (ctx, o) => ctx.frameNow(fitBox(ctx, o), camOpts(ctx, o));
+  const cam = (ctx, o, extra) => ctx.frame(fitBox(ctx, o), camOpts(ctx, o, extra));
+  const spec = (box, o = {}) => Object.assign({ x0: box[0], y0: box[1], x1: box[2], y1: box[3] }, o);
+  const lineH = (ctx) => Math.round((ctx.narrow ? 30 : 36) * ctx.uiScale);
+  // On a wide, short stage (a laptop) the equation rows stand in a column on the left and the figure keeps the full
+  // height on the right; on a phone they stack across the top, above the figure.
+  const sideRows = (ctx) => !ctx.narrow && ctx.size.w >= 900 && ctx.size.w / ctx.size.h > 1.6;
+  const colW = (ctx) => Math.round(stageW(ctx) * 0.4);
+  // a KaTeX line in row k of the equation rows, shrunk to fit their width
+  function topLine(ctx, k, tex, o = {}) {
+    const ui = ctx.uiScale, side = sideRows(ctx);
+    let s = o.size || (ctx.narrow ? 17 : 21);
+    const wd = W.measure(tex, { tex: true, size: s * ui }).w, max = o.width || (side ? colW(ctx) : stageW(ctx));
+    if (wd > max) s = s * max / wd;
+    const at = side ? [ctx.insets.left + 16 + colW(ctx) / 2, ctx.insets.top + 40 * ui + (k + 0.5) * lineH(ctx)] : [centerX(ctx), ctx.insets.top + 6 + (k + 0.5) * lineH(ctx)];
+    return new Label(tex, { space: 'hud', at, size: s, color: o.color || K.text, z: 30 });
+  }
+  const topIns = (ctx, rows) => (sideRows(ctx) ? { left: colW(ctx) + 24 } : { top: rows * lineH(ctx) + 10 });
+  // A card sizes its box from a measurement of its text that is kept for good: measured before the bold face has
+  // loaded, the box comes out a line short. So the faces are loaded first (at most 1.5 s).
+  async function cardFonts() {
+    if (!document.fonts || !document.fonts.load) return;
+    const wait = new Promise((r) => setTimeout(r, 1500));
+    try { await Promise.race([Promise.all(['700', '400'].map((w) => document.fonts.load(`${w} 17px Newsreader`, 'The Midsegment Theorem Parallel Equal Test'))), wait]); } catch (e) { /* measure anyway */ }
+  }
+
+  // ---- KaTeX bits
+  const mA = (s) => `\\measuredangle ${s}`;
+  const rm = (s) => `\\mathrm{${s}}`;
+  const gd = (s) => tc(K.gold, s);
+  const pk = (s) => tc(K.pink, s);
+  const tl = (s) => tc(K.teal, s);
+  const lv = (s) => tc(K.lav, s);
+  const deg = (s) => `${s}^{\\circ}`;
+  const half = '\\tfrac{1}{2}';
+  const seg = (s, f = (x) => x) => `\\overline{${f(rm(s))}}`;
+
+  const polyOpts = (ctx, o = {}) => Object.assign({ width: lw(ctx), size: ctx.narrow ? 16 : 19, nameGap: ctx.narrow ? 10 : 14 }, o);
+  const polyOf = (ctx, map, o = {}) => CH7.poly(ctx.scene, Object.keys(map).map((id) => ({ id, p: map[id], name: o.names === false ? '' : id })), polyOpts(ctx, o.poly));
+  const sides = (P) => P.ids.map((a, i) => P.side(a + P.ids[(i + 1) % P.ids.length]).line);
+  const names = (P) => P.ids.map((v) => P._vertex(v).nameMob).filter(Boolean);
+  // draw a polygon's sides one after another, then write its names
+  async function drawPoly(ctx, P, runTime = 0.6) {
+    await ctx.play(LaggedStart(sides(P).map((m) => Create(m, { runTime })), { lagRatio: 0.3 }));
+    await ctx.play(LaggedStart(names(P).map((m) => Write(m, { runTime: 0.4 })), { lagRatio: 0.3 }));
+  }
+  // heading (degrees) of the outward normal of side ab, away from the vertex `opp`: where a midpoint's name goes
+  const outward = (P, a, b, opp) => () => {
+    const A = P.pt(a), B = P.pt(b), O = P.pt(opp), m = mid(A, B);
+    let n = [-(B[1] - A[1]), B[0] - A[0]];
+    if (n[0] * (O[0] - m[0]) + n[1] * (O[1] - m[1]) > 0) n = [-n[0], -n[1]];
+    return Math.atan2(n[1], n[0]) * 180 / Math.PI;
+  };
+  // the midpoint of side ab as a named point of P (dot and name), following the corners
+  const midPoint = (P, id, a, b, opp) => P.point(id, () => mid(P.pt(a), P.pt(b)), { name: id, nameDeg: outward(P, a, b, opp) });
+  // a gray dashed line through p and q, clipped to a box; with function points it follows them every frame
+  function dashed(p, q, box, o = {}) {
+    const clip = () => G.clipLine(at0(p), at0(q), box) || [at0(p), at0(p)];
+    const m = new PathMob(clip(), { stroke: o.color || K.muted, width: 1.5, dash: '6 5', z: 4 });
+    if (typeof p === 'function' || typeof q === 'function') m.addUpdater(() => { m.pts = clip(); });
+    return m;
+  }
+  // the stage between the insets (and `ins` more), in world units, cut down to `b`: dashed lines stop at its edges
+  const visBox = (ctx, b, ins = {}) => {
+    const c = ctx.scene.cam, i = merge(ctx.insets, ins);
+    const [x0, y1] = c.toWorld([i.left, i.top]), [x1, y0] = c.toWorld([ctx.size.w - i.right, ctx.size.h - i.bottom]);
+    return [Math.max(b[0], x0), Math.max(b[1], y0), Math.min(b[2], x1), Math.min(b[3], y1)];
+  };
+  // a segment as its own mob (a copy that can slide), in a color
+  const bar = (p, q, color, width = 3.5, z = 12) => new PathMob([at0(p), at0(q)], { stroke: color, width, z });
+  // two copies of segment pq slide down and lie end to end on rs (rs twice as long and parallel)
+  async function twoCopies(ctx, p, q, r, s, color, runTime = 1.1) {
+    const P0 = at0(p), Q0 = at0(q), R0 = at0(r), S0 = at0(s), M0 = mid(R0, S0);
+    const a = bar(P0, Q0, color), b = bar(P0, Q0, color);
+    ctx.scene.add(a, b);
+    await ctx.play(Transform(a, { pts: [R0, M0] }, { runTime }));
+    await ctx.play(Transform(b, { pts: [M0, S0] }, { runTime }));
+    return [a, b];
+  }
+
+  // ---- explores: Continue stays locked until done(); on a rebuild the explored state comes back and the widget is locked
+  async function runExplore(ctx, w, done, handles) {
+    for (const Hd of handles) ctx.scene.add(Hd.hit, Hd.ring);
+    await ctx.play(AnimGroup(handles.map((Hd) => FadeIn(Hd.dot, { runTime: 0.5 }))));
+    if (ctx.rebuilding) { if (ctx.store.state) w.setDraft(ctx.store.state); w.lock(); return; }
+    await ctx.explore({ done });
+    w.lock();
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+
+  // ---- theorem cards
+  const CARDS = {
+    test: { name: 'Parallel-and-Equal Test', text: 'A quadrilateral is a parallelogram if two opposite sides are both parallel and equal.' },
+    mid: { name: 'The Midsegment Theorem', text: 'A midsegment of a triangle is parallel to the third side and half as long.' },
+  };
+  async function showCard(ctx, c, specFn, o = {}) {
+    await cardFonts();
+    const C = CH7.card(ctx.scene, Object.assign({}, c, o));
+    if (specFn) await ctx.play(cam(ctx, specFn(C.inset()), { runTime: 0.8 }));
+    await ctx.play(C.show());
+    return C;
+  }
+
+  // ---- a numbered list on a clear stage (the takeaway); `icons(k, x, y, w)` draws a small figure in place of each number
+  function list(ctx, items, icons) {
+    const i = ctx.insets, n = ctx.narrow, ui = ctx.uiScale;
+    const avail = ctx.size.w - i.left - i.right, width = n ? avail - 16 * ui : Math.min(avail - 80 * ui, 800 * ui);
+    const left = n ? i.left + 8 * ui : i.left + (avail - width) / 2;
+    const numW = (n ? 64 : 84) * ui;
+    const availH = ctx.size.h - i.top - i.bottom - 16 * ui;
+    const iconH = numW * 0.62;
+    let size = n ? 15 : 18, hs, gap, total;
+    for (;;) {
+      hs = items.map((s) => Math.max(iconH, W.measure(s, { size: size * ui, width: width - numW }).h || size * ui * 1.25));
+      gap = (n ? 8 : 10) * ui;
+      total = hs.reduce((a, b) => a + b, 0) + gap * (items.length - 1);
+      if (total <= availH || size <= 12) break;
+      size -= 0.5;
+    }
+    let y = Math.max(i.top + 8 * ui, (i.top + ctx.size.h - i.bottom) / 2 - total / 2);
+    const out = [];
+    items.forEach((s, k) => {
+      const textH = W.measure(s, { size: size * ui, width: width - numW }).h || size * ui * 1.25;
+      const ty = y + (hs[k] - textH) / 2;
+      const mark = icons(k, left + numW * 0.45, y + hs[k] / 2, numW * 0.78);
+      out.push([...mark, Text(s, { space: 'hud', at: [left + numW, ty], align: 'left', valign: 'top', width: width - numW, size, color: K.text, z: 30 })]);
+      y += hs[k] + gap;
+    });
+    return out;
+  }
+
+  // ---- tints: each quantity in the color it is drawn in, from the beat where it is first drawn so
+  const TINT_AB = [['AB', K.gold, 'text']];
+  const TINT_CD = [['CD', K.pink, 'text']];
+  const TINT_MN = [['MN', K.gold, 'text']];
+  const TINT_QR = [['QR', K.pink, 'text']];
+  const TINT_NF = [['NF', K.gold, 'text']];
+  const TINT_12 = [['∡1', K.teal], ['∡2', K.teal], ['∠1', K.teal], ['∠2', K.teal]];
+  const TINT_34 = [['∡3', K.lav], ['∡4', K.lav], ['∠3', K.lav], ['∠4', K.lav]];
+  const TINT_TYE = [['RL', K.gold, 'text'], ['LR', K.gold, 'text'], ['TY', K.pink, 'text']];
+  const TINT_XZ = [['XZ', K.pink, 'text'], ['GK', K.gold, 'text'], ['HJ', K.gold, 'text']];
+
+  // ================================================================== the mirror
+  // on a phone the standing scene is cropped to the person, the wall and the reflection; the walk needs the whole floor
+  const MIR_SPEC = (ctx, ins, walk = false) => spec(ctx.narrow && !walk ? [-5.8, WD.MIRROR_BOX[1], 5.8, WD.MIRROR_BOX[3]] : WD.MIRROR_BOX, { ins, maxS: 50, topPx: 10, botPx: 6 });
+  // a name beside a live point, dx px right and dy px down (screen)
+  const nameAt = (ctx, tex, p, dxPx, dyPx, color = K.text) => new Label(rm(tex), {
+    at: () => { const q = at0(p), s = ctx.scene.cam.s || 40, u = ctx.uiScale; return [q[0] + dxPx * u / s, q[1] - dyPx * u / s]; },
+    size: ctx.narrow ? 16 : 19, color, z: 20,
+  });
+  const dotAt = (p, color = K.text) => { const d = new Dot(at0(p), { r: 4, style: { fill: color, stroke: 'none', width: 0 }, z: 12 }); d.addUpdater((m) => { m.p = at0(p); }); return d; };
+  // the mirror scene with everything named so far: opts.upTo = 'scene' | 'lines' | 'ab' | 'ticks' | 'tri'
+  function mirrorScene(ctx, x = WD.STAND) {
+    const st = { x };
+    const m = FIG.mirror(ctx, st), at = m.at, ui = ctx.uiScale;
+    const lab = (s, p, dy, dx = 0) => Text(s, { at: p, dy: dy * ui, dx: dx * ui, size: ctx.narrow ? 13 : 14, color: K.muted, z: 8 });
+    m.wallLab = lab('wall', [0, 6.1], -12);
+    m.floorLab = lab('floor', [ctx.narrow ? -5.3 : -6.6, 0], 13);
+    m.pts = {
+      E: { dot: dotAt(() => at().E), name: nameAt(ctx, 'E', () => [at().E[0] - 0.4, at().E[1]], -14, 0) },
+      C: { dot: dotAt(() => at().C), name: nameAt(ctx, 'C', () => at().C, 16, -6) },
+      D: { dot: dotAt(() => at().D), name: nameAt(ctx, 'D', () => at().D, 14, 14) },
+      A: { dot: dotAt(() => at().A), name: nameAt(ctx, 'A', () => at().A, -14, -14) },
+      B: { dot: dotAt(() => at().B), name: nameAt(ctx, 'B', () => at().B, 16, -12) },
+    };
+    m.ticks = [CH5.ticks(ctx.scene, () => at().E, () => at().A, 1), CH5.ticks(ctx.scene, () => at().A, () => at().C, 1),
+      CH5.ticks(ctx.scene, () => at().E, () => at().B, 2), CH5.ticks(ctx.scene, () => at().B, () => at().D, 2)];
+    return { st, m };
+  }
+  const showPts = (m, ids) => LaggedStart(ids.map((k) => AnimGroup([FadeIn(m.pts[k].dot, { runTime: 0.4 }), Write(m.pts[k].name, { runTime: 0.5 })])), { lagRatio: 0.4 });
+  // everything the mirror beats drew, at once (the resolve)
+  function mirrorAll(ctx, m) {
+    const mobs = [m.floor, m.wall, m.wallLab, m.floorLab, ...m.you, ...m.ghost, m.mirror, m.sightC, m.sightD, m.cd, m.tri,
+      ...['E', 'C', 'D', 'A', 'B'].flatMap((k) => [m.pts[k].dot, m.pts[k].name]), ...m.ticks.flatMap((t) => t.mobs)];
+    m.mirror.pts = [m.at().B, m.at().A];
+    ctx.scene.add(...mobs.filter((x) => !x.scene));
+    return mobs;
+  }
+
+  beat('mirror', {
+    learn: 'You stand facing a mirror on a wall. How tall must it be to show you all of yourself, head to toe, at once?',
+    teach: 'How tall must the mirror be?',
+    ask: 'How tall must a wall mirror be to show your whole body, head to feet?',
+    answer: 'Held until the end of the lesson: half your height, wherever you stand.',
+  }, async (ctx) => {
+    reset();
+    await wipe(ctx, 0.3);
+    ctx.say();
+    camNow(ctx, MIR_SPEC(ctx));
+    const { st, m } = mirrorScene(ctx);
+    S.st = st; S.mir = m;
+    await ctx.play(AnimGroup([Create(m.floor, { runTime: 0.8 }), Create(m.wall, { runTime: 0.8 }), FadeIn(m.wallLab, { runTime: 0.6 }), FadeIn(m.floorLab, { runTime: 0.6 })]));
+    await ctx.play(LaggedStart(m.you.map((x) => Create(x, { runTime: 0.5 })), { lagRatio: 0.3 }));
+    await ctx.play(Create(m.mirror, { runTime: 0.7 }));
+    await ctx.play(LaggedStart(m.ghost.map((x) => FadeIn(x, { runTime: 0.5 })), { lagRatio: 0.2 }));
+  });
+
+  const HOOK_ITEMS = [{ id: 'tall', text: 'As tall as you are' }, { id: 'half', text: 'Half your height' }, { id: 'dep', text: 'It depends on how far away you stand' }];
+  const hookOptions = (ctx) => options(ctx, HOOK_ITEMS, { layout: ctx.narrow ? 'column' : 'row' });
+  beat('hook-guess', {
+    learn: 'Make a guess: tap one of the three answers in the boxes below. We’ll find out at the end of the lesson.',
+    teach: 'Tap one of the three answers below.',
+    ask: 'How tall must the mirror be: as tall as you, half your height, or does it depend on how far away you stand?',
+    answer: 'Held until the end of the lesson: half your height, at any distance.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.hookW = hookOptions(ctx));
+    await ctx.play(cam(ctx, MIR_SPEC(ctx, { bottom: w.inset().bottom }), { runTime: 0.7 }));
+    await ctx.play(w.show());
+    S.hook = await ctx.ask(w, { default: 'half' });
+    say(ctx, 'Saved: we’ll check your pick at the end. First, where the mirror has to be.', 'Your pick is saved for the end.');
+    await ctx.play(segFlash(WD.MIRROR0[0], WD.MIRROR0[1], K.gold, 1.2));
+  });
+
+  beat('sight', {
+    learn: 'In a mirror, your reflection seems to stand as far behind the wall as you stand in front of it, and it’s exactly as tall as you are.',
+    teach: 'Your reflection: as far back, as tall.',
+    ask: 'Where does your reflection seem to stand, and how tall is it?',
+    answer: 'As far behind the mirror as you stand in front of it, and exactly as tall as you are.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(group([S.hookW.hide(), cam(ctx, MIR_SPEC(ctx), { runTime: 0.7 })]));
+    S.hookW = null;
+    // equal distances: gray dimension lines under the floor, one tick each; then a dashed level line over both heads
+    const y = -0.45, x = WD.STAND, g = { stroke: K.muted, width: 1.5, z: 4 };
+    const end = (xx) => Line([xx, y - 0.15], [xx, y + 0.15], g);
+    S.dims = [Line([x, y], [0, y], g), Line([0, y], [-x, y], g), end(x), end(0), end(-x)];
+    S.dimTicks = [CH5.ticks(ctx.scene, [x, y], [0, y], 1, { color: K.muted }), CH5.ticks(ctx.scene, [0, y], [-x, y], 1, { color: K.muted })];
+    await ctx.play(LaggedStart(S.dims.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.2 }));
+    await ctx.play(AnimGroup(S.dimTicks.map((t) => t.show())));
+    S.level = Line([x - 0.6, WD.HEIGHT], [-x + 0.6, WD.HEIGHT], { stroke: K.muted, width: 1.5, dash: '6 5', z: 4 });
+    await ctx.play(Create(S.level, { runTime: 1 }));
+    await ctx.play(AnimGroup(S.mir.ghost.map((m) => Indicate(m, { scale: 1.03, runTime: 0.8 }))));
+  });
+
+  beat('sight-lines', {
+    learn: 'Call your eyes E, and the top and the bottom of your reflection C and D. To see C, you look along EC; to see D, along ED.',
+    teach: 'You see C along EC, and D along ED.',
+    ask: 'Along which lines do you look to see the top and the bottom of your reflection?',
+    answer: 'From your eyes E straight to the top C, along EC, and straight to the bottom D, along ED.',
+  }, async (ctx) => {
+    ctx.say();
+    const m = S.mir;
+    await ctx.play(fadeAnim([S.dims, S.dimTicks.map((t) => t.mobs), S.level], 0.5));
+    S.dims = S.dimTicks = S.level = null;
+    await ctx.play(showPts(m, ['E', 'C', 'D']));
+    await ctx.play(Create(m.sightC, { runTime: 0.9 }));
+    await ctx.play(Create(m.sightD, { runTime: 0.9 }));
+  });
+
+  beat('need-ab', {
+    learn: 'The lines you look along cross the wall at A and B. You see your whole reflection between them, so the mirror needs only AB.',
+    teach: 'The mirror only needs to span AB.',
+    ask: 'Which part of the wall must be covered by mirror?',
+    answer: 'Only the stretch between A and B, where the lines you look along, EC and ED, cross the wall: all the light from your reflection reaches your eyes through that stretch.',
+  }, async (ctx) => {
+    ctx.tint(TINT_AB);
+    ctx.say();
+    const m = S.mir, A = m.at().A, B = m.at().B;
+    await ctx.play(showPts(m, ['A', 'B']));
+    await ctx.play(Transform(m.mirror, { pts: [B, A] }, { runTime: 1.2 }));
+    await ctx.play(segFlash(B, A, K.gold, 0.9));
+  });
+
+  beat('midpoints', {
+    learn: 'From how mirrors reflect light, one can prove that A and B are the midpoints of EC and ED. We take that as given.',
+    teach: 'A and B are midpoints.',
+    ask: 'Where do A and B sit on the lines EC and ED?',
+    answer: 'A and B are the midpoints of EC and ED; this follows from how a mirror reflects light, and we take it as given.',
+  }, async (ctx) => {
+    ctx.say();
+    const m = S.mir, at = m.at();
+    await ctx.play(AnimGroup([segFlash(at.E, at.A, K.text, 0.8), segFlash(at.A, at.C, K.text, 0.8), m.ticks[0].show(), m.ticks[1].show()]));
+    await ctx.play(AnimGroup([segFlash(at.E, at.B, K.text, 0.8), segFlash(at.B, at.D, K.text, 0.8), m.ticks[2].show(), m.ticks[3].show()]));
+  });
+
+  beat('triangle-ecd', {
+    learn: 'So the mirror AB joins the midpoints of two sides of △ECD. How long is a segment like that, compared with the third side, CD?',
+    teach: 'AB joins midpoints of two sides of △ECD.',
+    ask: 'What does the mirror AB have to do with △ECD?',
+    answer: 'A and B are the midpoints of the sides EC and ED, so AB joins the midpoints of two sides of △ECD. The question is how it compares with the third side, CD.',
+  }, async (ctx) => {
+    ctx.tint(TINT_CD);
+    ctx.say();
+    const m = S.mir, at = m.at();
+    await ctx.play(AnimGroup([FadeIn(m.tri, { runTime: 0.8 }), Create(m.cd, { runTime: 0.8 })]));
+    await ctx.play(pathFlash([at.E, at.C, at.D, at.E], K.text, false, 1.4));
+    await ctx.play(AnimGroup([segFlash(at.B, at.A, K.gold, 1), segFlash(at.D, at.C, K.pink, 1)]));
+  });
+
+  // ================================================================== △PQR: midsegments
+  const TRI_SPEC = (ctx, ins) => spec(WD.TRI_BOX, { ins, maxS: 60, topPx: 14, botPx: 14 });
+  const PROOF_SPEC = (ctx, ins) => spec(WD.PROOF_BOX, { ins, maxS: 60, topPx: 14, botPx: 14 });
+  const newTri = (ctx) => CH7.shape(ctx.scene, WD.TRI, { mode: 'free', bounds: WD.TRI_BOX, minSide: 1.5, minAngle: 20, poly: polyOpts(ctx) });
+  beat('define', {
+    learn: 'Call a segment like AB, joining the midpoints of two sides of a triangle, a *midsegment*. In △PQR, M and N are midpoints, so MN is one.',
+    teach: 'A midsegment joins two midpoints.',
+    ask: 'What is a midsegment of a triangle?',
+    answer: 'A segment whose two ends are the midpoints of two of the triangle’s sides. In △PQR, M is the midpoint of PQ and N of PR, so MN is a midsegment.',
+  }, async (ctx) => {
+    ctx.tint(TINT_MN);
+    ctx.say();
+    await wipe(ctx);
+    S.mir = null;
+    camNow(ctx, TRI_SPEC(ctx));
+    const sh = (S.sh = newTri(ctx)), P = sh.poly;
+    await drawPoly(ctx, P);
+    S.M = midPoint(P, 'M', 'P', 'Q', 'R');
+    S.N = midPoint(P, 'N', 'P', 'R', 'Q');
+    S.triTicks = [P.ticks('PM', 1), P.ticks('MQ', 1), P.ticks('PN', 2), P.ticks('NR', 2)];
+    await ctx.play(AnimGroup([S.M.show(), S.triTicks[0].show(), S.triTicks[1].show()]));
+    await ctx.play(AnimGroup([S.N.show(), S.triTicks[2].show(), S.triTicks[3].show()]));
+    S.mn = P.seg('M', 'N', { color: K.gold, width: lw(ctx) + 1 });
+    await ctx.play(Create(S.mn.line, { runTime: 0.8 }));
+  });
+
+  const HM_SAY = {
+    n3: 'Yes, 3. A triangle has three sides, so three midpoints, and each pair of midpoints gives one midsegment.',
+    n1: 'There’s one for each pair of sides. Three sides give three midpoints, and three pairs of them: 3 midsegments.',
+    n2: 'Three sides give three midpoints. Join them in pairs and you get three segments, not two.',
+    n6: 'Each midsegment joins two of the three midpoints, and MN is the same segment as NM. That makes 3, not 6.',
+  };
+  beat('how-many', {
+    learn: 'How many different midsegments does one triangle have? Tap a number in the boxes below.',
+    teach: 'Tap 1, 2, 3 or 6 below.',
+    ask: 'How many different midsegments does one triangle have?',
+    answer: 'Three: a triangle has three sides, so three midpoints, and each of the three pairs of midpoints is joined by one midsegment.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.sh.poly;
+    const w = (S.opts = options(ctx, [{ id: 'n1', text: '1' }, { id: 'n2', text: '2' }, { id: 'n3', text: '3' }, { id: 'n6', text: '6' }], { layout: 'row' }));
+    await ctx.play(cam(ctx, TRI_SPEC(ctx, { bottom: w.inset().bottom }), { runTime: 0.7 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'n3' });
+    say(ctx, HM_SAY[g] || HM_SAY.n3, 'Three midsegments.');
+    await ctx.play(w.reveal('n3'));
+    // the midpoint of QR, and the other two midsegments, in gray
+    const q = () => mid(P.pt('Q'), P.pt('R'));
+    S.third = dotAt(q, K.muted);
+    S.others = [new PathMob([S.M.p(), q()], { stroke: K.muted, width: 2, z: 9 }), new PathMob([S.N.p(), q()], { stroke: K.muted, width: 2, z: 9 })];
+    await ctx.play(FadeIn(S.third, { runTime: 0.5 }));
+    await ctx.play(LaggedStart(S.others.map((m) => Create(m, { runTime: 0.7 })), { lagRatio: 0.5 }));
+  });
+
+  const MG_SAY = {
+    half: 'Yes: two copies of MN fill QR exactly, and MN looks parallel to it. Next, reshape the triangle and see if that lasts.',
+    none: 'There is one: two copies of MN fill QR exactly, and MN looks parallel to it. Next, reshape the triangle and watch.',
+    eq: 'Two copies of MN fill QR, so MN is only half as long. It looks parallel too. Next, reshape the triangle and watch.',
+  };
+  beat('mid-guess', {
+    learn: 'How does the midsegment MN compare with the third side, QR, in length? Tap one of the three choices in the boxes below.',
+    teach: 'Tap one of the three choices below.',
+    ask: 'How does the length of the midsegment MN compare with the length of the third side, QR?',
+    answer: 'MN = ½ QR: two copies of MN, laid end to end, fill QR exactly. MN also looks parallel to QR.',
+  }, async (ctx) => {
+    ctx.tint(TINT_QR);
+    ctx.say();
+    const P = S.sh.poly;
+    await ctx.play(group([S.opts.hide(), fadeAnim([S.third, S.others], 0.5)]));
+    S.opts = null; S.third = null; S.others = null;
+    P.side('QR').set({ color: K.pink });
+    await ctx.play(segFlash(P.pt('Q'), P.pt('R'), K.pink, 1));
+    const w = (S.opts = options(ctx, [{ id: 'eq', text: `${rm('MN')} = ${rm('QR')}`, tex: true }, { id: 'half', text: `${rm('MN')} = ${half}\\,${rm('QR')}`, tex: true }, { id: 'none', text: 'No fixed relation' }]));
+    await ctx.play(cam(ctx, TRI_SPEC(ctx, { bottom: w.inset().bottom }), { runTime: 0.7 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'half' });
+    say(ctx, MG_SAY[g] || MG_SAY.half, 'MN = ½ QR, it seems.');
+    await ctx.play(w.reveal('half'));
+    S.copies = await twoCopies(ctx, S.M.p(), S.N.p(), P.pt('Q'), P.pt('R'), K.gold);
+  });
+
+  const movedText = (sh) => `corners moved: ${Math.min(2, sh.moved())} of 2`;
+  beat('mid-drag', {
+    learn: 'Drag the white dots at the corners of △PQR. M and N stay midpoints. Watch the lengths, and the dashed lines beyond MN and QR.',
+    teach: 'Drag the white dots at the corners.',
+    ask: 'As the triangle changes shape, what happens to MN compared with QR?',
+    answer: 'QR ÷ MN stays exactly 2, and the dashed lines through MN and QR never meet: MN stays parallel to QR and half as long.',
+  }, async (ctx) => {
+    ctx.say();
+    const sh = S.sh, P = sh.poly;
+    await ctx.play(group([S.opts.hide(), fadeAnim(S.copies, 0.5)]));
+    S.opts = null; S.copies = null;
+    const R = (S.read = CH7.readout(ctx.scene, [
+      { id: 'MN', label: rm('MN'), value: () => P.length('M', 'N'), dp: 1, color: K.gold },
+      { id: 'QR', label: rm('QR'), value: () => P.length('Q', 'R'), dp: 1, color: K.pink },
+      { id: 'ratio', label: `${pk(rm('QR'))} \\div ${gd(rm('MN'))}`, value: () => P.length('Q', 'R') / P.length('M', 'N'), dp: 2 },
+      { id: 'moved', text: () => movedText(sh), color: K.muted },
+    ]));
+    await ctx.play(AnimGroup([R.show(), cam(ctx, TRI_SPEC(ctx, R.inset()), { runTime: 0.7 })]));
+    const vb = visBox(ctx, [-12, -8, 12, 8], R.inset());
+    S.ext = [dashed(S.M.p, S.N.p, vb), dashed(P.p('Q'), P.p('R'), vb)];
+    await ctx.play(AnimGroup(S.ext.map((m) => Create(m, { runTime: 0.8 }))));
+    let told = false;
+    sh.on(() => {
+      ctx.store.state = sh.draft;
+      if (!told && sh.moved() >= 2) { told = true; say(ctx, 'QR ÷ MN stayed 2, and the dashed lines never met: parallel. But a few triangles aren’t every triangle. Next: why.', 'Always half, always parallel.'); }
+      ctx.poke();
+    });
+    await runExplore(ctx, sh, () => sh.moved() >= 2, sh.handles);
+  });
+
+  // ================================================================== why: what we need, an idea, the construction
+  beat('proof-need', {
+    learn: 'Why? Opposite sides of a parallelogram are parallel and equal. Could MN and QR be opposite sides of one? No: MN is too short.',
+    teach: 'A parallelogram? MN is too short.',
+    ask: 'Which shape could give us parallel and equal sides, and why can’t MN and QR be its opposite sides as they are?',
+    answer: 'A parallelogram: its opposite sides are parallel (definition) and equal (Parallelogram Sides Property). But MN is shorter than QR, so as they are, MN and QR cannot be opposite sides of one.',
+  }, async (ctx) => {
+    ctx.say();
+    const sh = S.sh, P = sh.poly;
+    sh.lock();
+    await ctx.play(group([S.read.hide(), fadeAnim(S.ext, 0.5)]));
+    S.read = null; S.ext = null;
+    await ctx.play(AnimGroup([sh.reset({ runTime: 1 }), cam(ctx, PROOF_SPEC(ctx, topIns(ctx, 1)), { runTime: 1 })]));
+    S.goal = topLine(ctx, 0, `${seg('MN', gd)} \\parallel ${seg('QR', pk)},\\ \\ ${gd(rm('MN'))} = ${half}\\,${pk(rm('QR'))}\\ \\ ?`, { color: K.muted });
+    await ctx.play(Write(S.goal, { runTime: 0.9 }));
+    // QR slides up to MN's level, centered on it: it overhangs MN at both ends
+    const Q = P.pt('Q'), R = P.pt('R'), m = mid(S.M.p(), S.N.p()), hw = (R[0] - Q[0]) / 2;
+    // below MN's segment (z 9): where they overlap, the gold MN stays on top and only the pink overhang shows
+    S.ghostQR = new PathMob([Q, R], { stroke: K.pink, width: 2, dash: '6 5', z: 8 });
+    ctx.scene.add(S.ghostQR);
+    await ctx.play(Transform(S.ghostQR, { pts: [[m[0] - hw, m[1]], [m[0] + hw, m[1]]] }, { runTime: 1.3 }));
+    await ctx.play(segFlash(S.M.p(), S.N.p(), K.gold, 0.9));
+  });
+
+  beat('proof-idea', {
+    learn: 'What if MN were twice as long? Stretch it past N by its own length. Could that longer segment be the side opposite QR in a parallelogram?',
+    teach: 'Double MN past N: opposite QR?',
+    ask: 'How could MN become as long as QR, and what would we hope to find?',
+    answer: 'Extend it past N by its own length, to twice MN. We hope that longer segment and QR are opposite sides of a parallelogram, which would make them parallel and equal.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.sh.poly;
+    await ctx.play(fadeAnim(S.ghostQR, 0.5));
+    S.ghostQR = null;
+    const M0 = S.M.p(), N0 = S.N.p(), F0 = WD.F;
+    S.ghostMN = new PathMob([M0, N0], { stroke: K.gold, width: 2.5, dash: '6 5', z: 9 });
+    ctx.scene.add(S.ghostMN);
+    await ctx.play(Transform(S.ghostMN, { pts: [N0, F0] }, { runTime: 1.3 }));
+    // the parallelogram it would make, in gray: up from R
+    S.ghostRF = new PathMob([P.pt('R'), F0], { stroke: K.muted, width: 1.5, dash: '6 5', z: 4 });
+    await ctx.play(Create(S.ghostRF, { runTime: 0.7 }));
+    S.qMark = new Label('?', { at: F0, dx: 16 * ctx.uiScale, size: ctx.narrow ? 18 : 22, color: K.muted, z: 20 });
+    await ctx.play(FadeIn(S.qMark, { runTime: 0.5 }));
+  });
+
+  beat('extend', {
+    learn: 'Extend MN past N to F with NF = MN (Ruler Postulate); draw RF. A parallelogram QRFM would need RF ∥ MQ and RF = MQ.',
+    teach: 'Extend MN to F, NF = MN; draw RF.',
+    ask: 'How is F chosen, what do we draw next, and what would make QRFM a parallelogram?',
+    answer: 'F is on line MN beyond N with NF = MN (the Ruler Postulate gives a point at any distance along a line). Then RF is drawn. If RF ∥ MQ and RF = MQ, the Parallel-and-Equal Test makes QRFM a parallelogram.',
+  }, async (ctx) => {
+    ctx.tint(TINT_NF);
+    ctx.say();
+    const P = S.sh.poly;
+    await ctx.play(fadeAnim(S.qMark, 0.3));
+    S.qMark = null;
+    S.F = P.point('F', WD.F, { name: 'F', nameDeg: 20 });
+    S.nf = P.seg('N', 'F', { color: K.gold, width: lw(ctx) + 1 });
+    await ctx.play(Create(S.nf.line, { runTime: 0.7 }));
+    ctx.scene.remove(S.ghostMN);
+    S.ghostMN = null;
+    await ctx.play(S.F.show());
+    S.rf = P.seg('R', 'F', { width: lw(ctx) });
+    await ctx.play(Create(S.rf.line, { runTime: 0.7 }));
+    ctx.scene.remove(S.ghostRF);
+    S.ghostRF = null;
+    await ctx.play(AnimGroup([segFlash(S.M.p(), S.N.p(), K.gold, 1), segFlash(S.N.p(), WD.F, K.gold, 1), fadeAnim(S.goal, 0.6)]));
+    S.goal = null;
+    // what we'd want: RF and MQ, the two sides that would be opposite in QRFM
+    await ctx.play(AnimGroup([segFlash(P.pt('R'), WD.F, K.text, 1.1), segFlash(P.pt('Q'), S.M.p(), K.text, 1.1)]));
+  });
+
+  // the proof's rows at the top; on a phone a pair that would be too small is split over two rows
+  beat('cong-sides', {
+    learn: 'RF sits in △RFN, and PM, which equals MQ, sits in △PMN. Congruent? MN = NF, as built, and PN = NR, since N is the midpoint of PR.',
+    teach: '△PMN ≅ △RFN? MN = NF, PN = NR.',
+    ask: 'Why look at △PMN and △RFN, and which of their sides are equal?',
+    answer: 'RF is a side of △RFN, and PM, which equals MQ, is a side of △PMN: if the triangles are congruent, RF = PM = MQ. MN = NF, because F was chosen that way, and PN = NR, because N is the midpoint of PR.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.sh.poly;
+    await ctx.play(cam(ctx, PROOF_SPEC(ctx, topIns(ctx, 3)), { runTime: 0.6 }));
+    S.sh1 = P.shade(['P', 'M', 'N'], { color: K.text, opacity: 0.15 });
+    S.sh2 = P.shade(['R', 'F', 'N'], { color: K.text, opacity: 0.15 });
+    // RF in its triangle, PM in its own
+    await ctx.play(AnimGroup([S.sh2.show(), segFlash(P.pt('R'), WD.F, K.text, 1)]));
+    await ctx.play(AnimGroup([S.sh1.show(), segFlash(P.pt('P'), S.M.p(), K.text, 1)]));
+    S.rows = [topLine(ctx, 0, `${gd(rm('MN'))} = ${gd(rm('NF'))},\\quad ${rm('PN')} = ${rm('NR')}`)];
+    await ctx.play(AnimGroup([segFlash(S.M.p(), S.N.p(), K.gold, 1), segFlash(S.N.p(), WD.F, K.gold, 1)]));
+    await ctx.play(AnimGroup([segFlash(P.pt('P'), S.N.p(), K.text, 1), segFlash(S.N.p(), P.pt('R'), K.text, 1), Indicate(S.triTicks[2].mob, { scale: 1.5, runTime: 0.9 }), Indicate(S.triTicks[3].mob, { scale: 1.5, runTime: 0.9 })]));
+    await ctx.play(Write(S.rows[0], { runTime: 0.8 }));
+  });
+
+  const ang = (ctx, P, v, a, b, color, label) => P.markAt(v, a, b, { color, rpx: ctx.narrow ? 20 : 24, width: 2.5, label, labelColor: color, size: ctx.narrow ? 14 : 15, labelGap: 7 });
+  beat('cong', {
+    learn: 'And ∡1 = ∡2, since they are vertical angles. Two sides and the angle between them match, so △PMN ≅ △RFN, by S.A.S.',
+    teach: '∡1 = ∡2, so △PMN ≅ △RFN by S.A.S.',
+    ask: 'Why are △PMN and △RFN congruent?',
+    answer: 'MN = NF and PN = NR, and the angles between them, ∠1 and ∠2, are vertical angles, so they are equal (Vertical Angle Theorem). Two sides and the included angle: S.A.S.',
+  }, async (ctx) => {
+    ctx.tint(TINT_12);
+    ctx.say();
+    const P = S.sh.poly;
+    S.a1 = ang(ctx, P, 'N', 'P', 'M', K.teal, '1');
+    S.a2 = ang(ctx, P, 'N', 'R', 'F', K.teal, '2');
+    await ctx.play(AnimGroup([S.a1.show(), S.a2.show()]));
+    await ctx.play(AnimGroup([S.a1.flash(), S.a2.flash()]));
+    S.rows.push(topLine(ctx, 1, `${tl(mA('1'))} = ${tl(mA('2'))}`));
+    await ctx.play(Write(S.rows[1], { runTime: 0.6 }));
+    S.rows.push(topLine(ctx, 2, `\\triangle ${rm('PMN')} \\cong \\triangle ${rm('RFN')}`));
+    await ctx.play(Write(S.rows[2], { runTime: 0.8 }));
+  });
+
+  beat('equal-rf', {
+    learn: 'So RF = PM, as matching parts of congruent triangles. And PM = MQ, since M is a midpoint. Put MQ in place of PM: RF = MQ.',
+    teach: 'RF = PM and PM = MQ, so RF = MQ.',
+    ask: 'Why is RF = MQ?',
+    answer: 'RF and PM are corresponding sides of the congruent triangles, so RF = PM; PM = MQ because M is the midpoint of PQ. Substituting MQ for PM gives RF = MQ.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.sh.poly;
+    await ctx.play(group([fadeAnim(S.rows, 0.4), S.sh1.hide(), S.sh2.hide()]));
+    S.sh1 = S.sh2 = null;
+    S.rows = [topLine(ctx, 0, `${rm('RF')} = ${rm('PM')}`)];
+    await ctx.play(AnimGroup([segFlash(P.pt('R'), WD.F, K.text, 1), segFlash(P.pt('P'), S.M.p(), K.text, 1), Write(S.rows[0], { runTime: 0.6 })]));
+    S.rows.push(topLine(ctx, 1, `${rm('PM')} = ${rm('MQ')}`));
+    await ctx.play(AnimGroup([Indicate(S.triTicks[0].mob, { scale: 1.5, runTime: 0.8 }), Indicate(S.triTicks[1].mob, { scale: 1.5, runTime: 0.8 }), Write(S.rows[1], { runTime: 0.6 })]));
+    // MQ, from the line below, takes the place of PM: RF = MQ
+    const to = topLine(ctx, 0, `${rm('RF')} = ${rm('MQ')}`);
+    await ctx.play(TransformMatchingTex(S.rows[0], to, { extra: [S.rows[1]], key: [[rm('PM'), null]], runTime: 1.3 }));
+    S.rows[0] = to;
+    S.rfTick = P.ticks('RF', 1);
+    await ctx.play(S.rfTick.show());
+  });
+
+  beat('parallel-rf', {
+    learn: 'Also ∡3 = ∡4, matching parts again. They are alternate interior angles, so PQ ∥ RF (Alternate Interior Angles Test), and so MQ ∥ RF.',
+    teach: '∡3 = ∡4, so MQ ∥ RF.',
+    ask: 'Why is MQ parallel to RF?',
+    answer: '∠3 and ∠4 are corresponding angles of the congruent triangles, so they are equal. With PR as the transversal they are alternate interior angles, so PQ ∥ RF (Alternate Interior Angles Test); MQ lies along PQ.',
+  }, async (ctx) => {
+    ctx.tint(TINT_34);
+    ctx.say();
+    const P = S.sh.poly;
+    S.a3 = ang(ctx, P, 'P', 'M', 'N', K.lav, '3');
+    S.a4 = ang(ctx, P, 'R', 'F', 'N', K.lav, '4');
+    await ctx.play(AnimGroup([S.a3.show(), S.a4.show()]));
+    const vb = visBox(ctx, [-12, -8, 12, 8], topIns(ctx, 3));
+    S.lines = [dashed(P.p('P'), P.p('Q'), vb), dashed(P.p('R'), () => WD.F, vb)];
+    await ctx.play(AnimGroup([...S.lines.map((m) => Create(m, { runTime: 0.7 })), segFlash(P.pt('P'), P.pt('R'), K.text, 1.1)]));
+    await ctx.play(AnimGroup([S.a3.flash(), S.a4.flash(), fadeAnim(S.rows[1], 0.4)]));
+    S.rows = [S.rows[0], topLine(ctx, 1, `${lv(mA('3'))} = ${lv(mA('4'))}`)];
+    await ctx.play(Write(S.rows[1], { runTime: 0.6 }));
+    // both point up (Q to M, R to F), and sit below the single ticks at the middle of MQ and RF
+    S.par1 = [P.par('QM', 1, { at: 0.3 }), P.par('RF', 1, { at: 0.3 })];
+    await ctx.play(AnimGroup(S.par1.map((m) => m.show())));
+    S.rows.push(topLine(ctx, 2, `${seg('MQ')} \\parallel ${seg('RF')}`));
+    await ctx.play(Write(S.rows[2], { runTime: 0.6 }));
+  });
+
+  const PG_SPEC = (ctx) => (ins) => PROOF_SPEC(ctx, ins);
+  beat('pgram', {
+    learn: 'So MQ and RF are both parallel and equal. By the Parallel-and-Equal Test, that makes QRFM a parallelogram.',
+    teach: 'QRFM is a parallelogram.',
+    ask: 'Why is QRFM a parallelogram?',
+    answer: 'Two of its opposite sides, MQ and RF, are both parallel and equal, so it is a parallelogram by the Parallel-and-Equal Test.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.sh.poly;
+    await ctx.play(fadeAnim([S.rows, S.lines], 0.5));
+    S.rows = null; S.lines = null;
+    S.shade = P.shade(['Q', 'R', 'F', 'M'], { color: K.text, opacity: 0.15 });
+    await ctx.play(S.shade.show());
+    await ctx.play(AnimGroup([segFlash(S.M.p(), P.pt('Q'), K.text, 1), segFlash(P.pt('R'), WD.F, K.text, 1), ...S.par1.map((m) => Indicate(m.mob, { scale: 1.5, runTime: 0.9 })),
+      Indicate(S.triTicks[1].mob, { scale: 1.5, runTime: 0.9 }), Indicate(S.rfTick.mob, { scale: 1.5, runTime: 0.9 })]));
+    S.card = await showCard(ctx, CARDS.test, PG_SPEC(ctx));
+    await ctx.play(S.card.flash());
+  });
+
+  beat('parallel-mn', {
+    learn: 'A parallelogram’s opposite sides are parallel and equal: MF ∥ QR and MF = QR. MN lies on MF, so it is parallel too.',
+    teach: 'So MN ∥ QR, and MF = QR.',
+    ask: 'What does the parallelogram QRFM tell us about MF, and so about MN?',
+    answer: 'Its opposite sides MF and QR are parallel (definition of a parallelogram) and equal (Parallelogram Sides Property). MN is part of MF, so MN ∥ QR: the first half of the theorem.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.sh.poly;
+    await ctx.play(group([S.card.hide(), cam(ctx, PROOF_SPEC(ctx, topIns(ctx, 4)), { runTime: 0.7 })]));
+    S.card = null;
+    await ctx.play(AnimGroup([pathFlash([S.M.p(), WD.F], K.gold, false, 1.1), segFlash(P.pt('Q'), P.pt('R'), K.pink, 1.1)]));
+    S.par2 = [P.par('MF', 2, { at: 0.75 }), P.par('QR', 2, { at: 0.6 })];
+    await ctx.play(AnimGroup(S.par2.map((m) => m.show())));
+    S.rows = [topLine(ctx, 0, `${seg('MF')} \\parallel ${seg('QR', pk)}`), topLine(ctx, 1, `${rm('MF')} = ${pk(rm('QR'))}`)];
+    await ctx.play(LaggedStart(S.rows.map((r) => Write(r, { runTime: 0.6 })), { lagRatio: 0.6 }));
+    await ctx.play(S.shade.hide());
+    S.shade = null;
+    await ctx.play(segFlash(S.M.p(), S.N.p(), K.gold, 1));
+    S.rows.push(topLine(ctx, 2, `${seg('MN', gd)} \\parallel ${seg('QR', pk)}`));
+    await ctx.play(Write(S.rows[2], { runTime: 0.6 }));
+  });
+
+  beat('half', {
+    learn: 'N is the midpoint of MF, so MN is half of MF. And MF is as long as QR, so the midsegment is half the third side. Both parts are proved.',
+    teach: 'MN = ½ MF = ½ QR.',
+    ask: 'Why is MN half of QR?',
+    answer: 'NF = MN, so N is the midpoint of MF and MN = ½ MF (Midpoint Theorem). Substituting QR for MF, since MF = QR, gives MN = ½ QR.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([segFlash(S.M.p(), S.N.p(), K.gold, 1), segFlash(S.N.p(), WD.F, K.gold, 1)]));
+    S.rows.push(topLine(ctx, 3, `${gd(rm('MN'))} = ${half}\\,${rm('MF')}`));
+    await ctx.play(Write(S.rows[3], { runTime: 0.7 }));
+    // QR, from the line MF = QR, takes the place of MF
+    const to = topLine(ctx, 3, `${gd(rm('MN'))} = ${half}\\,${pk(rm('QR'))}`);
+    await ctx.play(TransformMatchingTex(S.rows[3], to, { extra: [S.rows[1]], key: [[rm('MF'), null]], runTime: 1.3 }));
+    S.rows[3] = to;
+  });
+
+  beat('theorem', {
+    learn: 'Nothing in the proof used this triangle’s particular shape, so it works for every triangle. That’s *the Midsegment Theorem*.',
+    teach: 'The Midsegment Theorem.',
+    ask: 'What does the Midsegment Theorem say, and why does it hold for every triangle?',
+    answer: 'A midsegment of a triangle is parallel to the third side and half as long. The proof used only that M and N are midpoints, so it covers every triangle.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.sh.poly;
+    await ctx.play(fadeAnim([S.rows, S.nf.mobs, S.rf.mobs, S.F.mobs, S.a1, S.a2, S.a3, S.a4, S.rfTick.mobs, S.par1.map((m) => m.mobs), S.par2.map((m) => m.mobs)], 0.6));
+    S.rows = null;
+    await ctx.play(AnimGroup([segFlash(S.M.p(), S.N.p(), K.gold, 1.1), segFlash(P.pt('Q'), P.pt('R'), K.pink, 1.1)]));
+    S.card = await showCard(ctx, CARDS.mid, (ins) => TRI_SPEC(ctx, ins));
+  });
+
+  // ================================================================== your turn: △TYE
+  const TYE_SPEC = (ctx, ins) => spec(WD.TYE_BOX, { ins, maxS: 60, topPx: 30, botPx: 34 });
+  const YT_SAY = {
+    m6: 'Yes, x = −6. The midsegment LR is half the third side, TY. Next, the algebra.',
+    p45: 'x = 45 makes LR twice TY: the side doubled instead of the midsegment. The midsegment is the short one. Next, the algebra.',
+    p25: 'x = 2.5 makes LR equal to TY. But a midsegment is half the third side, not the same length. Next, the algebra.',
+  };
+  beat('your-turn', {
+    learn: 'Your turn. In △TYE, RL is a midsegment; TY = x + 40 and LR = 3x + 35. Find x: tap a value in the boxes below.',
+    teach: 'Tap −6, 2.5 or 45 below.',
+    ask: 'In △TYE, RL is a midsegment, TY = x + 40 and LR = 3x + 35. What is x?',
+    answer: 'x = −6. The midsegment is half the third side, so TY = 2 · LR: x + 40 = 2(3x + 35) = 6x + 70, so 5x = −30 and x = −6. Then TY = 34 and LR = 17.',
+  }, async (ctx) => {
+    ctx.tint(TINT_TYE);
+    ctx.say();
+    S.card = null;
+    await wipe(ctx);
+    S.sh = null;
+    const w = (S.opts = options(ctx, [{ id: 'm6', text: '−6' }, { id: 'p25', text: '2.5' }, { id: 'p45', text: '45' }], { layout: 'row', markWrong: true }));
+    camNow(ctx, TYE_SPEC(ctx, { bottom: w.inset().bottom }));
+    const P = (S.tye = polyOf(ctx, WD.TYE));
+    P.side('TY').set({ color: K.pink });
+    await drawPoly(ctx, P);
+    S.yR = midPoint(P, 'R', 'T', 'E', 'Y');
+    S.yL = midPoint(P, 'L', 'Y', 'E', 'T');
+    S.yTicks = [P.ticks('TR', 1), P.ticks('RE', 1), P.ticks('EL', 2), P.ticks('LY', 2)];
+    await ctx.play(AnimGroup([S.yR.show(), S.yL.show(), ...S.yTicks.map((t) => t.show())]));
+    S.rl = P.seg('R', 'L', { color: K.gold, width: lw(ctx) + 1 });
+    await ctx.play(Create(S.rl.line, { runTime: 0.7 }));
+    S.yLab = {
+      TY: new Label(`${pk(rm('TY'))} = x + 40`, { at: () => mid(P.pt('T'), P.pt('Y')), dy: 22 * ctx.uiScale, size: ctx.narrow ? 15 : 17, color: K.text, z: 20 }),
+      LR: new Label(`${gd(rm('LR'))} = 3x + 35`, { at: () => mid(S.yR.p(), S.yL.p()), dy: 20 * ctx.uiScale, size: ctx.narrow ? 15 : 17, color: K.text, z: 20 }),
+    };
+    await ctx.play(LaggedStart([Write(S.yLab.TY, { runTime: 0.6 }), Write(S.yLab.LR, { runTime: 0.6 })], { lagRatio: 0.5 }));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'm6' });
+    say(ctx, YT_SAY[g] || YT_SAY.m6, 'x = −6.');
+    await ctx.play(w.reveal('m6'));
+    // the half and the whole, once more (also keeps a quick second tap on a phone from landing as a double tap)
+    await ctx.play(AnimGroup([segFlash(S.yR.p(), S.yL.p(), K.gold, 1.2), segFlash(P.pt('T'), P.pt('Y'), K.pink, 1.2)]));
+  });
+
+  beat('your-turn-solve', {
+    learn: 'TY is twice LR. Put in the two expressions, then multiply out the brackets: x + 40 = 6x + 70.',
+    teach: 'TY = 2 · LR: x + 40 = 6x + 70.',
+    ask: 'Which equation does the Midsegment Theorem give, and what is it with the brackets multiplied out?',
+    answer: 'TY = 2 · LR, so x + 40 = 2(3x + 35); multiplied out, x + 40 = 6x + 70.',
+  }, async (ctx) => {
+    ctx.say();
+    // a phone keeps a fifth row free: LR's working goes there, too wide to sit between R and L
+    await ctx.play(group([S.opts.hide(), cam(ctx, TYE_SPEC(ctx, topIns(ctx, ctx.narrow ? 5 : 4)), { runTime: 0.7 })]));
+    S.opts = null;
+    S.rows = [topLine(ctx, 0, `${pk(rm('TY'))} = 2 \\cdot ${gd(rm('LR'))}`)];
+    await ctx.play(Write(S.rows[0], { runTime: 0.7 }));
+    // the two expressions fly in from the figure's labels, in place of TY and LR
+    const to = topLine(ctx, 0, 'x + 40 = 2(3x + 35)');
+    await ctx.play(TransformMatchingTex(S.rows[0], to, { extra: [S.yLab.TY, S.yLab.LR], key: [[pk(rm('TY')), null], [gd(rm('LR')), null], ['\\cdot', null]], runTime: 1.5 }));
+    S.rows[0] = to;
+    S.rows.push(topLine(ctx, 1, 'x + 40 = 6x + 70'));
+    await ctx.play(Write(S.rows[1], { runTime: 0.8 }));
+  });
+
+  beat('your-turn-x', {
+    learn: 'Take x and 70 from both sides: −30 = 5x, so x = −6. A negative x is fine: TY = −6 + 40 = 34 and LR = 3(−6) + 35 = 17, half of it.',
+    teach: 'x = −6: TY = 34, LR = 17.',
+    ask: 'What is x, and how long are TY and LR?',
+    answer: 'Subtracting x and 70 from both sides gives −30 = 5x, so x = −6. Then TY = −6 + 40 = 34 and LR = 3(−6) + 35 = 17, half of TY.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.tye;
+    S.rows.push(topLine(ctx, 2, '-30 = 5x'));
+    await ctx.play(Write(S.rows[2], { runTime: 0.7 }));
+    S.rows.push(topLine(ctx, 3, 'x = -6'));
+    await ctx.play(Write(S.rows[3], { runTime: 0.6 }));
+    // −6 flies down from x = −6 into the label on TY, in place of x
+    const ty = new Label(`${pk(rm('TY'))} = -6 + 40 = 34`, { at: () => mid(P.pt('T'), P.pt('Y')), dy: 22 * ctx.uiScale, size: ctx.narrow ? 15 : 17, color: K.text, z: 20 });
+    await ctx.play(TransformMatchingTex(S.yLab.TY, ty, { extra: [S.rows[3]], key: [['x', null]], runTime: 1.4 }));
+    S.yLab.TY = ty;
+    // LR worked out from its own expression: in its label on a laptop; on a phone, too wide for the gap between R and
+    // L, in a row under x = −6, and the label shows the result
+    const lrWork = `${gd(rm('LR'))} = 3(-6) + 35 = 17`;
+    const lr = new Label(ctx.narrow ? `${gd(rm('LR'))} = 17` : lrWork, { at: () => mid(S.yR.p(), S.yL.p()), dy: 20 * ctx.uiScale, size: ctx.narrow ? 15 : 17, color: K.text, z: 20 });
+    if (ctx.narrow) {
+      S.rows.push(topLine(ctx, 4, lrWork));
+      await ctx.play(Write(S.rows[4], { runTime: 0.7 }));
+    }
+    await ctx.play(AnimGroup([FadeOut(S.yLab.LR, { runTime: 0.4 }), Write(lr, { runTime: 0.6 })]));
+    S.yLab.LR = lr;
+  });
+
+  beat('your-turn-why', {
+    learn: 'Why not 45? It came from 3x + 35 = 2(x + 40), which doubles the side TY. The midsegment is what gets doubled.',
+    teach: 'Double LR to get TY, not the reverse.',
+    ask: 'Why is x = 45 wrong?',
+    answer: 'x = 45 solves 3x + 35 = 2(x + 40), which says the midsegment is twice the side. It is the other way round: two copies of the midsegment LR fill the side TY, so TY = 2 · LR.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.tye;
+    await ctx.play(fadeAnim(S.rows, 0.4));
+    S.rows = [topLine(ctx, 0, `3x + 35 = 2(x + 40)`, { color: K.muted })];
+    await ctx.play(Write(S.rows[0], { runTime: 0.7 }));
+    S.strike = new PathMob([[0, 0], [1, 0]], { space: 'hud', stroke: K.muted, width: 2, z: 31 });
+    const r = S.rows[0], ww = W.measure(r.content, { tex: true, size: r.size * ctx.uiScale }).w, c = r.at;
+    S.strike.pts = [[c[0] - ww / 2 - 6, c[1]], [c[0] + ww / 2 + 6, c[1]]];
+    await ctx.play(Create(S.strike, { runTime: 0.5 }));
+    S.copies = await twoCopies(ctx, S.yR.p(), S.yL.p(), P.pt('T'), P.pt('Y'), K.gold);
+    S.rows.push(topLine(ctx, 1, `${pk(rm('TY'))} = 2 \\cdot ${gd(rm('LR'))}`));
+    await ctx.play(Write(S.rows[1], { runTime: 0.7 }));
+  });
+
+  // ================================================================== any quadrilateral
+  const QUAD_SPEC = (ctx, ins) => spec(WD.QUAD_BOX, { ins, maxS: 60, topPx: 10, botPx: 10 });
+  const newQuad = (ctx) => CH7.shape(ctx.scene, WD.QUAD, { mode: 'free', bounds: WD.QUAD_BOUNDS, minSide: 1.5, minAngle: 20, poly: polyOpts(ctx) });
+  const VAR_IDS = [['G', 'W', 'X', 'Y'], ['H', 'X', 'Y', 'W'], ['J', 'Y', 'Z', 'W'], ['K', 'Z', 'W', 'X']];
+  beat('any-quad', {
+    learn: 'Now take any quadrilateral, WXYZ. Mark the midpoints G, H, J and K of its four sides, and join them in order to make GHJK.',
+    teach: 'Join the midpoints of WXYZ in order.',
+    ask: 'What is GHJK?',
+    answer: 'The quadrilateral made by joining the midpoints G, H, J, K of the sides WX, XY, YZ, ZW of WXYZ, in order.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    S.tye = null; S.copies = null; S.strike = null; S.rows = null;
+    camNow(ctx, QUAD_SPEC(ctx));
+    const sh = (S.q = newQuad(ctx)), P = sh.poly;
+    await drawPoly(ctx, P);
+    S.qm = {};
+    for (const [id, a, b, opp] of VAR_IDS) S.qm[id] = midPoint(P, id, a, b, opp);
+    await ctx.play(LaggedStart(VAR_IDS.map(([id]) => S.qm[id].show()), { lagRatio: 0.5 }));
+    S.v = { GH: P.seg('G', 'H', { width: lw(ctx) }), HJ: P.seg('H', 'J', { width: lw(ctx) }), JK: P.seg('J', 'K', { width: lw(ctx) }), KG: P.seg('K', 'G', { width: lw(ctx) }) };
+    await ctx.play(LaggedStart(Object.values(S.v).map((s) => Create(s.line, { runTime: 0.6 })), { lagRatio: 0.7 }));
+  });
+
+  const VG_SAY = {
+    para: 'Yes, always a parallelogram, however lopsided WXYZ is. Reshape it next and see.',
+    dep: 'Surprisingly, it doesn’t depend: for every WXYZ, GHJK is a parallelogram. Reshape it next and see.',
+    rect: 'Its angles change with WXYZ, so it isn’t always a rectangle. But it is always a parallelogram. Reshape it next and see.',
+  };
+  beat('varignon-guess', {
+    learn: 'What kind of quadrilateral is GHJK? Tap one of the three choices in the boxes below.',
+    teach: 'Tap one of the three choices below.',
+    ask: 'What kind of quadrilateral is GHJK, made by joining the midpoints of any quadrilateral’s sides?',
+    answer: 'Always a parallelogram, whatever the shape of WXYZ.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.q.poly;
+    const w = (S.opts = options(ctx, [{ id: 'para', text: 'Always a parallelogram' }, { id: 'rect', text: 'Always a rectangle' }, { id: 'dep', text: 'It depends on WXYZ' }]));
+    await ctx.play(cam(ctx, QUAD_SPEC(ctx, { bottom: w.inset().bottom }), { runTime: 0.7 }));
+    S.qMark = new Label('?', { at: () => { const ps = ['G', 'H', 'J', 'K'].map((k) => P.pt(k)); return [ps.reduce((s, p) => s + p[0], 0) / 4, ps.reduce((s, p) => s + p[1], 0) / 4]; }, size: ctx.narrow ? 20 : 24, color: K.muted, z: 20 });
+    await ctx.play(AnimGroup([FadeIn(S.qMark, { runTime: 0.5 }), pathFlash(['G', 'H', 'J', 'K'].map((k) => P.pt(k)), K.text, true, 1.3)]));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'para' });
+    say(ctx, VG_SAY[g] || VG_SAY.para, 'Always a parallelogram.');
+    await ctx.play(w.reveal('para'));
+    await ctx.play(pathFlash(['G', 'H', 'J', 'K'].map((k) => P.pt(k)), K.text, true, 1.2));
+  });
+
+  const qMovedText = (sh) => `corners moved: ${Math.min(2, sh.moved())} of 2`;
+  beat('varignon-drag', {
+    learn: 'Drag the white dots at the corners of WXYZ. Watch the lengths, and the dashed lines beyond the sides of GHJK.',
+    teach: 'Drag the white corner dots of WXYZ.',
+    ask: 'As WXYZ changes shape, what stays true of GHJK?',
+    answer: 'Its opposite sides stay parallel (the dashed lines never meet) and equal (the readout pairs them): it stays a parallelogram.',
+  }, async (ctx) => {
+    ctx.say();
+    const sh = S.q, P = sh.poly;
+    await ctx.play(group([S.opts.hide(), fadeAnim(S.qMark, 0.4)]));
+    S.opts = null; S.qMark = null;
+    const row = (a, b) => ({ id: a + b, label: rm(a + b), value: () => P.length(a, b), dp: 1 });
+    const R = (S.read = CH7.readout(ctx.scene, [row('G', 'K'), row('H', 'J'), row('G', 'H'), row('J', 'K'), { id: 'moved', text: () => qMovedText(sh), color: K.muted }]));
+    await ctx.play(AnimGroup([R.show(), cam(ctx, QUAD_SPEC(ctx, R.inset()), { runTime: 0.7 })]));
+    const vb = visBox(ctx, [-12, -8, 12, 8], R.inset());
+    S.ext = [['G', 'H'], ['H', 'J'], ['J', 'K'], ['K', 'G']].map(([a, b]) => dashed(P.p(a), P.p(b), vb));
+    await ctx.play(AnimGroup(S.ext.map((m) => Create(m, { runTime: 0.8 }))));
+    let told = false;
+    sh.on(() => {
+      ctx.store.state = sh.draft;
+      if (!told && sh.moved() >= 2) { told = true; say(ctx, 'GHJK’s opposite sides stayed parallel and equal every time: still a parallelogram. Next: why.', 'Still a parallelogram.'); }
+      ctx.poke();
+    });
+    await runExplore(ctx, sh, () => sh.moved() >= 2, sh.handles);
+  });
+
+  beat('varignon-need', {
+    learn: 'Why? The Midsegment Theorem is about triangles, and none is drawn here. What one segment would cut WXYZ into two triangles?',
+    teach: 'What segment would make two triangles?',
+    ask: 'The Midsegment Theorem needs a triangle. How can we get triangles inside WXYZ?',
+    answer: 'Draw a diagonal: it cuts WXYZ into two triangles, and sides of GHJK become their midsegments.',
+  }, async (ctx) => {
+    ctx.say();
+    const sh = S.q, P = sh.poly;
+    sh.lock();
+    await ctx.play(group([S.read.hide(), fadeAnim(S.ext, 0.5)]));
+    S.read = null; S.ext = null;
+    await ctx.play(AnimGroup([sh.reset({ runTime: 1 }), cam(ctx, QUAD_SPEC(ctx), { runTime: 1 })]));
+    await ctx.play(pathFlash(['W', 'X', 'Y', 'Z'].map((k) => P.pt(k)), K.text, true, 1.4));
+    S.qMark = new Label('?', { at: [-0.2, 0.1], size: ctx.narrow ? 20 : 24, color: K.muted, z: 20 });
+    await ctx.play(FadeIn(S.qMark, { runTime: 0.5 }));
+  });
+
+  beat('varignon-why', {
+    learn: 'Draw the diagonal XZ. GK is a midsegment of △WXZ and HJ one of △YXZ, so both are parallel to it and half as long.',
+    teach: 'GK and HJ: each ∥ XZ and half of it.',
+    ask: 'Why are GK and HJ each parallel to XZ and half as long?',
+    answer: 'GK joins the midpoints of two sides of △WXZ, and HJ of △YXZ; the third side of both is XZ. By the Midsegment Theorem each is parallel to XZ and half as long.',
+  }, async (ctx) => {
+    ctx.tint(TINT_XZ);
+    ctx.say();
+    const P = S.q.poly;
+    await ctx.play(group([fadeAnim(S.qMark, 0.3), cam(ctx, QUAD_SPEC(ctx, topIns(ctx, 2)), { runTime: 0.6 })]));
+    S.qMark = null;
+    S.xz = P.seg('X', 'Z', { color: K.pink, width: lw(ctx) });
+    await ctx.play(Create(S.xz.line, { runTime: 0.8 }));
+    const sd = (ids) => P.shade(ids, { color: K.text, opacity: 0.13 });
+    S.qShade = sd(['W', 'X', 'Z']);
+    await ctx.play(S.qShade.show());
+    S.v.KG.set({ color: K.gold, width: lw(ctx) + 1 });
+    await ctx.play(AnimGroup([segFlash(S.qm.G.p(), S.qm.K.p(), K.gold, 1), segFlash(P.pt('X'), P.pt('Z'), K.pink, 1)]));
+    const row = (a, k) => topLine(ctx, k, `${gd(rm(a))} = ${half}\\,${pk(rm('XZ'))}`);
+    S.rows = [row('GK', 0)];
+    await ctx.play(Write(S.rows[0], { runTime: 0.6 }));
+    await ctx.play(S.qShade.hide());
+    S.qShade = sd(['Y', 'X', 'Z']);
+    await ctx.play(S.qShade.show());
+    S.v.HJ.set({ color: K.gold, width: lw(ctx) + 1 });
+    await ctx.play(AnimGroup([segFlash(S.qm.H.p(), S.qm.J.p(), K.gold, 1), segFlash(P.pt('X'), P.pt('Z'), K.pink, 1)]));
+    S.rows.push(topLine(ctx, 1, `${gd(rm('HJ'))} = ${half}\\,${pk(rm('XZ'))}`));
+    await ctx.play(Write(S.rows[1], { runTime: 0.6 }));
+    await ctx.play(S.qShade.hide());
+    S.qShade = null;
+    // all three point up-left: G to K, H to J, X to Z
+    S.qPar = [P.par('GK', 1, { color: K.gold }), P.par('HJ', 1, { color: K.gold }), P.par('XZ', 1, { color: K.pink, at: 0.4 })];
+    await ctx.play(AnimGroup(S.qPar.map((m) => m.show())));
+  });
+
+  beat('varignon-equal', {
+    learn: 'Both are half of XZ, so they are equal: GK = HJ.',
+    teach: 'Both half of XZ: GK = HJ.',
+    ask: 'Why is GK = HJ?',
+    answer: 'GK = ½ XZ and HJ = ½ XZ: both are half of the same segment XZ, so GK = HJ.',
+  }, async (ctx) => {
+    ctx.say();
+    // the two halves of XZ meet: GK = ½ XZ and HJ = ½ XZ give GK = HJ, the HJ flying up from the second row
+    const to = topLine(ctx, 0, `${gd(rm('GK'))} = ${gd(rm('HJ'))}`);
+    await ctx.play(TransformMatchingTex(S.rows[0], to, { extra: [S.rows[1]], key: [[`${half}\\,${pk(rm('XZ'))}`, null]], runTime: 1.3 }));
+    S.rows[0] = to;
+    await ctx.play(AnimGroup([FadeOut(S.rows[1], { runTime: 0.4 }), segFlash(S.qm.G.p(), S.qm.K.p(), K.gold, 1), segFlash(S.qm.H.p(), S.qm.J.p(), K.gold, 1)]));
+    S.rows[1] = null;
+  });
+
+  beat('varignon-end', {
+    learn: 'Both are also parallel to XZ, so GK ∥ HJ (Parallel to a Third Line Theorem). Parallel-and-Equal Test: GHJK is a parallelogram.',
+    teach: 'GK ∥ HJ too: a parallelogram.',
+    ask: 'Why is GK ∥ HJ, and why is GHJK a parallelogram?',
+    answer: 'GK and HJ are both parallel to XZ, so GK ∥ HJ by the Parallel to a Third Line Theorem. With GK = HJ, two opposite sides are parallel and equal: a parallelogram by the Parallel-and-Equal Test.',
+  }, async (ctx) => {
+    ctx.say();
+    const P = S.q.poly;
+    // both parallel to XZ, so parallel to each other: the three arrowheads pulse
+    S.rows[1] = topLine(ctx, 1, `${seg('GK', gd)} \\parallel ${seg('HJ', gd)}`);
+    await ctx.play(AnimGroup([...S.qPar.map((m) => Indicate(m.mob, { scale: 1.5, runTime: 0.9 })), segFlash(P.pt('X'), P.pt('Z'), K.pink, 1), Write(S.rows[1], { runTime: 0.6 })]));
+    await ctx.play(fadeAnim(S.rows, 0.4));
+    S.rows = null;
+    S.card = await showCard(ctx, CARDS.test, (ins) => QUAD_SPEC(ctx, ins));
+    await ctx.play(S.card.flash());
+    S.qShade = P.shade(['G', 'H', 'J', 'K'], { color: K.text, opacity: 0.15 });
+    await ctx.play(S.qShade.show());
+  });
+
+  // ================================================================== back to the mirror
+  const RES_SAY = {
+    half: 'Yes, half. The mirror is a midsegment of △ECD, so AB = ½ CD, and CD is exactly your height.',
+    other: 'Half your height. The mirror is a midsegment of △ECD, so AB = ½ CD, and CD is exactly your height.',
+  };
+  beat('resolve', {
+    learn: RES_SAY.half,
+    teach: 'Half your height: AB = ½ CD.',
+    ask: 'How tall must the mirror be?',
+    answer: 'Half your height: AB is a midsegment of △ECD, so AB = ½ CD, and CD, your reflection, is as tall as you are.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    S.q = null; S.qm = null; S.v = null; S.card = null; S.rows = null;
+    const pick = S.hook || 'half';
+    say(ctx, pick === 'half' ? RES_SAY.half : RES_SAY.other, 'Half your height: AB = ½ CD.');
+    const w = (S.hookW = hookOptions(ctx));
+    camNow(ctx, MIR_SPEC(ctx, { bottom: w.inset().bottom }));
+    const { st, m } = mirrorScene(ctx);
+    S.st = st; S.mir = m;
+    const mobs = mirrorAll(ctx, m);
+    await ctx.play(AnimGroup(mobs.map((x) => FadeIn(x, { runTime: 0.6 }))));
+    w.setDraft(pick);
+    w.lock();
+    await ctx.play(w.show());
+    await ctx.play(w.reveal('half'));
+    const at = m.at();
+    await ctx.play(AnimGroup([segFlash(at.B, at.A, K.gold, 1), segFlash(at.D, at.C, K.pink, 1)]));
+    S.copies = await twoCopies(ctx, at.B, at.A, at.D, at.C, K.gold);
+  });
+
+  const walked = () => `walked: ${Math.min(WD.WALK_NEED, S.walk || 0).toFixed(1)} of ${WD.WALK_NEED.toFixed(1)}`;
+  beat('resolve-drag', {
+    learn: 'Does it depend on how far away you stand? Drag the white dot at your feet to walk toward or away from the mirror. Watch A and B.',
+    teach: 'Drag the white dot at the feet.',
+    ask: 'Does the size of the mirror you need depend on how far from the wall you stand?',
+    answer: 'No. As you walk, your reflection walks too, and A and B stay where they are: AB is always half your height.',
+  }, async (ctx) => {
+    ctx.say();
+    const m = S.mir, st = S.st;
+    await ctx.play(group([S.hookW.hide(), fadeAnim(S.copies, 0.5)]));
+    S.hookW = null; S.copies = null;
+    S.walk = 0;
+    const R = (S.read = CH7.readout(ctx.scene, [
+      { id: 'dist', label: '\\text{to the wall}', value: () => -st.x, dp: 1 },
+      { id: 'AB', label: rm('AB'), value: () => { const a = m.at(); return Math.hypot(a.A[0] - a.B[0], a.A[1] - a.B[1]); }, dp: 1, color: K.gold },
+      { id: 'walked', text: walked, color: K.muted },
+    ]));
+    await ctx.play(AnimGroup([R.show(), cam(ctx, MIR_SPEC(ctx, R.inset(), true), { runTime: 0.7 })]));
+    const w = (S.feet = W.dragPoint(ctx.scene, [st.x, 0], { bounds: [WD.WALK[0], 0, WD.WALK[1], 0], label: 'Drag your feet along the floor' }));
+    for (const x of w.mobs) if (x.scene) ctx.scene.remove(x);
+    const [ring, dot, hit] = w.mobs;
+    let last = st.x, told = false;
+    w.on((p) => {
+      const q = Array.isArray(p) ? p : w.value;
+      st.x = q[0];
+      S.walk += Math.abs(st.x - last);
+      last = st.x;
+      ctx.store.state = st.x;
+      if (!told && S.walk >= WD.WALK_NEED) { told = true; say(ctx, 'A and B never moved: AB stayed half your height, near or far. Distance doesn’t matter.', 'Distance doesn’t matter.'); }
+      ctx.poke();
+    });
+    const handle = { hit, ring, dot };
+    const restore = {
+      setDraft: (x) => { st.x = x; S.walk = WD.WALK_NEED; w.setDraft([x, 0]); },
+      lock: () => { w.lock(); for (const x of [ring, dot, hit]) if (x.scene) ctx.scene.remove(x); },
+    };
+    await runExplore(ctx, restore, () => S.walk >= WD.WALK_NEED, [handle]);
+  });
+
+  // ================================================================== takeaway and teaser
+  const KEEP = [
+    'A midsegment joins the midpoints of two sides of a triangle; every triangle has three.',
+    'The Midsegment Theorem: a midsegment is parallel to the third side and half as long.',
+    'Join the midpoints of any quadrilateral’s sides in order: you always get a parallelogram.',
+    'For your whole body, a mirror half your height is enough, at any distance.',
+  ];
+  const KEEP_ICONS = ['mid', 'thm', 'quad', 'mirror'];
+  beat('takeaway', {
+    learn: 'To keep: a midsegment is parallel to the third side and half as long. That sizes your mirror and finds parallelograms.',
+    teach: 'What to keep from this lesson.',
+    ask: 'What are the main ideas of this lesson?',
+    answer: 'A midsegment joins the midpoints of two sides of a triangle (every triangle has three). The Midsegment Theorem: it is parallel to the third side and half as long. So the midpoints of any quadrilateral’s sides make a parallelogram, and a mirror half your height shows all of you.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx, 0.8);
+    S.mir = null; S.read = null; S.feet = null;
+    const rows = (S.keep = list(ctx, KEEP, (k, x, y, w) => FIG.mini(KEEP_ICONS[k], x, y, w)));
+    await ctx.play(LaggedStart(rows.map((r) => AnimGroup([FIG.showMini(r.slice(0, -1)), Write(r[r.length - 1], { runTime: 0.9 })])), { lagRatio: 0.5 }));
+  });
+
+  beat('teaser', {
+    learn: 'Next chapter: a famous woodcut shows a village by day and by night, each the other’s mirror image. We begin with reflections.',
+    teach: 'Next chapter: reflections.',
+    ask: 'How is the right half of the picture related to the left half?',
+    answer: 'Open; the next chapter, on transformations, starts with reflections: each point on one side has a mirror image on the other.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    S.keep = null;
+    camNow(ctx, spec(WD.TEASE_BOX, { maxS: 50 }));
+    const v = (S.village = FIG.village(ctx));
+    await ctx.play(LaggedStart(v.left.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.15 }));
+    await ctx.play(Create(v.line, { runTime: 0.8 }));
+    await ctx.play(LaggedStart(v.right.map((m) => Create(m, { runTime: 0.6 })), { lagRatio: 0.15 }));
+    await ctx.play(LaggedStart(v.birds.map((m) => Create(m, { runTime: 0.4 })), { lagRatio: 0.2 }));
+  });
+
+  void Dot; void Text; void tc; void instant; void tweenTo; void lerpPt; void ShowPassingFlash;
+  root.LESSON = { title: 'The Midsegment Theorem', beats };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the lesson's △PQR, in its colors:
+// the sides white, M and N the midpoints of PQ and PR (single and double ticks), the midsegment MN gold and the third
+// side QR pink; dashed gray lines beyond MN and QR never meet (parallel, as in the drag beat), and two gold copies of MN
+// slide down and fill QR end to end (half as long, as in the guess beat). "MN ∥ QR" and "MN = ½ QR" fly into the key.
+(function () {
+  const f = (n) => +n.toFixed(1);
+  const gold = '#F0AC5F', pink = '#EE8FC6', gray = '#888888', white = '#FFFFFF';
+  const P = (p) => `${f(p[0])} ${f(p[1])}`;
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const unit = (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; };
+  // the lesson's △PQR: P(−1.2, 3.2), Q(−3.6, −1.8), R(3.6, −1.8); M and N the midpoints of PQ and PR; 40 px to a unit
+  const k = 40;
+  const Wp = (x, y) => [235 + k * x, 150 - k * y];
+  const Pp = Wp(-1.2, 3.2), Q = Wp(-3.6, -1.8), R = Wp(3.6, -1.8), M = lerp(Pp, Q, 0.5), N = lerp(Pp, R, 0.5), H = lerp(Q, R, 0.5);
+  // an arrowhead pointing from a to b, at the fraction t of the way
+  const arrow = (a, b, t, s = 7) => {
+    const [ux, uy] = unit(a, b), m = lerp(a, b, t);
+    return `M${P([m[0] - ux * s - uy * s * 0.7, m[1] - uy * s + ux * s * 0.7])} L${P(m)} L${P([m[0] - ux * s + uy * s * 0.7, m[1] - uy * s - ux * s * 0.7])}`;
+  };
+  // n tick marks across ab at the fraction t
+  const ticks = (a, b, t, n, len = 6, gap = 4) => {
+    const [ux, uy] = unit(a, b), m = lerp(a, b, t);
+    const offs = n === 1 ? [0] : [-gap / 2, gap / 2];
+    return offs.map((o) => { const c = [m[0] + ux * o, m[1] + uy * o]; return `M${P([c[0] - uy * len, c[1] + ux * len])} L${P([c[0] + uy * len, c[1] - ux * len])}`; }).join(' ');
+  };
+  const line = (name, d, color, w = 2.5) => `<path data-a="${name}" pathLength="1" d="${d}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+  const mark = (name, d, color, w = 2) => `<path data-a="${name}" d="${d}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+  const name = (a, s, p, dx, dy) => `<text data-a="${a}" x="${f(p[0] + dx)}" y="${f(p[1] + dy)}" text-anchor="middle" fill="${white}" style="font-size:15px">${s}</text>`;
+  const c = (cls, s) => `<span class="c-${cls}">${s}</span>`;
+  const nb = (s) => s.replace(/ /g, ' '); // an equation never breaks across lines
+  const half = `<span class="s-frac"><span>1</span><span>2</span></span>`;
+  // a copy of MN, drawn where it lands under QR (y = 236), with short end bars; it starts on top of MN
+  const yc = 236, len = N[0] - M[0];
+  const copy = (x0) => `<g data-a="copyIn"><g data-a="copy" data-from="${f(M[0] - x0)} ${f(M[1] - yc)}" data-to="0 0"><path d="M${f(x0)} ${yc - 5} V${yc + 5} M${f(x0)} ${yc} H${f(x0 + len)} M${f(x0 + len)} ${yc - 5} V${yc + 5}" stroke="${gold}" stroke-width="3" stroke-linecap="round" fill="none"/></g></g>`;
+
+  window.LESSON_SUMMARY = {
+    key: `<span data-fly="par">${c('gold', 'MN')}${nb(' ∥ ')}${c('pink', 'QR')}</span> and <span data-fly="half">${c('gold', 'MN')} = ${half} ${c('pink', 'QR')}</span>`,
+    keep: [
+      `A midsegment joins the midpoints of two sides of a triangle, like ${c('gold', 'MN')} in △PQR. Every triangle has three of them.`,
+      `The Midsegment Theorem: a midsegment is parallel to the third side and half as long. Extending ${c('gold', 'MN')} past N to F, with NF = MN, gives ${nb('△PMN ≅ △RFN')} by S.A.S., and then QRFM is a parallelogram.`,
+      `In △TYE the side is twice the midsegment: ${c('pink', nb('x + 40'))}${nb(' = 2(')}${c('gold', nb('3x + 35'))}) gives ${nb('x = −6')}, so ${c('pink', nb('TY = 34'))} and ${c('gold', nb('LR = 17'))}.`,
+      `Join the midpoints of any quadrilateral’s sides in order and you always get a parallelogram. And a mirror ${c('gold', 'half your height')} shows all of you, at any distance: it is a midsegment of △ECD.`,
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `${mark('ext', `M20 ${f(M[1])} H450 M20 ${f(Q[1])} H450`, gray, 1.5).replace('fill="none"', 'fill="none" stroke-dasharray="6 5"')}
+        ${line('tri', `M${P(Pp)} L${P(Q)} L${P(R)} Z`, white)}
+        ${name('names', 'P', Pp, 0, -8)}${name('names', 'Q', Q, -16, 21)}${name('names', 'R', R, 16, 21)}
+        ${mark('ticks', ticks(Pp, M, 0.5, 1) + ' ' + ticks(M, Q, 0.5, 1) + ' ' + ticks(Pp, N, 0.5, 2) + ' ' + ticks(N, R, 0.5, 2), white)}
+        ${line('qr', `M${P(Q)} L${P(R)}`, pink, 3)}
+        ${line('mn', `M${P(M)} L${P(N)}`, gold, 3.5)}
+        <g data-a="mnPts"><circle cx="${f(M[0])}" cy="${f(M[1])}" r="4.5" fill="${white}"/><circle cx="${f(N[0])}" cy="${f(N[1])}" r="4.5" fill="${white}"/></g>
+        ${name('mnNames', 'M', M, -16, -6)}${name('mnNames', 'N', N, 16, -6)}
+        ${mark('arrows', arrow(M, N, 0.62) + ' ' + arrow(Q, R, 0.62), white, 2)}
+        ${copy(Q[0])}${copy(H[0])}
+        <text data-a="parL" x="120" y="286" text-anchor="middle" fill="${white}"><tspan data-fly-src="par"><tspan fill="${gold}">MN</tspan> ∥ <tspan fill="${pink}">QR</tspan></tspan></text>
+        <text data-a="halfL" x="345" y="286" text-anchor="middle" fill="${white}"><tspan data-fly-src="half"><tspan fill="${gold}">MN</tspan> = ½ <tspan fill="${pink}">QR</tspan></tspan></text>`,
+      steps: [['tri', 'draw', 0, 800], ['names', 'fade', 450, 300], ['ticks', 'pop', 700, 260], ['mnPts', 'pop', 850, 260], ['mnNames', 'fade', 900, 300],
+        ['mn', 'draw', 1050, 450], ['qr', 'draw', 1300, 450], ['ext', 'fade', 1700, 350], ['arrows', 'pop', 1800, 260], ['parL', 'fade', 1900, 300],
+        ['copyIn', 'fade', 2050, 150], ['copy', 'move', 2050, 650], ['halfL', 'fade', 2550, 300]],
+      end: 2900,
+    },
+    parts: [
+      { title: 'How tall a mirror?', beat: 'mirror', still: 'triangle-ecd' },
+      { title: 'Midsegments of △PQR', beat: 'define', still: 'how-many' },
+      { title: 'Half as long, and parallel', beat: 'mid-guess', still: 'mid-drag' },
+      { title: 'Why: parallelogram QRFM', beat: 'proof-need', still: 'half' },
+      { title: 'Your turn: solve for x', beat: 'your-turn', still: 'your-turn-x' },
+      { title: 'Midpoints of any quadrilateral', beat: 'any-quad', still: 'varignon-end' },
+      { title: 'Back to the mirror', beat: 'resolve' },
+    ],
+    guesses: [
+      { beat: 'hook-guess', q: 'How tall the mirror must be', opts: { tall: 'As tall as you are', half: 'Half your height', dep: 'It depends on how far away you stand' }, right: 'half', see: 'resolve' },
+      { beat: 'how-many', q: 'Midsegments in one triangle', opts: { n1: '1', n2: '2', n3: '3', n6: '6' }, right: 'n3' },
+      { beat: 'mid-guess', q: 'MN compared with QR', opts: { eq: 'MN = QR', half: 'MN = ½ QR', none: 'No fixed relation' }, right: 'half' },
+      { beat: 'your-turn', q: 'Your turn: x in △TYE', opts: { m6: '−6', p25: '2.5', p45: '45' }, right: 'm6', see: 'your-turn-solve' },
+      { beat: 'varignon-guess', q: 'What GHJK always is', opts: { para: 'Always a parallelogram', rect: 'Always a rectangle', dep: 'It depends on WXYZ' }, right: 'para', see: 'varignon-why' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"mirror":"data:image/jpeg;base64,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",
+"define":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wgARCADGAeADASIAAhEBAxEB/8QAGwABAAMBAQEBAAAAAAAAAAAAAAEEBQIDBgf/xAAYAQEBAQEBAAAAAAAAAAAAAAAAAgEDBP/aAAwDAQACEAMQAAAB/N4mAAAAAAAAAAAAAAAAAAAAAAAAAACYAB1z0REwAAAAAAAAAAAAbmHMAAAAAAAAAAAAAAADrnoiJgAAAAAAAAAAAA0Z7qFVoZ4AAAAAAAAAAAAAA656IiYAAAAAAAAAAAGjnb5ieYW/ShrGS2McAAAAAAAAAAAAAdc9ERMAAAAAAAAAAkhrZJfq6GUAAXVK8UVvxPJt4gAAAAAAAAAAA656IiYAAAAAAAAAEwNG3h6pZqeFWK0WYNNmDTZg+mz6ntWZyzW3AAAAAAAAAAAHXPRETAAAAAAAAAABc41MIXKYmLtIATFsiqGlVr6xktLNAAAAAAAAAAHXPRETAAAAAAAAAAtVdQr0wAXaQLtIWlUATA2M3x1DLevkAAAAAAAAAOueiImAAAAAAAAAa5Q9a9soL4oL4oL4o3OpPKpoQUF8UF8UF8e2bcqHk+j+cAAAAAAAAHXPRETAAAAAAAAA0c4AAAAAAAAAATAAAAAAAAAOueiImAAAAAAAAAAAAWyosdFVY7Knv9P48owqn0+Be11upVAAAAAAAAAAAOueiImAAAAAAAAAAABYr3zmfKwTWerNGhv5HlaOF9H8z1z0pX6HWgAAAAAAAAAAHXPREAAAAAAAAAAAA9gcB3Aa8kzUpla8RoAAAAAAAAAADoP/xAArEAABBAAEAwgDAQAAAAAAAAADAAECBBETFFAFEiAQFSEiIyQxMzRAYDX/2gAIAQEAAQUC3ZnwXz/N14AajvePhvdSEcTgjl71Z9AFc8q87AItHeKcIuWc5EIq9hwSsV2g272nCOl28PNAZuIDhmbrTHGZikkYvRXsZSsV8l9xb5lReEkX29Lqr2GG1iu4JC+24Qcw7c3g73SSjwmmK5btBGS1pgLTAWmAtMBaYC0wFpgKoMDy4jTjStbjP29CLsWLs8X6heSFc8WgcEgE2+qHOPYM5zpnY8XbB+hmxcz4OgHi4zhkAm3FBOlQ7W9w3x0B8ke2rLPVynKo+2Vg557J843R+Q3aby9Hwo2dUiimEm1t7eh1fkMg+XrESBxEHMJNpAFzntEzj4OsHWDrB1g6wdeK5dSjM8GwdYOsHWDrB1g6wdDk1kZByETZ50mihlmGfeFta+2tfbWvtrX21r7a19ta+2m4hbxfiFvHX21r7a19ta+2tfbWvtrX21r7aIWZpirjnQ2Zrk9P+pj/AF8AEJGwKIX3SURQn6Ky4sT0U0RyVjR1pQvUxSsiBOv6KjEU57kX8i3yvZn9lXDlEuLfcd45Ev8APrZea3LrdyKLE2SnjibJUB8rcQqOefd0kYeXUyUIWBtyzSLNIueTPmkWbN13tYZd72Ue8WxHNIs0n7X/xAAeEQEAAgEEAwAAAAAAAAAAAAABABFRAhJAcCEwMf/aAAgBAwEBPwHqKzEsxLMSzEelbUhzdJ4IfXm7SBXu/8QAIBEAAQMDBQEAAAAAAAAAAAAAAQACEQMSUTBAQXCxcf/aAAgBAgEBPwHqKDlWnKtOVacodKmoOE0yJ3razBIJ5PqpGWA/fd7a08a//8QAPxAAAQICBAoHBQYHAAAAAAAAAQIDABESITFRICIyNEFQYXGRkgQTM0JSwdEQI4Gx4RQwYnKy8EBDYGNwgvH/2gAIAQEABj8C1tV/TgdeRV1lEmucpa8lrxbzqaTbQmRedAjr2K2TaNKDcddt9G72W5vu4fOJiSkmpSTYoQHmZqZVxSbjrkuuCbbIpnbcOMKWozUozPsNVNCqloNihAdaNNhdhu2HbrhDKQW3VScWm0bPX44BS7jNrqKDknfAdZxmV9+87tG7W1JzsmxTX6QpxeUozOCULTTZXlJ/emApJptLyF3/AF1m97wUW00gZZXsQz33feL3d0eeGW3BTZXlJ8xtgSNNtVaFjTCdFcTSUhRXjJHzGsFCSZEEWWVzgpfd6ttKaRhxS+mNzJ8Koz1vlVGet8qoz1vlVGet8qoz1vlVGet8qoz1vlVH2dzpbamnDZI1G8RQbc61siaV36ySjvv4yvy6P3uigsyUMlXlEjURhqd/1TvgsPzLKuKTeIkawa0qFihrAJVUgVqNw0wpyUp2C4eygrLGSb9kSNuDIQGxYir4+z7O/wBkbDpQb4oK3giwi/V9YmekHKTWKI27fLAontNB8WCp3w1DfgDojgJScgi1B9ITNQUFab92zbq1KJyGk3DTCiMVGhNwFmDL+b+r64AaHct34PVdLVbkueD6QULEiNWE9/pFQ/L/AN+WH/d/V9fYXfBZvwx0d8yl2bnh2HZBQsSUNVJbFU9N0EpBCBioGz7iYHvdI8UBmWTbv+4DDxoqHZuHRsOyChaSlSbQdUOope8aRTN37rik2soVeIzl3mjOXeaM5d5ozl3mjOXeaM5d5ozl3mjOXeaM4cOwmcZw4NgMozl3mjOXeaM5d5ozl3mjOXeaM5d5ozl3mjOXeaKbiytV5MJPVArKV7zLU62lgKmJA6R/gSkhBUAZVQEBVJYy7gbtalOPVHfhwGckx34MqVV8ALZrVXipF5ETQ2tJ2AQ0ttFEOEaK9PpHfgJx69Zq3woooy/DZD+7zhykW7LFaYXu8xDX5D+ow0Jppjw3R0T4fNUe8uq3xiGkmlUdZqx02xlo4w+JizzjLRxhZpJNWjfDausbTinKP4jHbs8T6R0VEwbKxvVGWjjCcdNus+0VxjtFcYmFGcdorjFayfjFUhuJ9Y+qvWJKlbOdc47RXGO0Vx/iv//EACkQAQABAgQEBgMBAAAAAAAAAAERACExQEFRYYHw8RAgcZGhwVCx0eH/2gAIAQEAAT8h/LIpUNKqVl8h+cM2ANkASXILxP4EzcsRjb8CZt5CXuDW5j8DUdOmEv0iHX8AZu1bfKluT5KlJA+1Bp204J/1XHXPmatjEXoTA96nTAm6+Fjo+gHo6Un9EPi/1PnHPGaga5FySyW5Zsv5ERY5WLtpaRjJf3o1nNgRuENPwhzpmVRT6oD7MHOnOlXlJuESfHibDRrWLUEeh2GpnDLAQNijNQZcBiI9/CxLQ8DuOY87D8EYjpsD/KQRDoB+nc0qy+WbvrUqR45Eh7D+8yZZQMTFPG33QZI50HSam0wlp0xobdtsDYwwiupPqupPqupPqupPqupPqupPqupPqjBfjDcIZLP7q2AAMN2FrOaMxsGPhDDzZeVBRLBP2pybYI+fiz5GLyP2UIC026Vqa+1TrDe4AzJlweXG2br2pHXNjDADkQeBBAtL8n00jAgsj5UIJWwUSmTu31PW3heitIk7Jw3NfWrPW0lOiDqZgyxdqxSAm1YPUv5CAWDZPg8aRSJCeS4f6f8AMfJFeWyndfY50LEEgw492zVlzLYmu+3XXImlmyITWBA5HlMZhwev+qSGHwCWCnsnua/5y8gqkoS4lMWLa3x0xOP72y4m5ljLbR5UW/vZzebCtbT16Y+GPf00/wB5Uss+YwOGnQ/X3pz7YRyplW/k7rRq8i9RpmI0Nj+864DXAa4DXAa4DXAaAMgiVLkcPccanUG71+orgNcBrgNcBrgNcBrgNRynHUWx09KScUYgyhlEBaTfFpD0pBJLSw13fXf9d/13/Xf9d/13/Xf9ACh3YeVKSB3YOVd/13/Xf9d/13/Xf9d/13/TRUtdNIdAkCLCIeEvrGTMooAnhYOJicHY2yojBbZM/OH4BOACxQuFqg+LByD0zZmmhJUaV02qeLObYtw+66bUVjiOCMQ+6cjwTYBvPSpx8RI7VKYlMQFqWp6PjRQgqNMyZq3D9dNsThPQroOCmYWLNWR9Y24V+r4GNUhlmBsi5ztXyqsScE72DZQAlxJrfMmamMM6nwS1JucMHgmkgWXBQSKBCD7fgcdx43sngpMZY0OZM133XfdCJDxRvXfdIoC2U0SIEswEpxioMhIIHAmLrxrvuu+8yV//2gAMAwEAAgADAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAEAFAAAAAAAAAAAAAIAAAAAAAAAAAAAAAFAAAAAAAAAAAAALCAAAAAAAAAAAAAAFAAAAAAAAAAAAFAJCAAAAAAAAAAAAAFAAAAAAAAAAACMAAJCAAAAAAAAAAAAFAAAAAAAAAAAAMssssCAAAAAAAAAAAFAAAAAAAAAABCEBAAAFCAAAAAAAAAAFAAAAAAAAAABAAAKPAANAAAAAAAAAAFAAAAAAAAAANDDDHLDDDCCAAAAAAAAFAAAAAAAAAEAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAABCGYQAAAAAAAAAAAFAAAAAAAAAAAAEFBZwYAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHP/8QAIREBAAEDBAIDAAAAAAAAAAAAAQAxYaEhQHDREbEwccH/2gAIAQMBAT8Q4itM9y0z3LTPctM9xDQ8cKgiFbxro1N40iP1HqZH4b0DQ9sCj5v/xAAhEQEAAQMDBQEAAAAAAAAAAAABEQAh0TFhoTBAUXCxcf/aAAgBAgEBPxD1FvOMVuOMVuOMVuOMUE1Z9K3UVhTS1mKIwzOY+96fcDyeVEBov071ZKZ/DFABB1v/xAAqEAEAAQMCBQQCAwEBAAAAAAABEQAhMUBBEFFxwfAgYYHxkdFQoeGxMP/aAAgBAQABPxB/lg7CwjDTlyZVleJngf5ozwOql0uKhZIBLC/M4pzbXmeB1Xulm634/gDPA6qeYAUWlpfcYvQYsZbkSfeGHZBsiGuM8DqtvgOdnXWOlFSIZVfk+VhEuIJCFS7y18CWHZkwNy8hrTPA6kgOwsxD5boS2pmTz7iV/LwmGVZbiYYwjcLoEpiEBCKSiY/ALLWNYZ4HUniK7fAjSjWBLJIPQXgUmyEspvANkGVSbMRhNVgBSA5FydYZ4HUT1zKYnEdTj+lS+ZRiVmA2Ng5ek7VFcLMPzC9QZFG3PUkAMhzEbFkkRdUZ4HSoQogoSh0pwQgLwATbmnENb1/cgUKJ1FO361XuSIFZbuLOElSNMFcVE+G2w2W69oVKRhdACy6tj5pUvU4YgwY0YGAOyagzwOlsikGHDSjokqBgunAiZjFJ3U8AiUkA7mpitQIAwBiAB7B/4KVKlSpUqZYohRwBGQZsLOyNIjIIMAUqBGHUmeB09kXHNPT4ZfZKPwUrBGy8uTtjGH+kgQjy9d3WP4D/AKHzRcgLmYcXd8GAkMIgMSbctw/JjGREQRNQZ4HTPxMPs/kQQ5qG9EWPISAfsAdOBCWEoCYXn+htEPfVAhEyJ6UsPAZVwUUxCDDM/msew4JJdz49ndQcsSQBpcMwlTdSOfUYRNOZ4HSiAkJYlwU5QTCTEAWkbMwZL+gTAxaAGG/o74dqcsiESEeXoGII6oMPwnqDnWeJuO2Ym6DdxPKIQlxEpXCwKUzdiAIMY0xngdKi84uwJT0F8UHZZ1gmwohPNefpYCAMNsNn/h6M5RARGEduCECqwBvRNQiiNzP4g9AZSEqURIu99wM7CTkMlJH/ACSRAkiFkERLIiaUzwOl5lDzL9+I6B39QqEYTemI0B3OU36PE5SGGgQ5AIu52w0IiVW6u/qVWh3es85S9WyWQ8se5txEsiQiWRE0hngdIQiDwBuvsCvYoSQyGTwvuhL3TX1VfVV9VX1VfVV9VQd0SIIjSaQDYI+FN8l5qHScbcBfwR8HnX1VfVV9VX1VfVV9VX1VHUwVHI/OvuXmYTQkqENtGZ4HRyJIwJg1ZkCHDDi1FTUh5CQknMrxvvXnfevO+9ed968771533rzvvXnfehxpl9iSmGkxhk9iQGArzvvXnfevO+9ed968771533rzvvXmfegocJzgQEt7FqZ0P3CWSJkJFiMw0kKO2hM8Do1Try0RA3CAMHQGlSEWyHGiM8D/ADRngddFRnmJLcBe+JxNLBQwPOG7guJxjVGeB1Mw8miRSp5PyqoqYRMAzanR+VVaOIyImFqL4LkPAJUrnPvTR9G6VkzRshKZyxKHFK8DVhyRVYLqDPA6lyAUNskzv7VKRsEMMwABebRw5tstUkQEUUFyFQdMeEqNrYISSFIC8wlKMs34U0WiFAJHJRAzkSYmirCKhO5NQZ4HUvdwMLJ/VS/0fqm92Jizdipf6P1SYy0hfx1IXy8XJgVr8+Hwt+8hZSyg78ql/o/VPZwsLL/WoM8DqQgAA8M15B3qbpsqKcy15B3q9FxRDDOFo8NhSMsqAAlVtwekUYXJAXBAljnXkHelhFB8M6gzwf/Z",
+"mid-guess":"data:image/jpeg;base64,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",
+"proof-need":"data:image/jpeg;base64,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",
+"your-turn":"data:image/jpeg;base64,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",
+"any-quad":"data:image/jpeg;base64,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",
+"resolve":"data:image/jpeg;base64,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XyCLnEHpVr3DHpWYjcUG3tWQJmxK9S5w9S6s66/aEVzuGoNWZiMaADQFwdaLAVWLUBC9ywqADYZ1OQc1tWaGFyuMa13rY1LGVhfCpdWlMYFpLFiOdZzqlekcGcHk0tPdQ0vBiBYHXP0Whljt670zMVLgAS5rgMJ7UoBSwk5/nsmtbJr5EaC3spTMAcVRDZL83gzhXPIng4QPSKODlab/AJbJrWya+S0mGI8JOEyD8nLnURIJdEcdVJnQrwMKS6DAXU/NF/K4cEYjq9UP4bJrWya+QCoErWPliY35v7SMCJrwZwl42k5Ox6mn3Hxq17w823xH2eIwyUoJME3yYFOuJGC2elImJHhsmtbJr5DnMcI+a+PVCMjccsuDOELSfjkM3msvrT7z4015mKRknMYfyUExICcOlJQJyzK2TWoRCdbmQeVQPgucyfzfSBBXxapgCSB4M4VtHFJ9HkGXBglESQMm2tJDpIyxEFwzrCuCYACDyPj8JOFGXcI8/wDF5PslElva+qnVhEyX9NfIkJwbHP8AxwhwhdqRHivWfweT7J817p8+EASSIzP9qMi4CP5ZTYQyycIcIGVroLvsUVeH9l1F8GJMnt5HsnzXunz4nMfmTU4wYpgnF5Lh9KJooMCIY6eIG8uvGlXvIagX91p04M4ToIDzj/bw1JNXnd8h7J817p8/hhzNhiTSpjCSeZ0qChxlrnhInBJ2/tfHrMIGHDlb+cGcJja/pIV9/A5wX6AHkPZPmvdPn8hTBisDVGBZedYg4dCK+LVhCObnw/vBnmiAklm1vOytp2VtOytp2VtOytp2UpyevDppRtOyrgE5AU00VbTsradlbTsradlbTsradlbTsplQCO0USoFXaK2nZW07K2nZW07K2nZW07K2nZTAhJUoX9OVKyOa3n9mF8KC8RhiG7+utbTsradlbTsradlbTsradlCQkhmeYecdEvJ61fxRSlOHEShDDrWvqIP6MDgz/uHGuYxUUAWFPRjvxx5sGnQURmTW21bbVttW21bbVttW21CiHJEVJEzIWACzdPId9dddddFhmUYATFQMJYGAGttq22rbattq22rbattq22rbattq22rbattq22rbattqg0YQmMifMPNEhthTNChGGs57zzwq/wCqRg4kWjRf1Sc4A7IIXLUad4Hrswv7zTwBm3g4SWi7MKhNLmtEuKNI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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "The Midsegment Theorem": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'A segment joining the midpoints of two sides of a triangle, a midsegment, is parallel to the third side and half as long (the Midsegment Theorem). The proof builds a parallelogram with the third side as one side and the doubled midsegment as the other. The theorem then finds a parallelogram inside every quadrilateral, and it tells you how tall a wall mirror must be to show all of you: half your height, at any distance.',
+      time: 'About 16–18 minutes in teaching mode, with a minute for each prediction. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'The mirror', beats: ['mirror', 'hook-guess', 'sight', 'sight-lines', 'need-ab', 'midpoints', 'triangle-ecd'],
+        how: 'A person 5.4 tall stands 4 in front of a wall; the reflection seems to stand 4 behind it, just as tall. The sight lines from the eyes E to the top C and the bottom D of the reflection cross the wall at A and B, so the mirror only needs to span AB. That A and B are the midpoints of EC and ED is taken as given (it comes from how mirrors reflect light). So the mirror joins the midpoints of two sides of △ECD.' },
+      { name: 'Midsegment', beats: ['define', 'how-many'],
+        how: 'The name comes after the picture: in △PQR, M and N are the midpoints of PQ and PR, and MN is a midsegment. A triangle has three midpoints, so three midsegments.' },
+      { name: 'The Midsegment Theorem, seen', beats: ['mid-guess', 'mid-drag'],
+        how: 'The class predicts how MN compares with QR; two copies of MN fill QR. Then the class drags the corners: the readout keeps QR ÷ MN at 2.00 and the dashed lines through MN and QR never meet.' },
+      { name: 'The Midsegment Theorem, proved', beats: ['proof-need', 'proof-idea', 'extend', 'cong-sides', 'cong', 'equal-rf', 'parallel-rf', 'pgram', 'parallel-mn', 'half', 'theorem'],
+        how: 'The proof is discovered. A parallelogram has parallel and equal opposite sides, but MN is too short to be the side opposite QR; doubling it past N would fix that. F is placed with NF = MN (the Ruler Postulate) and RF drawn. △PMN ≅ △RFN by S.A.S. (MN = NF, vertical angles ∠1 = ∠2, PN = NR), so RF = PM = MQ, and ∡3 = ∡4 makes PQ ∥ RF (Alternate Interior Angles Test). QRFM is a parallelogram by the Parallel-and-Equal Test, so MF ∥ QR and MF = QR; MN lies along MF and is half of it.' },
+      { name: 'Using the theorem', beats: ['your-turn', 'your-turn-solve', 'your-turn-x', 'your-turn-why'],
+        how: 'In △TYE the class solves TY = 2 · LR for x; the tempting answer doubles the side instead of the midsegment.' },
+      { name: 'The midpoint parallelogram', beats: ['any-quad', 'varignon-guess', 'varignon-drag', 'varignon-need', 'varignon-why', 'varignon-equal', 'varignon-end'],
+        how: 'Joining the midpoints of any quadrilateral’s sides gives a parallelogram. The class predicts, reshapes WXYZ, then finds the reason: the theorem needs triangles, and the diagonal XZ makes two, with GK and HJ as midsegments, each parallel to XZ and half of it; the Parallel-and-Equal Test finishes.' },
+      { name: 'The mirror’s answer', beats: ['resolve', 'resolve-drag'],
+        how: 'AB is a midsegment of △ECD, so the mirror is half your height. Walking toward or away from the wall moves the reflection too, but A and B stay put: the distance does not matter.' },
+    ],
+    examples: [
+      { name: 'The wall mirror', beats: ['mirror', 'hook-guess', 'sight', 'sight-lines', 'need-ab', 'midpoints', 'triangle-ecd', 'resolve', 'resolve-drag'],
+        onScreen: 'A person 5.4 tall, eyes E at height 5.0, standing 4 in front of the wall; the reflection CD 4 behind it. A at height 5.2 and B at height 2.5 on the wall; AB = 2.7.',
+        predict: 'How tall the mirror must be: as tall as you, half your height, or it depends on your distance.',
+        reveal: 'Half your height (2.7 for 5.4), at any distance: A and B do not move as the person walks from 1.5 to 6.4 away.' },
+      { name: '△PQR and its midsegment MN', beats: ['define', 'how-many', 'mid-guess', 'mid-drag', 'proof-need', 'proof-idea', 'extend', 'cong-sides', 'cong', 'equal-rf', 'parallel-rf', 'pgram', 'parallel-mn', 'half', 'theorem'],
+        onScreen: 'P (−1.2, 3.2), Q (−3.6, −1.8), R (3.6, −1.8); M (−2.4, 0.7) and N (1.2, 0.7) the midpoints of PQ and PR; MN = 3.6, QR = 7.2; F (4.8, 0.7) with NF = MN. The corners can be dragged.',
+        predict: 'How many midsegments a triangle has; how MN compares with QR.',
+        reveal: 'Three midsegments; MN = ½ QR and MN ∥ QR, in every triangle.' },
+      { name: '△TYE (your turn)', beats: ['your-turn', 'your-turn-solve', 'your-turn-x', 'your-turn-why'],
+        onScreen: 'Midsegment RL; TY = x + 40, LR = 3x + 35.',
+        predict: 'x: −6, 2.5 or 45.',
+        reveal: 'x = −6 (x + 40 = 2(3x + 35), so x + 40 = 6x + 70 and −30 = 5x): TY = 34, LR = 17. 2.5 sets LR = TY; 45 sets LR = 2 · TY, doubling the side instead of the midsegment.' },
+      { name: 'Quadrilateral WXYZ', beats: ['any-quad', 'varignon-guess', 'varignon-drag', 'varignon-need', 'varignon-why', 'varignon-equal', 'varignon-end'],
+        onScreen: 'W (−3.2, −2.2), X (2.6, −1.0), Y (1.6, 2.6), Z (−2.2, 1.2) and the midpoints G, H, J, K of WX, XY, YZ, ZW; GHJK starts with sides 3.4 and 2.6 and angles 70° and 110°. The corners can be dragged.',
+        predict: 'What kind of quadrilateral GHJK is.',
+        reveal: 'Always a parallelogram: GK and HJ are each parallel to the diagonal XZ and half as long, so they are equal and (Parallel to a Third Line Theorem) parallel.' },
+    ],
+    mistakes: [
+      { wrong: 'Doubling the side instead of the midsegment (x = 45 in △TYE).', say: 'The midsegment is the short one: two copies of it fill the third side. So the side equals twice the midsegment, TY = 2 · LR, never LR = 2 · TY.' },
+      { wrong: 'Setting the midsegment equal to the third side (x = 2.5).', say: 'Lay MN along QR: it covers only half. Equal would need the segment to reach the corners.' },
+      { wrong: 'Calling any segment across a triangle a midsegment, or a segment from a corner to a midpoint.', say: 'Both ends of a midsegment are midpoints of sides. A segment from a corner to the midpoint of the opposite side is a different thing (a median).' },
+      { wrong: 'Counting 6 midsegments (MN and NM counted twice), or 1.', say: 'Three midpoints, joined in pairs: three segments.' },
+      { wrong: 'Expecting the mirror to depend on distance.', say: 'Walking back moves the reflection back as well; the sight lines still cross the wall at the same two points.' },
+      { wrong: 'Thinking the midpoint quadrilateral is a rectangle or a smaller copy of WXYZ.', say: 'Only its opposite sides are tied (each pair to one diagonal); its angles change with WXYZ.' },
+      { wrong: 'Thinking the dragging proves the theorem.', say: 'The readout shows only the triangles tried; the proof covers every triangle at once.' },
+      { wrong: 'Thinking the mirror must reach the floor.', say: 'Its bottom edge B is at half your eye height, 2.5 here; below that, no light reaches your eyes from your feet.' },
+    ],
+    screens: {
+      'mirror': 'A gray floor and wall (labeled) draw on; a white stick person stands at the left facing the wall; a gold mirror on the wall; a gray dashed reflection appears behind the wall, as far back.',
+      'hook-guess': 'Three answer boxes under the scene: As tall as you are, Half your height, It depends on how far away you stand. After the pick, a light runs along the mirror: the pick is saved.',
+      'sight': 'The boxes go. Gray dimension lines under the floor, with matching ticks, show the person and the reflection equally far from the wall; a gray dashed line at head height runs across both heads.',
+      'sight-lines': 'The dimension lines fade. Points E (the eyes), C (top of the reflection) and D (its feet) appear; gray dashed sight lines draw from E to C and from E to D.',
+      'need-ab': 'A and B appear where the sight lines cross the wall; the gold mirror shrinks to exactly AB.',
+      'midpoints': 'Single ticks mark EA = AC and double ticks EB = BD as the halves flash.',
+      'triangle-ecd': '△ECD tints faintly; CD draws pink; the triangle’s outline flashes, then AB (gold) and CD (pink).',
+      'define': 'The mirror fades. △PQR draws; its midpoints M and N appear with single ticks on PQ and double ticks on PR; MN draws gold.',
+      'how-many': 'Answer boxes 1, 2, 3, 6. After the pick, the blue frame on 3; the midpoint of QR appears in gray and the other two midsegments draw gray.',
+      'mid-guess': 'The gray extras fade; QR turns pink. Boxes MN = QR, MN = ½ QR, No fixed relation. After the pick, two gold copies of MN slide down and fill QR end to end.',
+      'mid-drag': 'White handles at P, Q, R; a readout (MN gold, QR pink, QR ÷ MN, “corners moved: 0 of 2”); gray dashed lines extend MN and QR across the stage.',
+      'proof-need': 'The triangle slides back; in gray above the figure (in a column at its left on laptops) “MN ∥ QR, MN = ½ QR ?”, MN gold and QR pink; a pink dashed copy of QR slides up behind MN and overhangs it at both ends.',
+      'proof-idea': 'A gold dashed copy of MN slides past N to its own length beyond; a gray dashed line from R up to its end, and a gray “?”.',
+      'extend': 'The copy becomes the gold segment NF; F is named; RF draws white; MN and NF flash together, then RF and MQ, the sides we want parallel and equal.',
+      'cong-sides': '△RFN tints as RF flashes, then △PMN as PM flashes; MN and NF flash gold, PN and NR flash with their double ticks; “MN = NF, PN = NR” at the top.',
+      'cong': 'Teal arcs 1 and 2 at N (vertical angles) draw and flash; rows “∡1 = ∡2” and “△PMN ≅ △RFN”.',
+      'equal-rf': 'The tints fade. “RF = PM” writes as RF and PM flash; “PM = MQ” as the single ticks pulse; the MQ from the second row flies up in place of PM: “RF = MQ”. RF gets a single tick.',
+      'parallel-rf': 'Lavender arcs 3 at P and 4 at R; gray dashed lines along PQ and RF, PR flashes; rows “∡3 = ∡4” and “MQ ∥ RF”; single arrowheads on MQ and RF, both pointing up, below their ticks.',
+      'pgram': 'QRFM tints; MQ and RF flash with their arrowheads and ticks; the Parallel-and-Equal Test card at the top flashes.',
+      'parallel-mn': 'The card goes. MF flashes gold and QR pink; double arrowheads on both; rows “MF ∥ QR”, “MF = QR”; then MN flashes and “MN ∥ QR” writes.',
+      'half': 'MN and NF flash as the two halves of MF; “MN = ½ MF” writes, and QR flies down from “MF = QR” in place of MF: “MN = ½ QR”.',
+      'theorem': 'The construction and rows fade; MN and QR flash; The Midsegment Theorem card at the top.',
+      'your-turn': '△TYE draws (TY pink) with midpoints R and L, ticks, and RL gold; labels “TY = x + 40” and “LR = 3x + 35”. Boxes −6, 2.5, 45. After the pick, the blue frame on −6; a check by a right pick, a cross by a wrong one.',
+      'your-turn-solve': '“TY = 2 · LR” writes at the top; the expressions fly in from the labels: “x + 40 = 2(3x + 35)”; then “x + 40 = 6x + 70”.',
+      'your-turn-x': '“−30 = 5x” and “x = −6” write; the −6 flies into the label on TY: “TY = −6 + 40 = 34”; the label on LR becomes “LR = 3(−6) + 35 = 17” (on a phone that working is a fifth row, and the label reads “LR = 17”).',
+      'your-turn-why': 'The working fades; “3x + 35 = 2(x + 40)” in gray is struck through; two gold copies of LR slide down and fill TY; “TY = 2 · LR”.',
+      'any-quad': 'Quadrilateral WXYZ draws; its midpoints G, H, J, K appear in turn; GHJK draws white.',
+      'varignon-guess': 'A gray “?” inside GHJK as its outline flashes. Boxes Always a parallelogram, Always a rectangle, It depends on WXYZ. After the pick, the blue frame on Always a parallelogram.',
+      'varignon-drag': 'White handles at the four corners; a readout of GK, HJ, GH, JK and “corners moved: 0 of 2”; gray dashed lines extend GHJK’s four sides.',
+      'varignon-need': 'The shape slides back; the outline of WXYZ flashes; a gray “?” in the middle.',
+      'varignon-why': 'Diagonal XZ draws pink. △WXZ tints, GK turns gold and flashes with XZ, “GK = ½ XZ” writes; then △YXZ tints, HJ turns gold, “HJ = ½ XZ”. Gold arrowheads on GK and HJ, a pink one on XZ, all pointing up-left.',
+      'varignon-equal': 'The two rows merge: the ½ XZ leaves and HJ flies up, “GK = HJ”; GK and HJ flash gold.',
+      'varignon-end': 'The three arrowheads pulse as XZ flashes, and “GK ∥ HJ” writes; the rows fade; the Parallel-and-Equal Test card flashes; GHJK tints.',
+      'resolve': 'The mirror scene returns with every mark, and the boxes with the learner’s pick, locked; the blue frame on Half your height (a check by a right pick). AB and CD flash; two gold copies of AB fill CD.',
+      'resolve-drag': 'A white handle at the person’s feet; a readout of the distance to the wall, AB (gold) and “walked: 0.0 of 1.5”. Dragging walks the person and the reflection; the sight lines follow; A and B stay.',
+      'takeaway': 'Four items write on, each beside a small figure: a triangle with its midpoints and one gold midsegment; the gold midsegment and pink third side with arrowheads; a quadrilateral and its midpoint parallelogram; a person, a wall and a gold mirror half their height.',
+      'teaser': 'A river, two houses, a church with a steeple and a windmill draw on at the left; a gray dashed mirror line down the middle; the same village flipped at the right; birds above.',
+    },
+    background: [
+      'That A and B are the midpoints of EC and ED comes from the law of reflection (the angle of incidence equals the angle of reflection), which also places your reflection as far behind the mirror as you stand in front of it; the lesson takes it as given. The mirror’s top edge is halfway between your eyes and the top of your head, and its bottom edge halfway between your eyes and the floor.',
+      'Proof order: the Ruler Postulate (to place F), the Vertical Angle Theorem and S.A.S., corresponding parts of congruent triangles, the definition of midpoint, the Alternate Interior Angles Test, the Parallel-and-Equal Test, the definition of a parallelogram and the Parallelogram Sides Property, then the Midpoint Theorem (each half of a segment is half of it) and substitution.',
+      'The midpoint parallelogram is often named after Pierre Varignon (1654–1722). Its perimeter equals the sum of the original’s diagonals, and its area is half the original’s. Its sides are parallel to the diagonals, so it is a rectangle exactly when the diagonals of WXYZ are perpendicular, and a rhombus exactly when they are equal.',
+      'Follow-ups with answers. △TUA: ∡A = 180° − 40° − 70° = 70°, so △TUA is isosceles (TU = TA = 50); the perimeter of RUMN is 25 + 17 + 25 + 17 = 84, and of △TUA 50 + 50 + 34 = 134. In △GRN with ∡G = ∡R = 60° and GR = 16, the midsegment TA is 8; △GRN and △TAN are equilateral, GRAT is an isosceles trapezoid, and the perimeters are 48, 24 and 40. In △TYE, if also YL = x² − 15, then YL = 21 and YE = 42 when x = −6. The two segments joining the midpoints of opposite sides of any quadrilateral bisect each other, because they are the diagonals of the midpoint parallelogram.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/zt8+ss8Nq6nmvbBxiuEwmi5k6bQwWVbboTFUqzCEOo=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-b9NfhuwpTDnvYK/r8P4+N0qxOxwsYByLllphGH+El7s=' 'sha256-dUx8a4RkQB/O1I8So4qeqxVKdFPw9eH6HFwdS8AKyqA=' 'sha256-x47PBuhQeBiSm7nAktd9jAtjs5ff43Usdkg354XjOb0=' 'sha256-e7mIxmXd+j4Htd4zVBypu6hVOPuO75Ql2u8SKagyKwA=' 'sha256-LA7iu3j2RMz2msnQEGOfG02ebLHCe1RvngvggtVvaW4='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: The Circumference and Area of a Circle</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"Circles are to one another as the squares on the diameters.","who":"Euclid (fl. c. 300 BCE)","source":"Elements, Book XII, Proposition 2 (Heath translation)","attributed":false,"ask":"If you double a circle’s diameter, what happens to its area, and what does that say about the formula πr²?","answer":"The area becomes four times as large, because it depends on the square of the diameter. That matches πr², where r is squared."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script>/* src/figures.js */
+// Line art and numbers for "The Circumference and Area of a Circle": the sun and the earth's path, the four inscribed
+// polygons, the circle with its table of N and M, the round pool, the circle with radius 3, the two circles of the your turn
+// and the pizza of the teaser. Everything here is plain data and pure maths, so it also loads in Node for the tests; the
+// drawings are new, stroke-only line art.
+// Colors, one per quantity for the whole lesson: circles, polygons, points, N, M and π white (circles that only frame a
+// polygon gray); a radius r, a diameter d and every length given as a radius gold; a perimeter ρ and a circumference c pink;
+// an area α violet (periwinkle). Notes, counters and "not to scale" gray.
+(function (root) {
+  const K = {
+    white: '#ffffff', muted: '#888888', dark: '#4a4a4a', gold: '#f0ac5f', pink: '#ee8fc6', peri: '#8c93f5',
+    guess: '#ffff00', truth: '#58c4dd',
+  };
+  const F = { K };
+  const RAD = Math.PI / 180;
+  const r4 = (v) => { const r = Math.round(v * 1e4) / 1e4; return Object.is(r, -0) ? 0 : r; };
+  F.r4 = r4;
+
+  // ---------------------------------------------------------------- the numbers of the lesson
+  // N = n sin(180°/n) and M = n sin(180°/n) cos(180°/n), as in the perimeter and area theorems
+  F.N = (n) => n * Math.sin(180 / n * RAD);
+  F.M = (n) => n * Math.sin(180 / n * RAD) * Math.cos(180 / n * RAD);
+  // dp places, cut (not rounded) after rounding to 10 places, with "…" when nonzero digits were dropped: N(3) → "2.59807…"
+  F.cut = (x, dp) => {
+    const s = (Math.round(x * 1e10) / 1e10).toFixed(10);
+    const [a, b] = s.split('.');
+    const kept = b.slice(0, dp), rest = b.slice(dp);
+    return `${a}.${kept}${/[1-9]/.test(rest) ? '…' : ''}`;
+  };
+  // a number to dp places, as a string
+  F.fix = (x, dp) => (Math.round(x * 10 ** dp) / 10 ** dp).toFixed(dp);
+  // the polygons of the tables: 3, 6, 12 and 24 sides, then 100, 1000 and 10000
+  F.STOPS = [3, 6, 12, 24, 100, 1000, 10000];
+  F.NROW = (n) => ({ n, N: F.N(n) });
+  F.MROW = (n) => ({ n, M: F.M(n) });
+  // π to ten places, and more of its digits for the stream
+  F.PI10 = '3.1415926536';
+  F.PI_DIGITS = '3.14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651';
+  // the earth: 93 million miles from the sun, its path taken as a circle
+  F.EARTH = { r: 93 };
+  F.EARTH.year = 2 * Math.PI * F.EARTH.r;          // ≈ 584.3 million miles
+  F.EARTH.day = F.EARTH.year / 365;                // ≈ 1.6 million miles
+  // the pool: 10 cubits across, a line of 30 cubits around it
+  F.POOL = { d: 10, c: 30 };
+  // the your turn: radii 6 and 8
+  F.YT = { a: 6, b: 8 };
+  F.gcd = (a, b) => (b ? F.gcd(b, a % b) : a);
+  F.ratio = (a, b) => { const g = F.gcd(a, b); return [a / g, b / g]; };
+
+  // ---------------------------------------------------------------- the sun and the earth's path (not to scale)
+  // the sun at the origin, a white circle with 12 short rays; the path a white dashed circle; the earth starts at angle 0.
+  // The number line of the held guess (0 to 1000 million miles) lies under the path.
+  F.ORBIT = {
+    wide: { R: 4, sun: 0.8, ray: [1.0, 1.35], box: [-6, -5, 6, 5], note: [4.6, -4.55],
+      line: { y: -5.7, at: -5, unit: 0.01 }, boxLine: [-6, -6.75, 6, 4.6] },
+    narrow: { R: 3.6, sun: 0.75, ray: [0.95, 1.25], box: [-4.6, -5.5, 4.6, 5.5], note: [2.6, 4.3],
+      line: { y: -5.1, at: -4, unit: 0.008 }, boxLine: [-4.6, -6.75, 4.6, 4.1] },
+  };
+  F.ORBIT.span = [0, 1000];
+  F.ORBIT.truth = 584;
+  F.ORBIT.tol = 40;
+  F.ORBIT.x = (L, v) => [L.line.at + L.line.unit * v, L.line.y];
+
+  // ---------------------------------------------------------------- the four inscribed polygons (3, 6, 12 and 24 sides)
+  // in a row on a wide stage, in a 2-by-2 grid on a narrow one; a vertex up; the label "n = …" under each circle
+  F.POLYS = {
+    ns: [3, 6, 12, 24],
+    wide: { R: 1.7, c: [[-6, 0.2], [-2, 0.2], [2, 0.2], [6, 0.2]], labDy: -2.15, box: [-8, -2.6, 8, 2.4] },
+    narrow: { R: 1.6, c: [[-2, 2.15], [2, 2.15], [-2, -1.95], [2, -1.95]], labDy: -2.0, box: [-3.9, -4.25, 3.9, 3.95] },
+  };
+
+  // ---------------------------------------------------------------- the circle of the tables, and of c = 2πr
+  F.TC = { r: 3.4, box: [-4.1, -4.1, 4.1, 4.1], rLab: [0.42, 1.7] };
+  // the radius scales between these while c ÷ d stays π
+  F.TC.grow = [3.4, 1.5, 3.4];
+
+  // ---------------------------------------------------------------- the round pool, seen from above
+  F.POOL.fig = { rOut: 2.8, rIn: 2.55, box: [-3.7, -3.6, 3.7, 3.6], dLab: [0, 0.42], cDeg: 52, cGap: 0.95 };
+
+  // ---------------------------------------------------------------- the circle with radius 3
+  F.R3 = { r: 3, O: [0, 0], A: [3, 0], box: [-3.9, -3.8, 3.9, 3.8], rLab: [1.5, 0.38] };
+
+  // ---------------------------------------------------------------- the your turn: radii 6 and 8 (drawn 1.8 and 2.4)
+  F.YTFIG = {
+    wide: { a: { c: [-3, 0], R: 1.8 }, b: { c: [2.6, 0], R: 2.4 }, box: [-5.2, -2.8, 5.4, 2.8] },
+    narrow: { a: { c: [0, 2.75], R: 1.8 }, b: { c: [0, -2.15], R: 2.4 }, box: [-2.9, -4.9, 2.9, 4.9] },
+  };
+
+  // ---------------------------------------------------------------- the pizza of the teaser: a round outline and one slice
+  F.PIZZA = { R: 3, box: [-4.2, -4, 4.2, 4], slice: [60, 120], pull: 0.7 };
+
+  // points on a circle, counterclockwise from deg0 to deg1
+  F.arcPts = (c, r, deg0, deg1, k = 96) => Array.from({ length: k + 1 }, (_, i) => {
+    const a = (deg0 + (deg1 - deg0) * i / k) * RAD;
+    return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)];
+  });
+  // a regular polygon's vertices, vertex 0 straight up, then counterclockwise
+  F.verts = (c, r, n) => Array.from({ length: n }, (_, i) => {
+    const a = (90 + 360 * i / n) * RAD;
+    return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)];
+  });
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = F;
+  else root.FIG = F;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* src/lesson.js */
+// "The Circumference and Area of a Circle": the opening quote, then the beats, written for someone meeting the topic for the
+// first time: every figure is on screen before it is named or asked about, one idea per beat, and a reason after each reveal.
+// Every beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later
+// beats reuse; the first real beat (orbit) resets it, and every new picture starts from a cleared stage, so replaying the
+// beats up to any step rebuilds the same picture. S.orbitGuess keeps the held guess (orbit-q), judged in resolve.
+// Colors (figures.js): circles, polygons, points, N, M and π white; a radius r, a diameter d and lengths given as radii gold;
+// a perimeter ρ and a circumference c pink; an area α violet. The learner's guess is yellow and the truth blue; green and red
+// only mean right and wrong. Captions take the colors of what they name (tint), never more than three tinted symbols.
+(function (root) {
+  const { Label, Text, PathMob, Dot, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate, Wait, TransformMatchingTex } = E;
+  const FIG = root.FIG, K = FIG.K;
+  const { ORBIT, POLYS, TC, POOL, R3, YTFIG, PIZZA, STOPS } = FIG;
+  const RAD = Math.PI / 180;
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const live = (m) => m && m.scene;
+  const flat = (ms) => [ms].flat(Infinity).filter(live);
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+    ctx.scene.clear();
+    const g = S.orbitGuess;
+    reset();
+    S.orbitGuess = g;
+  }
+  const fadeAll = (ms, runTime = 0.5) => { const l = [...new Set(flat(ms))]; return l.length ? FadeOut(l, { runTime }) : Wait(0); };
+  const pad = (ctx) => (ctx.narrow ? 10 : 20);
+  const frameNow = (ctx, region, i) => ctx.frameNow(region, { insets: i || {}, pad: pad(ctx) });
+  const frame = (ctx, region, i, runTime = 0.8) => ctx.frame(region, { insets: i || {}, pad: pad(ctx), runTime });
+  const merge = (...ins) => { const o = {}; for (const i of ins) for (const k in (i || {})) o[k] = (o[k] || 0) + i[k]; return o; };
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const since = (ctx, before) => ctx.scene.mobs.filter((m) => !before.has(m));
+  const small = (ctx) => (ctx.narrow ? 12 : 15);
+  const lw = (ctx) => (ctx.narrow ? 1.6 : 2);
+  const seg = (p, q, o = {}) => new PathMob([p, q], Object.assign({ stroke: K.white, width: 2, z: 7, cap: 'round' }, o));
+  const poly = (pts, o = {}) => new PathMob(pts, Object.assign({ closed: true, stroke: K.white, width: 2, z: 6, join: 'miter' }, o));
+  const label = (ctx, s, at, color = K.white, o = {}) => new Label(s, Object.assign({ at, size: o.size || (ctx.narrow ? 15 : 18), color, z: 16 }, o));
+  const words = (ctx, s, at, color = K.muted, o = {}) => Text(s, Object.assign({ at, size: o.size || small(ctx), color, z: 16 }, o));
+  const say = (ctx, learn, teach) => { try { ctx.say(learn, teach); } catch (e) { /* the beat changed */ } };
+  const tc = (color, tex) => `\\textcolor{${color}}{${tex}}`;
+  const HALF = '\\tfrac{180^\\circ}{n}';
+  // a circle (a closed path, drawn on counterclockwise from angle 0); r may be a function, followed live
+  const circle = (c, r, o = {}) => {
+    const R = typeof r === 'function' ? r : () => r;
+    const m = poly(FIG.arcPts(c, R(), 0, 360, 128).slice(0, -1), Object.assign({ join: 'round', z: 5 }, o));
+    if (typeof r === 'function') m.addUpdater(() => { m.pts = FIG.arcPts(c, R(), 0, 360, 128).slice(0, -1); });
+    return m;
+  };
+  // after an explore, Continue moves on to the next beat
+  async function leave(ctx) {
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+
+  // ---------------------------------------------------------------- caption colors (on top of LESSON.tint)
+  let TINTED = new Set();
+  function tints(ctx, list) {
+    const keep = new Set(list.map(([p]) => p));
+    const off = [...TINTED].filter((p) => !keep.has(p)).map((p) => [p, null]);
+    TINTED = keep;
+    ctx.tint([...off, ...list]);
+  }
+
+  // ---------------------------------------------------------------- equations, cards
+  // the equation stack: beside the figure on a wide stage, on top on a narrow one
+  const eqsAt = (ctx, o = {}) => CH8.eqs(ctx.scene, {
+    place: ctx.narrow ? 'top' : (o.place || 'right'),
+    width: ctx.narrow ? Math.min(330, (ctx.size.w - 100) / ctx.uiScale) : (o.width || 300), size: ctx.narrow ? 16 : 19,
+  });
+  // a card: left of the figure on a wide stage (the equations are on the right), at the bottom on a narrow one
+  const cardAt = (ctx, title, text, o = {}) => CH8.card(ctx.scene, {
+    title, text, place: ctx.narrow ? 'bottom' : (o.place || 'left'), width: ctx.narrow ? undefined : (o.width || 280),
+  });
+  // morph a line of the stack, with symbols that may fly in from other lines (ids) or from figure labels
+  function morphX(q, id, tex, o = {}) {
+    const from = q.line(id);
+    q.morph(id, tex);
+    const to = q.line(id);
+    const extra = [...(o.ids || []).map((i) => q.line(i)), ...(o.labels || [])];
+    return TransformMatchingTex(from, to, { extra, key: o.key || [], runTime: o.runTime ?? 1.2 });
+  }
+
+  // ================================================================== the sun and the earth (hook)
+  const OL = (ctx) => (ctx.narrow ? ORBIT.narrow : ORBIT.wide);
+  const RADIUS_TEX = () => '\\begin{matrix}\\text{93 million}\\\\[-2pt]\\text{miles}\\end{matrix}';
+  function orbitFig(ctx) {
+    const L = OL(ctx), k = ctx.uiScale;
+    const O = (S.orb = { a: 0 });
+    const f = {};
+    f.sun = circle([0, 0], L.sun, { width: lw(ctx), z: 6 });
+    f.rays = Array.from({ length: 12 }, (_, i) => {
+      const a = (15 + 30 * i) * RAD;
+      return seg([L.ray[0] * Math.cos(a), L.ray[0] * Math.sin(a)], [L.ray[1] * Math.cos(a), L.ray[1] * Math.sin(a)], { width: 1.6, z: 6 });
+    });
+    f.sunLab = words(ctx, 'sun', [0, 0], K.white, { size: ctx.narrow ? 13 : 15 });
+    f.path = circle([0, 0], L.R, { width: 1.6, dash: '7 7', z: 4 });
+    f.rad = seg([0, 0], [L.R, 0], { stroke: K.gold, width: 3, z: 7 });
+    f.radLab = label(ctx, RADIUS_TEX(ctx), [(L.ray[1] + L.R) / 2 - (ctx.narrow ? 0.25 : 0.15), 0], K.gold, { size: ctx.narrow ? 12 : 16, dy: (ctx.narrow ? -24 : -25) * k });
+    const at = () => [L.R * Math.cos(O.a * RAD), L.R * Math.sin(O.a * RAD)];
+    f.earth = new Dot(at(), { r: 7, style: { fill: K.white, stroke: 'none' }, z: 12 });
+    f.earth.addUpdater(() => { f.earth.p = at(); });
+    f.earthLab = Text('earth', { at, dx: (ctx.narrow ? -30 : 26) * k, dy: (ctx.narrow ? 20 : 14) * k, size: ctx.narrow ? 13 : 15, color: K.white, z: 16 });
+    f.note = words(ctx, 'not to scale', L.note, K.muted, { size: small(ctx) });
+    f.mobs = () => [f.sun, ...f.rays, f.sunLab, f.path, f.rad, f.radLab, f.earth, f.earthLab, f.note];
+    f.show = () => Succession([
+      AnimGroup([Create(f.sun, { runTime: 0.7 }), LaggedStart(f.rays.map((m) => Create(m, { runTime: 0.3 })), { lagRatio: 0.15 }), Write(f.sunLab, { runTime: 0.5 })]),
+      Create(f.path, { runTime: 1.2 }),
+      AnimGroup([FadeIn(f.earth, { runTime: 0.4 }), Write(f.earthLab, { runTime: 0.5 })]),
+      Create(f.rad, { runTime: 0.6 }),
+      AnimGroup([Write(f.radLab, { runTime: 0.8 }), Write(f.note, { runTime: 0.6 })]),
+    ]);
+    return f;
+  }
+  // the earth goes once around its path (angle 0 → 360), at an even speed
+  const travel = (rt) => {
+    const O = S.orb;
+    return new E.Anim({ runTime: rt, rateFunc: E.rate.linear }, { begin: () => { O.a = 0; }, update: (a) => { O.a = 360 * a; }, finish: () => { O.a = 0; } });
+  };
+  // the sun sits on the label "sun": move the word under the sun
+  const placeSunLab = (ctx, f) => { f.sunLab.at = [0, -(OL(ctx).ray[1] + 0.32)]; };
+
+  beat('orbit', {
+    learn: 'The earth circles the sun at a distance of about 93 million miles. Take its path to be a circle. How far does the earth travel in one year?',
+    teach: 'Orbit radius: 93 million miles.',
+    ask: 'How far does the earth travel in one year around the sun?',
+    answer: 'We cannot say yet: its path is a circle of radius about 93 million miles, and we have no way to find the distance around a circle. The lesson builds one and comes back to the earth at the end.',
+  }, async (ctx) => {
+    reset();
+    TINTED = new Set();
+    tints(ctx, [['93 million miles', K.gold, 'text']]);
+    ctx.say();
+    const L = OL(ctx);
+    frameNow(ctx, L.box);
+    const f = (S.o = orbitFig(ctx));
+    placeSunLab(ctx, f);
+    await ctx.play(f.show());
+    await ctx.wait(0.3);
+    await ctx.play(travel(4));
+  });
+
+  // ---------------------------------------------------------------- the held guess: a number line of millions of miles
+  function mileLine(ctx) {
+    const L = OL(ctx), before = new Set(ctx.scene.mobs);
+    const nl = NL.line(ctx.scene, { y: L.line.y, at: L.line.at, unit: L.line.unit, span: ORBIT.span, arrows: false, ticks: { every: 100, label: 500 }, id: 'mi' });
+    const unit = words(ctx, 'millions of miles', ORBIT.x(L, 0), K.muted, { size: small(ctx), align: 'left', dy: (ctx.narrow ? 58 : 40) * ctx.uiScale }); // on a phone, below the blue truth label
+    return { nl, unit, show: () => AnimGroup([nl.show(), Write(unit, { runTime: 0.5 })]), mobs: () => [...since(ctx, before), unit] };
+  }
+  const mileMarker = (nl) => nl.marker({ id: 'orbit', range: ORBIT.span, snap: 1, start: 0, label: 'Your guess in millions of miles: slide along the line' });
+  beat('orbit-q', {
+    learn: 'Guess the length of one trip around the sun, in millions of miles: slide the gray dot along the number line. We check your guess at the end.',
+    teach: 'Slide the gray dot to your guess.',
+    ask: 'About how many millions of miles is one trip of the earth around the sun?',
+    answer: 'Any estimate for now; the lesson works it out at the end: about 584 million miles.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = OL(ctx);
+    S.line = mileLine(ctx);
+    await ctx.play(frame(ctx, L.boxLine, {}, 0.8));
+    await ctx.play(S.line.show());
+    const w = mileMarker(S.line.nl);
+    S.orbitGuess = await ctx.ask(w, { default: 600 });
+    say(ctx, 'Your guess is saved. We check it at the end, once we can measure around a circle.', 'Guess saved; we check it at the end.');
+    // the path the question is about pulses (this also keeps a quick second tap from counting as a double click)
+    await ctx.play(Indicate(S.o.path, { scale: 1.03, runTime: 1.2 }));
+    await ctx.wait(1);
+  });
+
+  // ================================================================== what does "the distance around" mean?
+  // the circle of the tables: white, with a gold radius r (live, so the circle can grow and shrink later)
+  function tableCircle(ctx) {
+    const R = (S.R = { r: TC.r });
+    const c = {};
+    c.circle = circle([0, 0], () => R.r, { width: lw(ctx), z: 5 });
+    c.rad = seg([0, 0], [0, TC.r], { stroke: K.gold, width: 2.5, z: 8 });
+    c.rad.addUpdater(() => { c.rad.pts = [[0, 0], [0, R.r]]; });
+    c.center = new Dot([0, 0], { r: 4, style: { fill: K.white, stroke: 'none' }, z: 9 });
+    c.rLab = label(ctx, 'r', () => [TC.rLab[0], R.r / 2], K.gold, { size: ctx.narrow ? 16 : 19 });
+    c.mobs = () => [c.circle, c.rad, c.center, c.rLab];
+    c.show = () => Succession([Create(c.circle, { runTime: 1 }), AnimGroup([FadeIn(c.center, { runTime: 0.3 }), Create(c.rad, { runTime: 0.5 }), Write(c.rLab, { runTime: 0.5 })])]);
+    return c;
+  }
+  beat('need', {
+    learn: 'A perimeter adds up straight sides, but a circle has none. So what does “the distance around” a circle mean?',
+    teach: 'Goal: the distance around a circle.',
+    ask: 'Why can’t we find the distance around a circle the way we find a polygon’s perimeter?',
+    answer: 'A perimeter adds up straight sides, and a circle has none. We first need to say what “the distance around” a circle means.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    frameNow(ctx, TC.box);
+    const c = (S.tc = tableCircle(ctx));
+    await ctx.play(c.show());
+    // the curved rim is what we want to measure
+    await ctx.play(Indicate(c.circle, { scale: 1.04, runTime: 1 }));
+  });
+
+  const IDEA_SAY = {
+    polys: 'Yes. We can find the perimeter of any regular polygon, and with more sides it hugs the circle more closely.',
+    square: 'One square is a rough fit, and its gap never closes. Polygons inside, with more and more sides, fit more and more closely.',
+    string: 'A string measures one circle roughly. We want an exact number for every circle, and polygons inside can give one.',
+  };
+  beat('idea', {
+    learn: 'How could we pin down the distance around a circle with what we already know? Tap one of the boxes below.',
+    teach: 'Tap the box with your method.',
+    ask: 'How could we pin down the distance around a circle with what we already know?',
+    answer: 'Fit regular polygons inside it, with more and more sides: we can find any regular polygon’s perimeter, and with more sides the polygon hugs the circle more closely.',
+  }, async (ctx) => {
+    ctx.say();
+    const before = new Set(ctx.scene.mobs);
+    const w = options(ctx, [{ id: 'square', text: 'One square drawn around it' }, { id: 'polys', text: 'Polygons inside, with more and more sides' },
+      { id: 'string', text: 'Wrap a string around it, then measure' }], { layout: ctx.narrow ? 'column' : 'row' });
+    await ctx.play(frame(ctx, TC.box, { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(AnimGroup([w.show(), Indicate(S.tc.circle, { scale: 1.04, runTime: 1 })]));
+    const g = await ctx.ask(w, { default: 'polys' });
+    say(ctx, IDEA_SAY[g] || IDEA_SAY.polys, 'Use regular polygons inside the circle.');
+    await ctx.play(w.reveal('polys'));
+    S.opts = since(ctx, before);
+    // a regular hexagon inside the circle, then one with 12 sides
+    const ng = (S.ng = CH14.ngon(ctx.scene, { c: [0, 0], r: TC.r, n: 6, width: lw(ctx), z: 6 }));
+    await ctx.play(ng.show({ runTime: 1 }));
+    await ctx.wait(0.3);
+    await ctx.play(ng.toN(12, { runTime: 0.9 }));
+  });
+
+  // ================================================================== four inscribed polygons
+  const PL = (ctx) => (ctx.narrow ? POLYS.narrow : POLYS.wide);
+  function polysFig(ctx) {
+    const L = PL(ctx);
+    const f = { circles: [], polys: [], labs: [] };
+    POLYS.ns.forEach((n, i) => {
+      const c = L.c[i];
+      f.circles.push(circle(c, L.R, { width: lw(ctx), z: 4 }));
+      f.polys.push(poly(FIG.verts(c, L.R, n), { width: lw(ctx), z: 6 }));
+      f.labs.push(label(ctx, `n = ${n}`, [c[0], c[1] + L.labDy], K.white, { size: ctx.narrow ? 14 : 16 }));
+    });
+    f.mobs = () => [...f.circles, ...f.polys, ...f.labs];
+    f.show = () => LaggedStart(POLYS.ns.map((n, i) => Succession([Create(f.circles[i], { runTime: 0.6 }),
+      AnimGroup([Create(f.polys[i], { runTime: 0.7 }), Write(f.labs[i], { runTime: 0.5 })])])), { lagRatio: 0.35 });
+    return f;
+  }
+  beat('polygons', {
+    learn: 'Regular polygons with 3, 6, 12 and 24 sides, each *inscribed* in a circle (every corner on it). More sides hug it closer.',
+    teach: 'Inscribed polygons: 3, 6, 12 and 24 sides.',
+    ask: 'What happens to an inscribed regular polygon as its number of sides grows?',
+    answer: 'It lies closer and closer to its circle: the triangle leaves big gaps, the 24-sided polygon almost covers the circle.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    frameNow(ctx, PL(ctx).box);
+    const f = (S.pf = polysFig(ctx));
+    await ctx.play(f.show());
+  });
+
+  const PER_SAY = {
+    limit: 'Yes. Each polygon stays inside its circle and hugs it ever closer, so the perimeters close in on a limit: the distance around the circle.',
+    grow: 'They do grow, but by less and less: each polygon stays inside its circle. So they close in on a limit, the distance around the circle.',
+  };
+  beat('perimeters-q', {
+    learn: 'More sides make the pink perimeter longer. Does it grow without end, or close in on a limit? Tap a box below.',
+    teach: 'Tap the box with what the perimeters do.',
+    ask: 'As an inscribed regular polygon gets more and more sides, do the perimeters grow without end, or approach a limit? What limit?',
+    answer: 'They approach a limit, the distance around the circle: each polygon stays inside its circle and hugs it ever closer, so the perimeters grow by less and less and close in on its length.',
+  }, async (ctx) => {
+    ctx.say();
+    const L = PL(ctx), f = S.pf;
+    S.traces = POLYS.ns.map((n, i) => poly(FIG.verts(L.c[i], L.R, n), { stroke: K.pink, width: 3, z: 7, join: 'round' }));
+    await ctx.play(LaggedStart(S.traces.map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.4 }));
+    const before = new Set(ctx.scene.mobs);
+    const w = options(ctx, [{ id: 'grow', text: 'Grow without end' }, { id: 'limit', text: 'Close in on a limit' }], { layout: 'row' });
+    await ctx.play(frame(ctx, L.box, { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'limit' });
+    say(ctx, PER_SAY[g] || PER_SAY.limit, 'They close in on the distance around.');
+    await ctx.play(w.reveal('limit'));
+    S.opts = since(ctx, before);
+    await ctx.play(Indicate([S.traces[3], f.circles[3]], { scale: 1.08, runTime: 1.1 }));
+    await ctx.wait(1);
+  });
+
+  beat('circ-def', {
+    learn: 'So we define the distance around: a circle’s *circumference* is the limit approached by the perimeters of its inscribed regular polygons.',
+    teach: 'Circumference: limit of perimeters.',
+    ask: 'What is the circumference of a circle?',
+    answer: 'The limit approached by the perimeters of its inscribed regular polygons as the number of sides grows: the distance around the circle.',
+  }, async (ctx) => {
+    tints(ctx, [['circumference', K.pink, 'text']]);
+    ctx.say();
+    // the boxes and the pink perimeter traces fade, so the pink rims below stand alone
+    await ctx.play(fadeAll([...S.opts, ...S.traces], 0.4));
+    S.opts = S.traces = null;
+    const card = (S.card = cardAt(ctx, 'Circumference', 'The *circumference* of a circle: the limit approached by the perimeters of its inscribed regular polygons.',
+      { place: 'top', width: 560 }));
+    await ctx.play(frame(ctx, PL(ctx).box, card.inset(), 0.7));
+    await ctx.play(card.show());
+    // the circles themselves turn pink: each one's circumference
+    const L = PL(ctx);
+    S.rims = L.c.map((c) => circle(c, L.R, { stroke: K.pink, width: 3, z: 8 }));
+    await ctx.play(LaggedStart(S.rims.map((m) => Create(m, { runTime: 0.8 })), { lagRatio: 0.25 }));
+  });
+
+  // ================================================================== N settles down: c = 2πr
+  beat('recall', {
+    learn: 'Recall the Regular Polygon Perimeter Theorem: $\\rho = 2N r$, with $N = n\\sin\\tfrac{180^\\circ}{n}$. In one circle $r$ stays the same, so only $N$ changes with $n$.',
+    teach: 'Recall: $\\rho = 2N r$, $N = n\\sin\\tfrac{180^\\circ}{n}$.',
+    ask: 'What is the perimeter of a regular polygon with n sides and radius r?',
+    answer: 'ρ = 2Nr, where N = n sin(180°/n): the Regular Polygon Perimeter Theorem. For one circle r stays the same, so only N changes as the number of sides grows.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    const q = (S.eq = eqsAt(ctx));
+    q.add('rho', '\\rho = 2 N r');
+    q.add('N', `N = n \\sin ${HALF}`);
+    frameNow(ctx, TC.box, q.inset());
+    const c = (S.tc = tableCircle(ctx));
+    const ng = (S.ng = CH14.ngon(ctx.scene, { c: [0, 0], r: TC.r, n: 3, width: lw(ctx), color: K.pink, z: 6 }));
+    await ctx.play(c.show());
+    await ctx.play(ng.show({ runTime: 0.9 }));
+    await ctx.play(q.show());
+  });
+
+  const NCOLS = () => [
+    { id: 'n', head: '$n$', fmt: (v) => String(v) },
+    { id: 'N', head: '$N$', fmt: (v) => FIG.cut(v, 5) },
+  ];
+  const N_DONE = 'All seven rows are in. N grows, but by less and less, and its first digits stop changing: it is settling down.';
+  beat('table', {
+    learn: 'Slide the white dot on the scale below to give the polygon more sides, and watch N in the table. A calculator gives each value.',
+    teach: 'Slide the white dot to more and more sides.',
+    ask: 'What are the values of N = n sin(180°/n) for 3, 6, 12, 24, 100, 1000 and 10000 sides?',
+    answer: '2.59807…, 3.00000, 3.10582…, 3.13262…, 3.14107…, 3.14158…, 3.14159… (from a calculator or a table of sines).',
+  }, async (ctx) => {
+    ctx.say();
+    const st = ctx.store;
+    st.seen = st.seen || [3];
+    const ng = S.ng;
+    await ctx.play(fadeAll(S.eq.mobs, 0.4));
+    S.eq = null;
+    const tb = (S.table = CH14.table(ctx.scene, { cols: NCOLS(), title: '$\\rho = 2Nr$', maxRows: 9, reserve: 9 }));
+    const sl = (S.slider = CH14.slider(ctx.scene, { id: 'n', values: STOPS, start: 3, log: true, label: 'Slide to choose the number of sides n' }));
+    S.count = words(ctx, 'rows: 1 of 7', [0, -TC.r - 0.4], K.muted, { size: ctx.narrow ? 13 : 15 });
+    await ctx.play(frame(ctx, TC.box, merge(tb.inset(), sl.inset()), 0.6));
+    await ctx.play(tb.addRow(FIG.NROW(3)));
+    await ctx.play(AnimGroup([sl.show(), Write(S.count, { runTime: 0.5 })]));
+    const rows = () => STOPS.filter((n) => st.seen.includes(n)).map(FIG.NROW);
+    if (ctx.rebuilding) {
+      st.seen = STOPS.slice();
+      const v = st.n || 10000;
+      ng.setN(v); sl.setDraft(v); sl.lock();
+      tb.setRows(rows());
+      S.count.setContent('rows: 7 of 7');
+      say(ctx, N_DONE, 'All seven rows are filled.');
+      return;
+    }
+    sl.on(({ value }) => {
+      st.n = value;
+      ctx.scene.play(ng.toN(value));
+      if (!st.seen.includes(value)) {
+        const top = Math.max(...st.seen);
+        st.seen.push(value);
+        if (value > top) ctx.scene.play(tb.addRow(FIG.NROW(value)));
+        else tb.setRows(rows());
+        S.count.setContent(`rows: ${st.seen.length} of 7`);
+        if (st.seen.length === 7) say(ctx, N_DONE, 'All seven rows are filled.');
+      }
+      ctx.poke();
+    });
+    await ctx.explore({ done: () => st.seen.length >= 7 });
+    sl.lock();
+    await leave(ctx);
+  });
+
+  beat('pi-limit', {
+    learn: 'N settles down, as we saw in the lesson on limits. It can be proved that its limit is π, which rounds to 3.1415926536.',
+    teach: 'N approaches π.',
+    ask: 'What is the limit of N = n sin(180°/n) as n grows?',
+    answer: 'π, which rounded to ten places is 3.1415926536. The table only suggests it; it can be proved.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([fadeAll([...S.slider.mobs, S.count], 0.5), S.ng.toN(10000, { runTime: 0.5 })]));
+    S.slider = S.count = null;
+    await ctx.play(frame(ctx, TC.box, S.table.inset(), 0.5));
+    await ctx.play(S.table.limitLine('N', `\\pi \\approx ${FIG.PI10}`));
+  });
+
+  beat('c-2pir', {
+    learn: 'The perimeters close in on the circumference, and N closes in on π. So the circumference is $c = 2\\pi r$.',
+    teach: 'The circumference: $c = 2\\pi r$.',
+    ask: 'Why is the circumference of a circle 2πr?',
+    answer: 'The perimeters 2Nr of the inscribed polygons close in on the circumference, and N closes in on π, so the circumference is 2πr.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeAll([...S.table.mobs, ...S.ng.mobs], 0.5));
+    S.table = S.ng = null;
+    const q = (S.eq = eqsAt(ctx));
+    q.add('lim', 'N \\to \\pi');
+    q.add('c', '\\rho = 2 N r');
+    await ctx.play(frame(ctx, TC.box, q.inset(), 0.6));
+    await ctx.play(q.show());
+    await ctx.wait(0.3);
+    // ρ becomes c, N fades, and π flies in from the line above
+    await ctx.play(q.morph('c', 'c = 2 \\pi r', { extra: ['lim'], runTime: 1.3 }));
+    // the circle traces pink: its circumference
+    S.rim = circle([0, 0], () => S.R.r, { stroke: K.pink, width: 3, z: 6 });
+    await ctx.play(Create(S.rim, { runTime: 1.2 }));
+  });
+
+  beat('c-theorem', {
+    learn: 'This is the *Circumference Theorem*: a circle with radius $r$ has circumference $c = 2\\pi r$.',
+    teach: 'Circumference Theorem: $c = 2\\pi r$.',
+    ask: 'What does the Circumference Theorem say?',
+    answer: 'A circle with radius r has circumference c = 2πr.',
+  }, async (ctx) => {
+    ctx.say();
+    const card = (S.card = cardAt(ctx, 'Circumference Theorem', 'A circle with radius $r$ has circumference ${c = 2\\pi r}$.'));
+    await ctx.play(frame(ctx, TC.box, merge(S.eq.inset(), card.inset()), 0.6));
+    await ctx.play(card.show());
+    await ctx.play(Indicate(S.rim, { scale: 1.03, runTime: 1 }));
+  });
+
+  beat('c-over-2r', {
+    learn: 'Is $c$ divided by some length the same for every circle? Divide both sides by 2r (division property of equality): ${\\tfrac{c}{2r} = \\pi}$.',
+    teach: 'Divide both sides by $2r$.',
+    ask: 'What equation do we get by dividing both sides of c = 2πr by 2r?',
+    answer: 'c/(2r) = π, by the division property of equality: the circumference divided by twice the radius is π, the same number for every circle.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([fadeAll(S.card.mobs, 0.4), frame(ctx, TC.box, S.eq.inset(), 0.6)]));
+    S.card = null;
+    await ctx.play(S.eq.morph('c', '\\dfrac{c}{2 r} = \\pi', { runTime: 1.3 }));
+  });
+
+  beat('c-over-d', {
+    learn: 'Call the diameter $d$: it is two radii, so d = 2r. Substitute d for 2r: $\\tfrac{c}{d} = \\pi$, the circumference over the diameter.',
+    teach: 'A diameter is two radii: $\\tfrac{c}{d} = \\pi$.',
+    ask: 'What does d = 2r mean, and what is the circumference divided by the diameter?',
+    answer: 'd names the diameter, which is made of two radii, so d = 2r. Substituting d for 2r (the substitution property) gives c/d = π: the ratio of a circle’s circumference to its diameter is π.',
+  }, async (ctx) => {
+    ctx.say();
+    const R = S.R, k = ctx.uiScale;
+    S.dia = seg([-TC.r, 0], [TC.r, 0], { stroke: K.gold, width: 2.5, z: 7 });
+    S.dia.addUpdater(() => { S.dia.pts = [[-R.r, 0], [R.r, 0]]; });
+    S.dLab = label(ctx, 'd', () => [-R.r / 2, 0], K.gold, { size: ctx.narrow ? 16 : 19, dy: 15 * k });
+    await ctx.play(Create(S.dia, { runTime: 0.8 }));
+    await ctx.play(Write(S.dLab, { runTime: 0.4 }));
+    const q = S.eq;
+    q.add('d', 'd = 2 r', { color: K.muted });
+    await ctx.play(frame(ctx, TC.box, q.inset(), 0.4));
+    await ctx.play(q.show(['d']));
+    await ctx.wait(0.3);
+    // 2r fades and d flies in from the line below
+    await ctx.play(q.morph('c', '\\dfrac{c}{d} = \\pi', { extra: ['d'], runTime: 1.3 }));
+  });
+
+  const ratioRows = (R) => {
+    const c = () => 2 * FIG.N(10000) * R.r;
+    return [
+      { id: 'd', label: 'd', value: () => 2 * R.r, dp: 2, color: K.gold },
+      { id: 'c', label: 'c', value: c, dp: 2, color: K.pink },
+      { id: 'q', label: '\\tfrac{c}{d}', value: () => c() / (2 * R.r), dp: 5, color: K.white },
+    ];
+  };
+  const growR = (to, rt) => {
+    const R = S.R;
+    let from;
+    return new E.Anim({ runTime: rt }, { begin: () => { from = R.r; }, update: (a) => { R.r = E.lerp(from, to, a); }, finish: () => { R.r = to; } });
+  };
+  beat('every-circle', {
+    learn: 'Watch the circle shrink and grow. The diameter and the circumference change, but $c \\div d$ stays at π, for every circle.',
+    teach: 'Any circle: $c \\div d = \\pi$.',
+    ask: 'Does c ÷ d depend on the size of the circle?',
+    answer: 'No. As the circle shrinks and grows, c and d change together and c ÷ d stays at π: every circle’s circumference is π times its diameter.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeAll(S.eq.mobs, 0.4));
+    S.eq = null;
+    const rd = (S.read = CH7.readout(ctx.scene, ratioRows(S.R), { place: ctx.narrow ? 'top' : 'top-right' }));
+    await ctx.play(frame(ctx, TC.box, rd.inset(), 0.5));
+    await ctx.play(rd.show());
+    // the readout is measured on a polygon with 10000 sides, as close to the circle as the tables went
+    for (const r of TC.grow.slice(1)) {
+      await ctx.wait(0.3);
+      await ctx.play(growR(r, 1.8));
+    }
+    S.R.r = TC.r;
+  });
+
+  // ================================================================== the round pool
+  function poolFig(ctx) {
+    const P = POOL.fig, k = ctx.uiScale;
+    const f = {};
+    f.out = circle([0, 0], P.rOut, { width: lw(ctx), z: 5 });
+    f.in = circle([0, 0], P.rIn, { width: 1.5, z: 5 });
+    f.dia = seg([-P.rOut, 0], [P.rOut, 0], { stroke: K.gold, width: 2.5, z: 7 });
+    f.dLab = label(ctx, '\\text{10 cubits}', P.dLab, K.gold, { size: ctx.narrow ? 14 : 17, dy: -4 * k });
+    f.rim = circle([0, 0], P.rOut, { stroke: K.pink, width: 3, z: 6 });
+    const a = P.cDeg * RAD, rr = P.rOut + P.cGap;
+    f.cLab = label(ctx, '\\text{30 cubits}', [rr * Math.cos(a), rr * Math.sin(a)], K.pink, { size: ctx.narrow ? 14 : 17 });
+    f.mobs = () => [f.out, f.in, f.dia, f.dLab, f.rim, f.cLab];
+    return f;
+  }
+  beat('pool', {
+    learn: 'The Bible describes a round bronze pool 10 cubits across, with a line of 30 cubits around it. A *cubit* is about the length of a forearm.',
+    teach: 'Pool: 10 cubits across, 30 around.',
+    ask: 'What does the old description of the round bronze pool give?',
+    answer: 'Its distance across, 10 cubits (a diameter), and its distance around, 30 cubits (a circumference). A cubit is about the length of a forearm.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, [['10 cubits', K.gold, 'text'], ['30 cubits', K.pink, 'text']]);
+    ctx.say();
+    frameNow(ctx, POOL.fig.box);
+    const f = (S.pool = poolFig(ctx));
+    await ctx.play(AnimGroup([Create(f.out, { runTime: 1 }), Create(f.in, { runTime: 1 })]));
+    await ctx.play(Create(f.dia, { runTime: 0.7 }));
+    await ctx.play(Write(f.dLab, { runTime: 0.6 }));
+    await ctx.play(Create(f.rim, { runTime: 1.2 }));
+    await ctx.play(Write(f.cLab, { runTime: 0.6 }));
+  });
+
+  const POOL_SAY = {
+    three: '3: $c \\div d = 30 \\div 10 = 3$, a rough value. With π itself, the pool would be about 31.4 cubits around.',
+    p314: 'That is close to π itself, but these numbers give $c \\div d = 30 \\div 10 = 3$, a rough value of π.',
+    p10: '10 is the distance across, the diameter. Around divided by across is 30 ÷ 10 = 3, a rough value of π.',
+  };
+  beat('pool-q', {
+    learn: 'The circumference divided by the diameter is π. What value of π do the pool’s two numbers give? Tap a box below.',
+    teach: 'Tap the box with the π these numbers give.',
+    ask: 'What approximation of π follows from a pool 10 cubits across and 30 cubits around?',
+    answer: '3: c ÷ d = 30 ÷ 10 = 3, a rough value. With π itself the pool would be about 10π ≈ 31.4 cubits around.',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    const before = new Set(ctx.scene.mobs);
+    const w = options(ctx, [{ id: 'p314', text: 'About 3.14' }, { id: 'p10', text: '10' }, { id: 'three', text: '3' }], { layout: 'row' });
+    await ctx.play(frame(ctx, POOL.fig.box, { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'three' });
+    say(ctx, POOL_SAY[g] || POOL_SAY.three, '$30 \\div 10 = 3$: a rough value of π.');
+    await ctx.play(w.reveal('three'));
+    S.opts = since(ctx, before);
+    const q = (S.eq = eqsAt(ctx));
+    q.add('cd', '\\dfrac{c}{d} = \\pi');
+    await ctx.play(frame(ctx, POOL.fig.box, merge(q.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(q.show(['cd']));
+    await ctx.wait(0.3);
+    // π fades, and 30 and 10 fly in from the pool's labels
+    const f = S.pool;
+    await ctx.play(morphX(q, 'cd', `\\dfrac{c}{d} = \\dfrac{${tc(K.pink, '30')}}{${tc(K.gold, '10')}} = 3`, { labels: [f.cLab, f.dLab], key: [['\\pi', null]], runTime: 1.3 }));
+    q.add('pi', `${tc(K.gold, '10')}\\pi \\approx 31.4 \\text{ cubits}`, { color: K.muted });
+    await ctx.play(frame(ctx, POOL.fig.box, merge(q.inset(), { bottom: w.inset().bottom }), 0.4));
+    await ctx.play(q.show(['pi']));
+  });
+
+  // ================================================================== area: α = πr²
+  beat('area-polys', {
+    learn: 'Now area, shown in violet. With more sides, an inscribed polygon fills more of its circle, so its area comes closer to the circle’s area.',
+    teach: 'The polygons fill more of their circles.',
+    ask: 'What happens to the area of an inscribed regular polygon as its number of sides grows?',
+    answer: 'It fills more and more of its circle, so its area comes closer and closer to the area of the circle.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    const L = PL(ctx);
+    frameNow(ctx, L.box);
+    const f = (S.pf = polysFig(ctx));
+    await ctx.play(f.show());
+    S.fills = POLYS.ns.map((n, i) => poly(FIG.verts(L.c[i], L.R, n), { stroke: 'none', width: 0, fill: K.peri, fillOpacity: 0.4, z: 3 }));
+    await ctx.play(LaggedStart(S.fills.map((m) => FadeIn(m, { runTime: 0.7 })), { lagRatio: 0.4 }));
+  });
+
+  beat('area-def', {
+    learn: 'Just as for the circumference, we define a circle’s *area* as the limit approached by the areas of its inscribed regular polygons.',
+    teach: 'Area of a circle: the limit of the areas.',
+    ask: 'What is the area of a circle?',
+    answer: 'The limit approached by the areas of its inscribed regular polygons as the number of sides grows.',
+  }, async (ctx) => {
+    ctx.say();
+    const card = (S.card = cardAt(ctx, 'Area of a circle', 'The *area* of a circle: the limit approached by the areas of its inscribed regular polygons.', { place: 'top', width: 560 }));
+    await ctx.play(frame(ctx, PL(ctx).box, card.inset(), 0.7));
+    await ctx.play(card.show());
+    await ctx.play(Indicate(S.fills, { scale: 1.06, runTime: 1 }));
+  });
+
+  beat('area-recall', {
+    learn: 'Recall the Regular Polygon Area Theorem: $\\alpha = M r^2$, with $M = n\\sin\\tfrac{180^\\circ}{n}\\cos\\tfrac{180^\\circ}{n}$. Again only $M$ changes with $n$.',
+    teach: 'Recall: $\\alpha = M r^2$.',
+    ask: 'What is the area of a regular polygon with n sides and radius r?',
+    answer: 'α = Mr², where M = n sin(180°/n) cos(180°/n): the Regular Polygon Area Theorem. For one circle only M changes as the number of sides grows.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    const q = (S.eq = eqsAt(ctx));
+    q.add('a', '\\alpha = M r^2');
+    q.add('M', `M = n \\sin ${HALF} \\cos ${HALF}`);
+    frameNow(ctx, TC.box, q.inset());
+    const c = (S.tc = tableCircle(ctx));
+    const ng = (S.ng = CH14.ngon(ctx.scene, { c: [0, 0], r: TC.r, n: 3, width: lw(ctx), fill: K.peri, fillOpacity: 0.4, z: 6 }));
+    await ctx.play(c.show());
+    await ctx.play(ng.show({ runTime: 0.9 }));
+    await ctx.play(q.show());
+  });
+
+  const MCOLS = () => [
+    { id: 'n', head: '$n$', fmt: (v) => String(v) },
+    { id: 'M', head: '$M$', fmt: (v) => FIG.cut(v, 5) },
+  ];
+  const AREA_SAY = {
+    pi: 'π. M climbs more slowly than N, but it settles at the same limit, π; this too can be proved.',
+    twopi: 'The 2 belongs to the circumference, $2\\pi r$. M stays below π, and it can be proved that its limit is π itself.',
+    none: 'M grows, but by less and less, and never passes π. It can be proved that its limit is π.',
+  };
+  beat('area-q', {
+    learn: 'Before we fill the table: as n grows, what limit do you expect M to approach? Tap a box below.',
+    teach: 'Tap the box with the limit of M.',
+    ask: 'As the number of sides grows, what is the limit of M = n sin(180°/n) cos(180°/n)?',
+    answer: 'π, the same limit as N: 1.29903…, 2.59807…, 3.00000, 3.10582…, 3.13952…, 3.14157…, 3.14159…. M climbs more slowly than N but settles at π; the table suggests it, and it can be proved.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeAll(S.eq.mobs, 0.4));
+    S.eq = null;
+    const tb = (S.table = CH14.table(ctx.scene, { cols: MCOLS(), title: '$\\alpha = Mr^2$', maxRows: 9, reserve: 9 }));
+    await ctx.play(tb.show());
+    const before = new Set(ctx.scene.mobs);
+    const w = options(ctx, [{ id: 'twopi', text: '2π' }, { id: 'none', text: 'It keeps growing' }, { id: 'pi', text: 'π, like N' }], { layout: 'row' });
+    await ctx.play(frame(ctx, TC.box, merge(tb.inset(), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'pi' });
+    say(ctx, AREA_SAY[g] || AREA_SAY.pi, 'M approaches π.');
+    await ctx.play(w.reveal('pi'));
+    S.opts = since(ctx, before);
+    // the polygon gains sides while the column fills
+    await ctx.play(tb.addRow(FIG.MROW(3)));
+    for (const n of STOPS.slice(1)) await ctx.play(AnimGroup([S.ng.toN(n, { runTime: 0.5 }), tb.addRow(FIG.MROW(n), { runTime: 0.5 })]));
+    await ctx.play(tb.limitLine('M', `\\pi \\approx ${FIG.PI10}`));
+  });
+
+  beat('pir2', {
+    learn: 'The areas $M r^2$ close in on the circle’s area, and M closes in on π. So the area of a circle is $\\pi r^2$.',
+    teach: 'The area: $\\alpha = \\pi r^2$.',
+    ask: 'Why is the area of a circle πr²?',
+    answer: 'The areas Mr² of the inscribed polygons close in on the circle’s area, and M closes in on π, so the area is πr².',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeAll([...S.table.mobs, ...S.opts, ...S.ng.mobs], 0.5));
+    S.table = S.opts = S.ng = null;
+    const q = (S.eq = eqsAt(ctx));
+    q.add('lim', 'M \\to \\pi');
+    q.add('a', '\\alpha = M r^2');
+    await ctx.play(frame(ctx, TC.box, q.inset(), 0.6));
+    await ctx.play(q.show());
+    await ctx.wait(0.3);
+    // M fades, and π flies in from the line above
+    await ctx.play(q.morph('a', '\\alpha = \\pi r^2', { extra: ['lim'], runTime: 1.3 }));
+    S.disk = circle([0, 0], TC.r, { stroke: 'none', width: 0, fill: K.peri, fillOpacity: 0.4, z: 3 });
+    await ctx.play(FadeIn(S.disk, { runTime: 0.8 }));
+  });
+
+  beat('area-theorem', {
+    learn: 'This is the *Circle Area Theorem*: a circle with radius $r$ has area $\\alpha = \\pi r^2$. One number, π, ties both theorems to the radius.',
+    teach: 'Circle Area Theorem: $\\alpha = \\pi r^2$.',
+    ask: 'What does the Circle Area Theorem say?',
+    answer: 'A circle with radius r has area α = πr². The same number π appears in the circumference, c = 2πr.',
+  }, async (ctx) => {
+    ctx.say();
+    const card = (S.card = cardAt(ctx, 'Circle Area Theorem', 'A circle with radius $r$ has area $\\alpha = \\pi r^2$.'));
+    await ctx.play(frame(ctx, TC.box, merge(S.eq.inset(), card.inset()), 0.6));
+    await ctx.play(card.show());
+    await ctx.play(Indicate(S.disk, { scale: 1.04, runTime: 1 }));
+  });
+
+  // ================================================================== π itself
+  const PI_BOX = [-4, -3.2, 4, 3];
+  const DIGIT_ROWS = (() => {
+    const d = FIG.PI_DIGITS.slice(2);
+    return [`3.${d.slice(0, 10)}\\;${d.slice(10, 20)}`, `${d.slice(20, 30)}\\;${d.slice(30, 40)}`, `${d.slice(40, 50)}\\;${d.slice(50, 60)}\\ldots`];
+  })();
+  const PI_BIG = (ctx) => ({ size: ctx.narrow ? 26 : 34 });
+  beat('pi-digits', {
+    learn: 'π is *irrational*: no fraction of whole numbers equals it, so its decimals never end and never repeat.',
+    teach: 'π is irrational: its decimals never end.',
+    ask: 'What kind of number is π?',
+    answer: 'Irrational: no fraction of whole numbers equals it (22/7 is only close), so its decimals never end and never repeat: 3.14159265358979323846….',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    frameNow(ctx, PI_BOX);
+    S.pi = label(ctx, '\\pi', [0, 1.7], K.white, PI_BIG(ctx));
+    await ctx.play(Write(S.pi, { runTime: 0.8 }));
+    // its exact digits, in groups of ten, fading out: they never end
+    S.digits = DIGIT_ROWS.map((tex, i) => label(ctx, tex, [0, 0.1 - 1.05 * i], K.muted, { size: ctx.narrow ? 15 : 18 }));
+    S.digits.forEach((m, i) => { m.style.opacity = [0.95, 0.6, 0.3][i]; });
+    await ctx.play(LaggedStart(S.digits.map((m) => Write(m, { runTime: 1.2 })), { lagRatio: 0.7 }));
+  });
+
+  beat('pi-rounded', {
+    learn: 'Computers have found over 29 million decimal places. Rounded to ten places (the next digit is 8), ${\\pi \\approx 3.1415926536}$.',
+    teach: 'Rounded: π ≈ 3.1415926536.',
+    ask: 'What is π rounded to ten decimal places?',
+    answer: '3.1415926536: the tenth place is 5 and the next digit is 8, so the 5 rounds up to 6. Computers have found more than 29 million decimal places.',
+  }, async (ctx) => {
+    ctx.say();
+    // π gains its rounded value; ≈ says it is not exact
+    const to = label(ctx, `\\pi \\approx ${FIG.PI10}`, [0, 1.7], K.white, PI_BIG(ctx));
+    await ctx.play(TransformMatchingTex(S.pi, to, { runTime: 1.2 }));
+    S.pi = to;
+  });
+
+  // ================================================================== a circle with radius 3
+  function r3Fig(ctx) {
+    const f = {};
+    f.circle = circle(R3.O, R3.r, { width: lw(ctx), z: 5 });
+    f.oa = seg(R3.O, R3.A, { stroke: K.gold, width: 2.5, z: 7 });
+    f.dots = [R3.O, R3.A].map((p) => new Dot(p, { r: 4.5, style: { fill: K.white, stroke: 'none' }, z: 9 }));
+    f.names = [label(ctx, 'O', R3.O, K.white, { size: ctx.narrow ? 16 : 19, dx: -14 * ctx.uiScale, dy: 14 * ctx.uiScale }),
+      label(ctx, 'A', R3.A, K.white, { size: ctx.narrow ? 16 : 19, dx: 16 * ctx.uiScale, dy: 0 })];
+    f.rLab = label(ctx, '3', R3.rLab, K.gold, { size: ctx.narrow ? 16 : 19 });
+    f.mobs = () => [f.circle, f.oa, ...f.dots, ...f.names, f.rLab];
+    f.show = () => Succession([Create(f.circle, { runTime: 1 }), AnimGroup([FadeIn(f.dots, { runTime: 0.3 }), Write(f.names, { runTime: 0.4 })]),
+      Create(f.oa, { runTime: 0.5 }), Write(f.rLab, { runTime: 0.4 })]);
+    return f;
+  }
+  beat('radius-3', {
+    learn: `Radius $\\overline{OA}$ is 3, so the circumference is \${c = 2\\pi(${tc(K.gold, '3')}) = 6\\pi}$. Leaving π as a symbol, *in terms of π*, keeps the answer exact.`,
+    teach: `Radius 3: \${c = 2\\pi(${tc(K.gold, '3')}) = 6\\pi}$.`,
+    ask: 'What is the circumference of a circle with radius 3, in terms of π?',
+    answer: 'c = 2πr = 2π(3) = 6π. Leaving π as a symbol (“in terms of π”) keeps the answer exact; 6π is about 18.85.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, [['\\overline{OA}', K.gold]]);
+    ctx.say();
+    const q = (S.eq = eqsAt(ctx));
+    q.add('c', 'c = 2 \\pi r');
+    frameNow(ctx, R3.box, q.inset());
+    const f = (S.r3 = r3Fig(ctx));
+    await ctx.play(f.show());
+    await ctx.play(q.show());
+    await ctx.wait(0.3);
+    // r fades, and the gold 3 flies in from the radius
+    await ctx.play(morphX(q, 'c', `c = 2 \\pi (${tc(K.gold, '3')}) = 6 \\pi`, { labels: [f.rLab], key: [['r', null]], runTime: 1.3 }));
+    S.rim = circle(R3.O, R3.r, { stroke: K.pink, width: 3, z: 6 });
+    await ctx.play(Create(S.rim, { runTime: 1.2 }));
+  });
+
+  beat('radius-3-area', {
+    learn: `Its area is \${\\alpha = \\pi(${tc(K.gold, '3')})^2 = 9\\pi}$. Square the radius first, since $3^2 = 9$, then multiply by π.`,
+    teach: `Area: \${\\alpha = \\pi(${tc(K.gold, '3')})^2 = 9\\pi}$`,
+    ask: 'What is the area of a circle with radius 3, in terms of π?',
+    answer: 'α = πr² = π(3)² = 9π (about 28.27). Square the radius first, then multiply by π: not (3π)², which is 9π².',
+  }, async (ctx) => {
+    tints(ctx, []);
+    ctx.say();
+    const q = S.eq;
+    q.add('a', '\\alpha = \\pi r^2');
+    await ctx.play(frame(ctx, R3.box, q.inset(), 0.4));
+    await ctx.play(q.show(['a']));
+    await ctx.wait(0.3);
+    await ctx.play(morphX(q, 'a', `\\alpha = \\pi (${tc(K.gold, '3')})^2 = 9 \\pi`, { labels: [S.r3.rLab], key: [['r', null]], runTime: 1.3 }));
+    S.disk = circle(R3.O, R3.r, { stroke: 'none', width: 0, fill: K.peri, fillOpacity: 0.4, z: 3 });
+    await ctx.play(FadeIn(S.disk, { runTime: 0.8 }));
+  });
+
+  // ================================================================== your turn: radii 6 and 8
+  const YL = (ctx) => (ctx.narrow ? YTFIG.narrow : YTFIG.wide);
+  function ytFig(ctx) {
+    const L = YL(ctx), k = ctx.uiScale;
+    const f = { mobs: [] };
+    for (const [key, n] of [['a', 6], ['b', 8]]) {
+      const { c, R } = L[key];
+      const disk = circle(c, R, { stroke: 'none', width: 0, fill: K.peri, fillOpacity: 0.4, z: 3 });
+      const rim = circle(c, R, { width: lw(ctx), z: 5 });
+      const rad = seg(c, [c[0] + R, c[1]], { stroke: K.gold, width: 2.5, z: 7 });
+      const lab = label(ctx, String(n), [c[0] + R / 2, c[1]], K.gold, { size: ctx.narrow ? 16 : 19, dy: -14 * k });
+      f[key] = { disk, rim, rad, lab };
+      f.mobs.push(disk, rim, rad, lab);
+    }
+    // the circles first (outlines, radii); their areas fill in after the guess
+    f.show = () => LaggedStart(['a', 'b'].map((key) => Succession([Create(f[key].rim, { runTime: 0.8 }),
+      AnimGroup([Create(f[key].rad, { runTime: 0.4 }), Write(f[key].lab, { runTime: 0.4 })])])), { lagRatio: 0.5 });
+    f.fill = () => LaggedStart(['a', 'b'].map((key) => FadeIn(f[key].disk, { runTime: 0.6 })), { lagRatio: 0.5 });
+    return f;
+  }
+  // each formula is one braced KaTeX group, so a ratio such as 9 : 16 never breaks across lines
+  const YT_SAY = {
+    r916: 'Yes, ${9 : 16}$. The areas are $36\\pi$ and $64\\pi$, and ${36 : 64 = 9 : 16}$.',
+    r34: '${3 : 4}$ compares the radii, and the circumferences too. But area grows with the square of the radius: ${36\\pi : 64\\pi = 9 : 16}$.',
+    r2764: 'That cubes the radii. Area grows with the square of the radius: ${\\pi(6)^2 = 36\\pi}$ and ${\\pi(8)^2 = 64\\pi}$, so ${9 : 16}$.',
+  };
+  beat('your-turn', {
+    learn: 'Your turn. Two circles have radii 6 and 8. What is the ratio of their areas? Tap a box below.',
+    teach: 'Tap the box with the ratio of the areas.',
+    ask: 'Two circles have radii 6 and 8. What is the ratio of their areas?',
+    answer: '9 : 16. The areas are π(6)² = 36π and π(8)² = 64π, and 36π : 64π = 36 : 64 = 9 : 16. (3 : 4 is the ratio of the radii and of the circumferences.)',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, [['6', K.gold], ['8', K.gold]]); // the radii, gold like the figure's labels (36 and 64 stay white: whole tokens only)
+    ctx.say();
+    const L = YL(ctx);
+    S.card = CH8.card(ctx.scene, { text: 'Two circles have radii 6 and 8.', place: 'top', width: ctx.narrow ? undefined : 360 });
+    const f = (S.yt = ytFig(ctx)); // the two circles, to scale
+    const before = new Set(ctx.scene.mobs);
+    const w = options(ctx, [{ id: 'r34', text: '3 : 4' }, { id: 'r916', text: '9 : 16' }, { id: 'r2764', text: '27 : 64' }], { layout: 'row', markWrong: true });
+    frameNow(ctx, L.box, merge(S.card.inset(), { bottom: w.inset().bottom }));
+    await ctx.play(S.card.show());
+    await ctx.play(f.show());
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'r916' });
+    say(ctx, YT_SAY[g] || YT_SAY.r916, 'The areas compare as 9 : 16.');
+    await ctx.play(w.reveal('r916'));
+    S.opts = since(ctx, before).filter((m) => !f.mobs.includes(m));
+    await ctx.play(f.fill());
+    await ctx.wait(1.5); // time to read the reason; a quick second tap on Continue would count as a double click and be dropped
+  });
+
+  beat('your-turn-why', {
+    learn: 'Circumferences compare like the radii, 3 : 4; areas like their squares, 9 : 16, as the Area Ratio Theorem says for similar polygons.',
+    teach: 'Circumferences 3 : 4; areas 9 : 16.',
+    ask: 'Why do the areas compare as 9 : 16 when the radii compare as 3 : 4?',
+    answer: 'Each area is π times the radius squared, so π cancels and the squares remain: 36 : 64 = 9 : 16. The circumferences, 2π times the radius, compare like the radii: 12π : 16π = 3 : 4. As with similar polygons (the Area Ratio Theorem), areas go with the square of the ratio.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeAll([...S.opts, ...S.card.mobs], 0.4));
+    S.opts = S.card = null;
+    const q = (S.eq = eqsAt(ctx));
+    const six = tc(K.gold, '6'), eight = tc(K.gold, '8');
+    q.add('ar', `\\pi \\cdot ${six}^2 : \\pi \\cdot ${eight}^2 = 36\\pi : 64\\pi`);
+    q.add('ci', `2\\pi \\cdot ${six} : 2\\pi \\cdot ${eight} = 3 : 4`, { color: K.pink });
+    await ctx.play(frame(ctx, YL(ctx).box, q.inset(), 0.6));
+    await ctx.play(q.show(['ar']));
+    await ctx.wait(0.3);
+    // the π's cancel and fade; = 9 : 16 fades in
+    await ctx.play(q.morph('ar', `\\pi \\cdot ${six}^2 : \\pi \\cdot ${eight}^2 = 36 : 64 = 9 : 16`, { runTime: 1.3 }));
+    await ctx.play(q.show(['ci']));
+  });
+
+  // ================================================================== the earth again (hook resolved)
+  const RES_CLOSE = 'Your guess was close: $2\\pi(93\\text{ million})$ is about 584 million miles a year, some 1.6 million miles each day.';
+  const RES_FAR = 'One trip is $c = 2\\pi(93\\text{ million}) \\approx 584$ million miles a year, about 1.6 million miles a day. Compare that with your guess.';
+  beat('resolve', {
+    learn: RES_FAR,
+    teach: 'About 584 million miles a year.',
+    ask: 'How far does the earth travel in one year around the sun?',
+    answer: 'c = 2πr = 2π(93 million) ≈ 584 million miles a year; divided by 365 days, about 1.6 million miles a day.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, [['93\\text{ million}', K.gold, 'tex']]);
+    const g = S.orbitGuess === undefined ? 600 : S.orbitGuess;
+    say(ctx, Math.abs(g - ORBIT.truth) <= ORBIT.tol ? RES_CLOSE : RES_FAR, 'About 584 million miles a year.');
+    const L = OL(ctx);
+    const q = (S.eq = eqsAt(ctx));
+    q.add('c', 'c = 2 \\pi r');
+    frameNow(ctx, L.boxLine, q.inset());
+    const f = (S.o = orbitFig(ctx));
+    placeSunLab(ctx, f);
+    await ctx.play(f.show());
+    S.line = mileLine(ctx);
+    await ctx.play(S.line.show());
+    const w = (S.mark = mileMarker(S.line.nl));
+    w.setDraft(g);
+    w.lock();
+    await ctx.play(q.show(['c']));
+    await ctx.wait(0.3);
+    // r fades, and "93 million" flies in from the gold radius
+    await ctx.play(morphX(q, 'c', `c = 2 \\pi (${tc(K.gold, '93\\text{ million}')})`, { labels: [f.radLab], key: [['r', null]], runTime: 1.4 }));
+    q.add('v', '\\approx 584 \\text{ million miles}');
+    await ctx.play(frame(ctx, L.boxLine, q.inset(), 0.4));
+    await ctx.play(q.show(['v']));
+    // one trip around: the earth traces its path pink
+    S.trace = circle([0, 0], L.R, { stroke: K.pink, width: 3, z: 5 });
+    await ctx.play(AnimGroup([travel(3.5), Create(S.trace, { runTime: 3.5, rateFunc: E.rate.linear })]));
+    await ctx.play(w.reveal(ORBIT.truth, { tol: ORBIT.tol }));
+    q.add('day', '\\div 365 \\approx 1.6 \\text{ million miles a day}', { color: K.muted });
+    await ctx.play(frame(ctx, L.boxLine, q.inset(), 0.4));
+    await ctx.play(q.show(['day']));
+  });
+
+  // ================================================================== takeaway and teaser
+  const KEEP = [
+    'A circle’s *circumference* and *area* are limits: of the perimeters and of the areas of its inscribed regular polygons.',
+    'Circumference Theorem: ${c = 2\\pi r}$, so ${\\tfrac{c}{d} = \\pi}$ for every circle.',
+    'Circle Area Theorem: ${\\alpha = \\pi r^2}$. So areas of circles compare like the squares of their radii.',
+  ];
+  beat('takeaway', {
+    learn: 'Keep these: a circle’s measures are limits of its polygons’ measures, and both theorems rest on π.',
+    teach: 'Takeaway: both theorems use π.',
+    ask: 'What are the things to keep from this lesson?',
+    answer: 'A circle’s circumference and area are the limits of the perimeters and the areas of its inscribed regular polygons; c = 2πr, so c/d = π for every circle; α = πr², so areas of circles compare like the squares of their radii.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    // on a wide stage the list is larger and lower, so it fills the stage instead of sitting small at the top
+    S.keep = CH8.list(ctx.scene, KEEP, ctx.narrow ? { numbered: true, width: (ctx.size.w - 112) / ctx.uiScale }
+      : { numbered: true, width: 640, size: 21, top: 0.2 });
+    await ctx.play(S.keep.show({ lag: 0.6 }));
+  });
+
+  // the pizza: a round outline cut into one slice (60° to 120°) and the rest
+  function pizzaFig(ctx) {
+    const P = PIZZA, [a0, a1] = P.slice;
+    const sector = (d0, d1, r) => [[0, 0], ...FIG.arcPts([0, 0], r, d0, d1, 64)];
+    const f = {};
+    f.rest = poly(sector(a1, a0 + 360, P.R), { width: lw(ctx), z: 5, join: 'round' });
+    f.slice = poly(sector(a0, a1, P.R), { width: lw(ctx), z: 6, join: 'round' });
+    f.mobs = () => [f.rest, f.slice];
+    return f;
+  }
+  beat('teaser', {
+    learn: 'Next: a pizza and one slice of it. How much of the pizza’s area, and how much of its curved edge, does one slice get?',
+    teach: 'Next: sectors and arcs.',
+    ask: 'How much of a round pizza’s area, and of its curved edge, does one slice get?',
+    answer: 'The next lesson answers it: a slice is a sector of the circle, and its share is set by its angle.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tints(ctx, []);
+    ctx.say();
+    frameNow(ctx, PIZZA.box);
+    const f = (S.pizza = pizzaFig(ctx));
+    await ctx.play(AnimGroup([Create(f.rest, { runTime: 1.2 }), Create(f.slice, { runTime: 0.5 })]));
+    await ctx.wait(0.3);
+    const lift = (m) => { let p0; return new E.Anim({ runTime: 1 }, { begin: () => { p0 = m.pts.map((p) => p.slice()); }, update: (a) => { m.pts = p0.map(([x, y]) => [x, y + PIZZA.pull * a]); }, finish: () => { m.pts = p0.map(([x, y]) => [x, y + PIZZA.pull]); } }); };
+    await ctx.play(lift(f.slice));
+  });
+
+  root.LESSON = {
+    title: 'The Circumference and Area of a Circle', beats,
+    tint: [['c', K.pink, 'tex'], ['\\rho', K.pink], ['ρ', K.pink, 'text'], ['r', K.gold, 'tex'], ['d', K.gold, 'tex'],
+      ['\\alpha', K.peri], ['α', K.peri, 'text']],
+  };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the lesson's circle with its
+// inscribed polygons: a white circle, a regular hexagon and then a 12-gon inside it (vertex up, as the lesson draws them),
+// the pink rim they close in on (the circumference c), the gold radius r, and the violet disk (the area α). On the right
+// the two theorems, c ÷ d = π, and the radius-3 circle's exact answers. "c" and "r" fly from the figure, "α" from its
+// formula, into the key.
+(function () {
+  const C = [150, 152], R = 118;
+  const pt = (deg, r = R) => [+(C[0] + r * Math.cos(deg * Math.PI / 180)).toFixed(1), +(C[1] - r * Math.sin(deg * Math.PI / 180)).toFixed(1)];
+  const ngon = (n) => 'M' + Array.from({ length: n }, (_, i) => pt(90 + 360 * i / n).join(' ')).join(' L') + ' Z';
+  const ring = `M${C[0]} ${C[1] - R} A${R} ${R} 0 1 0 ${C[0]} ${C[1] + R} A${R} ${R} 0 1 0 ${C[0]} ${C[1] - R}`;
+  const grid = [];
+  for (let x = 15; x <= 460; x += 20) grid.push(`M${x} 6 V294`);
+  for (let y = 12; y <= 292; y += 20) grid.push(`M10 ${y} H460`);
+  const it = (t, color) => `<tspan fill="${color}" font-style="italic">${t}</tspan>`;
+  const PINK = '#EE8FC6', GOLD = '#F0AC5F', PERI = '#8C93F5';
+  const c = '<span class="c-pink"><i>c</i></span>', r = '<span class="c-gold"><i>r</i></span>', d = '<span class="c-gold"><i>d</i></span>';
+  const al = '<span class="c-peri"><i>α</i></span>';
+  const cl = pt(42, R + 16);
+  window.LESSON_SUMMARY = {
+    key: `<span style="white-space:nowrap"><span data-fly="c">${c}</span> = 2π<span data-fly="r">${r}</span></span> <span class="c-gray">and</span> <span style="white-space:nowrap"><span data-fly="alpha">${al}</span> = π${r}<sup>2</sup></span>`,
+    keep: [
+      `The <span class="c-pink">circumference</span> of a circle is the limit of the perimeters of its inscribed regular polygons, and its <span class="c-peri">area</span> is the limit of their areas. As the sides go 3, 6, 12, 24, … 10000, both <i>N</i> and <i>M</i> close in on π ≈ 3.1415926536.`,
+      `Circumference Theorem: ${c} = 2π${r}. A diameter is two radii, so ${c} ÷ ${d} = π for every circle. The earth, 93 million miles from the sun, travels about 2π(93 million) ≈ 584 million miles a year.`,
+      `Circle Area Theorem: ${al} = π${r}². For radius 3, ${c} = 6π and ${al} = 9π: square the radius first, and leave π as a symbol to keep the answer exact.`,
+      `Areas of circles compare like the squares of their radii. Radii 6 and 8 give circumferences in the ratio 3 : 4 but areas in the ratio 9 : 16.`,
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<path data-a="grid" d="${grid.join('')}" stroke="#161616" stroke-width="1" fill="none"/>
+        <circle data-a="disk" cx="${C[0]}" cy="${C[1]}" r="${R}" fill="${PERI}" fill-opacity="0.38" stroke="none"/>
+        <path data-a="circ" pathLength="1" d="${ring}" stroke="#FFFFFF" stroke-width="1.5" fill="none"/>
+        <path data-a="hex" pathLength="1" d="${ngon(6)}" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="miter" fill="none"/>
+        <path data-a="dodec" pathLength="1" d="${ngon(12)}" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="miter" fill="none"/>
+        <text data-a="nL" x="${C[0]}" y="${C[1] + R + 22}" text-anchor="middle" fill="#888888" font-size="13">6 sides, 12 sides, …</text>
+        <path data-a="rim" pathLength="1" d="${ring}" stroke="${PINK}" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <text data-a="cL" x="${cl[0]}" y="${cl[1]}" fill="${PINK}" font-size="20" font-style="italic"><tspan data-fly-src="c">c</tspan></text>
+        <path data-a="rad" pathLength="1" d="M${C[0]} ${C[1]} V${C[1] - R}" stroke="${GOLD}" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <circle data-a="O" cx="${C[0]}" cy="${C[1]}" r="4.5" fill="#FFFFFF"/>
+        <text data-a="rL" x="${C[0] + 10}" y="${C[1] - R / 2 + 4}" fill="${GOLD}" font-size="20" font-style="italic"><tspan data-fly-src="r">r</tspan></text>
+        <text data-a="cF" x="378" y="78" text-anchor="middle" fill="#FFFFFF" font-size="22">${it('c', PINK)} = 2π${it('r', GOLD)}</text>
+        <text data-a="dF" x="378" y="112" text-anchor="middle" fill="#FFFFFF" font-size="16">${it('c', PINK)} ÷ ${it('d', GOLD)} = π</text>
+        <text data-a="aF" x="378" y="160" text-anchor="middle" fill="#FFFFFF" font-size="22"><tspan fill="${PERI}" font-style="italic" data-fly-src="alpha">α</tspan> = π${it('r', GOLD)}²</text>
+        <text data-a="ex" x="378" y="222" text-anchor="middle" fill="#888888" font-size="14">radius 3:</text>
+        <text data-a="ex" x="378" y="244" text-anchor="middle" fill="#888888" font-size="14">${it('c', PINK)} = 6π, ${it('α', PERI)} = 9π</text>`,
+      steps: [['grid', 'fade', 0, 400], ['circ', 'draw', 100, 600], ['hex', 'draw', 550, 500], ['nL', 'fade', 700, 300], ['dodec', 'draw', 950, 500],
+        ['rim', 'draw', 1400, 650], ['cL', 'fade', 1800, 300], ['O', 'pop', 1900, 250], ['rad', 'draw', 1950, 350], ['rL', 'fade', 2150, 250],
+        ['cF', 'fade', 2200, 300], ['dF', 'fade', 2350, 250], ['disk', 'fade', 2400, 450], ['aF', 'fade', 2550, 300], ['ex', 'fade', 2750, 250]],
+      end: 3000,
+    },
+    parts: [
+      { title: 'How far does the earth travel?', beat: 'orbit' },
+      { title: 'Circumference: a limit of perimeters', beat: 'need', still: 'circ-def' },
+      { title: 'N closes in on π: c = 2πr', beat: 'recall', still: 'c-theorem' },
+      { title: 'c ÷ d = π for every circle', beat: 'c-over-2r', still: 'every-circle' },
+      { title: 'Area: M closes in on π, so α = πr²', beat: 'area-polys', still: 'area-theorem' },
+      { title: 'π, and a circle with radius 3', beat: 'pi-digits', still: 'radius-3-area' },
+      { title: 'Your turn: radii 6 and 8', beat: 'your-turn', still: 'your-turn-why' },
+      { title: 'Back to the earth: 584 million miles', beat: 'resolve' },
+    ],
+    guesses: [
+      { beat: 'idea', q: 'How to pin down the distance around', opts: { square: 'One square drawn around it', polys: 'Polygons inside, with more and more sides', string: 'Wrap a string around it, then measure' }, right: 'polys' },
+      { beat: 'perimeters-q', q: 'Perimeters as the sides grow', opts: { grow: 'Grow without end', limit: 'Close in on a limit' }, right: 'limit' },
+      { beat: 'pool-q', q: 'π from the pool’s 30 and 10', opts: { p314: 'About 3.14', p10: '10', three: '3' }, right: 'three' },
+      { beat: 'area-q', q: 'The limit M approaches', opts: { twopi: '2π', none: 'It keeps growing', pi: 'π, like N' }, right: 'pi' },
+      { beat: 'your-turn', q: 'Your turn: area ratio, radii 6 and 8', opts: { r34: '3 : 4', r916: '9 : 16', r2764: '27 : 64' }, right: 'r916', see: 'your-turn-why' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"orbit":"data:image/jpeg;base64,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",
+"need":"data:image/jpeg;base64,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",
+"recall":"data:image/jpeg;base64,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",
+"c-over-2r":"data:image/jpeg;base64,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",
+"area-polys":"data:image/jpeg;base64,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",
+"pi-digits":"data:image/jpeg;base64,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",
+"your-turn":"data:image/jpeg;base64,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",
+"resolve":"data:image/jpeg;base64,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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "The Circumference and Area of a Circle": the summary content lives here; the script table is read
+// from window.LESSON, so it cannot drift from the lesson.
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'A circle has no straight sides, so its circumference and its area are defined with the regular polygons inscribed in it: the circumference is the limit of their perimeters, the area the limit of their areas. The perimeters are ρ = 2Nr and the areas α = Mr², and as the number of sides grows both N = n sin(180°/n) and M = n sin(180°/n) cos(180°/n) close in on π (π ≈ 3.1415926536, rounded to ten places). So a circle with radius r has circumference c = 2πr (the Circumference Theorem; c/d = π for every circle) and area α = πr² (the Circle Area Theorem). The earth, whose path around the sun has a radius of about 93 million miles, travels about 2π(93 million) ≈ 584 million miles a year.',
+      time: 'About 25 minutes in teaching mode, with a minute for each prediction. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'Why a curve needs a definition', beats: ['orbit', 'orbit-q', 'need', 'idea'],
+        how: 'The hook asks how far the earth travels in a year on a circular path of radius 93 million miles. A perimeter adds up straight sides, but a circle has none, so we must first say what “the distance around” a circle means. The learner picks a way to pin down the distance around: regular polygons inside, with more and more sides (we can find any regular polygon’s perimeter).' },
+      { name: 'The circumference as a limit', beats: ['polygons', 'perimeters-q', 'circ-def'],
+        how: 'Regular polygons with 3, 6, 12 and 24 sides inscribed in equal circles, their perimeters traced pink. Each added side makes the perimeter longer; the learner predicts whether the perimeters grow without end or close in on a limit. Each polygon stays inside its circle and hugs it ever closer, so the perimeters close in on the distance around. A card defines the circumference as the limit approached by the perimeters of its inscribed regular polygons.' },
+      { name: 'N approaches π, so c = 2πr', beats: ['recall', 'table', 'pi-limit', 'c-2pir', 'c-theorem'],
+        how: 'From the Regular Polygon Perimeter Theorem, ρ = 2Nr with N = n sin(180°/n); in one circle r stays the same, so only N changes. The learner slides through 3, 6, 12, 24, 100, 1000 and 10000 sides while a pink polygon morphs inside the circle and the N column fills (2.59807…, 3.00000, 3.10582…, 3.13262…, 3.14107…, 3.14158…, 3.14159…). Its limit can be proved to be π. “ρ = 2Nr” morphs into “c = 2πr”, π flying in from the line “N → π”; a card states the Circumference Theorem.' },
+      { name: 'c/d = π for every circle', beats: ['c-over-2r', 'c-over-d', 'every-circle', 'pool', 'pool-q'],
+        how: 'Looking for one number every circle shares, we divide both sides by 2r (the division property of equality): c/(2r) = π. The diameter d is two radii, d = 2r, so substituting d for 2r gives c/d = π (d flies in from the gray line “d = 2r”). The circle then shrinks and grows while a readout keeps c/d at 3.14159. The round bronze pool described in the Bible, 10 cubits across with a line of 30 cubits around, uses the rough value 30/10 = 3.' },
+      { name: 'The area as a limit, and α = πr²', beats: ['area-polys', 'area-def', 'area-recall', 'area-q', 'pir2', 'area-theorem'],
+        how: 'The same four polygons, filled violet, fill more of their circles as the sides grow; a card defines the area of a circle as the limit approached by the areas of its inscribed regular polygons. From the Regular Polygon Area Theorem, α = Mr² with M = n sin(180°/n) cos(180°/n). After the learner predicts the limit of M, the polygon morphs through the same seven numbers of sides while the M column fills (1.29903…, 2.59807…, 3.00000, 3.10582…, 3.13952…, 3.14157…, 3.14159…): again π, which can be proved. “α = Mr²” morphs into “α = πr²”; a card states the Circle Area Theorem.' },
+      { name: 'π is irrational', beats: ['pi-digits', 'pi-rounded'],
+        how: 'π is irrational: no fraction of whole numbers equals it, so its decimal form never ends and never repeats; its exact digits fade out in rows of ten. Computers have found more than 29 million places; rounded to ten places (the next digit is 8), π ≈ 3.1415926536.' },
+      { name: 'Answers in terms of π', beats: ['radius-3', 'radius-3-area'],
+        how: 'A circle with radius OA = 3: “c = 2πr” morphs into “c = 2π(3) = 6π” and “α = πr²” into “α = π(3)² = 9π”, the gold 3 flying in from the radius. Leaving π as a symbol keeps the answer exact.' },
+      { name: 'Ratios of circumferences and areas', beats: ['your-turn', 'your-turn-why'],
+        how: 'Two circles with radii 6 and 8: the areas 36π and 64π compare as 9 : 16, the circumferences as 3 : 4, like the radii. “π · 6² : π · 8² = 36π : 64π” becomes “… = 36 : 64 = 9 : 16”, the π’s fading as they cancel; as the Area Ratio Theorem says for similar polygons, areas go with the square of the ratio.' },
+      { name: 'Using c = 2πr; what to keep', beats: ['resolve', 'takeaway'],
+        how: 'Back to the earth: “c = 2πr” becomes “c = 2π(93 million) ≈ 584 million miles”, the earth traces its path pink, the truth 584 appears on the number line beside the learner’s guess, and ÷ 365 gives about 1.6 million miles a day. Three numbered rows sum up the two definitions and the two theorems.' },
+    ],
+    examples: [
+      { name: 'The earth’s trip around the sun (hook)', beats: ['orbit', 'orbit-q', 'resolve'],
+        onScreen: 'Our drawing of the sun (a circle with twelve short rays) and the earth’s path, a dashed circle with a gold radius labeled “93 million miles”, and a gray “not to scale”; the earth goes once around. A number line of millions of miles from 0 to 1000 under it.',
+        predict: 'How many millions of miles is one trip around the sun? (held until the end)',
+        reveal: 'c = 2π(93 million) ≈ 584 million miles a year, about 1.6 million miles a day.' },
+      { name: 'The inscribed polygons', beats: ['idea', 'polygons', 'perimeters-q', 'circ-def', 'area-polys', 'area-def'],
+        onScreen: 'A hexagon, then a 12-sided polygon, inside a circle; then regular polygons with 3, 6, 12 and 24 sides in four equal circles (a row on a wide screen, a 2-by-2 grid on a phone), perimeters traced pink, later filled violet.',
+        predict: 'How could we pin down the distance around? Do the perimeters grow without end, or close in on a limit?',
+        reveal: 'Polygons inside with more and more sides; the perimeters close in on a limit, the distance around the circle.' },
+      { name: 'The tables of N and M', beats: ['recall', 'table', 'pi-limit', 'area-recall', 'area-q'],
+        onScreen: 'A circle with a gold radius r and a polygon inside it; a table n, N with the title ρ = 2Nr, then a table n, M with the title α = Mr², each ending in a dashed rule “π ≈ 3.1415926536”.',
+        predict: 'Does M approach π, 2π, or no limit?',
+        reveal: 'π, like N: M climbs more slowly but settles at the same limit.' },
+      { name: 'The bronze pool', beats: ['pool', 'pool-q'],
+        onScreen: 'A round pool seen from above (two circles for its rim), a gold diameter “10 cubits” and a pink trace “30 cubits” around it.',
+        predict: 'What value of π do these numbers give: about 3.14, 10 or 3?',
+        reveal: '3: c/d = 30/10 = 3, a rough value; with π the pool would be about 10π ≈ 31.4 cubits around.' },
+      { name: 'The circle with radius 3', beats: ['radius-3', 'radius-3-area'],
+        onScreen: 'A circle with center O and a gold radius OA labeled 3; the equations on the right (on top on a phone).',
+        predict: '—',
+        reveal: 'c = 6π (about 18.85) and α = 9π (about 28.27), in terms of π.' },
+      { name: 'Circles with radii 6 and 8 (your turn)', beats: ['your-turn', 'your-turn-why'],
+        onScreen: 'A card “Two circles have radii 6 and 8.”, the two circles to scale (white outlines with gold radii 6 and 8) and three boxes 3 : 4, 9 : 16, 27 : 64; after the pick the circles fill violet and 9 : 16 is framed blue, with a check or a cross beside the pick.',
+        predict: 'What is the ratio of their areas?',
+        reveal: '9 : 16 (36π : 64π); the circumferences compare as 3 : 4.' },
+    ],
+    mistakes: [
+      { wrong: 'Mixing up 2πr and πr².',
+        say: 'The circumference is a length, so r appears once: c = 2πr. The area is a number of square units, so r is squared: α = πr². The 2 belongs to the circumference.' },
+      { wrong: 'Multiplying by π before squaring: reading π(3)² as (3π)² = 9π².',
+        say: 'Square the radius first, 3² = 9, then multiply by π: 9π.' },
+      { wrong: 'Using the diameter where the formula needs the radius.',
+        say: 'c = 2πr = πd, and α = πr²: halve a diameter before squaring it. A circle 18 across has radius 9 and area 81π, not 324π.' },
+      { wrong: 'Thinking the areas of two circles compare like their radii (3 : 4 for radii 6 and 8).',
+        say: 'Circumferences compare like the radii, but each area is π times the radius squared, so the areas compare like the squares: 36 : 64 = 9 : 16.' },
+      { wrong: 'Thinking π is exactly 22/7, 3.14, or 3.',
+        say: 'These are approximations. π is irrational: its decimals never end and never repeat. 3.14 and 22/7 are both close; 3 is rough.' },
+    ],
+    screens: {
+      orbit: 'The sun draws at the center (a circle with twelve short rays, labeled “sun”), the dashed path around it, the earth (a white dot, labeled “earth”), a gold radius labeled “93 million miles” and a gray “not to scale”; the earth goes once around its path.',
+      'orbit-q': 'A number line from 0 to 1000 (“millions of miles”) draws under the path with a gray dot at 0. After the guess: the yellow dot stays; nothing is revealed; the path pulses.',
+      need: 'A new picture: a white circle with its center and a gold radius r; the circle pulses.',
+      idea: 'Three boxes appear (in a row on a wide screen, in a column on a phone); the circle pulses. After the pick: “Polygons inside, with more and more sides” framed blue; a regular hexagon draws inside the circle and morphs into one with 12 sides.',
+      polygons: 'A new picture: four equal white circles with regular polygons of 3, 6, 12 and 24 sides inscribed, each labeled n = 3, 6, 12, 24 (a row on a wide screen, a 2-by-2 grid on a phone).',
+      'perimeters-q': 'Each polygon’s perimeter traces pink; two boxes, “Grow without end” and “Close in on a limit”. After the pick: “Close in on a limit” framed blue; the 24-sided polygon and its circle pulse together.',
+      'circ-def': 'The boxes and the pink traces fade; a card titled Circumference states the definition; each circle traces pink.',
+      recall: 'A new picture: a white circle with a gold radius r and a pink equilateral triangle inside; “ρ = 2Nr” and “N = n sin(180°/n)” write beside it (above it on a phone).',
+      table: 'The equations fade; a table n, N titled ρ = 2Nr with its first row 3, 2.59807…; a slider with stops 3, 6, 12, 24, 100, 1000, 10000 and a gray counter “rows: 1 of 7”. Each stop morphs the polygon and adds a row.',
+      'pi-limit': 'The slider fades; the polygon has 10000 sides (drawn with 200); a white dashed rule under the N column, labeled π ≈ 3.1415926536.',
+      'c-2pir': 'The table and polygon fade; “N → π” and “ρ = 2Nr” write; ρ and N fade as c fades in and π flies down from the line above: “c = 2πr”; the circle traces pink.',
+      'c-theorem': 'A card titled Circumference Theorem appears (left of the circle on a wide screen, below it on a phone); the pink circle pulses.',
+      'c-over-2r': 'The card fades; “c = 2πr” morphs into “c/(2r) = π”.',
+      'c-over-d': 'A gold diameter labeled d draws across the circle; a gray “d = 2r” writes; “c/(2r) = π” morphs into “c/d = π”, d flying in from the gray line.',
+      'every-circle': 'The equations fade; a readout of d, c and c/d; the circle shrinks to less than half its size and grows back, d and c changing while c/d stays 3.14159.',
+      pool: 'A new picture: the pool from above, two circles for its rim; a gold diameter “10 cubits”; a pink trace around it, “30 cubits”.',
+      'pool-q': 'Three boxes About 3.14, 10, 3. After the pick: 3 framed blue; “c/d = π” writes beside the pool and becomes “c/d = 30/10 = 3”, π fading as 30 and 10 fly in from the pool’s labels; a gray “10π ≈ 31.4 cubits” writes under it.',
+      'area-polys': 'A new picture: the four circles with their polygons again; each polygon fills violet.',
+      'area-def': 'A card titled Area of a circle states the definition; the violet polygons pulse.',
+      'area-recall': 'A new picture: the circle with its gold radius r and a violet triangle inside; “α = Mr²” and “M = n sin(180°/n) cos(180°/n)” write.',
+      'area-q': 'The equations fade; an empty table n, M titled α = Mr²; three boxes 2π, “It keeps growing”, “π, like N”. After the pick: the π box framed blue; the polygon morphs through 6 to 10000 sides as the rows fill; a dashed rule π ≈ 3.1415926536 under the M column.',
+      pir2: 'The table, boxes and polygon fade; “M → π” and “α = Mr²” write; M fades and π flies down: “α = πr²”; the circle fills violet.',
+      'area-theorem': 'A card titled Circle Area Theorem appears; the violet circle pulses.',
+      'pi-digits': 'A new picture: a large π; three rows of its exact digits under it (3.1415926535 8979323846 …), in groups of ten, fading from light gray to dim, ending in an ellipsis.',
+      'pi-rounded': 'The large π becomes “π ≈ 3.1415926536”, its value rounded to ten places, above the rows of exact digits.',
+      'radius-3': 'A new picture: a circle with center O and a gold radius OA labeled 3; “c = 2πr” writes and morphs into “c = 2π(3) = 6π”, the gold 3 flying in from the radius; the circle traces pink.',
+      'radius-3-area': '“α = πr²” writes and morphs into “α = π(3)² = 9π”; the circle fills violet.',
+      'your-turn': 'A new picture: a card “Two circles have radii 6 and 8.”, the two circles to scale (white outlines with gold radii 6 and 8) and three boxes 3 : 4, 9 : 16, 27 : 64. After the pick: 9 : 16 framed blue, with a check or a cross beside the pick; the circles fill violet.',
+      'your-turn-why': 'The card and boxes fade; “π · 6² : π · 8² = 36π : 64π” writes, then its end becomes “36 : 64 = 9 : 16” as the π’s fade; a pink “2π · 6 : 2π · 8 = 3 : 4” writes under it.',
+      resolve: 'A new picture: the sun, the path and the earth again, with the number line and the learner’s yellow guess; “c = 2πr” morphs into “c = 2π(93 million)”, “93 million” flying in from the gold radius; “≈ 584 million miles”; the earth goes once around tracing its path pink; a blue dot at 584 on the number line, with a check if the guess is within 40; a gray “÷ 365 ≈ 1.6 million miles a day”.',
+      takeaway: 'The stage clears; three numbered rows: the two definitions as limits; the Circumference Theorem and c/d = π; the Circle Area Theorem and the ratio of areas.',
+      teaser: 'A new picture: a round pizza outline; one slice lifts away from the rest.',
+    },
+    background: [
+      'Archimedes (third century BCE) trapped π between the perimeters of regular polygons with 96 sides inside and outside a circle and found 3 10/71 < π < 3 1/7. Liu Hui in China used inscribed polygons in the same way, and Zu Chongzhi (fifth century) found 355/113, correct to six decimal places. 3.14 is closer to π than 3 1/7 = 3.1429; to four places π is 3.1416.',
+      'Johann Lambert proved in 1761 that π is irrational; Ferdinand von Lindemann proved in 1882 that it is not the root of any polynomial with whole-number coefficients, which settled the ancient problem of “squaring the circle” with compass and straightedge. The record of more than 29 million places was set in 1986; computers have since found over one hundred trillion.',
+      'The pool, often called the “molten sea”, is described in 1 Kings 7:23 and 2 Chronicles 4:2. The earth’s orbit is really a slightly flattened ellipse; its average distance from the sun is about 93 million miles. 2π(93) = 584.3, and 584.3 ÷ 365 ≈ 1.6.',
+      'The lesson shows the tables and says, as is honest at this level, that the limits of N and of M can be proved to be π; it proves nothing beyond that. M(2n) = N(n), so M for 6, 12 and 24 sides equals N for 3, 6 and 12 sides (the later rows do not double, so they do not match).',
+      'Follow-ups: dividing c = 2πr by 2r gives c/(2r) = π, and since d = 2r, c/d = π. The ratio of the circumferences of circles with radii a and b is 2πa : 2πb = a : b, and of their areas πa² : πb² = a² : b². The ancient Egyptians took the area of a circle as (64/81)d²; for a diameter of 18 that gives 256, while π(9)² ≈ 254. In terms of the diameter, α = πd²/4. A waist of 47 inches, taken as a circle, has a radius of about 47/(2π) ≈ 7.5 inches.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>

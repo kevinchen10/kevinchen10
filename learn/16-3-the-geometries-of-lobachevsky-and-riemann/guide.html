@@ -1,0 +1,1597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bGTuf7QBhmQqaZFrVL0NSoZRQK9dvDHcJkJ7HhY5SyY=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-ofXtkLqQVs7I+1VxPcrME87Kk99ARUH82AdFDJSgYQk=' 'sha256-xjRkhcgvQtQoBDhhzo9XjLV8TsRy05BH2znnQTtzph8=' 'sha256-fnB4sUpSsgPxPYTR+P7o6haHUsrjHrWSWS8+8Y6jOrY=' 'sha256-aI6Y8I1O3bKPc6/chnUhpieKfPQKriU4LuXkjVCkf/4=' 'sha256-x+lRI1UhvXCRyr569DviZS9MgJudSfw3bAd3mW45sYc='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Teacher's guide: The Geometries of Lobachevsky and Riemann</title>
+<link rel="stylesheet" href="../../core/shared/1cbd58697111f883.css">
+</head>
+<body>
+<main id="guide"></main>
+<script>/* quotes.json */
+window.LESSON_QUOTE = {"text":"One geometry cannot be more true than another; it can only be more convenient.","who":"Henri Poincaré (1854–1912)","source":"Science and Hypothesis, 1902","attributed":false,"ask":"If Euclid, Lobachevsky and Riemann all give consistent geometries, how would you choose which to use?","answer":"By what fits the job: Euclid for a flat tabletop, spherical geometry for a globe. None is the only true one; each is a good model for some setting."};
+</script>
+<script src="../../core/shared/54f2dd7c026dfb41.js"></script>
+<script src="../../core/shared/dce5eb4c035b0cad.js"></script>
+<script src="../../core/shared/37e7805a7c93a944.js"></script>
+<script>/* src/glyphs.js */
+// Line-art glyphs as SVG path data in a 100×100 box (y down). Drawn with strokes, no fills.
+(function (root) {
+  const link = (x) => `M${x + 8} 42 h16 a8 8 0 0 1 0 16 h-16 a8 8 0 0 1 0 -16 Z`;
+  root.GLYPH = {
+    check: 'M16 54 L40 76 L84 26',
+    cross: 'M26 26 L74 74 M74 26 L26 74',
+    // A donkey seen from the side, facing right.
+    donkey: [
+      'M24 48 C24 40 34 38 46 39 L66 40 C72 40 74 44 74 50 L74 60 C74 64 70 66 64 66 L32 66 C26 66 24 62 24 56 Z',
+      'M30 66 L29 86 M38 66 L38 86 M62 66 L62 86 M70 64 L71 86',
+      'M68 42 L78 30 C80 27 84 26 87 28 L94 34 C96 36 95 39 92 40 L84 41 L75 48',
+      'M80 28 L76 12 L83 26 M85 27 L88 11 L89 29',
+      'M24 50 C18 52 16 58 17 66',
+      'M88 32 L88.6 32.6',
+    ].join(' '),
+    // A small pile of food (straw) with a few stalks.
+    food: 'M8 82 C18 64 36 56 50 56 C64 56 82 64 92 82 Z M30 70 L38 58 M46 64 L52 52 M60 66 L68 56 M40 76 L48 68 M64 76 L58 68',
+    // A surveyor's tape measure: the case and a tape running out with ticks.
+    tape: 'M14 34 h40 a8 8 0 0 1 8 8 v32 a8 8 0 0 1 -8 8 h-40 a8 8 0 0 1 -8 -8 v-32 a8 8 0 0 1 8 -8 Z M34 50 a8 8 0 1 0 0.01 0 M62 70 H94 V78 H62 M70 70 v4 M78 70 v4 M86 70 v4',
+    // Three linked rings: a chain of steps.
+    chain: [link(4), link(30), link(56)].join(' '),
+    house: 'M18 86 V50 L50 22 L82 50 V86 Z M42 86 V64 H58 V86 M10 57 L50 22 L90 57',
+    barn: 'M14 86 V46 L30 26 H70 L86 46 V86 Z M36 86 V58 H64 V86 M36 58 L64 86 M64 58 L36 86 M44 40 H56',
+  };
+})(window);
+
+</script>
+<script src="../../core/shared/32f643ac6d0f4c54.js"></script>
+<script src="../../core/shared/a40d4ad6151ace1f.js"></script>
+<script src="../../core/shared/49bd741652eb1600.js"></script>
+<script src="../../core/shared/a5f5163750eeb815.js"></script>
+<script src="../../core/shared/86a9a7f4de364e63.js"></script>
+<script src="../../core/shared/af34982a8b8ef3bf.js"></script>
+<script src="../../core/shared/458e921b779a4440.js"></script>
+<script src="../../core/shared/88e2498e58143d1b.js"></script>
+<script src="../../core/shared/b22bc082c8cef95b.js"></script>
+<script src="../../core/shared/c4d72ef5c4b479b2.js"></script>
+<script src="../../core/shared/ed076882a352a61f.js"></script>
+<script src="../../core/shared/6fe5b123c78e316b.js"></script>
+<script src="../../core/shared/e84da040e152fbc6.js"></script>
+<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/5257ee8bce4b38d2.js"></script>
+<script src="../../core/shared/2fa8614a424be051.js"></script>
+<script src="../../core/shared/1a8006aaf7d4786e.js"></script>
+<script src="../../core/shared/0d89ca79a4e37e71.js"></script>
+<script>/* src/quote.js */
+// The opening beat of every lesson: a quote from a mathematician, written on word by word.
+// window.Q.beat() returns the beat; the text comes from window.LESSON_QUOTE (injected by build.mjs from quotes.json).
+(function (root) {
+  const { Text, Write, FadeIn } = E;
+  const MUTED = '#888888';
+  const DIRECTION = 'Read the quote aloud, then continue.';
+  const quote = () => root.LESSON_QUOTE || { text: '', who: '' };
+
+  // "— who", or "— attributed to who" when the wording is traditional rather than documented
+  const byline = (q) => `— ${q.attributed ? 'attributed to ' : ''}${q.who}`;
+
+  // an italic Text label (a real italic face is built into every lesson page)
+  function italic(s, o) {
+    const t = Text(s, o);
+    const make = t.createEl.bind(t);
+    t.createEl = () => { const el = make(); el.style.fontStyle = 'italic'; return el; };
+    return t;
+  }
+  // height of a block of text of this width and size, as the page will lay it out
+  function heightOf(s, width, px) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;visibility:hidden;white-space:normal;line-height:1.25;font-style:italic;text-align:center;width:${width}px;font-size:${px}px`;
+    // one span per word and per run of spaces, as Label.render lays the text out
+    for (const w of String(s).split(/(\s+)/)) { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); }
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const h = el.getBoundingClientRect().height;
+    el.remove();
+    return h;
+  }
+
+  async function run(ctx) {
+    // a rebuild of an earlier step leaves the stage empty: the quote is gone once the lesson moves on
+    if (ctx.rebuilding && root.player && root.player.i !== ctx.index) { ctx.say(); return; }
+    const q = quote();
+    // the italic face is not on the page yet, so wait for it: measuring with fallback metrics counts a line too many
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load(`italic 400 ${Math.round((ctx.narrow ? 21 : 30) * ctx.uiScale)}px Newsreader`, q.text + ' ' + byline(q)); } catch (e) { /* measure anyway */ }
+    }
+    const ins = ctx.insets, w = ctx.size.w, h = ctx.size.h;
+    const width = Math.max(120, Math.min(900, w - ins.left - ins.right - (ctx.narrow ? 20 : 48)));
+    const top = ins.top + 8, room = h - ins.bottom - 8 - top;
+    let size = ctx.narrow ? 21 : 30; // before the teaching-mode scale
+    const by = byline(q);
+    const measure = (sz) => {
+      const px = sz * ctx.uiScale, bpx = px * 0.62, gap = px * 0.7;
+      return { px, bpx, gap, hq: heightOf(q.text, width, px), hb: heightOf(by, width, bpx) };
+    };
+    let m = measure(size);
+    while (m.hq + m.gap + m.hb > room && size > 12) { size *= 0.93; m = measure(size); }
+    const y0 = top + Math.max(0, (room - (m.hq + m.gap + m.hb)) / 2);
+    const cx = ins.left + (w - ins.left - ins.right) / 2;
+    const qm = italic(q.text, { at: [cx, y0], space: 'hud', valign: 'top', width, size, color: '#ffffff', z: 30 });
+    const bm = italic(by, { at: [cx, y0 + m.hq + m.gap], space: 'hud', valign: 'top', width, size: size * 0.62, color: MUTED, z: 30 });
+    ctx.say();
+    const words = q.text.split(/\s+/).length;
+    await ctx.play(Write(qm, { runTime: Math.max(1.6, Math.min(5, words * 0.2)) }));
+    await ctx.wait(0.3);
+    await ctx.play(FadeIn(bm, { runTime: 0.9 }));
+  }
+
+  function beat() {
+    const q = quote();
+    return {
+      id: 'quote',
+      guide: {
+        learn: '',
+        teach: DIRECTION,
+        ask: q.ask || 'What do you think the quote means?',
+        answer: q.answer || '',
+        screen: 'A black stage. The quote writes on word by word, then the name of the person who said it, in gray.',
+      },
+      run,
+    };
+  }
+  root.Q = { beat, byline, DIRECTION };
+})(window);
+
+</script>
+<script src="../../core/shared/5e37f8f0d76a08f9.js"></script>
+<script src="../../core/shared/c84213a69668758e.js"></script>
+<script>/* src/figures.js */
+// Line art and world constants for "The Geometries of Lobachevsky and Riemann" (window.FIG): the stand-in house on four slanted
+// posts (the hook), the Saccheri quadrilateral's world numbers, the three small cases (right, acute, obtuse), the midsegment
+// figure's numbers (narrower on a phone), the triangle BRI with sides 8, 10 and 12 (the your-turn), the sphere's Saccheri quadrilateral, and the three
+// mountain tops of the teaser. All drawings are new: white strokes for what the geometry uses, gray for helpers; the quantity
+// colors are passed in by the lesson.
+(function (root) {
+  const { Line, Dot, Label, Create, Write, FadeIn, AnimGroup, LaggedStart, Succession } = E;
+  const K = {
+    text: '#FFFFFF', muted: '#888888', gold: '#F0AC5F', pink: '#EE8FC6', lav: '#C08CE8',
+    guess: '#FFFF00', truth: '#58C4DD', black: '#000000',
+  };
+  const F = { K };
+  const pt = (p) => (typeof p === 'function' ? p() : p);
+  const RAD = Math.PI / 180;
+  const lerp2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+
+  // ---------------------------------------------------------------- labels
+  // a label with a thin black halo, so it stays readable over lines
+  const halo = (lab) => {
+    const sh = '0 0 3px #000, 0 0 3px #000, 0 0 2px #000';
+    const orig = lab.createEl.bind(lab);
+    lab.createEl = () => { const el = orig(); el.style.textShadow = sh; return el; };
+    if (lab.el) lab.el.style.textShadow = sh;
+    return lab;
+  };
+  F.halo = halo;
+  // a label beside a point, pushed gap px along the heading (degrees, y up; a number or a function), clear of its own box
+  F.name = (ctx, p, tex, head, o = {}) => {
+    const u = ctx.uiScale, size = o.size || (ctx.narrow ? 17 : 19);
+    if (/^[A-Za-z0-9]+$/.test(tex)) tex = `\\mathrm{${tex}}`;
+    const lab = halo(new Label(tex, { at: () => pt(p), size, color: o.color || K.text, z: o.z || 22 }));
+    lab.addUpdater(() => {
+      const h = (typeof head === 'function' ? head() : head) * RAD, ux = Math.cos(h), uy = Math.sin(h);
+      const m = W.measure(lab.content, { tex: true, size: lab.size * u });
+      const off = (o.gap ?? 7) * u + Math.min(Math.abs(m.w / 2 / (ux || 1e-9)), Math.abs(m.h / 2 / (uy || 1e-9)));
+      lab.dx = ux * off; lab.dy = -uy * off;
+    });
+    return lab;
+  };
+  // a gray word beside a point
+  F.word = (ctx, p, text, head, o = {}) => F.name(ctx, p, `\\text{${text}}`, head, Object.assign({ color: o.color || K.muted, size: o.size || (ctx.narrow ? 14 : 16), gap: o.gap ?? 8 }, o));
+  // a white dot at a world point (or a function returning one)
+  F.dot = (p, o = {}) => {
+    const d = new Dot(pt(p), { r: o.r || 4, style: { fill: o.color || K.text, stroke: 'none', width: 0 }, z: o.z || 15 });
+    d.addUpdater((m) => { m.p = pt(p); });
+    return d;
+  };
+  // a straight segment between two live points
+  F.seg = (p, q, o = {}) => {
+    const m = Line(pt(p), pt(q), { stroke: o.color || K.text, width: o.width || 2, z: o.z || 6, dash: o.dash || null });
+    m.addUpdater(() => { m.pts = [pt(p), pt(q)]; });
+    return m;
+  };
+  F.mid = (p, q) => () => { const a = pt(p), b = pt(q); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
+
+  // ---------------------------------------------------------------- marks
+  // one short stroke across an angle arc (AN.arc) at the middle of its sweep: "these two angles are equal"
+  F.arcTick = (arc, o = {}) => {
+    const m = Line(arc.mid(0.72), arc.mid(1.28), { stroke: o.color || K.text, width: 2, z: 13 });
+    m.addUpdater(() => { m.pts = [arc.mid(0.72), arc.mid(1.28)]; });
+    return m;
+  };
+  // a gray dashed curve from p to q with an open arrowhead at q (an angle and the side opposite it)
+  F.link = (scene, p, q, o = {}) => {
+    const b = CH16.bow(scene, p, q, { bow: o.bow ?? 0.12, color: K.muted, width: 1.5, dash: '6 5', z: 4 });
+    const head = W.chevron(q, () => { const t = b.tangent('q'); return [-t[0], -t[1]]; }, { stroke: K.muted, width: 1.5, z: 4, len: 9 });
+    const mobs = [b.line, head];
+    return { mobs, show: () => Succession([Create(b.line, { runTime: 0.8 }), FadeIn(head, { runTime: 0.2 })]) };
+  };
+  // gray strokes across a card's words from `first` to `last`: one stroke for each line of the card's text the words run on
+  // (a phrase can wrap), so two mobs; the second has no length when the words sit on one line
+  F.strikeWords = (ctx, card, first, last) => {
+    const scene = ctx.scene;
+    const textLab = card.mobs[card.mobs.length - 1];
+    const runs = () => {
+      const el = textLab && textLab.el;
+      if (!el) return [];
+      const spans = [...el.querySelectorAll('span')].filter((s) => s.parentNode === el);
+      const i = spans.findIndex((s) => s.textContent.trim() === first);
+      if (i < 0) return [];
+      let j = i;
+      while (j < spans.length && spans[j].textContent.trim().replace(/[.,]$/, '') !== last) j++;
+      if (j >= spans.length) return [];
+      const L = scene.labels.getBoundingClientRect(), out = [];
+      for (let k = i; k <= j; k++) {
+        const r = spans[k].getBoundingClientRect(), y = (r.top + r.bottom) / 2 - L.top;
+        const run = out[out.length - 1];
+        if (run && Math.abs(run.y - y) < r.height / 2) run.x1 = r.right - L.left;
+        else out.push({ x0: r.left - L.left, x1: r.right - L.left, y });
+      }
+      return out;
+    };
+    const mobs = [0, 1].map((k) => {
+      const m = new E.PathMob([[0, 0], [0, 0]], { space: 'hud', stroke: K.muted, width: 2.5, z: 48 });
+      m.addUpdater(() => {
+        const r = runs()[k];
+        m.pts = r ? [[r.x0 - 3, r.y + 1], [r.x1 + 3, r.y - 1]] : [[0, 0], [0, 0]];
+      });
+      return m;
+    });
+    return mobs;
+  };
+
+  // ---------------------------------------------------------------- the house on slanted posts (hook)
+  // floor AB under the house; the front posts AD and BC lean in, so the ground DC is wider than the floor AB.
+  // S.t = 0: slanted (AD = BC ≈ 3.11, AB = 3.2, DC = 4.8); S.t = 1: upright, DC bowed 0.1 toward the floor.
+  F.POSTS = {
+    A: [-1.6, 1.2], B: [1.6, 1.2], D: [-2.4, -1.8], C: [2.4, -1.8], Dup: [-1.6, -1.8], Cup: [1.6, -1.8],
+    house: [[-1.9, 1.2], [1.9, 2.6]], roof: 3.4, back: [0.42, 0.3], bow: 0.1,
+  };
+  F.POSTS_BOX = [-3, -2.3, 3, 3.6];
+  F.posts = (ctx, state) => {
+    const P = F.POSTS, sc = ctx.scene, n = ctx.narrow;
+    const t = () => state.t;
+    const pD = () => lerp2(P.D, P.Dup, t()), pC = () => lerp2(P.C, P.Cup, t());
+    const pA = () => P.A, pB = () => P.B;
+    const [h0, h1] = P.house;
+    const wall = E.Poly([[h0[0], h0[1]], [h1[0], h0[1]], [h1[0], h1[1]], [h0[0], h1[1]]], { closed: true, stroke: K.text, width: 2, z: 5 });
+    const roof = E.Poly([[h0[0] - 0.2, h1[1]], [0, P.roof], [h1[0] + 0.2, h1[1]]], { closed: false, stroke: K.text, width: 2, z: 5 });
+    const door = E.Poly([[-0.35, h0[1]], [-0.35, h0[1] + 0.85], [0.35, h0[1] + 0.85], [0.35, h0[1]]], { closed: false, stroke: K.text, width: 1.5, z: 5 });
+    // the two back posts, gray, a little up and to the right of the front ones
+    const bk = P.back, sh = (f) => () => { const p = f(); return [p[0] + bk[0], p[1] + bk[1]]; };
+    const backPosts = [F.seg(sh(pA), sh(pD), { color: K.muted, width: 1.5, z: 4 }), F.seg(sh(pB), sh(pC), { color: K.muted, width: 1.5, z: 4 })];
+    const ad = F.seg(pA, pD, { z: 6 }), bc = F.seg(pB, pC, { z: 6 });
+    const floor = F.seg(pA, pB, { z: 7 });
+    const ground = CH16.bow(sc, pD, pC, { bow: () => P.bow * t(), color: K.text, z: 6 });
+    const tickAD = CH5.ticks(sc, pA, pD, 1, { color: K.text });
+    const tickBC = CH5.ticks(sc, pB, pC, 1, { color: K.text });
+    const dots = [pA, pB, pD, pC].map((p) => F.dot(p, { r: 4 }));
+    const sz = n ? 17 : 19;
+    const names = {
+      A: F.name(ctx, pA, 'A', 205, { size: sz, gap: 12 }), B: F.name(ctx, pB, 'B', -25, { size: sz, gap: 12 }),
+      D: F.name(ctx, pD, 'D', 225, { size: sz }), C: F.name(ctx, pC, 'C', -45, { size: sz }),
+    };
+    // the right angles at A (between AB and AD) and at B (between BC and BA), shown once the posts stand upright
+    const rights = [AN.arc(sc, pA, pB, pD, { right: true, rpx: 18, color: K.text, width: 2 }), AN.arc(sc, pB, pC, pA, { right: true, rpx: 18, color: K.text, width: 2 })];
+    const houseMobs = [wall, roof, door];
+    const mobs = [...houseMobs, ...backPosts, ad, bc, floor, ...ground.mobs, ...dots, ...Object.values(names)];
+    return {
+      houseMobs, backPosts, ad, bc, floor, ground, dots, names, rights, tickAD, tickBC, pA, pB, pC, pD,
+      mobs,
+      show: () => Succession([
+        LaggedStart([Create(wall, { runTime: 0.8 }), Create(roof, { runTime: 0.6 }), Create(door, { runTime: 0.4 })], { lagRatio: 0.4 }),
+        LaggedStart([Create(ad, { runTime: 0.7 }), Create(bc, { runTime: 0.7 }), ...backPosts.map((m) => Create(m, { runTime: 0.6 }))], { lagRatio: 0.3 }),
+        AnimGroup([Create(floor, { runTime: 0.6 }), ground.show({ runTime: 0.8 })]),
+        AnimGroup([...dots.map((d) => FadeIn(d, { runTime: 0.3 })), ...Object.values(names).map((l) => Write(l, { runTime: 0.4 }))]),
+      ]),
+    };
+  };
+
+  // ---------------------------------------------------------------- the Saccheri quadrilateral (world units)
+  F.A = [-3, -1.5];
+  F.B = [3, -1.5];
+  F.LEG = 3;
+  F.BOW = 0.08;                              // the summit's middle 0.48 nearer the base; summit angles ≈ 71.8°
+  F.BOX = [-4, -2.3, 4, 2.6];
+  // on a narrow stage the base is 4.4 instead of 6, so the quadrilateral fills more of a phone's width
+  F.quadAt = (ctx) => (ctx.narrow ? { A: [-2.2, -1.5], B: [2.2, -1.5] } : { A: F.A, B: F.B });
+  F.box = (ctx) => (ctx.narrow ? [-2.9, -2.3, 2.9, 2.6] : F.BOX);
+
+  // ---------------------------------------------------------------- the three cases: right, acute, obtuse
+  F.CASES = { xs: [-3.2, 0, 3.2], y: -0.6, base: 2.4, leg: 1.6, bows: [0, 0.08, -0.08], words: ['right', 'acute', 'obtuse'] };
+  F.CASES_BOX = [-4.7, -2.2, 4.7, 1.7];
+  // on a narrow stage the three cases stack in a column, each word to its right, so each stays big enough to read
+  F.NARROW_CASES = { x: -0.7, ys: [1.6, -0.9, -3.4] };
+  F.casesBox = (ctx) => (ctx.narrow ? [-2.1, -3.9, 3.1, 3.5] : F.CASES_BOX);
+  // where case i sits: the base's left end A, its right end B, the word's anchor and heading, and where a note under it goes
+  F.caseAt = (ctx, i) => {
+    const C = F.CASES, N = F.NARROW_CASES, h = C.base / 2;
+    if (ctx.narrow) {
+      const x = N.x, y = N.ys[i];
+      return { x, y, A: [x - h, y], B: [x + h, y], word: [x + h, y + C.leg / 2], head: 0, note: [x + h, y + C.leg * 0.15], noteHead: 0 };
+    }
+    const x = C.xs[i], y = C.y;
+    return { x, y, A: [x - h, y], B: [x + h, y], word: [x, y], head: 270, note: [x, y - 0.55], noteHead: 270 };
+  };
+  F.cases = (ctx) => {
+    const C = F.CASES, at = [0, 1, 2].map((i) => F.caseAt(ctx, i));
+    const quads = at.map((c, i) => CH16.quad(ctx.scene, {
+      A: c.A, B: c.B, hA: C.leg, hB: C.leg, bow: C.bows[i],
+      names: { A: '', B: '', C: '', D: '' }, colors: { base: K.gold, summit: K.pink, angleD: K.lav, angleC: K.lav }, legTicks: 0, z: 5,
+    }));
+    const marks = quads.map((q) => [q.mark('D', { color: K.lav, radius: 18, right: false }), q.mark('C', { color: K.lav, radius: 18, right: false })]);
+    const words = at.map((c, i) => F.word(ctx, c.word, C.words[i], c.head, { gap: 10, color: K.text, size: ctx.narrow ? 15 : 17 }));
+    const mobs = [...quads.flatMap((q) => q.mobs), ...words];
+    // a gray stroke through case i
+    const strike = (i) => {
+      const c = at[i];
+      return Line([c.x - 1.4, c.y - 0.2], [c.x + 1.4, c.y + C.leg + 0.3], { stroke: K.muted, width: 3, z: 12 });
+    };
+    // a gray note under case i (beside it on a narrow stage)
+    const note = (i, text) => F.word(ctx, at[i].note, text, at[i].noteHead, { gap: ctx.narrow ? 10 : 22, size: ctx.narrow ? 13 : 15 });
+    return {
+      quads, words, marks, mobs, at, strike, note,
+      show: () => LaggedStart(quads.map((q, i) => Succession([q.show({ runTime: 0.7 }), AnimGroup([...marks[i].map((m) => m.show()), Write(words[i], { runTime: 0.4 })])])), { lagRatio: 0.35 }),
+    };
+  };
+
+  // ---------------------------------------------------------------- the midsegment figure
+  F.MID = { A: [0, 3], B: [-3.5, -2], C: [2.8, -2], bow: 0.06 };
+  F.MID_BOX = [-4.2, -2.5, 3.6, 3.4];
+  // on a narrow stage the triangle is narrower and taller, and its box hugs it, so it fills more of a phone's screen
+  F.MID_NARROW = { A: [0, 3.3], B: [-2.9, -2.1], C: [2.3, -2.1], bow: 0.06 };
+  F.midAt = (ctx) => (ctx.narrow ? F.MID_NARROW : F.MID);
+  F.midBox = (ctx) => (ctx.narrow ? [-3.55, -2.5, 2.95, 3.75] : F.MID_BOX);
+
+  // ---------------------------------------------------------------- the sphere
+  F.R = 3;
+  F.VIEW = { yaw: 0, pitch: 20 };
+  F.VIEW_TRI = { yaw: 0, pitch: 35 };
+  F.SPHERE_BOX = [-3.4, -3.4, 3.4, 3.4];
+  F.P = [40, 20];                            // the point off ℓ (latitude, longitude)
+  F.CROSS = [0, -50];                        // where the line through P crosses ℓ
+  F.TRI = { A: -30, B: 30, X: 60 };          // the triangle ABP of sphere geometry: A, B on ℓ, P at the top; X on ℓ past B
+  F.SQ = { lon: 30, from: 10, to: 70, start: 30, low: 15, high: 60, need: 20 }; // the Saccheri quadrilateral: base from −30 to 30, legs up to latitude h
+
+  // ---------------------------------------------------------------- the triangle BRI (your turn), drawn at half scale
+  F.BRI = { B: [-3, -2], I: [3, -2], R: [-0.75, 1.31] };
+  F.BRI.L = F.mid(F.BRI.B, F.BRI.R)();       // (−1.875, −0.345)
+  F.BRI.N = F.mid(F.BRI.R, F.BRI.I)();       // (1.125, −0.345)
+  F.BRI.E = F.mid(F.BRI.B, F.BRI.I)();       // (0, −2)
+  F.BRI_BOX = [-3.8, -2.7, 3.8, 2.0];
+
+  // ---------------------------------------------------------------- the three mountain tops (teaser)
+  F.PEAKS = [[-4.2, -1.6], [4.2, -1.6], [1.26, 1.93]];
+  F.PEAKS_BOX = [-4.8, -2.4, 4.8, 2.6];
+  F.peaks = (ctx) => {
+    const P = F.PEAKS;
+    const sides = [0, 1, 2].map((i) => Line(P[i], P[(i + 1) % 3], { stroke: K.text, width: 2, z: 5 }));
+    const dots = P.map((p) => F.dot(p, { r: 5 }));
+    const c = [(P[0][0] + P[1][0] + P[2][0]) / 3, (P[0][1] + P[1][1] + P[2][1]) / 3];
+    const sum = new Label('\\text{sum} = {?}', { at: c, size: ctx.narrow ? 17 : 20, color: K.muted, z: 9 });
+    const mobs = [...sides, ...dots, sum];
+    return {
+      mobs,
+      show: () => Succession([AnimGroup(dots.map((d) => FadeIn(d, { runTime: 0.4 }))), LaggedStart(sides.map((s) => Create(s, { runTime: 0.7 })), { lagRatio: 0.4 }), Write(sum, { runTime: 0.6 })]),
+    };
+  };
+
+  root.FIG = F;
+})(window);
+
+</script>
+<script>/* src/lesson.js */
+// "The Geometries of Lobachevsky and Riemann": the opening quote, then the beats, written for someone meeting the topic for the
+// first time: every object is on screen before it is named or asked about, one idea per beat, a reason after each reveal. Every
+// beat carries its own guide {learn, teach, ask, answer}; the teacher's guide is built from them. S holds what later beats
+// reuse; the first real beat (posts) resets it, so replaying the beats up to any step always rebuilds the same picture.
+// Colors by quantity: gold the base of a Saccheri quadrilateral (AB; FH and DE, half of it, in the midsegment proof; the
+// midsegments LN, NE, EL in the your-turn, where no base is on stage); pink its summit (DC; BC in the midsegment proof);
+// lavender its summit angles; teal the equal segments AG, BF and CH of the midsegment proof. Legs, points, names and right-angle
+// marks white; helpers, notes and back curves gray. The learner's guess yellow, the truth blue; green and red only mean right
+// and wrong.
+(function (root) {
+  const { Line, Label, Text, Create, Write, FadeIn, FadeOut, LaggedStart, AnimGroup, Succession, Indicate } = E;
+  const FIG = root.FIG, K = FIG.K, ll = CH16.ll;
+  const TEAL = '#5CD0B3';
+  const S = {};
+  const beats = [];
+  const beat = (id, guide, run) => beats.push({ id, guide, run });
+  beats.push(root.Q.beat()); // the opening quote
+
+  // ---------------------------------------------------------------- helpers
+  const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
+  const ins = (...is) => is.reduce((a, b) => E.mergeInsets(a, b || {}), {});
+  const T = (s, at, o = {}) => Text(s, Object.assign({ space: 'hud', at, size: 16, color: K.text, z: 30 }, o));
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17 }, o));
+  const centerX = (ctx) => ctx.insets.left + (ctx.size.w - ctx.insets.left - ctx.insets.right) / 2;
+  const pad = (ctx) => (ctx.narrow ? 10 : 20);
+  const cam = (ctx, box, extra, runTime = 1) => ctx.frame(box, { insets: extra, pad: pad(ctx), runTime });
+  const camNow = (ctx, box, extra) => ctx.frameNow(box, { insets: extra, pad: pad(ctx) });
+  const hasKid = (m) => m && m.scene;
+  const fadeOf = (mobs, runTime = 0.5) => { const list = [...new Set([mobs].flat(Infinity).filter(hasKid))]; return list.length ? FadeOut(list, { runTime }) : E.Wait(0.01); };
+  async function wipe(ctx, runTime = 0.6) {
+    const list = ctx.scene.mobs.slice();
+    if (list.length) await ctx.play(FadeOut(list, { runTime }));
+    ctx.scene.remove(...ctx.scene.mobs.slice());
+    if (S.sp) { S.sp.destroy(); S.sp = null; }
+    S.card = null;
+  }
+  const sayNow = (ctx, l, t) => { try { ctx.say(l, t); } catch (e) { /* moved on */ } };
+  const col = (c, s) => `\\textcolor{${c}}{${s}}`;
+  const mA = (v) => `\\measuredangle ${v}`;
+  // the quantities in an equation line keep their figure colors: gold the base (AB, FH, DE, the midsegments), pink the summit (DC, BC)
+  const gd = (s) => col(K.gold, s), pk = (s) => col(K.pink, s);
+  // the card's name does not wrap: where it would stick out of a narrow card, it leads the text instead
+  const cardOf = (ctx, name, text, o = {}) => {
+    const u = ctx.uiScale, width = o.width || (ctx.narrow ? 360 : 560);
+    const w = Math.min(width * u, ctx.size.w - ctx.insets.left - ctx.insets.right - 16 * u);
+    if (W.measure(name, { size: 15 * u }).w > w - 36 * u) { text = `${name}. ${text}`; name = ''; }
+    return CH10.card(ctx.scene, { name, text }, Object.assign({ place: 'bottom', width }, o));
+  };
+  // one card at a time: a new card sends the last one away
+  const newCard = (ctx, C, o) => { const was = S.card; S.card = cardOf(ctx, C.name, C.text, o); return { card: S.card, away: was ? was.hide() : E.Wait(0.01) }; };
+  const cardAway = () => { const c = S.card; S.card = null; return c ? c.hide() : E.Wait(0.01); };
+  // a gray counter just above the caption band, and a line of words at the top of the stage
+  const counterAt = (ctx) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 14 * ctx.uiScale];
+  const counterIns = (ctx) => ({ bottom: Math.round(30 * ctx.uiScale) });
+  const topAt = (ctx) => [centerX(ctx), ctx.insets.top + 16 * ctx.uiScale];
+  const topIns = (ctx) => ({ top: Math.round(34 * ctx.uiScale) });
+  // one press does it all: leaving an explore moves straight on to the next beat
+  async function moveOn(ctx) {
+    await ctx.wait(0.01);
+    if (root.player && ctx.index + 1 < root.LESSON.beats.length) root.player.goTo(ctx.index + 1);
+  }
+  const readout = (ctx, rows, o = {}) => CH10.readout(ctx.scene, rows, Object.assign({ place: 'top', size: ctx.narrow ? 16 : 19 }, o));
+  const eqsOf = (ctx, o = {}) => CH10.eqs(ctx.scene, Object.assign({ size: ctx.narrow ? 19 : 23, gap: ctx.narrow ? 6 : 10, width: 300, place: ctx.narrow ? 'top' : 'right' }, o));
+  const recolor = (mobs, color, runTime = 0.6) => AnimGroup([mobs].flat().filter(Boolean).map((m) => E.Transform(m, { stroke: color }, { runTime })));
+
+  // ---------------------------------------------------------------- tints: each set colors the symbols of one figure
+  const TQ = [['AB', K.gold], ['DC', K.pink]];                       // the Saccheri quadrilateral ABCD (and the posts at the end)
+  const TMID = [['DE', K.gold], ['BC', K.pink]];                     // the midsegment figure (FH joins in th2-sacch, once it is gold)
+  const TFH = [['FH', K.gold]];
+  const TLEG = [['AG', TEAL], ['BF', TEAL], ['CH', TEAL]];            // its equal segments, from th2-cong on
+  const TYT = [['LN', K.gold], ['NE', K.gold], ['EL', K.gold]];      // the midsegments of △BRI
+  const off = (set) => set.map(([p]) => [p, null]);
+  const tintOnly = (ctx, ...sets) => { ctx.tint([...off([...TQ, ...TMID, ...TFH, ...TLEG, ...TYT]), ...sets.flat()]); };
+
+  // ---------------------------------------------------------------- the Saccheri quadrilateral ABCD
+  const QCOL = { base: K.gold, summit: K.pink, angleD: K.lav, angleC: K.lav };
+  const makeQuad = (ctx, bow = 0) => { const at = FIG.quadAt(ctx); return CH16.quad(ctx.scene, { A: at.A, B: at.B, hA: FIG.LEG, hB: FIG.LEG, bow, colors: QCOL, legTicks: 'auto' }); };
+  // the summit angles as lavender arcs, never as squares, each with one equal-tick
+  const markSummit = () => {
+    S.mD = S.q.mark('D', { color: K.lav, radius: 34, right: false });
+    S.mC = S.q.mark('C', { color: K.lav, radius: 34, right: false });
+    S.tD = FIG.arcTick(S.mD, { color: K.lav }); S.tC = FIG.arcTick(S.mC, { color: K.lav });
+  };
+  // a gray word inside a summit angle
+  const angleWord = (ctx, arc, s) => FIG.halo(new Label(`\\text{${s}}`, { at: () => arc.mid(2.3), size: ctx.narrow ? 14 : 16, color: K.muted, z: 22 }));
+
+  // ================================================================== the houses on slanted posts (hook)
+  const NOTE = { wide: 'Standing in for a cartoon of houses on slanted posts', narrow: 'Standing in for a cartoon of houses on posts' };
+  const makeNote = (ctx) => T(ctx.narrow ? NOTE.narrow : NOTE.wide, topAt(ctx), { size: ctx.narrow ? 12 : 14, color: K.muted });
+  beat('posts', {
+    learn: 'In a cartoon, houses stand on four posts that lean in toward each other, so each pair stands wider apart at the ground than at the floor.',
+    teach: 'Houses on slanted posts.',
+    ask: 'How do the posts under the cartoon houses stand?',
+    answer: 'They lean in toward each other: each pair of posts is farther apart at the ground than at the floor of the house.',
+  }, async (ctx) => {
+    reset();
+    ctx.say();
+    S.post = { t: 0 };
+    S.house = FIG.posts(ctx, S.post);
+    S.note = makeNote(ctx);
+    camNow(ctx, FIG.POSTS_BOX, topIns(ctx));
+    await ctx.play(FadeIn(S.note, { runTime: 0.5 }));
+    await ctx.play(S.house.show());
+  });
+
+  const POST_OPTS = [{ id: 'never', text: 'No, never' }, { id: 'always', text: 'Yes, always' }, { id: 'depends', text: 'It depends on the geometry' }];
+  beat('posts-q', {
+    learn: 'Keep $AD = BC$ and $AB < DC$. Could the posts still stand perpendicular to the floor AB? Tap a box below; we’ll return to it.',
+    teach: 'Tap one of the three boxes below.',
+    ask: 'Keeping AD = BC and AB < DC, could the posts still stand perpendicular to the floor AB?',
+    answer: 'Held until the end: it depends on the geometry. Upright posts would make ABCD a Saccheri quadrilateral with base AB, and its summit DC is longer than AB only in Lobachevskian geometry.',
+  }, async (ctx) => {
+    ctx.say();
+    const h = S.house, w = (S.opts = options(ctx, POST_OPTS));
+    await ctx.play(cam(ctx, FIG.POSTS_BOX, ins(topIns(ctx), { bottom: w.inset().bottom }), 0.6));
+    await ctx.play(recolor(h.houseMobs, K.muted, 0.6));
+    S.ticks = [h.tickAD, h.tickBC];
+    await ctx.play(AnimGroup(S.ticks.map((t) => t.show())));
+    S.less = FIG.halo(new Label('AB < DC', { at: [0, -1.8], dy: 22 * ctx.uiScale, size: ctx.narrow ? 15 : 17, color: K.muted, z: 22 }));
+    await ctx.play(Write(S.less, { runTime: 0.5 }));
+    await ctx.play(w.show());
+    S.postGuess = await ctx.ask(w, { default: 'depends' });
+    ctx.say('Your guess is saved. Posts perpendicular to AB would make ABCD a Saccheri quadrilateral. So what do we know about those?', 'Guess saved; we return at the end.');
+    // the question pictured, not answered: gray dashed upright posts from A and B, beside the slanted ones
+    await ctx.play(AnimGroup([Indicate(h.ad, { scale: 1.05, runTime: 0.8 }), Indicate(h.bc, { scale: 1.05, runTime: 0.8 })]));
+    const P = FIG.POSTS;
+    S.upright = [Line(P.A, P.Dup, { stroke: K.muted, width: 1.5, dash: '6 5', z: 4 }), Line(P.B, P.Cup, { stroke: K.muted, width: 1.5, dash: '6 5', z: 4 })];
+    await ctx.play(AnimGroup(S.upright.map((m) => Create(m, { runTime: 1.2 }))));
+    await ctx.wait(1);
+  });
+
+  // ================================================================== Saccheri's three cases
+  const THM_SA = { name: 'Saccheri Summit Angles Theorem', text: 'In a Saccheri quadrilateral, the two summit angles are equal.' };
+  beat('recall', {
+    learn: 'Recall: a Saccheri quadrilateral has equal legs AD and BC, both perpendicular to the base AB, and equal summit angles.',
+    teach: 'Recall: the summit angles are equal.',
+    ask: 'What is a Saccheri quadrilateral, and what is known about its summit angles?',
+    answer: 'A quadrilateral with equal legs AD and BC, both perpendicular to the base AB. Its summit angles ∠D and ∠C are equal (Saccheri Summit Angles Theorem), proved without the Parallel Postulate.',
+  }, async (ctx) => {
+    tintOnly(ctx, TQ);
+    ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), fadeOf([S.house.mobs, S.note, S.less, S.upright, S.ticks.map((t) => t.mobs)], 0.6)]));
+    ctx.scene.remove(...ctx.scene.mobs.slice());
+    S.q = makeQuad(ctx, 0);
+    markSummit();
+    const { card } = newCard(ctx, THM_SA);
+    camNow(ctx, FIG.box(ctx), card.inset());
+    await ctx.play(S.q.show({ runTime: 1, lag: 0.3 }));
+    await ctx.play(AnimGroup([Create(S.tD, { runTime: 0.4 }), Create(S.tC, { runTime: 0.4 })]));
+    await ctx.play(card.show());
+  });
+
+  beat('three-cases', {
+    learn: 'Equal, but how big? Right angles, as in a rectangle? Acute? Obtuse? Without the Parallel Postulate, all three are still possible.',
+    teach: 'Right, acute or obtuse?',
+    ask: 'Without the Parallel Postulate, what could a Saccheri quadrilateral’s summit angles be?',
+    answer: 'Right, acute or obtuse: nothing proved without the Parallel Postulate rules any of them out.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.q, n = ctx.narrow;
+    await ctx.play(cardAway());
+    await ctx.play(cam(ctx, FIG.box(ctx), null, 0.6));
+    const word = (s) => FIG.word(ctx, () => q.summit.at(0.5)(), s, 90, { gap: 12, size: n ? 15 : 17 });
+    S.wA = word('acute?');
+    await ctx.play(q.to({ bow: FIG.BOW }, { runTime: 1.2 }));
+    await ctx.play(Write(S.wA, { runTime: 0.4 }));
+    await ctx.wait(0.4);
+    await ctx.play(fadeOf(S.wA, 0.3));
+    S.wO = word('obtuse?');
+    await ctx.play(q.to({ bow: -FIG.BOW }, { runTime: 1.6 }));
+    await ctx.play(Write(S.wO, { runTime: 0.4 }));
+    await ctx.wait(0.4);
+    await ctx.play(fadeOf(S.wO, 0.3));
+    S.wR = word('right?');
+    await ctx.play(q.to({ bow: 0 }, { runTime: 1 }));
+    await ctx.play(Write(S.wR, { runTime: 0.4 }));
+    await ctx.wait(0.4);
+    await ctx.play(AnimGroup([q.hide(), fadeOf([S.wR, S.tD, S.tC], 0.4)]));
+    S.cases = FIG.cases(ctx);
+    await ctx.play(cam(ctx, FIG.casesBox(ctx), null, 0.6));
+    await ctx.play(S.cases.show());
+  });
+
+  beat('plan', {
+    learn: 'Saccheri’s plan: show acute and obtuse each lead to a contradiction. Then right angles, and the Parallel Postulate, follow.',
+    teach: 'His plan: rule out acute and obtuse.',
+    ask: 'How did Saccheri plan to prove the Parallel Postulate from the three cases?',
+    answer: 'By Indirect Proof: show that acute summit angles and obtuse summit angles each lead to a contradiction. Then they must be right angles, and from that the Parallel Postulate can be proved.',
+  }, async (ctx) => {
+    ctx.say();
+    S.notes = [S.cases.note(1, 'contradiction?'), S.cases.note(2, 'contradiction?')];
+    // the two cases he meant to knock out flash, each as its note writes under it
+    for (const k of [1, 2]) await ctx.play(AnimGroup([S.cases.quads[k].flash(), Write(S.notes[k - 1], { runTime: 0.8 })]));
+    await ctx.wait(0.5);
+  });
+
+  const WHICH_OPTS = [{ id: 'obtuse', text: 'Obtuse' }, { id: 'acute', text: 'Acute' }, { id: 'both', text: 'Both of them' }];
+  const WHICH_SAY = {
+    obtuse: 'Yes. Assuming obtuse summit angles, he reached a contradiction. The acute case was far harder: no contradiction ever came.',
+    acute: 'The acute case never gave him a contradiction, however hard he pushed. It was the obtuse case that broke down.',
+    both: 'Only the obtuse case broke down. From the acute case, no contradiction ever came.',
+  };
+  beat('which-q', {
+    learn: 'The last lesson told how it went: one case did give Saccheri a contradiction. Which one? Tap one of the three boxes below.',
+    teach: 'Tap Obtuse, Acute or Both of them below.',
+    ask: 'From which case did Saccheri reach a contradiction?',
+    answer: 'The obtuse case. The acute case was far harder: no contradiction ever came from it.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, WHICH_OPTS));
+    await ctx.play(cam(ctx, FIG.casesBox(ctx), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'obtuse' });
+    ctx.say(WHICH_SAY[g] || WHICH_SAY.obtuse, 'Obtuse broke down; acute held up.');
+    S.strike = S.cases.strike(2);
+    await ctx.play(Create(S.strike, { runTime: 0.6 }));
+    await ctx.play(AnimGroup([fadeOf(S.notes[1], 0.3), Indicate(S.notes[0], { scale: 1.15, runTime: 0.8 })]));
+    await ctx.play(w.reveal('obtuse'));
+  });
+
+  beat('acute-ok', {
+    learn: 'Much later, Gauss, Bolyai and Lobachevsky each saw that the acute case never breaks: it starts *Lobachevskian geometry*.',
+    teach: 'Acute never broke down.',
+    ask: 'What became of the acute case?',
+    answer: 'It never led to a contradiction. Gauss, Bolyai and Lobachevsky each saw, independently, that it begins a consistent non-Euclidean geometry, called Lobachevskian geometry.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup([S.opts.hide(), fadeOf([S.cases.mobs, S.notes, S.strike], 0.5)]));
+    ctx.scene.remove(...ctx.scene.mobs.slice());
+    S.q = makeQuad(ctx, FIG.BOW);
+    markSummit();
+    S.who = FIG.word(ctx, [0, FIG.quadAt(ctx).A[1]], 'Gauss, Bolyai, Lobachevsky', 270, { gap: 16, size: ctx.narrow ? 14 : 16 });
+    camNow(ctx, FIG.box(ctx));
+    await ctx.play(S.q.show({ runTime: 1, lag: 0.3 }));
+    await ctx.play(AnimGroup([Create(S.tD, { runTime: 0.4 }), Create(S.tC, { runTime: 0.4 })]));
+    await ctx.play(Write(S.who, { runTime: 0.8 }));
+  });
+
+  const LOB_POST = { name: 'Lobachevskian Postulate', text: 'In a Saccheri quadrilateral, both summit angles are acute.' };
+  beat('postulate', {
+    learn: 'Its starting rule is the *Lobachevskian Postulate*: the summit angles are acute. Only the Parallel Postulate is replaced; the rest still holds.',
+    teach: 'The Lobachevskian Postulate.',
+    ask: 'What is the Lobachevskian Postulate, and what does it replace?',
+    answer: 'In a Saccheri quadrilateral, both summit angles are acute. It replaces the Parallel Postulate; every other postulate, and every theorem proved without the Parallel Postulate, still holds.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeOf(S.who, 0.4));
+    S.acute = [angleWord(ctx, S.mD, 'acute'), angleWord(ctx, S.mC, 'acute')];
+    await ctx.play(AnimGroup(S.acute.map((m) => Write(m, { runTime: 0.5 }))));
+    const { card } = newCard(ctx, LOB_POST);
+    await ctx.play(cam(ctx, FIG.box(ctx), card.inset(), 0.6));
+    await ctx.play(card.show());
+  });
+
+  beat('confess', {
+    learn: 'I have to confess: this drawing cheats. DC is really straight; flat paper is Euclidean, so only a bend can show acute angles.',
+    teach: 'Confession: the bend is only a drawing.',
+    ask: 'Why is the summit drawn bent, when it is really a segment?',
+    answer: 'Flat paper obeys Euclidean geometry, where a Saccheri quadrilateral’s summit angles are right. To picture acute summit angles we bend the summit; the bend is only a drawing.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(cardAway());
+    await ctx.play(cam(ctx, FIG.box(ctx), null, 0.6));
+    await ctx.play(S.q.summit.flash());
+    S.chord = FIG.seg(S.q.p('D'), S.q.p('C'), { color: K.muted, width: 1.5, dash: '6 5', z: 4 });
+    await ctx.play(Create(S.chord, { runTime: 0.8 }));
+    await ctx.play(S.q.summit.flash());
+  });
+
+  // ================================================================== the Lobachevskian Summit Theorem
+  const TH1_OPTS = [{ id: 'longer', text: 'DC is longer' }, { id: 'equal', text: 'They are equal' }, { id: 'shorter', text: 'DC is shorter' }];
+  const TH1_SAY = {
+    longer: 'Yes, and it can be proved. Let’s see how the acute summit angles force DC to be longer than AB.',
+    equal: 'Equal holds in Euclidean geometry, where the angles are right. With acute summit angles, DC turns out longer. Let’s prove it.',
+    shorter: 'Shorter goes with obtuse summit angles. With acute ones, DC turns out longer. Let’s prove it.',
+  };
+  beat('th1-q', {
+    learn: 'In Lobachevskian geometry, how does the summit DC compare with the base AB? Tap one of the three boxes below.',
+    teach: 'Tap longer, equal or shorter.',
+    ask: 'In Lobachevskian geometry, how does the summit DC of a Saccheri quadrilateral compare with its base AB?',
+    answer: 'DC is longer than AB. In Euclidean geometry they are equal; acute summit angles make the summit longer.',
+  }, async (ctx) => {
+    ctx.say();
+    const w = (S.opts = options(ctx, TH1_OPTS));
+    await ctx.play(AnimGroup([fadeOf([S.chord, S.acute], 0.4), cam(ctx, FIG.box(ctx), { bottom: w.inset().bottom }, 0.6)]));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'longer' });
+    ctx.say(TH1_SAY[g] || TH1_SAY.longer, 'Claim: the summit is longer.');
+    await ctx.play(AnimGroup([S.q.summit.flash(), E.ShowPassingFlash(S.q.side('AB'), { color: K.gold, runTime: 0.9 })]));
+    await ctx.play(w.reveal('longer'));
+  });
+
+  const THM_USA = { name: 'Unequal Summit Angles Theorem', text: 'If a biperpendicular quadrilateral has unequal summit angles, its legs are unequal too, with the longer leg opposite the larger angle.' };
+  beat('th1-need', {
+    learn: 'The Unequal Summit Angles Theorem compares legs when summit angles differ. DC and AB aren’t legs, and our angles are equal.',
+    teach: 'It compares legs; needs unequal angles.',
+    ask: 'Why can’t the Unequal Summit Angles Theorem be used on ABCD itself?',
+    answer: 'It compares the legs of a biperpendicular quadrilateral whose summit angles are unequal. But DC and AB are not legs of ABCD (they are its summit and base), and ABCD’s summit angles are equal. We need a quadrilateral whose legs are tied to DC and AB, with unequal summit angles.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.opts.hide());
+    const { card } = newCard(ctx, THM_USA);
+    await ctx.play(cam(ctx, FIG.box(ctx), card.inset(), 0.6));
+    await ctx.play(card.show());
+    await ctx.wait(0.4);
+    await ctx.play(AnimGroup([S.mD.flash(), S.mC.flash()]));
+  });
+
+  beat('th1-idea', {
+    learn: 'Mark the midpoints M of AB and N of DC. MN ⊥ both (Saccheri Midline Theorem), so CNMB is biperpendicular, base MN.',
+    teach: 'Midpoints M and N; cut along MN.',
+    ask: 'Why is the right half CNMB a biperpendicular quadrilateral?',
+    answer: 'M and N are the midpoints of AB and DC; by the Saccheri Midline Theorem MN is perpendicular to both. So NC and MB are both perpendicular to MN: CNMB is biperpendicular, with base MN.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.q, { M, N } = q.mid();
+    await ctx.play(cardAway());
+    await ctx.play(cam(ctx, FIG.box(ctx), null, 0.6));
+    S.M = q.point('M', M, { name: 'M', labelDir: 270 });
+    S.N = q.point('N', N, { name: 'N', labelDir: 90 });
+    await ctx.play(AnimGroup([S.M.show(), S.N.show()]));
+    S.mn = q.midline({ color: K.text });
+    await ctx.play(S.mn.show({ runTime: 0.8 }));
+    await ctx.play(q.shade(K.text, { half: 'right', opacity: 0.12 }));
+  });
+
+  beat('th1-why', {
+    learn: 'Why this half? Its legs NC and MB are halves of DC and AB, and its summit angles $\\angle C$ and $\\angle B$ are unequal.',
+    teach: 'Half legs, unequal angles.',
+    ask: 'Why does the half CNMB fix both problems?',
+    answer: 'Its legs NC and MB are halves of DC and AB, so comparing them compares DC and AB. And its summit angles are unequal: ∠C is acute (a summit angle of ABCD), ∠B is right (a base angle of ABCD).',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.q, { M, N } = q.mid();
+    const legs = [FIG.seg(N, q.p('C'), { color: K.text, width: 3, z: 7 }), FIG.seg(M, q.p('B'), { color: K.text, width: 3, z: 7 })];
+    await ctx.play(AnimGroup(legs.map((l) => E.ShowPassingFlash(l, { color: K.text, runTime: 0.9 }))));
+    await ctx.play(AnimGroup([q.summit.flash(), E.ShowPassingFlash(q.side('AB'), { color: K.gold, runTime: 0.9 })]));
+    await ctx.play(AnimGroup([q.mark('B').flash(), S.mC.flash()]));
+  });
+
+  // a point a little inside the angle at a corner of the quadrilateral (the start of a gray link to the opposite leg)
+  const inside = (v, dx, dy) => () => { const p = S.q.p(v)(); return [p[0] + dx, p[1] + dy]; };
+  beat('th1-angles', {
+    learn: 'In CNMB, $\\angle C$ is acute and $\\angle B$ is right: ${\\measuredangle B > \\measuredangle C}$. So $NC > MB$, by the Unequal Summit Angles Theorem.',
+    teach: '${\\measuredangle B > \\measuredangle C}$, so $NC > MB$.',
+    ask: 'In CNMB, which leg is longer, and why?',
+    answer: 'NC. Its summit angle at B is right and at C acute, so ∡B > ∡C, and by the Unequal Summit Angles Theorem the leg opposite the larger angle ∠B, which is NC, is longer: NC > MB.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.q, { N } = q.mid();
+    S.link = FIG.link(ctx.scene, inside('B', -0.45, 0.45), FIG.mid(N, q.p('C')), { bow: -0.25 });
+    await ctx.play(q.mark('B').flash());
+    await ctx.play(S.link.show());
+    S.nc = FIG.seg(N, q.p('C'), { color: K.text, width: 3, z: 7 });
+    await ctx.play(E.ShowPassingFlash(S.nc, { color: K.text, runTime: 0.9 }));
+    const eq = (S.eqs = eqsOf(ctx));
+    await ctx.play(cam(ctx, FIG.box(ctx), eq.inset(), 0.6));
+    await ctx.play(eq.add('NC > MB', { id: 'l' }).anim);
+  });
+
+  beat('th1-half', {
+    learn: 'N and M are midpoints, so NC is half of DC, and MB is half of AB. Put the halves in: $\\tfrac12 DC > \\tfrac12 AB$.',
+    teach: '$\\tfrac12 DC > \\tfrac12 AB$.',
+    ask: 'Why does NC > MB give ½DC > ½AB?',
+    answer: 'N is the midpoint of DC, so NC = ½DC; M is the midpoint of AB, so MB = ½AB. Substituting gives ½DC > ½AB.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.q, sc = ctx.scene, { M, N } = q.mid(), eq = S.eqs;
+    await ctx.play(fadeOf(S.link.mobs, 0.3));
+    const A = q.p('A'), B = q.p('B'), sm = q.summit;
+    S.halves = [CH5.ticks(sc, A, M, 2, { color: K.text }), CH5.ticks(sc, M, B, 2, { color: K.text }),
+      CH5.ticks(sc, sm.at(0.24), sm.at(0.26), 3, { color: K.text }), CH5.ticks(sc, sm.at(0.74), sm.at(0.76), 3, { color: K.text })];
+    await ctx.play(AnimGroup(S.halves.map((t) => t.show())));
+    const nt = eq.note(`NC = \\tfrac12 ${pk('DC')}, \\;\\; MB = \\tfrac12 ${gd('AB')}`, { id: 'n1', near: 'l' });
+    await ctx.play(nt.anim);
+    await ctx.play(eq.replace('l', `\\tfrac12 ${pk('DC')} > \\tfrac12 ${gd('AB')}`, { extra: [nt.label], key: [['NC', null], ['MB', null]], runTime: 1.2 }));
+  });
+
+  const THM_L1 = { name: 'Lobachevskian Summit Theorem', text: 'In Lobachevskian geometry, a Saccheri quadrilateral’s summit is longer than its base.' };
+  beat('th1-done', {
+    learn: 'Double both sides: $DC > AB$. This is the *Lobachevskian Summit Theorem*: the summit is longer than the base.',
+    teach: '$DC > AB$: the summit is longer.',
+    ask: 'What does the Lobachevskian Summit Theorem say?',
+    answer: 'In Lobachevskian geometry, a Saccheri quadrilateral’s summit is longer than its base: doubling ½DC > ½AB gives DC > AB.',
+  }, async (ctx) => {
+    ctx.say();
+    const q = S.q, eq = S.eqs;
+    await ctx.play(eq.remove('n1'));
+    await ctx.play(eq.replace('l', `${pk('DC')} > ${gd('AB')}`, { runTime: 1.2 }));
+    await ctx.play(AnimGroup([q.shade(null), fadeOf(S.halves.map((t) => t.mobs), 0.4), S.mn.hide(), S.M.hide(), S.N.hide()]));
+    await ctx.play(AnimGroup([q.summit.flash(), E.ShowPassingFlash(q.side('AB'), { color: K.gold, runTime: 0.9 })]));
+    const { card } = newCard(ctx, THM_L1);
+    await ctx.play(cam(ctx, FIG.box(ctx), ins(eq.inset(), card.inset()), 0.6));
+    await ctx.play(card.show());
+  });
+
+  // ================================================================== the Lobachevskian Midsegment Theorem
+  // the figure draws no names and no ticks of its own: the lesson places them, so D and E sit above line FH, clear of the slanted
+  // sides, and the midpoint ticks of AB and AC can leave before the ticks of DF = DG and EH = EG arrive
+  const MID_HEAD = { A: 90, B: 225, C: 315, D: 118, E: 62, G: 270, F: 135, H: 45 };
+  const makeMid = (ctx) => {
+    const MF = FIG.midAt(ctx);
+    const m = CH16.midfig(ctx.scene, { A: MF.A, B: MF.B, C: MF.C, bow: MF.bow, names: false, ticks: { AD: 0, AE: 0, DF: 0, EH: 0 }, colors: { de: K.gold, bc: K.pink, fh: K.gold } });
+    const P = (id) => m.p(id), sc = ctx.scene;
+    S.mNames = {};
+    for (const id of Object.keys(MID_HEAD)) S.mNames[id] = FIG.name(ctx, P(id), id, MID_HEAD[id], { gap: 8 });
+    // a point t of the way from p to q: the ticks on DF and EH sit a little nearer D and E, clear of the right angles at F and H
+    const at = (p, q, t) => () => { const a = p(), b = q(); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
+    S.tMid = [[P('A'), P('D'), 1], [P('D'), P('B'), 1], [P('A'), P('E'), 2], [P('E'), P('C'), 2]].map(([p, q, k]) => CH5.ticks(sc, p, q, k, { color: K.text }));
+    S.tEnds = [[P('D'), at(P('D'), P('F'), 0.84), 1], [P('D'), P('G'), 1], [P('G'), P('E'), 2], [P('E'), at(P('E'), P('H'), 0.84), 2]].map(([p, q, k]) => CH5.ticks(sc, p, q, k, { color: K.text }));
+    return m;
+  };
+  // a stage of the figure, then the names it brings
+  const stageOf = (m, name, ids, runTime = 0.8) => Succession([m.stage(name, { runTime }), AnimGroup(ids.map((i) => Write(S.mNames[i], { runTime: 0.4 })))]);
+  const TH2_OPTS = [{ id: 'less', text: '\\text{Less than } \\tfrac12 BC', tex: true }, { id: 'half', text: '\\text{Exactly } \\tfrac12 BC', tex: true }, { id: 'more', text: '\\text{More than } \\tfrac12 BC', tex: true }];
+  const TH2_SAY = {
+    less: 'Yes. The Midsegment Theorem was proved with a parallelogram, so with parallels. Here DE comes out shorter. Let’s see why.',
+    half: 'That is the Midsegment Theorem, proved with a parallelogram, so with parallels. Here DE comes out shorter.',
+    more: 'It goes the other way: DE comes out shorter than half of BC. Let’s see why.',
+  };
+  beat('th2-q', {
+    learn: 'D, E are the midpoints of AB, AC. In Euclidean geometry, the midsegment DE is half of BC. In Lobachevskian geometry? Tap a box below.',
+    teach: 'Tap less, exactly or more.',
+    ask: 'In Lobachevskian geometry, how does the midsegment DE of △ABC compare with half of BC?',
+    answer: 'DE is less than ½BC. The Midsegment Theorem (DE = ½BC) was proved with a parallelogram, which needs the Parallel Postulate.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    tintOnly(ctx, TMID);
+    ctx.say();
+    const m = (S.mf = makeMid(ctx));
+    const w = (S.opts = options(ctx, TH2_OPTS));
+    camNow(ctx, FIG.midBox(ctx), { bottom: w.inset().bottom });
+    await ctx.play(stageOf(m, 'tri', ['A', 'B', 'C'], 0.9));
+    await ctx.play(stageOf(m, 'mid', ['D', 'E']));
+    await ctx.play(AnimGroup(S.tMid.map((t) => t.show())));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'less' });
+    ctx.say(TH2_SAY[g] || TH2_SAY.less, 'Claim: $DE < \\tfrac12 BC$.');
+    await ctx.play(AnimGroup([m.flash(['DE']), m.bc.flash()]));
+    await ctx.play(w.reveal('less'));
+  });
+
+  beat('th2-idea', {
+    learn: 'Our new tool for comparing lengths is the Lobachevskian Summit Theorem. What if BC were the summit, on a base twice DE?',
+    teach: 'Idea: BC as a summit, on a base twice DE.',
+    ask: 'How could the Lobachevskian Summit Theorem compare DE with BC?',
+    answer: 'Build a Saccheri quadrilateral with summit BC and a base exactly twice DE; the theorem then says BC is longer than that base, 2DE.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.opts.hide());
+    await ctx.play(cam(ctx, FIG.midBox(ctx), null, 0.6));
+    const m = S.mf, B = m.p('B')(), C = m.p('C')(), y = m.p('D')()[1];
+    S.ghost = E.Poly([B, [B[0], y], [C[0], y], C], { closed: false, stroke: K.muted, width: 1.5, dash: '6 5', z: 3 });
+    await ctx.play(Create(S.ghost, { runTime: 1.2 }));
+    await ctx.wait(0.6);
+    await ctx.play(fadeOf(S.ghost, 0.6));
+  });
+
+  beat('th2-build', {
+    learn: 'Drop AG ⊥ line DE, meeting it at G. We’ll copy this right angle to two new points on the line, F and H.',
+    teach: 'Drop AG ⊥ line DE.',
+    ask: 'Why drop a perpendicular from A to line DE?',
+    answer: 'G is the foot of the perpendicular from A to line DE. Its right angle is what congruent triangles will copy to F and H, so that BF and CH stand perpendicular to line DE.',
+  }, async (ctx) => {
+    ctx.say();
+    const m = S.mf;
+    // the midpoints have done their work: their ticks leave, so only the ticks of the next step remain
+    await ctx.play(AnimGroup(S.tMid.map((t) => t.hide())));
+    await ctx.play(stageOf(m, 'foot', ['G']));
+    await ctx.play(AnimGroup([m.flash(['G']), Indicate(S.mNames.G, { scale: 1.3, runTime: 0.8 })]));
+  });
+
+  beat('th2-ends', {
+    learn: 'Mark F and H on line DE with DF = DG and EH = EG, so FH will be twice DE. Then draw BF and CH.',
+    teach: 'Mark F and H; draw BF and CH.',
+    ask: 'How are F and H chosen, and why?',
+    answer: 'F and H lie on line DE with DF = DG and EH = EG, so that FH = 2DE. BF and CH then close a quadrilateral on the summit BC.',
+  }, async (ctx) => {
+    ctx.say();
+    const m = S.mf;
+    await ctx.play(stageOf(m, 'ends', ['F', 'H']));
+    await ctx.play(AnimGroup(S.tEnds.map((t) => t.show())));
+    await ctx.play(m.stage('legs', { runTime: 0.8 }));
+  });
+
+  beat('th2-cong', {
+    learn: '△ADG ≅ △BDF by S.A.S.: AD = DB, DG = DF, and the vertical angles at D. Likewise △AEG ≅ △CEH. So $BF = AG = CH$.',
+    teach: '$BF = AG = CH$, by S.A.S. twice.',
+    ask: 'Why are BF, AG and CH all equal?',
+    answer: '△ADG ≅ △BDF by S.A.S. (AD = DB since D is a midpoint, DG = DF as built, and the vertical angles at D), so BF = AG. Likewise △AEG ≅ △CEH, so CH = AG.',
+  }, async (ctx) => {
+    ctx.tint(TLEG);
+    ctx.say();
+    const m = S.mf, sc = ctx.scene, P = (id) => m.p(id);
+    const pair = async (t1, t2, segs, v, a1, b1, a2, b2) => {
+      const s1 = m.tri(t1, { fill: K.text, opacity: 0.14 }), s2 = m.tri(t2, { fill: K.text, opacity: 0.14 });
+      await ctx.play(s1.show());
+      await ctx.play(s2.show());
+      for (const s of segs) await ctx.play(m.flash(s));
+      const v1 = AN.arc(sc, P(v), P(a1), P(b1), { rpx: 20, color: K.text, width: 2, right: false, z: 13 });
+      const v2 = AN.arc(sc, P(v), P(a2), P(b2), { rpx: 20, color: K.text, width: 2, right: false, z: 13 });
+      await ctx.play(AnimGroup([v1.show({ runTime: 0.4 }), v2.show({ runTime: 0.4 })]));
+      return [s1, s2, v1, v2];
+    };
+    S.c1 = await pair(['A', 'D', 'G'], ['B', 'D', 'F'], [['AD', 'DB'], ['DG', 'DF']], 'D', 'A', 'G', 'B', 'F');
+    await ctx.play(AnimGroup(S.c1.map((x) => x.hide())));
+    S.c2 = await pair(['A', 'E', 'G'], ['C', 'E', 'H'], [['AE', 'EC'], ['EG', 'EH']], 'E', 'A', 'G', 'C', 'H');
+    await ctx.play(AnimGroup(S.c2.map((x) => x.hide())));
+    const legs = [m.seg('AG'), m.seg('BF'), m.seg('CH')];
+    await ctx.play(recolor(legs, TEAL, 0.6));
+    for (const s of legs) s.base = TEAL;
+    await ctx.play(m.flash(['AG', 'BF', 'CH']));
+  });
+
+  beat('th2-sacch', {
+    learn: '$\\angle F$ and $\\angle H$ copy the right angle at G. So BFHC is a Saccheri quadrilateral: base FH, summit BC (bent only to picture acute angles).',
+    teach: 'BFHC is a Saccheri quadrilateral.',
+    ask: 'Why is BFHC a Saccheri quadrilateral, and which sides are its base and summit?',
+    answer: '∠F matches ∠G in △BDF ≅ △ADG and ∠H matches ∠G in △CEH ≅ △AEG, so both are right angles: BF and CH are perpendicular to FH, and BF = CH. Its base is FH and its summit BC. Like DC before, BC is drawn bent only to picture acute summit angles on flat paper.',
+  }, async (ctx) => {
+    ctx.tint(TFH);
+    ctx.say();
+    const m = S.mf;
+    await ctx.play(m.stage('quad', { runTime: 0.8 }));
+    S.sB = m.summitAngle('B', { color: K.lav, radius: 30, right: false });
+    S.sC = m.summitAngle('C', { color: K.lav, radius: 30, right: false });
+    await ctx.play(AnimGroup([S.sB.show({ runTime: 0.5 }), S.sC.show({ runTime: 0.5 })]));
+    await ctx.play(AnimGroup([m.flash(['FH']), m.bc.flash()]));
+  });
+
+  beat('th2-bc', {
+    learn: 'Like every Saccheri quadrilateral here, it has acute summit angles. So the Lobachevskian Summit Theorem gives $BC > FH$.',
+    teach: '$BC > FH$: the summit is longer.',
+    ask: 'How do BC and FH compare, and why?',
+    answer: 'BC > FH: BC is the summit and FH the base of the Saccheri quadrilateral BFHC, and in Lobachevskian geometry the summit is longer than the base.',
+  }, async (ctx) => {
+    ctx.say();
+    const m = S.mf;
+    const { card } = newCard(ctx, THM_L1);
+    const eq = (S.eqs = eqsOf(ctx));
+    await ctx.play(cam(ctx, FIG.midBox(ctx), ins(eq.inset(), card.inset()), 0.6));
+    await ctx.play(card.show());
+    await ctx.play(AnimGroup([S.sB.flash(), S.sC.flash()]));
+    await ctx.play(eq.add(`${pk('BC')} > ${gd('FH')}`, { id: 'bc' }).anim);
+  });
+
+  beat('th2-fh', {
+    learn: 'Measure FH in pieces: ${FD + DG + GE + EH}$. Since FD = DG and EH = GE, that is ${DG + DG + GE + GE}$.',
+    teach: 'FH in pieces: two DG’s, two GE’s.',
+    ask: 'Why is FH = DG + DG + GE + GE?',
+    answer: 'F, D, G, E and H lie in that order on one line, so FH = FD + DG + GE + EH; and F and H were placed so that FD = DG and EH = GE.',
+  }, async (ctx) => {
+    ctx.say();
+    const m = S.mf, eq = S.eqs;
+    await ctx.play(cardAway());
+    await ctx.play(cam(ctx, FIG.midBox(ctx), eq.inset(), 0.6));
+    await ctx.play(eq.add(`${gd('FH')} = FD + DG + GE + EH`, { id: 'fh' }).anim);
+    for (const s of ['FD', 'DG', 'GE', 'EH']) await ctx.play(m.flash([s]));
+    const nt = eq.note('FD = DG, \\;\\; EH = GE', { id: 'n2', near: 'fh' });
+    await ctx.play(nt.anim);
+    await ctx.play(eq.replace('fh', `${gd('FH')} = DG + DG + GE + GE`, { extra: [nt.label], key: [['FD', null], ['EH', null], [null, 'DG'], [null, 'GE']], runTime: 1.2 }));
+  });
+
+  beat('th2-sum', {
+    learn: 'Two DG’s and two GE’s: $FH = 2DG + 2GE$.',
+    teach: '$FH = 2DG + 2GE$.',
+    ask: 'How does DG + DG + GE + GE simplify?',
+    answer: 'Collect the like terms: two DG’s and two GE’s, so FH = 2DG + 2GE.',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = S.eqs;
+    await ctx.play(eq.remove('n2'));
+    await ctx.play(eq.replace('fh', `${gd('FH')} = 2DG + 2GE`, { runTime: 1.2 }));
+  });
+
+  const THM_L2 = { name: 'Lobachevskian Midsegment Theorem', text: 'In Lobachevskian geometry, every midsegment of a triangle is shorter than half of the third side.' };
+  beat('th2-de', {
+    learn: 'G lies between D and E, so ${DG + GE = DE}$. Two DG’s and two GE’s make two DE’s: ${FH = 2\\,DE}$.',
+    teach: '${FH = 2\\,DE}$.',
+    ask: 'Why is FH = 2DE?',
+    answer: 'FH = 2DG + 2GE = 2(DG + GE), and since G is between D and E, DG + GE = DE. So FH = 2DE.',
+  }, async (ctx) => {
+    ctx.say();
+    const m = S.mf, eq = S.eqs;
+    await ctx.play(m.flash(['DE']));
+    const nt = eq.note(`DG + GE = ${gd('DE')}`, { id: 'n3', near: 'fh' });
+    await ctx.play(nt.anim);
+    await ctx.play(eq.replace('fh', `${gd('FH')} = 2${gd('DE')}`, { extra: [nt.label], key: [[null, 'DE']], runTime: 1.2 }));
+  });
+
+  beat('th2-chain', {
+    learn: 'Chain the two lines: ${BC > FH}$ and ${FH = 2\\,DE}$, so ${BC > 2\\,DE}$.',
+    teach: '${BC > 2\\,DE}$.',
+    ask: 'How do BC > FH and FH = 2DE combine?',
+    answer: 'FH and 2DE are the same length, so 2DE can take the place of FH: BC > 2DE.',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = S.eqs;
+    await ctx.play(eq.remove('n3'));
+    await ctx.play(eq.merge(['bc', 'fh'], `${pk('BC')} > 2${gd('DE')}`, { runTime: 1.2 }));
+  });
+
+  beat('th2-done', {
+    learn: 'Halve both sides: ${\\tfrac12 BC > DE}$, that is, ${DE < \\tfrac12 BC}$. This is the *Lobachevskian Midsegment Theorem*.',
+    teach: '${DE < \\tfrac12 BC}$, in this geometry.',
+    ask: 'What does the Lobachevskian Midsegment Theorem say, and how does it follow?',
+    answer: 'Halving both sides of BC > 2DE gives ½BC > DE, that is, DE < ½BC. In Lobachevskian geometry every midsegment of a triangle is shorter than half of the third side.',
+  }, async (ctx) => {
+    ctx.say();
+    const eq = S.eqs;
+    await ctx.play(eq.replace('bc', `\\tfrac12 ${pk('BC')} > ${gd('DE')}`, { runTime: 1.2 }));
+    const { card } = newCard(ctx, THM_L2);
+    await ctx.play(cam(ctx, FIG.midBox(ctx), ins(eq.inset(), card.inset()), 0.6));
+    await ctx.play(card.show());
+  });
+
+  // ================================================================== why these do not contradict each other
+  const MID_THM = { name: 'The Midsegment Theorem', text: 'A midsegment of a triangle is parallel to the third side and half as long.' };
+  const PP = { name: 'Parallel Postulate', text: 'Through a point not on a line, there is exactly one line parallel to the line.' };
+  beat('contradict', {
+    learn: 'The new theorems clash only with results built on the Parallel Postulate, like the Midsegment Theorem. So here that postulate fails.',
+    teach: 'They clash only with the Parallel Postulate.',
+    ask: 'Do the Lobachevskian theorems contradict Euclidean geometry?',
+    answer: 'Only the Euclidean theorems that rest on the Parallel Postulate, such as the Midsegment Theorem. So in Lobachevskian geometry the Parallel Postulate, “exactly one parallel”, cannot hold.',
+  }, async (ctx) => {
+    tintOnly(ctx);
+    ctx.say();
+    await wipe(ctx);
+    const n = ctx.narrow;
+    // side by side on a wide stage: each card is 380 px wide (times the UI scale), its center half a card and a 10 px gap off the middle
+    const u = ctx.uiScale, cw = 380, dx = (cw / 2 + 10) * u;
+    const c1 = (S.c1Card = cardOf(ctx, MID_THM.name, MID_THM.text, n ? { place: 'top' } : { place: 'top', width: cw, offset: { x: -dx, top: 60 * u } }));
+    const c2 = (S.c2Card = cardOf(ctx, PP.name, PP.text, n ? { place: 'top', offset: { top: () => c1.inset().top + 24 * u } } : { place: 'top', width: cw, offset: { x: dx, top: 60 * u } }));
+    await ctx.play(c1.show());
+    await ctx.play(c2.show());
+    S.st1 = FIG.strikeWords(ctx, c1, 'half', 'long');
+    S.st2 = FIG.strikeWords(ctx, c2, 'exactly', 'one');
+    await ctx.play(AnimGroup(S.st1.map((m) => Create(m, { runTime: 0.6 }))));
+    await ctx.wait(0.3);
+    await ctx.play(c2.flash());
+  });
+
+  beat('contradict-more', {
+    learn: 'Yet one parallel through a point off a line can be proved without that postulate. So here there is more than one.',
+    teach: 'One parallel exists, so more than one.',
+    ask: 'Why does Lobachevskian geometry have more than one parallel, rather than none?',
+    answer: 'One parallel through a point off a line can be proved to exist without the Parallel Postulate, so it exists here too. The postulate’s “exactly one” fails, so there is more than one.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(AnimGroup(S.st2.map((m) => Create(m, { runTime: 0.6 }))));
+  });
+
+  // ================================================================== Riemann and the sphere
+  const newSphere = (ctx, view = FIG.VIEW) => { if (S.sp) S.sp.destroy(); S.sp = CH16.sphere(ctx.scene, { R: FIG.R, yaw: view.yaw, pitch: view.pitch }); return S.sp; };
+  const uid = (base) => `${base}-${(S.n = (S.n || 0) + 1)}`;
+  const Z = [0, 0, 1];
+  beat('riemann', {
+    learn: 'Recall sphere geometry, where lines are great circles. However a line through P turns, it crosses $\\ell$: a sphere has no parallels at all.',
+    teach: 'On a sphere: no parallels at all.',
+    ask: 'In sphere geometry, how many lines through a point P not on ℓ are parallel to ℓ?',
+    answer: 'None: every line (great circle) through P crosses ℓ.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    const sp = newSphere(ctx);
+    camNow(ctx, FIG.SPHERE_BOX);
+    S.l = sp.great(uid('l'), Z, { color: K.text, width: 2.5 });
+    S.lName = sp.label(uid('ln'), ll(0, -75), '\\ell', { size: 22, dir: 200 });
+    const P = ll(FIG.P[0], FIG.P[1]);
+    S.P = sp.point(uid('P'), P, { name: 'P', labelDir: 60 });
+    await ctx.play(sp.outline.show({ runTime: 0.8 }));
+    await ctx.play(AnimGroup([S.l.show({ runTime: 1 }), S.lName.show({ runTime: 0.6 })]));
+    await ctx.play(S.P.show({ runTime: 0.4 }));
+    // one line through P, turning about P; its crossing with ℓ (the one on the near half) rides along
+    const n0 = CH16.pole(P, ll(FIG.CROSS[0], FIG.CROSS[1]));
+    S.sw = { th: 0 };
+    const pole = () => CH16.turn(n0, P, S.sw.th);
+    S.m = sp.great(uid('m'), pole, { color: K.text, width: 2 });
+    const hit = () => { const [a, b] = CH16.meet(pole(), Z); return sp.front(a) ? a : b; };
+    S.X0 = sp.point(uid('x'), hit);
+    await ctx.play(S.m.show({ runTime: 1 }));
+    await ctx.play(S.X0.show({ runTime: 0.3 }));
+    await ctx.play(E.tween(S.sw, { th: 100 }, { runTime: 3 }));
+    await ctx.play(S.X0.flash());
+  });
+
+  beat('riemann-ext', {
+    learn: 'A sphere also breaks theorems proved without parallels: exterior $\\angle PBX$ equals $\\angle A$, yet the Exterior Angle Theorem says it is larger.',
+    teach: 'Here exterior ∠PBX = ∠A.',
+    ask: 'Which theorem proved without the Parallel Postulate fails on a sphere?',
+    answer: 'The Exterior Angle Theorem. In the triangle ABP with P at the top, the exterior angle ∠PBX and the remote interior angle ∠A are both right angles, so the exterior angle is not larger.',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp, top = Z;
+    await ctx.play(AnimGroup([S.m.hide(), S.X0.hide()]));
+    await ctx.play(AnimGroup([S.P.moveTo(top, { runTime: 1.2 }), sp.turnTo(FIG.VIEW_TRI, { runTime: 1.2 })]));
+    const A = ll(0, FIG.TRI.A), B = ll(0, FIG.TRI.B), X = ll(0, FIG.TRI.X);
+    S.tri = sp.poly(uid('tri'), [A, B, top], { color: K.text, width: 2.5, names: ['A', 'B', null] });
+    await ctx.play(S.tri.show({ runTime: 1 }));
+    S.X = sp.point(uid('X'), X, { name: 'X', labelDir: 270 });
+    await ctx.play(S.X.show({ runTime: 0.4 }));
+    const sz = ctx.narrow ? 15 : 17;
+    S.angA = S.tri.mark(0, { color: K.text, label: '90^{\\circ}', radius: 0.32 });
+    S.ext = sp.angle(uid('ext'), B, top, X, { color: K.text, label: '90^{\\circ}', radius: 0.42 });
+    for (const a of [S.angA, S.ext]) { a.label.size = sz; FIG.halo(a.label); }
+    await ctx.play(S.ext.show({ runTime: 0.6 }));
+    await ctx.play(S.angA.show({ runTime: 0.6 }));
+    await ctx.play(AnimGroup([S.ext.flash(), S.angA.flash()]));
+  });
+
+  beat('riemann2', {
+    learn: 'No parallels goes with obtuse summit angles. But one parallel can be proved without the Parallel Postulate, so Saccheri ruled it out.',
+    teach: 'No parallels: obtuse angles.',
+    ask: 'Why could Saccheri rule out the obtuse case?',
+    answer: 'Obtuse summit angles go with having no parallels. But one parallel through a point off a line can be proved without the Parallel Postulate, from theorems such as the Exterior Angle Theorem. Keeping those theorems, the obtuse case breaks down.',
+  }, async (ctx) => {
+    ctx.say();
+    await wipe(ctx);
+    S.cases = FIG.cases(ctx);
+    camNow(ctx, FIG.casesBox(ctx));
+    S.strike = S.cases.strike(2);
+    S.noPar = S.cases.note(2, 'no parallels');
+    await ctx.play(S.cases.show());
+    await ctx.play(Create(S.strike, { runTime: 0.6 }));
+    await ctx.play(Write(S.noPar, { runTime: 0.5 }));
+    await ctx.play(AnimGroup([S.cases.quads[2].flash(), Indicate(S.strike, { scale: 1.05, runTime: 0.8 })]));
+  });
+
+  beat('riemann3', {
+    learn: 'Riemann also changed distance and betweenness, as on a sphere. Then no parallels makes sense: *Riemannian geometry*.',
+    teach: 'Riemannian: no parallels.',
+    ask: 'How did Riemann make a geometry with no parallels consistent?',
+    answer: 'Besides the Parallel Postulate, he changed the postulates about distance and betweenness, as happens on a sphere, where lines are finite and “between” breaks down. The result is Riemannian geometry, which has no parallels at all.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(fadeOf(S.strike, 0.6));
+    S.riem = S.cases.note(2, 'Riemann');
+    await ctx.play(AnimGroup([fadeOf(S.noPar, 0.4), Write(S.riem, { runTime: 0.6 })]));
+    await ctx.play(S.cases.quads[2].flash());
+  });
+
+  // the Saccheri quadrilateral on a sphere: base AB on ℓ from longitude −30 to 30, legs up the meridians to latitude S.h
+  const SQ = FIG.SQ;
+  const sqPts = () => ({ A: ll(0, -SQ.lon), B: ll(0, SQ.lon), D: () => ll(S.h, -SQ.lon), C: () => ll(S.h, SQ.lon) });
+  const makeSphereQuad = (ctx) => {
+    const sp = S.sp, p = sqPts();
+    S.sqBase = sp.arc(uid('ab'), p.A, p.B, { color: K.gold, width: 2.5 });
+    S.sqLegs = [sp.arc(uid('ad'), p.A, p.D, { color: K.text, width: 2.5 }), sp.arc(uid('bc'), p.B, p.C, { color: K.text, width: 2.5 })];
+    S.sqTop = sp.arc(uid('dc'), p.D, p.C, { color: K.pink, width: 2.5 });
+    S.sqPts = [sp.point(uid('A'), p.A, { name: 'A' }), sp.point(uid('B'), p.B, { name: 'B' }), sp.point(uid('D'), p.D, { name: 'D', labelDir: 135 })];
+    S.sqC = sp.label(uid('Cn'), p.C, '\\mathrm{C}', { size: 20, dir: 30 });
+    // the leg ticks: a short arc across the middle of each leg
+    const tick = (lon) => sp.arc(uid('tk'), () => ll(S.h / 2, lon - 3), () => ll(S.h / 2, lon + 3), { color: K.text, width: 2 });
+    S.sqTicks = [tick(-SQ.lon), tick(SQ.lon)];
+    S.sqRights = [sp.angle(uid('ra'), p.A, p.B, p.D, { color: K.text, radius: 0.3 }), sp.angle(uid('rb'), p.B, p.C, p.A, { color: K.text, radius: 0.3 })];
+    S.sqD = sp.angle(uid('sd'), p.D, p.A, p.C, { color: K.lav, radius: 0.4, right: false });
+    S.sqCm = sp.angle(uid('sc'), p.C, p.D, p.B, { color: K.lav, radius: 0.4, right: false });
+    return [S.sqBase, ...S.sqLegs, S.sqTop, ...S.sqTicks, ...S.sqRights, S.sqD, S.sqCm, ...S.sqPts, S.sqC];
+  };
+  beat('sphere-model', {
+    learn: 'A sphere *models* Riemannian geometry: its rules hold there. Here ABCD is a Saccheri quadrilateral: equal legs, both ⊥ AB.',
+    teach: 'ABCD on a sphere: legs ⊥ AB.',
+    ask: 'Why is the sphere a good model for Riemannian geometry, and what is drawn on it?',
+    answer: 'Neither has any parallels. On the sphere, AD and BC run along lines perpendicular to AB and are equally long, so ABCD is a Saccheri quadrilateral with base AB and summit DC.',
+  }, async (ctx) => {
+    tintOnly(ctx, TQ);
+    ctx.say();
+    await wipe(ctx);
+    const sp = newSphere(ctx);
+    camNow(ctx, FIG.SPHERE_BOX);
+    S.h = SQ.start;
+    S.l = sp.great(uid('l'), Z, { color: K.text, width: 1.5 });
+    S.lName = sp.label(uid('ln'), ll(0, -75), '\\ell', { size: 22, dir: 200 });
+    const parts = makeSphereQuad(ctx);
+    await ctx.play(sp.outline.show({ runTime: 0.8 }));
+    await ctx.play(AnimGroup([S.l.show({ runTime: 0.8 }), S.lName.show({ runTime: 0.6 })]));
+    await ctx.play(LaggedStart(parts.map((o) => o.show({ runTime: 0.6 })), { lagRatio: 0.15 }));
+  });
+
+  const HEIGHTS = (k) => `a low C and a high C: ${Math.min(k, 2)} of 2`;
+  beat('sphere-sacch', {
+    learn: 'Drag the white dot at C low, then high; D follows. Compare the summit DC with the base AB, and watch the summit angles.',
+    teach: 'Drag the white dot C low, then high.',
+    ask: 'As C moves, how do the summit angles and the summit compare with the right angle and the base?',
+    answer: 'The summit angles are always obtuse (about 106° at latitude 30°, about 117° at 60°), and the summit is always shorter than the base (about 2.69 and 1.52 against 3.14).',
+  }, async (ctx) => {
+    ctx.say();
+    const sp = S.sp, n = ctx.narrow;
+    const p = sqPts();
+    const ro = (S.ro = readout(ctx, [
+      { id: 'ang', tex: col(K.lav, `${mA('D')} = ${mA('C')}`), value: () => S.sqD.value(), unit: '°', dp: 1 },
+      { id: 'base', tex: col(K.gold, '\\text{base } AB'), value: () => S.sqBase.len(), dp: 2 },
+      { id: 'top', tex: col(K.pink, '\\text{summit } DC'), value: () => S.sqTop.len(), dp: 2 },
+    ]));
+    S.counter = T(HEIGHTS(0), counterAt(ctx), { size: n ? 14 : 16, color: K.muted });
+    await ctx.play(AnimGroup([cam(ctx, FIG.SPHERE_BOX, ins(ro.inset(), counterIns(ctx)), 0.6), ro.show(), FadeIn(S.counter, { runTime: 0.4 }), fadeOf(S.sqC, 0.3)]));
+    const tr = sp.onGreat(CH16.pole(p.B, Z), { zero: p.B, from: SQ.from, to: SQ.to });
+    sp.spot('low', tr.p3(SQ.low));
+    sp.spot('high', tr.p3(SQ.high));
+    const h = (S.hC = CH10.handle(ctx.scene, tr.at(S.h), { id: 'C', project: tr, value: (q) => tr.param(q),
+      valueText: (q) => `C at ${Math.round(tr.param(q))} degrees up` }));
+    const seen = [];
+    const got = () => (seen.length && seen.some((a) => seen.some((b) => Math.abs(a - b) >= SQ.need - 1e-6)) ? 2 : seen.length ? 1 : 0);
+    const DONE = ['Its summit angles are always obtuse, and its summit is always shorter than its base.', 'Obtuse angles; summit shorter than base.'];
+    h.on('change', (v) => { S.h = v.value; ctx.scene.requestRender(); });
+    h.on('release', () => {
+      const last = h.releases[h.releases.length - 1];
+      if (last && last.moved) seen.push(S.h);
+      ctx.store.h = S.h; ctx.store.seen = seen.slice();
+      S.counter.setContent(HEIGHTS(got()));
+      if (got() >= 2) sayNow(ctx, DONE[0], DONE[1]);
+      ctx.poke();
+    });
+    if (ctx.rebuilding) {
+      seen.push(...(ctx.store.seen || [SQ.low, SQ.high]));
+      S.h = ctx.store.h ?? SQ.high;
+      h.setDraft(tr.at(S.h));
+      S.counter.setContent(HEIGHTS(got()));
+      h.lock();
+      return;
+    }
+    await ctx.play(h.show());
+    await ctx.explore({ done: () => got() >= 2 });
+    h.lock();
+    await moveOn(ctx);
+  });
+
+  // ================================================================== the three geometries side by side
+  const ROWS = [
+    { id: 'par', label: 'parallels through a point off a line', cells: ['\\text{exactly one}', '\\text{more than one}', '\\text{none}'] },
+    { id: 'sum', label: 'summit angles of a Saccheri quadrilateral', cells: ['\\text{right}', '\\text{acute}', '\\text{obtuse}'] },
+  ];
+  beat('table', {
+    learn: 'Three geometries side by side. In each column, either fact can be proved from the other.',
+    teach: 'The three geometries side by side.',
+    ask: 'How do the three geometries differ?',
+    answer: 'Parallels through a point off a line: exactly one (Euclidean), more than one (Lobachevskian), none (Riemannian). Summit angles of a Saccheri quadrilateral: right, acute, obtuse. In each geometry either statement can be proved from the other.',
+  }, async (ctx) => {
+    ctx.say();
+    const n = ctx.narrow;
+    S.hC.lock();
+    await ctx.play(AnimGroup([S.ro.hide(), fadeOf([S.counter, ...S.hC.mobs], 0.4)]));
+    if (n) {
+      await ctx.play(fadeOf(ctx.scene.mobs.slice(), 0.5));
+      ctx.scene.remove(...ctx.scene.mobs.slice());
+      if (S.sp) { S.sp.destroy(); S.sp = null; }
+    }
+    const tb = (S.table = CH16.table(ctx.scene, { cols: ['Euclidean', 'Lobachevskian', 'Riemannian'], rows: ROWS, size: n ? 14 : 17, place: n ? 'full' : 'auto' }));
+    if (!n) await ctx.play(cam(ctx, FIG.SPHERE_BOX, tb.inset(), 0.6));
+    await ctx.play(tb.show({ lag: 0.4 }));
+  });
+
+  // ================================================================== your turn: the triangle with sides 8, 10 and 12
+  const YT = FIG.BRI;
+  const YT_OPTS = [{ id: 'less', text: 'Less than 15' }, { id: 'eq', text: 'Exactly 15' }, { id: 'more', text: 'More than 15' }];
+  const YT_SAY = {
+    less: 'Yes. Each side of △LNE is a midsegment, shorter than half the side it doesn’t touch: in all, less than ${6 + 4 + 5 = 15}$.',
+    eq: 'Exactly 15 is the Euclidean answer, half of 30. Here each midsegment is less than half the side it doesn’t touch, so the total is under 15.',
+    more: 'Each midsegment is shorter than half the side it doesn’t touch, so the perimeter is less than ${6 + 4 + 5 = 15}$.',
+  };
+  beat('your-turn', {
+    learn: 'Your turn. A Lobachevskian triangle has sides 8, 10 and 12, and midpoints L, N, E. Perimeter of △LNE? Tap a box below.',
+    teach: 'Tap less, exactly or more.',
+    ask: 'In Lobachevskian geometry, △BRI has BR = 8, RI = 10 and BI = 12, and L, N and E are the midpoints of its sides. What can you say about the perimeter of △LNE?',
+    answer: 'It is less than 15. Each side of △LNE is a midsegment of △BRI, less than half the side it does not touch: LN < 6, NE < 4, EL < 5.',
+  }, async (ctx) => {
+    tintOnly(ctx);
+    ctx.say();
+    await wipe(ctx);
+    const sc = ctx.scene;
+    S.bri = CH10.poly(sc, [{ id: 'B', p: YT.B }, { id: 'R', p: YT.R }, { id: 'I', p: YT.I }], { z: 5 });
+    // the side lengths sit a quarter of the way along each side, away from the midpoints L, N and E and their names
+    const G = [(YT.B[0] + YT.R[0] + YT.I[0]) / 3, (YT.B[1] + YT.R[1] + YT.I[1]) / 3], off = 16 * ctx.uiScale;
+    const lenLabel = (P, Q, t, tx) => {
+      const at = [P[0] + (Q[0] - P[0]) * t, P[1] + (Q[1] - P[1]) * t];
+      let nx = -(Q[1] - P[1]), ny = Q[0] - P[0];
+      if (nx * (at[0] - G[0]) + ny * (at[1] - G[1]) < 0) { nx = -nx; ny = -ny; }
+      const d = Math.hypot(nx, ny);
+      return new Label(tx, { at, dx: (nx / d) * off, dy: -(ny / d) * off - 4 * ctx.uiScale, size: ctx.narrow ? 16 : 18, color: K.text, z: 6 });
+    };
+    S.lens = [lenLabel(YT.B, YT.R, 0.22, '8'), lenLabel(YT.R, YT.I, 0.78, '10'), lenLabel(YT.B, YT.I, 0.25, '12')];
+    S.lne = CH10.poly(sc, [{ id: 'L', p: YT.L, dot: true }, { id: 'N', p: YT.N, dot: true }, { id: 'E', p: YT.E, dot: true }], { names: false, z: 6 });
+    const sz = ctx.narrow ? 17 : 19;
+    S.lneNames = [FIG.name(ctx, YT.L, 'L', 165, { size: sz, gap: 8 }), FIG.name(ctx, YT.N, 'N', 15, { size: sz, gap: 8 }), FIG.name(ctx, YT.E, 'E', 270, { size: sz, gap: 8 })];
+    const w = (S.opts = options(ctx, YT_OPTS, { markWrong: true }));
+    camNow(ctx, FIG.BRI_BOX, { bottom: w.inset().bottom });
+    await ctx.play(S.bri.show({ runTime: 1 }));
+    await ctx.play(AnimGroup(S.lens.map((l) => Write(l, { runTime: 0.5 }))));
+    await ctx.play(S.lne.show({ runTime: 0.8 }));
+    await ctx.play(AnimGroup(S.lneNames.map((l) => Write(l, { runTime: 0.4 }))));
+    await ctx.play(w.show());
+    const g = await ctx.ask(w, { default: 'less' });
+    ctx.tint(TYT);
+    ctx.say(YT_SAY[g] || YT_SAY.less, 'Perimeter of △LNE < 15.');
+    for (const k of ['LN', 'NE', 'EL']) S.lne.setSide(k, { color: K.gold });
+    await ctx.play(S.lne.flash());
+    await ctx.play(w.reveal('less'));
+  });
+
+  beat('your-turn-why', {
+    learn: '“Exactly 15” uses the Midsegment Theorem, a Euclidean result. Here $LN < 6$, $NE < 4$ and $EL < 5$, so the sum is under 15.',
+    teach: '${LN + NE + EL < 15}$.',
+    ask: 'Why is “exactly 15” a tempting wrong answer, and what is right?',
+    answer: '15 is half of 8 + 10 + 12 = 30, as the Midsegment Theorem would give; but that theorem rests on the Parallel Postulate. In Lobachevskian geometry each midsegment is less than half the side it does not touch: LN < 6 (half of BI), NE < 4 (half of BR), EL < 5 (half of RI). So LN + NE + EL < 15.',
+  }, async (ctx) => {
+    ctx.say();
+    await ctx.play(S.opts.hide());
+    const eq = (S.eqs = eqsOf(ctx, { width: 320 }));
+    await ctx.play(cam(ctx, FIG.BRI_BOX, eq.inset(), 0.6));
+    const pairs = [['LN', 'BI'], ['NE', 'BR'], ['EL', 'RI']];
+    for (const [a, b] of pairs) await ctx.play(AnimGroup([S.lne.side(a).flash(), E.ShowPassingFlash(S.bri.side(b).line, { color: K.text, runTime: 0.9 })]));
+    await ctx.play(eq.add(`${gd('LN')} + ${gd('NE')} + ${gd('EL')} < 6 + 4 + 5`, { id: 'p' }).anim);
+    await ctx.wait(0.3);
+    await ctx.play(eq.replace('p', `${gd('LN')} + ${gd('NE')} + ${gd('EL')} < 15`, { runTime: 1.2 }));
+  });
+
+  // ================================================================== back to the houses (hook resolved)
+  const RES_SAY = {
+    depends: 'Yes, it depends. Upright posts make ABCD a Saccheri quadrilateral, and DC is longer than AB only in Lobachevskian geometry.',
+    never: 'In Euclidean geometry, never: the summit would equal the base. In Lobachevskian geometry it is longer, so it can happen.',
+    always: 'Not always: in Euclidean geometry DC would equal AB, and on a sphere it would be shorter. Only Lobachevskian geometry allows it.',
+  };
+  beat('posts-resolve', {
+    learn: RES_SAY.depends,
+    teach: 'Upright posts: it depends.',
+    ask: 'Back to the houses: with AD = BC and AB < DC, could the posts be perpendicular to the floor AB?',
+    answer: 'It depends on the geometry. Upright posts would make ABCD a Saccheri quadrilateral with base AB and summit DC. Its summit equals the base in Euclidean geometry and is shorter in Riemannian geometry; only in Lobachevskian geometry is it longer, as here.',
+  }, async (ctx) => {
+    tintOnly(ctx, TQ);
+    const g = S.postGuess;
+    ctx.say(RES_SAY[g] || RES_SAY.depends, 'It depends on the geometry.');
+    await wipe(ctx);
+    S.post = { t: 0 };
+    S.house = FIG.posts(ctx, S.post);
+    S.note = makeNote(ctx);
+    const w = (S.opts = options(ctx, POST_OPTS));
+    w.setDraft(g); w.lock();
+    camNow(ctx, FIG.POSTS_BOX, ins(topIns(ctx), { bottom: w.inset().bottom }));
+    const h = S.house;
+    for (const m of h.houseMobs) m.style.stroke = K.muted;
+    await ctx.play(AnimGroup([FadeIn(S.note, { runTime: 0.4 }), h.show()]));
+    await ctx.play(AnimGroup([h.tickAD.show(), h.tickBC.show()]));
+    await ctx.play(E.tween(S.post, { t: 1 }, { runTime: 1.2 }));
+    await ctx.play(AnimGroup(h.rights.map((r) => r.show({ runTime: 0.4 }))));
+    await ctx.play(AnimGroup([recolor(h.floor, K.gold), recolor(h.ground.line, K.pink)]));
+    await ctx.play(w.show());
+    await ctx.play(w.reveal('depends'));
+  });
+
+  // ================================================================== takeaway and teaser
+  const KEEP = [
+    'Lobachevskian Postulate: a Saccheri quadrilateral’s summit angles are acute.',
+    'From it: the summit is longer than the base, and a midsegment is shorter than half the third side.',
+    'Riemannian geometry has no parallels; on a sphere, summit angles are obtuse.',
+  ];
+  beat('takeaway', {
+    learn: 'Keep these. Lobachevskian: acute summit angles, longer summits, shorter midsegments. Riemannian: no parallels at all.',
+    teach: 'Takeaway: the two new geometries.',
+    ask: 'What should you keep from this lesson?',
+    answer: 'The Lobachevskian Postulate makes a Saccheri quadrilateral’s summit angles acute; from it, the summit is longer than the base and a midsegment is shorter than half the third side. Riemannian geometry has no parallels, and on a sphere the summit angles are obtuse.',
+  }, async (ctx) => {
+    await wipe(ctx, 0.8);
+    tintOnly(ctx);
+    ctx.say();
+    S.keep = CH8.list(ctx.scene, KEEP, { numbered: true });
+    await ctx.play(S.keep.show({ lag: 0.6 }));
+  });
+
+  beat('teaser', {
+    learn: 'Next: Gauss measured a triangle between three mountain tops to test which geometry our space follows. What did he find?',
+    teach: 'Next: Gauss’s triangle of mountain tops.',
+    ask: 'What did Gauss measure, and why?',
+    answer: 'The angles of a triangle whose corners were three mountain tops, to see whether they add up to exactly 180°, as Euclidean geometry says. The next lesson takes up the angle sum in Lobachevskian geometry.',
+  }, async (ctx) => {
+    await wipe(ctx);
+    ctx.say();
+    S.peaks = FIG.peaks(ctx);
+    camNow(ctx, FIG.PEAKS_BOX);
+    await ctx.play(S.peaks.show());
+  });
+
+  root.LESSON = {
+    title: 'The Geometries of Lobachevsky and Riemann',
+    beats,
+    tint: [['\\angle C', K.lav], ['\\angle D', K.lav], ['\\measuredangle C', K.lav], ['\\measuredangle D', K.lav]],
+  };
+})(window);
+
+</script>
+<script>/* src/summary.js */
+// The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the Lobachevskian Summit Theorem's figure:
+// the gold base AB with its right angles, the equal white legs, the pink summit DC bent in to picture acute summit angles
+// (lavender), then the midline MN, perpendicular to base and summit, and the shaded half CNMB, where NC > MB; doubling gives
+// DC > AB. "acute", "DC" and "AB" fly into the key.
+(function () {
+  const WHITE = '#FFFFFF', GOLD = '#F0AC5F', PINK = '#EE8FC6', LAV = '#C08CE8';
+  const A = [70, 240], B = [330, 240], C = [330, 70], D = [70, 70], M = [200, 240], N = [200, 100], grid = [];
+  for (let x = 20; x <= 450; x += 20) grid.push(`M${x} 8 V292`);
+  for (let y = 10; y <= 290; y += 20) grid.push(`M20 ${y} H450`);
+  const name = (x, y, s) => `<text data-a="names" x="${x}" y="${y}" text-anchor="middle" fill="${WHITE}">${s}</text>`;
+  window.LESSON_SUMMARY = {
+    key: '<span style="white-space:nowrap"><span data-fly="acute"><span class="c-lav">acute</span></span> summit angles</span> &nbsp;⇒&nbsp; '
+      + '<span style="white-space:nowrap"><span data-fly="dc"><span class="c-pink"><i>DC</i></span></span> &gt; <span data-fly="ab"><span class="c-gold"><i>AB</i></span></span></span>',
+    keep: [
+      'Swap the Parallel Postulate for the Lobachevskian Postulate, that a Saccheri quadrilateral’s summit angles are <span class="c-lav">acute</span>, and you get Lobachevskian geometry. Saccheri never found a contradiction in it.',
+      'There the summit <span class="c-pink">DC</span> is longer than the base <span class="c-gold">AB</span>, and a midsegment <span class="c-gold">DE</span> is shorter than half the third side <span class="c-pink">BC</span>. So for a triangle with sides 8, 10 and 12, the triangle of midpoints has perimeter under 15, not exactly 15.',
+      'Lobachevskian geometry has more than one parallel through a point off a line. Riemannian geometry has none: on a sphere every two lines meet, the summit angles are <span class="c-lav">obtuse</span>, and the summit is shorter than the base.',
+      'The bent summits are only pictures. Flat paper is Euclidean, where the summit angles are right and the summit equals the base.',
+    ],
+    hero: {
+      viewBox: '0 0 470 300',
+      svg: `<path data-a="grid" d="${grid.join('')}" stroke="#161616" stroke-width="1" fill="none"/>
+        <path data-a="half" d="M${M} H${B[0]} V${C[1]} Q265 100 ${N} Z" fill="${WHITE}" fill-opacity="0.09" stroke="none"/>
+        <path data-a="base" pathLength="1" d="M${A} L${B}" stroke="${GOLD}" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path data-a="sqAB" d="M${A[0]} ${A[1] - 14} H${A[0] + 14} V${A[1]} M${B[0]} ${B[1] - 14} H${B[0] - 14} V${B[1]}" stroke="${WHITE}" stroke-width="1.8" fill="none"/>
+        <path data-a="legs" pathLength="1" d="M${A} L${D}" stroke="${WHITE}" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <path data-a="legs" pathLength="1" d="M${B} L${C}" stroke="${WHITE}" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <path data-a="legTick" d="M62 155 H78 M322 155 H338" stroke="${WHITE}" stroke-width="2" fill="none"/>
+        <path data-a="summit" pathLength="1" d="M${D} Q200 130 ${C}" stroke="${PINK}" stroke-width="4" stroke-linecap="round" fill="none"/>
+        ${name(56, 258, 'A')}${name(344, 258, 'B')}${name(56, 64, 'D')}${name(344, 64, 'C')}
+        <path data-a="arcs" pathLength="1" d="M70 98 A28 28 0 0 0 95.4 81.7" stroke="${LAV}" stroke-width="3" fill="none"/>
+        <path data-a="arcs" pathLength="1" d="M330 98 A28 28 0 0 1 304.6 81.7" stroke="${LAV}" stroke-width="3" fill="none"/>
+        <path data-a="arcTick" d="M81.9 88.5 L88.3 98.6 M318.1 88.5 L311.7 98.6" stroke="${LAV}" stroke-width="2" fill="none"/>
+        <text data-a="acuteL" x="112" y="130" text-anchor="middle" fill="${LAV}"><tspan data-fly-src="acute">acute</tspan></text>
+        <text data-a="acuteL" x="288" y="130" text-anchor="middle" fill="${LAV}">acute</text>
+        <path data-a="mid" pathLength="1" d="M${M} L${N}" stroke="${WHITE}" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <circle data-a="midPts" cx="${M[0]}" cy="${M[1]}" r="4.5" fill="${WHITE}"/><circle data-a="midPts" cx="${N[0]}" cy="${N[1]}" r="4.5" fill="${WHITE}"/>
+        <path data-a="sqMN" d="M${M[0]} ${M[1] - 12} H${M[0] + 12} V${M[1]} M${N[0]} ${N[1] + 12} H${N[0] + 12} V${N[1]}" stroke="${WHITE}" stroke-width="1.5" fill="none"/>
+        <text data-a="mnL" x="${M[0]}" y="${M[1] + 22}" text-anchor="middle" fill="${WHITE}">M</text>
+        <text data-a="mnL" x="${N[0]}" y="${N[1] - 12}" text-anchor="middle" fill="${WHITE}">N</text>
+        <text data-a="ncL" x="405" y="130" text-anchor="middle" fill="${WHITE}"><tspan font-style="italic">NC</tspan> &gt; <tspan font-style="italic">MB</tspan></text>
+        <text data-a="dcL" x="405" y="178" text-anchor="middle" style="font-size:22px"><tspan data-fly-src="dc" fill="${PINK}" font-style="italic">DC</tspan><tspan fill="${WHITE}"> &gt; </tspan><tspan data-fly-src="ab" fill="${GOLD}" font-style="italic">AB</tspan></text>`,
+      steps: [['grid', 'fade', 0, 450], ['base', 'draw', 150, 450], ['sqAB', 'fade', 550, 250], ['legs', 'draw', 600, 400], ['legTick', 'pop', 950, 250],
+        ['summit', 'draw', 1050, 500], ['names', 'fade', 1050, 400], ['arcs', 'draw', 1500, 300], ['arcTick', 'pop', 1750, 200], ['acuteL', 'fade', 1750, 300],
+        ['mid', 'draw', 2000, 350], ['midPts', 'pop', 2000, 250], ['sqMN', 'fade', 2250, 200], ['mnL', 'fade', 2250, 200], ['half', 'fade', 2350, 300],
+        ['ncL', 'fade', 2450, 250], ['dcL', 'fade', 2650, 300]],
+      end: 2950,
+    },
+    strip: [
+      { svg: '<path d="M8 38 H54 M8 38 V8 M54 38 V8 M8 8 H54"/>', value: 'right', label: 'Euclidean: one parallel', beat: 'three-cases' },
+      { svg: '<path d="M8 38 H54 M8 38 V6 M54 38 V6 M8 6 Q31 24 54 6"/>', value: 'acute', label: 'Lobachevskian: many parallels', beat: 'postulate' },
+      { svg: '<path d="M8 38 H54 M8 38 V12 M54 38 V12 M8 12 Q31 -4 54 12"/>', value: 'obtuse', label: 'Riemannian: no parallels', beat: 'sphere-model' },
+    ],
+    parts: [
+      { title: 'Could the posts stand upright?', beat: 'posts', still: 'posts-q' },
+      { title: 'Right, acute or obtuse?', beat: 'recall', still: 'three-cases' },
+      { title: 'The acute case never breaks', beat: 'acute-ok', still: 'postulate' },
+      { title: 'The summit is longer than the base', beat: 'th1-q', still: 'th1-done' },
+      { title: 'Midsegments fall short of half', beat: 'th2-q', still: 'th2-done' },
+      { title: 'More than one parallel', beat: 'contradict', still: 'contradict-more' },
+      { title: 'No parallels on a sphere', beat: 'riemann', still: 'table' },
+      { title: 'Your turn: sides 8, 10 and 12', beat: 'your-turn', still: 'your-turn-why' },
+    ],
+    guesses: [
+      { beat: 'posts-q', q: 'Upright posts with AB < DC?', opts: { never: 'No, never', always: 'Yes, always', depends: 'It depends on the geometry' }, right: 'depends', see: 'posts-resolve' },
+      { beat: 'which-q', q: 'Which case gave Saccheri a contradiction?', opts: { obtuse: 'Obtuse', acute: 'Acute', both: 'Both of them' }, right: 'obtuse' },
+      { beat: 'th1-q', q: 'Summit DC compared with base AB', opts: { longer: 'DC is longer', equal: 'They are equal', shorter: 'DC is shorter' }, right: 'longer', see: 'th1-idea' },
+      { beat: 'th2-q', q: 'Midsegment DE compared with ½BC', opts: { less: 'Less than ½BC', half: 'Exactly ½BC', more: 'More than ½BC' }, right: 'less', see: 'th2-idea' },
+      { beat: 'your-turn', q: 'Your turn: perimeter of △LNE', opts: { less: 'Less than 15', eq: 'Exactly 15', more: 'More than 15' }, right: 'less', see: 'your-turn-why' },
+    ],
+  };
+})();
+
+</script>
+<script>/* src/summary-thumbs.js */
+// Generated by lessons/shared/summary-thumbs.mjs from the lesson's laptop shots. Do not edit.
+window.LESSON_SUMMARY_THUMBS = {"posts":"data:image/jpeg;base64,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",
+"recall":"data:image/jpeg;base64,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",
+"acute-ok":"data:image/jpeg;base64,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",
+"th1-q":"data:image/jpeg;base64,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",
+"th2-q":"data:image/jpeg;base64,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",
+"contradict":"data:image/jpeg;base64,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",
+"riemann":"data:image/jpeg;base64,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",
+"your-turn":"data:image/jpeg;base64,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"};
+
+</script>
+<script>/* src/guide.js */
+// Teacher's guide for "The Geometries of Lobachevsky and Riemann": the summary content lives here;
+// the script table is read from window.LESSON, so it cannot drift from the lesson.
+(function () {
+  const summary = {
+    overview: {
+      bigIdea: 'Saccheri hoped to rule out acute and obtuse summit angles in his quadrilateral. The obtuse case broke down, but the acute case never did. Taken as a postulate in place of the Parallel Postulate, it gives Lobachevskian geometry, where a Saccheri quadrilateral’s summit is longer than its base and a triangle’s midsegment is shorter than half the third side, and where a point off a line has more than one parallel. Changing the postulates of distance and betweenness as well gives Riemannian geometry, with no parallels at all; a sphere is a model of it.',
+      time: 'About 35 minutes in teaching mode, with a minute for each of the five predictions and two for the drag. Learning mode runs a little longer because the student reads the narration.',
+    },
+    concepts: [
+      { name: 'Saccheri’s plan and its outcome', beats: ['recall', 'three-cases', 'plan', 'which-q', 'acute-ok'],
+        how: 'Even without the Parallel Postulate, a Saccheri quadrilateral’s two summit angles match, but nothing yet says how big they are: right, acute or obtuse. Saccheri planned to show that acute and obtuse each lead to a contradiction, leaving right angles and, with them, the Parallel Postulate. The obtuse case did break down; the acute case never did. Much later Gauss, Bolyai and Lobachevsky each saw that it begins a consistent new geometry, called Lobachevskian geometry.' },
+      { name: 'The Lobachevskian Postulate, and how the drawings cheat', beats: ['postulate', 'confess'],
+        how: 'The Lobachevskian Postulate: in a Saccheri quadrilateral, both summit angles are acute. It replaces only the Parallel Postulate, so every theorem proved without that postulate still holds. Flat paper is Euclidean, so the figures bend the summit toward the base to picture acute angles; the summit is really a segment, and nothing in a Lobachevskian figure is measured.' },
+      { name: 'The Lobachevskian Summit Theorem', beats: ['th1-q', 'th1-need', 'th1-idea', 'th1-why', 'th1-angles', 'th1-half', 'th1-done'],
+        how: 'The Unequal Summit Angles Theorem compares the legs of a biperpendicular quadrilateral with unequal summit angles; but DC and AB are not legs of ABCD, and its summit angles are equal. Mark the midpoints M of AB and N of DC: MN is perpendicular to both (Saccheri Midline Theorem), so the half CNMB is biperpendicular with base MN. Its legs NC and MB are halves of DC and AB, and its summit angles are unequal: acute at C, right at B. So ∡B > ∡C and the leg opposite ∠B is longer: NC > MB. N and M are midpoints, so ½DC > ½AB, and DC > AB.' },
+      { name: 'The Lobachevskian Midsegment Theorem', beats: ['th2-q', 'th2-idea', 'th2-build', 'th2-ends', 'th2-cong', 'th2-sacch', 'th2-bc', 'th2-fh', 'th2-sum', 'th2-de', 'th2-chain', 'th2-done'],
+        how: 'In △ABC with midsegment DE, the idea is to make BC the summit of a Saccheri quadrilateral whose base is twice DE. Drop AG perpendicular to line DE (its right angle at G is what the congruent triangles will copy to F and H), and mark F and H on it with DF = DG and EH = EG; then join B to F and C to H. △ADG ≅ △BDF and △AEG ≅ △CEH by S.A.S. (midpoints, the marked lengths, vertical angles), so BF = AG = CH and ∠F, ∠H are right angles: BFHC is a Saccheri quadrilateral with base FH and summit BC, so BC > FH. FH = FD + DG + GE + EH = DG + DG + GE + GE = 2DG + 2GE = 2DE, so BC > 2DE; halving, ½BC > DE, that is, DE < ½BC. BC is drawn bent only to picture acute summit angles, as DC was.' },
+      { name: 'Why the new theorems do not contradict each other', beats: ['contradict', 'contradict-more'],
+        how: 'They clash only with Euclidean theorems that rest on the Parallel Postulate, such as the Midsegment Theorem, so in Lobachevskian geometry that postulate (exactly one parallel) fails. One parallel through a point off a line can be proved without the Parallel Postulate (the lesson on the Parallel Postulate), so it exists here too: in Lobachevskian geometry there is more than one.' },
+      { name: 'Riemannian geometry and the sphere', beats: ['riemann', 'riemann-ext', 'riemann2', 'riemann3', 'sphere-model', 'sphere-sacch'],
+        how: 'On a sphere every line through P crosses ℓ: no parallels at all. But sphere geometry also breaks theorems proved before the Parallel Postulate, such as the Exterior Angle Theorem (∠PBX = ∠A = 90° in the triangle ABP). Having no parallels goes with obtuse summit angles; but one parallel can be proved to exist without the Parallel Postulate, which is why Saccheri, keeping the earlier theorems, could rule that case out. Riemann changed the postulates of distance and betweenness as well, and a consistent geometry with no parallels, Riemannian geometry, results. The sphere models it: a Saccheri quadrilateral there has obtuse summit angles and a summit shorter than its base.' },
+      { name: 'The three geometries side by side', beats: ['table'],
+        how: 'Parallels through a point off a line: exactly one, more than one, none. Summit angles of a Saccheri quadrilateral: right, acute, obtuse. In each geometry either statement can be proved from the other.' },
+      { name: 'The triangle with sides 8, 10 and 12 (your turn)', beats: ['your-turn', 'your-turn-why'],
+        how: 'Each side of △LNE is a midsegment of △BRI, less than half of the side it does not touch: LN < 6, NE < 4, EL < 5, so the perimeter is less than 15. Exactly 15 would follow from the Midsegment Theorem, which needs the Parallel Postulate.' },
+      { name: 'The houses on posts', beats: ['posts', 'posts-q', 'posts-resolve'],
+        how: 'With AD = BC and AB < DC, upright posts would make ABCD a Saccheri quadrilateral with base AB and a summit longer than its base: impossible in Euclidean geometry (equal) and Riemannian geometry (shorter), possible in Lobachevskian geometry.' },
+    ],
+    examples: [
+      { name: 'The houses on slanted posts (hook and resolve)', beats: ['posts', 'posts-q', 'posts-resolve'],
+        onScreen: 'A plain box house standing in for the cartoon, on four posts leaning in; floor AB = 3.2, ground DC = 4.8, posts AD = BC ≈ 3.11.',
+        predict: 'Could the posts be perpendicular to the floor AB: No, never; Yes, always; It depends on the geometry (held until the end).',
+        reveal: 'It depends on the geometry: only in Lobachevskian geometry is a Saccheri quadrilateral’s summit longer than its base.' },
+      { name: 'Which case broke down', beats: ['three-cases', 'plan', 'which-q'],
+        onScreen: 'The summit bowing toward the base, away from it and straight; then three small cases labeled right, acute and obtuse.',
+        predict: 'From which case did Saccheri reach a contradiction: Obtuse, Acute, Both of them.',
+        reveal: 'Obtuse; the acute case never gave a contradiction.' },
+      { name: 'The Saccheri quadrilateral cut along MN', beats: ['th1-q', 'th1-idea', 'th1-why', 'th1-angles', 'th1-half', 'th1-done'],
+        onScreen: 'ABCD with base AB = 6 (4.4 on a phone; gold), legs 3, summit DC bowed (pink), acute summit angles (lavender); MN with right angles at both ends; the right half CNMB shaded.',
+        predict: 'How the summit DC compares with the base AB: longer, equal, shorter.',
+        reveal: 'Longer: NC > MB, so ½DC > ½AB and DC > AB.' },
+      { name: 'The midsegment and the quadrilateral BFHC', beats: ['th2-q', 'th2-build', 'th2-ends', 'th2-cong', 'th2-sacch', 'th2-bc', 'th2-fh', 'th2-sum', 'th2-de', 'th2-chain', 'th2-done'],
+        onScreen: '△ABC with BC bowed toward A (pink), midsegment DE (gold); G, F and H on line DE; BF, AG and CH (teal) equal; BFHC with base FH (gold).',
+        predict: 'How DE compares with ½BC: less, exactly, more.',
+        reveal: 'Less: BC > FH = 2DE, so ½BC > DE, that is, DE < ½BC.' },
+      { name: 'The Saccheri quadrilateral on a sphere', beats: ['sphere-model', 'sphere-sacch'],
+        onScreen: 'Base AB on ℓ from longitude −30° to 30°, legs up the meridians to latitude h; a readout of the summit angles, the base and the summit as C is dragged.',
+        predict: 'Watch how the summit angles and the summit change.',
+        reveal: 'At h = 30°: summit angles ≈ 106.1°, base ≈ 3.14, summit ≈ 2.69; at h = 60°: ≈ 116.6° and summit ≈ 1.52. Always obtuse, always shorter.' },
+      { name: 'The triangle with sides 8, 10 and 12 (your turn)', beats: ['your-turn', 'your-turn-why'],
+        onScreen: '△BRI with sides 8, 10 and 12, the midpoints L, N and E, and △LNE.',
+        predict: 'The perimeter of △LNE: less than 15, exactly 15, more than 15 (a red cross marks a wrong pick).',
+        reveal: 'Less than 15: LN + NE + EL < 6 + 4 + 5.' },
+    ],
+    mistakes: [
+      { wrong: 'Taking the bent summit literally.',
+        say: 'Flat paper is Euclidean; the summit is bent only to picture acute angles. In Lobachevskian geometry it is a segment.' },
+      { wrong: 'Using the Midsegment Theorem in Lobachevskian geometry (answering exactly 15 in the your-turn).',
+        say: 'Its proof needs a parallelogram, so the Parallel Postulate. In Lobachevskian geometry every midsegment is shorter than half the third side, so the perimeter is under 15.' },
+      { wrong: 'Pairing each midsegment with the wrong side.',
+        say: 'A midsegment is compared with the side it does not touch: LN with BI (12), NE with BR (8), EL with RI (10).' },
+      { wrong: 'Putting the longer leg of CNMB next to the larger angle.',
+        say: 'As in the Unequal Summit Angles Theorem, the longer leg is opposite the larger angle: opposite the right angle at B is NC.' },
+      { wrong: 'Thinking sphere geometry is just Lobachevskian geometry “the other way”, with nothing else changed.',
+        say: 'No parallels contradicts theorems proved before the Parallel Postulate (such as the Exterior Angle Theorem). Riemann had to change the postulates of distance and betweenness too.' },
+    ],
+    screens: {
+      'posts': 'A gray note at the top names the cartoon the drawing stands in for; a plain box house draws, then two white front posts leaning in and two gray back posts, then the floor AB and the ground DC; the names write.',
+      'posts-q': 'The house turns gray; one tick on each front post; a gray “AB < DC” under the ground. Three boxes: No, never; Yes, always; It depends on the geometry. After the tap the pick stays yellow, nothing is revealed, and gray dashed upright posts from A and B picture the question.',
+      'recall': 'The posts fade; the Saccheri quadrilateral ABCD draws with base AB gold, legs with ticks and right-angle marks, summit DC pink, and lavender summit angles with one tick each; the card “Saccheri Summit Angles Theorem”.',
+      'three-cases': 'The card goes; the summit bows toward the base (“acute?”), away from it (“obtuse?”) and straightens (“right?”); then three small cases appear, labeled right, acute and obtuse (stacked on a phone).',
+      'plan': 'A gray “contradiction?” writes under the acute and the obtuse case.',
+      'which-q': 'Three boxes: Obtuse, Acute, Both of them. After the tap a gray stroke crosses out the obtuse case and Obtuse is framed blue.',
+      'acute-ok': 'The cases fade; ABCD returns with its summit bowed toward the base; gray names under it: Gauss, Bolyai, Lobachevsky.',
+      'postulate': 'The names fade; gray “acute” inside both summit angles; the card “Lobachevskian Postulate”.',
+      'confess': 'The card goes; the bent summit flashes and a gray dashed straight chord from D to C draws under it.',
+      'th1-q': 'The chord goes. Three boxes: DC is longer, They are equal, DC is shorter. After the tap DC and AB flash and the first box is framed blue.',
+      'th1-need': 'The card “Unequal Summit Angles Theorem”; the summit angles flash.',
+      'th1-idea': 'The card goes; M and N appear; MN draws with right-angle marks at both ends; the right half CNMB shades lightly.',
+      'th1-why': 'The legs NC and MB flash, then the summit DC and the base AB, then the right angle at B and ∠C.',
+      'th1-angles': 'A gray dashed arrow runs from inside ∠B across to NC; NC flashes; “NC > MB” writes at the right (top on a phone).',
+      'th1-half': 'Two ticks on each half of AB and three on each half of DC; a gray note “NC = ½DC, MB = ½AB”; the line becomes “½DC > ½AB”, the halves flying in from the note.',
+      'th1-done': 'The note goes; the line becomes “DC > AB”; the shading and MN go; DC and AB flash; the card “Lobachevskian Summit Theorem”.',
+      'th2-q': 'The screen clears; △ABC draws with BC pink and bowed toward A (narrower and taller on a phone); the midpoints D and E with ticks (one on each half of AB, two on each half of AC), and DE gold. Three boxes: Less than ½BC, Exactly ½BC, More than ½BC. After the tap DE and BC flash and the first box is framed blue.',
+      'th2-idea': 'A gray dashed outline of a quadrilateral on BC, its base along line DE, draws and fades.',
+      'th2-build': 'The midpoint ticks fade; G appears and AG drops with a right-angle mark; G flashes.',
+      'th2-ends': 'Line DE extends gray to F and H, with ticks DF = DG (one each) and EH = EG (two each); BF and CH draw.',
+      'th2-cong': '△ADG and △BDF shade in turn; AD and DB, then DG and DF flash; the vertical angles at D are marked; the same for △AEG and △CEH; AG, BF and CH turn teal and flash.',
+      'th2-sacch': 'Right-angle marks appear at F and H; FH turns gold; the summit angles at B and C are marked lavender; FH and BC flash.',
+      'th2-bc': 'The card “Lobachevskian Summit Theorem”; the summit angles flash; “BC > FH” writes at the right (top on a phone).',
+      'th2-fh': 'The card goes; “FH = FD + DG + GE + EH” writes and its four pieces flash in turn; a gray note “FD = DG, EH = GE”; the line becomes “FH = DG + DG + GE + GE”.',
+      'th2-sum': 'The note goes; the line becomes “FH = 2DG + 2GE”.',
+      'th2-de': 'DE flashes; a gray note “DG + GE = DE”; the line becomes “FH = 2DE”.',
+      'th2-chain': 'The note goes; “BC > FH” and “FH = 2DE” merge into “BC > 2DE”.',
+      'th2-done': 'The line becomes “½BC > DE”, the 2 giving way to the ½; the card “Lobachevskian Midsegment Theorem”.',
+      'contradict': 'The screen clears; two cards, “The Midsegment Theorem” and “Parallel Postulate”; a gray stroke crosses out “half as long”; the Parallel Postulate card flashes.',
+      'contradict-more': 'A gray stroke crosses out “exactly one” on the Parallel Postulate card.',
+      'riemann': 'The cards go; a sphere with its equator ℓ and a point P; one line through P draws, its crossing with ℓ marked, and it turns about P, the crossing riding along.',
+      'riemann-ext': 'The line goes; P slides to the top as the view tilts; the triangle ABP draws with X on ℓ past B; the exterior angle ∠PBX and ∠A are marked 90° and flash.',
+      'riemann2': 'The sphere goes; the three small cases return; a gray stroke crosses out the obtuse case, with “no parallels” under it.',
+      'riemann3': 'The stroke fades; “no parallels” becomes “Riemann”; the obtuse case flashes.',
+      'sphere-model': 'The sphere returns with ℓ; on it base AB (gold), legs AD and BC with ticks and right-angle marks, summit DC (pink) and lavender summit angles, at latitude 30°.',
+      'sphere-sacch': 'A readout at the top shows ∡D = ∡C, base AB and summit DC; a gray counter “a low C and a high C: 0 of 2”; a white drag dot at C rides up and down the line through B, D following.',
+      'table': 'The readout, counter and dot go; a table with columns Euclidean, Lobachevskian, Riemannian: parallels through a point off a line (exactly one, more than one, none) and summit angles of a Saccheri quadrilateral (right, acute, obtuse). On a phone the sphere fades and the table takes its place.',
+      'your-turn': 'The screen clears; △BRI draws with sides labeled 8, 10 and 12, then the midpoints L, N, E and △LNE. Three boxes: Less than 15, Exactly 15, More than 15 (a red cross marks a wrong pick). After the tap LN, NE and EL turn gold and Less than 15 is framed blue.',
+      'your-turn-why': 'The boxes go; LN and BI flash together, then NE and BR, then EL and RI; “LN + NE + EL < 6 + 4 + 5” writes and becomes “LN + NE + EL < 15”.',
+      'posts-resolve': 'The screen clears; the gray house on its slanted posts returns with ticks; the posts swing upright with right-angle marks at A and B, the ground bowing toward the floor; AB turns gold and DC pink; the opening boxes return with the saved pick, and It depends on the geometry is framed blue.',
+      'takeaway': 'The screen clears; three numbered lines: the Lobachevskian Postulate; the longer summit and the shorter midsegment; Riemannian geometry has no parallels, and on a sphere summit angles are obtuse.',
+      'teaser': 'Three white dots, mountain tops, joined into a triangle, with a gray “sum = ?” inside.',
+    },
+    background: [
+      'Gauss reached these ideas around 1816–1824 but published nothing on them. János Bolyai’s work appeared in 1832 as an appendix to a book by his father, Farkas Bolyai. Nikolai Lobachevsky published first, in 1829–1830, in the Kazan Messenger.',
+      'Bernhard Riemann described geometries without parallels in his lecture of 1854. In 1868 Eugenio Beltrami built a model of Lobachevskian geometry inside Euclidean geometry, which showed it to be exactly as consistent as Euclid’s.',
+      'Theorems proved without the Parallel Postulate form “neutral” (or absolute) geometry; both Euclidean and Lobachevskian geometry contain all of them. Riemannian geometry does not: it changes the postulates of distance and betweenness too, which is why no parallels can hold there.',
+      'Lobachevskian figures in this lesson are drawn on flat paper, so they cannot be accurate: the summits are bent to picture acute angles, and nothing in them is measured. The sphere’s readouts are true measurements in sphere geometry.',
+      'Follow-up with answers (FRIL): in a Saccheri quadrilateral FRIL with base FL, in Lobachevskian geometry, FR = LI must be true (legs); RI = FL is false (the summit is longer); ∠L is a right angle is true (a base angle); ∠I is acute is true (a summit angle).',
+      'Follow-up with answers (DAWC): in DAWC, CD ⊥ DA, WA ⊥ DA, CO = OW, DR = RA and CD = WA. DAWC is a Saccheri quadrilateral, so ∠C and ∠W are acute; the four angles at O and R are right angles (Saccheri Midline Theorem); DROC and RAWO are biperpendicular on bases DR and RA; RO < DC and RO < AW, because in DROC the right angle at O is larger than the acute ∠C, so DC, the leg opposite ∠O, is longer. So the segment joining the midpoints of a Saccheri quadrilateral’s base and summit is shorter than its legs.',
+      'Follow-up with answer (the sphere’s midsegment): on a sphere a midsegment of a triangle is longer than half the third side, and it is not parallel to it: there are no parallels.',
+    ],
+  };
+  window.GUIDE_SUMMARY = summary;
+  const root = document.getElementById('guide');
+  if (root && window.LESSON) window.GUIDE.render(root, window.LESSON, summary);
+})();
+
+</script>
+</body>
+</html>
