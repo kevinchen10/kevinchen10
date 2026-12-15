@@ -437,7 +437,7 @@
     ctx.say();
     await wipeBut(ctx, planeKeep());
     const w = options(ctx, ORIGIN_OPTS, { layout: ctx.narrow ? 'auto' : 'row' });
-    await ctx.play(AnimGroup([plane(ctx), cam(ctx, WD.origin, { bottom: w.inset().bottom }, 0.8)]));
+    await ctx.play(AnimGroup([plane(ctx), cam(ctx, ctx.narrow ? WD.originNarrow : WD.origin, { bottom: w.inset().bottom }, 0.8)]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'r' });
     say(ctx, ORIGIN_SAY[g] || ORIGIN_SAY.r, 'Only y = 2x passes through (0, 0).');
