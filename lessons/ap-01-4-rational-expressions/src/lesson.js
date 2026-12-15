@@ -67,10 +67,23 @@
   const readoutOf = (ctx, rows) => CH10.readout(ctx.scene, rows, { size: ctx.narrow ? 16 : short(ctx) ? 16 : 19, place: ctx.narrow ? 'top' : 'right' });
   // a card sits at the bottom on a laptop; on a phone at the top, or at the bottom when equation lines hold the top
   // (a card's lines are 1.3 em apart, so its fractions are \tfrac: an inline \dfrac reaches into the next line; a name too
-  // long for a phone's card is shortened)
-  const SHORT_NAME = { 'Multiplying and dividing fractions': 'Multiplying & dividing fractions' };
-  const cardOf = (ctx, c, eqsAbove = false) => CH10.card(ctx.scene, { name: (ctx.narrow && SHORT_NAME[c.name]) || c.name, text: c.text.replace(/\\dfrac/g, '\\tfrac') },
-    { place: ctx.narrow && !eqsAbove ? 'top' : 'bottom', width: ctx.narrow ? 560 : 640 });
+  // long for a phone's card is shortened: the kit's name is one line that does not wrap, so on a phone the longest form that
+  // fits inside the frame is taken (as the kit sizes a card: its width at most the room between the Back and Continue zones
+  // less 16 px, the name 14 px in from the left, 15 px with 0.04 em letter spacing, all × uiScale, teaching mode 1.25; the
+  // name may take the right padding but keeps 4 px from the frame)
+  const SHORT_NAME = { 'Multiplying and dividing fractions': ['Multiplying & dividing fractions', 'Multiplying & dividing'] };
+  const nameOf = (ctx, name, width) => {
+    const list = ctx.narrow && SHORT_NAME[name];
+    if (!list) return name;
+    const u = ctx.scene.uiScale || 1, b = ctx.scene.baseInsets, room = Math.min(width * u, ctx.size.w - b.left - b.right - 16 * u) - 18 * u;
+    const wide = (t) => W.measure(t, { size: 15 * u }).w + 0.04 * 15 * u * t.length;
+    return list.find((t) => wide(t) <= room) || list[list.length - 1];
+  };
+  const cardOf = (ctx, c, eqsAbove = false) => {
+    const width = ctx.narrow ? 560 : 640;
+    return CH10.card(ctx.scene, { name: nameOf(ctx, c.name, width), text: c.text.replace(/\\dfrac/g, '\\tfrac') },
+      { place: ctx.narrow && !eqsAbove ? 'top' : 'bottom', width });
+  };
   // the explore counter, just above the caption band
   const counterAt = (ctx) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 14 * ctx.uiScale];
   const counterIns = (ctx) => ({ bottom: Math.round(30 * ctx.uiScale) });
@@ -228,7 +241,9 @@
       const g = S.eq.glyph('f', frag);
       return new Label(tex, { space: 'hud', at: () => { const r = g(); return [r.x + r.w / 2, r.y + r.h + 10 * u]; }, valign: 'top', size: ts, color: K.muted, z: 30 });
     };
-    const not = ctx.narrow ? '\\begin{matrix}\\text{not rational:}\\\\ \\sqrt{x}\\end{matrix}' : '\\text{not rational: }\\sqrt{x}';
+    // (on a phone the row fills the room between the Back and Continue zones, so the third tag, centered under its bottom,
+    // breaks into three short lines to stay clear of Continue)
+    const not = ctx.narrow ? '\\begin{matrix}\\text{not}\\\\ \\text{rational:}\\\\ \\sqrt{x}\\end{matrix}' : '\\text{not rational: }\\sqrt{x}';
     S.tags = [tag('x^2 + 4', '\\text{rational}'), tag('x - 5', '\\text{rational}'), tag('x + 1', not)];
     await ctx.play(LaggedStart(S.tags.map((t) => FadeIn(t, { runTime: 0.5 })), { lagRatio: 0.5 }));
   });
