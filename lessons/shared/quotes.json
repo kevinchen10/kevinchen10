@@ -950,5 +950,13 @@
     "attributed": false,
     "ask": "What could it mean, in coordinates, for a line to 'lie evenly'?",
     "answer": "Between any two of its points the rise over the run is the same number, its slope. That one number is what makes it straight, and it is the number every equation of the line records."
+  },
+  "ap-01-11-solving-equations-and-inequalities-graphically": {
+    "text": "The purpose of computing is insight, not numbers.",
+    "who": "Richard W. Hamming (1915–1998)",
+    "source": "Numerical Methods for Scientists and Engineers, 1962 (the book's motto)",
+    "attributed": false,
+    "ask": "A graph gives the solutions of x² − 6x + 7 = 0 only as about 1.59 and 4.41. What insight does it give that the two numbers don't?",
+    "answer": "It shows why there are two: the U dips below the x-axis and comes back up. Raise it and the two crossings merge into one, then vanish, which is why a quadratic can have 2, 1 or 0 real solutions."
   }
 }
