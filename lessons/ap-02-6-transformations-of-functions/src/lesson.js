@@ -103,7 +103,51 @@
   const counter = (ctx, text) => Text(text, { space: 'hud', at: counterAt(ctx), size: ctx.narrow ? 14 : 17, color: K.muted, z: 30 });
 
   // ---------------------------------------------------------------- the plane and curves
-  const planeOf = (ctx) => AP.plane(ctx.scene);
+  // The plane's numbers are drawn over the curves and arrows, each on a black halo: a curve that crosses a number is cut round
+  // it, so the number stays readable (g crosses the x-axis right at its −2 and 2). A number that an answer box, the formula's
+  // band or plate, or a label would touch (2 px) is not written, rather than shown cut or crowded.
+  const NUM_Z = 9, NUM_HALO = 4, NUM_GAP = 2;
+  const blackFill = (el) => { const cs = getComputedStyle(el); return /^(#000000|#000|rgb\(0, 0, 0\)|black)$/.test(cs.fill) && +cs.fillOpacity >= 0.9; };
+  const seen = (el, stop) => { for (let e = el; e && e !== stop; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05) return false; const a = e.getAttribute('opacity'); if (a !== null && +a < 0.05) return false; } return true; };
+  const covers = (scene) => {
+    const out = [];
+    for (const el of scene.hud.querySelectorAll('path')) {
+      if (!blackFill(el) || !seen(el, scene.svg)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width > 8 && r.height > 8) out.push(r);
+    }
+    for (const el of scene.labels.querySelectorAll('.lbl')) {
+      if (!el.textContent.trim() || !seen(el, scene.labels)) continue;
+      const bg = getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
+      if (bg && (bg.length < 4 || +bg[3] >= 0.9)) { out.push(el.getBoundingClientRect()); continue; }
+      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        if (!n.textContent.trim()) continue;
+        const rg = document.createRange(); rg.selectNodeContents(n);
+        out.push(...rg.getClientRects());
+      }
+    }
+    return out;
+  };
+  const planeOf = (ctx) => {
+    const sc = ctx.scene, P = AP.plane(sc);
+    const nums = P.mobs.find((m) => m.el && m.el.getAttribute('data-ap') === 'nums');
+    if (!nums) return P;
+    sc.remove(nums); nums.z = NUM_Z; sc.add(nums);
+    Object.assign(nums.el.style, { paintOrder: 'stroke', stroke: K.black, strokeWidth: `${NUM_HALO}px`, strokeLinejoin: 'round' });
+    const draw = nums.draw.bind(nums);
+    nums.draw = (scene) => {
+      draw(scene);
+      const shown = [...nums.el.children].filter((t) => t.style.display !== 'none');
+      if (!shown.length) return;
+      const cv = covers(scene);
+      for (const t of shown) {
+        const r = t.getBoundingClientRect();
+        if (cv.some((q) => q.width && q.height && Math.min(r.right, q.right) - Math.max(r.left, q.left) > -NUM_GAP && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > -NUM_GAP)) t.style.display = 'none';
+      }
+    };
+    return P;
+  };
   // (a height above ceilY is left out, as outside the domain: the curve ends cleanly at the formula's band)
   const curveOf = (ctx, base, params, color, o = {}) => {
     const f = typeof base === 'string' ? FIG[base] : base, scene = ctx.scene;
@@ -152,7 +196,8 @@
     S.mys = curveOf(ctx, 'sq', WD.mystery, K.peri);
     await ctx.play(S.mys.show({ runTime: 1.2 }));
     S.mysDot = FIG.dot([WD.mystery.h, WD.mystery.k], K.peri, 5);
-    S.mysLab = wlab('(1, 3)', [1, 3.7], K.peri, { size: 18, align: 'center' });
+    // (on a phone a little higher, where x² has moved further right: the name stays clear of it)
+    S.mysLab = wlab('(1, 3)', [1, ctx.narrow ? 4.2 : 3.7], K.peri, { size: 18, align: 'center' });
     await ctx.play(AnimGroup([FadeIn(S.mysDot, { runTime: 0.4 }), Write(S.mysLab, { runTime: 0.5 })]));
   });
 

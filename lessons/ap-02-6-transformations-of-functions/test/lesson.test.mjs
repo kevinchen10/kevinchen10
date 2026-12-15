@@ -8,6 +8,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { chromium, VIEWPORTS } from '../../shared/test/helpers.mjs';
+import { textClear } from './text-clear.mjs';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cfg = JSON.parse(readFileSync(join(here, 'lesson.config.json'), 'utf8'));
@@ -239,9 +240,12 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone sideways', SIDE]]) {
 // an upright phone, both modes: at every beat, no label (curve names, formulas, answer boxes) sits under the Back or Continue
 // zone, not even a sliver (measured by the glyphs' own text boxes, as check.mjs's layout warnings do, but in teaching mode too
 // and with no 10% allowance), so every label stays readable and no tap lands on one; and no curve runs through the formula
-// at the top left (its box against the curves' on-screen paths, sampled every 2 px)
+// at the top left (its box against the curves' on-screen paths, sampled every 2 px); and no text (labels, the plane's numbers,
+// box words) sits on other text, past its box or cut by a box or plate, or under a drawn line (text-clear.mjs). Allowed: a
+// strike or cancel mark through its words, and a card's words past its frame (the kit's to fix).
+const CLEAR_ALLOW = [/ x ap=(strike|cancel)$/, /" past \[box\] by /];
 for (const [vpName, mode] of [['phone', 'learn'], ['phone', 'teach'], ['phone360', 'learn'], ['phone360', 'teach']]) {
-  test(`${vpName} upright (${mode}): at every beat the labels are clear of the Back and Continue zones`, async () => {
+  test(`${vpName} upright (${mode}): at every beat the labels are clear of the Back and Continue zones, other text and lines`, async () => {
     const o = await open(VIEWPORTS[vpName], `?mode=${mode}`);
     const all = [];
     const ids = await o.page.evaluate(() => window.LESSON.beats.map((b) => b.id));
@@ -286,6 +290,7 @@ for (const [vpName, mode] of [['phone', 'learn'], ['phone', 'teach'], ['phone360
         return out;
       });
       all.push(...through.map((x) => `${id}: ${x}`));
+      all.push(...(await textClear(o.page, { allow: CLEAR_ALLOW })).map((x) => `${id}: ${x}`));
     }
     assert.deepEqual(all, []);
     assert.deepEqual(o.errors, []);
