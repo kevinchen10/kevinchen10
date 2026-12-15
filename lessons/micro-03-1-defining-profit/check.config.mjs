@@ -11,7 +11,7 @@ const taps = (bins) => async (h) => { // the top of the box, where placed tags h
   }
 };
 const BOX = [[0, 0], [10, 6]];
-const SKETCH = new Set(['crossroads', 'college-bills', 'hook-guess', 'cafe', 'profit-define', 'explicit', 'depreciation', 'acct-guess', 'acct-name', 'confess', 'opp-cost', 'your-turn', 'your-turn-why', 'resolve', 'resolve-why', 'teaser']);
+const SKETCH = new Set(['crossroads', 'college-bills', 'hook-guess', 'cafe', 'profit-define', 'explicit', 'depreciation', 'acct-guess', 'acct-name', 'opp-cost', 'your-turn', 'your-turn-why', 'resolve', 'resolve-why', 'teaser']);
 
 export default {
   figure: (id) => (SKETCH.has(id) ? BOX : null),

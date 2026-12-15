@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADINGS = ['Overview', 'Concepts covered', 'Examples covered', 'Where students go wrong', 'Step-by-step script', 'Background for the teacher'];
-const BEATS = 30;
+const BEATS = 29;
 const code = (...c) => String.fromCharCode(...c);
 // the course book's author, its publisher, and module / table / figure numbers: built from char codes so this file never spells them
 const FORBIDDEN = new RegExp([code(107, 114, 117, 103, 109, 97, 110), code(109, 97, 114, 103, 97, 114, 101, 116, 32, 114, 97, 121), code(100, 97, 118, 105, 100, 32, 97, 110, 100, 101, 114, 115, 111, 110),

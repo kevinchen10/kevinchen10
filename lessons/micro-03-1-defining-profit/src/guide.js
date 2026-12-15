@@ -11,7 +11,7 @@
     concepts: [
       { name: 'Total revenue and profit', beats: ['cafe', 'profit-define'],
         how: 'A small restaurant took in $100,000 this year: total revenue, TR, is the price of each sale times the number sold (P × Q). A firm\'s profit is its total revenue minus its total cost, TC, the cost of everything it uses.' },
-      { name: 'Explicit and implicit costs, and opportunity cost', beats: ['explicit', 'confess', 'opp-cost', 'implicit', 'capital', 'sort-guess'],
+      { name: 'Explicit and implicit costs, and opportunity cost', beats: ['explicit', 'opp-cost', 'implicit', 'capital', 'sort-guess'],
         how: 'An explicit cost is paid in money: the restaurant\'s $60,000 of food, supplies, wages and rent. An implicit cost is paid by giving something up, measured in dollars by what it would have been worth: the $34,000 the owner could earn as a chef and the $3,000 her equipment could earn in a bank (the implicit cost of capital). Opportunity cost is what you give up to do something; the lesson shows it with the owner\'s chef job. The sort sets the five costs into their two kinds.' },
       { name: 'Depreciation and accounting profit', beats: ['depreciation', 'acct-guess', 'acct-name'],
         how: 'Equipment wears out, losing about $5,000 of value a year; that loss is depreciation. Accounting profit is total revenue minus explicit costs and depreciation: $100,000 − $60,000 − $5,000 = $35,000, the number that goes on tax forms.' },
@@ -62,8 +62,7 @@
       'depreciation': 'The tags go; an oven draws on the back wall and a gray tag "owned" appears; a tag "−$5,000 wear" rises; the ledger adds Depreciation.',
       'acct-guess': 'The ledger adds Profit = ? (on a phone the sketch goes and the ledger sits above). Three boxes: $35,000; $40,000; $45,000. After the tap the ? becomes $35,000 and an equation beside it turns from words into numbers: $35,000 = $100,000 − $60,000 − $5,000.',
       'acct-name': 'The boxes go; the ledger row is renamed Accounting profit; a card "accounting profit" with its definition.',
-      'confess': 'The equation goes and the card shrinks to the corner; the word "profitable" appears over the restaurant and a gray stroke crosses it out; a gray ? floats over the owner.',
-      'opp-cost': 'Another restaurant fades in at the right with a dashed arrow from the owner and a lavender tag "chef: $34,000 a year".',
+      'opp-cost': 'The equation goes and the card shrinks to the corner; another restaurant fades in at the right with a dashed arrow from the owner and a lavender tag "chef: $34,000 a year".',
       'implicit': 'The ledger adds Chef pay given up (lavender); a card "explicit cost / implicit cost" with both definitions.',
       'capital': 'The card goes; a tag "sell: $50,000" appears by the oven, a bank draws on at the right with a dashed arrow from the restaurant and a lavender tag "$3,000 a year"; the ledger adds Interest given up.',
       'sort-guess': 'The sketch dims. Two boxes, Explicit: money paid out and Implicit: value given up, and five cards dealt one at a time: food and supplies, workers\' wages, rent for the space, interest the equipment could earn, pay as a chef elsewhere.',

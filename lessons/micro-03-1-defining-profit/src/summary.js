@@ -26,7 +26,7 @@
     parts: [
       { title: 'What college costs', beat: 'crossroads', still: 'hook-guess' },
       { title: 'Accounting profit', beat: 'cafe', still: 'acct-name' },
-      { title: 'Implicit costs', beat: 'confess', still: 'sort-guess' },
+      { title: 'Implicit costs', beat: 'opp-cost', still: 'sort-guess' },
       { title: 'Economic profit', beat: 'econ-guess', still: 'loss-means' },
       { title: 'Normal profit', beat: 'case2-guess', still: 'signals' },
       { title: 'Your turn', beat: 'your-turn', still: 'your-turn-why' },

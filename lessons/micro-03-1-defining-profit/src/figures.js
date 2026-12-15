@@ -145,14 +145,6 @@
     return [F.tag(ctx, 'food and supplies', [x, y0], K.peri, { size: z }), F.tag(ctx, "workers' wages", [x, y0 - d], K.peri, { size: z }), F.tag(ctx, 'rent for the space', [x, y0 - 2 * d], K.peri, { size: z }),
       F.tag(ctx, '$60,000', [x, y0 - 2 * d - (ctx.narrow ? 1.0 : 0.8)], K.peri, { size: ctx.narrow ? 17 : 21 })];
   };
-  // "profitable" struck through, and the gray "?" over the owner
-  F.profitable = (ctx) => {
-    const w = ctx.narrow ? 0.0 : 0.0;
-    const word = F.tag(ctx, 'profitable', [2.7, 5.2], K.muted, { size: ctx.narrow ? 17 : 22 });
-    const strike = ln([1.7, 5.2], [3.7, 5.2], { stroke: K.muted, width: 2.5 });
-    const q = F.tag(ctx, '?', [1.65, 3.0], K.muted, { size: 30 });
-    return { word, strike, q, mobs: [word, strike, q], w };
-  };
   // another restaurant (what the owner could cook for) and the bank (what the equipment could earn)
   F.anotherRestaurant = (ctx) => {
     const b = shop(6.9, 3.5, 9.3, 4.7, { window: false });

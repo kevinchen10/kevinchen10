@@ -257,34 +257,18 @@
     await ctx.play(S.card.show());
   });
 
-  beat('confess', {
-    learn: 'I have to confess: calling it profitable skipped some costs. Nobody sends a bill for them, but the owner gives things up to run this place.',
-    teach: 'Ask what the owner gives up.',
-    ask: 'What did calling the restaurant profitable leave out?',
-    answer: 'The costs of what the owner gives up to run it. No one bills her for them, but they are real costs.',
-  }, async (ctx) => {
-    paint(ctx);
-    ctx.say();
-    await ctx.play(S.eqs.clear());
-    S.eqs = null;
-    if (ctx.narrow) { await ctx.play(S.card.hide()); S.card = null; } else await ctx.play(S.card.shrink({ to: 'corner' }));
-    if (S.sk) {
-      S.prof = FIG.profitable(ctx);
-      sk(S.prof.mobs);
-      await cam(ctx, hud(ctx), 0.5);
-      await ctx.play(Succession([FadeIn(S.prof.word, { runTime: 0.5 }), Create(S.prof.strike, { runTime: 0.6 }), FadeIn(S.prof.q, { runTime: 0.5 })]));
-    }
-  });
-
   // ================================================================== implicit costs
   beat('opp-cost', {
-    learn: 'Instead, the owner could cook for another restaurant for $34,000 a year. What you give up to do something is its opportunity cost.',
+    learn: 'Her real cost is more than bills: she could cook elsewhere for $34,000 a year. What you give up to do something is its opportunity cost.',
     teach: 'See the job the owner passes up.',
     ask: 'What is an opportunity cost?',
     answer: 'What you give up to do something: here the $34,000 a year the owner could earn as a chef elsewhere.',
   }, async (ctx) => {
     paint(ctx);
     ctx.say();
+    await ctx.play(S.eqs.clear());
+    S.eqs = null;
+    if (ctx.narrow) { await ctx.play(S.card.hide()); S.card = null; } else await ctx.play(S.card.shrink({ to: 'corner' }));
     if (S.sk) {
       S.other = FIG.anotherRestaurant(ctx);
       // the tag always reads the chef pay in the ledger, whatever it is tweened to

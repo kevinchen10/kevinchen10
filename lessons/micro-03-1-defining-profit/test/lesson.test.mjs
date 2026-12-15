@@ -20,13 +20,13 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
-const BEATS = 30;
+const BEATS = 29;
 const code = (...c) => String.fromCharCode(...c);
 // the course book's author, publisher and number words, built from char codes so this file never spells them
 const FORBIDDEN = new RegExp([code(107, 114, 117, 103, 109, 97, 110), code(109, 97, 114, 103, 97, 114, 101, 116, 32, 114, 97, 121), code(100, 97, 118, 105, 100, 32, 97, 110, 100, 101, 114, 115, 111, 110),
   code(114, 111, 98, 105, 110, 32, 119, 101, 108, 108, 115), code(119, 111, 114, 116, 104, 32, 112, 117, 98, 108, 105, 115, 104, 101, 114, 115), code(98, 102, 119) + '\\b',
   'module \\d', 'table \\d', 'figure \\d', 'exercise \\d', 'section \\d'].join('|'), 'i');
-const ORDER = ['quote', 'crossroads', 'college-bills', 'hook-guess', 'cafe', 'profit-define', 'explicit', 'depreciation', 'acct-guess', 'acct-name', 'confess',
+const ORDER = ['quote', 'crossroads', 'college-bills', 'hook-guess', 'cafe', 'profit-define', 'explicit', 'depreciation', 'acct-guess', 'acct-name',
   'opp-cost', 'implicit', 'capital', 'sort-guess', 'econ-guess', 'econ-reveal', 'usually-less', 'loss-means', 'case2-guess', 'case-sweep', 'normal-guess',
   'normal-name', 'signals', 'your-turn', 'your-turn-why', 'resolve', 'resolve-why', 'takeaway', 'teaser'];
 
@@ -150,13 +150,12 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
   }
 });
 
-test('first-timer order: the beats, one confession, no vague directions, US spelling', async () => {
+test('first-timer order: the beats, no confession, no vague directions, US spelling', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const ids = await page.evaluate(() => window.LESSON.beats.map((b) => b.id));
   assert.deepEqual(ids, ORDER);
   const guides = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));
-  assert.equal(guides.filter((g) => /I have to confess/.test(g.learn || '')).length, 1);
-  assert.match(guides[ids.indexOf('confess')].learn, /^I have to confess/);
+  assert.doesNotMatch(JSON.stringify(guides), /confess/i);
   const all = JSON.stringify(guides);
   assert.doesNotMatch(all, /tap your (answer|guess)/i);
   assert.doesNotMatch(all, /colour|centre|grey|metre|labelled|programme|favour|honour/i);
@@ -192,13 +191,12 @@ test('the accountant\'s profit: $35,000; each wrong pick gets its own reason and
   await ctx.close();
 });
 
-test('the confession takes back "profitable"; the card shrinks to the corner', async () => {
+test('opp-cost bridges from the accounting count and clears the card and equation', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   await at(page, 'acct-name');
   assert.match(await captionOf(page), /the restaurant is profitable/);
-  await at(page, 'confess');
-  assert.match(await captionOf(page), /^I have to confess: calling it profitable skipped some costs/);
-  await hasL(page, 'profitable');
+  await at(page, 'opp-cost');
+  assert.match(await captionOf(page), /^Her real cost is more than bills/);
   await ctx.close();
 });
 
@@ -458,7 +456,7 @@ test('on a phone the sketch stays through the opp-cost beat, below the ledger, a
     for (const e of document.querySelectorAll('#hud .lbl')) { const r = e.getBoundingClientRect(); if (r.height > 0 && r.top < 300 && parseFloat(getComputedStyle(e).opacity) > 0.5) b = Math.max(b, r.bottom); }
     return b;
   });
-  for (const [id, word] of [['acct-guess', 'owned'], ['acct-name', 'owned'], ['confess', 'profitable'], ['opp-cost', 'anotherrestaurant']]) {
+  for (const [id, word] of [['acct-guess', 'owned'], ['acct-name', 'owned'], ['opp-cost', 'anotherrestaurant']]) {
     await at(page, id);
     await page.waitForTimeout(600);
     const { labels } = await sketchGeometry(page);
@@ -469,13 +467,11 @@ test('on a phone the sketch stays through the opp-cost beat, below the ledger, a
     const boxes = await page.evaluate(() => [...document.querySelectorAll('[data-opt], [data-bin], #hud .card, #hud [class*="card"]')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }).filter((r) => r[2] > r[0] && r[3] > r[1]));
     for (const [x0, y0, x1, y1] of boxes) assert.ok(!(l.x0 < x1 && x0 < l.x1 && l.y0 < y1 && y0 < l.y1), `${id}: a control covers "${word}"`);
   }
-  await at(page, 'confess');
-  await hasL(page, 'profitable');
   await at(page, 'opp-cost');
   await hasL(page, 'anotherrestaurant');
   await at(page, 'implicit');
   await page.waitForTimeout(700);
-  assert.ok(!(await lbl(page)).some((x) => x === 'owned' || x === 'profitable' || x === 'anotherrestaurant'), 'the sketch should have stepped aside at implicit');
+  assert.ok(!(await lbl(page)).some((x) => x === 'owned' || x === 'anotherrestaurant'), 'the sketch should have stepped aside at implicit');
   await at(page, 'opp-cost');
   await hasL(page, 'anotherrestaurant'); // replaying back brings it back, the same picture
   assert.deepEqual(errors, []);
