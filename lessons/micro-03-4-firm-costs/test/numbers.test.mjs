@@ -68,7 +68,7 @@ test('the salsa maker: ATC is a U with M at 3 cases and $72, and MC passes throu
   assert.ok(S.steps[2].mc < S.row(2).atc && S.steps[3].mc > S.row(3).atc);
   // ATC - AVC = AFC everywhere on the drawn curves
   for (const q of [1, 2.5, 4, 7.3, 10]) close(S.at('atc', q) - S.at('avc', q), S.at('afc', q), 1e-9, `q=${q}`);
-  // AVC is a straight rise from the start: its lowest point is the first row (not interior), which the confession takes back
+  // AVC is a straight rise from the start: its lowest point is the first row (not interior), which the 'specialize' bridge explains real firms differ on
   assert.equal(S.interiorMin('avc'), null);
   // the data to world map the figures use: per-case panel y = 0.024 c, M = (3, 1.728)
   close(0.024 * 72, 1.728, 1e-12);

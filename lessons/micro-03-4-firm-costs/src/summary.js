@@ -41,7 +41,7 @@
       { title: 'Average total cost', beat: 'per-case-need', still: 'atc-curve' },
       { title: 'AFC and AVC', beat: 'afc', still: 'gap-explore' },
       { title: 'Why MC crosses ATC at its bottom', beat: 'cross-guess', still: 'rule-card' },
-      { title: 'Realistic curves', beat: 'confess', still: 'avc-low-drag' },
+      { title: 'Realistic curves', beat: 'specialize', still: 'avc-low-drag' },
       { title: 'Your turn', beat: 'your-turn', still: 'your-turn-why' },
     ],
     guesses: [
