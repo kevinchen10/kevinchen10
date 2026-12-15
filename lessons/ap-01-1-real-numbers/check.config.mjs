@@ -15,7 +15,7 @@ const BOXES = {
   diagonal: [[0, -0.3], [1.6, 1.1]], 'which-irr': KINDS, 'real-numbers': [[0.4, 0.4], [7.6, 7]],
   garden: GARDEN, 'garden-guess': GARDEN, distribute: GARDEN, stretch: [[0, 0], [45, 12]], negatives: null,
   'order-guess': [[-2.6, -0.2], [-2.1, 0.5]], intervals: IV, 'smallest-guess': [[-0.4, -0.2], [1.4, 0.3]],
-  zoom: [[-0.0003, -0.0004], [0.0013, 0.0006]], 'both-guess': IV, union: IV,
+  zoom: [[0, -0.0001], [0.001, 0.0002]], 'both-guess': IV, union: IV,
   abs: [[-8, -0.5], [8, 1]], 'abs-inside': [[2, -0.4], [5, 1]], distance: [[-8, -0.5], [6, 1]],
   'your-turn': null, 'your-turn-why': [[1, -0.4], [4, 1]], resolve: [[64, 0], [86, 0.3]], takeaway: null, teaser: [[0, -6], [140, 30]],
 };

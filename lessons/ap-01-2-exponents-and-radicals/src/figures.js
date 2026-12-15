@@ -3,7 +3,7 @@
 // units are feet on the road and the field and number-line units on the line, y up. The quantity colors: white bases, the
 // first factor, speeds and the line; lavender the second power or factor being combined; violet (periwinkle) every exponent
 // and root index and the braces that count factors; gold skid lengths and distances from 0; pink the common root √2 of the
-// area picture; blue the truth at its reveal; gray notes, cancelled factors and the road.
+// area picture; blue the truth at its reveal; gray notes, canceled factors and the road.
 (function (root) {
   const E = root.E || {};
   const K = {

@@ -5,7 +5,7 @@
 // Colors, for the whole lesson: white bases, the first power or factor, speeds and the line; lavender the second power or
 // factor being combined; violet (periwinkle) every exponent and root index and the braces that count factors; gold the skid
 // lengths and, in confess only, distances from 0; pink the common root √2 of the area picture (combine-area only); gray notes,
-// cancelled factors and the road. The learner's guess yellow, the truth blue; green and red only mean right and wrong.
+// canceled factors and the road. The learner's guess yellow, the truth blue; green and red only mean right and wrong.
 (function (root) {
   const { Label, Text, Create, Write, FadeIn, AnimGroup, LaggedStart, Succession } = E;
   const FIG = root.FIG, K = FIG.K, WD = FIG.W;
@@ -18,8 +18,10 @@
   const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
   const ins = (...is) => is.reduce((acc, x) => E.mergeInsets(acc, x || {}), {});
   const begin = (ctx) => { S.nw = ctx.narrow; };
-  // two short boxes sit in one row on a phone too, so the figure keeps the height; more stack there when they don't fit
-  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17, layout: items.length <= 2 ? 'row' : 'auto' }, o));
+  // two short boxes sit in one row on a phone too, so the figure keeps the height; more stack there when they don't fit. Boxes
+  // that hold only a formula are drawn larger: a small exponent must read at a glance
+  const optSize = (ctx, items) => (items.every((it) => it.tex) ? (ctx.narrow ? 20 : 22) : ctx.narrow ? 15 : 17);
+  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: optSize(ctx, items), layout: items.length <= 2 ? 'row' : 'auto' }, o));
   const pad = (ctx) => (ctx.narrow ? 8 : 16);
   // on a phone the figure keeps a little clear of the Back and Continue zones, so no number sits under an arrow
   const side = (ctx, extra) => (ctx.narrow ? ins(extra, { left: 18, right: 18 }) : extra || {});
@@ -53,7 +55,7 @@
   const SKID_TINT = () => [TG('30 feet'), TG('120 feet')];
   // the column beside a figure (right on a laptop, above it on a phone), and the lines of a beat with no figure
   const eqsOf = (ctx, o = {}) => CH10.eqs(ctx.scene, Object.assign({ size: ctx.narrow ? 19 : 24, gap: ctx.narrow ? 6 : 10, width: 300 }, o));
-  const topEqs = (ctx) => CH10.eqs(ctx.scene, { place: 'top', align: 'center', size: ctx.narrow ? 24 : 30, gap: ctx.narrow ? 8 : 12, offset: { top: () => 0.22 * ctx.size.h } });
+  const topEqs = (ctx, top = 0.22) => CH10.eqs(ctx.scene, { place: 'top', align: 'center', size: ctx.narrow ? 24 : 30, gap: ctx.narrow ? 8 : 12, offset: { top: () => top * ctx.size.h } });
   const readoutOf = (ctx, rows) => CH10.readout(ctx.scene, rows, { size: ctx.narrow ? 16 : 19, place: ctx.narrow ? 'top' : 'right' });
   // a card sits at the bottom on a laptop; on a phone at the top, or at the bottom when equation lines hold the top
   const cardOf = (ctx, c, eqsAbove = false) => CH10.card(ctx.scene, c, { place: ctx.narrow && !eqsAbove ? 'top' : 'bottom', width: ctx.narrow ? 560 : 640 });
@@ -62,6 +64,41 @@
   const counterIns = (ctx) => ({ bottom: Math.round(30 * ctx.uiScale) });
   const counter = (ctx, text) => Text(text, { space: 'hud', at: counterAt(ctx), size: ctx.narrow ? 14 : 17, color: K.muted, z: 30 });
   const anim = (runTime, update, rateFunc = E.rate.linear) => new E.Anim({ runTime, rateFunc }, { update, finish: () => update(1) });
+  // A worked chain that stays on screen: each step writes "= new" after the line instead of replacing it, so the whole working
+  // is there at rest. The old last term morphs into the new one while a copy of it stays behind. A step with { wrap: id }
+  // starts a new line "= new" under the last one (at most three lines in all), its glyphs flying from the line above.
+  // Marks (braces, arcs) on a line that a step rewrites leave with it; the beat shows them again on the new line.
+  const wrapLine = (eq, fromId, id, tex, o = {}) => Succession([
+    eq.add('\\,', { id, runTime: 0.01 }).anim,
+    eq.replace(id, tex, { extra: [fromId, ...(o.extra || [])], key: o.key || [], runTime: o.runTime ?? 1.2 }),
+  ]);
+  function chainOf(eq, id, ...first) {
+    const lines = [{ id, parts: first, cont: false }];
+    const texOf = (l) => (l.cont ? '= ' : '') + l.parts.join(' = ');
+    return {
+      add: (o = {}) => eq.add(texOf(lines[0]), Object.assign({}, o, { id })).anim,
+      step(tex, o = {}) {
+        const l = lines[lines.length - 1], rt = o.runTime ?? 1.2;
+        if (o.wrap) {
+          const nl = { id: o.wrap, parts: [tex], cont: true };
+          lines.push(nl);
+          return wrapLine(eq, l.id, o.wrap, texOf(nl), Object.assign({}, o, { runTime: rt }));
+        }
+        const last = l.parts[l.parts.length - 1];
+        const head = ((l.cont ? '= ' : '') + l.parts.slice(0, -1).map((p) => `${p} = `).join('')).trim();
+        l.parts = [...l.parts, tex];
+        const key = [...(head ? [[head, head]] : []), [null, `${last} =`], ...(o.key || [])];
+        return eq.replace(l.id, texOf(l), { key, extra: o.extra || [], runTime: rt });
+      },
+      // rewrite the last term in place (a step too wide to keep on an upright phone)
+      swap(tex, o = {}) {
+        const l = lines[lines.length - 1];
+        const head = ((l.cont ? '= ' : '') + l.parts.slice(0, -1).map((p) => `${p} = `).join('')).trim();
+        l.parts = [...l.parts.slice(0, -1), tex];
+        return eq.replace(l.id, texOf(l), { key: [...(head ? [[head, head]] : []), ...(o.key || [])], extra: o.extra || [], runTime: o.runTime ?? 1.2 });
+      },
+    };
+  }
   // a guess's boxes under the lines of a beat with no figure
   async function ask(ctx, items, def) {
     const w = options(ctx, items);
@@ -180,11 +217,14 @@
     await wipe(ctx, 0.6);
     S.eq = topEqs(ctx);
     const card = (S.card = cardOf(ctx, CARD_POW, true));
-    await ctx.play(S.eq.add('5 \\cdot 5 \\cdot 5', { id: 'p' }).anim);
-    const br = AP.sym.brace(S.eq, 'p', ['5', 0], ['5', 2], { label: '\\text{3 factors}' });
+    const pc = chainOf(S.eq, 'p', '5 \\cdot 5 \\cdot 5');
+    await ctx.play(pc.add());
+    const brace = () => AP.sym.brace(S.eq, 'p', ['5', 0], ['5', 2], { label: '\\text{3 factors}' });
+    const br = brace();
     await ctx.play(br.show());
-    await ctx.play(S.eq.replace('p', ex('5^3'), { key: [['5', '5'], [null, '3']], extra: [br.label], runTime: 1.2 }));
-    await ctx.play(S.eq.replace('p', `5 \\cdot 5 \\cdot 5 = ${ex('5^3')}`, { key: [[null, '5 \\cdot 5 \\cdot 5 =']], runTime: 0.9 }));
+    // the 3 flies from the brace's label; the brace comes back under the three 5s it counts
+    await ctx.play(pc.step(ex('5^3'), { extra: [br.label] }));
+    await ctx.play(brace().show());
     await ctx.play(card.show());
   });
 
@@ -205,20 +245,14 @@
     ctx.say();
     await wipe(ctx, 0.5);
     S.eq = topEqs(ctx);
-    await ctx.play(S.eq.add(ex('(-2)^4'), { id: 'a' }).anim);
-    await ctx.play(S.eq.add(ex('-2^4'), { id: 'b' }).anim);
+    const ac = chainOf(S.eq, 'a', ex('(-2)^4')), bc = chainOf(S.eq, 'b', ex('-2^4'));
+    await ctx.play(ac.add());
+    await ctx.play(bc.add());
     const { w, g } = await ask(ctx, SIGN, 'diff');
     ctx.say(SIGN_SAY[g] || SIGN_SAY.diff, 'They differ: 16 and −16.');
     await ctx.play(w.reveal('diff'));
-    await ctx.play(AnimGroup([
-      S.eq.replace('a', '(-2)(-2)(-2)(-2)', { runTime: 1.2 }),
-      S.eq.replace('b', '-(2 \\cdot 2 \\cdot 2 \\cdot 2)', { key: [['-', '-']], runTime: 1.2 }),
-    ]));
-    await ctx.play(AnimGroup([S.eq.replace('a', blue('16'), { runTime: 1 }), S.eq.replace('b', blue('-16'), { runTime: 1 })]));
-    await ctx.play(AnimGroup([
-      S.eq.replace('a', `${ex('(-2)^4')} = ${blue('16')}`, { key: [[null, '(-2)^4 =']], runTime: 0.9 }),
-      S.eq.replace('b', `${ex('-2^4')} = ${blue('-16')}`, { key: [[null, '-2^4 =']], runTime: 0.9 }),
-    ]));
+    await ctx.play(AnimGroup([ac.step('(-2)(-2)(-2)(-2)'), bc.step('-(2 \\cdot 2 \\cdot 2 \\cdot 2)', { key: [['-', '-']] })]));
+    await ctx.play(AnimGroup([ac.step(blue('16'), { runTime: 1 }), bc.step(blue('-16'), { runTime: 1 })]));
   });
 
   const PRODUCT = [{ id: 'p7', text: '2^7', tex: true }, { id: 'p12', text: '2^{12}', tex: true }, { id: 'f7', text: '4^7', tex: true }];
@@ -256,15 +290,19 @@
     paint(ctx, [TL('2⁴')]);
     ctx.say();
     await ctx.play(S.pW.hide());
-    await ctx.play(S.eq.replace('p', `(2 \\cdot 2 \\cdot 2)${lav('(2 \\cdot 2 \\cdot 2 \\cdot 2)')}`, { runTime: 1.2 }));
-    const b3 = AP.sym.brace(S.eq, 'p', ['2', 0], ['2', 2], { label: '3' });
-    const b4 = AP.sym.brace(S.eq, 'p', ['2', 3], ['2', 6], { label: '4' });
+    // line 1: 2³ · 2⁴ = (2 · 2 · 2)(2 · 2 · 2 · 2), its braces above (the two bases are the first 2s); line 2: = 2 · … · 2 = 2⁷,
+    // its brace below; a blank row keeps that brace clear of the law under it
+    const pc = chainOf(S.eq, 'p', P34());
+    await ctx.play(pc.step(`(2 \\cdot 2 \\cdot 2)${lav('(2 \\cdot 2 \\cdot 2 \\cdot 2)')}`));
+    const b3 = AP.sym.brace(S.eq, 'p', ['2', 2], ['2', 4], { side: 'above', label: '3' });
+    const b4 = AP.sym.brace(S.eq, 'p', ['2', 5], ['2', 8], { side: 'above', label: '4' });
     await ctx.play(LaggedStart([b3.show(), b4.show()], { lagRatio: 0.5 }));
-    await ctx.play(S.eq.replace('p', `2 \\cdot 2 \\cdot 2 \\cdot ${lav('2 \\cdot 2 \\cdot 2 \\cdot 2')}`, { runTime: 1 }));
-    const b7 = AP.sym.brace(S.eq, 'p', ['2', 0], ['2', 6], { label: '7' });
-    await ctx.play(b7.show());
-    await ctx.play(S.eq.replace('p', blue('2^{7}'), { key: [['2', '2'], [null, '7']], extra: [b7.label], runTime: 1.2 }));
-    await ctx.play(S.eq.replace('p', `${P34()} = ${blue('2^{7}')}`, { key: [[null, '2^3 \\cdot 2^4 =']], runTime: 0.9 }));
+    await ctx.play(pc.step(`2 \\cdot 2 \\cdot 2 \\cdot ${lav('2 \\cdot 2 \\cdot 2 \\cdot 2')}`, { wrap: 'p2', runTime: 1 }));
+    const b7 = () => AP.sym.brace(S.eq, 'p2', ['2', 0], ['2', 6], { label: '7' });
+    const b7a = b7();
+    await ctx.play(b7a.show());
+    await ctx.play(pc.step(blue('2^{7}'), { extra: [b7a.label] }));
+    await ctx.play(AnimGroup([b7().show(), S.eq.note('\\phantom{0}', { id: 'gap' }).anim]));
     await ctx.play(S.eq.add(ex('a^m \\cdot a^n = a^{m+n}'), { id: 'law' }).anim);
   });
 
@@ -282,11 +320,13 @@
     ctx.say();
     await wipe(ctx, 0.5);
     S.eq = topEqs(ctx);
-    await ctx.play(S.eq.add(ex('\\dfrac{x^8}{x^3}'), { id: 'q' }).anim);
-    await ctx.play(S.eq.replace('q', `\\dfrac{${XS(8)}}{${XS(3)}\\,\\phantom{${XS(5)}}}`, { runTime: 1.2 }));
-    for (let k = 0; k < 3; k++) await ctx.play(AP.sym.cancel(S.eq, 'q', [['x', 2 * k], ['x', 2 * k + 1]], { runTime: 0.4 }));
-    await ctx.play(S.eq.replace('q', XS(5), { runTime: 1 }));
-    await ctx.play(AnimGroup([S.eq.replace('q', ex('\\dfrac{x^8}{x^3} = x^5'), { runTime: 1 }), S.eq.note('8 - 3 = 5', { near: 'q' }).anim]));
+    const qc = chainOf(S.eq, 'q', ex('\\dfrac{x^8}{x^3}'));
+    await ctx.play(qc.add());
+    await ctx.play(qc.step(`\\dfrac{${XS(8)}}{${XS(3)}\\,\\phantom{${XS(5)}}}`));
+    // the x's of x⁸/x³ are the first two; then the written-out ones pair top, bottom, top, bottom, …
+    for (let k = 1; k <= 3; k++) await ctx.play(AP.sym.cancel(S.eq, 'q', [['x', 2 * k], ['x', 2 * k + 1]], { runTime: 0.4 }));
+    await ctx.play(qc.step(ex('x^5'), { wrap: 'q2', runTime: 1 }));
+    await ctx.play(S.eq.note('8 - 3 = 5', { near: 'q2' }).anim);
   });
 
   const POWER = [{ id: 'p12', text: 'x^{12}', tex: true }, { id: 'p7', text: 'x^{7}', tex: true }, { id: 'p81', text: 'x^{81}', tex: true }];
@@ -306,13 +346,13 @@
     ctx.say();
     await wipe(ctx, 0.5);
     S.eq = topEqs(ctx);
-    await ctx.play(S.eq.add(ex('(x^3)^4'), { id: 'w' }).anim);
+    const wc = chainOf(S.eq, 'w', ex('(x^3)^4'));
+    await ctx.play(wc.add());
     const { w, g } = await ask(ctx, POWER, 'p12');
     ctx.say(POWER_SAY[g] || POWER_SAY.p12, 'It is x¹²: multiply the exponents.');
     await ctx.play(w.reveal('p12'));
-    await ctx.play(S.eq.replace('w', ex('x^3 \\cdot x^3 \\cdot x^3 \\cdot x^3'), { runTime: 1.2 }));
-    await ctx.play(AnimGroup([S.eq.replace('w', ex('x^{12}'), { runTime: 1 }), S.eq.note('3 \\cdot 4 = 12', { near: 'w' }).anim]));
-    await ctx.play(S.eq.replace('w', ex('(x^3)^4 = x^{12}'), { key: [[null, '(x^3)^4 =']], runTime: 0.9 }));
+    await ctx.play(wc.step(ex('x^3 \\cdot x^3 \\cdot x^3 \\cdot x^3')));
+    await ctx.play(AnimGroup([wc.step(ex('x^{12}'), { runTime: 1 }), S.eq.note('3 \\cdot 4 = 12', { near: 'w' }).anim]));
   });
 
   const ZERO = [{ id: 'one', text: '1' }, { id: 'zero', text: '0' }, { id: 'seven', text: '7' }];
@@ -352,14 +392,14 @@
     ctx.say();
     await ctx.play(AnimGroup([S.zW.hide(), S.eq.clear()]));
     const card = (S.card = cardOf(ctx, CARD_ZERO, true));
-    await ctx.play(S.eq.add(ex('3^4 \\cdot 3^{-4}'), { id: 'n' }).anim);
-    await ctx.play(S.eq.replace('n', ex('3^{4 + (-4)}'), { key: [['3', '3']], runTime: 1.2 }));
-    await ctx.play(S.eq.replace('n', ex('3^0'), { runTime: 1 }));
-    await ctx.play(S.eq.replace('n', '1', { runTime: 0.8 }));
-    await ctx.play(S.eq.replace('n', `${ex('3^4 \\cdot 3^{-4} = 3^0')} = 1`, { key: [[null, '3^4 \\cdot 3^{-4} = 3^0 =']], runTime: 0.9 }));
-    await ctx.play(S.eq.add(ex('3^{-4}'), { id: 'm' }).anim);
-    await ctx.play(S.eq.replace('m', ex('\\dfrac{1}{3^4}'), { key: [['3', '3'], ['4', '4'], ['-', null]], runTime: 1.2 }));
-    await ctx.play(S.eq.replace('m', ex('3^{-4} = \\dfrac{1}{3^4}'), { key: [[null, '3^{-4} =']], runTime: 0.9 }));
+    const nc = chainOf(S.eq, 'n', ex('3^4 \\cdot 3^{-4}'));
+    await ctx.play(nc.add());
+    await ctx.play(nc.step(ex('3^{4 + (-4)}')));
+    await ctx.play(nc.step(ex('3^0'), { runTime: 1 }));
+    await ctx.play(nc.step('1', { runTime: 0.8 }));
+    const mc = chainOf(S.eq, 'm', ex('3^{-4}'));
+    await ctx.play(mc.add());
+    await ctx.play(mc.step(ex('\\dfrac{1}{3^4}')));
     await ctx.play(card.show());
   });
 
@@ -388,13 +428,14 @@
     begin(ctx);
     paint(ctx);
     ctx.say();
-    await ctx.play(S.lawCard.shrink());
+    // the card is too small to read in a corner, so it leaves; the square's three arcs stay on the first line
+    await ctx.play(S.lawCard.hide());
     S.eq = topEqs(ctx);
     await ctx.play(S.eq.add(`${ex(SQ)}${lav(ex('(2ab^3)'))}^{${vio('2')}}`, { id: 's' }).anim);
     const arcs = [['2', 1], ['a', 1], ['b', 1]].map(([f, n]) => AP.sym.arrow(S.eq, { id: 's', frag: '2', nth: 2 }, { id: 's', frag: f, nth: n }, { color: K.violet, bend: 0.4 }));
     await ctx.play(LaggedStart(arcs.map((a) => a.show()), { lagRatio: 0.5 }));
-    await ctx.play(S.eq.replace('s', `${ex(SQ)}${lav(ex('(2^2a^2b^6)'))}`, { key: [['(', '('], ['3', '3']], runTime: 1.4 }));
-    await ctx.play(S.eq.replace('s', `${ex(SQ)}${lav(ex('(4a^2b^6)'))}`, { runTime: 1 }));
+    await ctx.play(wrapLine(S.eq, 's', 's2', `= ${ex(SQ)}${lav(ex('(2^2a^2b^6)'))}`, { runTime: 1.4 }));
+    await ctx.play(wrapLine(S.eq, 's2', 's3', `= ${ex(SQ)}${lav(ex('(4a^2b^6)'))}`, { runTime: 1 }));
   });
 
   const GROUP = [{ id: 'r', text: '12a^4b^7', tex: true }, { id: 'w1', text: '12a^4b^6', tex: true }, { id: 'w2', text: '7a^4b^7', tex: true }];
@@ -415,9 +456,12 @@
     const { w, g } = await ask(ctx, GROUP, 'r');
     ctx.say(GROUP_SAY[g] || GROUP_SAY.r, 'It is 12a⁴b⁷.');
     await ctx.play(w.reveal('r'));
-    await ctx.play(S.eq.replace('s', `3 \\cdot ${lav('4')} \\cdot ${ex('a^2')}${lav(ex('a^2'))} \\cdot b\\,${lav(ex('b^6'))}`, { runTime: 1.4 }));
-    await ctx.play(S.eq.replace('s', blue('12a^{4}b^{7}'), { runTime: 1.2 }));
-    await ctx.play(S.eq.replace('s', `${ex(SQ)}${lav(ex('(2ab^3)'))}^{${vio('2')}} = ${blue('12a^{4}b^{7}')}`, { key: [['12', '12']], runTime: 1 }));
+    // three lines at most: the 2² line leaves, the last line regroups, and the result goes under it
+    await ctx.play(AnimGroup([
+      S.eq.remove('s2'),
+      S.eq.replace('s3', `= 3 \\cdot ${lav('4')} \\cdot ${ex('a^2')}${lav(ex('a^2'))} \\cdot b\\,${lav(ex('b^6'))}`, { key: [['=', '=']], runTime: 1.4 }),
+    ]));
+    await ctx.play(wrapLine(S.eq, 's3', 's4', `= ${blue('12a^{4}b^{7}')}`));
   });
 
   beat('cross-bar', {
@@ -431,10 +475,10 @@
     ctx.say();
     await wipe(ctx, 0.5);
     S.eq = topEqs(ctx);
-    await ctx.play(S.eq.add(ex('\\dfrac{10xy^{-3}}{2x^{-2}y^{2}}'), { id: 'c' }).anim);
-    await ctx.play(S.eq.replace('c', ex('\\dfrac{10x\\,x^{2}}{2y^{2}y^{3}}'), { key: [['y^{-3}', 'y^{3}'], ['x^{-2}', 'x^{2}']], runTime: 1.4 }));
-    await ctx.play(S.eq.replace('c', ex('\\dfrac{5x^{3}}{y^{5}}'), { runTime: 1.2 }));
-    await ctx.play(S.eq.replace('c', ex('\\dfrac{10xy^{-3}}{2x^{-2}y^{2}} = \\dfrac{5x^{3}}{y^{5}}'), { key: [[null, '\\dfrac{10xy^{-3}}{2x^{-2}y^{2}} =']], runTime: 0.9 }));
+    const cc = chainOf(S.eq, 'c', ex('\\dfrac{10xy^{-3}}{2x^{-2}y^{2}}'));
+    await ctx.play(cc.add());
+    await ctx.play(cc.step(ex('\\dfrac{10x\\,x^{2}}{2y^{2}y^{3}}'), { key: [['y^{-3}', 'y^{3}'], ['x^{-2}', 'x^{2}']], runTime: 1.4 }));
+    await ctx.play(cc.step(ex('\\dfrac{5x^{3}}{y^{5}}')));
   });
 
   // ================================================================== scientific notation: the decimal point hops
@@ -505,26 +549,30 @@
     paint(ctx);
     ctx.say();
     await wipe(ctx, 0.5);
-    S.eq = topEqs(ctx);
+    // higher than usual: the brace under the second number needs room above the card
+    S.eq = topEqs(ctx, 0.12);
     const card = (S.card = cardOf(ctx, CARD_SCI, true));
     await ctx.play(S.eq.note('\\text{Sirius, from Earth (km)}', { id: 'n1' }).anim);
-    await ctx.play(S.eq.add(SIRIUS, { id: 'a' }).anim);
+    const ac = chainOf(S.eq, 'a', SIRIUS);
+    await ctx.play(ac.add());
     const h1 = hops(ctx, S.eq, 'a', SIRIUS_DIGITS, (R) => arcsOf([rightOf(R[13]) + 1, ...range(1, 13).reverse().map((j) => mid(R, j))]), 1.6);
     await ctx.play(h1.anim);
-    await ctx.play(S.eq.replace('a', `8.1 \\times 10^{${vio('13')}}`, { extra: [h1.count], runTime: 1.2 }));
+    await ctx.play(ac.step(`8.1 \\times 10^{${vio('13')}}`, { extra: [h1.count] }));
     await ctx.play(FIG.fade(h1.mobs, 0.4));
     await ctx.play(S.eq.note('\\text{an electron\'s mass (g)}', { id: 'n2' }).anim);
-    await ctx.play(S.eq.add(TINY, { id: 'e' }).anim);
-    const br = AP.sym.brace(S.eq, 'e', ['0', 1], ['0', 8], { side: 'above', color: K.muted, label: '\\text{27 zeros}' });
-    await ctx.play(br.show());
+    const ec = chainOf(S.eq, 'e', TINY);
+    await ctx.play(ec.add());
+    // below the line: above it the note's row would sit on the label
+    const zeros = () => AP.sym.brace(S.eq, 'e', ['0', 1], ['0', 8], { side: 'below', color: K.muted, label: '\\text{27 zeros}' });
+    await ctx.play(zeros().show());
     const h2 = hops(ctx, S.eq, 'e', TINY_DIGITS, (R) => [
       ...arcsOf([mid(R, 1), mid(R, 2), mid(R, 3), mid(R, 4), mid(R, 5), rightOf(R[5]) + 1]),
       { x0: rightOf(R[5]) + 1, x1: R[6].x - 1, n: 19, arc: false },
       ...arcsOf([R[6].x - 1, mid(R, 7), mid(R, 8), mid(R, 9), mid(R, 10)]),
     ], 2.4);
     await ctx.play(h2.anim);
-    await ctx.play(S.eq.replace('e', `9.11 \\times 10^{${vio('-28')}}`, { extra: [h2.count], runTime: 1.2 }));
-    await ctx.play(FIG.fade(h2.mobs, 0.4));
+    await ctx.play(ec.step(`9.11 \\times 10^{${vio('-28')}}`, { extra: [h2.count] }));
+    await ctx.play(AnimGroup([FIG.fade(h2.mobs, 0.4), zeros().show()]));
     await ctx.play(card.show());
   });
 
@@ -545,13 +593,14 @@
     ctx.say();
     await wipe(ctx, 0.5);
     S.eq = topEqs(ctx);
-    await ctx.play(S.eq.add('0.000047', { id: 'g' }).anim);
+    const gc = chainOf(S.eq, 'g', '0.000047');
+    await ctx.play(gc.add());
     const { w, g } = await ask(ctx, SCI, 'r');
     ctx.say(SCI_SAY[g] || SCI_SAY.r, 'It is 4.7 × 10⁻⁵.');
     await ctx.play(w.reveal('r'));
     const h = hops(ctx, S.eq, 'g', [['0', 0], ['0', 1], ['0', 2], ['0', 3], ['0', 4], ['4', 0], ['7', 0]], (R) => arcsOf(range(1, 6).map((j) => mid(R, j))), 1.2);
     await ctx.play(h.anim);
-    await ctx.play(S.eq.replace('g', blue('4.7 \\times 10^{-5}'), { extra: [h.count], runTime: 1.2 }));
+    await ctx.play(gc.step(blue('4.7 \\times 10^{-5}'), { extra: [h.count] }));
     await ctx.play(FIG.fade(h.mobs, 0.4));
   });
 
@@ -665,12 +714,13 @@
     S.arrows = [-6, 6].map((c) => FIG.arrow([c * 0.97, 0.25], [Math.sign(c) * 0.55, 2.75]));
     await ctx.play(AnimGroup([...S.arrows.map((a) => a.show(0.8)), Write(S.n36, { runTime: 0.6 })]));
     await ctx.play(S.eq.add(ex('\\sqrt{a^2} = a'), { id: 'rule' }).anim);
-    await ctx.play(S.eq.add(ex('\\sqrt{(-6)^2}'), { id: 'n' }).anim);
-    await ctx.play(S.eq.replace('n', '\\sqrt{36}', { runTime: 1 }));
-    await ctx.play(S.eq.replace('n', '6', { runTime: 0.8 }));
+    const nc = chainOf(S.eq, 'n', ex('\\sqrt{(-6)^2}'));
+    await ctx.play(nc.add());
+    await ctx.play(nc.step('\\sqrt{36}', { runTime: 1 }));
+    await ctx.play(nc.step('6', { runTime: 0.8 }));
     const bm = S.L.brace('bm', -6, 0, { side: 'below', label: gold('6') }), bp = S.L.brace('bp', 0, 6, { side: 'below', label: gold('6') });
     await ctx.play(AnimGroup([bm.show(), bp.show()]));
-    await ctx.play(S.eq.replace('n', `${ex('\\sqrt{(-6)^2}')} = 6 = ${gold('\\lvert -6 \\rvert')}`, { key: [[null, '\\sqrt{(-6)^2} =']], runTime: 1 }));
+    await ctx.play(nc.step(gold('\\lvert -6 \\rvert'), { runTime: 1 }));
     await ctx.play(S.eq.strike('rule'));
     await ctx.play(S.eq.add(`${ex('\\sqrt{a^2}')} = ${gold('\\lvert a \\rvert')}`, { id: 'abs' }).anim);
   });
@@ -687,11 +737,11 @@
     await wipe(ctx, 0.5);
     S.eq = topEqs(ctx);
     const card = (S.rootCard = cardOf(ctx, CARD_ROOTS, true));
-    await ctx.play(S.eq.add('\\sqrt{4 \\cdot 9}', { id: 'p' }).anim);
-    await ctx.play(S.eq.replace('p', '\\sqrt{4}\\,\\sqrt{9}', { key: [['4', '4'], ['9', '9']], runTime: 1.2 }));
-    await ctx.play(S.eq.replace('p', '2 \\cdot 3', { runTime: 1 }));
-    await ctx.play(S.eq.replace('p', '6', { runTime: 0.8 }));
-    await ctx.play(S.eq.replace('p', '\\sqrt{4 \\cdot 9} = 2 \\cdot 3 = 6', { key: [['6', '6']], runTime: 0.9 }));
+    const pc = chainOf(S.eq, 'p', '\\sqrt{4 \\cdot 9}');
+    await ctx.play(pc.add());
+    await ctx.play(pc.step('\\sqrt{4}\\,\\sqrt{9}', { key: [['4', '4'], ['9', '9']] }));
+    await ctx.play(pc.step('2 \\cdot 3', { runTime: 1 }));
+    await ctx.play(pc.step('6', { runTime: 0.8 }));
     await ctx.play(S.eq.add('\\sqrt{36} = 6', { id: 'q' }).anim);
     await ctx.play(card.show());
   });
@@ -705,12 +755,14 @@
     begin(ctx);
     paint(ctx);
     ctx.say();
-    await ctx.play(AnimGroup([S.rootCard.shrink(), S.eq.clear()]));
+    // the card is too small to read in a corner, so it leaves
+    await ctx.play(AnimGroup([S.rootCard.hide(), S.eq.clear()]));
     S.eq = topEqs(ctx);
-    await ctx.play(S.eq.add('\\sqrt{18} + \\sqrt{50}', { id: 'c' }).anim);
-    await ctx.play(S.eq.replace('c', '\\sqrt{9 \\cdot 2} + \\sqrt{25 \\cdot 2}', { runTime: 1.2 }));
-    await ctx.play(S.eq.replace('c', '\\sqrt{9}\\,\\sqrt{2} + \\sqrt{25}\\,\\sqrt{2}', { runTime: 1.2 }));
-    await ctx.play(S.eq.replace('c', '3\\sqrt{2} + 5\\sqrt{2}', { key: [['+', '+']], runTime: 1.2 }));
+    const cc = chainOf(S.eq, 'c', '\\sqrt{18} + \\sqrt{50}');
+    await ctx.play(cc.add());
+    await ctx.play(cc.step('\\sqrt{9 \\cdot 2} + \\sqrt{25 \\cdot 2}', { wrap: 'c2' }));
+    await ctx.play(cc.step('\\sqrt{9}\\,\\sqrt{2} + \\sqrt{25}\\,\\sqrt{2}', { wrap: 'c3' }));
+    await ctx.play(cc.step('3\\sqrt{2} + 5\\sqrt{2}', { key: [['+', '+']] }));
   });
 
   beat('combine-area', {
@@ -729,10 +781,10 @@
     const R2 = pink('\\sqrt{2}');
     S.A = AP.area(ctx.scene, { at: [0, 0], across: [{ tex: '3', len: 3 }, { tex: '5', len: 5 }], up: [{ tex: '\\sqrt2', len: Math.SQRT2 }], tile: (i) => (i ? '5\\sqrt2' : '3\\sqrt2') });
     await ctx.play(S.A.show());
-    await ctx.play(S.eq.add(`${gold('3')}${R2} + ${gold('5')}${R2}`, { id: 'a' }).anim);
-    await ctx.play(S.eq.replace('a', `(${gold('3 + 5')})${R2}`, { extra: [S.A.tile(0, 0).label, S.A.tile(1, 0).label], runTime: 1.4 }));
-    await ctx.play(AnimGroup([S.A.merge([[0, 0], [1, 0]], '8\\sqrt2', { runTime: 1.2 }), S.eq.replace('a', blue('8\\sqrt{2}'), { runTime: 1.2 })]));
-    await ctx.play(S.eq.replace('a', `${gold('3')}${R2} + ${gold('5')}${R2} = ${blue('8\\sqrt{2}')}`, { key: [[null, '3\\sqrt{2} + 5\\sqrt{2} =']], runTime: 0.9 }));
+    const ac = chainOf(S.eq, 'a', `${gold('3')}${R2} + ${gold('5')}${R2}`);
+    await ctx.play(ac.add());
+    await ctx.play(ac.step(`(${gold('3 + 5')})${R2}`, { extra: [S.A.tile(0, 0).label, S.A.tile(1, 0).label], runTime: 1.4 }));
+    await ctx.play(AnimGroup([S.A.merge([[0, 0], [1, 0]], '8\\sqrt2', { runTime: 1.2 }), ac.step(blue('8\\sqrt{2}'))]));
     await ctx.play(card.show());
   });
 
@@ -774,11 +826,11 @@
     ctx.say();
     await ctx.play(AnimGroup([S.tW.hide(), S.eq.clear()]));
     const card = cardOf(ctx, CARD_RAT, true);
-    await ctx.play(S.eq.add(ex('27^{2/3}'), { id: 'm' }).anim);
-    await ctx.play(S.eq.replace('m', ex('(\\sqrt[3]{27})^2'), { key: [['27', '27'], ['3', '3'], ['2', '2']], runTime: 1.4 }));
-    await ctx.play(S.eq.replace('m', ex('3^2'), { runTime: 1 }));
-    await ctx.play(S.eq.replace('m', blue('9'), { runTime: 0.8 }));
-    await ctx.play(S.eq.replace('m', `${ex('27^{2/3} = (\\sqrt[3]{27})^2 = 3^2')} = ${blue('9')}`, { key: [['9', '9']], runTime: 1 }));
+    const mc = chainOf(S.eq, 'm', ex('27^{2/3}'));
+    await ctx.play(mc.add());
+    await ctx.play(mc.step(ex('(\\sqrt[3]{27})^2'), { key: [['27', '27'], ['3', '3'], ['2', '2']], runTime: 1.4 }));
+    await ctx.play(mc.step(ex('3^2'), { runTime: 1 }));
+    await ctx.play(mc.step(blue('9'), { runTime: 0.8 }));
     await ctx.play(card.show());
   });
 
@@ -793,11 +845,12 @@
     ctx.say();
     await wipe(ctx, 0.5);
     S.eq = topEqs(ctx);
-    await ctx.play(S.eq.add('\\dfrac{3}{\\sqrt{5}}', { id: 'r' }).anim);
-    await ctx.play(AnimGroup([S.eq.replace('r', '\\dfrac{3}{\\sqrt{5}} \\cdot \\dfrac{\\sqrt{5}}{\\sqrt{5}}', { key: [['3', '3']], runTime: 1.2 }), S.eq.note('\\dfrac{\\sqrt{5}}{\\sqrt{5}} = 1', { near: 'r' }).anim]));
-    await ctx.play(S.eq.replace('r', '\\dfrac{3\\sqrt{5}}{\\sqrt{5} \\cdot \\sqrt{5}}', { runTime: 1.2 }));
-    await ctx.play(S.eq.replace('r', '\\dfrac{3\\sqrt{5}}{5}', { runTime: 1 }));
-    await ctx.play(S.eq.replace('r', '\\dfrac{3}{\\sqrt{5}} = \\dfrac{3\\sqrt{5}}{5}', { key: [[null, '\\dfrac{3}{\\sqrt{5}} =']], runTime: 0.9 }));
+    const rc = chainOf(S.eq, 'r', '\\dfrac{3}{\\sqrt{5}}');
+    await ctx.play(rc.add());
+    await ctx.play(AnimGroup([rc.step('\\dfrac{3}{\\sqrt{5}} \\cdot \\dfrac{\\sqrt{5}}{\\sqrt{5}}', { key: [['3', '3']] }), S.eq.note('\\dfrac{\\sqrt{5}}{\\sqrt{5}} = 1', { near: 'r' }).anim]));
+    // four fractions in a row would shrink past reading on an upright phone: there the chain goes on under the note
+    await ctx.play(rc.step('\\dfrac{3\\sqrt{5}}{\\sqrt{5} \\cdot \\sqrt{5}}', ctx.narrow ? { wrap: 'r2' } : {}));
+    await ctx.play(rc.step('\\dfrac{3\\sqrt{5}}{5}', { runTime: 1 }));
   });
 
   // ================================================================== your turn
@@ -840,18 +893,18 @@
     await wipe(ctx, 0.5);
     ctx.say();
     S.eq = topEqs(ctx);
-    await ctx.play(AnimGroup([S.eq.add('\\sqrt{36 + 64}', { id: 's' }).anim]));
-    await ctx.play(S.eq.add('\\sqrt{36} + \\sqrt{64}', { id: 't' }).anim);
-    await ctx.play(AnimGroup([S.eq.replace('s', '\\sqrt{100}', { runTime: 1 }), S.eq.replace('t', '6 + 8', { runTime: 1 })]));
-    await ctx.play(AnimGroup([S.eq.replace('s', '10', { runTime: 0.8 }), S.eq.replace('t', '14', { runTime: 0.8 })]));
-    await ctx.play(AnimGroup([
-      S.eq.replace('s', '\\sqrt{36 + 64} = 10', { key: [['10', '10']], runTime: 0.9 }),
-      S.eq.replace('t', `\\sqrt{36} + \\sqrt{64} = 14 \\;${gray('\\ne 10')}`, { key: [['14', '14']], runTime: 0.9 }),
-    ]));
-    await ctx.play(S.eq.add('\\sqrt{12} + \\sqrt{75}', { id: 'y' }).anim);
-    await ctx.play(S.eq.replace('y', '\\sqrt{4}\\,\\sqrt{3} + \\sqrt{25}\\,\\sqrt{3}', { runTime: 1.2 }));
-    await ctx.play(S.eq.replace('y', '2\\sqrt{3} + 5\\sqrt{3}', { runTime: 1.2 }));
-    await ctx.play(S.eq.replace('y', `\\sqrt{12} + \\sqrt{75} = ${blue('7\\sqrt{3}')}`, { runTime: 1.2 }));
+    const sc = chainOf(S.eq, 's', '\\sqrt{36 + 64}'), tc = chainOf(S.eq, 't', '\\sqrt{36} + \\sqrt{64}');
+    await ctx.play(sc.add());
+    await ctx.play(tc.add());
+    await ctx.play(AnimGroup([sc.step('\\sqrt{100}', { runTime: 1 }), tc.step('6 + 8', { runTime: 1 })]));
+    await ctx.play(AnimGroup([sc.step('10', { runTime: 0.8 }), tc.step(`14 \\;${gray('\\ne 10')}`, { runTime: 0.8 })]));
+    const yc = chainOf(S.eq, 'y', '\\sqrt{12} + \\sqrt{75}');
+    await ctx.play(yc.add());
+    // three lines at most (D2): on an upright phone the whole chain would shrink past reading, so √4 √3 + √25 √3 becomes
+    // 2√3 + 5√3 in place there
+    await ctx.play(yc.step('\\sqrt{4}\\,\\sqrt{3} + \\sqrt{25}\\,\\sqrt{3}'));
+    await ctx.play(ctx.narrow ? yc.swap('2\\sqrt{3} + 5\\sqrt{3}') : yc.step('2\\sqrt{3} + 5\\sqrt{3}'));
+    await ctx.play(yc.step(blue('7\\sqrt{3}')));
   });
 
   // ================================================================== the skids again: slide the second car's skid
@@ -939,12 +992,14 @@
     S.lA = skidLabel(ctx, '30\\text{ ft}', FIG.skidA / 2, FIG.lanes.A, true);
     S.lB = skidLabel(ctx, '120\\text{ ft}', FIG.skidB / 2, FIG.lanes.B, false);
     await ctx.play(AnimGroup([drawRoad(ctx), FadeIn([...S.carA.mobs, ...S.carB.mobs], { runTime: 0.6 }), Write(S.lA, { runTime: 0.5 }), Write(S.lB, { runTime: 0.5 })]));
-    await ctx.play(S.eq.add('s = \\sqrt{30 \\cdot 30} = 30', { id: 'a' }).anim);
-    await ctx.play(S.eq.add('s = \\sqrt{30 \\cdot 120}', { id: 'b' }).anim);
-    await ctx.play(S.eq.replace('b', 's = \\sqrt{4 \\cdot 30 \\cdot 30}', { key: [['30', '30']], runTime: 1.2 }));
-    await ctx.play(S.eq.replace('b', 's = \\sqrt{4} \\cdot \\sqrt{30 \\cdot 30}', { runTime: 1.2 }));
-    await ctx.play(S.eq.replace('b', 's = 2 \\cdot 30', { runTime: 1 }));
-    await ctx.play(S.eq.replace('b', `s = ${blue('60')}`, { runTime: 0.9 }));
+    // the first car's speed, then the second car's whole chain on two lines
+    await ctx.play(S.eq.add('s_1 = \\sqrt{30 \\cdot 30} = 30', { id: 'a' }).anim);
+    const bc = chainOf(S.eq, 'b', 's_2', '\\sqrt{30 \\cdot 120}');
+    await ctx.play(bc.add());
+    await ctx.play(bc.step('\\sqrt{4 \\cdot 30 \\cdot 30}', { key: [['30', '30']] }));
+    await ctx.play(bc.step('\\sqrt{4} \\cdot \\sqrt{30 \\cdot 30}', { wrap: 'b2' }));
+    await ctx.play(bc.step('2 \\cdot 30', { runTime: 1 }));
+    await ctx.play(bc.step(blue('60'), { runTime: 0.9 }));
     await ctx.play(w.show());
     await ctx.wait(ctx.rebuilding ? 0 : 0.6);
     ctx.say(RESOLVE_SAY[S.sGuess] || RESOLVE_SAY.x2, 'Twice as fast: 60 mi/h.');
