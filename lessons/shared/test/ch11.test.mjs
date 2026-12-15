@@ -337,6 +337,7 @@ for (const vp of VPS) {
     assert.deepEqual(await h.ev(() => __t.hf.p()), [-0.5, 3], 'the box stops it');
     // a tap on the free handle is a release with moved false
     const n = await h.ev(() => __t.hf.releases.length);
+    await frames(h); // the key steps above are drawn on the next frame
     await h.tapAt(...await handleAt(h, 'f'));
     assert.equal(await h.ev(() => __t.hf.releases.length), n + 1);
     assert.equal(await h.ev(() => __t.hf.releases[__t.hf.releases.length - 1].moved), false);

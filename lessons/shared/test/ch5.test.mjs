@@ -175,6 +175,7 @@ for (const vp of VPS) {
     await h.ev(() => __t.T.seg('C', 'A', { unit: '', dp: 1 }));
     await assert.rejects(h.ev(() => __t.T.seg('C', 'A', { ticks: 2 })), /set\(\) cannot change ticks/, 'a key set() does not take throws');
     await h.ev(() => __t.AP.set({ color: '#5cd0b3', dash: '4 4' }));
+    await frames(h);
     assert.equal(await h.ev(() => __t.AP.line.el.getAttribute('stroke')), '#5cd0b3');
     const before = await h.ev(() => scene.mobs.length);
     await play(h, '__t.AP.flash()');
