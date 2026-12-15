@@ -388,7 +388,7 @@
     ctx.say();
     await wipe(ctx, 0.6);
     S.tr = FIG.tractor(ctx);
-    camNow(ctx, [0.3, 0, 9.9, 5.2]);
+    camNow(ctx, ctx.narrow ? [0.6, -1.3, 5.6, 5.1] : [0.3, 0, 9.9, 5.2]);
     await ctx.play(S.tr.show());
   });
 
@@ -573,7 +573,7 @@
     await wipe(ctx, 0.6);
     S.tr = FIG.tractor(ctx);
     S.stamp = FIG.stamp(ctx);
-    camNow(ctx, [0.3, 0, 9.9, 5.2]);
+    camNow(ctx, ctx.narrow ? [0.6, -1.3, 5.6, 5.1] : [0.3, 0, 9.9, 5.2]);
     await ctx.play(S.tr.show());
     await ctx.play(S.stamp.show());
   });

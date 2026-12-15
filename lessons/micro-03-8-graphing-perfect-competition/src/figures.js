@@ -90,8 +90,9 @@
   // ------------------------------------------------------------------ a gray "already committed" stamp beside the tractor's tag
   FIG.stamp = (ctx) => {
     const sz = ctx.narrow ? 14 : 18;
-    const b = box(6.1, 4.15, 9.3, 4.95, K.muted, { width: 2 });
-    const t = tag('already committed', [7.7, 4.55], K.muted, sz);
+    // on a narrow screen the stamp sits under the tractor, so the camera can fit the tractor alone and the tags stay readable
+    const b = ctx.narrow ? box(1.5, -1.05, 4.7, -0.25, K.muted, { width: 2 }) : box(6.1, 4.15, 9.3, 4.95, K.muted, { width: 2 });
+    const t = tag('already committed', ctx.narrow ? [3.1, -0.65] : [7.7, 4.55], K.muted, sz);
     const A = { b, t, mobs: [b, t] };
     A.show = () => AnimGroup([Create(b, { runTime: 0.6 }), FadeIn(t, { runTime: 0.6 })]);
     return A;
