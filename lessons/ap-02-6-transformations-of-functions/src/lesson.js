@@ -21,7 +21,8 @@
   const num = (v) => CH10.num(v, { dp: 2 });
   const col = (c, s) => `\\textcolor{${c}}{${s}}`;
   const gold = (s) => col(K.gold, s), pink = (s) => col(K.pink, s);
-  const begin = (ctx) => { S.nw = ctx.narrow; };
+  // (a formula made in an earlier beat that never reached the stage no longer counts: see eqOf)
+  const begin = (ctx) => { S.nw = ctx.narrow; for (const l of S.eqLabs || []) l.eqSoon = false; };
   // two short boxes sit in one row on a phone too, so the figure keeps the height; three stack there when they don't fit.
   // A row the kit would set wider than the room between the Back and Continue zones (an upright phone, most of all in teaching
   // mode, where the text is a quarter larger) caps each box at its share of that room, so the words wrap instead of running
@@ -60,8 +61,38 @@
   // ---------------------------------------------------------------- the equation, top left of the figure
   const eqSize = (ctx) => (ctx.narrow ? 20 : 26);
   const eqIns = (ctx) => ({ top: Math.round(eqSize(ctx) * 1.9 * ctx.uiScale) });
-  // (on a black ground, class ap-eq in ap.css, so the plane's lines never run through it)
-  const eqOf = (ctx, tex) => new Label(`y = ${tex}`, { space: 'hud', at: [ctx.insets.left + 14, ctx.insets.top + 6], align: 'left', valign: 'top', size: eqSize(ctx), color: K.text, z: 30, cls: 'ap-eq' });
+  // (on a black ground, class ap-eq in ap.css, so the plane's lines never run through it.)
+  // On an upright phone the figure is framed by its width, so an upward curve runs on up to the top of the screen, through the
+  // formula. While a formula is on stage (or about to be), the top of the stage down to the formula's lower edge is a black
+  // band (it fades with the formula) and every curve stops at that edge (ceilY): the figure starts below the formula. A
+  // formula counts from the moment eqOf makes it until it leaves the stage.
+  const bandPx = (scene) => scene.baseInsets.top + Math.round(20 * 1.9 * (scene.uiScale || 1)); // = insets.top + eqIns.top
+  const formulaUp = () => (S.eqLabs || []).some((l) => l.scene || l.eqSoon);
+  // (right: top right instead, for a picture whose y-axis runs where the formula would start)
+  const eqOf = (ctx, tex, color = K.text, right = false) => {
+    const x = right ? ctx.size.w - ctx.insets.right - 14 : ctx.insets.left + 14;
+    const lab = new Label(`y = ${tex}`, { space: 'hud', at: [x, ctx.insets.top + 6], align: right ? 'right' : 'left', valign: 'top', size: eqSize(ctx), color, z: 30, cls: 'ap-eq' });
+    if (ctx.narrow) {
+      lab.eqSoon = true;
+      lab.addUpdater(() => { lab.eqSoon = false; });
+      (S.eqLabs = S.eqLabs || []).push(lab);
+      if (!S.band || !S.band.scene) {
+        const w = ctx.size.w, h = bandPx(ctx.scene);
+        const band = (S.band = new E.PathMob([[0, 0], [w, 0], [w, h], [0, h]], { space: 'hud', closed: true, fill: K.black, stroke: 'none', width: 0, z: 25, opacity: 0 }));
+        band.addUpdater(() => { const on = S.eqLabs.filter((l) => l.scene); band.style.opacity = on.length ? Math.max(...on.map((l) => l.style.opacity)) : 0; });
+        ctx.scene.add(band);
+      }
+      // a curve keeps its points until the camera or its params change: a shift of h far below a pixel (back and forth, so it
+      // never adds up) redraws the curves already up, stopped at the band
+      for (const C of S.curves || []) if (C.mobs[0].scene) C.set({ h: C.params().h + (C.nudge = -(C.nudge || 1e-12)) });
+    }
+    return lab;
+  };
+  // the world height of the formula band's lower edge, or Infinity when no formula is up (or on a wide stage)
+  const ceilY = (scene) => {
+    if (scene.size.w >= 700 || !formulaUp()) return Infinity;
+    return scene.cam.toWorld([0, bandPx(scene)])[1];
+  };
   const form = (base, params) => AP.formTex(FIG.tex[base], params);
   // x² + k with k always written (pink), so the learner sees the number they set
   const eqK = (k) => (k < 0 ? `x^2 - ${pink(num(-k).replace('-', ''))}` : `x^2 + ${pink(num(k))}`);
@@ -73,7 +104,16 @@
 
   // ---------------------------------------------------------------- the plane and curves
   const planeOf = (ctx) => AP.plane(ctx.scene);
-  const curveOf = (ctx, base, params, color, o = {}) => AP.curve(ctx.scene, typeof base === 'string' ? FIG[base] : base, Object.assign({ params: params || {}, color }, o));
+  // (a height above ceilY is left out, as outside the domain: the curve ends cleanly at the formula's band)
+  const curveOf = (ctx, base, params, color, o = {}) => {
+    const f = typeof base === 'string' ? FIG[base] : base, scene = ctx.scene;
+    const p0 = Object.assign({ a: 1, k: 0 }, params); // the params until AP.curve returns (it draws once on the way)
+    let C = null;
+    const capped = (u) => { const v = f(u), p = C ? C.params() : p0; return p.a * v + p.k > ceilY(scene) ? NaN : v; };
+    C = AP.curve(scene, capped, Object.assign({ params: params || {}, color }, o));
+    (S.curves = S.curves || []).push(C);
+    return C;
+  };
   const wlab = (tex, at, color = K.text, o = {}) => new Label(tex, Object.assign({ at, size: 20, color, z: 20, align: 'left' }, o));
   // the curve x² that every early beat starts from, in white, with its name
   // (its name sits left of the left branch, low enough to stay clear of the Back zone on a phone)
@@ -729,7 +769,7 @@
     await wipe(ctx);
     ctx.say();
     S.pl = planeOf(ctx);
-    camNow(ctx, [-1.5, -1, 3, 5]);
+    camNow(ctx, [-1.5, -1, 3, 5], ctx.narrow ? eqIns(ctx) : {});
     S.t1 = curveOf(ctx, 'sq', {}, K.text);
     S.t2 = curveOf(ctx, 'rt', {}, K.text);
     S.t3 = curveOf(ctx, (x) => x * x + Math.sqrt(x), {}, K.lav);
@@ -738,7 +778,9 @@
     S.tLabs = [
       ctx.narrow ? wlab('y = x^2', [1.9, 2.9]) : wlab('y = x^2', [-1.7, 2], K.text, { align: 'right' }),
       wlab('y = \\sqrt{x}', ctx.narrow ? [1.55, 0.65] : [2.05, 1.9]),
-      wlab('y = x^2 + \\sqrt{x}', [1.2, 4.3], K.lav, { align: 'right' }),
+      // the new curve's formula at the top left, as the lesson writes every new curve (beside it, it crossed the y-axis); on an
+      // upright phone at the top right, right of the y-axis and its numbers
+      eqOf(ctx, 'x^2 + \\sqrt{x}', K.lav, ctx.narrow),
     ];
     await ctx.play(S.pl.show({ runTime: 0.6 }));
     await ctx.play(AnimGroup([S.t1.show({ runTime: 0.8 }), S.t2.show({ runTime: 0.8 }), Write(S.tLabs[0], { runTime: 0.5 }), Write(S.tLabs[1], { runTime: 0.5 })]));
