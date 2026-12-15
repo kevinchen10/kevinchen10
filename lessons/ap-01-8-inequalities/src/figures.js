@@ -65,13 +65,14 @@
   F.carnival = { A: (x) => 6 + 0.25 * x, B: (x) => 2 + 0.5 * x, tie: 16, note: 20 };
   F.toF = (c) => (9 / 5) * c + 32;
 
-  // ---------------------------------------------------------------- the real lines (span, ticks on wide and narrow stages)
+  // ---------------------------------------------------------------- the real lines (span, ticks on wide and narrow stages; sn: a
+  // shorter span on narrow stages, where −2 and −1 would crowd each other at one tick a unit)
   F.lines = {
     ray: { span: [-2, 7], ticks: [1, 1], tn: [1, 1] },
     flip: { span: [-11, 6], ticks: [1, 1], tn: [1, 2] },
     linear: { span: [-6, 4], ticks: [1, 1], tn: [1, 1] },
     between: { span: [-3, 6], ticks: [1, 1], tn: [1, 1] },
-    abs: { span: [-2, 9], ticks: [1, 1], tn: [1, 1] },
+    abs: { span: [-2, 9], sn: [0, 9], ticks: [1, 1], tn: [1, 1] },
     absOut: { span: [-6, 7], ticks: [1, 1], tn: [1, 2] },
     carnival: { span: [0, 30], ticks: [2, 4], tn: [2, 8] },
     medicine: { span: [30, 100], ticks: [5, 10], tn: [10, 20] },

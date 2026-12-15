@@ -116,7 +116,7 @@
   const LIFT = 14; // px: the solution bars sit just above the line
   const lineOf = (ctx, key, o = {}) => {
     const d = FIG.lines[key], t = ctx.narrow ? d.tn : d.ticks;
-    return AP.line(ctx.scene, Object.assign({ span: d.span, y: d.y || 0, ticks: { every: t[0], label: t[1] } }, o));
+    return AP.line(ctx.scene, Object.assign({ span: (ctx.narrow && d.sn) || d.span, y: d.y || 0, ticks: { every: t[0], label: t[1] } }, o));
   };
   const chartLine = (ctx, c) => AP.line(ctx.scene, { span: c.span, ticks: { every: 1, label: 1 } });
   // a blue solution bar (made only when it is shown: an interval is on stage from the moment it is made)
@@ -125,11 +125,18 @@
   const above = (ctx, tex, x, dyPx, color, size) => wl(tex, [x, 0], size ?? sz(ctx, 19, 15), color, { dy: -dyPx * ctx.uiScale });
 
   // ---------------------------------------------------------------- cards (a card's lines are 1.3 em apart: \tfrac only)
-  const cardOf = (ctx, c, eqsAbove = false) => CH10.card(ctx.scene, { name: c.name, text: c.text.replace(/\\dfrac/g, '\\tfrac') },
-    { place: ctx.narrow && !eqsAbove ? 'top' : 'bottom', width: ctx.narrow ? 560 : 640 });
+  // A card's name is one line: where it would run past the frame (the kit's width, padding and letter spacing), the card
+  // takes its short name (teaching type on a small phone)
+  const cardOf = (ctx, c, eqsAbove = false) => {
+    const u = ctx.uiScale, b = ctx.scene.baseInsets, width = ctx.narrow ? 560 : 640;
+    const tw = Math.min(width * u, ctx.size.w - b.left - b.right - 16 * u) - 28 * u;
+    const fits = W.measure(c.name, { size: 15 * u }).w + 0.04 * 15 * u * c.name.length <= tw;
+    return CH10.card(ctx.scene, { name: fits || !c.short ? c.name : c.short, text: c.text.replace(/\\dfrac/g, '\\tfrac') },
+      { place: ctx.narrow && !eqsAbove ? 'top' : 'bottom', width });
+  };
   const CARD_RULES = { name: 'Rules for Inequalities', text: 'Add or subtract the same number on both sides: the sign stays. Multiply or divide both sides by a positive number: it stays; by a negative number: it reverses.' };
   const CARD_SIGN = { name: 'The sign of a product', text: 'A product or quotient with an even number of negative factors is positive; with an odd number, negative. A factor changes sign only where it is 0.' };
-  const CARD_ABS = { name: 'Absolute value inequalities', text: 'For ${c > 0}$: ${\\lvert x - a \\rvert < c}$ means ${a - c < x < a + c}$ (within c of a); ${\\lvert x - a \\rvert > c}$ means ${x < a - c}$ or ${x > a + c}.$ The same with ≤ and ≥.' };
+  const CARD_ABS = { name: 'Absolute value inequalities', short: 'Absolute value rules', text: 'For ${c > 0}$: ${\\lvert x - a \\rvert < c}$ means ${a - c < x < a + c}$ (within c of a); ${\\lvert x - a \\rvert > c}$ means ${x < a - c}$ or ${x > a + c}.$ The same with ≤ and ≥.' };
 
   // ================================================================== the hook: a fence round a garden
   const FC = FIG.fence;
@@ -701,6 +708,8 @@
   });
 
   // ================================================================== absolute value: distances
+  // on a phone the line (0 to 9 there) is framed with just the room its braces and tick numbers take
+  const ABS_LINE = [FIG.lines.abs.sn[0] - 0.6, 0, FIG.lines.abs.sn[1] + 0.6, 0], ABS_PX = { l: 8, r: 8, t: 58, b: 30 };
   const ABS_OPTS = [{ id: 'r', text: '(1,\\ 7)', tex: true }, { id: 'w1', text: '(-\\infty,\\ 7)', tex: true }, { id: 'w2', text: '(-3,\\ 3)', tex: true }];
   const ABS_SAY = {
     r: 'Right: within 3 of 4 means from 1 to 7, ends left out.',
@@ -719,7 +728,8 @@
     await wipe(ctx, 0.6);
     const eq = eqsFor(ctx, true);
     const w = (S.aW = options(ctx, ABS_OPTS));
-    camNow(ctx, WD.abs, ins(eq.band(['n', 'n', 'n']), { bottom: w.inset().bottom }));
+    const room = ins(eq.band(['n', 'n', 'n']), { bottom: w.inset().bottom });
+    if (ctx.narrow) camPxNow(ctx, ABS_LINE, ABS_PX, room); else camNow(ctx, WD.abs, room);
     S.L = lineOf(ctx, 'abs');
     await ctx.play(S.L.show({ runTime: 0.8 }));
     S.c4 = S.L.point('c4', 4, { r: 6 });
@@ -731,7 +741,6 @@
     await ctx.play(w.reveal('r'));
   });
 
-  const ABS_LINE = [FIG.lines.abs.span[0] - 0.6, 0, FIG.lines.abs.span[1] + 0.6, 0];
   beat('abs-distance', {
     learn: 'Less than 3 from 4: one interval, 4 − 3 to 4 + 3. More than 3 from 4 would be two rays pointing away.',
     teach: 'Read the card.',
@@ -744,7 +753,7 @@
     const eq = S.eq, card = cardOf(ctx, CARD_ABS, true);
     // on a phone the line is framed with just the room its braces and tick numbers take, between the lines and the card
     const room = ins(eq.band(['n', 'n', 'n']), card.inset());
-    await ctx.play(AnimGroup([S.aW.hide(), ctx.narrow ? camPx(ctx, ABS_LINE, { l: 8, r: 8, t: 58, b: 30 }, room, 0.6) : cam(ctx, WD.abs, room, 0.6)]));
+    await ctx.play(AnimGroup([S.aW.hide(), ctx.narrow ? camPx(ctx, ABS_LINE, ABS_PX, room, 0.6) : cam(ctx, WD.abs, room, 0.6)]));
     // two gold braces of 3 grow out of 4, then the blue interval between their far ends
     const gap = sz(ctx, 38, 32);
     const br = [S.L.brace('d1', 1, 4, { label: '3', gap }), S.L.brace('d2', 4, 7, { label: '3', gap })];
@@ -1001,7 +1010,12 @@
     w1: 'You picked 20 feet or more. But a longer garden is narrower: at 35 feet it\'s 35 · 15 = 525. Only 20 to 30 feet works.',
     w2: 'You picked exactly 20 or 30. Those give exactly 600, and every length between gives more: 25 gives 625. It\'s 20 to 30.',
   };
-  const RES_BOX = [0, -10, 50, 30], RES_PX = { l: 64, r: 14, t: 30, b: 30 };
+  // On a phone the gold x under the fence (its foot 32 px under it) must clear the fence's line: its ticks reach 5 px above the
+  // line, and the blue bar from 20 sits beside x (at 15 once the fence is 30 long). Where 10 ft under the fence is under RES_DROP
+  // px, the line goes RES_DROP px (scaled with the type) under the fence instead, if the figure keeps the width that leaves x
+  // clear of the bar's end dot; otherwise (teaching type on a small phone) the line stays and the x fades as it comes, the gold
+  // dot on the line showing x from then on.
+  const RES_BOX = [0, FIG.lines.fence.y, 50, 30], RES_TOP = [0, 0, 50, 30], RES_PX = { l: 64, r: 14, t: 30, b: 30 }, RES_DROP = 42;
   beat('resolve', {
     learn: 'x(50 − x) ≥ 600 becomes (x − 20)(x − 30) ≤ 0 (times −1 reversed it), so 20 ≤ x ≤ 30. At 35 feet it\'s too narrow.',
     teach: 'Compare your guess with the answer.',
@@ -1020,7 +1034,12 @@
     // boxes only when they come; where three lines and the boxes leave too little height (teaching type on a small phone), the
     // ×(−1) line leaves with them, so the figure keeps the width
     const fit3 = pxFit(ctx, RES_BOX, RES_PX, room), keep3 = !ctx.narrow || fit3.s >= fit3.sw - 1e-6;
-    if (ctx.narrow) camPxNow(ctx, RES_BOX, RES_PX, eq.band(['n', 'n', 'n'])); else camNow(ctx, WD.resolve, room);
+    const endRoom = keep3 ? room : ins(eq.band(['n', 'n']), { bottom: w.inset().bottom });
+    const u = ctx.uiScale, s0 = pxFit(ctx, RES_BOX, RES_PX, endRoom).s, s1 = pxFit(ctx, RES_TOP, Object.assign({}, RES_PX, { b: RES_PX.b + RES_DROP }), endRoom).s;
+    const xGap = 20 - FC.tries[FC.tries.length - 1] / 2; // ft from x (under the last fence) to the bar's start
+    const lay = !ctx.narrow || -FIG.lines.fence.y * s0 >= RES_DROP * u ? 'keep' : xGap * s1 >= 12 * u + 2 ? 'drop' : 'fade';
+    const lineY = lay === 'drop' ? -RES_DROP * u / s1 : FIG.lines.fence.y, resBox = [0, lineY, 50, 30];
+    if (ctx.narrow) camPxNow(ctx, resBox, RES_PX, eq.band(['n', 'n', 'n'])); else camNow(ctx, WD.resolve, room);
     S.fx = FC.tooLong;
     S.F = fenceParts(ctx, areaTex);
     await ctx.play(S.F.show(0.6));
@@ -1034,12 +1053,12 @@
     await ctx.play(AnimGroup([eq.remove('v1'), next(eq, 'v3', 'v4', '(x - 20)(x - 30) \\le 0')]));
     await ctx.play(AnimGroup([eq.remove('v2'), next(eq, 'v4', 'v5', blue('20 \\le x \\le 30'))]));
     // the fence's line under it: x on it in gold, the solution in blue
-    S.L = lineOf(ctx, 'fence');
+    S.L = lineOf(ctx, 'fence', { y: lineY });
     const gx = S.L.point('gx', () => S.fx, { color: K.gold, r: 5 });
-    await ctx.play(AnimGroup([S.L.show({ runTime: 0.8 }), gx.show()]));
+    await ctx.play(AnimGroup([S.L.show({ runTime: 0.8 }), gx.show(), ...(lay === 'fade' ? [E.FadeOut(S.F.x, { runTime: 0.8 })] : [])]));
     await ctx.play(ivShow(ctx, S.L, 'f', [20, 30], [false, false], 1));
     for (const x of FC.tries) { await ctx.play(toX(x, 0.9)); await ctx.wait(ctx.rebuilding ? 0 : 0.4); }
-    if (ctx.narrow) await ctx.play(AnimGroup([...(keep3 ? [] : [eq.remove('v3')]), camPx(ctx, RES_BOX, RES_PX, keep3 ? room : ins(eq.band(['n', 'n']), { bottom: w.inset().bottom }), 0.6)]));
+    if (ctx.narrow) await ctx.play(AnimGroup([...(keep3 ? [] : [eq.remove('v3')]), camPx(ctx, resBox, RES_PX, endRoom, 0.6)]));
     await ctx.play(w.show());
     await ctx.wait(ctx.rebuilding ? 0 : 0.5);
     ctx.say(RESOLVE_SAY[S.fg] || RESOLVE_SAY.r, '20 ≤ x ≤ 30.');
