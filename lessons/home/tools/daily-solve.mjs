@@ -21,10 +21,11 @@ export function movesFor(nums, tree) {
 /** The game's screen: 'home', 'play' or 'results' (the one of its three layers shown), or '' while it loads. */
 export const screen = f => f.evaluate(() => ['home', 'play', 'results'].find(id => { const e = document.getElementById(id); return e && !e.hidden; }) || '');
 
-/** Presses Start and waits until the four cards are dealt and the clock runs. Returns {numbers, target}. */
-export async function startPuzzle(f, { timeout = 30000 } = {}) {
-  await f.waitForSelector('#start', { timeout });
-  await f.click('#start');
+/** Presses Start (or, with { button: '#again' }, "Play again for practice" on the results, which starts at once)
+    and waits until the four cards are dealt and the clock runs. Returns {numbers, target}. */
+export async function startPuzzle(f, { timeout = 30000, button = '#start' } = {}) {
+  await f.waitForSelector(button, { timeout });
+  await f.click(button);
   await f.waitForFunction(() => document.querySelectorAll('#cards .card .num').length === 4 && !/\bidle\b/.test(document.getElementById('clock').className)
     && document.getElementById('clock').textContent !== '0:00.0', null, { timeout });
   const numbers = (await f.$$eval('#cards .card .num', e => e.map(x => x.textContent.trim()))).map(Number);

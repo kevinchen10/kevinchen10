@@ -292,8 +292,8 @@ try {
       await clickIf('#mute', G()); await wait(300); await clickIf('#mute', G());
       if (!(await solvePuzzle(G(), page))) note('could not solve the puzzle in the game');
       await wait(4000); // the results draw in
-      if (await clickIf('#again', G())) {
-        await startPuzzle(G()); await wait(800);
+      if (await G().locator('#again').count()) {
+        await startPuzzle(G(), { button: '#again' }); await wait(800);
         await G().click('#giveup'); await wait(400); await G().click('#giveYes'); await wait(3000);
         if (!(await G().evaluate(() => /You gave up/.test(document.getElementById('results').textContent)))) note('the practice run did not end at its results');
       } else note('no "Play again for practice" on the results');
