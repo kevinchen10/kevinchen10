@@ -43,6 +43,8 @@
   const cam = (ctx, box, extra, runTime = 1) => ctx.frame(box, { insets: side(ctx, extra), pad: pad(ctx), runTime });
   const camNow = (ctx, box, extra) => ctx.frameNow(box, { insets: side(ctx, extra), pad: pad(ctx) });
   const fadeOf = (mobs, runTime = 0.5) => FIG.fade(mobs, runTime);
+  // a world box, or its upright-phone variant (the names beside the curves need more room between the Back and Continue zones)
+  const boxOf = (ctx, box, narrowBox) => (ctx.narrow ? narrowBox : box);
   async function wipe(ctx, runTime = 0.6) {
     const list = ctx.scene.mobs.slice();
     if (list.length) await ctx.play(FadeOut(list, { runTime }));
@@ -209,7 +211,7 @@
     await ctx.play(fadeOf([S.upPts, S.upTo, S.upArr.map((a) => a.mobs), S.cp.mobs, S.eq]));
     S.eq2 = eqOf(ctx, form('sq', { h: 2 }));
     const w = (S.rW = options(ctx, RIGHT));
-    await ctx.play(cam(ctx, WD.rightBox, ins(eqIns(ctx), { bottom: w.inset().bottom }), 0.8));
+    await ctx.play(cam(ctx, boxOf(ctx, WD.rightBox, WD.rightBoxN), ins(eqIns(ctx), { bottom: w.inset().bottom }), 0.8));
     await ctx.play(AnimGroup([FadeIn(S.eq2, { runTime: 0.5 }), w.show()]));
     S.rGuess = await ctx.ask(w, { default: 'r2' });
     ctx.say('Let\'s see where it lands.', 'Watch where it lands.');
@@ -250,7 +252,7 @@
       cols: [{ id: 'x', head: 'x', color: K.text }, { id: 'in', head: 'x - 2', color: K.gold }, { id: 'y', head: '(x - 2)^2', color: K.text }],
       place: ctx.narrow ? 'top' : 'right', maxRows: 3, reserve: 3, insets: eqIns(ctx),
     }));
-    await ctx.play(cam(ctx, WD.rightBox, ins(eqIns(ctx), tb.inset()), 0.6));
+    await ctx.play(cam(ctx, boxOf(ctx, WD.rightBox, WD.rightBoxN), ins(eqIns(ctx), tb.inset()), 0.6));
     await ctx.play(tb.show());
     const old = [[0, 0], [1, 1], [2, 4]], nw = old.map(([x, y]) => [x + 2, y]);
     S.wrOld = old.map((p) => FIG.dot(p, K.text, 4.5));
@@ -282,7 +284,8 @@
     S.eq = eqOf(ctx, form('rt', { h: -2, k: 1 }));
     camNow(ctx, WD.rtBox, eqIns(ctx));
     S.rt = curveOf(ctx, 'rt', {}, K.text);
-    S.rtLab = wlab('y = \\sqrt{x}', [3, 2.25]);
+    // (on an upright phone under its own curve, clear of Continue and of the yellow point)
+    S.rtLab = wlab('y = \\sqrt{x}', ctx.narrow ? [1.9, 0.68] : [3, 2.25]);
     S.rt0 = FIG.dot([0, 0], K.text, 5);
     await ctx.play(S.pl.show({ runTime: 0.6 }));
     await ctx.play(AnimGroup([S.rt.show({ runTime: 1 }), FadeIn(S.rt0, { runTime: 0.4 }), Write(S.rtLab, { runTime: 0.6 }), FadeIn(S.eq, { runTime: 0.5 })]));
@@ -319,7 +322,7 @@
     ctx.say();
     S.pl = planeOf(ctx);
     S.eq = eqOf(ctx, form('sq', { a: -1 }));
-    camNow(ctx, WD.flipBox, eqIns(ctx));
+    camNow(ctx, boxOf(ctx, WD.flipBox, WD.flipBoxN), eqIns(ctx));
     parentSq(ctx, [2.45, 5.3], 'left');
     await ctx.play(S.pl.show({ runTime: 0.6 }));
     await ctx.play(AnimGroup([S.par.show({ runTime: 0.9 }), Write(S.parLab, { runTime: 0.5 }), FadeIn(S.eq, { runTime: 0.5 })]));
@@ -351,7 +354,8 @@
     const w = (S.yW = options(ctx, FLIPY));
     camNow(ctx, WD.flipYBox, ins(eqIns(ctx), { bottom: w.inset().bottom }));
     S.rt = curveOf(ctx, 'rt', {}, K.text);
-    S.rtLab = wlab('y = \\sqrt{x}', [3.2, 2.35]);
+    // (on an upright phone above its own curve and the gold arrows to come, clear of Continue)
+    S.rtLab = wlab('y = \\sqrt{x}', ctx.narrow ? [0.5, 2.85] : [3.2, 2.35]);
     await ctx.play(S.pl.show({ runTime: 0.6 }));
     await ctx.play(AnimGroup([S.rt.show({ runTime: 0.9 }), Write(S.rtLab, { runTime: 0.5 }), FadeIn(S.eq, { runTime: 0.5 })]));
     await ctx.play(w.show());
@@ -497,7 +501,9 @@
     const w = (S.qW = options(ctx, SQZ));
     camNow(ctx, WD.cubBox, ins(eqIns(ctx), { bottom: w.inset().bottom }));
     S.g = curveOf(ctx, 'cub', {}, K.text);
-    S.gLab = wlab('y = g(x)', [2.25, 3.2]);
+    // (on an upright phone the right of the curve lies under Continue: the name goes above its hump on the left, where neither
+    // g(x) nor g(2x) passes)
+    S.gLab = ctx.narrow ? wlab('y = g(x)', [-0.7, 2.7], K.text, { align: 'right' }) : wlab('y = g(x)', [2.25, 3.2]);
     S.gZeros = [-2, 0, 2].map((x) => FIG.dot([x, 0], K.text, 4.5));
     await ctx.play(S.pl.show({ runTime: 0.6 }));
     await ctx.play(AnimGroup([S.g.show({ runTime: 1 }), Write(S.gLab, { runTime: 0.5 }), FadeIn(S.eq, { runTime: 0.5 })]));
@@ -706,7 +712,8 @@
     begin(ctx);
     await wipe(ctx, 0.8);
     ctx.say();
-    const big = (S.big = new Label(`y = ${pink('a')}\\,f(x - ${gold('h')}) + ${pink('k')}`, { space: 'hud', at: [centerX(ctx), ctx.insets.top + (ctx.narrow ? 40 : 60)], size: ctx.narrow ? 30 : 40, color: K.text, z: 30 }));
+    // (on an upright phone 30 px in both modes: teaching mode's larger labels would run it under the Back and Continue zones)
+    const big = (S.big = new Label(`y = ${pink('a')}\\,f(x - ${gold('h')}) + ${pink('k')}`, { space: 'hud', at: [centerX(ctx), ctx.insets.top + (ctx.narrow ? 40 : 60)], size: ctx.narrow ? 30 / ctx.uiScale : 40, color: K.text, z: 30 }));
     await ctx.play(Write(big, { runTime: 0.8 }));
     S.keep = CH8.list(ctx.scene, KEEP.map((t) => t.replace(/\\textcolor\{[^}]+\}\{([^}]+)\}/g, (m) => `$${m}$`)), { numbered: true, size: ctx.narrow ? 16 : 20, width: ctx.narrow ? undefined : 640, top: (ctx.insets.top + (ctx.narrow ? 84 : 116)) / ctx.size.h });
     await ctx.play(S.keep.show({ lag: 0.6 }));
