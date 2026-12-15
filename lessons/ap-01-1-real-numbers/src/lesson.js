@@ -21,7 +21,23 @@
   // two short boxes sit in one row on a phone too, so the figure keeps the height; more stack there when they don't fit. Boxes
   // that hold only a formula are larger (a formula's exponents and fractions are small at a word's size)
   const optSize = (ctx, items) => (items.every((it) => it.tex) ? sz(ctx, 22, 20) : sz(ctx, 17, 15));
-  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: optSize(ctx, items), layout: items.length <= 2 ? 'row' : 'auto' }, o));
+  // A row the kit would set wider than the room between the Back and Continue zones (an upright phone, most of all in teaching
+  // mode, where the text is a quarter larger) caps each box at its share of that room, so the words wrap instead of running
+  // under a zone; a formula never wraps, so a formula box there takes its two-line form (tex2). As the kit sizes a box: its text
+  // plus 12 px a side, at most min(300, the stage minus the zones, 24 and 68); 10 px between boxes; all × uiScale.
+  const options = (ctx, items, o = {}) => {
+    const opts = Object.assign({ size: optSize(ctx, items), layout: items.length <= 2 ? 'row' : 'auto' }, o);
+    if (opts.layout === 'row' && opts.maxBox == null) {
+      const ui = ctx.scene.uiScale || 1, b = ctx.scene.baseInsets, between = ctx.size.w - b.left - b.right;
+      const kitMax = Math.min(300 * ui, between - 24 - 68 * ui), gaps = 10 * ui * (items.length - 1);
+      const rowW = items.reduce((sum, it) => sum + Math.min(W.measure(it.text, { tex: it.tex, size: opts.size * ui }).w + 24 * ui, kitMax), 0) + gaps;
+      if (rowW > between + 8) {
+        opts.maxBox = Math.floor((between - gaps) / items.length / ui);
+        items = items.map((it) => (it.tex2 ? Object.assign({}, it, { text: it.tex2 }) : it));
+      }
+    }
+    return W.options(ctx.scene, items, opts);
+  };
   const pad = (ctx) => (ctx.narrow ? 8 : 16);
   // on a phone the figure keeps a little clear of the Back and Continue zones, so no number sits under an arrow
   const side = (ctx, extra) => (ctx.narrow ? ins(extra, { left: 18, right: 18 }) : extra || {});
@@ -540,7 +556,8 @@
   });
 
   // ================================================================== order on the line
-  const ORDER = [{ id: 'rs5', text: '-\\sqrt{5}\\text{ is larger}', tex: true }, { id: 'r25', text: '-2.5\\text{ is larger}', tex: true }];
+  const ORDER = [{ id: 'rs5', text: '-\\sqrt{5}\\text{ is larger}', tex: true, tex2: '\\begin{matrix}-\\sqrt{5}\\\\ \\text{is larger}\\end{matrix}' },
+    { id: 'r25', text: '-2.5\\text{ is larger}', tex: true, tex2: '\\begin{matrix}-2.5\\\\ \\text{is larger}\\end{matrix}' }];
   const ORDER_SAY = {
     rs5: 'Right: √5 is about 2.24, so −√5 ≈ −2.24 sits to the right of −2.5. Further right is larger.',
     r25: '2.5 is larger than √5 ≈ 2.24, but their negatives switch: −2.5 is further left, so −√5 is larger.',
@@ -875,11 +892,15 @@
     wed: 'You picked Wednesday: −8 is the lowest number, but it\'s a gap of 8°. Closeness is |A − B|: Thursday\'s 1° is smallest.',
     mon: 'You picked Monday, 4° apart. Closeness is the distance |A − B|, and Thursday\'s gap, 1°, is the week\'s smallest.',
   };
-  // the seven rows fill the height the stage leaves: rows ≈ 44 px apart on a laptop, never more than 50 px
+  // the seven rows fill the height the stage leaves: rows ≈ 44 px apart on a laptop, never more than 50 px. On an upright phone
+  // the box's left edge leaves room for the day names in px (22 px clear of the lines, the widest name at its drawn size,
+  // teaching mode's a quarter larger), so they stay clear of the Back zone
   const rowsOf = (ctx, extra) => {
     const i = side(ctx, ins(ctx.insets, extra)), p = pad(ctx);
     const aw = ctx.size.w - i.left - i.right - 2 * p, ah = ctx.size.h - i.top - i.bottom - 2 * p;
-    const x0 = 59.5, x1 = ctx.narrow ? 95 : 91, s = aw / (x1 - x0);
+    const x1 = ctx.narrow ? 95 : 91;
+    const L = 22 + Math.max(...FIG.days.map((d) => W.measure(d, { size: 13 * ctx.uiScale }).w)) + 4;
+    const s = ctx.narrow ? (aw - L) / (x1 - 64) : aw / (x1 - 59.5), x0 = ctx.narrow ? 64 - L / s : 59.5;
     const rowPx = Math.max(24, Math.min(50, (ah - 70) / 6.9));
     const r = rowPx / s;
     return { r, x1, box: [x0, -0.9 * r - 44 / s, x1, 6 * r + 26 / s] };
