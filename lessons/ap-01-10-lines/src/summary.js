@@ -8,11 +8,12 @@
   for (let v = 1; v <= 8; v++) grid += `M${px(v)} ${py(0)} V${py(7.5)} `;
   for (let v = 1; v <= 7; v++) grid += `M${px(0)} ${py(v)} H${px(8.5)} `;
   const i = (t) => `<i>${t}</i>`, sub = (t) => `<sub>${t}</sub>`;
+  const whole = (t) => t.replace(/ /g, '\u00a0'); // an equation that never wraps mid-way
   window.LESSON_SUMMARY = {
     key: `<span class="c-pink">${i('y')} − ${i('y')}${sub('1')}</span> = ${i('m')}(<span class="c-gold">${i('x')} − ${i('x')}${sub('1')}</span>), &nbsp; ${i('m')} = <span class="c-pink">rise</span> / <span class="c-gold">run</span>`,
     keep: [
       'Slope = rise over run, the same between any two points of a line; vertical lines have no slope.',
-      'A point and a slope give the line: y − y₁ = m(x − x₁), or y = mx + b with b the y-intercept.',
+      `A point and a slope give the line: ${whole('y − y₁ = m(x − x₁)')}, or ${whole('y = mx + b')} with b the y-intercept.`,
       'Parallel: equal slopes. Perpendicular: slopes multiply to −1.',
     ],
     hero: {
