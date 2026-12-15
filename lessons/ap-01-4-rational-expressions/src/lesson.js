@@ -280,6 +280,11 @@
     void u;
     return { ivs, labs, leads };
   }
+  // the two gray notes of a domain beat (the numbers that are left out): on a phone each is a gray line at full size (a
+  // note's 70% is too small to read there), and both leave once their numbers are on the real line, so the beat ends on
+  // two rows, the expression and the domain
+  const domNote = (ctx, tex, id) => (ctx.narrow ? S.eq.add(gray(tex), { id, runTime: 0.6 }) : S.eq.note(tex, { id }));
+  const dropNotes = async (ctx) => { if (ctx.narrow) await ctx.play(AnimGroup([S.eq.remove('n1'), S.eq.remove('n2')])); };
 
   beat('domain', {
     learn: 'Factor the bottom: (x − 3)(x + 2). Those two numbers are cut out, and the domain is the whole line minus two holes.',
@@ -292,13 +297,14 @@
     ctx.say();
     await ctx.play(AnimGroup([S.dW.hide(), cam(ctx, WD.domain, S.eq.inset(), 0.6)]));
     await ctx.play(S.dc.step(fr('x + 1', '(x - 3)(x + 2)'), { key: [['x + 1', 'x + 1']], runTime: 1.3 }));
-    const n1 = S.eq.note('x - 3 = 0 \\text{ at } x = 3', { id: 'n1' }), n2 = S.eq.note('x + 2 = 0 \\text{ at } x = -2', { id: 'n2' });
+    const n1 = domNote(ctx, 'x - 3 = 0 \\text{ at } x = 3', 'n1'), n2 = domNote(ctx, 'x + 2 = 0 \\text{ at } x = -2', 'n2');
     await ctx.play(n1.anim);
     await ctx.play(n2.anim);
     const D = domainLine(ctx, S.dL, [[-Infinity, -2, [true, true]], [-2, 3, [true, true]], [3, Infinity, [true, true]]], [-2, 3]);
     // (all at once: an interval is on stage from the moment it is made)
     await ctx.play(AnimGroup(D.ivs.map((iv) => iv.show({ runTime: 1 }))));
     await ctx.play(AnimGroup([flyFrom(D.labs[0], n2.label), flyFrom(D.labs[1], n1.label), Create(D.leads, { runTime: 0.6 })]));
+    await dropNotes(ctx);
     const iv = [[-Infinity, -2], [-2, 3], [3, Infinity]].map((e) => AP.intervalTex(e, [true, true])).join(' \\cup ');
     await ctx.play(S.eq.add(iv, { id: 'iv', runTime: 1 }).anim);
   });
@@ -317,7 +323,7 @@
     const card = cardOf(ctx, CARD_DOMAIN, true);
     camNow(ctx, under(WD.root, 1.6), ins(S.eq.inset(), card.inset()));
     await ctx.play(S.eq.add(fr('\\sqrt{x}', 'x - 4'), { id: 'f' }).anim);
-    const n1 = S.eq.note('\\sqrt{x} \\text{ needs } x \\ge 0', { id: 'n1' }), n2 = S.eq.note('x - 4 \\ne 0', { id: 'n2' });
+    const n1 = domNote(ctx, '\\sqrt{x} \\text{ needs } x \\ge 0', 'n1'), n2 = domNote(ctx, 'x - 4 \\ne 0', 'n2');
     await ctx.play(n1.anim);
     await ctx.play(n2.anim);
     const L = lineOf(ctx, FIG.lines.root.span);
@@ -327,6 +333,7 @@
     // (all at once: an interval is on stage from the moment it is made)
     await ctx.play(AnimGroup(D.ivs.map((iv) => iv.show({ runTime: 1 }))));
     await ctx.play(AnimGroup([flyFrom(D.labs[0], n1.label), flyFrom(D.labs[1], n2.label), Create(D.leads, { runTime: 0.6 })]));
+    await dropNotes(ctx);
     await ctx.play(S.eq.add(`${AP.intervalTex([0, 4], [false, true])} \\cup ${AP.intervalTex([4, Infinity], [true, true])}`, { id: 'iv', runTime: 1 }).anim);
     await ctx.play(card.show());
   });

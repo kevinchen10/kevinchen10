@@ -302,6 +302,22 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone sideways', SIDE], ['phone3
   });
 }
 
+// an upright phone is narrow: at the end of every beat at most three rows of working, notes counted (rule D2), and every row
+// at 15 px or more; the domain beats' notes (the numbers that make a bottom 0) leave once their numbers are on the line
+test('phone360: every beat ends on at most three rows of working, notes counted, none under 15 px', async () => {
+  const o = await open(PHONE);
+  for (const id of IDS.slice(1)) {
+    await goTo(o.page, await idx(o.page, id));
+    await settle(o.page);
+    if (id.endsWith('-guess')) { await o.page.locator(`[data-opt="${id === 'circuit-guess' ? 'a2' : 'r'}"]`).first().click(); await finishGuess(o.page); }
+    const r = await rows(o.page), all = r.map((x) => `${x.t} (${x.px} px${x.note ? ', note' : ''})`).join(' | ');
+    assert.ok(r.length <= 3, `${id}: ${r.length} rows: ${all}`);
+    for (const x of r) assert.ok(x.px >= 15, `${id}: "${x.t}" is ${x.px} px`);
+  }
+  assert.deepEqual(o.errors, []);
+  await o.ctx.close();
+});
+
 // the summary's hero at rest (after its intro ends, and when the intro is skipped): every label shows, the result in white
 const heroAtRest = (page) => page.evaluate(() => [...document.querySelectorAll('#summary .qs-fig [data-a]')].map((e) => ({
   a: e.dataset.a, t: e.textContent.trim(), op: +getComputedStyle(e).opacity, blue: !!e.querySelector('[fill="#58C4DD"]') || e.getAttribute('fill') === '#58C4DD',
