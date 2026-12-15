@@ -91,7 +91,7 @@
       fence: 'A white rectangle with gray posts every 5 ft; x (gold) under it, 50 − x (pink) beside it, "100 ft of fence" above it. It stretches to 10 ft long, then 40, then back to 25 (on an upright phone the view then closes in on it).',
       'fence-guess': 'A gray "area ≥ 600 ft²" in the rectangle; three boxes: from 20 to 30 feet long, 20 feet long or more, exactly 20 or 30 feet long. The pick is saved.',
       table: '3x + 5 ≤ 17 at the top; a table of x = 1 to 5, the value of 3x + 5 and "yes" (white) or "no" (gray). On phones the table lies on its side.',
-      ray: 'Under 3x + 5 ≤ 17: 3x + 5 − 5 ≤ 17 − 5 (the − 5s gray) becomes 3x ≤ 12, then 3x/3 ≤ 12/3 becomes x ≤ 4. A line from −2 to 7; a blue dot at 4 named 3x + 5 = 17 pops and goes; the blue ray (−∞, 4] grows, labeled.',
+      ray: 'Under 3x + 5 ≤ 17: 3x + 5 − 5 ≤ 17 − 5 (the − 5s gray) becomes 3x ≤ 12, then 3x/3 ≤ 12/3 becomes x ≤ 4. A line from −2 to 7; a blue dot at 4 named 3x + 5 = 17 pops and goes; the blue ray (−∞, 4] grows, labeled. (On a phone the lines with negative numbers number every second tick, or only the numbers the beat uses, so no two negative numbers run together.)',
       'flip-guess': 'A line from −11 to 6 with white 2 and lavender 5; 2 < 5, −2 · 2 ? −2 · 5 (the −2s gray), −4 ? −10. Two boxes: −4 > −10 and −4 < −10.',
       flip: 'The two dots swing over 0 along gray dashed arcs to −4 and −10, their names follow; the line becomes −4 > −10 with a blue >; the card "Rules for Inequalities".',
       'linear-guess': 'A line from −6 to 4; 2x < 7x + 10, then 2x − 7x < 7x + 10 − 7x becoming −5x < 10. Three boxes: x > −2, x < −2, x > 2.',

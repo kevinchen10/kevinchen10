@@ -66,12 +66,14 @@
   F.toF = (c) => (9 / 5) * c + 32;
 
   // ---------------------------------------------------------------- the real lines (span, ticks on wide and narrow stages; sn: a
-  // shorter span on narrow stages, where −2 and −1 would crowd each other at one tick a unit)
+  // shorter span on narrow stages, where −2 and −1 would crowd each other at one tick a unit). On a phone two negative numbers
+  // one unit apart run together, so the numbers there go every 2 where that keeps every number the beat uses (its zeros, ends
+  // and points), or are only the ones listed in nl (numbers on narrow stages): those, 0, and a few more where they don't crowd.
   F.lines = {
-    ray: { span: [-2, 7], ticks: [1, 1], tn: [1, 1] },
-    flip: { span: [-11, 6], ticks: [1, 1], tn: [1, 2] },
-    linear: { span: [-6, 4], ticks: [1, 1], tn: [1, 1] },
-    between: { span: [-3, 6], ticks: [1, 1], tn: [1, 1] },
+    ray: { span: [-2, 7], ticks: [1, 1], tn: [1, 2] },
+    flip: { span: [-11, 6], ticks: [1, 1], tn: [1, 2], nl: [-10, -4, 0, 2, 5] },
+    linear: { span: [-6, 4], ticks: [1, 1], tn: [1, 2] },
+    between: { span: [-3, 6], ticks: [1, 1], tn: [1, 1], nl: [-1, 0, 2, 4, 6] },
     abs: { span: [-2, 9], sn: [0, 9], ticks: [1, 1], tn: [1, 1] },
     absOut: { span: [-6, 7], ticks: [1, 1], tn: [1, 2] },
     carnival: { span: [0, 30], ticks: [2, 4], tn: [2, 8] },
@@ -83,25 +85,26 @@
   F.arcAt = (a, b, h, t) => [a + (b - a) * t, h * Math.sin(Math.PI * t)];
 
   // ---------------------------------------------------------------- sign charts
-  // zeros cut the span into pieces; each factor row shows its sign at the piece's test value
+  // zeros cut the span into pieces; each factor row shows its sign at the piece's test value; tn and nl: the numbers on a phone,
+  // as for the lines above (the test values have their own gray numbers over the line)
   F.charts = {
     quad: {
-      span: [-5, 7], zeros: [-2, 4], zc: ['text', 'lav'], tests: [-3, 0, 5], want: '≤',
+      span: [-5, 7], zeros: [-2, 4], zc: ['text', 'lav'], tests: [-3, 0, 5], want: '≤', tn: [1, 2],
       rows: [{ tex: 'x + 2', color: 'text', f: (x) => x + 2 }, { tex: 'x - 4', color: 'lav', f: (x) => x - 4 }],
       product: { tex: '(x + 2)(x - 4)', f: (x) => (x + 2) * (x - 4) }, picks: [1],
     },
     repeated: {
-      span: [-2, 7], zeros: [0, 2, 5], zc: ['text', 'lav', 'text'], tests: [-1, 1, 3, 6], want: '<',
+      span: [-2, 7], zeros: [0, 2, 5], zc: ['text', 'lav', 'text'], tests: [-1, 1, 3, 6], want: '<', nl: [0, 1, 2, 3, 4, 5, 6, 7],
       rows: [{ tex: 'x', color: 'text', f: (x) => x }, { tex: '(x - 2)^2', color: 'lav', f: (x) => (x - 2) ** 2 }, { tex: 'x - 5', color: 'text', f: (x) => x - 5 }],
       product: { tex: 'x(x - 2)^2(x - 5)', f: (x) => x * (x - 2) ** 2 * (x - 5) }, picks: [1, 2],
     },
     quotient: {
-      span: [-3, 5], zeros: [0, 3], zc: ['text', 'lav'], tests: [-1, 1, 4], want: '≥', undef: 3,
+      span: [-3, 5], zeros: [0, 3], zc: ['text', 'lav'], tests: [-1, 1, 4], want: '≥', undef: 3, nl: [-3, -1, 0, 1, 2, 3, 4, 5],
       rows: [{ tex: '2x', color: 'text', f: (x) => 2 * x }, { tex: '3 - x', color: 'lav', f: (x) => 3 - x }],
       product: { tex: '\\dfrac{2x}{3 - x}', f: (x) => (2 * x) / (3 - x) }, picks: [1],
     },
     yourTurn: {
-      span: [-6, 6], zeros: [-3, 4], zc: ['text', 'lav'], tests: [-5, 0, 5], want: '≥',
+      span: [-6, 6], zeros: [-3, 4], zc: ['text', 'lav'], tests: [-5, 0, 5], want: '≥', nl: [-6, -3, 0, 2, 4, 6],
       rows: [{ tex: 'x + 3', color: 'text', f: (x) => x + 3 }, { tex: 'x - 4', color: 'lav', f: (x) => x - 4 }],
       product: { tex: '(x + 3)(x - 4)', f: (x) => (x + 3) * (x - 4) }, picks: [0, 2],
     },

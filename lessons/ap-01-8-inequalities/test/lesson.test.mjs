@@ -325,21 +325,19 @@ const underZones = (page) => page.evaluate(() => {
   }
   return [...new Set(out)];
 });
-// A card's name and words stay inside its frame; no label sits on a number line's ticks or numbers; on the absolute-value
-// lines (the abs- beats) neighboring numbers are at least 3 px apart.
-const figureText = (page, numbersApart) => page.evaluate((apart) => {
+// A card's name and words stay inside its frame; no label sits on a number line's ticks or numbers; on every line neighboring
+// numbers are at least 3 px apart.
+const figureText = (page) => page.evaluate(() => {
   const out = [], R = (e) => e.getBoundingClientRect();
   const vis = (el) => { for (let e = el; e && e !== document.body; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.15 || +(e.getAttribute('opacity') ?? 1) < 0.15) return false; } return true; };
   const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
   const name = (el) => el.textContent.replace(/[​⁡\s]+/g, '');
   const nums = [...document.querySelectorAll('[data-ap="line-num"]')].filter(vis).map((t) => ({ t: t.textContent, r: R(t) })).filter((n) => n.r.width);
-  if (apart) {
-    const rows = {};
-    for (const n of nums) (rows[Math.round(n.r.top)] ||= []).push(n);
-    for (const row of Object.values(rows)) {
-      row.sort((a, b) => a.r.left - b.r.left);
-      for (let i = 1; i < row.length; i++) if (row[i].r.left - row[i - 1].r.right < 3) out.push(`numbers ${row[i - 1].t} and ${row[i].t} ${(row[i].r.left - row[i - 1].r.right).toFixed(1)} px apart`);
-    }
+  const rows = {};
+  for (const n of nums) (rows[Math.round(n.r.top)] ||= []).push(n);
+  for (const row of Object.values(rows)) {
+    row.sort((a, b) => a.r.left - b.r.left);
+    for (let i = 1; i < row.length; i++) if (row[i].r.left - row[i - 1].r.right < 3) out.push(`numbers ${row[i - 1].t} and ${row[i].t} ${(row[i].r.left - row[i - 1].r.right).toFixed(1)} px apart`);
   }
   const marks = nums.concat([...document.querySelectorAll('[data-ap="line-ticks"]')].filter(vis).map((t) => ({ t: 'the ticks', r: R(t) })).filter((m) => m.r.width));
   const frames = [...document.querySelectorAll('path')].filter((p) => vis(p) && p.getAttribute('fill') === '#000000' && (p.getAttribute('stroke') || '').toLowerCase() === '#888888').map(R);
@@ -356,9 +354,9 @@ const figureText = (page, numbersApart) => page.evaluate((apart) => {
     }
   }
   return [...new Set(out)];
-}, numbersApart);
+});
 for (const [name, vp] of [['phone360', PHONE], ['phone', VIEWPORTS.phone]]) {
-  test(`${name} upright, both modes: card words inside the frame, no label on a line's ticks or numbers, abs lines' numbers apart`, async () => {
+  test(`${name} upright, both modes: card words inside the frame, no label on a line's ticks or numbers, every line's numbers apart`, async () => {
     const bad = [];
     for (const mode of ['learn', 'teach']) {
       const o = await open(vp, `?mode=${mode}`);
@@ -366,7 +364,7 @@ for (const [name, vp] of [['phone360', PHONE], ['phone', VIEWPORTS.phone]]) {
       for (let i = 1; i < ids.length; i++) {
         await goTo(o.page, i); await settle(o.page);
         await o.page.waitForTimeout(300);
-        for (const h of await figureText(o.page, ids[i].startsWith('abs'))) bad.push(`${mode} ${ids[i]}: ${h}`);
+        for (const h of await figureText(o.page)) bad.push(`${mode} ${ids[i]}: ${h}`);
       }
       await o.ctx.close();
     }

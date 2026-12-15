@@ -114,11 +114,21 @@
 
   // ---------------------------------------------------------------- the real line
   const LIFT = 14; // px: the solution bars sit just above the line
-  const lineOf = (ctx, key, o = {}) => {
-    const d = FIG.lines[key], t = ctx.narrow ? d.tn : d.ticks;
-    return AP.line(ctx.scene, Object.assign({ span: (ctx.narrow && d.sn) || d.span, y: d.y || 0, ticks: { every: t[0], label: t[1] } }, o));
+  // A real line. On a phone with a list of numbers (nl) the line draws none of its own; each listed number comes from a bare
+  // companion line (no stroke, no arrows) one point long, so it looks, pops in and fades like the line's own numbers.
+  const realLine = (ctx, d, o = {}) => {
+    const t = ctx.narrow ? d.tn || d.ticks : d.ticks, list = ctx.narrow && d.nl;
+    const L = AP.line(ctx.scene, Object.assign({ span: (ctx.narrow && d.sn) || d.span, y: d.y || 0, ticks: { every: t[0], label: t[1] }, numbers: !list }, o));
+    if (!list) return L;
+    const nums = list.map((v) => AP.line(ctx.scene, { span: [v, v], y: o.y ?? d.y ?? 0, ticks: { every: 1, label: 1 }, color: 'none', arrows: false }));
+    const R = Object.create(L);
+    R.show = (so) => AnimGroup([L.show(so), ...nums.map((n) => n.show(so))]);
+    R.hide = () => AnimGroup([L.hide(), ...nums.map((n) => n.hide())]);
+    Object.defineProperty(R, 'mobs', { get: () => [...L.mobs, ...nums.flatMap((n) => n.mobs)] });
+    return R;
   };
-  const chartLine = (ctx, c) => AP.line(ctx.scene, { span: c.span, ticks: { every: 1, label: 1 } });
+  const lineOf = (ctx, key, o = {}) => realLine(ctx, FIG.lines[key], o);
+  const chartLine = (ctx, c) => realLine(ctx, { span: c.span, ticks: [1, 1], tn: c.tn, nl: c.nl });
   // a blue solution bar (made only when it is shown: an interval is on stage from the moment it is made)
   const ivShow = (ctx, L, id, ends, open, runTime = 1) => L.interval(id, ends, { open, color: K.truth, lift: pxLift(ctx, LIFT), width: 6 }).show({ runTime });
   // a label just above a world point (px above it)
