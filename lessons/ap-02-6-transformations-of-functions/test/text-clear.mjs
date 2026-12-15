@@ -3,6 +3,9 @@
 // another box, and a drawn stroke through text. Line boxes are trimmed by 20% at top and bottom (a font's box is taller than
 // its glyphs). A plane's background grid is not a stroke here; text in a box or on its own plate is not checked against
 // strokes (the box or plate covers them), nor stage text with a black halo against strokes drawn before it.
+// The player's own words over the stage (the direction line, the caption, the mode label) and the summary button's face
+// count as text too: stage text and lines must keep off them (the player lays them out against each other).
+// A stroke's stretch under an opaque black shape painted after it (a box, a band) is hidden, so it is not checked.
 // textClear(page, { allow }) -> findings (strings), less those that match a pattern in allow.
 const probe = (GAP) => {
   const sc = window.scene, svg = sc.svg, labelsEl = sc.labels;
@@ -40,6 +43,21 @@ const probe = (GAP) => {
     }
     items.push({ t: name(el.textContent), rects, plate });
   }
+  // the player's words over the stage (the direction line, the caption, the mode label) and the summary button (a control:
+  // its whole face): stage text and lines keep off them too
+  for (const el of document.querySelectorAll('#direction, #caption, #mode-label, #summary-btn')) {
+    if (!vis(el)) continue;
+    const rects = [];
+    if (el.id === 'summary-btn') { const r = el.getBoundingClientRect(); if (onScreen(r)) rects.push(box(r)); } else {
+      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        if (!n.textContent.replace(/[\u200b\u2061\s]/g, '') || !vis(n.parentElement)) continue;
+        const rg = document.createRange(); rg.selectNodeContents(n);
+        for (const q of rg.getClientRects()) if (onScreen(q)) rects.push(trim(q));
+      }
+    }
+    if (rects.length) items.push({ t: `#${el.id} ${name(el.textContent)}`, rects, hud: true });
+  }
   for (const el of svg.querySelectorAll('text')) {
     if (!vis(el) || !el.textContent.trim()) continue;
     const q = el.getBoundingClientRect();
@@ -50,8 +68,13 @@ const probe = (GAP) => {
   const bound = (rs) => rs.reduce((a, r) => ({ left: Math.min(a.left, r.left), right: Math.max(a.right, r.right), top: Math.min(a.top, r.top), bottom: Math.max(a.bottom, r.bottom) }), { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity });
   for (const it of items) it.b = bound(it.rects);
   // boxes and strokes
-  const boxes = [], strokes = [];
+  const boxes = [], strokes = [], covers = []; // covers: opaque black shapes (boxes, bands), hiding the strokes drawn before them
   const fillOf = (el, cs) => (el.getAttribute('fill') || cs.fill || '').replace(/\s/g, '').toLowerCase();
+  for (const el of svg.querySelectorAll('path, polygon')) {
+    if (labelsEl.contains(el) || !vis(el)) continue;
+    const cs = getComputedStyle(el), q = el.getBoundingClientRect();
+    if (/^(#000000|#000|rgb\(0, ?0, ?0\)|black)$/.test(el.getAttribute('fill') || cs.fill) && +cs.fillOpacity >= 0.9 && q.width > 8 && q.height > 8) covers.push({ el, b: box(q) });
+  }
   for (const el of svg.querySelectorAll('path, line, polyline, polygon')) {
     if (labelsEl.contains(el) || !vis(el)) continue;
     const cs = getComputedStyle(el), st = (cs.stroke || 'none').replace(/\s/g, '').toLowerCase();
@@ -67,7 +90,11 @@ const probe = (GAP) => {
     if (!m || !(len > 0)) continue;
     const k = Math.hypot(m.a, m.b) || 1, n = Math.min(3000, Math.max(2, Math.ceil((len * k) / 2)));
     const pts = [];
-    for (let i = 0; i <= n; i++) { const p = el.getPointAtLength((len * i) / n); pts.push(new DOMPoint(p.x, p.y).matrixTransform(m)); }
+    const over = covers.filter((c) => el.compareDocumentPosition(c.el) & Node.DOCUMENT_POSITION_FOLLOWING);
+    for (let i = 0; i <= n; i++) {
+      const p = new DOMPoint(...(({ x, y }) => [x, y])(el.getPointAtLength((len * i) / n))).matrixTransform(m);
+      if (!over.some((c) => p.x >= c.b.left && p.x <= c.b.right && p.y >= c.b.top && p.y <= c.b.bottom)) pts.push(p);
+    }
     const attr = [...el.attributes].find((a) => a.name.startsWith('data-'));
     const hex = (c) => { const m = c.match(/\d+(\.\d+)?/g); return m ? '#' + m.slice(0, 3).map((v) => (+v).toString(16).padStart(2, '0')).join('') : c; };
     const look = `${cs.strokeDasharray && cs.strokeDasharray !== 'none' ? 'dashed ' : ''}${hex(cs.stroke)}`;
@@ -93,6 +120,7 @@ const probe = (GAP) => {
   for (let i = 0; i < shown.length; i++) for (let j = i + 1; j < shown.length; j++) {
     const a = shown[i], b = shown[j];
     if (a.owner !== b.owner && a.owner && b.owner) continue;
+    if (a.hud && b.hud) continue; // the player lays out its own words
     if (a.cutBy === b || b.cutBy === a) continue;
     if (gapOf(a.b, b.b) >= GAP) continue;
     const g = minGap(a.rects, b.rects);

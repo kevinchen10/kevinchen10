@@ -88,10 +88,24 @@
     }
     return lab;
   };
+  // On an upright phone the figure is also framed between the player's own words: the direction line, the mode label and the
+  // summary button above, the caption below. Black bands cover the stage's top and bottom insets (frameBands, made with the
+  // plane), so no axis, grid line or curve runs through those words; what runs into a band is hidden there.
   // the world height of the formula band's lower edge, or Infinity when no formula is up (or on a wide stage)
   const ceilY = (scene) => {
     if (scene.size.w >= 700 || !formulaUp()) return Infinity;
     return scene.cam.toWorld([0, bandPx(scene)])[1];
+  };
+  const frameBands = (ctx) => {
+    const sc = ctx.scene;
+    if (!ctx.narrow || (S.frame && S.frame[0].scene)) return;
+    const strip = (rect) => {
+      const m = new E.PathMob([[0, 0], [1, 0], [1, 1], [0, 1]], { space: 'hud', closed: true, fill: K.black, stroke: 'none', width: 0, z: 25 });
+      m.addUpdater(() => { const [y0, y1] = rect(); const w = sc.size.w; m.pts = [[0, y0], [w, y0], [w, y1], [0, y1]]; });
+      return m;
+    };
+    S.frame = [strip(() => [0, sc.baseInsets.top]), strip(() => [sc.size.h - sc.baseInsets.bottom, sc.size.h])];
+    sc.add(...S.frame);
   };
   const form = (base, params) => AP.formTex(FIG.tex[base], params);
   // x² + k with k always written (pink), so the learner sees the number they set
@@ -131,6 +145,7 @@
   };
   const planeOf = (ctx) => {
     const sc = ctx.scene, P = AP.plane(sc);
+    frameBands(ctx);
     const nums = P.mobs.find((m) => m.el && m.el.getAttribute('data-ap') === 'nums');
     if (!nums) return P;
     sc.remove(nums); nums.z = NUM_Z; sc.add(nums);
@@ -586,9 +601,9 @@
     const w = (S.qW = options(ctx, SQZ));
     camNow(ctx, WD.cubBox, ins(eqIns(ctx), { bottom: w.inset().bottom }));
     S.g = curveOf(ctx, 'cub', {}, K.text);
-    // (on an upright phone the right of the curve lies under Continue: the name goes above its hump on the left, where neither
-    // g(x) nor g(2x) passes)
-    S.gLab = ctx.narrow ? wlab('y = g(x)', [-0.7, 2.7], K.text, { align: 'right' }) : wlab('y = g(x)', [2.25, 3.2]);
+    // (the name goes above the curve's hump on the left, where neither g(x) nor g(2x) passes: on the right, g's steep rise
+    // runs through it in teaching mode's larger text, and on an upright phone that side lies under Continue)
+    S.gLab = wlab('y = g(x)', [-0.7, 2.7], K.text, { align: 'right' });
     S.gZeros = [-2, 0, 2].map((x) => FIG.dot([x, 0], K.text, 4.5));
     await ctx.play(S.pl.show({ runTime: 0.6 }));
     await ctx.play(AnimGroup([S.g.show({ runTime: 1 }), Write(S.gLab, { runTime: 0.5 }), FadeIn(S.eq, { runTime: 0.5 })]));
