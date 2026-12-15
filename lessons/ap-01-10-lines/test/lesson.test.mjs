@@ -264,3 +264,51 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone360', P360], ['phone sidewa
     await o.ctx.close();
   });
 }
+
+// ---------------------------------------------------------------- upright phones: nothing under the Back and Continue zones
+// Every beat, in both modes, once settled (and a guess again after its reveal): no text of a label, equation, card or box may
+// lie under #back or #next (each zone is a full-height strip at the side of the stage).
+const underZones = (page) => page.evaluate(() => {
+  const out = [];
+  const op = (el) => { let o = 1; for (let e = el; e && e !== document.body; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return 0; o *= +cs.opacity; } return o; };
+  const zones = ['back', 'next'].map((s) => [s, document.getElementById(s).getBoundingClientRect()]);
+  // a card's words are left out (how they fit inside the card is the kit's to settle); the card itself must sit clear
+  for (const el of document.querySelectorAll('[data-card="frame"]')) {
+    if (op(el) < 0.15) continue;
+    const q = el.getBoundingClientRect();
+    for (const [z, b] of zones) if (Math.min(q.right, b.right) - Math.max(q.left, b.left) > 0.5 && Math.min(q.bottom, b.bottom) - Math.max(q.top, b.top) > 0.5) out.push(`a card under ${z}`);
+  }
+  for (const el of document.querySelectorAll('#labels .lbl')) {
+    if (op(el) < 0.15 || el.hasAttribute('data-card')) continue;
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (!n.textContent.trim()) continue;
+      const r = document.createRange(); r.selectNodeContents(n);
+      for (const q of r.getClientRects()) for (const [z, b] of zones) {
+        if (Math.min(q.right, b.right) - Math.max(q.left, b.left) > 0.5 && Math.min(q.bottom, b.bottom) - Math.max(q.top, b.top) > 0.5) out.push(`"${el.textContent.replace(/[​⁡\s]+/g, '')}" under ${z}`);
+      }
+    }
+  }
+  return [...new Set(out)];
+});
+for (const [name, vp] of [['phone360', VIEWPORTS.phone360], ['phone', VIEWPORTS.phone]]) {
+  for (const mode of ['learn', 'teach']) {
+    test(`${name} ${mode}: no text runs under the Back or Continue zone, in any beat`, async () => {
+      const o = await open(vp, `?mode=${mode}`);
+      const ids = await o.page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+      const bad = [];
+      for (let i = 1; i < ids.length; i++) {
+        await goTo(o.page, i); await settle(o.page);
+        await o.page.waitForTimeout(250);
+        for (const h of await underZones(o.page)) bad.push(`${ids[i]}: ${h}`);
+        if (await o.page.evaluate(() => document.body.dataset.mode === 'asking' && !!document.querySelector('[data-opt]'))) {
+          await o.page.locator('[data-opt]').first().click(); await finishGuess(o.page);
+          for (const h of await underZones(o.page)) bad.push(`${ids[i]} revealed: ${h}`);
+        }
+      }
+      assert.deepEqual(bad, []);
+      assert.deepEqual(o.errors, []);
+      await o.ctx.close();
+    });
+  }
+}
