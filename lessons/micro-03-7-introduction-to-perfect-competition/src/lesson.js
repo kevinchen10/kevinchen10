@@ -458,10 +458,10 @@
   // each question starts its own line, and "P = MC" is one unbreakable piece (a left-aligned formula array keeps the rows apart)
   const TWO = { name: 'Two questions', text: '$\\begin{array}{l}\\text{1. Grow at all?}\\\\ \\text{Not answered yet.}\\\\[0.7em] \\text{2. How much?}\\\\ \\text{Where }\\mathrm{P} = \\mathrm{MC}\\text{. Answered.}\\end{array}$' };
   beat('two-steps', {
-    learn: 'P = MC answers how much to grow. But first comes an either-or question: should the farm grow at all? Start with when it makes a profit.',
+    learn: 'P = MC answers how much to grow. But first, an either-or: grow at all? The next lesson answers it. First, when does it make a profit?',
     teach: 'Ask the first question: grow at all?',
     ask: 'What must a firm decide before it decides how much to grow?',
-    answer: 'Whether to grow at all. P = MC only answers how much. The first question is when the farm makes a profit.',
+    answer: 'Whether to grow at all. P = MC only answers how much; the next lesson answers whether to grow at all. This lesson finds when the farm makes a profit.',
   }, async (ctx) => {
     begin(ctx);
     paint(ctx, 'P', 'MC');

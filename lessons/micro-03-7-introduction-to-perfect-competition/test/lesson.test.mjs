@@ -149,6 +149,10 @@ test('first-timer order: the beats, no confession, no vague directions, US spell
   assert.deepEqual(ids, ORDER);
   const guides = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));
   assert.equal(guides.filter((g) => /I have to confess/.test(g.learn || '')).length, 0, 'nothing is taken back, so no confession');
+  const two = guides[ids.indexOf('two-steps')];
+  assert.match(two.learn, /The next lesson answers it\. First, when does it make a profit\?$/);
+  assert.doesNotMatch(two.learn, /Start with when it makes a profit/);
+  assert.match(two.answer, /the next lesson answers whether to grow at all\. This lesson finds when the farm makes a profit\.$/);
   const all = JSON.stringify(guides);
   assert.doesNotMatch(all, /tap your (answer|guess)/i);
   assert.doesNotMatch(all, /colour|centre|grey|metre|labelled|favour|\bcolor(ed)? of the book/i);
