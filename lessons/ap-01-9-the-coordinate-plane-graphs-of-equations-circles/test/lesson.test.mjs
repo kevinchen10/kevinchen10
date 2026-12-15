@@ -258,3 +258,47 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone sideways', SIDE]]) {
     await o.ctx.close();
   });
 }
+
+// phone360 (the narrowest phone, upright): each side zone and the lesson's side margin leave about 212 px for a figure, so
+// these beats frame a tighter box there; the planes and the teaser's pool get at least the px per unit asked here
+const MIN_UNIT = { plane: 19, 'address-guess': 20, 'your-turn-why': 16, teaser: 16 };
+for (const mode of ['learn', 'teach']) {
+  test(`phone360 ${mode}: the planes and the teaser's pool use the width (px per unit)`, async () => {
+    const o = await open(VIEWPORTS.phone360, `?mode=${mode}`);
+    const got = {};
+    for (const id of Object.keys(MIN_UNIT)) {
+      await goTo(o.page, await idx(o.page, id));
+      await settle(o.page);
+      got[id] = await o.page.evaluate(() => Math.round(window.scene.cam.s * 10) / 10);
+    }
+    for (const [id, min] of Object.entries(MIN_UNIT)) assert.ok(got[id] >= min, `${id}: ${got[id]} px per unit, want ${min}+ (${JSON.stringify(got)})`);
+    // going to the teaser replays the takeaway, whose list (teaching mode, 360 px) warns of a long item: not this test's subject
+    assert.deepEqual(o.errors.filter((e) => !/^CH8\.list: an item takes more than 3 lines/.test(e)), []);
+    await o.ctx.close();
+  });
+}
+
+// "closer-guess": the label P(−1, 1) touches neither axis nor any axis number, on every stage and in both modes
+for (const [name, vp] of [['phone360', VIEWPORTS.phone360], ['phone', VIEWPORTS.phone], ['laptop', LAPTOP], ['phone sideways', SIDE]]) {
+  test(`${name}: "closer-guess" keeps the label P(−1, 1) clear of the axes and their numbers`, async () => {
+    for (const mode of ['learn', 'teach']) {
+      const o = await at(vp, 'closer-guess', `?mode=${mode}`);
+      await o.page.locator('[data-opt="P"]').first().click();
+      await finishGuess(o.page);
+      const r = await o.page.evaluate(() => {
+        const box = (e) => { const q = e.getBoundingClientRect(); return { l: q.left, r: q.right, t: q.top, b: q.bottom }; };
+        const lab = [...document.querySelectorAll('.lbl')].find((e) => getComputedStyle(e).opacity !== '0' && /^P\(.1,1\)$/.test(e.textContent.replace(/[\s​⁠]+/g, '')));
+        const o0 = window.scene.cam.toScreen([0, 0]);
+        const nums = [...document.querySelectorAll('[data-ap="num"]')].filter((e) => e.textContent.trim() && +(e.getAttribute('opacity') ?? 1) > 0).map((e) => Object.assign(box(e), { s: e.textContent }));
+        return { lab: lab && box(lab), ax: o0[0], ay: o0[1], nums };
+      });
+      assert.ok(r.lab, `${mode}: no label P(−1, 1)`);
+      const gap = 2, L = r.lab;
+      assert.ok(L.r <= r.ax - gap || L.l >= r.ax + gap, `${mode}: the label (${L.l.toFixed(1)}–${L.r.toFixed(1)}) runs into the y-axis at x = ${r.ax.toFixed(1)}`);
+      assert.ok(L.b <= r.ay - gap || L.t >= r.ay + gap, `${mode}: the label (${L.t.toFixed(1)}–${L.b.toFixed(1)}) runs into the x-axis at y = ${r.ay.toFixed(1)}`);
+      for (const n of r.nums) assert.ok(L.r <= n.l || L.l >= n.r || L.b <= n.t || L.t >= n.b, `${mode}: the label covers the axis number ${n.s}`);
+      assert.deepEqual(o.errors, []);
+      await o.ctx.close();
+    }
+  });
+}

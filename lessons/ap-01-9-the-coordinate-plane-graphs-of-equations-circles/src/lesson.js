@@ -28,6 +28,8 @@
   const side = (ctx, extra) => (ctx.narrow ? ins(extra, { left: 18, right: 18 }) : extra || {});
   const cam = (ctx, box, extra, runTime = 1) => ctx.frame(box, { insets: side(ctx, extra), pad: pad(ctx), runTime });
   const camNow = (ctx, box, extra) => ctx.frameNow(box, { insets: side(ctx, extra), pad: pad(ctx) });
+  // a beat's world box: on a phone held upright the narrower one where FIG.WN has it (the figure fills the column there)
+  const boxOf = (ctx, k) => (ctx.narrow && FIG.WN[k]) || WD[k];
   async function wipe(ctx, runTime = 0.6) {
     const list = ctx.scene.mobs.slice();
     if (list.length) await ctx.play(E.FadeOut(list, { runTime }));
@@ -240,7 +242,7 @@
     S.p23 = dot(CITY.mia, K.text, 5);
     const gone = [S.grid.mobs, S.cafe.mobs, S.leo.mobs, S.mia.mobs, S.miaSeg, S.miaSegL];
     S.pl = AP.plane(ctx.scene);
-    await ctx.play(AnimGroup([S.cW.hide(), FIG.fade(gone, 0.8), S.pl.show({ runTime: 1.2 }), cam(ctx, WD.plane, undefined, 1.6), FadeIn(S.p23, { runTime: 0.6 })]));
+    await ctx.play(AnimGroup([S.cW.hide(), FIG.fade(gone, 0.8), S.pl.show({ runTime: 1.2 }), cam(ctx, boxOf(ctx, 'plane'), undefined, 1.6), FadeIn(S.p23, { runTime: 0.6 })]));
     // Mia's home is now the point (2, 3): across 2 from the y-axis, up 3 from the x-axis
     S.g23 = [dashed([0, 3], [2, 3], K.gold), dashed([2, 0], [2, 3], K.pink)];
     await ctx.play(LaggedStart(S.g23.map((g) => Create(g, { runTime: 0.6 })), { lagRatio: 0.6 }));
@@ -267,7 +269,7 @@
     ctx.say();
     await wipeBut(ctx, planeKeep());
     const w = options(ctx, ADDR);
-    await ctx.play(AnimGroup([plane(ctx), cam(ctx, WD.addr, { bottom: w.inset().bottom }, 0.8)]));
+    await ctx.play(AnimGroup([plane(ctx), cam(ctx, boxOf(ctx, 'addr'), { bottom: w.inset().bottom }, 0.8)]));
     const pt = dot([-3, 2], K.lav, 6);
     await ctx.play(FadeIn(pt, { runTime: 0.4 }));
     await ctx.play(w.show());
@@ -399,11 +401,14 @@
     await wipeBut(ctx, planeKeep());
     S.eq = eqsOf(ctx);
     const w = options(ctx, CLOSER);
-    await ctx.play(AnimGroup([plane(ctx), cam(ctx, WD.closer, ins(S.eq.inset(), { bottom: w.inset().bottom }), 0.8)]));
+    await ctx.play(AnimGroup([plane(ctx), cam(ctx, boxOf(ctx, 'closer'), ins(S.eq.inset(), { bottom: w.inset().bottom }), 0.8)]));
     const { A, P, Q } = FIG.closer, ls = sz(ctx, 16, 13), u = ctx.uiScale;
     const pts = [dot(A), dot(P), dot(Q, K.lav)];
-    const names = [wl('A(4, 3)', A, ls, K.text, { align: 'right', dx: -8 * u, dy: -13 * u }), wl('P(-1, 1)', P, ls, K.text, { dy: 16 * u }),
-      wl('Q(7, 8)', Q, ls, K.lav, { dy: -16 * u })];
+    // P sits one unit from each axis: its name goes where neither axis nor an axis number runs. On a phone (one unit is under
+    // 20 px) above P, ending just left of the y-axis; on a wide stage to the left of P, level with it.
+    const nP = ctx.narrow ? wl('P(-1, 1)', [0, P[1]], ls, K.text, { align: 'right', dx: -6 * u, dy: -18 * u })
+      : wl('P(-1, 1)', P, ls, K.text, { align: 'right', dx: -10 * u });
+    const names = [wl('A(4, 3)', A, ls, K.text, { align: 'right', dx: -8 * u, dy: -13 * u }), nP, wl('Q(7, 8)', Q, ls, K.lav, { dy: -16 * u })];
     await ctx.play(AnimGroup([FadeIn(pts, { runTime: 0.4 }), LaggedStart(names.map((n) => Write(n, { runTime: 0.4 })), { lagRatio: 0.3 })]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'P' });
@@ -1041,7 +1046,7 @@
     await wipe(ctx, 0.5);
     ctx.say();
     S.eq = eqsOf(ctx, { width: 440 });
-    camNow(ctx, WD.yt, S.eq.inset());
+    camNow(ctx, boxOf(ctx, 'yt'), S.eq.inset());
     await ctx.play(plane(ctx));
     await ctx.play(S.eq.add(ex('x^2 + y^2 + 4x - 10y = 7'), { id: 'a' }).anim);
     await ctx.play(S.eq.add(ex('x^2 + y^2 + 4x - 10y = 7'), { id: 'b', runTime: 0.4 }).anim);
@@ -1128,10 +1133,10 @@
     paint(ctx);
     await wipe(ctx);
     ctx.say();
-    const PL = FIG.pool, u = ctx.uiScale, ns = sz(ctx, 14, 12);
+    const PL = Object.assign({}, FIG.pool, { w: sz(ctx, FIG.pool.w, FIG.pool.wNarrow) }), u = ctx.uiScale, ns = sz(ctx, 14, 12);
     S.t = PL.t0;
     S.ro = CH10.readout(ctx.scene, [{ id: 't', tex: 't', value: () => `${Math.round(S.t * 10) / 10}\\ \\text{h}`, color: K.gold }], { size: ctx.narrow ? 18 : 22, place: 'auto' });
-    camNow(ctx, WD.pool, S.ro.inset());
+    camNow(ctx, boxOf(ctx, 'pool'), S.ro.inset());
     const d = () => FIG.depth(S.t);
     const walls = E.Poly([[0, PL.h], [0, 0], [PL.w, 0], [PL.w, PL.h]], { stroke: K.text, width: 2, z: 6 });
     const water = E.Poly([[0, 0], [PL.w, 0], [PL.w, 1], [0, 1]], { closed: true, stroke: 'none', width: 0, fill: K.text, fillOpacity: 0.15, z: 3 });
