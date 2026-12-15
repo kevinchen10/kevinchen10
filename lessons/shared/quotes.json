@@ -902,5 +902,13 @@
     "attributed": false,
     "ask": "Bhaskara called 3 divided by 0 an 'infinite quantity'. What do we say about x/(x − 4) at x = 4?",
     "answer": "That it is undefined: no number times 0 gives 3, so a division by 0 has no value. x = 4 is left out of the expression's domain."
+  },
+  "ap-01-5-equations": {
+    "text": "To leave no problem unsolved.",
+    "who": "François Viète (1540–1603)",
+    "source": "In artem analyticem isagoge (Introduction to the Analytic Art), 1591, its closing words, “nullum non problema solvere” (English as in the translation printed in Jacob Klein, Greek Mathematical Thought and the Origin of Algebra, 1968)",
+    "attributed": false,
+    "ask": "Viète wrote equations with letters for the known numbers, like ax² + bx + c = 0. How does that help to leave no problem unsolved?",
+    "answer": "Solving the lettered equation once solves every equation of that shape at once. Completing the square on ax² + bx + c = 0 gives the quadratic formula, which solves every quadratic equation."
   }
 }
