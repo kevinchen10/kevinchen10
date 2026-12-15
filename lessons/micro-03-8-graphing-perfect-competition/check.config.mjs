@@ -6,7 +6,7 @@ const BOX = [[0, 0], [10, 6]];
 // beats with no world figure on stage (a card, a list, the your turn's cards), and the sketches, which sit in part of the box
 const OFF = new Set(['quote', 'your-turn', 'your-turn-why', 'takeaway']);
 const SKETCH = { 'fixed-stays': [[0.8, 0.2], [5.4, 5.0]], 'variable-goes': [[0.8, 0.2], [9.6, 5.0]], 'close-guess': [[0.8, 0.2], [9.6, 5.0]], sunk: [[0.8, 0.2], [9.4, 5.0]],
-  parks: [[0.8, 0], [9.2, 5.2]], confess: [[0.6, 1.4], [9.4, 4.7]] };
+  parks: [[0.8, 0], [9.2, 5.2]] };
 
 async function drags(h, steps, label) {
   for (let k = 0; k < steps.length; k++) {

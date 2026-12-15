@@ -87,21 +87,6 @@
     return A;
   };
 
-  // ------------------------------------------------------------------ the confession: last lesson's two questions, the first one fixed
-  FIG.confess = (ctx) => {
-    const sz = ctx.narrow ? 15 : 19, nz = ctx.narrow ? 13 : 16;
-    const c1 = [box(0.6, 3.6, 4.6, 4.7, K.text), tag('1. Grow at all?', [2.6, 4.15], K.text, sz)];
-    const c2 = [box(5.4, 3.6, 9.4, 4.7, K.text), tag('2. How many?', [7.4, 4.15], K.text, sz)];
-    const old = tag('profit?', [2.6, 2.7], K.muted, sz);
-    const cross = Line([1.9, 2.45], [3.3, 2.95], stroke({ stroke: K.muted, width: 2, z: 23 }));
-    const fresh = tag('cover AVC, not ATC', [2.6, 1.7], K.text, sz);
-    const A = { c1, c2, old, cross, fresh };
-    A.mobs = [...c1, ...c2, old, cross, fresh];
-    A.show = () => Succession([LaggedStart([...c1, ...c2].map((m) => (m instanceof Label ? FadeIn(m, { runTime: 0.5 }) : Create(m, { runTime: 0.6 }))), { lagRatio: 0.2, runTime: 1.6 }), FadeIn(old, { runTime: 0.5 })]);
-    A.fix = () => Succession([Create(cross, { runTime: 0.5 }), FadeIn(fresh, { runTime: 0.6 })]);
-    return A;
-  };
-
   // ------------------------------------------------------------------ a gray "already committed" stamp beside the tractor's tag
   FIG.stamp = (ctx) => {
     const sz = ctx.narrow ? 14 : 18;
