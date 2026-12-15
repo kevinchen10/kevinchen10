@@ -103,7 +103,7 @@
     const runs = isObj(saved) && saved.v === 1 && Array.isArray(saved.attempts) ? saved.attempts : [];
     let run = null;
     for (const a of runs) {
-      if (!isObj(a) || a.date !== day || a.ranked !== true || typeof a.status !== 'string' || !own(STATUS, a.status)) continue;
+      if (!isObj(a) || !(Number.isInteger(a.id) && a.id > 0) || a.date !== day || a.ranked !== true || typeof a.status !== 'string' || !own(STATUS, a.status)) continue;
       // a solve needs a real time (positive, finite, under a day)
       if (a.status === 'solved' && !(typeof a.time_ms === 'number' && a.time_ms > 0 && a.time_ms < 864e5)) continue;
       run = a; break;
