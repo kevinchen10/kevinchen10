@@ -408,6 +408,7 @@
         const lr = ml.getBoundingClientRect();
         if (lr.width > 0) this.dom.direction.style.right = Math.max(0, root.innerWidth - lr.left + 8) + 'px';
       }
+      if (this.dom.direction) this.clearCorner(this.dom.direction, narrow ? 2 : 1);
       if (this.lessonMode === 'learn') {
         top = 44; // the mode label sits in the top-right corner
         const cs = getComputedStyle(this.dom.caption);
@@ -420,6 +421,29 @@
       }
       this.scene.baseInsets = { top, right: zone, bottom, left: zone };
       this.scene.refit();
+    }
+    // In teaching mode the direction line starts clear of the summary button in the top-left corner (src/summary.js): beside
+    // it when a short line (22em) still fits before the mode label, else below the top row, where it runs to the right edge of
+    // the mode label (and of the site's link home). updateInsets reads the line's top from its style, so the camera's top
+    // inset follows it down. Without a summary button, or in learning mode, the line keeps its place from style.css.
+    clearCorner(dir, lines) {
+      dir.style.left = ''; dir.style.top = '';
+      const sum = this.summary, btn = sum && sum.button;
+      if (this.lessonMode !== 'teach' || !btn || !btn.isConnected) return;
+      if (sum.fit) sum.fit(); // the button settles first (full label, icon, or below the mode label)
+      const b = btn.getBoundingClientRect(), wrap = (this.dom.stageWrap || dir.parentElement).getBoundingClientRect();
+      if (!(b.width > 0 && b.height > 0)) return;
+      const cs = getComputedStyle(dir), px = (k) => parseFloat(cs[k]) || 0;
+      const lh = parseFloat(cs.lineHeight) || px('fontSize') * 1.25;
+      const l = wrap.left + px('left'), t = wrap.top + px('top'), r = wrap.right - px('right');
+      if (b.right <= l || b.left >= r || b.bottom <= t || b.top >= t + lines * lh) return; // not in the line's way
+      const gap = 12, beside = b.right + gap;
+      if (r - beside >= 22 * px('fontSize')) { dir.style.left = (beside - wrap.left) + 'px'; return; }
+      const row = [btn, this.dom.modeLabel, document.getElementById('quantl-home')]
+        .filter((e) => e && !e.hidden && e.getBoundingClientRect().width > 0).map((e) => e.getBoundingClientRect());
+      dir.style.top = (Math.max(...row.map((q) => q.bottom)) + 6 - wrap.top) + 'px';
+      const end = Math.max(...row.map((q) => q.right));
+      if (end > l) dir.style.right = Math.max(0, wrap.right - end) + 'px';
     }
     applyMode() {
       document.body.dataset.lessonMode = this.lessonMode;
