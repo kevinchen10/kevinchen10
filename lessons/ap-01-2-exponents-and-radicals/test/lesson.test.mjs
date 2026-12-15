@@ -324,3 +324,43 @@ test('phone upright: boxes that hold only a formula are drawn large', async () =
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+// an upright phone, both modes (teaching mode's type is a quarter larger): after every beat settles, no text of a label or box
+// sits under the Back or Continue zone (measured by the glyphs' own text boxes, as the layout survey does). A card's name and
+// text (CH10.card, z 45) are left out: the card's frame sits between the zones, and its text running past the frame is the
+// kit's to fix
+const underZones = (page) => page.evaluate(() => {
+  const out = [];
+  const op = (el) => { let o = 1; for (let e = el; e && e.id !== 'labels'; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return 0; o *= +cs.opacity; } return o; };
+  const zones = ['back', 'next'].map((s) => document.getElementById(s)).filter((e) => e && e.getClientRects().length).map((e) => [e.id, e.getBoundingClientRect()]);
+  const card = new Set(window.scene.mobs.filter((m) => m.z === 45 && m.el).map((m) => m.el));
+  for (const el of document.querySelectorAll('#labels .lbl')) {
+    if (op(el) < 0.15 || card.has(el)) continue;
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (!n.textContent.trim()) continue;
+      const r = document.createRange(); r.selectNodeContents(n);
+      for (const q of r.getClientRects()) for (const [z, b] of zones) {
+        const w = Math.min(q.right, b.right) - Math.max(q.left, b.left), h = Math.min(q.bottom, b.bottom) - Math.max(q.top, b.top);
+        if (w > 0.5 && h > 0.5) out.push(`"${el.textContent.replace(/[​⁡\s]+/g, '')}" under #${z}`);
+      }
+    }
+  }
+  return [...new Set(out)];
+});
+for (const [vpName, mode] of [['phone', 'learn'], ['phone', 'teach'], ['phone360', 'learn'], ['phone360', 'teach']]) {
+  test(`${vpName} upright (${mode}): no text under the Back or Continue zone at the end of any beat`, async () => {
+    const o = await open(VIEWPORTS[vpName], `?mode=${mode}`);
+    const ids = await o.page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+    const all = [];
+    for (let i = 1; i < ids.length; i++) {
+      await goTo(o.page, i);
+      await settle(o.page);
+      await o.page.waitForTimeout(300);
+      all.push(...(await underZones(o.page)).map((x) => `${ids[i]}: ${x}`));
+    }
+    assert.deepEqual(all, []);
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}
