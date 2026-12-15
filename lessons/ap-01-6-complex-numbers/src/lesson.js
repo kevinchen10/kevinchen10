@@ -278,11 +278,20 @@
     paint(ctx, [TP('i² = −1'), TG('real part'), TP('imaginary part')]);
     ctx.say();
     await wipe(ctx, 0.6);
-    S.eq = topEqs(ctx, { size: sz(ctx, 40, 32), card: true });
-    const card = cardOf(ctx, CARD_CX, true);
-    await ctx.play(S.eq.add(`${pink('i')}^2 = -1`, { id: 'i', runTime: 1 }).anim);
-    await ctx.play(S.eq.add(`${gold('a')} \\quad + \\quad ${pink('bi')}`, { id: 'z' }).anim);
-    const ls = sz(ctx, 16, 14);
+    const size = sz(ctx, 40, 32), ls = sz(ctx, 16, 14), texI = `${pink('i')}^2 = -1`, texZ = `${gold('a')} \\quad + \\quad ${pink('bi')}`;
+    // on a phone the card can be tall: the two lines go up until they and the braces' names end 8 px above it
+    let card = null;
+    const top = () => {
+      const u = ctx.uiScale, base = (S.lift ?? 0.22) * ctx.size.h;
+      if (!card) return base;
+      const need = W.measure(texI, { tex: true, size: size * u }).h + 8 * u + W.measure(texZ, { tex: true, size: size * u }).h
+        + 19 * u + W.measure('\\text{imaginary part}', { tex: true, size: ls * u }).h;
+      return Math.max(0, Math.min(base, card.rect().y - 8 * u - need - (ctx.scene.baseInsets?.top || 0) - 8 * u));
+    };
+    S.eq = topEqs(ctx, Object.assign({ size, card: true }, ctx.narrow ? { offset: { top } } : {}));
+    card = cardOf(ctx, CARD_CX, true);
+    await ctx.play(S.eq.add(texI, { id: 'i', runTime: 1 }).anim);
+    await ctx.play(S.eq.add(texZ, { id: 'z' }).anim);
     const tags = [AP.sym.brace(S.eq, 'z', ['a', 0], ['a', 0], { color: K.muted, label: '\\text{real part}', size: ls }),
       AP.sym.brace(S.eq, 'z', ['b', 0], ['b', 0], { color: K.muted, label: '\\text{imaginary part}', size: ls })];
     await ctx.play(LaggedStart(tags.map((b) => b.show()), { lagRatio: 0.4 }));
