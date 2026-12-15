@@ -502,7 +502,7 @@
     <button class="zm-game" data-in="fade" data-at="0.3" aria-label="The Daily Math Game, No. ${esc(g.no)}: ${esc(QuantL.playLabel(g))}">
       <span class="zm-gt">The Daily Math Game</span>
       <span class="zm-gd">No. ${esc(g.no)} · ${esc(g.dateLabel)}</span>
-      <span class="zm-gr" data-lag="0.15" data-at="0.45">${QuantL.rings(g, { size: 30, gap: 9 })}</span>
+      <span class="zm-gr" data-lag="0.15" data-at="0.45">${QuantL.cards(g, { size: 30 })}</span>
       <span class="zm-play"><span class="t">${PLAY}<span>${esc(QuantL.playLabel(g))}</span></span><span class="zm-u" data-rule></span></span>
     </button>
   </div>
@@ -535,7 +535,7 @@
       }
       ctx.go({ view: 'learn' }, btn, { transition: 'through' });
     });
-    el.querySelector('.zm-game').addEventListener('click', e => ctx.play(undefined, e.currentTarget));
+    el.querySelector('.zm-game').addEventListener('click', e => ctx.play(e.currentTarget));
   }
 
   /* ---------------- learn: the course line ---------------- */

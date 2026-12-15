@@ -131,19 +131,9 @@
       const kP = put(bp, el('div', 'fr-kick', 'Play'));
       put(bp, el('h2', 'fr-h', 'The Daily Math Game'));
       put(bp, el('p', 'fr-sub', `No. ${g.no} · ${g.dateLabel}`));
-      const rings = put(bp, el('div', 'fr-rings')); rings.setAttribute('role', 'list');
-      g.rounds.forEach((r, i) => {
-        const d = el('span', 'fr-rg', String(i + 1)); d.setAttribute('role', 'listitem');
-        if (r) { d.style.borderColor = r.color; d.style.color = '#fff'; d.setAttribute('aria-label', `Round ${i + 1}: ${r.word}`); } else d.setAttribute('aria-label', `Round ${i + 1}: not played`);
-        rings.appendChild(d);
-      });
-      const playLabel = g.status === 'done' ? 'See today’s results' : g.status === 'partial' ? `Continue · ${g.rounds.filter(Boolean).length} of 6 played` : 'Play today’s game';
-      const playBtn = put(bp, el('a', 'fr-btn', playLabel)); playBtn.href = g.url;
+      const rings = put(bp, el('div', 'fr-rings')); rings.innerHTML = QuantL.cards(g, { size: 30 });
+      const playBtn = put(bp, el('a', 'fr-btn', QuantL.playLabel(g))); playBtn.href = g.url;
       playBtn.addEventListener('click', e => { e.preventDefault(); api.playGame(); });
-      const lk = put(bp, el('div', 'fr-links'));
-      [['Monthly Teasers', g.teasersUrl, 'teasers'], ['More', g.moreUrl, 'more']].forEach(([t, h, w]) => {
-        const a = el('a', null, t); a.href = h; a.addEventListener('click', e => { e.preventDefault(); api.playGame(w); }); lk.appendChild(a);
-      });
       // Learn content
       const bl = el('div', 'fr-box fr-l'); ix = 0;
       put(bl, el('div', 'fr-kick', 'Learn'));

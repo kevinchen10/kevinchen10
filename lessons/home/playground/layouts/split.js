@@ -305,9 +305,8 @@
         <section class="sp-game" aria-label="The Daily Math Game">
           <h2 class="sp-game-t" data-in="fade" data-at="0.35">The Daily Math Game</h2>
           <p class="sp-game-d" data-in="fade" data-at="0.45">No. ${esc(g.no)} · ${esc(g.dateLabel)}</p>
-          <div class="sp-rings" data-lag="0.15" data-run="1.2" data-at="0.6">${QuantL.rings(g, { size: 34, gap: 10 })}</div>
+          <div class="sp-rings" data-lag="0.15" data-run="1.2" data-at="0.6">${QuantL.cards(g, { size: 34 })}</div>
           <button class="sp-play" data-in="fade" data-at="0.9"><span></span><span class="sp-ul" data-rule></span></button>
-          <p class="sp-links" data-in="fade" data-at="1.0"><a data-play="teasers">Monthly Teasers<span class="sp-ul" data-rule></span></a><span class="sp-dot">·</span><a data-play="more">More<span class="sp-ul" data-rule></span></a></p>
         </section>
       </aside>
       <main class="sp-right">
@@ -334,8 +333,7 @@
     const cont = el.querySelector('[data-cont]');
     if (cont) { link(cont); cont.addEventListener('click', e => { e.stopPropagation(); ctx.lesson(pr.next.dir, cont); }); }
     const play = el.querySelector('.sp-play');
-    play.addEventListener('click', () => ctx.play(undefined, play));
-    for (const a of el.querySelectorAll('[data-play]')) { link(a); a.addEventListener('click', () => ctx.play(a.dataset.play, a)); }
+    play.addEventListener('click', () => ctx.play(play));
   }
 
   /* ---------------- course ---------------- */

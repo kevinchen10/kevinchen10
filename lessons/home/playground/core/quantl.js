@@ -579,39 +579,40 @@
     return !ch || ch.n === 0 ? 'Introduction' : `${ch.n}.${l.n}`;
   }
 
-  /* ---------------- rings (today's game) ---------------- */
-  /** Six round rings as SVG, like the game's home: grey when unplayed, an arc for the score. */
-  /** Today's six rounds, whatever `game.rounds` holds: each null or {score in [0, 100], color}. */
-  function roundsOf(game) {
-    const raw = game && Array.isArray(game.rounds) ? game.rounds : [];
-    return Array.from({ length: 6 }, (_, i) => {
-      const rd = raw[i];
-      if (!rd || typeof rd !== 'object') return null;
-      const score = num(rd.score, NaN, 0, 100);
-      return Number.isFinite(score) ? { score, color: hexColor(rd.color) } : null;
-    });
+  /* ---------------- today's puzzle (the daily game) ---------------- */
+  /** Today's puzzle, whatever `game` holds: status 'new' (not played yet), 'done' (solved or given up) or
+      'abandoned' (started and left); timeMs, the time of a solve (null when it wasn't solved). */
+  function dayOf(game) {
+    const status = game && (game.status === 'done' || game.status === 'abandoned') ? game.status : 'new';
+    const t = game ? num(game.timeMs, NaN) : NaN;
+    const timeMs = status === 'done' && t > 0 && t < 864e5 ? t : null;
+    return { status, timeMs };
   }
-  function rings(game, { size = 34, gap = 10, numbers = true } = {}) {
-    size = num(size, 34, 4, 400); gap = num(gap, 10, 0, 400);
-    const r = size / 2 - 2, W = 6 * size + 5 * gap;
-    let s = `<svg class="q-rings" viewBox="0 0 ${W} ${size}" width="${W}" height="${size}" role="img" aria-label="Today's rounds">`;
-    roundsOf(game).forEach((rd, i) => {
-      const cx = size / 2 + i * (size + gap), cy = size / 2;
-      const col = rd ? rd.color : GREY;
-      const sc = rd ? rd.score : 0;
-      s += `<g data-in="create"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="1.6" stroke-opacity="${rd && sc > 0 ? 0.4 : 1}"/>`;
-      if (rd && sc > 0) {
-        const a0 = -Math.PI / 2, a1 = a0 + 2 * Math.PI * sc / 100 - (sc >= 100 ? 0.0001 : 0);
-        const large = sc > 50 ? 1 : 0;
-        s += `<path d="M${cx + r * Math.cos(a0)} ${cy + r * Math.sin(a0)}A${r} ${r} 0 ${large} 1 ${cx + r * Math.cos(a1)} ${cy + r * Math.sin(a1)}" fill="none" stroke="${col}" stroke-width="2.6"/>`;
-      }
-      if (numbers) s += `<text x="${cx}" y="${cy}" fill="${col}" font-size="${size * 0.46}" text-anchor="middle" dominant-baseline="central" font-family="KaTeX_Main, Georgia, serif">${i + 1}</text>`;
-      s += '</g>';
-    });
+  // the game's clock: m:ss.t, tenths cut, not rounded
+  const clockText = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}.${Math.floor(ms / 100) % 10}`;
+  /** The day's four number cards as SVG, outlined like the game's: grey before today's run; once it's solved,
+      the one card they became, blue, with a check; dimmed when it was given up or left. `size` is a card's height. */
+  function cards(game, { size = 34, gap } = {}) {
+    size = num(size, 34, 4, 400);
+    const d = dayOf(game), w = size * 0.77, g = num(gap, size * 0.26, 0, 400), W = d.timeMs !== null ? w : 4 * w + 3 * g;
+    const f = n => Math.round(n * 100) / 100, rx = f(size * 0.07), sw = 1.6;
+    const box = (x, col, op = 1) => `<rect x="${f(x + sw / 2)}" y="${sw / 2}" width="${f(w - sw)}" height="${f(size - sw)}" rx="${rx}" fill="none" stroke="${col}" stroke-width="${sw}"${op < 1 ? ` stroke-opacity="${op}"` : ''}/>`;
+    const words = { new: "not played yet", abandoned: 'left unsolved', done: d.timeMs !== null ? 'solved' : 'given up' }[d.status];
+    let s = `<svg class="q-cards" viewBox="0 0 ${f(W)} ${size}" width="${f(W)}" height="${size}" role="img" aria-label="Today's puzzle: ${words}">`;
+    if (d.timeMs !== null) {
+      s += `<g data-in="create">${box(0, BLUE)}<path d="M${f(w * 0.3)} ${f(size * 0.52)}L${f(w * 0.45)} ${f(size * 0.64)}L${f(w * 0.71)} ${f(size * 0.37)}" fill="none" stroke="${BLUE}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    } else {
+      for (let i = 0; i < 4; i++) s += `<g data-in="create">${box(i * (w + g), GREY, d.status === 'new' ? 1 : 0.4)}</g>`;
+    }
     return s + '</svg>';
   }
-  const playLabel = g => g && g.status === 'done' ? "See today's results"
-    : g && g.status === 'partial' ? `Continue · ${roundsOf(g).filter(Boolean).length} of 6 played` : "Play today's game";
+  /** The words on the home's game button. */
+  function playLabel(g) {
+    const d = dayOf(g);
+    if (d.status === 'abandoned') return "You left today's puzzle unsolved";
+    if (d.status === 'done') return d.timeMs !== null ? `Solved in ${clockText(d.timeMs)}` : 'You gave up today';
+    return "Play today's puzzle";
+  }
 
   /* ---------------- the app shell ---------------- */
   /**
@@ -624,7 +625,7 @@
    *   ctx.api, ctx.courses, ctx.game
    *   ctx.go(route, fromEl)       route: {view:'home'} | {view:'course', course:'geometry', chapter?}
    *   ctx.lesson(dir, fromEl)     open a lesson (zero-matrix wipe first)
-   *   ctx.play(which, fromEl)     open the game: which = undefined | 'teasers' | 'more' (wipe first)
+   *   ctx.play(fromEl)            open today's game (wipe first)
    *   ctx.wordmark(canvas, opts)  start the Fourier wordmark; stopped automatically on view change
    *   ctx.route                   the current route
    */
@@ -724,7 +725,7 @@
       finally { clearTimeout(dog); clearOverlays(root); busy = false; }
     }
     function lesson(dir, fromEl) { return exitVia(fromEl, () => api.open(dir)); }
-    function play(which, fromEl) { return exitVia(fromEl, () => api.playGame(which)); }
+    function play(fromEl) { return exitVia(fromEl, () => api.playGame()); }
     const first = render(initial); first.route = initial;
     current = first; cleanup = first.cleanup;
     enter(current.el);
@@ -738,7 +739,7 @@
     BLUE, GREY, EASE, smooth, tween, wait, esc, num, hexColor,
     playWordmark, wordAspect,
     enter, leave, matrixOut, travel, zoom, swap, clearOverlays,
-    glyph, courses, courseProgress, lessonNo, rings, playLabel,
+    glyph, courses, courseProgress, lessonNo, cards, playLabel,
     mountApp,
   };
 })();

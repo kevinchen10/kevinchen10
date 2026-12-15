@@ -155,34 +155,10 @@
       el('p', 'kick', 'Play', play);
       el('h1', 'ph', 'The Daily Math Game', play);
       const rings = el('div', 'rings', null, play);
-      g.rounds.forEach((r, i) => {
-        const d = el('span', 'rg', String(i + 1), rings);
-        d.style.setProperty('--k', i);
-        d.tabIndex = 0;
-        if (r) { d.style.borderColor = r.color; d.style.color = r.color; d.title = r.word; d.setAttribute('aria-label', `Round ${i + 1}: ${r.word}`); }
-        else d.setAttribute('aria-label', `Round ${i + 1}: not played`);
-      });
-      const n = g.rounds.filter(Boolean).length;
-      el('p', 'status', g.status === 'done' ? 'All 6 played' : `${n} of 6 played`, play);
+      rings.innerHTML = QuantL.cards(g, { size: 62 });
       const pf = el('div', 'pfoot', null, play);
-      const label = g.status === 'new' ? 'Play today’s game' : g.status === 'partial' ? `Continue · ${n} of 6 played` : 'See today’s results';
-      const go = (a, which) => a.addEventListener('click', (e) => { e.preventDefault(); api.playGame(which); });
-      const start = el('a', 'btn', label, pf); start.href = g.url; go(start);
-      const gh = el('div', 'ghosts', null, pf);
-      const t = el('a', 'ghost', 'Monthly Teasers', gh); t.href = g.teasersUrl; go(t, 'teasers');
-      const m = el('a', 'ghost', 'More', gh); m.href = g.moreUrl; go(m, 'more');
-
-      const key = el('div', 'key', null, play);
-      el('h3', null, 'How rounds are scored', key);
-      [['Bullseye', '95\u2013100', '#58C4DD', 95], ['A hair off', '85\u201394', '#83C167', 85], ['Close', '70\u201384', '#FFFF00', 70], ['In the area', '26\u201369', '#5CD0B3', 26], ['Way off', '0\u201325', '#888888', 0]].forEach(([w, r, c, lo], bi, arr) => {
-        const row = el('div', 'krow', null, key);
-        el('i', null, null, row).style.borderColor = c;
-        el('span', null, w, row);
-        const hi = bi ? arr[bi - 1][3] : 101;
-        const mine = el('span', 'mine', null, row);
-        g.rounds.forEach((rd, i) => { if (rd && rd.score >= lo && rd.score < hi) { const b = el('span', null, String(i + 1), mine); b.style.color = c; b.title = `Round ${i + 1}`; } });
-        el('span', 'rng', r, row);
-      });
+      const start = el('a', 'btn', QuantL.playLabel(g), pf); start.href = g.url;
+      start.addEventListener('click', (e) => { e.preventDefault(); api.playGame(); });
 
       // Learn
       el('p', 'kick', 'Learn', learn);

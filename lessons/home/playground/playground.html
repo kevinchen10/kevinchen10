@@ -80,9 +80,9 @@ h1{font-weight:400;font-size:22px;margin:0 8px 0 0;letter-spacing:.01em}
     board: { w: 1600, h: 900, label: '1600 × 900: a classroom smart board' },
   };
   // Sample state so the preview shows a site in use. The real home reads localStorage:
-  // lessons save 'lesson-v1:<slug of title>' = {i}, the game saves 'quantl:day:YYYY-MM-DD' = {rounds:[{score}|null x6]}.
+  // lessons save 'lesson-v1:<slug of title>' = {i}, the game saves 'quantl:daily:v1' = {v:1, attempts:[{date, status, time_ms, ranked}]}.
+  // ?game=new|done|gaveup|abandoned picks today's puzzle state (default: solved).
   const SAMPLE = { '00-intro': 15, '01-1-drawing-conclusions': 13, '01-2-conditional-statements': 13, '01-3-equivalent-statements': 6 };
-  const SAMPLE_ROUNDS = [97, 88, 72, 40, null, null];
   const lessons = {};
   COURSE.chapters.forEach(c => c.lessons.forEach(l => { lessons[l.dir] = l; }));
   let mode = 'learn';
@@ -91,18 +91,16 @@ h1{font-weight:400;font-size:22px;margin:0 8px 0 0;letter-spacing:.01em}
   let toastT = 0;
   const toast = (msg) => { toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), 2600); };
 
-  // Today's puzzle number and date, computed the way the game does (No. 1 = 2026-10-23, local date).
-  const today = new Date();
-  const dayNum = (d) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
-  const BANDS = [[95, '#58C4DD', 'Bullseye'], [85, '#83C167', 'A hair off'], [70, '#FFFF00', 'Close'], [26, '#5CD0B3', 'In the area'], [0, '#888888', 'Way off']];
-  const band = (s) => BANDS.find(b => s >= b[0]) || BANDS[BANDS.length - 1];
-  const played = SAMPLE_ROUNDS.filter(s => s != null).length;
+  // Today's puzzle number and date, as the site computes them (No. 1 = 2026-12-15, the New York date).
+  const ny = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('-').map(Number);
+  const nyAt = Date.UTC(ny[0], ny[1] - 1, ny[2]);
+  const gameState = new URLSearchParams(location.search).get('game');
   const game = {
-    no: dayNum(today) - Math.round(Date.UTC(2026, 9, 23) / 864e5) + 1,
-    dateLabel: today.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }),
-    rounds: SAMPLE_ROUNDS.map(s => s == null ? null : { score: s, color: band(s)[1], word: band(s)[2] }),
-    status: played === 0 ? 'new' : played < 6 ? 'partial' : 'done',
-    url: 'play/', teasersUrl: 'play/?teasers', moreUrl: 'play/?more',
+    no: Math.round((nyAt - Date.UTC(2026, 11, 15)) / 864e5) + 1,
+    dateLabel: new Date(nyAt + 432e5).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' }),
+    status: gameState === 'new' ? 'new' : gameState === 'abandoned' ? 'abandoned' : 'done',
+    timeMs: gameState === 'new' || gameState === 'gaveup' || gameState === 'abandoned' ? null : 42170,
+    url: 'play/',
   };
   const api = {
     course: COURSE,
@@ -113,7 +111,7 @@ h1{font-weight:400;font-size:22px;margin:0 8px 0 0;letter-spacing:.01em}
     setMode(m) { if (m !== 'learn' && m !== 'teach') return; mode = m; try { localStorage.setItem('lesson-mode', m); } catch (e) {} },
     open(dir) { const l = lessons[dir]; if (!l) return; toast(l.status === 'ready' ? `Would open “${l.title}” in ${mode === 'teach' ? 'teaching' : 'learning'} mode` : `“${l.title}” is still being made`); },
     guide(dir) { const l = lessons[dir]; if (l) toast(`Would open the teacher’s guide for “${l.title}”`); },
-    playGame(which) { toast(which === 'teasers' ? 'Would open the Monthly Teasers' : which === 'more' ? 'Would open More' : `Would open today’s game, No. ${game.no}`); },
+    playGame() { toast(`Would open today’s puzzle, No. ${game.no}`); },
     toast,
   };
 

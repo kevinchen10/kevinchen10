@@ -123,7 +123,7 @@
       el('span', null, 'No. ' + g.no, brand);
       const dots = el('div', 'fr-dots', null, hdr);
       dots.setAttribute('aria-hidden', 'true');
-      g.rounds.forEach(r => { const d = el('i', null, null, dots); if (r) { d.style.borderColor = r.color; d.style.background = r.color; d.style.opacity = 1; } });
+      { const d = el('i', null, null, dots); if (g.status !== 'new') { const c = g.timeMs ? QuantL.BLUE : QuantL.GREY; d.style.borderColor = c; d.style.background = c; d.style.opacity = 1; } }
       const nav = el('nav', 'fr-nav', null, hdr);
       nav.setAttribute('aria-label', 'Sections');
       link(nav, '', 'Play', g.url, () => api.playGame());
@@ -154,19 +154,11 @@
       el('h1', null, 'The Daily Math Game', hero);
       el('p', 'fr-date', 'No. ' + g.no + ' · ' + g.dateLabel, hero);
       const rings = el('div', 'fr-rings', null, hero);
-      g.rounds.forEach((r, i) => {
-        const d = el('div', 'fr-ring' + (r ? ' on' : ''), String(i + 1), rings);
-        d.style.setProperty('--k', i);
-        if (r) { d.style.borderColor = r.color; d.style.color = r.color; d.title = r.word + ' · ' + r.score; }
-      });
-      const done = g.rounds.filter(Boolean).length;
-      const label = g.status === 'done' ? 'See today’s results' : g.status === 'partial' ? 'Continue · ' + done + ' of 6 played' : 'Play today’s game';
-      link(hero, 'fr-play', label, g.url, () => api.playGame());
+      rings.innerHTML = QuantL.cards(g, { size: 44 });
+      link(hero, 'fr-play', QuantL.playLabel(g), g.url, () => api.playGame());
       const gh = el('div', 'fr-ghosts', null, hero);
-      link(gh, '', 'Monthly Teasers', g.teasersUrl, () => api.playGame('teasers'));
       const gl = link(gh, 'fr-gl', null, '#learn', toLearn);
       el('span', null, 'Learn', gl);
-      link(gh, '', 'More', g.moreUrl, () => api.playGame('more'));
 
       // Teaser: the lesson to continue
       const ready = [];

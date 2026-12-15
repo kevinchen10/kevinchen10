@@ -1,7 +1,7 @@
 /* QuantL: the real site. Mounts the "Sequence zoom" layout (layouts/zoom.js) on the core
    (core/quantl.js) over the whole viewport, with the api a layout expects backed by real data:
      - lesson progress from the lesson player's own save, localStorage 'lesson-v1:<slug of title>' = {i, guesses};
-     - today's game from the game's save, localStorage 'quantl:day:YYYY-MM-DD' (local date) = {v:1, day, rounds};
+     - today's game from the game's save, localStorage 'quantl:daily:v1' = {v:1, attempts} (New York dates);
      - lessons live at learn/<dir>/, the game at play/.
    Views have real URLs: #/learn, #/learn/geometry, #/learn/geometry/<chapter>. A deep link opens
    straight at its view; the browser's back and forward run the matching camera zoom. */
@@ -78,33 +78,42 @@
   }
 
   /* ---------------- the daily game ---------------- */
-  const BANDS = [[95, '#58C4DD', 'Bullseye'], [85, '#83C167', 'A hair off'], [70, '#FFFF00', 'Close'], [26, '#5CD0B3', 'In the area'], [-Infinity, '#888888', 'Way off']];
-  const band = s => BANDS.find(b => s >= b[0]) || BANDS[BANDS.length - 1];
+  // The game's day is the New York date (daily/src/daily.src.html, etDate), whatever the device's clock zone,
+  // and puzzle No. 1 is that date on 2026-12-15 (the schedule's launch).
+  const NY = (() => { try { return new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }); } catch (e) { return null; } })();
+  function nyDate(t) {
+    const p = {};
+    if (NY) for (const x of NY.formatToParts(t)) p[x.type] = x.value;
+    // without time zone data, the device's own date
+    if (!p.year) { const d = new Date(t); return [d.getFullYear(), d.getMonth() + 1, d.getDate()]; }
+    return [Number(p.year), Number(p.month), Number(p.day)];
+  }
+  const LAUNCH = Date.UTC(2026, 11, 15); // puzzle No. 1
   const pad2 = n => String(n).padStart(2, '0');
-  const dayNum = d => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
-  const FIRST_DAY = Math.round(Date.UTC(2026, 9, 23) / 864e5); // puzzle No. 1: 23 October 2026
+  const STATUS = { solved: 'done', gave_up: 'done', abandoned: 'abandoned' };
+  /** Today's puzzle, from the game's save, localStorage 'quantl:daily:v1' = {v:1, attempts:[{id, date, status, time_ms, ranked, ..}]}.
+      status: 'new' (no run today), 'done' (today's run solved or given up) or 'abandoned' (started and left);
+      timeMs: today's time when it was solved, else null. Only the day's first run counts (ranked: true);
+      later runs are practice. */
   function game() {
-    const today = new Date();
-    const day = `${today.getFullYear()}-${pad2(today.getMonth() + 1)}-${pad2(today.getDate())}`;
-    const saved = store.json(`quantl:day:${day}`);
-    // the game's own rules (src/game/storage.ts): version 1, this day, an array of rounds
-    const raw = isObj(saved) && saved.v === 1 && saved.day === day && Array.isArray(saved.rounds) ? saved.rounds : [];
-    const rounds = Array.from({ length: 6 }, (_, i) => {
-      const r = raw[i];
-      // a played round holds a number (Number('') would make a stray string a played 0)
-      if (!isObj(r) || typeof r.score !== 'number' || !Number.isFinite(r.score)) return null;
-      const s = r.score;
-      const score = Math.max(0, Math.min(100, s));
-      const b = band(score);
-      return { score, color: b[1], word: b[2] };
-    });
-    const played = rounds.filter(Boolean).length;
+    const [y, m, d] = nyDate(Date.now());
+    const day = `${y}-${pad2(m)}-${pad2(d)}`, at = Date.UTC(y, m - 1, d);
+    const saved = store.json('quantl:daily:v1');
+    // the game's own rules (daily/src/solo.js, load): version 1 and an array of runs; anything else is no run
+    const runs = isObj(saved) && saved.v === 1 && Array.isArray(saved.attempts) ? saved.attempts : [];
+    let run = null;
+    for (const a of runs) {
+      if (!isObj(a) || a.date !== day || a.ranked !== true || typeof a.status !== 'string' || !own(STATUS, a.status)) continue;
+      // a solve needs a real time (positive, finite, under a day)
+      if (a.status === 'solved' && !(typeof a.time_ms === 'number' && a.time_ms > 0 && a.time_ms < 864e5)) continue;
+      run = a; break;
+    }
     return {
-      no: dayNum(today) - FIRST_DAY + 1,
-      dateLabel: today.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }),
-      rounds,
-      status: played === 0 ? 'new' : played < 6 ? 'partial' : 'done',
-      url: 'play/', teasersUrl: 'play/?teasers', moreUrl: 'play/?more',
+      no: Math.round((at - LAUNCH) / 864e5) + 1,
+      dateLabel: new Date(at + 12 * 36e5).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' }),
+      status: run ? STATUS[run.status] : 'new',
+      timeMs: run && run.status === 'solved' ? Math.round(run.time_ms) : null,
+      url: 'play/',
     };
   }
 
@@ -143,8 +152,8 @@
       // in this same page, like a lesson: a viewer that hosts the site in a sandboxed frame blocks new tabs
       return leaveFor(`learn/${encodeURIComponent(dir)}/guide.html`);
     },
-    playGame(which) {
-      return leaveFor(which === 'teasers' ? 'play/?teasers' : which === 'more' ? 'play/?more' : 'play/');
+    playGame() {
+      return leaveFor('play/');
     },
     toast,
   };
