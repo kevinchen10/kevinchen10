@@ -2,13 +2,13 @@
 // lessons/home/site/ads.json names a publisher, with `window.QUANTL_ADS = {client, slots, privacyEffective}`
 // on its first line, and loads it on the home (data-page="home"), the teacher's guides (data-page="guide") and the
 // daily game's shell (data-page="game").
-//   - home: a slot under the chapter view's lesson card (the same slot under the course view's "Open Geometry"), and one under the Daily Math Game once today's game
-//     is done. They live in their own layer in the stage, outside the views (the home rebuilds its views on
+//   - home: a slot under the chapter view's lesson card (the same slot under the course view's "Open Geometry"), and one under the Daily Math Game once today's puzzle
+//     is done (solved or given up). They live in their own layer in the stage, outside the views (the home rebuilds its views on
 //     every move, and moving an ad's frame would reload it), shown only where they fit. None in Teach mode.
 //   - guide: a slot after the guide, one before the section nearest its middle, and a rail on wide screens;
 //     none printed. Personalized only when the device is in Teach mode.
 //   - game: the shell (play/index.html) frames the game (play/game.html). A rail each side on a laptop, a strip
-//     above the game on a phone, folded away while a round is played. None in Teach mode.
+//     above the game on a phone, folded away while the puzzle is played. None in Teach mode.
 // Google's script is requested when the first slot appears; each slot asks for one ad per page load.
 (function () {
   'use strict';
@@ -116,9 +116,9 @@
   }
   /* ---------------- the game's shell ---------------- */
   // At least 1100×660: a 160×600 rail each side (300×600 from 1600 px wide), the game's frame between them, black
-  // around. Under 760 px wide: a 320×50 strip above the frame on the start and results screens; while a round is
+  // around. Under 760 px wide: a 320×50 strip above the frame on the start and results screens; while the puzzle is
   // played it folds to nothing and the game takes the screen. Each is asked for once per page load, when first
-  // shown, and stays (no new ad between rounds). Anywhere else, in Teach mode, or with the ad script blocked, the
+  // shown, and stays (no new ad between runs). Anywhere else, in Teach mode, or with the ad script blocked, the
   // frame fills the window as the game alone would.
   if (PAGE === 'game') {
     const frame = document.getElementById('qg-frame');
@@ -139,11 +139,12 @@ body.qg-strip .qa-strip .qa-slot{visibility:visible;transition:none}`);
     const rails = [];
     let strip = null, stripSlot = null;
     const railSize = () => (innerWidth >= 1600 ? 300 : 160);
-    // the start screen and the results show the strip; a round in play doesn't (and while the game loads: the start screen)
+    // the start screen and the results show the strip; the puzzle in play doesn't (the game shows one of its
+    // #home, #play and #results layers; while it loads: the start screen)
     function between() {
       try {
-        const a = frame.contentDocument && frame.contentDocument.getElementById('app');
-        return !a || /\b(home-mode|with-you)\b/.test(a.className);
+        const p = frame.contentDocument && frame.contentDocument.getElementById('play');
+        return !p || p.hidden;
       } catch (e) { return true; }
     }
     function layout() {
@@ -196,7 +197,7 @@ body.qg-strip .qa-strip .qa-slot{visibility:visible;transition:none}`);
       try { d = frame.contentDocument; } catch (e) { return; }
       if (!d || d === watching || !d.documentElement) return;
       watching = d;
-      new MutationObserver(soon).observe(d.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+      new MutationObserver(soon).observe(d.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden'] });
       soon();
     }
     frame.addEventListener('load', watch);
