@@ -230,6 +230,44 @@ test('laptop: "power-guess" sends the pointer to −1 and i³⁰ joins its stack
   await o.ctx.close();
 });
 
+// ---------------------------------------------------------------- upright phones: the figures use the width they have
+// The figure (every world-space mob on stage) measured on screen, as a share of the width between the Back and Continue
+// zones; it must stay inside that width and clear of the guess boxes and of every HUD line (equations, readout, counter).
+const PHONE390 = VIEWPORTS.phone;
+const FIGURE_BEATS = ['never-zero', 'why-never', 'parts', 'powers', 'power-guess', 'teaser'];
+const figureFit = (page) => page.evaluate(() => {
+  const sc = window.scene, b = sc.baseInsets;
+  const shown = (m) => m.el && m.el.isConnected && getComputedStyle(m.el).opacity !== '0' && +(m.el.getAttribute('opacity') ?? 1) > 0;
+  const rects = (list) => list.filter(shown).map((m) => m.el.getBoundingClientRect()).filter((r) => r.width || r.height);
+  const fig = rects(sc.mobs.filter((m) => m.space === 'world'));
+  const hud = [...rects(sc.mobs.filter((m) => m.space === 'hud' && m.content !== undefined)), ...[...document.querySelectorAll('[data-opt]')].map((e) => e.getBoundingClientRect())];
+  const L = Math.min(...fig.map((r) => r.left)), R = Math.max(...fig.map((r) => r.right));
+  const hit = fig.some((a) => hud.some((c) => a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1));
+  return { share: (R - L) / (innerWidth - b.left - b.right), L, R, lo: b.left, hi: innerWidth - b.right, hit };
+});
+for (const [name, vp] of [['phone360', PHONE], ['phone', PHONE390]]) {
+  test(`${name} upright: each figure spans at least 80% of the width between the Back and Continue zones, inside it and clear of the lines and boxes`, LONG, async () => {
+    for (const mode of ['learn', 'teach']) {
+      const o = await open(vp, `?mode=${mode}`);
+      for (const id of FIGURE_BEATS) {
+        await goTo(o.page, await idx(o.page, id)); await settle(o.page);
+        await o.page.waitForTimeout(200);
+        // a guess is measured while asking and again after its reveal (i³⁰ joins the −1 stack)
+        for (const step of ['', ' revealed']) {
+          if (step && !(await o.page.evaluate(() => document.body.dataset.mode === 'asking'))) continue;
+          if (step) { await o.page.locator('[data-opt]').first().click(); await finishGuess(o.page); }
+          const f = await figureFit(o.page), at = `${mode} ${id}${step}: ${JSON.stringify(f)}`;
+          assert.ok(f.share >= 0.8, at);
+          assert.ok(f.L >= f.lo - 0.5 && f.R <= f.hi + 0.5, at);
+          assert.ok(!f.hit, at);
+        }
+      }
+      assert.deepEqual(o.errors, []);
+      await o.ctx.close();
+    }
+  });
+}
+
 // ---------------------------------------------------------------- the working stays on screen, three lines at most
 // What each reveal leaves on screen at rest: every line listed must be visible. Wide stages (laptop, phone sideways) and the
 // upright phone differ where a line would not fit the narrow column.

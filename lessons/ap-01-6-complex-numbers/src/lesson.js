@@ -315,17 +315,20 @@
     paint(ctx, [TG('real part'), TP('imaginary part')]);
     ctx.say();
     await wipe(ctx, 0.5);
-    const P = FIG.parts, ns = sz(ctx, 26, 20);
+    const P = FIG.parts, ns = sz(ctx, 26, 24);
     const fly = (lab, from, runTime = 0.8) => { const to = lab.at; lab.at = from; return AnimGroup([FadeIn(lab, { runTime: 0.3 }), anim(runTime, (t) => { lab.at = lerp2(from, to, t); }, E.rate.smooth)]); };
     const rows = [];
     if (ctx.narrow) {
       camNow(ctx, WD.partsTall);
-      const T = P.tall;
+      // the imaginary column ends just inside the Continue zone, whatever the type's scale: its widest label ("imaginary −7")
+      // is about 5.9 em; it keeps clear of the real column's widest label ("real −3/4", about 3.3 em)
+      const T = P.tall, c = ctx.scene.cam, u = ctx.uiScale, ps = 18;
+      const imX = Math.max(c.toWorld([ctx.size.w - ctx.insets.right - 6 * u, 0])[0] - (5.9 * ps * u) / c.s, T.dx + (3.6 * ps * u) / c.s);
       P.rows.forEach((r, k) => {
         const y = T.rows[k];
         rows.push({ num: wl(r.tex, [0, y], ns, K.text, { align: 'left' }),
-          re: wl(`\\text{real } {${r.re}}`, [T.dx, y - T.dy], sz(ctx, 20, 18), K.gold, { align: 'left' }),
-          im: wl(`\\text{imaginary } {${r.im}}`, [T.imX, y - T.dy], sz(ctx, 20, 18), K.pink, { align: 'left' }) });
+          re: wl(`\\text{real } {${r.re}}`, [T.dx, y - T.dy], ps, K.gold, { align: 'left' }),
+          im: wl(`\\text{imaginary } {${r.im}}`, [imX, y - T.dy], ps, K.pink, { align: 'left' }) });
       });
     } else {
       camNow(ctx, WD.parts);
