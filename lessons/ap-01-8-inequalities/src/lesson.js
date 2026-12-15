@@ -30,6 +30,20 @@
   const side = (ctx, extra) => (ctx.narrow ? ins(extra, { left: 18, right: 18 }) : extra || {});
   const cam = (ctx, box, extra, runTime = 1) => ctx.frame(box, { insets: side(ctx, extra), pad: pad(ctx), runTime });
   const camNow = (ctx, box, extra) => ctx.frameNow(box, { insets: side(ctx, extra), pad: pad(ctx) });
+  // On an upright phone the fence, the tickets, the street grid and some lines are framed by their world points plus room in px for
+  // what is drawn in px round them (names, costs, tick numbers, braces), scaled with the type: the figure then spans the width
+  // between the Back and Continue zones, GAP px clear of each, whatever the mode's type size.
+  const GAP = 6;
+  // the scale the width allows (sw) and the one the room allows (s, no more than sw), and the world box that gives it
+  function pxFit(ctx, [x0, y0, x1, y1], px, extra) {
+    const i = ins(ctx.insets, extra), u = ctx.uiScale;
+    const l = (px.l || 0) * u, r = (px.r || 0) * u, t = (px.t || 0) * u, b = (px.b || 0) * u;
+    const w = ctx.size.w - i.left - i.right - 2 * GAP, h = ctx.size.h - i.top - i.bottom - 2 * GAP;
+    const sw = (w - l - r) / (x1 - x0), s = Math.min(sw, Math.max(1, h - t - b) / (y1 - y0));
+    return { s, sw, box: [x0 - l / s, y0 - b / s, x1 + r / s, y1 + t / s] };
+  }
+  const camPx = (ctx, box, px, extra, runTime = 1) => ctx.frame(pxFit(ctx, box, px, extra).box, { insets: extra || {}, pad: GAP, runTime });
+  const camPxNow = (ctx, box, px, extra) => ctx.frameNow(pxFit(ctx, box, px, extra).box, { insets: extra || {}, pad: GAP });
   async function wipe(ctx, runTime = 0.6) {
     const list = ctx.scene.mobs.slice();
     if (list.length) await ctx.play(E.FadeOut(list, { runTime }));
@@ -67,10 +81,11 @@
   }
 
   // ---------------------------------------------------------------- equation lines (never more than three at once)
-  // Lines sit above the picture on every stage (centered, a fifth of the way down on a phone, higher on a short one), or in
-  // a column beside it on a wide stage (col). band() says how much of the top they will take once all of a beat's rows are
-  // there, so the camera frames the figure once, under them: 'n' a plain row, 'f' a row with a \dfrac.
-  const TOP = (ctx) => (short(ctx) ? 0.02 : ctx.narrow ? 0.15 : 0.06);
+  // Lines sit above the picture on every stage (centered, near the top, so on an upright phone the figure under them has the
+  // height to span the width; higher still on a short stage), or in a column beside it on a wide stage (col). band() says how
+  // much of the top they will take once all of a beat's rows are there, so the camera frames the figure once, under them:
+  // 'n' a plain row, 'f' a row with a \dfrac.
+  const TOP = (ctx) => (short(ctx) ? 0.02 : 0.06);
   function eqsFor(ctx, colOnWide = false) {
     const right = colOnWide && !ctx.narrow;
     const size = right ? (short(ctx) ? 19 : 24) : ctx.narrow ? 22 : short(ctx) ? 20 : 27;
@@ -132,7 +147,7 @@
     P.x = wl('x', () => [S.fx / 2, 0], ls, K.gold, { valign: 'top', dy: 12 * u });
     P.w = wl('50 - x', () => [0, (50 - S.fx) / 2], ls, K.pink, { align: 'right', dx: -12 * u });
     P.top = wt('100 ft of fence', () => [S.fx / 2, 50 - S.fx], sz(ctx, 16, 13), K.muted, { valign: 'bottom', dy: -12 * u });
-    P.in = inner ? wl(inner(), () => [S.fx / 2, (50 - S.fx) / 2], sz(ctx, 17, 13), K.muted) : null;
+    P.in = inner ? wl(inner(), () => [S.fx / 2, (50 - S.fx) / 2], sz(ctx, 17, 12), K.muted) : null;
     if (P.in) P.in.addUpdater((m) => m.setContent(inner()));
     P.mobs = [P.rect, ...P.posts, P.x, P.w, P.top, ...(P.in ? [P.in] : [])];
     P.show = (fast = 1) => Succession([
@@ -142,6 +157,9 @@
     return P;
   }
   const toX = (x, runTime = 0.8) => { const a = S.fx; return anim(runTime, (k) => { S.fx = a + (x - a) * k; }, E.rate.smooth); };
+  // on an upright phone: the room the fence's names and posts take round it (px), the box every shape of the morph fits
+  // (x from 10 to 40), and the square at rest
+  const FENCE_PX = { l: 64, r: 10, t: 32, b: 32 }, FENCE_MORPH = [0, 0, 40, 40], FENCE_SQ = [0, 0, 25, 25];
   const FENCE_TINT = () => [TP('50 − x'), TG('x')];
 
   beat('fence', {
@@ -156,11 +174,13 @@
     paint(ctx, FENCE_TINT());
     ctx.say();
     S.fx = FC.start;
-    camNow(ctx, WD.fence);
+    if (ctx.narrow) camPxNow(ctx, FENCE_MORPH, FENCE_PX); else camNow(ctx, WD.fence);
     S.F = fenceParts(ctx);
     await ctx.play(S.F.show());
     // long and thin, short and wide, and back: the fence keeps its 100 ft
     for (const x of FC.morph.slice(1)) await ctx.play(toX(x, 0.8));
+    // on a phone the camera then closes in on the square
+    if (ctx.narrow) await ctx.play(camPx(ctx, FENCE_SQ, FENCE_PX, {}, 0.8));
   });
 
   const FENCE_OPTS = [{ id: 'r', text: 'From 20 to 30 feet long' }, { id: 'w1', text: '20 feet long or more' }, { id: 'w2', text: 'Exactly 20 or 30 feet long' }];
@@ -175,7 +195,8 @@
     ctx.say();
     const w = (S.fW = options(ctx, FENCE_OPTS));
     const need = wl('\\text{area} \\ge 600\\text{ ft}^2', () => [S.fx / 2, (50 - S.fx) / 2], sz(ctx, 17, 13), K.muted);
-    await ctx.play(AnimGroup([cam(ctx, WD.fence, { bottom: w.inset().bottom }, 0.6), FadeIn(need, { runTime: 0.6 })]));
+    const room = { bottom: w.inset().bottom };
+    await ctx.play(AnimGroup([ctx.narrow ? camPx(ctx, FENCE_SQ, FENCE_PX, room, 0.6) : cam(ctx, WD.fence, room, 0.6), FadeIn(need, { runTime: 0.6 })]));
     await ctx.play(w.show());
     S.fg = await ctx.ask(w, { default: 'r' });
     ctx.say('Saved. We\'ll find out how to solve this kind of question, and check at the end.', 'Guess saved for the end.');
@@ -710,6 +731,7 @@
     await ctx.play(w.reveal('r'));
   });
 
+  const ABS_LINE = [FIG.lines.abs.span[0] - 0.6, 0, FIG.lines.abs.span[1] + 0.6, 0];
   beat('abs-distance', {
     learn: 'Less than 3 from 4: one interval, 4 − 3 to 4 + 3. More than 3 from 4 would be two rays pointing away.',
     teach: 'Read the card.',
@@ -720,9 +742,11 @@
     paint(ctx, [TG('3')]);
     ctx.say();
     const eq = S.eq, card = cardOf(ctx, CARD_ABS, true);
-    await ctx.play(AnimGroup([S.aW.hide(), cam(ctx, WD.abs, ins(eq.band(['n', 'n', 'n']), card.inset()), 0.6)]));
+    // on a phone the line is framed with just the room its braces and tick numbers take, between the lines and the card
+    const room = ins(eq.band(['n', 'n', 'n']), card.inset());
+    await ctx.play(AnimGroup([S.aW.hide(), ctx.narrow ? camPx(ctx, ABS_LINE, { l: 8, r: 8, t: 58, b: 30 }, room, 0.6) : cam(ctx, WD.abs, room, 0.6)]));
     // two gold braces of 3 grow out of 4, then the blue interval between their far ends
-    const gap = 38;
+    const gap = sz(ctx, 38, 32);
     const br = [S.L.brace('d1', 1, 4, { label: '3', gap }), S.L.brace('d2', 4, 7, { label: '3', gap })];
     await ctx.play(LaggedStart(br.map((b) => b.show()), { lagRatio: 0.5 }));
     await ctx.play(ivShow(ctx, S.L, 'a', [1, 7], [true, true], 1));
@@ -780,7 +804,9 @@
     void u;
     return R;
   }
-  const tixBox = (ctx) => (ctx.narrow ? WD.ticketsN : WD.tickets);
+  // the tickets' camera: on a phone their world points (down to the note under Plan B's cost) and a little room in px
+  const tixCam = (ctx, extra, runTime) => (ctx.narrow ? (runTime ? camPx(ctx, WD.ticketsN, { l: 4, r: 4, t: 4, b: 10 }, extra, runTime) : camPxNow(ctx, WD.ticketsN, { l: 4, r: 4, t: 4, b: 10 }, extra))
+    : (runTime ? cam(ctx, WD.tickets, extra, runTime) : camNow(ctx, WD.tickets, extra)));
   const CAR_TINT = () => [TL('Plan B')];
   beat('carnival', {
     learn: 'Plan A: 6 dollars to enter and 25 cents a ride. Plan B: 2 dollars to enter and 50 cents a ride. Here is each cost for x rides.',
@@ -792,7 +818,7 @@
     paint(ctx, CAR_TINT());
     ctx.say();
     await wipe(ctx, 0.6);
-    camNow(ctx, tixBox(ctx));
+    tixCam(ctx);
     S.tix = ticketsOf(ctx);
     await ctx.play(S.tix.show());
   });
@@ -813,7 +839,7 @@
     paint(ctx, CAR_TINT());
     ctx.say();
     const w = (S.cW = options(ctx, CAR_OPTS));
-    await ctx.play(cam(ctx, tixBox(ctx), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(tixCam(ctx, { bottom: w.inset().bottom }, 0.6));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'more16' });
     ctx.say(CAR_SAY[g] || CAR_SAY.more16, 'Plan A is cheaper after 16 rides.');
@@ -970,6 +996,7 @@
     w1: 'You picked 20 feet or more. But a longer garden is narrower: at 35 feet it\'s 35 · 15 = 525. Only 20 to 30 feet works.',
     w2: 'You picked exactly 20 or 30. Those give exactly 600, and every length between gives more: 25 gives 625. It\'s 20 to 30.',
   };
+  const RES_BOX = [0, -10, 50, 30], RES_PX = { l: 64, r: 14, t: 30, b: 30 };
   beat('resolve', {
     learn: 'x(50 − x) ≥ 600 becomes (x − 20)(x − 30) ≤ 0 (times −1 reversed it), so 20 ≤ x ≤ 30. At 35 feet it\'s too narrow.',
     teach: 'Compare your guess with the answer.',
@@ -983,7 +1010,12 @@
     const eq = eqsFor(ctx, true);
     const w = (S.fW = options(ctx, FENCE_OPTS));
     w.setDraft(S.fg); w.lock();
-    camNow(ctx, WD.resolve, ins(eq.band(['n', 'n', 'n']), { bottom: w.inset().bottom }));
+    const room = ins(eq.band(['n', 'n', 'n']), { bottom: w.inset().bottom });
+    // on a phone: the fence's line (0 to 50, 10 ft under the fence) and the tallest fence tried (20 by 30), framed above the
+    // boxes only when they come; where three lines and the boxes leave too little height (teaching type on a small phone), the
+    // ×(−1) line leaves with them, so the figure keeps the width
+    const fit3 = pxFit(ctx, RES_BOX, RES_PX, room), keep3 = !ctx.narrow || fit3.s >= fit3.sw - 1e-6;
+    if (ctx.narrow) camPxNow(ctx, RES_BOX, RES_PX, eq.band(['n', 'n', 'n'])); else camNow(ctx, WD.resolve, room);
     S.fx = FC.tooLong;
     S.F = fenceParts(ctx, areaTex);
     await ctx.play(S.F.show(0.6));
@@ -1002,6 +1034,7 @@
     await ctx.play(AnimGroup([S.L.show({ runTime: 0.8 }), gx.show()]));
     await ctx.play(ivShow(ctx, S.L, 'f', [20, 30], [false, false], 1));
     for (const x of FC.tries) { await ctx.play(toX(x, 0.9)); await ctx.wait(ctx.rebuilding ? 0 : 0.4); }
+    if (ctx.narrow) await ctx.play(AnimGroup([...(keep3 ? [] : [eq.remove('v3')]), camPx(ctx, RES_BOX, RES_PX, keep3 ? room : ins(eq.band(['n', 'n']), { bottom: w.inset().bottom }), 0.6)]));
     await ctx.play(w.show());
     await ctx.wait(ctx.rebuilding ? 0 : 0.5);
     ctx.say(RESOLVE_SAY[S.fg] || RESOLVE_SAY.r, '20 ≤ x ≤ 30.');
@@ -1040,7 +1073,8 @@
     paint(ctx, [TL('Leo')]);
     await wipe(ctx);
     ctx.say();
-    camNow(ctx, WD.teaser);
+    // on a phone: the grid and its numbers (at 0.1 left of and under it), and a little room in px
+    if (ctx.narrow) camPxNow(ctx, WD.teaserN, { l: 10, r: 4, t: 4, b: 10 }); else camNow(ctx, WD.teaser);
     const u = ctx.uiScale, ns = sz(ctx, 14, 12), lines = [], nums = [];
     for (let v = CITY.lo; v <= CITY.hi; v++) {
       lines.push(E.Line([v, 0.5], [v, 11.5], { stroke: K.muted, width: 1, strokeOpacity: 0.5, z: 1 }));

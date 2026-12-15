@@ -185,10 +185,12 @@
     abs: [-2.6, -1.4, 9.6, 3],
     absOut: [-6.6, -1.4, 7.6, 2.4],
     tickets: [-1, -2.6, 23, 6.5],
-    ticketsN: [-1, -2.6, 11, 13],
+    // an upright phone's boxes hold only world points (lesson.js adds the room for names and numbers in px)
+    ticketsN: [0, -2.3, 10, 12.6],
     carnival: [-1, -1.4, 31, 2.6],
     medicine: [28, -1.4, 102, 2.6],
     teaser: [-0.9, -1.1, 12, 12],
+    teaserN: [0.1, -0.1, 11.5, 11.5],
   };
   for (const [k, c] of Object.entries(F.charts)) {
     F.W[`chart_${k}`] = F.chartBox(c, false, k === 'yourTurn' || k === 'quad' ? 4 : 4.2);

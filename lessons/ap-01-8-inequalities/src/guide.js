@@ -88,7 +88,7 @@
     ],
     screens: {
       quote: 'The opening quote, on a black screen: Harald Bohr, as reported by G. H. Hardy, on analysts hunting for inequalities they want to use and cannot prove.',
-      fence: 'A white rectangle with gray posts every 5 ft; x (gold) under it, 50 − x (pink) beside it, "100 ft of fence" above it. It stretches to 10 ft long, then 40, then back to 25.',
+      fence: 'A white rectangle with gray posts every 5 ft; x (gold) under it, 50 − x (pink) beside it, "100 ft of fence" above it. It stretches to 10 ft long, then 40, then back to 25 (on an upright phone the view then closes in on it).',
       'fence-guess': 'A gray "area ≥ 600 ft²" in the rectangle; three boxes: from 20 to 30 feet long, 20 feet long or more, exactly 20 or 30 feet long. The pick is saved.',
       table: '3x + 5 ≤ 17 at the top; a table of x = 1 to 5, the value of 3x + 5 and "yes" (white) or "no" (gray). On phones the table lies on its side.',
       ray: 'Under 3x + 5 ≤ 17: 3x + 5 − 5 ≤ 17 − 5 (the − 5s gray) becomes 3x ≤ 12, then 3x/3 ≤ 12/3 becomes x ≤ 4. A line from −2 to 7; a blue dot at 4 named 3x + 5 = 17 pops and goes; the blue ray (−∞, 4] grows, labeled.',
@@ -116,7 +116,7 @@
       steps: 'x² ≥ x + 12 at the top; five gray boxed steps (move, factor, cut, test, check the ends) light white one by one.',
       'your-turn': 'x² ≥ x + 12 large, and an answer box with a keypad for intervals: type the solution and press Check. The answer is (−∞, −3] ∪ [4, ∞).',
       'your-turn-why': 'x² ≥ x + 12, x² − x − 12 ≥ 0, (x + 3)(x − 4) ≥ 0; the line from −6 to 6, zeros −3 and 4; gray test values with a gray 25 ≥ 7 over −5; the chart (+ − +); blue frames round both + and two blue rays.',
-      resolve: 'The fence at 35 ft with a gray live area "35 · 15 = 525 < 600"; x(50 − x) ≥ 600 with gold arrows from x to 50 and −x, then 50x − x² − 600 ≥ 0, x² − 50x + 600 ≤ 0 (blue ≤, gray × (−1)), (x − 20)(x − 30) ≤ 0, and 20 ≤ x ≤ 30 in blue; the line from 0 to 50 with a gold dot at x and the blue bar [20, 30]; the fence tries 20, 25, 30; the three boxes return with the saved pick and the right one framed.',
+      resolve: 'The fence at 35 ft with a gray live area "35 · 15 = 525 < 600"; x(50 − x) ≥ 600 with gold arrows from x to 50 and −x, then 50x − x² − 600 ≥ 0, x² − 50x + 600 ≤ 0 (blue ≤, gray × (−1)), (x − 20)(x − 30) ≤ 0, and 20 ≤ x ≤ 30 in blue; the line from 0 to 50 with a gold dot at x and the blue bar [20, 30]; the fence tries 20, 25, 30; the three boxes return with the saved pick and the right one framed (on a small upright phone in teaching mode the × (−1) line leaves as they come, for room).',
       takeaway: 'A numbered list of the three points to keep.',
       teaser: 'A gray street grid with numbers, a café cup, Mia\'s home (white) and Leo\'s (lavender); a white segment from Mia\'s home to the café labeled "5 blocks", and a gray "?".',
     },

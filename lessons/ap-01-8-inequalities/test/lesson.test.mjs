@@ -207,6 +207,46 @@ test('phone360 upright: "your-turn" after the hint keeps every key on screen and
 });
 
 // the whole working at the end of each reveal: every line of the chain is on screen and the solution is blue
+// ---------------------------------------------------------------- upright phones: the figures use the width they have
+// The figure (every world-space mob on stage) measured on screen, as a share of the width between the Back and Continue
+// zones; it must stay inside that width and clear of the guess boxes and of every HUD text (equations, cards, readouts).
+const PHONE390 = VIEWPORTS.phone;
+const FIGURE_BEATS = ['fence', 'fence-guess', 'ray', 'flip-guess', 'flip', 'linear-guess', 'linear', 'between', 'quad-setup', 'quad-guess',
+  'test-point', 'sign-chart', 'repeated-guess', 'repeated', 'quotient-guess', 'quotient', 'abs-guess', 'abs-distance', 'abs-outside',
+  'carnival', 'carnival-guess', 'carnival-solve', 'medicine', 'your-turn-why', 'resolve', 'teaser'];
+const figureFit = (page) => page.evaluate(() => {
+  const sc = window.scene, b = sc.baseInsets;
+  const shown = (m) => m.el && m.el.isConnected && getComputedStyle(m.el).opacity !== '0' && +(m.el.getAttribute('opacity') ?? 1) > 0;
+  const rects = (list) => list.filter(shown).map((m) => m.el.getBoundingClientRect()).filter((r) => r.width || r.height);
+  const fig = rects(sc.mobs.filter((m) => m.space === 'world'));
+  const hud = [...rects(sc.mobs.filter((m) => m.space === 'hud' && m.content !== undefined)), ...[...document.querySelectorAll('[data-opt]')].map((e) => e.getBoundingClientRect())];
+  const L = Math.min(...fig.map((r) => r.left)), R = Math.max(...fig.map((r) => r.right));
+  const hit = fig.filter((a) => hud.some((c) => a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1)).length;
+  return { share: +((R - L) / (innerWidth - b.left - b.right)).toFixed(3), L: Math.round(L), R: Math.round(R), lo: b.left, hi: innerWidth - b.right, hit };
+});
+for (const [name, vp] of [['phone360', PHONE], ['phone', PHONE390]]) {
+  test(`${name} upright: each figure spans at least 80% of the width between the Back and Continue zones, inside it and clear of the text and boxes`, async () => {
+    const bad = [];
+    for (const mode of ['learn', 'teach']) {
+      const o = await open(vp, `?mode=${mode}`);
+      for (const id of FIGURE_BEATS) {
+        await goTo(o.page, await idx(o.page, id)); await settle(o.page);
+        await o.page.waitForTimeout(200);
+        // a guess is measured while asking and again after its reveal
+        for (const step of ['', ' revealed']) {
+          if (step && !(await o.page.evaluate(() => document.body.dataset.mode === 'asking'))) continue;
+          if (step) { await o.page.locator('[data-opt]').first().click(); await finishGuess(o.page); }
+          const f = await figureFit(o.page);
+          if (f.share < 0.8 || f.L < f.lo - 0.5 || f.R > f.hi + 0.5 || f.hit) bad.push(`${mode} ${id}${step}: ${JSON.stringify(f)}`);
+        }
+      }
+      assert.deepEqual(o.errors, []);
+      await o.ctx.close();
+    }
+    assert.deepEqual(bad, []);
+  });
+}
+
 for (const [name, vp] of [['laptop', LAPTOP], ['phone sideways', SIDE], ['phone360', PHONE]]) {
   test(`${name}: the reveals end on the right results, with the whole working on screen`, async () => {
     const o = await open(vp);

@@ -121,7 +121,9 @@ test('the tickets and the teaser lie inside their boxes; the lines fit theirs', 
     }
   }
   const C = FIG.city;
-  for (const p of [C.cafe, C.mia, C.leo, [C.lo, C.lo], [C.hi, C.hi]]) assert.ok(inside(p, W.teaser));
+  for (const p of [C.cafe, C.mia, C.leo, [C.lo, C.lo], [C.hi, C.hi]]) assert.ok(inside(p, W.teaser) && inside(p, W.teaserN));
+  // a phone's grid box holds the streets (0.5 to 11.5) and the street numbers at 0.1 left of and under them
+  for (const p of [[0.1, -0.1], [11.5, 11.5]]) assert.ok(inside(p, W.teaserN));
   assert.equal(Math.hypot(C.cafe[0] - C.mia[0], C.cafe[1] - C.mia[1]), 5);
   const boxOf = { ray: W.ray, flip: W.flip, linear: W.linear, between: W.between, abs: W.abs, absOut: W.absOut, carnival: W.carnival, medicine: W.medicine };
   for (const [k, b] of Object.entries(boxOf)) for (const x of FIG.lines[k].span) assert.ok(inside([x, 0], b), `${k} line end ${x}`);
