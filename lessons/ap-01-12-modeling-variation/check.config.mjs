@@ -4,11 +4,11 @@
 const pick = (right, wrong) => ({ right: (h) => h.clickSel(`[data-opt="${right}"]`), wrong: (h) => h.clickSel(`[data-opt="${wrong}"]`) });
 
 // The world box of the picture on stage in each beat (null where the stage holds only text): the part every stage shows.
-// The braking bars frame (−3.5, 0)–(19, 5) on wide stages and (−0.5, 0)–(19, 5.6) on upright phones; the check takes the
+// The braking bars frame (−3.5, 0)–(19, 5) on wide stages and (−0.5, 0)–(19, 9.5) on upright phones; the check takes the
 // part both show.
 const B = (b) => [[b[0], b[1]], [b[2], b[3]]];
 const LAMP = B([-1, -0.8, 4, 3.5]), STORM = B([-2, -1.2, 14, 6.5]), SLINE = B([-1, -0.8, 16.5, 6]), BARS = B([-0.5, 0, 19, 5]);
-const GAS = B([-1, -1, 8, 3]), PV = B([-1, -1, 13, 13]);
+const GAS = B([-1, -1, 8, 3]), PV = B([-1, -1, 13, 14.5]);
 const BOXES = {
   lamp: LAMP, 'lamp-guess': LAMP, storm: STORM, 'storm-k': STORM, 'storm-line': SLINE, 'storm-guess': SLINE,
   'origin-guess': B([-3, -2, 4, 8]), 'square-guess': BARS, square: BARS, gas: GAS, 'squeeze-guess': GAS,

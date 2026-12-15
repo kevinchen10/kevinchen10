@@ -62,7 +62,9 @@
   const wt = (text, at, size, color = K.text, o = {}) => Text(text, Object.assign({ at, size, color, z: 20 }, o));
   // the caption tints of one beat: every earlier entry is cleared first, so each caption carries only its own colors
   const PATTERNS = ['t', 'd', 'V', 'P', 's²', 'L', 'd²', '100 lux', 'D', 'B', 'F', 'r', 'm₂', 'x', 'y'];
-  const paint = (ctx, list = []) => ctx.tint([...PATTERNS.map((p) => [p, null]), ...list]);
+  // every pattern ever tinted is cleared first, so no color lingers into a later beat's caption
+  const USED = new Set(PATTERNS);
+  const paint = (ctx, list = []) => { for (const [p] of list) USED.add(p); return ctx.tint([...[...USED].map((p) => [p, null]), ...list]); };
   const TG = (p) => [p, K.gold], TP = (p) => [p, K.pink], TL = (p) => [p, K.lav], TB = (p) => [p, K.truth];
   // equation lines; every line (a replace's new one too) goes on a black ground (class ap-eq), so the plane's grid lines and
   // numbers never run through it, and carries ap-eqline (tests count the lines on screen); a gray word note (id "w…") carries
@@ -177,9 +179,10 @@
   // a model's graph y = k·base(x) (AP.curve), tagged data-fig
   const curveOf = (ctx, base, k, color = K.text, o = {}) => { const C = AP.curve(ctx.scene, base, Object.assign({ params: { a: k }, color, width: 2.5, domain: [0, 60] }, o)); fig(C.mobs[0], o.figName || 'curve'); return C; };
   // the axis names of a plane, at the box's edges, in the colors of their variables
-  const axisNames = (ctx, box, across, up) => {
+  // (lift: px more above the axis, for a curve that runs down onto the axis at the right edge)
+  const axisNames = (ctx, box, across, up, lift = 0) => {
     const s = sz(ctx, 17, 14), u = ctx.uiScale;
-    return [wt(across, [box[2], 0], s, K.gold, { align: 'right', dy: -14 * u, cls: 'ap-eq' }),
+    return [wt(across, [box[2], 0], s, K.gold, { align: 'right', dy: -(14 + lift) * u, cls: 'ap-eq' }),
       wt(up, [0, box[3]], s, K.pink, { align: 'left', valign: 'top', dx: 8 * u, cls: 'ap-eq' })];
   };
   // the slope triangle from p to q: the gold run across, then the pink rise (CH17.legs)
@@ -341,8 +344,8 @@
     const rule = E.Poly([[x0, y0 + rh], [x0 + hw + 4 * cw, y0 + rh]], { space: 'hud', stroke: K.muted, width: 1.5, z: 19 });
     const vrule = E.Poly([[x0 + hw, y0 + 4 * u], [x0 + hw, y0 + 2 * rh - 4 * u]], { space: 'hud', stroke: K.muted, width: 1.5, z: 19 });
     const tp = (i) => [cell(i, 0)[0], y0 + 8 * u], bp = (i) => [cell(i, 1)[0], y0 + 2 * rh - 8 * u];
-    const arcs = [hudArc(ctx, tp(0), tp(1), 26 * u, K.gold, '\\times 2'), hudArc(ctx, tp(0), tp(2), 58 * u, K.gold, '\\times 3'),
-      hudArc(ctx, bp(0), bp(1), -26 * u, K.pink, '\\times 2'), hudArc(ctx, bp(0), bp(2), -58 * u, K.pink, '\\times 3')];
+    const arcs = [hudArc(ctx, tp(0), tp(1), 26 * u, K.gold, '\\times 2'), hudArc(ctx, tp(0), tp(2), 120 * u, K.gold, '\\times 3'),
+      hudArc(ctx, bp(0), bp(1), -26 * u, K.pink, '\\times 2'), hudArc(ctx, bp(0), bp(2), -120 * u, K.pink, '\\times 3')];
     return { heads, top, bot, rules: [rule, vrule], arcs, mobs: [...heads, ...top, ...bot, rule, vrule, ...arcs.flatMap((a) => a.mobs)] };
   }
   const CARD_DIRECT = { name: 'Direct variation', text: '${y = kx}$ for a constant ${k \\ne 0}$: y varies directly as x, or is proportional to x. $k$ is the constant of proportionality; the graph is a line through the origin with slope $k$.' };
@@ -448,17 +451,19 @@
   // ================================================================== a square: braking distance
   const BR = FIG.brake;
   const barsBox = (ctx) => (ctx.narrow ? WD.barsNarrow : WD.bars);
+  // the rows of the two bars [y0, y1]: on an upright phone the 19-unit width sets a small scale, so the bars are taller there
+  const barRows = (ctx) => (ctx.narrow ? { r1: [6, 8], r2: [1.5, 3.5] } : { r1: [3, 4], r2: [1, 2] });
   function barsOf(ctx) {
-    const n = ctx.narrow, ls = sz(ctx, 18, 15);
-    const b1 = rect([0, 3, BR.D1 / BR.unit, 4], { stroke: K.pink, fill: K.pink, fillOpacity: 0.2 });
-    const b2 = rect([0, 1, 0.01, 2], { stroke: K.pink, fill: K.pink, fillOpacity: 0.2, opacity: 0 });
+    const n = ctx.narrow, ls = sz(ctx, 18, 15), R = barRows(ctx);
+    const b1 = rect([0, R.r1[0], BR.D1 / BR.unit, R.r1[1]], { stroke: K.pink, fill: K.pink, fillOpacity: 0.2 });
+    const b2 = rect([0, R.r2[0], 0.01, R.r2[1]], { stroke: K.pink, fill: K.pink, fillOpacity: 0.2 });
     S.b2len = 0;
-    b2.addUpdater((m) => { m.pts = rectPts(0, 1, Math.max(0.01, S.b2len), 2); });
-    const sp = (tex, y) => (n ? wl(tex, [0, y + 0.08], ls, K.gold, { align: 'left', valign: 'bottom', cls: 'ap-eq' }) : wl(tex, [-0.35, y - 0.5], ls, K.gold, { align: 'right', cls: 'ap-eq' }));
-    const s1 = sp('30\\text{ mi/h}', 4), s2 = sp('60\\text{ mi/h}', 2);
-    const d1 = wl('45\\text{ ft}', [4.85, 3.5], ls, K.pink, { align: 'left', cls: 'ap-eq' });
-    const q = wl('?', [0.8, 1.5], sz(ctx, 22, 18), K.muted, { cls: 'ap-eq' });
-    return { b1, b2, s1, s2, d1, q, mobs: [b1, b2, s1, s2, d1, q] };
+    b2.addUpdater((m) => { m.pts = rectPts(0, R.r2[0], Math.max(0.01, S.b2len), R.r2[1]); });
+    const sp = (tex, r) => (n ? wl(tex, [0, r[1] + 0.15], ls, K.gold, { align: 'left', valign: 'bottom', cls: 'ap-eq' }) : wl(tex, [-0.35, (r[0] + r[1]) / 2], ls, K.gold, { align: 'right', cls: 'ap-eq' }));
+    const s1 = sp('30\\text{ mi/h}', R.r1), s2 = sp('60\\text{ mi/h}', R.r2);
+    const d1 = wl('45\\text{ ft}', [4.85, (R.r1[0] + R.r1[1]) / 2], ls, K.pink, { align: 'left', cls: 'ap-eq' });
+    const q = wl('?', [0.8, (R.r2[0] + R.r2[1]) / 2], sz(ctx, 22, 18), K.muted, { cls: 'ap-eq' });
+    return { R, b1, b2, s1, s2, d1, q, mobs: [b1, b2, s1, s2, d1, q] };
   }
   const SQ_OPTS = [{ id: 'f180', text: '180 ft' }, { id: 'f90', text: '90 ft' }, { id: 'f135', text: '135 ft' }];
   const SQ_SAY = {
@@ -485,12 +490,11 @@
     const g = await ctx.ask(w, { default: 'f180' });
     say(ctx, SQ_SAY[g] || SQ_SAY.f180, 'Twice the speed, 4 times the distance.');
     await ctx.play(w.reveal('f180'));
-    B.b2.opacity = 1;
     ctx.scene.add(B.b2);
     await ctx.play(AnimGroup([FadeOut(B.q, { runTime: 0.3 }), anim(1.4, (t) => { S.b2len = (BR.D2 / BR.unit) * t; })]));
     const L = BR.D1 / BR.unit;
-    B.ticks = [1, 2, 3].map((i) => seg([L * i, 1], [L * i, 2], K.muted, { width: 2, z: 9 }));
-    B.d2 = wl('180\\text{ ft}', [BR.D2 / BR.unit, 2.1], sz(ctx, 18, 15), K.pink, { align: 'right', valign: 'bottom', cls: 'ap-eq' });
+    B.ticks = [1, 2, 3].map((i) => seg([L * i, B.R.r2[0]], [L * i, B.R.r2[1]], K.muted, { width: 2, z: 9 }));
+    B.d2 = wl('180\\text{ ft}', [BR.D2 / BR.unit, B.R.r2[1] + 0.1], sz(ctx, 18, 15), K.pink, { align: 'right', valign: 'bottom', cls: 'ap-eq' });
     await ctx.play(AnimGroup([LaggedStart(B.ticks.map((t) => Create(t, { runTime: 0.3 })), { lagRatio: 0.4 }), Write(B.d2, { runTime: 0.5 })]));
   });
 
@@ -625,10 +629,10 @@
     const dots = DOTS.slice(0, 18).map(([a, b]) => { const d = dot([0, 0], K.text, 2.5); d.addUpdater((m) => { const w = MINI.at(S.V) - MINI.x0; m.p = [MINI.x0 + 0.05 + a * (w - 0.1), MINI.y0 + 0.1 + b * 1.8]; }); return d; });
     return [walls, piston, ...dots];
   }
-  function pvPlane(ctx, box, extra) {
+  function pvPlane(ctx, box, extra, lift = 60) {
     S.pl = AP.plane(ctx.scene);
     camNow(ctx, box, extra);
-    S.names = axisNames(ctx, box, 'V (L)', 'P (atm)');
+    S.names = axisNames(ctx, box, 'V (L)', 'P (atm)', lift);
     return AnimGroup([S.pl.show({ runTime: 0.6 }), ...S.names.map((n) => Write(n, { runTime: 0.5 }))]);
   }
   beat('pv-explore', {
@@ -778,7 +782,7 @@
     S.eq = eqsOf(ctx);
     S.pl = AP.plane(ctx.scene);
     camNow(ctx, GG, S.eq.inset());
-    S.names = axisNames(ctx, GG, 'r', 'F');
+    S.names = axisNames(ctx, GG, 'r', 'F', 30);
     const Fr = `\\dfrac{C}{${sq(gold('r'))}}`;
     await ctx.play(AnimGroup([S.pl.show({ runTime: 0.6 }), ...S.names.map((n) => Write(n, { runTime: 0.5 })), S.eq.add(`${pink('F')} = ${Fr}`, { id: 'a' }).anim]));
     const C = curveOf(ctx, FIG.inv2, 1, K.text, { domain: [0.02, 60] });
@@ -836,7 +840,7 @@
     await wipe(ctx, 0.5);
     ctx.say();
     S.eq = eqsOf(ctx);
-    await ctx.play(pvPlane(ctx, WHY, S.eq.inset()));
+    await ctx.play(pvPlane(ctx, WHY, S.eq.inset(), 0));
     const ls = sz(ctx, 17, 14);
     const A = [YT.V, YT.P], B = [YT.V2, YT.P2];
     const r1 = E.Poly(rectPts(0, 0, ...A), { closed: true, stroke: K.text, width: 1.5, fill: K.text, fillOpacity: 0.12, z: 3 });
@@ -861,8 +865,10 @@
     const wp = [YT.V2, YT.wrong];
     await ctx.play(bad.show({ runTime: 1 }));
     await ctx.play(AnimGroup([FadeIn(dot(wp, K.muted, 5), { runTime: 0.3 }), Write(name(ctx, gray('2.25'), wp, 'dr', K.muted, ls), { runTime: 0.4 })]));
-    await ctx.play(S.eq.add(gray('3 \\cdot \\tfrac{6}{8} = 2.25'), { id: 'e', color: K.muted }).anim);
-    await ctx.play(S.eq.strike('e'));
+    const e0 = '3 \\cdot \\tfrac{6}{8} = ';
+    await ctx.play(S.eq.add(gray(`${e0}2.25`), { id: 'e', color: K.muted }).anim);
+    // the wrong 2.25 slashed by KaTeX's \\cancel, inside the line: the kits' strikes are drawn under the lines' black ground
+    await ctx.play(S.eq.replace('e', gray(`${e0}\\cancel{2.25}`), { runTime: 0.6 }));
   });
 
   // ================================================================== combined variation: brightness
@@ -1025,7 +1031,7 @@
     await ctx.play(pvPlane(ctx, WD.pv));
     const C = curveOf(ctx, FIG.inv, GS.k, K.text, { domain: [0.02, 60] });
     await ctx.play(C.show({ runTime: 1.2 }));
-    const f = name(ctx, `${pink('P')} = f(${gold('V')})`, [4.2, 3.4], 'ur', K.text, sz(ctx, 22, 18));
+    const f = name(ctx, `${pink('P')} = f(${gold('V')})`, [3, 8], 'ur', K.text, sz(ctx, 22, 18));
     await ctx.play(Write(f, { runTime: 0.6 }));
     S.V = 2;
     const pt = () => [S.V, 12 / S.V];

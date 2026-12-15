@@ -275,3 +275,37 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone360', P360], ['phone sidewa
     await o.ctx.close();
   });
 }
+
+// what the shots showed: the 60 mi/h bar drawn, the struck line's stroke on top, no stale caption tint, bars large enough
+for (const [name, vp] of [['laptop', LAPTOP], ['phone360', P360]]) {
+  test(`${name}: both braking bars are drawn (1 to 4) and tall enough; the wrong 2.25 is slashed inside its line; the teaser's caption has no leftover color`, async () => {
+    const o = await open(vp);
+    await goTo(o.page, await idx(o.page, 'square-guess'));
+    await settle(o.page);
+    await o.page.locator('[data-opt="f90"]').first().click();
+    await finishGuess(o.page);
+    const bars = await o.page.evaluate(() => [...document.querySelectorAll('svg path, svg polygon, svg polyline')]
+      .filter((e) => (e.getAttribute('stroke') || '').toUpperCase() === '#EE8FC6' && getComputedStyle(e).opacity !== '0' && +(e.getAttribute('opacity') ?? 1) > 0.05)
+      .map((e) => { const r = e.getBoundingClientRect(); return { w: r.width, h: r.height }; }).filter((r) => r.w > 5 && r.h > 5));
+    assert.equal(bars.length, 2, JSON.stringify(bars));
+    const [s, l] = bars.sort((a, b) => a.w - b.w);
+    assert.ok(Math.abs(l.w / s.w - 4) < 0.15, `bars ${s.w} and ${l.w}`);
+    assert.ok(s.h >= 18, `bar height ${s.h} px`);
+    await goTo(o.page, await idx(o.page, 'your-turn-why'));
+    await settle(o.page);
+    const slash = await o.page.evaluate(() => {
+      const e = [...document.querySelectorAll('.ap-eqline')].find((x) => x.textContent.includes('2.25'));
+      const c = e && e.querySelector('.cancel-pad');
+      if (!c) return null;
+      const r = c.getBoundingClientRect(), ln = e.querySelector('svg line'), lr = ln && ln.getBoundingClientRect();
+      return { text: c.textContent, w: r.width, h: r.height, drawn: !!lr && lr.width > 10 && lr.height > 5 };
+    });
+    assert.ok(slash && slash.text === '2.25' && slash.w > 10 && slash.h > 5 && slash.drawn, `your-turn-why: the 2.25 slashed inside its line: ${JSON.stringify(slash)}`);
+    await goTo(o.page, await idx(o.page, 'teaser'));
+    await settle(o.page);
+    const colored = await o.page.evaluate(() => [...document.querySelectorAll('#caption [style*="color"]')].map((e) => e.textContent));
+    assert.deepEqual(colored, []);
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}
