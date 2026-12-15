@@ -304,3 +304,40 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone sideways', SIDE], ['phone3
     await o.ctx.close();
   });
 }
+
+// ---------------------------------------------------------------- upright phones: no text under the Back or Continue zones
+// Every label's text (equations, cards, option boxes, figure names) on every beat, after it settles, in both modes: teaching
+// mode's larger type is where a row of boxes or chips runs under a zone.
+const underZones = (page) => page.evaluate(() => {
+  const out = [];
+  const op = (el) => { let o = 1; for (let e = el; e && e.id !== 'labels'; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return 0; o *= +cs.opacity; } return o; };
+  const zones = ['back', 'next'].map((s) => [s, document.getElementById(s).getBoundingClientRect()]);
+  for (const el of document.querySelectorAll('#labels .lbl')) {
+    if (op(el) < 0.15) continue;
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (!n.textContent.trim()) continue;
+      const r = document.createRange(); r.selectNodeContents(n);
+      for (const q of r.getClientRects()) for (const [z, b] of zones) {
+        if (Math.min(q.right, b.right) - Math.max(q.left, b.left) > 0.5 && Math.min(q.bottom, b.bottom) - Math.max(q.top, b.top) > 0.5) out.push(`"${el.textContent.replace(/[​⁡\s]+/g, '')}" under ${z}`);
+      }
+    }
+  }
+  return [...new Set(out)];
+});
+for (const [name, vp] of [['phone360', PHONE], ['phone', VIEWPORTS.phone]]) {
+  test(`${name} upright, both modes: no text runs under the Back or Continue zones on any beat`, async () => {
+    const bad = [];
+    for (const mode of ['learn', 'teach']) {
+      const o = await open(vp, `?mode=${mode}`);
+      const ids = await o.page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+      for (let i = 1; i < ids.length; i++) {
+        await goTo(o.page, i); await settle(o.page);
+        await o.page.waitForTimeout(300);
+        for (const h of await underZones(o.page)) bad.push(`${mode} ${ids[i]}: ${h}`);
+      }
+      await o.ctx.close();
+    }
+    assert.deepEqual(bad, []);
+  });
+}

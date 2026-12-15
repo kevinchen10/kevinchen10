@@ -910,10 +910,15 @@
     await wipe(ctx, 0.6);
     const eq = eqsFor(ctx);
     await ctx.play(eq.add(YT, { id: 'y1' }).anim);
-    // five chips under the line: in one row on a wide stage, in two rows (3 + 2) on a phone; gray, then white one by one
+    // five chips under the line: in one row on a wide stage; on a phone in as many rows as keep each row clear of the Back and
+    // Continue zones at this mode's type size (3 + 2, or 2 + 2 + 1 in teaching type on a small phone); gray, then white
     const y1 = eq.rect('y1'), u = ctx.uiScale, cs = sz(ctx, 19, 16), top = y1.y + y1.h + 34 * u, cx = centerX(ctx);
-    const rows = ctx.narrow ? [[0, 1, 2], [3, 4]] : [[0, 1, 2, 3, 4]];
-    const widths = STEPS.map((s) => (s.length * 0.55 + 2.2) * cs * u);
+    const widths = STEPS.map((s) => (s.length * 0.55 + 2.2) * cs * u), room = ctx.size.w - ctx.insets.left - ctx.insets.right - 16;
+    const rows = [[]];
+    STEPS.forEach((_, i) => {
+      const r = rows[rows.length - 1], w = r.reduce((t, k) => t + widths[k] + 14 * u, 0) + widths[i];
+      if (ctx.narrow && r.length && w > room) rows.push([i]); else r.push(i);
+    });
     S.chips = [];
     rows.forEach((r, j) => {
       const gapX = 14 * u, total = r.reduce((t, i) => t + widths[i], 0) + gapX * (r.length - 1);
