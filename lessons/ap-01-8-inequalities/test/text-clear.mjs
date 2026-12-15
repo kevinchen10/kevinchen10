@@ -53,7 +53,7 @@ const probe = (GAP) => {
   for (const el of svg.querySelectorAll('path, line, polyline, polygon')) {
     if (labelsEl.contains(el) || !vis(el)) continue;
     const cs = getComputedStyle(el), st = (cs.stroke || 'none').replace(/\s/g, '').toLowerCase();
-    const hasStroke = st !== 'none' && !st.endsWith(',0)') && parseFloat(cs.strokeWidth) > 0 && +cs.strokeOpacity >= 0.15;
+    const hasStroke = st !== 'none' && !/^rgba\(.*,0(\.0*)?\)$/.test(st) && parseFloat(cs.strokeWidth) > 0 && +cs.strokeOpacity >= 0.15;
     const fill = fillOf(el, cs), black = (fill === '#000000' || fill === '#000' || fill === 'rgb(0,0,0)' || fill === 'black') && +cs.fillOpacity >= 0.9;
     const q = el.getBoundingClientRect();
     if (black && hasStroke && q.width > 8 && q.height > 8) { boxes.push({ t: el.getAttribute('data-opt') ? `box ${el.getAttribute('data-opt')}` : 'box', b: box(q) }); continue; }
