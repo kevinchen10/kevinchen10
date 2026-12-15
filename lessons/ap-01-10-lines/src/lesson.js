@@ -977,7 +977,8 @@
     const bn = name(ctx, gray('\\tfrac{2}{3} \\cdot \\tfrac{3}{2} = 1'), ctx.narrow ? [4.2, 1] : [6.2, 3.1], ctx.narrow ? 'r' : 'dr', K.text, ls);
     await ctx.play(AnimGroup([bad.show({ runTime: 1 }), Succession([E.Wait(0.5), Write(bn, { runTime: 0.5 })])]));
     await ctx.play(S.eq.add(`m = ${blue('-\\tfrac{2}{3}')} \\qquad ${gray('\\tfrac{2}{3}')}`, { id: 'a' }).anim);
-    await ctx.play(AP.sym.cancel(S.eq, 'a', [['\\tfrac{2}{3}', 1]]));
+    // KaTeX's own \cancel, so the slash is drawn in the line, above its black ground (an AP.sym.cancel path sits under it)
+    await ctx.play(S.eq.replace('a', `m = ${blue('-\\tfrac{2}{3}')} \\qquad ${gray('\\cancel{\\tfrac{2}{3}}')}`, { runTime: 0.6 }));
     await ctx.play(fromLine(S.eq, 'b', 'y - 1 = -\\tfrac{2}{3}(x - 3)', ['a'], { runTime: 1.3 }));
     await ctx.play(fromLine(S.eq, 'c', 'y = -\\tfrac{2}{3}x + 3', ['b'], { runTime: 1.3 }));
     const good = lineOf(ctx, P, -1 / m, K.truth);
