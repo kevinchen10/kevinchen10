@@ -136,6 +136,31 @@
     const dx = { ul: -8, dl: -8, l: -10, ur: 8, dr: 8, r: 10, u: 0, d: 0 }[dir] * u, dy = { ul: -13, ur: -13, dl: 13, dr: 13, l: 0, r: 0, u: -16, d: 16 }[dir] * u;
     return wl(tex, p, s, color, { align: dir === 'u' || dir === 'd' ? 'center' : dir.includes('l') ? 'right' : 'left', dx, dy, cls: 'ap-eq' });
   };
+  // On an upright phone a point's name near the side of a figure can run under the Back or Continue zone (most of all in teaching
+  // mode, where the type is a quarter larger). roomFor(ctx, box, extra, names) -> the insets to frame box with: extra, plus as
+  // much on the left or right as it takes for each name ([tex, p, dir, size?], placed as name() places it) to end 4 px clear of
+  // the zones once the box is framed. Off a phone it is extra.
+  const DX = { ul: -8, dl: -8, l: -10, ur: 8, dr: 8, r: 10, u: 0 };
+  const roomFor = (ctx, box, extra, names) => {
+    if (!ctx.narrow) return extra;
+    const u = ctx.uiScale, sc = ctx.scene, lo = ctx.insets.left + 4, hi = ctx.size.w - ctx.insets.right - 4;
+    const ws = names.map(([tex, , , size]) => W.measure(tex, { tex: true, size: (size || sz(ctx, 18, 15)) * u }).w);
+    let add = { left: 0, right: 0 };
+    for (let it = 0; it < 8; it++) {
+      const f = sc.cam.fit(box, sc.size, sc.fitOpts({ insets: side(ctx, ins(extra, add)), pad: pad(ctx) }));
+      let needL = 0, needR = 0;
+      names.forEach(([, p, dir], k) => {
+        const x = f.ox + (p[0] - f.cx) * f.s + DX[dir] * u, w = ws[k];
+        // the text of a name on its black ground (ap-eq: 8 px padding and -8 px margin a side) sits 8 px left of where it would
+        // be centered, and 16 px left of its anchor when right-aligned
+        const [a, b] = dir === 'u' ? [x - w / 2 - 8, x + w / 2 - 8] : dir.includes('l') ? [x - w - 16, x - 16] : [x, x + w];
+        needL = Math.max(needL, lo - a); needR = Math.max(needR, b - hi);
+      });
+      if (needL < 0.5 && needR < 0.5) break;
+      add = { left: add.left + Math.max(0, Math.ceil(needL * 1.5)), right: add.right + Math.max(0, Math.ceil(needR * 1.5)) };
+    }
+    return ins(extra, add);
+  };
   // a brace along the world segment a → b (points or functions), bulging to its left ('above' for a → b to the right) or right
   // ('below'), 8 px deep, 5 px off the segment; its label just past the cusp
   const braceOf = (ctx, a, b, o = {}) => {
@@ -334,7 +359,11 @@
 
   // the table of delays and distances, in HUD px: a gold row of t and a pink row of d, with ×2 and ×3 arcs
   function tableOf(ctx) {
-    const u = ctx.uiScale, n = ctx.narrow, cw = (n ? 46 : 72) * u, hw = (n ? 70 : 96) * u, rh = (n ? 46 : 54) * u, fs = n ? 20 : 26;
+    // (on an upright phone the table keeps between the Back and Continue zones: in teaching mode, a quarter larger, it would be
+    // wider than that room, so its columns and type shrink together to fit it, 8 px to spare)
+    const u = ctx.uiScale, n = ctx.narrow, room = ctx.size.w - ctx.insets.left - ctx.insets.right - 8;
+    const k = n ? Math.min(1, room / ((70 + 4 * 46) * u)) : 1;
+    const cw = (n ? 46 : 72) * u * k, hw = (n ? 70 : 96) * u * k, rh = (n ? 46 : 54) * u, fs = (n ? 20 : 26) * k;
     const x0 = centerX(ctx) - (hw + 4 * cw) / 2, y0 = ctx.insets.top + (n ? 0.2 : 0.2) * ctx.size.h;
     const ts = [3, 6, 9, 12], ds = [1, 2, 3, 4];
     const cell = (i, row) => [x0 + hw + cw * (i + 0.5), y0 + rh * (row + 0.5)];
@@ -437,7 +466,9 @@
     ctx.say();
     await wipeBut(ctx, planeKeep());
     const w = options(ctx, ORIGIN_OPTS, { layout: ctx.narrow ? 'auto' : 'row' });
-    await ctx.play(AnimGroup([plane(ctx), cam(ctx, ctx.narrow ? WD.originNarrow : WD.origin, { bottom: w.inset().bottom }, 0.8)]));
+    // (the lines' names come in when the answer is shown: the frame leaves them room clear of the zones from the start)
+    const oBox = ctx.narrow ? WD.originNarrow : WD.origin;
+    await ctx.play(AnimGroup([plane(ctx), cam(ctx, oBox, roomFor(ctx, oBox, { bottom: w.inset().bottom }, FIG.originLines.map((l) => [l.tex, l.at, l.dir])), 0.8)]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'r' });
     say(ctx, ORIGIN_SAY[g] || ORIGIN_SAY.r, 'Only y = 2x passes through (0, 0).');
