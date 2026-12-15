@@ -50,8 +50,9 @@
 //               { runTime 1 }) Anim (the ends slide; an end's look switches halfway), hide() Anim, tex() -> AP.intervalTex now,
 //               ends() -> { a, b, open }, mobs }
 //       An open end is a dot of radius 6 px with a black fill and a 2.5 px ring in the bar's color; a closed end a filled dot
-//       (radius 6); an end at ±Infinity runs to the stage's visible edge minus 8 px and ends in a filled arrowhead (no dot),
-//       measured again every frame. On stage as soon as made; show() grows it.
+//       (radius 6); an end at ±Infinity runs to 8 px inside the camera's inset frame (the stage minus the player's insets,
+//       so clear of the Back and Continue zones, and the beat's own) and ends in a filled arrowhead (no dot), measured again
+//       every frame. On stage as soon as made; show() grows it.
 //       DOM: [data-ap="iv"][data-iv=id] (the bar), [data-ap="iv-end"][data-iv=id][data-end="0" | "1"] (the dots; opacity 0 at
 //       an infinite end), [data-ap="iv-arrow"][data-iv=id] (the arrowheads, one path; empty when both ends are finite).
 //     L.brace(id, a, b, { side 'above' | 'below', color '#F0AC5F', label '' (KaTeX, or (a, b) => KaTeX), gap 28 (px from the
@@ -380,17 +381,23 @@
       const s = { a: ends[0], b: ends[1], open: ist.open.slice(), grow: 1, pop: 1, tw: null };
       const IV = { mobs: [] };
       const by = () => y + ist.lift;
-      // where an end is drawn now (stage px): an infinite end at the visible edge minus 8 px
-      const edgeX = (sc, v) => (v === Infinity ? sc.size.w - 8 : v === -Infinity ? 8 : sc.cam.toScreen([v, 0])[0]);
+      // where an end is drawn now (stage px): an infinite end 8 px inside the camera's inset frame (the stage minus the
+      // player's insets and the beat's own), so its arrowhead never sits under the Back or Continue zone
+      const frameIns = (sc) => sc.fitOpts(sc.cam.spec ? sc.cam.spec.opts : {}).insets;
+      const edgeX = (sc, v) => (v === Infinity ? sc.size.w - frameIns(sc).right - 8 : v === -Infinity ? frameIns(sc).left + 8 : sc.cam.toScreen([v, 0])[0]);
       const headLen = () => 14 * ui();
       // the bar's two ends now: [{ x, inf }, { x, inf }] (a tween slides them in stage px, so ∞ ends slide too)
+      // (a finite end past the frame's edge keeps an infinite end's arrowhead beyond it, pointing the right way)
       const endsNow = (sc) => {
-        if (!s.tw) return [{ x: edgeX(sc, s.a), v: s.a }, { x: edgeX(sc, s.b), v: s.b }];
-        const { a0, b0, t } = s.tw, half = t >= 0.5;
-        return [
-          { x: lerp(edgeX(sc, a0), edgeX(sc, s.tw.a1), t), v: half ? s.tw.a1 : a0 },
-          { x: lerp(edgeX(sc, b0), edgeX(sc, s.tw.b1), t), v: half ? s.tw.b1 : b0 },
-        ];
+        let A, B;
+        if (!s.tw) { A = { x: edgeX(sc, s.a), v: s.a }; B = { x: edgeX(sc, s.b), v: s.b }; } else {
+          const { a0, b0, t } = s.tw, half = t >= 0.5;
+          A = { x: lerp(edgeX(sc, a0), edgeX(sc, s.tw.a1), t), v: half ? s.tw.a1 : a0 };
+          B = { x: lerp(edgeX(sc, b0), edgeX(sc, s.tw.b1), t), v: half ? s.tw.b1 : b0 };
+        }
+        if (Number.isFinite(A.v) && !Number.isFinite(B.v)) B.x = Math.max(B.x, A.x + 2 * headLen());
+        if (Number.isFinite(B.v) && !Number.isFinite(A.v)) A.x = Math.min(A.x, B.x - 2 * headLen());
+        return [A, B];
       };
       const bar = reg(new C.Live({ stroke: ist.color, width: ist.width, z: z + 2, attrs: { 'data-ap': 'iv', 'data-iv': id } }, (sc) => {
         if (s.grow <= 0) return '';
