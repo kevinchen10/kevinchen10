@@ -829,30 +829,14 @@
     await ctx.play(Indicate(S.M.mobs, { runTime: 1 }));
   });
 
-  beat('confess', {
-    learn: 'I have to confess: our MC has risen from the very first case, and our AVC has no lowest point. Real firms usually aren\'t like that.',
-    teach: 'Note what the salsa numbers left out.',
-    ask: 'What did the salsa numbers leave out?',
-    answer: 'Our MC rose from the very first case and our AVC never had a lowest point. Real firms usually are not like that.',
-  }, async (ctx) => {
-    paint(ctx, ['MC', 'AVC']);
-    ctx.say();
-    await ctx.play(S.card.hide());
-    camNow(ctx, pbox(S.P));
-    S.avcC.set({ opacity: 1 });
-    S.q1 = Text('?', { at: U().w([0.3, 38]), size: ctx.narrow ? 24 : 30, color: K.muted, z: 8 });
-    S.q2 = Text('?', { at: U().w([1.15, 38]), size: ctx.narrow ? 24 : 30, color: K.muted, z: 8 });
-    await ctx.play(AnimGroup([S.mcC.flash(), S.avcC.flash(), FadeIn([S.q1, S.q2], { runTime: 0.8 })]));
-    await ctx.wait(0.4);
-  });
-
   beat('specialize', {
-    learn: 'One worker must do every task. Add workers and each can specialize in a few, so at first each extra case costs less.',
+    learn: 'Real costs often don\'t rise at once. One worker does every task; more workers can specialize, so extra cases cost less at first.',
     teach: 'Watch the tasks get shared out.',
     ask: 'Why might the first extra cases cost less, not more?',
-    answer: 'One worker has to do every task, from choosing the tomatoes to packing. Add workers and each can specialize in a few tasks, so at first each extra case costs less.',
+    answer: 'Real firms\' costs usually don\'t start rising at once. One worker has to do every task, from choosing the tomatoes to packing. Add workers and each can specialize in a few tasks, so at first each extra case costs less.',
   }, async (ctx) => {
     paint(ctx);
+    if (S.card) await ctx.play(S.card.hide());
     await wipe(ctx, 0.6);
     ctx.say();
     S.tasks = FIG.tasks(ctx);
@@ -863,7 +847,7 @@
   });
 
   beat('real-curves', {
-    learn: 'So a typical MC curve dips, then rises: a swoosh. Now AVC is U-shaped too, sitting below ATC.',
+    learn: 'So a typical MC curve dips, then rises: a swoosh. With that change, AVC is U-shaped too, sitting below ATC.',
     teach: 'Watch the three curves draw on.',
     ask: 'What do the cost curves of a typical firm look like?',
     answer: 'MC dips, then rises: a swoosh. AVC and ATC are both U-shaped, with AVC below ATC.',
