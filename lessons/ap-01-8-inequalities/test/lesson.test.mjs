@@ -9,6 +9,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { chromium, VIEWPORTS } from '../../shared/test/helpers.mjs';
+import { textClear } from './text-clear.mjs';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cfg = JSON.parse(readFileSync(join(here, 'lesson.config.json'), 'utf8'));
@@ -355,8 +356,12 @@ const figureText = (page) => page.evaluate(() => {
   }
   return [...new Set(out)];
 });
+// and (text-clear.mjs) no text overlaps other text or sits under 2 px from it, runs past its box, is cut by a box or a plate, or
+// has a drawn line through it; cancel and strike marks are meant to cross their terms, and card text past a card's frame is
+// the kit's to fix
+const CLEAR_ALLOW = [/ x ap=(strike|cancel)$/, /" past \[box\] by /];
 for (const [name, vp] of [['phone360', PHONE], ['phone', VIEWPORTS.phone]]) {
-  test(`${name} upright, both modes: card words inside the frame, no label on a line's ticks or numbers, every line's numbers apart`, async () => {
+  test(`${name} upright, both modes: card words inside the frame, line numbers apart and clear, no text on text or crossed by a line`, async () => {
     const bad = [];
     for (const mode of ['learn', 'teach']) {
       const o = await open(vp, `?mode=${mode}`);
@@ -364,7 +369,7 @@ for (const [name, vp] of [['phone360', PHONE], ['phone', VIEWPORTS.phone]]) {
       for (let i = 1; i < ids.length; i++) {
         await goTo(o.page, i); await settle(o.page);
         await o.page.waitForTimeout(300);
-        for (const h of await figureText(o.page)) bad.push(`${mode} ${ids[i]}: ${h}`);
+        for (const h of [...await figureText(o.page), ...await textClear(o.page, { allow: CLEAR_ALLOW })]) bad.push(`${mode} ${ids[i]}: ${h}`);
       }
       await o.ctx.close();
     }

@@ -101,7 +101,7 @@
     quotient: {
       span: [-3, 5], zeros: [0, 3], zc: ['text', 'lav'], tests: [-1, 1, 4], want: '≥', undef: 3, nl: [-3, -1, 0, 1, 2, 3, 4, 5],
       rows: [{ tex: '2x', color: 'text', f: (x) => 2 * x }, { tex: '3 - x', color: 'lav', f: (x) => 3 - x }],
-      product: { tex: '\\dfrac{2x}{3 - x}', f: (x) => (2 * x) / (3 - x) }, picks: [1],
+      product: { tex: '\\dfrac{2x}{3 - x}', tn: '2x / (3 - x)', f: (x) => (2 * x) / (3 - x) }, picks: [1],
     },
     yourTurn: {
       span: [-6, 6], zeros: [-3, 4], zc: ['text', 'lav'], tests: [-5, 0, 5], want: '≥', nl: [-6, -3, 0, 2, 4, 6],
@@ -129,23 +129,50 @@
   // the chart drawn on a real line L (browser only): gray dashed cuts at the zeros, each factor's name and its white signs
   // piece by piece, a gray rule, the product's row, gray test values above the pieces, blue frames round the product's chosen
   // pieces, and a gray "undefined" under a quotient's bad end. Every part is made here and put on stage by its own Anim.
+  // Measured in px at the camera's scale now: a cut starts under the line's numbers (the zero's number is not crossed) and, on a
+  // phone, where a row's name runs over it (the names sit over their rows there), it breaks round the name; a frame is tall
+  // enough to clear its sign. On a phone a quotient's name is written on one line (product.tn),
+  // so it keeps to its row's height.
   F.signChart = (ctx, c, o = {}) => {
     const narrow = ctx.narrow, u = ctx.uiScale, g = F.chartGeo(c.rows.length, narrow), P = F.pieces(c.span, c.zeros);
     const sS = o.signSize ?? (narrow ? 18 : 22), lS = o.labelSize ?? (narrow ? 14 : 19);
     const labX = narrow ? c.span[0] : c.span[0] - 0.6;
+    const sc = ctx.scene, perPx = () => 1 / sc.cam.s;
     const L = (tex, at, size, color, x = {}) => new E.Label(tex, Object.assign({ at, size, color, z: 12 }, x));
+    const texOf = (t) => t.replace(/\^2/g, `^{\\textcolor{${K.violet}}{2}}`), ptex = narrow && c.product.tn ? c.product.tn : c.product.tex;
     const name = (tex, y, color) => L(tex, [labX, y + g.labelDy], lS, color, { align: narrow ? 'left' : 'right' });
     const signs = (f, y) => P.map((p, i) => L(F.sign(f(c.tests[i])), [F.mid(p), y], sS, K.text));
     const R = { geo: g, pieces: P };
-    R.cuts = c.zeros.map((z) => E.Line([z, g.cutTop], [z, g.cutBottom], { stroke: K.muted, width: 1.5, dash: '5 5', z: 3 }));
-    R.names = c.rows.map((r, k) => name(r.tex.replace(/\^2/g, `^{\\textcolor{${K.violet}}{2}}`), g.rowY[k], K[r.color]));
+    // the names (and their px sizes) a cut may have to break round, on a phone
+    const nameRows = [...c.rows.map((r, k) => ({ tex: texOf(r.tex), y: g.rowY[k] + g.labelDy })), { tex: texOf(ptex), y: g.prodY + g.labelDy }]
+      .map((n) => Object.assign(n, root.W && narrow ? root.W.measure(n.tex, { tex: true, size: lS * u }) : { w: 0, h: 0 }));
+    const numFoot = (narrow ? 8 + 13 * 1.1 + 3 : 8 + 15 * 1.1 + 3) * u; // px under the line: the foot of its numbers, and 3 px
+    const cutParts = (z) => {
+      const k = perPx(), top = -numFoot * k;
+      const gaps = nameRows.filter((n) => labX + (n.w + 4 * u) * k > z).map((n) => [n.y - (n.h / 2 + 3 * u) * k, n.y + (n.h / 2 + 3 * u) * k]).sort((a, b) => b[1] - a[1]);
+      const parts = [];
+      let y = top;
+      for (const [lo, hi] of gaps) { if (hi < y) parts.push([y, hi]); y = Math.min(y, lo); }
+      parts.push([y, g.cutBottom]);
+      return parts;
+    };
+    R.cuts = c.zeros.flatMap((z) => Array.from({ length: nameRows.length + 1 }, (_, i) => {
+      const m = E.Line([z, g.cutTop], [z, g.cutBottom], { stroke: K.muted, width: 1.5, dash: '5 5', z: 3 });
+      m.addUpdater(() => { const p = cutParts(z)[i]; m.pts = p ? [[z, p[0]], [z, p[1]]] : [[z, g.cutBottom], [z, g.cutBottom]]; });
+      return m;
+    }));
+    R.names = c.rows.map((r, k) => name(texOf(r.tex), g.rowY[k], K[r.color]));
     R.signs = c.rows.map((r, k) => signs(r.f, g.rowY[k]));
     R.rule = E.Line([narrow ? c.span[0] : c.span[0] - 3.8, g.ruleY], [c.span[1], g.ruleY], { stroke: K.muted, width: 1, z: 3 });
-    R.pname = name(c.product.tex.replace(/\^2/g, `^{\\textcolor{${K.violet}}{2}}`), g.prodY, K.text);
+    R.pname = name(texOf(ptex), g.prodY, K.text);
     R.psigns = signs(c.product.f, g.prodY);
     R.tests = c.tests.map((t) => L(`${t}`, [t, 0], narrow ? 13 : 16, K.muted, { dy: -34 * u }));
-    const fh = narrow ? 0.5 : 0.42;
-    R.frames = c.picks.map((i) => { const [a, b] = P[i]; return E.Poly([[a + 0.15, g.prodY - fh], [b - 0.15, g.prodY - fh], [b - 0.15, g.prodY + fh], [a + 0.15, g.prodY + fh]], { closed: true, stroke: K.truth, width: 2.5, z: 11 }); });
+    const fh = () => Math.max(narrow ? 0.5 : 0.42, (0.35 * sS * u + 3) * perPx());
+    R.frames = c.picks.map((i) => {
+      const [a, b] = P[i], m = E.Poly([[a, 0], [b, 0], [b, 0], [a, 0]], { closed: true, stroke: K.truth, width: 2.5, z: 11 });
+      m.addUpdater(() => { const h = fh(); m.pts = [[a + 0.15, g.prodY - h], [b - 0.15, g.prodY - h], [b - 0.15, g.prodY + h], [a + 0.15, g.prodY + h]]; });
+      return m;
+    });
     R.undef = c.undef === undefined ? null : L('\\text{undefined}', [c.undef, g.cutBottom], narrow ? 12 : 15, K.muted, { valign: 'top', dy: 2 * u });
     R.mobs = [...R.cuts, ...R.names, ...R.signs.flat(), R.rule, R.pname, ...R.psigns, ...R.tests, ...R.frames, ...(R.undef ? [R.undef] : [])];
     R.showCuts = () => E.LaggedStart(R.cuts.map((m) => E.Create(m, { runTime: 0.5 })), { lagRatio: 0.3 });

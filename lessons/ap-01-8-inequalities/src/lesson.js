@@ -132,7 +132,9 @@
   // a blue solution bar (made only when it is shown: an interval is on stage from the moment it is made)
   const ivShow = (ctx, L, id, ends, open, runTime = 1) => L.interval(id, ends, { open, color: K.truth, lift: pxLift(ctx, LIFT), width: 6 }).show({ runTime });
   // a label just above a world point (px above it)
-  const above = (ctx, tex, x, dyPx, color, size) => wl(tex, [x, 0], size ?? sz(ctx, 19, 15), color, { dy: -dyPx * ctx.uiScale });
+  const above = (ctx, tex, x, dyPx, color, size, cls) => wl(tex, [x, 0], size ?? sz(ctx, 19, 15), color, { dy: -dyPx * ctx.uiScale, ...(cls ? { cls } : {}) });
+  // a black ground under a label (ap.css), so the lines it sits on do not run through its words
+  const PLATE = 'ap-eq', PLATE_PAD = 8; // its padding at the sides (px): a label aligned left or right moves out by it to keep its words in place
 
   // ---------------------------------------------------------------- cards (a card's lines are 1.3 em apart: \tfrac only)
   // A card's name is one line: where it would run past the frame (the kit's width, padding and letter spacing), the card
@@ -352,7 +354,8 @@
       return E.Poly(pts, { closed: false, stroke: K.muted, width: 1.5, dash: '5 5', z: 4 });
     });
     await ctx.play(AnimGroup([...arcs.map((a) => Create(a, { runTime: 1.6 })), anim(1.6, (t) => { S.fp = [t, t]; }, E.rate.smooth)]));
-    S.fn = FIG.flip.pts.map((c, k) => above(ctx, `${FIG.flip.k * c}`, FIG.flip.k * c, 20, k ? K.lav : K.text));
+    // on a black ground (ap-eq), so the dashed arc from 5 to −10 does not run through −4
+    S.fn = FIG.flip.pts.map((c, k) => above(ctx, `${FIG.flip.k * c}`, FIG.flip.k * c, 20, k ? K.lav : K.text, undefined, PLATE));
     await ctx.play(AnimGroup(S.fn.map((n) => Write(n, { runTime: 0.4 }))));
     await ctx.play(swap(eq, 'f3', `-4 ${blue('>')} ${lav('-10')}`, { runTime: 0.9 }));
     await ctx.play(flash(eq, 'f3'));
@@ -1119,16 +1122,17 @@
     const c = FIG.cup(CITY.cafe);
     const body = E.Poly(c.body, { stroke: K.text, width: 2, fill: K.black, fillOpacity: 1, z: 12 });
     const handle = new E.Arc(c.handle.c, c.handle.r, -80, 80, { stroke: K.text, width: 2, z: 12, n: 24 });
-    const cafe = wt('café', [CITY.cafe[0] + 0.45, CITY.cafe[1] + 0.5], sz(ctx, 16, 13), K.muted, { align: 'left' });
+    // the names sit on black grounds (PLATE), so the streets do not run through them
+    const cafe = wt('café', [CITY.cafe[0] + 0.45, CITY.cafe[1] + 0.5], sz(ctx, 16, 13), K.muted, { align: 'left', cls: PLATE, dx: -PLATE_PAD });
     await ctx.play(AnimGroup([Create(body, { runTime: 0.5 }), Create(handle, { runTime: 0.5 }), Write(cafe, { runTime: 0.4 })]));
     const home = (p, name, color, below) => {
       const hs = E.Poly(FIG.house(p), { closed: true, stroke: color, width: 2, fill: K.black, fillOpacity: 1, z: 12 });
-      const lab = wt(name, p, sz(ctx, 16, 13), color, { dy: (below ? 22 : -24) * u });
+      const lab = wt(name, p, sz(ctx, 16, 13), color, { dy: (below ? 22 : -24) * u, cls: PLATE });
       return AnimGroup([Create(hs, { runTime: 0.5 }), Write(lab, { runTime: 0.4 })]);
     };
     await ctx.play(LaggedStart([home(CITY.mia, 'Mia', K.text, true), home(CITY.leo, 'Leo', K.lav, false)], { lagRatio: 0.5 }));
     const seg = E.Line(CITY.mia, CITY.cafe, { stroke: K.text, width: 2.5, z: 8 });
-    const segL = wt('5 blocks', [3.55, 5.05], sz(ctx, 15, 12), K.muted, { align: 'right' });
+    const segL = wt('5 blocks', [3.55, 5.05], sz(ctx, 15, 12), K.muted, { align: 'right', cls: PLATE, dx: PLATE_PAD });
     await ctx.play(Succession([Create(seg, { runTime: 0.8 }), Write(segL, { runTime: 0.4 })]));
     const q = wl('?', [CITY.cafe[0] + 0.75, CITY.cafe[1] - 0.45], sz(ctx, 26, 20), K.muted);
     await ctx.play(FadeIn(q, { runTime: 0.5 }));
