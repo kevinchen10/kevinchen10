@@ -20,7 +20,20 @@
   const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
   const ins = (...is) => is.reduce((acc, x) => E.mergeInsets(acc, x || {}), {});
   const begin = (ctx) => { S.nw = ctx.narrow; };
-  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17, layout: 'auto' }, o));
+  // A row the kit would set wider than the room between the Back and Continue zones (an upright phone in teaching mode, where the
+  // text is a quarter larger) caps each box at its share of that room, so the words wrap instead of running under a zone. As the
+  // kit sizes a box: its text plus 12 px a side, at most min(300, the stage minus the zones, 24 and 68); 10 px between boxes; all
+  // × uiScale.
+  const options = (ctx, items, o = {}) => {
+    const opts = Object.assign({ size: ctx.narrow ? 15 : 17, layout: 'auto' }, o);
+    if (opts.layout === 'row' && opts.maxBox == null) {
+      const ui = ctx.scene.uiScale || 1, b = ctx.scene.baseInsets, between = ctx.size.w - b.left - b.right;
+      const kitMax = Math.min(300 * ui, between - 24 - 68 * ui), gaps = 10 * ui * (items.length - 1);
+      const rowW = items.reduce((sum, it) => sum + Math.min(W.measure(it.text, { tex: it.tex, size: opts.size * ui }).w + 24 * ui, kitMax), 0) + gaps;
+      if (rowW > between - 8) opts.maxBox = Math.floor((between - 8 - gaps) / items.length / ui);
+    }
+    return W.options(ctx.scene, items, opts);
+  };
   const pad = (ctx) => (ctx.narrow ? 8 : 16);
   // on a phone the figure keeps a little clear of the Back and Continue zones, so no label sits under an arrow
   const side = (ctx, extra) => (ctx.narrow ? ins(extra, { left: 18, right: 18 }) : extra || {});
@@ -876,7 +889,9 @@
     await wipe(ctx, 0.5);
     ctx.say();
     S.eq = eqsOf(ctx);
-    camNow(ctx, FIG.box('lot'), figIns(S.eq));
+    // (on an upright phone a little more room left of the lot, where its side's name grows to w = 32, clear of the Back zone, and
+    // less on its right, where nothing is written)
+    camNow(ctx, FIG.box('lot', ctx.narrow), figIns(S.eq, ctx.narrow ? { left: Math.round(22 * ctx.uiScale) } : {}));
     const A = AP.area(ctx.scene, { at: [0, 0], across: [{ tex: 'w + 6', len: FIG.lot.across }], up: [{ tex: 'w', len: FIG.lot.up }], tile: () => '1216\\ \\text{ft}^2' });
     await ctx.play(A.show({ runTime: 1.4 }));
     const P = `${pink('w')}${gold('(w + 6)')} = 1216`;
@@ -991,7 +1006,8 @@
     ctx.say();
     const Fn = FIG.fence, u = ctx.uiScale, ls = sz(ctx, 18, 14);
     S.fx = 25;
-    camNow(ctx, FIG.box('fence'));
+    // (on an upright phone a little more room left of the fence, for its side's name 50 − x, clear of the Back zone)
+    camNow(ctx, FIG.box('fence'), ctx.narrow ? { left: Math.round(12 * ctx.uiScale) } : undefined);
     const out = E.Poly(FIG.pts(Fn.rect(S.fx)), { closed: true, stroke: K.text, width: 2, z: 5 });
     out.addUpdater((m) => { m.pts = FIG.pts(Fn.rect(S.fx)); });
     const posts = Fn.posts(S.fx).map((_, k) => {
