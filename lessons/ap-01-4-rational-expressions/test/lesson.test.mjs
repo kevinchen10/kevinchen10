@@ -245,11 +245,11 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone sideways', SIDE], ['phone3
     has(a, fr('2x−2+x2+3x', '(x+3)(x−1)'), 'lcd');
     assert.ok(await blue(new RegExp(`${esc(fr('x2+5x−2', '(x+3)(x−1)'))}$`)), 'lcd: blue result');
     a = await end('subtract');
-    if (name !== 'phone360') has(a, fr('(x+2)−3(x−2)', '(x−2)(x+2)2'), 'subtract'); /* (phone360 swaps that line out) */ has(a, fr('−2(x−4)', '(x−2)(x+2)2'), 'subtract'); has(a, 'nothingcancels', 'subtract');
+    if (name !== 'phone360') has(a, fr('(x+2)−3(x−2)', '(x−2)(x+2)2'), 'subtract'); /* (phone360 swaps that line out) */ has(a, fr('−2(x−4)', '(x−2)(x+2)2'), 'subtract'); if (name !== 'phone360') has(a, 'nothingcancels', 'subtract'); else assert.match(await caption(o.page), /nothing cancels/, 'subtract: the caption says nothing cancels');
     assert.ok(await blue(new RegExp(esc(fr('−2x+8', '(x−2)(x+2)2')))), 'subtract: blue result');
     a = await end('compound');
     has(a, fr('x2+2x', 'x2−4'), 'compound'); has(a, fr('x(x+2)', '(x−2)(x+2)'), 'compound');
-    assert.ok(await blue(new RegExp(`=${esc(fr('x', 'x−2'))}$`)), 'compound: blue result'); // (phone360 ends the third line with it)
+    assert.ok(await blue(new RegExp(`=${esc(fr('x', 'x−2'))}$`)), 'compound: blue result');
     assert.equal(await slashes(o.page), 2, 'compound: x + 2 slashed');
     a = await end('conjugate');
     has(a, fr('4(3−5)', '9−5'), 'conjugate'); has(a, 'A2−B2', 'conjugate');
@@ -265,6 +265,58 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone sideways', SIDE], ['phone3
     has(a, `=${fr('R1R2', 'R2+R1')}`, 'parallel');
     a = await end('teaser');
     has(a, 'h=−16t2+160t', 'teaser');
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}
+
+// the equation rows on screen (CH10.eqs lines and notes, at z 40): their text and drawn font size in px
+const rows = (page) => page.evaluate(() => window.scene.mobs.filter((m) => m.z === 40 && m.space === 'hud' && 'content' in m && m.el && m.el.getClientRects().length
+  && +getComputedStyle(m.el).opacity > 0.05).map((m) => ({ t: m.el.textContent.replace(/[\s​⁠-]+/g, ''), px: parseFloat(m.el.style.fontSize), note: m.color === '#888888' })));
+// rule D2: at most three lines of working, on every device (on a phone a gray note takes a line's place, as eqs maxNarrow
+// counts it); where the whole working no longer fits, the most recent three, the last holding the blue result; no line
+// under 15 px
+const LAST3 = {
+  divide: [fr('x2+5x+6', 'x2−4x−5'), fr('(x−5)(x+2)(x+3)', '(x−3)(x+3)(x−5)(x+1)'), fr('x+2', '(x−3)(x+1)')],
+  lcd: [fr('2(x−1)', '(x+3)(x−1)'), fr('2x−2+x2+3x', '(x+3)(x−1)'), fr('x2+5x−2', '(x+3)(x−1)')],
+  subtract: [fr('−2x+8', '(x−2)(x+2)2')],
+  compound: [fr('x2+2x', 'x2−4'), fr('x(x+2)', '(x−2)(x+2)'), fr('x', 'x−2')],
+  conjugate: [fr('4(3−5)', '(3+5)(3−5)'), fr('4(3−5)', '9−5'), '3−5'],
+};
+for (const [name, vp] of [['laptop', LAPTOP], ['phone sideways', SIDE], ['phone360', PHONE]]) {
+  test(`${name}: divide, lcd, subtract, compound and conjugate end on at most three lines, the last the blue result, none under 15 px`, async () => {
+    const o = await open(vp);
+    const blue = (re) => tinted(o.page, re, BLUE);
+    for (const [id, want] of Object.entries(LAST3)) {
+      await goTo(o.page, await idx(o.page, id));
+      await settle(o.page);
+      const r = await rows(o.page), all = r.map((x) => x.t).join(' | '), lines = r.filter((x) => !x.note);
+      assert.ok((name === 'phone360' ? r : lines).length <= 3, `${id}: ${r.length} rows: ${all}`);
+      for (const x of lines) assert.ok(x.px >= 15, `${id}: "${x.t}" is ${x.px} px`);
+      for (const s of want) assert.ok(all.includes(s), `${id}: no "${s}" in ${all}`);
+      assert.ok(lines[lines.length - 1].t.includes(want[want.length - 1]), `${id}: the last line is "${lines[lines.length - 1].t}"`);
+      assert.ok(await blue(new RegExp(esc(want[want.length - 1]))), `${id}: the result is not blue`);
+    }
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}
+
+// the summary's hero at rest (after its intro ends, and when the intro is skipped): every label shows, the result in white
+const heroAtRest = (page) => page.evaluate(() => [...document.querySelectorAll('#summary .qs-fig [data-a]')].map((e) => ({
+  a: e.dataset.a, t: e.textContent.trim(), op: +getComputedStyle(e).opacity, blue: !!e.querySelector('[fill="#58C4DD"]') || e.getAttribute('fill') === '#58C4DD',
+})));
+for (const how of ['ends', 'is skipped']) {
+  test(`summary: when the hero's intro ${how}, "3 Ω", "6 Ω", the chevrons and "R = 18/9 = 2 Ω" (white) show`, async () => {
+    const o = await open(LAPTOP);
+    await o.page.evaluate(() => window.player.goTo(window.player.beats.length - 1));
+    await o.page.waitForFunction(() => { const s = document.getElementById('summary'); return s && !s.hidden; }, null, { timeout: 60000 });
+    if (how === 'ends') await o.page.waitForTimeout(8000); // (the intro settles 4 s after the hero ends)
+    else { await o.page.evaluate(() => document.querySelector('.qs-body').click()); await o.page.waitForTimeout(300); }
+    const h = await heroAtRest(o.page), shown = h.filter((e) => e.op > 0.5), txt = shown.map((e) => e.t);
+    for (const s of ['3 Ω', '6 Ω', 'R = 18/9 = 2 Ω']) assert.ok(txt.includes(s), `no "${s}" at rest: ${JSON.stringify(h)}`);
+    for (const a of ['lead', 'split']) assert.ok(shown.some((e) => e.a === a), `the ${a} chevrons are hidden at rest`);
+    assert.ok(shown.filter((e) => e.t === 'R = 18/9 = 2 Ω').every((e) => !e.blue), 'the result is white at rest');
     assert.deepEqual(o.errors, []);
     await o.ctx.close();
   });

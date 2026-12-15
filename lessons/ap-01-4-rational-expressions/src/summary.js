@@ -1,6 +1,8 @@
 // The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the hook's answer: the circuit's wires
 // draw, then the white and lavender zigzags; "3 Ω" and "6 Ω" write; gray chevrons run along the lead and split at A; and
-// "R = 18/9 = 2 Ω" writes under it, the 2 blue, then white.
+// "R = 18/9 = 2 Ω" writes under it, the 2 blue, then white. The summary cancels the hero's animations when the intro ends
+// (shared/src/summary.js settle), so the resting hero is the svg's own styles: every part is visible there except the blue
+// copy of the result ("eq", opacity 0), which shows only during the intro, under the white one that fades in over it.
 (function () {
   const X = (x) => 45 + (x + 2) * 27, Y = (y) => 200 - y * 30; // world (circuit grid units) to svg px
   const P = (pts) => pts.map(([x, y], k) => `${k ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`).join(' ');
@@ -23,12 +25,12 @@
         <path data-a="z2" pathLength="1" d="${P(zig(0))}" stroke="#C08CE8" stroke-width="2.5" fill="none"/>
         <circle cx="${X(-2)}" cy="${Y(2)}" r="5" fill="#000000" stroke="#FFFFFF" stroke-width="2"/><circle cx="${X(12)}" cy="${Y(2)}" r="5" fill="#000000" stroke="#FFFFFF" stroke-width="2"/>
         <circle cx="${X(0)}" cy="${Y(2)}" r="4" fill="#FFFFFF"/><circle cx="${X(10)}" cy="${Y(2)}" r="4" fill="#FFFFFF"/>
-        <text data-a="l1" x="${X(5)}" y="${Y(4.75)}" text-anchor="middle" font-size="22" fill="#FFFFFF" style="opacity:0">3 Ω</text>
-        <text data-a="l2" x="${X(5)}" y="${Y(-1.25)}" text-anchor="middle" font-size="22" fill="#C08CE8" style="opacity:0">6 Ω</text>
-        <path data-a="lead" d="${[[-1.5, 2], [-1, 2], [-0.5, 2]].map(chev).join(' ')}" stroke="#888888" stroke-width="2" fill="none" style="opacity:0"/>
-        <path data-a="split" d="${[[1.5, 4], [1.5, 0]].map(chev).join(' ')}" stroke="#888888" stroke-width="2" fill="none" style="opacity:0"/>
+        <text data-a="l1" x="${X(5)}" y="${Y(4.75)}" text-anchor="middle" font-size="22" fill="#FFFFFF">3 Ω</text>
+        <text data-a="l2" x="${X(5)}" y="${Y(-1.25)}" text-anchor="middle" font-size="22" fill="#C08CE8">6 Ω</text>
+        <path data-a="lead" d="${[[-1.5, 2], [-1, 2], [-0.5, 2]].map(chev).join(' ')}" stroke="#888888" stroke-width="2" fill="none"/>
+        <path data-a="split" d="${[[1.5, 4], [1.5, 0]].map(chev).join(' ')}" stroke="#888888" stroke-width="2" fill="none"/>
         <text data-a="eq" x="${X(5)}" y="282" text-anchor="middle" font-size="26" fill="#FFFFFF" style="opacity:0">R = 18/9 = <tspan fill="#58C4DD">2 Ω</tspan></text>
-        <text data-a="eqW" x="${X(5)}" y="282" text-anchor="middle" font-size="26" fill="#FFFFFF" style="opacity:0">R = 18/9 = 2 Ω</text>`,
+        <text data-a="eqW" x="${X(5)}" y="282" text-anchor="middle" font-size="26" fill="#FFFFFF">R = 18/9 = 2 Ω</text>`,
       steps: [['wires', 'draw', 0, 600], ['z1', 'draw', 450, 450], ['z2', 'draw', 450, 450], ['l1', 'fade', 900, 300], ['l2', 'fade', 900, 300],
         ['lead', 'fade', 1200, 300], ['split', 'fade', 1450, 300], ['eq', 'fade', 1800, 350], ['eqW', 'fade', 2300, 300]],
       end: 2700,

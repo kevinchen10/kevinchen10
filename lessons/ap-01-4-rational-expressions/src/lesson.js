@@ -58,6 +58,8 @@
   // the column beside a figure (right on a wide stage, above it on a phone), and the lines of a beat with no figure
   const eqsOf = (ctx, o = {}) => CH10.eqs(ctx.scene, Object.assign({ size: ctx.narrow || short(ctx) ? 19 : 24, gap: ctx.narrow ? 6 : 10, width: 320, maxNarrow: 3 }, o));
   const TOP = (ctx) => (short(ctx) ? 0.04 : ctx.narrow ? 0.16 : 0.14);
+  // (maxNarrow 4 is for the wide top stack; worked chains on a phone pass PHONE3: at most three lines, the oldest fading)
+  const PHONE3 = (ctx) => (ctx.narrow ? { maxNarrow: 3 } : {});
   const topEqs = (ctx, o = {}) => CH10.eqs(ctx.scene, Object.assign({ place: 'top', align: 'center', size: ctx.narrow ? 24 : short(ctx) ? 22 : 28, gap: ctx.narrow ? 10 : short(ctx) ? 6 : 12, maxNarrow: 4, offset: { top: () => (S.lift ?? TOP(ctx)) * ctx.size.h } }, o));
   // a card at the bottom needs the room: the lines rise (S.lift, a fraction of the stage height; eqStart puts them back)
   const liftTo = (v, runTime = 0.6) => { const a = S.lift ?? v; return anim(runTime, (k) => { S.lift = a + (v - a) * k; }, E.rate.smooth); };
@@ -82,7 +84,8 @@
   }
   // A worked chain that stays on screen: each step writes "= new" after the line instead of replacing it, so the whole working
   // is there at rest. The old last term morphs into the new one while a copy of it stays behind. A wrap starts a new line
-  // "= new" under another (at most three lines, four on a tall phone), its glyphs flying from the line above; swap rewrites the last term in
+  // "= new" under another (at most three lines: where a phone needs a fourth, the oldest fades, rule D2), its glyphs flying
+  // from the line above; swap rewrites the last term in
   // place (only where a phone has no room). Marks (cancels, arcs, braces) on a line that a step rewrites leave with it; the
   // beat draws them again on the new line.
   const wrapLine = (eq, fromId, id, tex, o = {}) => Succession([
@@ -483,7 +486,7 @@
     paint(ctx);
     ctx.say();
     await wipe(ctx, 0.5);
-    eqStart(topEqs(ctx));
+    eqStart(topEqs(ctx, PHONE3(ctx)));
     S.vc = chainOf(S.eq, 'v', DIV_EQ);
     await ctx.play(S.vc.add());
     const { w, g } = await ask(ctx, DIV, 'r', { layout: 'auto' });
@@ -512,7 +515,8 @@
     S.vPicks = [...spots(S.eq, fid, 'x - 5', 2).map((s) => ['x - 5', s.k]), ...spots(S.eq, fid, 'x + 3', 2).map((s) => ['x + 3', s.k])];
     await ctx.play(cancel(S.eq, fid, S.vPicks));
     const res = blue(fr('x + 2', '(x - 3)(x + 1)'));
-    // (a phone's column is too narrow for the factored fraction and the result on one line: the result gets a fourth line)
+    // (a phone's column is too narrow for the factored fraction and the result on one line: the result gets its own line
+    // and the problem's line, the oldest, fades: the last three lines stay, ending on the result)
     await ctx.play(S.vc.step(res, { wrap: n ? 'v4' : 'v3', runTime: 1.2 }));
     await ctx.play(AnimGroup([liftTo(short(ctx) ? 0.01 : 0.02), card.show()]));
   });
@@ -570,7 +574,7 @@
     paint(ctx);
     ctx.say();
     await wipe(ctx, 0.5);
-    eqStart(topEqs(ctx, { gap: ctx.narrow ? 24 : short(ctx) ? 22 : 24 }));
+    eqStart(topEqs(ctx, Object.assign({ gap: ctx.narrow ? 24 : short(ctx) ? 22 : 24 }, PHONE3(ctx))));
     const lc = chainOf(S.eq, 'l', `${fr('2', 'x + 3')} + ${lav(fr('x', 'x - 1'))}`);
     await ctx.play(lc.add());
     await ctx.play(lc.step(`${fr(`2${pink('(x - 1)')}`, `(x + 3)${pink('(x - 1)')}`)} + ${fr(`${lav('x')}${pink('(x + 3)')}`, `${lav('(x - 1)')}${pink('(x + 3)')}`)}`, { wrap: 'l2', runTime: 1.4 }));
@@ -602,7 +606,7 @@
     paint(ctx);
     ctx.say();
     await wipe(ctx, 0.5);
-    eqStart(topEqs(ctx, { gap: ctx.narrow ? 24 : short(ctx) ? 22 : 24 }));
+    eqStart(topEqs(ctx, Object.assign({ gap: ctx.narrow ? 24 : short(ctx) ? 22 : 24 }, PHONE3(ctx))));
     S.sc = chainOf(S.eq, 's', `${ex(fr('1', 'x^2 - 4'))} - ${lav(fr('3', SQ))}`);
     await ctx.play(S.sc.add());
     await ctx.play(S.sc.step(`${fr('1', '(x - 2)(x + 2)')} - ${lav(fr('3', SQ))}`, { wrap: ctx.narrow ? 's2' : undefined, runTime: 1.3 }));
@@ -614,7 +618,7 @@
 
   const LCD_BOT = `(x - 2)(x + 2)^{${vio('2')}}`;
   beat('subtract', {
-    learn: 'Over the LCD the minus reaches the whole second top: −3(x − 2) is −3x + 6. Gather: (−2x + 8) over (x − 2)(x + 2)².',
+    learn: 'Over the LCD the minus reaches the whole second top: −3(x − 2) is −3x + 6. Gather: (−2x + 8) over (x − 2)(x + 2)²; nothing cancels.',
     teach: 'Watch the minus reach both terms.',
     ask: 'What is 1/(x² − 4) − 3/(x + 2)²?',
     answer: '(−2x + 8)/((x − 2)(x + 2)²): the tops over the LCD are (x + 2) and 3(x − 2); subtracting gives x + 2 − 3x + 6 = −2x + 8, and −2(x − 4) shares no factor with the bottom.',
@@ -638,7 +642,8 @@
     else await ctx.play(S.sc.step(exp, { wrap: 's3', runTime: 1.3 }));
     await ctx.play(n ? S.sc.swap(blue(fr('-2x + 8', '(x - 2)(x + 2)^{2}')), { runTime: 1.2 }) : S.sc.step(blue(fr('-2x + 8', '(x - 2)(x + 2)^{2}')), { runTime: 1.2 }));
     await ctx.play(S.sc.step(gray(fr('-2(x - 4)', '(x - 2)(x + 2)^{2}')), { runTime: 1.2 }));
-    await ctx.play(S.eq.note('\\text{nothing cancels}', { id: 'nc', near: 's3' }).anim);
+    // (a phone has room for three rows: "nothing cancels" is in the caption there, not a fourth row)
+    if (!n) await ctx.play(S.eq.note('\\text{nothing cancels}', { id: 'nc', near: 's3' }).anim);
   });
 
   // ================================================================== fractions of fractions, and a root below
@@ -653,7 +658,7 @@
     paint(ctx, [TP('x²')]);
     ctx.say();
     await wipe(ctx, 0.5);
-    eqStart(topEqs(ctx));
+    eqStart(topEqs(ctx, PHONE3(ctx)));
     const n = ctx.narrow;
     const cc = chainOf(S.eq, 'c', fr(`1 + ${fr('2', 'x')}`, `1 - ${fr('4', 'x^{2}')}`));
     await ctx.play(cc.add());
@@ -683,7 +688,7 @@
     paint(ctx);
     ctx.say();
     await wipe(ctx, 0.5);
-    eqStart(topEqs(ctx, { gap: ctx.narrow ? 48 : short(ctx) ? 40 : 46 }));
+    eqStart(topEqs(ctx, Object.assign({ gap: ctx.narrow ? 48 : short(ctx) ? 40 : 46 }, PHONE3(ctx))));
     S.jc = chainOf(S.eq, 'j', fr('4', '3 + \\sqrt{5}'));
     // room under the first lines for the brace's tag
     await ctx.play(S.jc.add());
