@@ -168,6 +168,55 @@ test('reduced motion: the summary appears with no movement', async () => {
   await ctx.close();
 });
 
+// Teaching mode's direction line sits in the top-left corner, where the summary button is: the line starts clear of the
+// button, and the camera's top inset stays below as many lines as the direction may have (phones 2, else 1), so the figure
+// never runs under it either. Checked with the direction's whole box (its full width, its lines), at every size, and with the
+// site's link home in the top row too (built by home/tools/build-site.mjs: #quantl-home and its style).
+const SITE_LINK = () => {
+  try { localStorage.clear(); } catch (e) { /* ignore */ }
+  new MutationObserver((ms, o) => {
+    const app = document.getElementById('app');
+    if (!app || !document.head) return;
+    o.disconnect();
+    const st = document.createElement('style');
+    st.textContent = '#quantl-home{position:absolute;top:10px;right:calc(var(--zone) + 8px);z-index:21;width:68px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;font-size:15px}'
+      + '#mode-label{right:calc(var(--zone) + 8px + 68px)}@media (max-width: 699px){#quantl-home{right:calc(var(--zone) + 4px)}#mode-label{right:calc(var(--zone) + 4px + 68px)}}';
+    document.head.appendChild(st);
+    const a = document.createElement('a'); a.id = 'quantl-home'; a.href = '#'; a.textContent = 'QuantL';
+    app.insertBefore(a, app.firstChild);
+  }).observe(document, { childList: true, subtree: true });
+};
+test('teaching mode: the direction line starts clear of the summary button, and the figure stays below the line', async () => {
+  const bad = [];
+  for (const site of [false, true]) for (const [name, vp] of Object.entries(VIEWPORTS)) {
+    const { ctx, page, errors } = await open(vp, 'teach', site ? SITE_LINK : undefined);
+    await page.evaluate(() => window.player.goTo(1));
+    await page.waitForFunction(() => +document.body.dataset.beat === 1 && window.player.mode === 'done');
+    const r = await page.evaluate(() => {
+      const box = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
+      const d = document.getElementById('direction'), cs = getComputedStyle(d), lh = parseFloat(cs.lineHeight);
+      const lines = window.scene.size.w < 700 ? 2 : 1, db = box(d);
+      db.b = db.t + lines * lh;
+      const p = window.scene.cam.toScreen([10, 6]), stageTop = document.getElementById('stage').getBoundingClientRect().top;
+      return { dir: db, btn: box(document.getElementById('summary-btn')), label: box(document.getElementById('mode-label')),
+        home: document.getElementById('quantl-home') ? box(document.getElementById('quantl-home')) : null,
+        insetTop: stageTop + window.scene.baseInsets.top, figTop: p[1] + stageTop, text: d.textContent };
+    });
+    const over = (a, b) => b && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+    const at = `${name}${site ? ' (site)' : ''}`;
+    if (r.text !== 'Watch one.') bad.push(`${at}: direction says ${JSON.stringify(r.text)}`);
+    if (over(r.dir, r.btn)) bad.push(`${at}: direction ${JSON.stringify(r.dir)} under the summary button ${JSON.stringify(r.btn)}`);
+    if (over(r.dir, r.label)) bad.push(`${at}: direction under the mode label`);
+    if (over(r.dir, r.home)) bad.push(`${at}: direction under the link home`);
+    if (r.insetTop < r.dir.b) bad.push(`${at}: camera top inset ${r.insetTop} above the direction's bottom ${r.dir.b}`);
+    if (r.figTop < r.dir.b - 1) bad.push(`${at}: figure top ${r.figTop} above the direction's bottom ${r.dir.b}`);
+    if (r.dir.r - r.dir.l < 150) bad.push(`${at}: direction only ${Math.round(r.dir.r - r.dir.l)} px wide`);
+    for (const e of errors) bad.push(`${at}: ${e}`);
+    await ctx.close();
+  }
+  assert.deepEqual(bad, []);
+});
+
 test('buttons never overlap, and nothing scrolls sideways, at every size, in both modes, summary open or not', async () => {
   const bad = [];
   for (const [name, vp] of Object.entries(VIEWPORTS)) for (const mode of ['learn', 'teach']) {

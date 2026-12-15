@@ -273,7 +273,8 @@
       armed = false;
       setTimeout(() => { if (player.i === LAST && player.mode === 'done') open(); }, reduced() ? 0 : 700);
     };
-    return { open, close, get isOpen() { return isOpen; }, get intro() { return intro; } };
+    // button and fit: the player keeps its direction line clear of the button (Player.clearCorner)
+    return { open, close, get isOpen() { return isOpen; }, get intro() { return intro; }, button: btn, fit };
   }
 
   root.QSummary = { validate, mount };
