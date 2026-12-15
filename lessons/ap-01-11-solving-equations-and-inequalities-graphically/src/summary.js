@@ -19,7 +19,8 @@
   // the magnified panel: x from −0.005 to 0.05, y from −0.16 to 0.06
   const P = { x0: 52, y0: 182, w: 165, h: 108 }, lx = (x) => P.x0 + ((x + 0.005) / 0.055) * P.w, ly = (y) => P.y0 + ((0.06 - y) / 0.22) * P.h;
   let dz = '';
-  for (let i = 0; i <= 120; i++) { const x = (0.05 * i) / 120; dz += `${i ? 'L' : 'M'}${r(lx(x))} ${r(ly(f(x)))} `; }
+  // (it stops at the panel's top edge, y = 0.06)
+  for (let i = 0; i <= 240; i++) { const x = (0.05 * i) / 240; if (f(x) > 0.058) break; dz += `${i ? 'L' : 'M'}${r(lx(x))} ${r(ly(f(x)))} `; }
   const s = [2.64136, 5.14978], z = 0.03647;
   window.LESSON_SUMMARY = {
     key: '<i>f</i>(<span class="c-gold"><i>x</i></span>) = 0 &nbsp;⟺&nbsp; the graph of <i>y</i> = <i>f</i>(<i>x</i>) crosses the x-axis at <span class="c-gold"><i>x</i></span>',
@@ -33,7 +34,7 @@
       svg: `<path data-a="grid" d="${grid}" stroke="#888888" stroke-width="1" stroke-opacity="0.45" fill="none"/>
         <path data-a="axes" d="M${px(-0.3)} ${py(0)} H${px(6.7)} M${px(0)} ${py(-6.8)} V${py(8.3)}" stroke="#FFFFFF" stroke-width="2" fill="none"/>
         <path data-a="curve" pathLength="1" d="${d}" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
-        <g data-a="s1"><circle cx="${r(px(s[0]))}" cy="${py(0)}" r="6" fill="#58C4DD"/><text x="${r(px(s[0]))}" y="${py(0) + 22}" text-anchor="middle" font-size="15" fill="#F0AC5F">≈ 2.64</text></g>
+        <g data-a="s1"><circle cx="${r(px(s[0]))}" cy="${py(0)}" r="6" fill="#58C4DD"/><text x="${r(px(s[0])) + 8}" y="${py(0) - 10}" text-anchor="start" font-size="15" fill="#F0AC5F">≈ 2.64</text></g>
         <g data-a="s2"><circle cx="${r(px(s[1]))}" cy="${py(0)}" r="6" fill="#58C4DD"/><text x="${r(px(s[1])) + 8}" y="${py(0) + 22}" text-anchor="start" font-size="15" fill="#F0AC5F">≈ 5.15</text></g>
         <g data-a="box"><rect x="${px(0) - 7}" y="${py(0) - 7}" width="14" height="14" stroke="#F0AC5F" stroke-width="1.5" fill="none"/>
           <path d="M${px(0) - 7} ${py(0) + 7} L${P.x0} ${P.y0} M${px(0) + 7} ${py(0) + 7} L${P.x0 + P.w} ${P.y0}" stroke="#888888" stroke-width="1" fill="none"/></g>
@@ -41,7 +42,7 @@
           <path d="M${P.x0} ${r(ly(0))} H${P.x0 + P.w} M${r(lx(0))} ${P.y0} V${P.y0 + P.h}" stroke="#FFFFFF" stroke-width="1.5" fill="none"/></g>
         <path data-a="dip" pathLength="1" d="${dz}" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
         <g data-a="z"><circle cx="${r(lx(0))}" cy="${r(ly(0))}" r="5" fill="#58C4DD"/><circle cx="${r(lx(z))}" cy="${r(ly(0))}" r="5" fill="#58C4DD"/>
-          <text x="${r(lx(z))}" y="${r(ly(0)) - 10}" text-anchor="middle" font-size="14" fill="#F0AC5F">≈ 0.04</text></g>`,
+          <text x="${r(lx(z)) - 9}" y="${r(ly(0)) - 9}" text-anchor="end" font-size="14" fill="#F0AC5F">≈ 0.04</text></g>`,
       steps: [['grid', 'fade', 0, 300], ['axes', 'fade', 100, 300], ['curve', 'draw', 350, 700], ['s1', 'pop', 1100, 200], ['s2', 'pop', 1300, 200],
         ['box', 'fade', 1650, 300], ['panel', 'fade', 1900, 300], ['dip', 'draw', 2150, 400], ['z', 'pop', 2600, 200]],
       end: 2800,
