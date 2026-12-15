@@ -910,5 +910,13 @@
     "attributed": false,
     "ask": "Viète wrote equations with letters for the known numbers, like ax² + bx + c = 0. How does that help to leave no problem unsolved?",
     "answer": "Solving the lettered equation once solves every equation of that shape at once. Completing the square on ax² + bx + c = 0 gives the quadratic formula, which solves every quadratic equation."
+  },
+  "ap-01-6-complex-numbers": {
+    "text": "In this manner we are led to the idea of numbers, which from their nature are impossible; and therefore they are usually called imaginary quantities, because they exist merely in the imagination.",
+    "who": "Leonhard Euler (1707–1783)",
+    "source": "Elements of Algebra, 1770, Part I, Section I, Chapter XIII, §143 (trans. John Hewlett, 1822)",
+    "attributed": false,
+    "ask": "Euler called √−4 'impossible', yet he computed with it. What do we know about √−4 that lets us compute with it?",
+    "answer": "That it is a number whose square is −4. With i² = −1 it is 2i, since (2i)² = 4i² = −4. Knowing how a number multiplies is enough to compute with it, imaginary or not."
   }
 }
