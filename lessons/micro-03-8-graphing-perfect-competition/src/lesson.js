@@ -388,7 +388,7 @@
     ctx.say();
     await wipe(ctx, 0.6);
     S.tr = FIG.tractor(ctx);
-    camNow(ctx, [0.3, 0, 9.9, 5.2]);
+    camNow(ctx, ctx.narrow ? [0.6, -1.3, 5.6, 5.1] : [0.3, 0, 9.9, 5.2]);
     await ctx.play(S.tr.show());
   });
 
@@ -503,7 +503,7 @@
     learn: `Grow only if revenue covers variable cost: TR ≥ VC, or per bushel, P ≥ AVC. So the lowest AVC, ${usd('10')}, is the shut-down price.`,
     teach: 'Name the price at the bottom of AVC.',
     ask: 'When should the farm grow, and what is the shut-down price?',
-    answer: 'Only if revenue covers variable cost: TR ≥ VC, or per bushel P ≥ AVC. The lowest AVC, $10 (A), is the shut-down price.',
+    answer: 'Only if revenue covers variable cost: TR ≥ VC, or per bushel P ≥ AVC. The lowest AVC, $10 (A), is the shut-down price. This answers last lesson\'s first question: grow at all? Yes, if P covers AVC.',
   }, async (ctx) => {
     paint(ctx, ['TR', 'VC', 'AVC']);
     ctx.say();
@@ -561,23 +561,7 @@
     await ctx.wait(0.4);
   });
 
-  // ================================================================== confession, sunk cost
-  beat('confess', {
-    learn: 'I have to confess: last lesson I said "grow at all?" starts with profit. In the short run it doesn\'t: the farm grows at a loss if P covers AVC.',
-    teach: 'Fix last lesson\'s first question.',
-    ask: 'What does the lesson take back?',
-    answer: 'Last lesson\'s first question, "grow at all?", started with profit. In the short run the test is whether the price covers AVC, not ATC: a farm grows at a loss if P covers AVC.',
-  }, async (ctx) => {
-    paint(ctx, ['AVC']);
-    ctx.say();
-    await wipe(ctx, 0.6);
-    S.conf = FIG.confess(ctx);
-    camNow(ctx, [0.3, 0.5, 9.9, 5.5]);
-    await ctx.play(S.conf.show());
-    await ctx.wait(ctx.rebuilding ? 0 : 0.6);
-    await ctx.play(S.conf.fix());
-  });
-
+  // ================================================================== sunk cost
   beat('sunk', {
     learn: `In the short run the ${usd('14')} acts like a sunk cost: money already committed that can't be gotten back. It shouldn't sway the choice.`,
     teach: 'Why should the $14 not sway the choice?',
@@ -589,7 +573,7 @@
     await wipe(ctx, 0.6);
     S.tr = FIG.tractor(ctx);
     S.stamp = FIG.stamp(ctx);
-    camNow(ctx, [0.3, 0, 9.9, 5.2]);
+    camNow(ctx, ctx.narrow ? [0.6, -1.3, 5.6, 5.1] : [0.3, 0, 9.9, 5.2]);
     await ctx.play(S.tr.show());
     await ctx.play(S.stamp.show());
   });

@@ -22,7 +22,7 @@ const URL_ = (q) => pathToFileURL(join(tmp, 'index.html')).href + (q || '');
 const LAPTOP = { width: 1093, height: 530 };
 const PHONE = { width: 360, height: 740, isMobile: true, hasTouch: true };
 const ORDER = ['quote', 'price-drop', 'hook-guess', 'at-18', 'height', 'total-guess', 'rect', 'rect-formula', 'at-10', 'loss-guess', 'loss-rect', 'drag-profit',
-  'break-even', 'below-14', 'fixed-stays', 'variable-goes', 'close-guess', 'avc-curve', 'shutdown-drag', 'shutdown-card', 'exactly-10', 'resolve', 'confess', 'sunk',
+  'break-even', 'below-14', 'fixed-stays', 'variable-goes', 'close-guess', 'avc-curve', 'shutdown-drag', 'shutdown-card', 'exactly-10', 'resolve', 'sunk',
   'supply-guess', 'supply-curve', 'parks', 'exit', 'entry', 'two-prices', 'your-turn', 'your-turn-why', 'takeaway', 'teaser'];
 const BEATS = ORDER.length;
 let browser;
@@ -79,7 +79,7 @@ test('every beat has a full guide: learn, teach, ask, answer; the title is the l
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const beats = await page.evaluate(() => window.LESSON.beats.map((b) => ({ id: b.id, g: b.guide })));
   assert.deepEqual(beats.map((b) => b.id), ORDER);
-  assert.equal(beats.length, 34);
+  assert.equal(beats.length, 33);
   const ids = new Set();
   for (const b of beats) {
     assert.ok(!ids.has(b.id)); ids.add(b.id);
@@ -145,10 +145,10 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
   }
 });
 
-test('first-timer order: one confession, no vague directions, US spelling, no slashes for "per"', async () => {
+test('first-timer order: no confession, no vague directions, US spelling, no slashes for "per"', async () => {
   const { ctx, page } = await open(LAPTOP, '?mode=learn');
   const guides = await page.evaluate(() => window.LESSON.beats.map((b) => b.guide));
-  assert.equal(guides.filter((g) => /I have to confess/.test(g.learn || '')).length, 1);
+  assert.doesNotMatch(JSON.stringify(guides), /confess/i);
   const all = JSON.stringify(guides);
   assert.doesNotMatch(all, /tap your (answer|guess)/i);
   assert.doesNotMatch(all, /colour|centre|grey|metre|labelled|favour|programme/i);
