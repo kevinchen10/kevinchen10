@@ -905,7 +905,7 @@
     S.chips = null;
     S.filled = 0;
     const r = reservoir(ctx);
-    S.eq = eqsOf(ctx, { eq: ctx.narrow ? { maxNarrow: 4 } : {} });
+    S.eq = eqsOf(ctx);
     S.ro = timeRO(ctx, ctx.narrow ? { offset: { top: () => S.eq.inset().top } } : {});
     const card = (S.wCard = cardOf(ctx, CARD_WORK));
     const roIns = () => (ctx.narrow ? S.ro.inset() : ins(S.ro.inset(), S.eq.inset()));
@@ -919,8 +919,12 @@
     const A = `\\dfrac{1}{3} + \\dfrac{${lav('1')}}{${lav('6')}} = \\dfrac{1}{x}`;
     await ctx.play(S.eq.add(A, { id: 'a' }).anim);
     await ctx.play(S.eq.add(A, { id: 'b', runTime: 0.4 }).anim);
-    await ctx.play(S.eq.replace('b', `2x + ${lav('x')} = 6`, { runTime: 1.2 }));
-    await ctx.play(S.eq.note(tx('multiply by 6x'), { id: 'n', near: 'b' }).anim);
+    // (an upright phone's eqs count a note as a line, rule D2's three: there the note sits at the end of its line, smaller)
+    if (ctx.narrow) await ctx.play(S.eq.replace('b', `2x + ${lav('x')} = 6 \\quad {\\footnotesize ${gray(tx('multiply by 6x'))}}`, { runTime: 1.2 }));
+    else {
+      await ctx.play(S.eq.replace('b', `2x + ${lav('x')} = 6`, { runTime: 1.2 }));
+      await ctx.play(S.eq.note(tx('multiply by 6x'), { id: 'n', near: 'b' }).anim);
+    }
     await ctx.play(S.eq.add(`2x + ${lav('x')} = 6`, { id: 'c', runTime: 0.4 }).anim);
     await ctx.play(S.eq.replace('c', '3x = 6', { key: [['= 6', '= 6']], runTime: 1.2 }));
     await ctx.play(S.eq.replace('c', `x = ${blue('2')}`, { runTime: 1 }));

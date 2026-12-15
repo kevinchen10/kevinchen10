@@ -250,3 +250,44 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone sideways', SIDE], ['phone 
     await o.ctx.close();
   });
 }
+
+// the equation rows on screen (CH10.eqs lines and notes at z 40, not the time readout): text, drawn px, gray note or not
+const rows = (page) => page.evaluate(() => window.scene.mobs.filter((m) => m.z === 40 && m.space === 'hud' && 'content' in m && m.el && m.el.getClientRects().length
+  && +getComputedStyle(m.el).opacity > 0.05).map((m) => ({ t: m.el.textContent.replace(/[\s​⁠]+/g, ''), px: parseFloat(m.el.style.fontSize), note: m.color === '#888888' }))
+  .filter((r) => !/^time/.test(r.t)));
+// rule D2: at most three lines of working on every device (on an upright phone a note takes a line's place, as eqs maxNarrow
+// counts it), none under 15 px; rates keeps its whole working, 1/3 + 1/6 = 1/x first and x = 2 last
+for (const [name, vp] of [['laptop', LAPTOP], ['phone sideways', SIDE], ['phone upright', UP]]) {
+  test(`${name}: "rates" ends on at most three lines, from 1/3 + 1/6 = 1/x to x = 2, none under 15 px`, async () => {
+    const o = await open(vp);
+    await goTo(o.page, await idx(o.page, 'rates'));
+    await settle(o.page);
+    const r = await rows(o.page), all = r.map((x) => x.t).join(' | '), lines = r.filter((x) => !x.note);
+    assert.ok((name === 'phone upright' ? r : lines).length <= 3, `${r.length} rows: ${all}`);
+    for (const x of lines) assert.ok(x.px >= 15, `"${x.t}" is ${x.px} px`);
+    assert.equal(lines[0].t, '31+61=x1', `the first line: ${all}`); // (KaTeX writes a fraction's bottom first)
+    assert.ok(lines.some((x) => x.t.startsWith('2x+x=6')), `no 2x + x = 6: ${all}`);
+    assert.equal(lines[lines.length - 1].t, 'x=2', `the last line: ${all}`);
+    assert.match(all, /multiplyby6x/, 'the step names its move');
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}
+
+// the summary's hero at rest (after its intro ends, and when the intro is skipped): the summary cancels the hero's animations
+// then (shared/src/summary.js settle), so every part must be visible in the svg's own styles
+for (const how of ['ends', 'is skipped']) {
+  test(`summary: when the hero's intro ${how}, the gates, the six filled sixths of the gauge and "2 h" show`, async () => {
+    const o = await open(LAPTOP);
+    await o.page.evaluate(() => { window.player.goTo(window.player.beats.length - 1); });
+    await o.page.waitForFunction(() => { const s = document.getElementById('summary'); return s && !s.hidden; }, null, { timeout: 60000 });
+    if (how === 'ends') await o.page.waitForTimeout(8000); // (the intro settles 4 s after the hero ends)
+    else { await o.page.evaluate(() => document.querySelector('.qs-body').click()); await o.page.waitForTimeout(300); }
+    const h = await o.page.evaluate(() => [...document.querySelectorAll('#summary .qs-fig [data-a]')].map((e) => ({ a: e.dataset.a, t: e.textContent.trim(), op: +getComputedStyle(e).opacity })));
+    const shown = h.filter((e) => e.op > 0.5).map((e) => e.a);
+    for (const a of ['res', 'gates', 'sA', 'sB', 's0', 's1', 's2', 's3', 's4', 's5', 'eq']) assert.ok(shown.includes(a), `"${a}" is hidden at rest: ${JSON.stringify(h)}`);
+    assert.ok(h.some((e) => e.a === 'eq' && e.t === '2 h'));
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}

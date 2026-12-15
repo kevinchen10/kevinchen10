@@ -1,9 +1,10 @@
 // The lesson summary's content (lessons/shared/src/summary.js draws it). The hero is the hook's model: the reservoir draws in
 // outline, gate A pours white and gate B lavender, the gauge fills two white sixths and one lavender sixth, twice, and "2 h"
-// writes beside it.
+// writes beside it. The summary cancels the hero's animations when its intro ends or is skipped (shared/src/summary.js
+// settle), so every part is visible in the svg's own styles; the fade keyframes (fill 'both') hide each until its step.
 (function () {
   const g0 = 352, g1 = 382, gt = 60, gb = 220, six = (gb - gt) / 6; // the gauge, in svg coordinates (y down)
-  const sixth = (j, color) => `<rect data-a="s${j}" x="${g0}" y="${gb - six * (j + 1)}" width="${g1 - g0}" height="${six}" fill="${color}" fill-opacity="0.55" stroke="none" style="opacity:0"/>`;
+  const sixth = (j, color) => `<rect data-a="s${j}" x="${g0}" y="${gb - six * (j + 1)}" width="${g1 - g0}" height="${six}" fill="${color}" fill-opacity="0.55" stroke="none"/>`;
   const stream = (y, color) => [0, 1, 2].map((k) => `M275 ${y + 5 * k} Q${300 + 12 * k} ${y + 5 * k} ${312 + 10 * k} 220`).join(' ');
   window.LESSON_SUMMARY = {
     key: '1/3 + <span class="c-lav">1/6</span> = 1/<i>x</i>',
@@ -16,14 +17,14 @@
       viewBox: '0 0 470 300',
       svg: `<path data-a="res" pathLength="1" d="M20 60 L60 220 L250 220 M250 220 L250 50 L275 50 L275 220 L250 220" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
         <path d="M27 86 L60 220 L250 220 L250 86 Z" fill="#FFFFFF" fill-opacity="0.12" stroke="none"/>
-        <g data-a="gates" style="opacity:0"><rect x="250" y="108" width="25" height="28" stroke="#FFFFFF" stroke-width="2" fill="#000000"/><rect x="250" y="166" width="25" height="13" stroke="#C08CE8" stroke-width="2" fill="#000000"/></g>
+        <g data-a="gates"><rect x="250" y="108" width="25" height="28" stroke="#FFFFFF" stroke-width="2" fill="#000000"/><rect x="250" y="166" width="25" height="13" stroke="#C08CE8" stroke-width="2" fill="#000000"/></g>
         <path data-a="sA" pathLength="1" d="${stream(114, '#FFFFFF')}" stroke="#FFFFFF" stroke-width="2" fill="none"/>
         <path data-a="sB" pathLength="1" d="${stream(168, '#C08CE8')}" stroke="#C08CE8" stroke-width="2" fill="none"/>
         <rect x="${g0}" y="${gt}" width="${g1 - g0}" height="${gb - gt}" stroke="#FFFFFF" stroke-width="2" fill="none"/>
         ${[1, 2, 3, 4, 5].map((k) => `<line x1="${g0}" x2="${g1}" y1="${gb - six * k}" y2="${gb - six * k}" stroke="#888888" stroke-width="1.5"/>`).join('')}
         ${[0, 1, 2, 3, 4, 5].map((j) => sixth(j, j % 3 === 2 ? '#C08CE8' : '#FFFFFF')).join('')}
         <text x="${(g0 + g1) / 2}" y="${gt - 10}" text-anchor="middle" font-size="16" fill="#888888">1 ft</text>
-        <text data-a="eq" x="${g1 + 16}" y="${(gt + gb) / 2 + 10}" font-size="30" fill="#58C4DD" style="opacity:0">2 h</text>`,
+        <text data-a="eq" x="${g1 + 16}" y="${(gt + gb) / 2 + 10}" font-size="30" fill="#58C4DD">2 h</text>`,
       steps: [['res', 'draw', 0, 500], ['gates', 'fade', 400, 250], ['sA', 'draw', 650, 350], ['sB', 'draw', 650, 350],
         ['s0', 'fade', 1050, 200], ['s1', 'fade', 1250, 200], ['s2', 'fade', 1450, 200], ['s3', 'fade', 1700, 200], ['s4', 'fade', 1900, 200], ['s5', 'fade', 2100, 200],
         ['eq', 'fade', 2350, 300]],
