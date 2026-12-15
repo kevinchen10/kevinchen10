@@ -918,5 +918,13 @@
     "attributed": false,
     "ask": "Euler called √−4 'impossible', yet he computed with it. What do we know about √−4 that lets us compute with it?",
     "answer": "That it is a number whose square is −4. With i² = −1 it is 2i, since (2i)² = 4i² = −4. Knowing how a number multiplies is enough to compute with it, imaginary or not."
+  },
+  "ap-01-7-modeling-with-equations": {
+    "text": "All models are wrong but some are useful.",
+    "who": "George E. P. Box (1919–2013)",
+    "source": "Robustness in the Strategy of Scientific Model Building, in Robustness in Statistics (R. L. Launer and G. N. Wilkinson, eds.), Academic Press, 1979",
+    "attributed": false,
+    "ask": "An equation for a real situation leaves things out. How can it be wrong and still be useful?",
+    "answer": "A model keeps only the main facts: a bill's daily and per-mile charges, or a drain that runs at a steady rate, though real flow slows as water drops. If what it leaves out is small, its answer is close enough to plan by."
   }
 }
