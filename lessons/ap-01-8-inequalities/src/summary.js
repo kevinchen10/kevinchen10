@@ -7,7 +7,7 @@
   const LY = 62, R1 = 130, R2 = 175, RULE = 198, PR = 236;
   const mids = [-3.5, 1, 5.5];
   const sign = (s, y, k, color = '#FFFFFF') => `<text x="${X(mids[k])}" y="${y + 8}" text-anchor="middle" font-size="24" fill="${color}">${s}</text>`;
-  const row = (id, y, name, color, signs) => `<g data-a="${id}" style="opacity:0"><text x="128" y="${y + 7}" text-anchor="end" font-size="20" fill="${color}">${name}</text>${signs.map((s, k) => sign(s, y, k)).join('')}</g>`;
+  const row = (id, y, name, color, signs) => `<g data-a="${id}"><text x="128" y="${y + 7}" text-anchor="end" font-size="20" fill="${color}">${name}</text>${signs.map((s, k) => sign(s, y, k)).join('')}</g>`;
   const ticks = Array.from({ length: 13 }, (_, k) => k - 5).map((v) => `M${X(v)} ${LY - 5} L${X(v)} ${LY + 5}`).join(' ');
   const nums = [-4, -2, 0, 2, 4, 6].map((v) => `<text x="${X(v)}" y="${LY + 24}" text-anchor="middle" font-size="14" fill="#888888">${String(v).replace('-', '−')}</text>`).join('');
   window.LESSON_SUMMARY = {
@@ -20,15 +20,15 @@
     hero: {
       viewBox: '0 0 470 270',
       svg: `<path data-a="line" pathLength="1" d="M${X(-5) - 10} ${LY} L${X(7) + 10} ${LY}" stroke="#FFFFFF" stroke-width="2" fill="none"/>
-        <g data-a="ticks" style="opacity:0"><path d="${ticks}" stroke="#FFFFFF" stroke-width="1.5" fill="none"/>${nums}</g>
-        <g data-a="zeros" style="opacity:0"><path d="M${X(-2)} ${LY + 30} L${X(-2)} ${PR + 18} M${X(4)} ${LY + 30} L${X(4)} ${PR + 18}" stroke="#888888" stroke-width="1.5" stroke-dasharray="5 5" fill="none"/>
+        <g data-a="ticks"><path d="${ticks}" stroke="#FFFFFF" stroke-width="1.5" fill="none"/>${nums}</g>
+        <g data-a="zeros"><path d="M${X(-2)} ${LY + 30} L${X(-2)} ${PR + 18} M${X(4)} ${LY + 30} L${X(4)} ${PR + 18}" stroke="#888888" stroke-width="1.5" stroke-dasharray="5 5" fill="none"/>
           <circle cx="${X(-2)}" cy="${LY}" r="6" fill="#FFFFFF"/><circle cx="${X(4)}" cy="${LY}" r="6" fill="#C08CE8"/></g>
         ${row('r1', R1, 'x + 2', '#FFFFFF', ['−', '+', '+'])}
         ${row('r2', R2, 'x − 4', '#C08CE8', ['−', '−', '+'])}
         <path data-a="rule" pathLength="1" d="M20 ${RULE} L${X(7)} ${RULE}" stroke="#888888" stroke-width="1" fill="none"/>
         ${row('pr', PR, '(x + 2)(x − 4)', '#FFFFFF', ['+', '−', '+']).replace('font-size="20"', 'font-size="17"')}
         <path data-a="sol" pathLength="1" d="M${X(-2)} ${LY - 16} L${X(4)} ${LY - 16}" stroke="#58C4DD" stroke-width="6" fill="none"/>
-        <g data-a="ends" style="opacity:0"><circle cx="${X(-2)}" cy="${LY - 16}" r="6" fill="#58C4DD"/><circle cx="${X(4)}" cy="${LY - 16}" r="6" fill="#58C4DD"/></g>`,
+        <g data-a="ends"><circle cx="${X(-2)}" cy="${LY - 16}" r="6" fill="#58C4DD"/><circle cx="${X(4)}" cy="${LY - 16}" r="6" fill="#58C4DD"/></g>`,
       steps: [['line', 'draw', 0, 450], ['ticks', 'fade', 350, 300], ['zeros', 'fade', 650, 350], ['r1', 'fade', 1000, 350], ['r2', 'fade', 1300, 350],
         ['rule', 'draw', 1600, 250], ['pr', 'fade', 1800, 350], ['sol', 'draw', 2150, 350], ['ends', 'fade', 2400, 200]],
       end: 2600,
