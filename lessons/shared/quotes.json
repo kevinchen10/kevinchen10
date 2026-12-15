@@ -926,5 +926,13 @@
     "attributed": false,
     "ask": "An equation for a real situation leaves things out. How can it be wrong and still be useful?",
     "answer": "A model keeps only the main facts: a bill's daily and per-mile charges, or a drain that runs at a steady rate, though real flow slows as water drops. If what it leaves out is small, its answer is close enough to plan by."
+  },
+  "ap-01-8-inequalities": {
+    "text": "All analysts spend half their time hunting through the literature for inequalities which they want to use and cannot prove.",
+    "who": "Harald Bohr (1887–1951)",
+    "source": "as reported by G. H. Hardy in \"Prolegomena to a chapter on inequalities\", his retiring presidential address to the London Mathematical Society (8 November 1928), Journal of the London Mathematical Society 4 (1929), 61–78",
+    "attributed": true,
+    "ask": "Bohr's analysts hunted for inequalities they couldn't prove. What makes solving an inequality harder than solving an equation?",
+    "answer": "An inequality usually has a whole interval of answers, not one number, and one move works differently: multiplying or dividing by a negative number reverses the inequality."
   }
 }
