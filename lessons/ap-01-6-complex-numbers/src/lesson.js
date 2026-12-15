@@ -22,8 +22,16 @@
   const sz = (ctx, wide, narrow) => (ctx.narrow ? narrow : wide);
   // boxes that hold only a formula are drawn larger: a small i or exponent must read at a glance
   const optSize = (ctx, items) => (!items.every((it) => it.tex) ? sz(ctx, 17, 15) : sz(ctx, 22, items.some((it) => it.text.length > 18) ? 17 : 20));
-  // short boxes stay in one row on a phone too; longer ones stack there when they don't fit
-  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: optSize(ctx, items), layout: items.length <= 2 || items.every((it) => it.text.length <= 7) ? 'row' : 'auto' }, o));
+  // short boxes stay in one row on a phone too, when the row fits between the Back and Continue zones at this mode's type size
+  // (W.options' own padding and gaps); otherwise they stack there
+  const rowFits = (ctx, items, size) => {
+    const u = ctx.uiScale, w = items.reduce((t, it) => t + W.measure(it.text, { tex: !!it.tex, size: size * u }).w + 24 * u, 0) + 10 * u * (items.length - 1);
+    return w <= ctx.size.w - ctx.insets.left - ctx.insets.right - 24;
+  };
+  const options = (ctx, items, o = {}) => {
+    const size = optSize(ctx, items), short = items.length <= 2 || items.every((it) => it.text.length <= 7);
+    return W.options(ctx.scene, items, Object.assign({ size, layout: short && (!ctx.narrow || rowFits(ctx, items, size)) ? 'row' : 'auto' }, o));
+  };
   const pad = (ctx) => (ctx.narrow ? 8 : 16);
   // on a phone the figure keeps a little clear of the Back and Continue zones, so no label sits under an arrow
   const side = (ctx, extra) => (ctx.narrow ? ins(extra, { left: 18, right: 18 }) : extra || {});
