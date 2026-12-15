@@ -47,3 +47,66 @@ test('a missing guide page stops the build before index.html is written', (t) =>
   assert.throws(() => execFileSync('node', [join(root, 'build.mjs'), dir], { stdio: 'pipe' }));
   assert.equal(existsSync(join(dir, 'index.html')), false, 'no half-built lesson is left behind');
 });
+
+// The Algebra 2 & Precalculus course's graph kit (src/ap-*.js) goes only into lessons that say "course": "ap".
+test('a lesson with course "ap" inlines the AP scripts after ch17.js', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lesson-'));
+  cpSync(join(root, 'test/fixture/lesson.js'), join(dir, 'lesson.js'));
+  writeFileSync(join(dir, 'lesson.config.json'), JSON.stringify({ title: 'T', course: 'ap', quote: { text: 'q', who: 'w' }, scripts: ['lesson.js'], guide: null }));
+  execFileSync('node', [join(root, 'build.mjs'), dir], { stdio: 'pipe' });
+  const html = readFileSync(join(dir, 'index.html'), 'utf8');
+  const expr = readFileSync(join(root, 'src/ap-expr.js'), 'utf8');
+  const ch17First = readFileSync(join(root, 'src/ch17.js'), 'utf8').split('\n')[0];
+  assert.ok(html.includes(expr), 'the text of ap-expr.js is inlined');
+  assert.ok(html.indexOf(expr) > html.indexOf(ch17First), 'after ch17.js');
+  const order = [...html.matchAll(/<script>\/\* ([^ ]+) \*\//g)].map((m) => m[1].replace(/^.*\//, ''));
+  const i = order.indexOf('ch17.js');
+  assert.deepEqual(order.slice(i, i + 9), ['ch17.js', 'ap-expr.js', 'ap-plot.js', 'ap-plane.js', 'ap-line.js', 'ap-sym.js', 'ap-area.js', 'ap-answer.js', 'quote.js']);
+});
+
+test('a lesson with course "ap" gets the AP scripts in its guide too', (t) => {
+  if (!existsSync(join(root, 'src/guide-page.html'))) return t.skip('no guide page');
+  const dir = mkdtempSync(join(tmpdir(), 'lesson-'));
+  cpSync(join(root, 'test/fixture/lesson.js'), join(dir, 'lesson.js'));
+  writeFileSync(join(dir, 'lesson.config.json'), JSON.stringify({ title: 'T', course: 'ap', quote: { text: 'q', who: 'w' }, scripts: ['lesson.js'], guide: { scripts: ['lesson.js'] } }));
+  execFileSync('node', [join(root, 'build.mjs'), dir], { stdio: 'pipe' });
+  const g = readFileSync(join(dir, 'guide.html'), 'utf8');
+  const order = [...g.matchAll(/<script>\/\* ([^ ]+) \*\//g)].map((m) => m[1].replace(/^.*\//, ''));
+  const i = order.indexOf('ch17.js');
+  assert.deepEqual(order.slice(i, i + 8), ['ch17.js', 'ap-expr.js', 'ap-plot.js', 'ap-plane.js', 'ap-line.js', 'ap-sym.js', 'ap-area.js', 'ap-answer.js']);
+});
+
+test('a Geometry lesson does not get the AP scripts', () => {
+  const dir = join(mkdtempSync(join(tmpdir(), 'lesson-')), '17-3-slope'); // the quote is looked up by folder name
+  cpSync(join(root, '..', '17-3-slope'), dir, { recursive: true });
+  execFileSync('node', [join(root, 'build.mjs'), dir], { stdio: 'pipe' });
+  const marker = readFileSync(join(root, 'src/ap-plane.js'), 'utf8').split('\n')[0];
+  for (const f of ['index.html', 'guide.html']) {
+    const html = readFileSync(join(dir, f), 'utf8');
+    assert.ok(!html.includes(marker), `${f} has no ap-plane.js marker comment`);
+    assert.ok(!/\/\* src\/ap-/.test(html), `${f} has no AP script`);
+  }
+});
+
+test('an unknown course is refused', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lesson-'));
+  cpSync(join(root, 'test/fixture/lesson.js'), join(dir, 'lesson.js'));
+  writeFileSync(join(dir, 'lesson.config.json'), JSON.stringify({ title: 'T', course: 'calc', quote: { text: 'q', who: 'w' }, scripts: ['lesson.js'], guide: null }));
+  assert.throws(() => execFileSync('node', [join(root, 'build.mjs'), dir], { stdio: 'pipe' }));
+  assert.equal(existsSync(join(dir, 'index.html')), false);
+});
+
+test('a lesson with course "ap" gets src/ap.css after style.css; a Geometry lesson does not', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lesson-'));
+  cpSync(join(root, 'test/fixture/lesson.js'), join(dir, 'lesson.js'));
+  writeFileSync(join(dir, 'lesson.config.json'), JSON.stringify({ title: 'T', course: 'ap', quote: { text: 'q', who: 'w' }, scripts: ['lesson.js'], guide: null }));
+  execFileSync('node', [join(root, 'build.mjs'), dir], { stdio: 'pipe' });
+  const html = readFileSync(join(dir, 'index.html'), 'utf8');
+  const css = readFileSync(join(root, 'src/ap.css'), 'utf8').trim();
+  const style = readFileSync(join(root, 'src/style.css'), 'utf8').trim();
+  assert.ok(html.includes(css), 'ap.css is inlined');
+  assert.ok(html.indexOf(css) > html.indexOf(style), 'after style.css');
+  assert.ok(html.indexOf(css) < html.indexOf('</style>', html.indexOf(style)), 'in the same build-time style block');
+  buildFixture();
+  assert.ok(!readFileSync(join(root, 'test/fixture/index.html'), 'utf8').includes(css), 'not in a lesson without the course');
+});
