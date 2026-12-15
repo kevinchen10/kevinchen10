@@ -259,7 +259,7 @@
 
   // ================================================================== implicit costs
   beat('opp-cost', {
-    learn: 'Her real cost is more than bills: she could cook elsewhere for $34,000 a year. What you give up to do something is its opportunity cost.',
+    learn: 'Her costs go beyond the bills: she could cook elsewhere for $34,000 a year. What you give up to do something is its opportunity cost.',
     teach: 'See the job the owner passes up.',
     ask: 'What is an opportunity cost?',
     answer: 'What you give up to do something: here the $34,000 a year the owner could earn as a chef elsewhere.',

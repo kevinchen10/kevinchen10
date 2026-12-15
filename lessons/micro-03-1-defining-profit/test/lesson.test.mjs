@@ -196,7 +196,7 @@ test('opp-cost bridges from the accounting count and clears the card and equatio
   await at(page, 'acct-name');
   assert.match(await captionOf(page), /the restaurant is profitable/);
   await at(page, 'opp-cost');
-  assert.match(await captionOf(page), /^Her real cost is more than bills/);
+  assert.match(await captionOf(page), /^Her costs go beyond the bills/);
   await ctx.close();
 });
 
