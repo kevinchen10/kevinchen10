@@ -934,5 +934,13 @@
     "attributed": true,
     "ask": "Bohr's analysts hunted for inequalities they couldn't prove. What makes solving an inequality harder than solving an equation?",
     "answer": "An inequality usually has a whole interval of answers, not one number, and one move works differently: multiplying or dividing by a negative number reverses the inequality."
+  },
+  "ap-01-9-the-coordinate-plane-graphs-of-equations-circles": {
+    "text": "Algebra is but written geometry and geometry is but figured algebra.",
+    "who": "Sophie Germain (1776–1831)",
+    "source": "Pensées diverses, in Œuvres philosophiques de Sophie Germain, ed. Hippolyte Stupuy, Paris, 1879, p. 264 (French: « L'algèbre n'est qu'une géométrie écrite, la géométrie n'est qu'une algèbre figurée. »; English as in R. E. Moritz, Memorabilia Mathematica, 1914)",
+    "attributed": false,
+    "ask": "What could it mean for geometry to be 'figured algebra'?",
+    "answer": "With coordinates, every point is a pair of numbers, so a shape is the set of pairs that make an equation true. The equation is the shape written; the shape is the equation drawn."
   }
 }
