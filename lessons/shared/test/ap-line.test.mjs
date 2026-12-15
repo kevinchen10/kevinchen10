@@ -119,21 +119,46 @@ test('AP.line: an open end is a black dot ringed in the bar\'s color, a closed e
   await o.ctx.close();
 });
 
+// A ray to ±∞ stops 8 px inside the camera's inset frame (the stage minus the player's insets: the Back and Continue zones,
+// 48 px wide on a narrow stage, 64 px on a wide one), so its arrowhead never sits under a tap zone.
+const zones = (page) => page.evaluate(() => {
+  const b = document.getElementById('back').getBoundingClientRect(), n = document.getElementById('next').getBoundingClientRect();
+  const s = document.getElementById('stage').getBoundingClientRect();
+  return { back: b.right - s.left, next: n.left - s.left, ins: scene.fitOpts(scene.cam.spec.opts).insets, W: scene.size.w };
+});
+const xs = (page, sel) => page.evaluate((q) => {
+  const d = document.querySelector(q).getAttribute('d');
+  return [...d.matchAll(/(-?[\d.]+)[ ,](-?[\d.]+)/g)].map((m) => +m[1]);
+}, sel);
 for (const vp of ['laptop125', 'phone360']) {
-  test(`AP.line: an interval to ∞ ends in an arrowhead 8 px from the visible right edge, also after the camera pans (${vp})`, async () => {
+  test(`AP.line: an interval to ∞ ends in an arrowhead 8 px inside the Continue zone, also after the camera pans (${vp})`, async () => {
     const o = await open(vp, 'line-iv');
-    const tip = () => o.page.evaluate(() => {
-      const d = document.querySelector('[data-ap="iv-arrow"][data-iv="T"]').getAttribute('d');
-      return Math.max(...[...d.matchAll(/(-?[\d.]+)[ ,](-?[\d.]+)/g)].map((m) => +m[1]));
-    });
-    const W = await o.page.evaluate(() => scene.size.w);
-    assert.ok(Math.abs((await tip()) - (W - 8)) <= 1, `tip at ${await tip()}, edge ${W}`);
+    const z = await zones(o.page);
+    assert.equal(z.ins.right, vp === 'phone360' ? 48 : 64, 'the camera keeps the zone clear');
+    assert.ok(Math.abs(z.next - (z.W - z.ins.right)) <= 1, `the Continue zone starts at ${z.next}`);
+    const tip = async () => Math.max(...(await xs(o.page, '[data-ap="iv-arrow"][data-iv="T"]')));
+    const want = z.W - z.ins.right - 8;
+    assert.ok(Math.abs((await tip()) - want) <= 1, `tip at ${await tip()}, want ${want} (Continue zone from ${z.next})`);
+    assert.ok(Math.max(...(await xs(o.page, '[data-ap="iv"][data-iv="T"]'))) < want, 'the bar stops inside the arrowhead');
     for (const dx of [3, 40]) {
       await o.page.evaluate((v) => { scene.cam.cx += v; scene.requestRender(); }, dx);
       await frames(o.page);
-      assert.ok(Math.abs((await tip()) - (W - 8)) <= 1, `after a pan of ${dx}: tip at ${await tip()}`);
+      assert.ok(Math.abs((await tip()) - want) <= 1, `after a pan of ${dx}: tip at ${await tip()}`);
     }
-    // the bar runs from the dot at 2 (off screen after the long pan, so check the first pan only) to the tip
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+
+  test(`AP.line: an interval to −∞ ends in an arrowhead 8 px inside the Back zone (${vp})`, async () => {
+    const o = await open(vp, 'line-iv');
+    await o.page.evaluate(() => { const iv = window.__t.L.interval('N', [-Infinity, 0], { lift: 0.4 }); scene.play(iv.show({ runTime: 0 })); });
+    await frames(o.page);
+    const z = await zones(o.page);
+    const want = z.ins.left + 8;
+    assert.ok(Math.abs(z.back - z.ins.left) <= 1, `the Back zone ends at ${z.back}`);
+    const tip = Math.min(...(await xs(o.page, '[data-ap="iv-arrow"][data-iv="N"]')));
+    assert.ok(Math.abs(tip - want) <= 1, `tip at ${tip}, want ${want} (Back zone to ${z.back})`);
+    assert.ok(Math.min(...(await xs(o.page, '[data-ap="iv"][data-iv="N"]'))) > want, 'the bar stops inside the arrowhead');
     assert.deepEqual(o.errors, []);
     await o.ctx.close();
   });
