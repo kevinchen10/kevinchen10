@@ -7,6 +7,7 @@ import net from 'node:net';
 import { spawn } from 'node:child_process';
 import { chromium } from '../../shared/test/helpers.mjs';
 import { adsOn, stubGoogle } from './ads-stub.mjs';
+import { solvePuzzle } from './daily-solve.mjs';
 
 const [,, out = '/tmp/site', ...only] = process.argv;
 const REPO = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../..');
@@ -157,37 +158,49 @@ try {
     ok(back.v === 1 && !back.covered && back.hash === '#/learn/geometry/1', `back from a lesson shows the chapter uncovered (${JSON.stringify(back)})`);
     await shot('8b-back-from-lesson');
 
-    // 6. the daily game, from the home and directly (with the game ads on, play/ is a shell and the game is in its #qg-frame)
+    // 6. the daily game, from the home (with the game ads on, play/ is a shell and the game is in its #qg-frame):
+    // today's puzzle solved there shows on the home as the game saved it
     await page.goto(BASE); await settle(3000);
+    ok(await page.evaluate(() => document.querySelector('.zm-play').textContent.trim()) === "Play today's puzzle", 'game button before playing: Play today\'s puzzle');
     await page.click('.zm-game');
     await page.waitForURL(BASE + 'play/', { timeout: 15000 });
     await settle(3500);
     await shot('9a-play');
-    ok(await page.evaluate(() => (() => { const f = document.getElementById('qg-frame'); const d = f && f.contentDocument ? f.contentDocument : document; return d.body.innerText.length > 0 || d.querySelector('canvas,svg') !== null; })()), 'play/ shows the game');
-    for (const q of ['?teasers', '?more']) {
-      await page.goto(BASE + 'play/' + q); await settle(3500);
-      await shot(`9b-play-${q.slice(1)}`);
-      ok(await page.evaluate(() => (() => { const f = document.getElementById('qg-frame'); const d = f && f.contentDocument ? f.contentDocument : document; return d.body.innerText.length > 0 || d.querySelector('canvas,svg') !== null; })()), `play/${q} shows the game`);
-    }
+    const game = () => page.frames().find(f => /\/play\/game\.html$/.test(f.url())) || page.mainFrame();
+    const gameHome = await game().evaluate(() => ({ start: !!document.getElementById('start'), no: (document.getElementById('hudNo') || {}).textContent || '',
+      learn: !!document.getElementById(innerWidth > 640 ? 'quantl-learn' : 'quantl-learn-btn') }));
+    ok(gameHome.start && /^No\. \d+$/.test(gameHome.no) && gameHome.learn, `play/ shows the daily puzzle's start screen, with its No. and the Learn link (${JSON.stringify(gameHome)})`);
+    const solved = await solvePuzzle(game(), page);
+    const time = await game().evaluate(() => (document.getElementById('results').textContent.match(/\d+:\d\d\.\d/) || [''])[0]);
+    ok(solved && !!time, `today's puzzle solved in the game (${time})`);
+    await shot('9b-solved');
+    await page.goto(BASE); await settle(4000);
+    const after = await page.evaluate(() => ({ label: document.querySelector('.zm-play').textContent.trim(), mark: document.querySelector('.zm-gr svg').getAttribute('aria-label'),
+      date: document.querySelector('.zm-gd').textContent.trim() }));
+    ok(after.label === `Solved in ${time}` && after.mark === "Today's puzzle: solved" && after.date.startsWith(gameHome.no + ' · '),
+      `the home shows the solve, as the game saved it: ${JSON.stringify(after)}`);
+    await shot('9c-home-solved');
     await page.goto(BASE + 'play/terms.html'); await page.waitForTimeout(500);
 
-    // 7. seeded progress: a part-played day and two lessons show on the home
+    // 7. seeded progress: today's puzzle given up (the day's run, then a practice solve, which doesn't count) and two lessons show on the home
     await page.goto(BASE);
     // 1.1 on its last step (done), from the built course data so the seed follows the lesson's length
     const last11 = COURSE.chapters.flatMap(c => c.lessons).find(l => l.dir === '01-1-drawing-conclusions').beats - 1;
     await page.evaluate((last11) => {
-      const d = new Date(), p = n => String(n).padStart(2, '0');
-      const day = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-      localStorage.setItem(`quantl:day:${day}`, JSON.stringify({ v: 1, day, rounds: [{ score: 97 }, { score: 88 }, { score: 72 }, { score: 40 }, null, null], fmt: 3 }));
+      const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+      localStorage.setItem('quantl:daily:v1', JSON.stringify({ v: 1, attempts: [
+        { id: 1, date: day, started_at: Date.now() - 9e5, finished_at: Date.now() - 8e5, time_ms: null, input_type: 'mouse', status: 'gave_up', ranked: true, introMs: 6640 },
+        { id: 2, date: day, started_at: Date.now() - 6e5, finished_at: Date.now() - 5e5, time_ms: 42170, input_type: 'mouse', status: 'solved', ranked: false, introMs: 6640 }] }));
       localStorage.setItem('lesson-v1:drawing-conclusions', JSON.stringify({ i: last11, guesses: {} }));
       localStorage.setItem('lesson-v1:conditional-statements', JSON.stringify({ i: 5, guesses: {} }));
       localStorage.setItem('lesson-mode', 'learn');
     }, last11);
     await page.reload(); await settle(4000);
     await shot('10a-seeded-home');
-    const g = await page.evaluate(() => ({ label: document.querySelector('.zm-play').textContent.trim(), cols: [...document.querySelectorAll('.q-rings path')].map(p => p.getAttribute('stroke')) }));
-    ok(g.label === 'Continue · 4 of 6 played', `game button: ${g.label}`);
-    ok(g.cols.join() === '#58C4DD,#83C167,#FFFF00,#5CD0B3', `ring colours ${g.cols.join()}`);
+    const g = await page.evaluate(() => ({ label: document.querySelector('.zm-play').textContent.trim(), mark: document.querySelector('.zm-gr svg').getAttribute('aria-label'),
+      cards: [...document.querySelectorAll('.q-cards rect')].map(r => r.getAttribute('stroke-opacity') || '1') }));
+    ok(g.label === 'You gave up today', `game button: ${g.label}`);
+    ok(g.mark === "Today's puzzle: given up" && g.cards.join() === '0.4,0.4,0.4,0.4', `the four cards, dimmed (${g.mark}: ${g.cards.join()})`);
     await page.click('.zm-learn'); await settle();
     await shot('10b-seeded-learn');
     const pp = await page.textContent('.zm-pp');

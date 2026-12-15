@@ -13,9 +13,8 @@
 // 3. pass "headers": every same-origin response gets the headers _headers gives its path (Playwright
 //    route interception), so the browser enforces the header CSP, X-Frame-Options, COOP and the rest.
 //    Also checks that another origin can't frame the site.
-// Each pass visits the home and its views, the game (play/ with a round played, ?teasers with a teaser
-// opened, ?more), the legal
-// pages, and every lesson's index.html (both modes, a few beats each) and guide.html. It fails on any
+// Each pass visits the home and its views, the game (play/: How to play, today's puzzle solved with the
+// sound on, then a practice run given up), the legal pages, and every lesson's index.html (both modes, a few beats each) and guide.html. It fails on any
 // securitypolicyviolation event, page error, console error, HTTP error, or request to another origin.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,6 +23,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { chromium } from '../../shared/test/helpers.mjs';
 import crypto from 'node:crypto';
 import { adPolicy, isLooser } from './ads-build.mjs';
+import { startPuzzle, solvePuzzle } from './daily-solve.mjs';
 const uniqArr = a => [...new Set(a)];
 
 const args = new Set(process.argv.slice(2));
@@ -151,9 +151,15 @@ const inlineScripts = html => [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/s
   // Cloudflare Pages reads at most 100 rules from _headers, each line at most 2,000 characters
   const longest = Math.max(...fs.readFileSync(path.join(DIST, '_headers'), 'utf8').split('\n').map(l => l.length));
   ok(RULES.length <= 100 && longest <= 2000, `_headers within Cloudflare Pages' limits: ${RULES.length} rules (at most 100), longest line ${longest} characters (at most 2,000)`);
+  // play/assets: the legal pages' stylesheet and the fonts it loads, each name with a content hash, so they may be cached for good
   const assets = fs.readdirSync(path.join(DIST, 'play/assets'));
-  ok(assets.length > 0 && assets.every(f => /immutable/.test(headersFor('/play/assets/' + f)['Cache-Control'] || '')), `the game's ${assets.length} hashed assets are immutable`);
-  for (const f of ['/site.js', '/core/quantl.js', '/layouts/zoom.js', '/fonts/KaTeX_Main-Regular.woff2', '/play/music/smooth-ride/1-glass-garden.mp3']) {
+  const legalCss = assets.filter(f => /\.css$/.test(f)), used = new Set(legalCss);
+  for (const f of legalCss) for (const m of fs.readFileSync(path.join(DIST, 'play/assets', f), 'utf8').matchAll(/url\(\.\/([^)]+)\)/g)) used.add(m[1]);
+  const linked = ['privacy.html', 'terms.html', 'security.html'].flatMap(f => [...fs.readFileSync(path.join(DIST, 'play', f), 'utf8').matchAll(/href="\.\/assets\/([^"]+)"/g)].map(m => m[1]));
+  ok(assets.length > 0 && assets.every(f => /-[A-Za-z0-9_-]{8}\.[a-z0-9]+$/.test(f) && used.has(f) && /immutable/.test(headersFor('/play/assets/' + f)['Cache-Control'] || ''))
+    && linked.length === 3 && linked.every(f => legalCss.includes(f)),
+    `play/assets: the legal pages' ${assets.length} files (${legalCss.join(', ')} and the fonts it loads), each hashed, used and immutable`);
+  for (const f of ['/site.js', '/core/quantl.js', '/layouts/zoom.js', '/fonts/KaTeX_Main-Regular.woff2', '/play/assets/' + legalCss[0]]) {
     const h = headersFor(f);
     ok(h['X-Content-Type-Options'] === 'nosniff' && h['Cache-Control'] && !h['Content-Security-Policy'] && JSON.stringify(Object.entries(h).sort()) === JSON.stringify(Object.entries(vercelHeadersFor(f)).sort()), `${f}: nosniff, ${h['Cache-Control']}, same on Vercel`);
   }
@@ -242,9 +248,8 @@ try {
     await visit('home: views by click', async () => {
       await page.goto(BASE); await wait(3500);
       await page.evaluate(() => {
-        const d = new Date(), p = n => String(n).padStart(2, '0');
-        const day = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-        localStorage.setItem(`quantl:day:${day}`, JSON.stringify({ v: 1, day, rounds: [{ score: 97 }, { score: 88 }, null, null, null, null], fmt: 3 }));
+        const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+        localStorage.setItem('quantl:daily:v1', JSON.stringify({ v: 1, attempts: [{ id: 1, date: day, started_at: Date.now() - 6e4, finished_at: Date.now(), time_ms: 42170, input_type: 'mouse', status: 'solved', ranked: true, introMs: 6640 }] }));
         localStorage.setItem('lesson-v1:drawing-conclusions', JSON.stringify({ i: 12, guesses: {} }));
         localStorage.setItem('lesson-v1:conditional-statements', JSON.stringify({ i: 5, guesses: {} }));
       });
@@ -280,52 +285,19 @@ try {
       await page.click('#quantl-home'); await wait(3000);
     });
 
-    // the daily game: play a round or two, with the sound on
-    await visit('game: play/ (a round played)', async () => {
-      await page.goto(BASE + 'play/'); await wait(4000);
-      await G().waitForFunction(() => { const b = document.getElementById('primary'); return b && !b.disabled; }, null, { timeout: 30000 });
-      await G().click('#primary'); await wait(1500); // Start
+    // the daily game: How to play, today's puzzle solved with the sound on, then a practice run given up
+    await visit('game: play/ (How to play, a solve, a practice run given up)', async () => {
+      await page.goto(BASE + 'play/'); await wait(3000);
+      if (await clickIf('#howBtn', G())) { await wait(1200); await clickIf('#howX', G()); await wait(800); } else note('no How to play button');
       await clickIf('#mute', G()); await wait(300); await clickIf('#mute', G());
-      const box = await G().locator('#stage').boundingBox();
-      let submitted = 0;
-      for (let k = 0; k < 14 && submitted < 2; k++) {
-        const inp = G().locator('#controls input[type=text], #controls input:not([type])').first();
-        if (await inp.count() && await inp.isEditable()) await inp.fill('2');
-        for (const r of await G().locator('#controls input[type=range]').all()) await r.focus().then(() => page.keyboard.press('ArrowRight'));
-        await page.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.5); await page.mouse.down();
-        await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.45, { steps: 8 }); await page.mouse.up();
-        await wait(800);
-        const label = await G().evaluate(() => { const b = document.getElementById('primary'); return b && !b.disabled ? b.textContent.trim() : null; });
-        if (label) { if (/Submit/.test(label)) submitted++; await G().click('#primary'); }
-        await wait(2200);
-      }
-      if (submitted < 1) note('could not submit an answer in the game');
+      if (!(await solvePuzzle(G(), page))) note('could not solve the puzzle in the game');
+      await wait(4000); // the results draw in
+      if (await clickIf('#again', G())) {
+        await startPuzzle(G()); await wait(800);
+        await G().click('#giveup'); await wait(400); await G().click('#giveYes'); await wait(3000);
+        if (!(await G().evaluate(() => /You gave up/.test(document.getElementById('results').textContent)))) note('the practice run did not end at its results');
+      } else note('no "Play again for practice" on the results');
     });
-    await visit('game: play/?teasers (a teaser opened, with its music)', async () => {
-      const music = [];
-      const onReq = r => { if (/\/play\/music\/.+\.mp3$/.test(r.url())) music.push(r.url()); };
-      page.on('request', onReq);
-      await page.goto(BASE + 'play/?teasers'); await wait(3500);
-      await G().locator('#stage a').first().click({ timeout: 10000 }); await wait(3000);
-      const box = await G().locator('#stage').boundingBox();
-      for (let k = 0; k < 4; k++) {
-        await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.6); await wait(1200);
-        const label = await G().evaluate(() => { const b = document.getElementById('primary'); return b && !b.disabled && b.offsetParent ? b.textContent.trim() : null; });
-        if (label) { await G().click('#primary'); await wait(1800); }
-      }
-      page.off('request', onReq);
-      // the reason the game's policy has connect-src 'self'
-      if (!music.length) note('the teaser fetched no music: check whether connect-src is still needed');
-    });
-    for (const q of ['?more']) {
-      await visit(`game: play/${q}`, async () => {
-        await page.goto(BASE + 'play/' + q); await wait(4000);
-        for (let k = 0; k < 3; k++) {
-          const label = await G().evaluate(() => { const b = document.getElementById('primary'); return b && !b.disabled && b.offsetParent ? b.textContent.trim() : null; });
-          if (label) { await G().click('#primary'); await wait(2500); }
-        }
-      });
-    }
     if (ADS.on && ADS.game) await visit('game: play/game.html alone (the framed game, no ads)', async () => { await page.goto(BASE + 'play/game.html'); await wait(3000); });
     if (!pass.few) for (const f of ['privacy.html', 'terms.html', 'security.html']) await visit(`game: play/${f}`, async () => { await page.goto(BASE + 'play/' + f); await wait(800); });
 
