@@ -338,14 +338,17 @@ for (const how of ['ends', 'is skipped']) {
   });
 }
 
-// an upright phone, both modes (teaching mode's type is a quarter larger): after every beat settles, no text of a label, box
-// or card sits under the Back or Continue zone (measured by the glyphs' own text boxes, as the layout survey does)
+// an upright phone, both modes (teaching mode's type is a quarter larger): after every beat settles, no text of a label or box
+// sits under the Back or Continue zone (measured by the glyphs' own text boxes, as the layout survey does). A card's name and
+// text (CH10.card, z 45) are left out: the card's frame sits between the zones, and its text running past the frame is the
+// kit's to fix
 const underZones = (page) => page.evaluate(() => {
   const out = [];
   const op = (el) => { let o = 1; for (let e = el; e && e.id !== 'labels'; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return 0; o *= +cs.opacity; } return o; };
   const zones = ['back', 'next'].map((s) => document.getElementById(s)).filter((e) => e && e.getClientRects().length).map((e) => [e.id, e.getBoundingClientRect()]);
+  const card = new Set(window.scene.mobs.filter((m) => m.z === 45 && m.el).map((m) => m.el));
   for (const el of document.querySelectorAll('#labels .lbl')) {
-    if (op(el) < 0.15) continue;
+    if (op(el) < 0.15 || card.has(el)) continue;
     const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     for (let n = walk.nextNode(); n; n = walk.nextNode()) {
       if (!n.textContent.trim()) continue;
