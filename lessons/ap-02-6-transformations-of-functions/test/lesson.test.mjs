@@ -235,3 +235,38 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone sideways', SIDE]]) {
     await ctx.close();
   });
 }
+
+// an upright phone, both modes: no curve label on "order-guess" or "teaser" sits under the Back or Continue zone (measured by
+// the glyphs' own text boxes, as check.mjs's layout warnings do), so every label stays readable and no tap lands on one
+for (const [vpName, mode] of [['phone', 'learn'], ['phone', 'teach'], ['phone360', 'learn'], ['phone360', 'teach']]) {
+  test(`${vpName} upright (${mode}): the labels on "order-guess" and "teaser" are clear of the Back and Continue zones`, async () => {
+    const o = await open(VIEWPORTS[vpName], `?mode=${mode}`);
+    const all = [];
+    for (const id of ['order-guess', 'teaser']) {
+      await goTo(o.page, await idx(o.page, id));
+      await settle(o.page);
+      await o.page.waitForTimeout(300);
+      const hits = await o.page.evaluate(() => {
+        const out = [];
+        const zones = ['#back', '#next'].map((s) => document.querySelector(s)).filter((e) => e && e.getClientRects().length).map((e) => [e.id, e.getBoundingClientRect()]);
+        for (const el of document.querySelectorAll('#labels .lbl')) {
+          if (+getComputedStyle(el).opacity < 0.15) continue;
+          const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+            if (!n.textContent.trim()) continue;
+            const r = document.createRange(); r.selectNodeContents(n);
+            for (const q of r.getClientRects()) for (const [z, b] of zones) {
+              const w = Math.min(q.right, b.right) - Math.max(q.left, b.left), h = Math.min(q.bottom, b.bottom) - Math.max(q.top, b.top);
+              if (w > 0.5 && h > 0.5) out.push(`"${el.textContent.replace(/[​⁡\s]+/g, '')}" under #${z} (${w.toFixed(1)} x ${h.toFixed(1)} px)`);
+            }
+          }
+        }
+        return [...new Set(out)];
+      });
+      all.push(...hits.map((x) => `${id}: ${x}`));
+    }
+    assert.deepEqual(all, []);
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}

@@ -22,8 +22,21 @@
   const col = (c, s) => `\\textcolor{${c}}{${s}}`;
   const gold = (s) => col(K.gold, s), pink = (s) => col(K.pink, s);
   const begin = (ctx) => { S.nw = ctx.narrow; };
-  // two short boxes sit in one row on a phone too, so the figure keeps the height; three stack there when they don't fit
-  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17, layout: items.length <= 2 ? 'row' : 'auto' }, o));
+  // two short boxes sit in one row on a phone too, so the figure keeps the height; three stack there when they don't fit.
+  // A row the kit would set wider than the room between the Back and Continue zones (an upright phone, most of all in teaching
+  // mode, where the text is a quarter larger) caps each box at its share of that room, so the words wrap instead of running
+  // under a zone; a frame up to 4 px under a zone (its text still 12 px inside it) is left as it is. As the kit sizes a box:
+  // its text plus 12 px a side, at most min(300, the stage minus the zones, 24 and 68); 10 px between boxes; all × uiScale.
+  const options = (ctx, items, o = {}) => {
+    const opts = Object.assign({ size: ctx.narrow ? 15 : 17, layout: items.length <= 2 ? 'row' : 'auto' }, o);
+    if (opts.layout === 'row' && opts.maxBox == null) {
+      const ui = ctx.scene.uiScale || 1, b = ctx.scene.baseInsets, between = ctx.size.w - b.left - b.right;
+      const kitMax = Math.min(300 * ui, between - 24 - 68 * ui), gaps = 10 * ui * (items.length - 1);
+      const rowW = items.reduce((sum, it) => sum + Math.min(W.measure(it.text, { tex: it.tex, size: opts.size * ui }).w + 24 * ui, kitMax), 0) + gaps;
+      if (rowW > between + 8) opts.maxBox = Math.floor((between - gaps) / items.length / ui);
+    }
+    return W.options(ctx.scene, items, opts);
+  };
   const pad = (ctx) => (ctx.narrow ? 8 : 16);
   // on a phone the figure keeps a little clear of the Back and Continue zones, so no number sits under an arrow
   const side = (ctx, extra) => (ctx.narrow ? ins(extra, { left: 18, right: 18 }) : extra || {});
@@ -529,9 +542,11 @@
     ctx.say();
     S.pl = planeOf(ctx);
     const w = (S.oW = options(ctx, ORD));
-    camNow(ctx, WD.orderBox, { bottom: w.inset().bottom });
+    // on an upright phone no side of the curve has room for its name clear of the Back and Continue zones: the formula goes
+    // top left instead, where the reveal's legend then takes its place
+    camNow(ctx, WD.orderBox, ins(ctx.narrow ? eqIns(ctx) : {}, { bottom: w.inset().bottom }));
     S.o0 = curveOf(ctx, 'sq', { h: 1 }, K.text);
-    S.o0Lab = wlab('y = (x - 1)^2', [-1.2, 3], K.text, { align: 'right' });
+    S.o0Lab = ctx.narrow ? eqOf(ctx, '(x - 1)^2') : wlab('y = (x - 1)^2', [-1.2, 3], K.text, { align: 'right' });
     await ctx.play(S.pl.show({ runTime: 0.6 }));
     await ctx.play(AnimGroup([S.o0.show({ runTime: 0.9 }), Write(S.o0Lab, { runTime: 0.5 })]));
     await ctx.play(w.show());
@@ -711,7 +726,13 @@
     S.t1 = curveOf(ctx, 'sq', {}, K.text);
     S.t2 = curveOf(ctx, 'rt', {}, K.text);
     S.t3 = curveOf(ctx, (x) => x * x + Math.sqrt(x), {}, K.lav);
-    S.tLabs = [wlab('y = x^2', [-1.7, 2], K.text, { align: 'right' }), wlab('y = \\sqrt{x}', [2.05, 1.9]), wlab('y = x^2 + \\sqrt{x}', [1.2, 4.3], K.lav, { align: 'right' })];
+    // (on an upright phone the left of x² lies under the Back zone, and √x's name ran under Continue in teaching mode: there x²
+    // is named right of its right branch, and √x under its own curve)
+    S.tLabs = [
+      ctx.narrow ? wlab('y = x^2', [1.9, 2.9]) : wlab('y = x^2', [-1.7, 2], K.text, { align: 'right' }),
+      wlab('y = \\sqrt{x}', ctx.narrow ? [1.55, 0.65] : [2.05, 1.9]),
+      wlab('y = x^2 + \\sqrt{x}', [1.2, 4.3], K.lav, { align: 'right' }),
+    ];
     await ctx.play(S.pl.show({ runTime: 0.6 }));
     await ctx.play(AnimGroup([S.t1.show({ runTime: 0.8 }), S.t2.show({ runTime: 0.8 }), Write(S.tLabs[0], { runTime: 0.5 }), Write(S.tLabs[1], { runTime: 0.5 })]));
     await ctx.play(AnimGroup([S.t3.show({ runTime: 1.2 }), Write(S.tLabs[2], { runTime: 0.6 })]));
