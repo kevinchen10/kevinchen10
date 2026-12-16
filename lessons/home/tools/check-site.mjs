@@ -59,6 +59,26 @@ try {
     // where chapter 2's point sits on the screen: it moves as the ruler's range changes
     const ch2At = () => page.evaluate(() => { const r = document.querySelector('[data-zoom-key="ch-2"] .zm-tg')?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; });
     const hash = () => page.evaluate(() => location.hash);
+    // How the home leaves on a click of sel: the frames of its first 450 ms (the game's page loads after that).
+    // Learn's move (go(), 'through') shrinks the home view toward the clicked button and fades it, with no zero matrix.
+    const leaving = sel => page.evaluate(sel => new Promise(res => {
+      const home = document.querySelector('#stage > .q-view-home'), b = document.querySelector(sel).getBoundingClientRect();
+      const frames = [], t0 = performance.now();
+      const look = () => {
+        const sc = /scale\(([\d.e-]+)\)/.exec(home.style.transform);
+        const [ox, oy] = home.style.transformOrigin.split(' ').map(parseFloat);
+        frames.push({ scale: sc ? +sc[1] : 1, opacity: home.style.opacity === '' ? 1 : +home.style.opacity, zeros: document.querySelectorAll('#stage > svg[data-q-overlay]').length, ox, oy });
+        if (performance.now() - t0 < 450) requestAnimationFrame(look);
+        else {
+          const last = frames[frames.length - 1], st = document.getElementById('stage').getBoundingClientRect();
+          const inside = last.ox + st.left >= b.left - 1 && last.ox + st.left <= b.right + 1 && last.oy + st.top >= b.top - 1 && last.oy + st.top <= b.bottom + 1;
+          res({ n: frames.length, scale: +Math.min(...frames.map(f => f.scale)).toFixed(2), opacity: +Math.min(...frames.map(f => f.opacity)).toFixed(2), zeros: Math.max(...frames.map(f => f.zeros)), inside });
+        }
+      };
+      document.querySelector(sel).click();
+      requestAnimationFrame(look);
+    }), sel);
+    const throughMove = m => m.scale > 0.5 && m.scale < 0.9 && m.opacity < 0.8 && m.zeros === 0 && m.inside;
     const noScroll = async tag => {
       const s = await page.evaluate(() => { const st = document.getElementById('stage'); return { sh: st.scrollHeight, ch: st.clientHeight, sw: st.scrollWidth, cw: st.clientWidth, dw: document.documentElement.scrollWidth, iw: innerWidth, dh: document.documentElement.scrollHeight, ih: innerHeight }; });
       ok(s.sw <= s.cw && s.dw <= s.iw, `${tag}: no horizontal scroll (${s.sw}/${s.cw})`);
@@ -76,8 +96,9 @@ try {
     ok(await page.title() === 'QuantL', 'title is QuantL');
     await noScroll('home');
 
-    // 2. Learn -> Geometry -> chapter 1, by clicks
-    await page.click('.zm-learn'); await settle();
+    // 2. Learn -> Geometry -> chapter 1, by clicks. Learn's move: the home pulls back toward the button
+    const learnMove = await leaving('.zm-learn'); await settle();
+    ok(throughMove(learnMove), `Learn: the home pulls back toward the button, no zero matrix (${JSON.stringify(learnMove)})`);
     ok(await hash() === '#/learn' && await view() === 'learn', `Learn: ${await hash()} ${await view()}`);
     await shot('2-learn'); await noScroll('learn');
     await page.click('[data-zoom-key="geometry"] .zm-tg'); await settle();
@@ -162,7 +183,9 @@ try {
     // today's puzzle solved there shows on the home as the game saved it
     await page.goto(BASE); await settle(3000);
     ok(await page.evaluate(() => document.querySelector('.zm-play').textContent.trim()) === "Play today's puzzle", 'game button before playing: Play today\'s puzzle');
-    await page.click('.zm-game');
+    // the home leaves for the game with Learn's move
+    const gameMove = await leaving('.zm-game');
+    ok(throughMove(gameMove) && Math.abs(gameMove.scale - learnMove.scale) < 0.12, `the game button leaves the home as Learn does (game ${JSON.stringify(gameMove)}, Learn scale ${learnMove.scale})`);
     await page.waitForURL(BASE + 'play/', { timeout: 15000 });
     await settle(3500);
     await shot('9a-play');
@@ -215,6 +238,36 @@ try {
     ok(dots[0] === '#58C4DD' && dots[1] === '#0e0e0e', `chapter dots: 1.1 done, 1.2 in progress (${dots.join()})`);
 
     ok(errors.length === 0, `no page errors${errors.length ? ':\n        ' + errors.join('\n        ') : ''}`);
+    await ctx.close();
+  }
+  // reduced motion: Learn and the game both leave the home at once, with no move and no zero matrix
+  {
+    const ctx = await browser.newContext({ viewport: SCREENS.laptop, reducedMotion: 'reduce' });
+    if (ADS_ON) await stubGoogle(ctx);
+    const page = await ctx.newPage();
+    // the home's frames after a click of sel, kept in sessionStorage, which outlives the move to play/
+    const still = async (sel, until) => {
+      await page.evaluate(sel => {
+        const home = document.querySelector('#stage > .q-view-home'), frames = [], t0 = performance.now();
+        const look = () => {
+          frames.push({ moved: !!home.style.transform || !!home.style.opacity, zeros: document.querySelectorAll('#stage > svg[data-q-overlay]').length, gone: !home.isConnected });
+          sessionStorage.setItem('check-frames', JSON.stringify(frames));
+          if (performance.now() - t0 < 250) requestAnimationFrame(look);
+        };
+        document.querySelector(sel).click();
+        look();
+      }, sel);
+      await until();
+      const frames = JSON.parse(await page.evaluate(() => sessionStorage.getItem('check-frames')) || '[]');
+      return { n: frames.length, moved: frames.some(f => f.moved), zeros: Math.max(0, ...frames.map(f => f.zeros)), gone: !!frames[0]?.gone };
+    };
+    console.log('\n== reduced motion');
+    await page.goto(BASE); await page.waitForTimeout(1500);
+    const learn = await still('.zm-learn', () => page.waitForTimeout(400));
+    ok(learn.n > 0 && !learn.moved && !learn.zeros && learn.gone, `reduced motion, Learn: the home goes at once (${JSON.stringify(learn)})`);
+    await page.goto('about:blank'); await page.goto(BASE); await page.waitForTimeout(1500);
+    const game = await still('.zm-game', () => page.waitForURL(BASE + 'play/', { timeout: 15000 }));
+    ok(game.n > 0 && !game.moved && !game.zeros && game.gone, `reduced motion, the game: the home goes at once, as for Learn, then play/ (${JSON.stringify(game)})`);
     await ctx.close();
   }
 } finally {

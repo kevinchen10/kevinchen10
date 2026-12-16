@@ -457,9 +457,10 @@
    *   mode 'out':     the reverse; the point is the new view's element matching `focus` (a
    *                   selector), i.e. where the old view lives inside the new one.
    *   mode 'through': pull back from the old view (it shrinks and fades toward the point),
-   *                   then the new view zooms in from small.
+   *                   then the new view zooms in from small. With `leave`, only the pull back:
+   *                   it ends once the old view is gone (the page then goes elsewhere).
    */
-  async function zoom(stage, oldView, makeNew, { mode = 'in', from = null, focus = null, K = 5, dur = 1.15 } = {}) {
+  async function zoom(stage, oldView, makeNew, { mode = 'in', from = null, focus = null, K = 5, dur = 1.15, leave = false } = {}) {
     if (reduced()) { oldView.remove(); makeNew(); return; }
     stage.scrollTop = 0;
     const r = stage.getBoundingClientRect();
@@ -488,8 +489,9 @@
     const entering = enter(newView, { at: mode === 'through' ? dur * 0.75 : dur * 0.45 });
     try {
       if (mode === 'through') {
-        const S = 0.5;
-        await tween(dur * 1.3, a => {
+        const S = 0.5, span = leave ? 0.5 : 1;
+        await tween(dur * 1.3 * span, a => {
+          a *= span;
           const t1 = ease(seg(a, 0, 0.5)), t2 = ease(seg(a, 0.3, 1));
           oldView.style.transform = `scale(${sc(1, S, t1)})`;
           oldView.style.opacity = String(1 - t1);
@@ -625,7 +627,7 @@
    *   ctx.api, ctx.courses, ctx.game
    *   ctx.go(route, fromEl)       route: {view:'home'} | {view:'course', course:'geometry', chapter?}
    *   ctx.lesson(dir, fromEl)     open a lesson (zero-matrix wipe first)
-   *   ctx.play(fromEl)            open today's game (wipe first)
+   *   ctx.play(fromEl)            open today's game (the view pulls back first, as for Learn)
    *   ctx.wordmark(canvas, opts)  start the Fourier wordmark; stopped automatically on view change
    *   ctx.route                   the current route
    */
@@ -699,22 +701,30 @@
       } finally { clearOverlays(root); busy = false; }
     }
     /**
-     * Cover the stage with the zero matrix, run then() (which navigates away or opens something),
-     * and uncover. The cover blocks clicks, so it must never stay: then() gets at most EXIT_WAIT
-     * seconds, any failure still uncovers, and a watchdog clears whatever is left after
-     * EXIT_DOG seconds (rAF-driven tweens stall in a background tab).
+     * Leave the view, run then() (which navigates away or opens something), and come back.
+     * By default the zero matrix covers the stage and uncovers after; with
+     * opts.transition 'through' the view pulls back the way go() leaves it for another view
+     * (zoom(), mode 'through'), and is drawn again after. The cover blocks clicks, so it must
+     * never stay: then() gets at most EXIT_WAIT seconds, any failure still uncovers, and a
+     * watchdog clears whatever is left after EXIT_DOG seconds (rAF-driven tweens stall in a
+     * background tab).
      */
-    async function exitVia(fromEl, then) {
+    async function exitVia(fromEl, then, opts = {}) {
       if (busy) return; busy = true;
       const dog = setTimeout(() => clearOverlays(root), EXIT_DOG * 1000);
-      let cover = null;
+      let cover = null, blank = null;
       try {
         try {
-          cover = await matrixOut(root, fromEl);
+          if (opts.transition === 'through') {
+            const make = () => { blank = root.appendChild(document.createElement('div')); return blank; };
+            try { await zoom(root, current.el, make, { mode: 'through', from: fromEl, leave: true }); }
+            catch (e) { console.error(e); current.el.remove(); }
+          } else cover = await matrixOut(root, fromEl);
           await Promise.race([Promise.resolve().then(then), wait(EXIT_WAIT)]);
         } catch (e) { console.error(e); }
-        // playground: we stay on the page, so redraw this view fresh under the zeros
+        // playground: we stay on the page, so redraw this view fresh (under the zeros)
         const route = current.route;
+        blank?.remove();
         stopPlayers(); cleanup?.(); current.el.remove();
         const next = render(route); next.route = route;
         current = next; cleanup = next.cleanup;
@@ -725,7 +735,7 @@
       finally { clearTimeout(dog); clearOverlays(root); busy = false; }
     }
     function lesson(dir, fromEl) { return exitVia(fromEl, () => api.open(dir)); }
-    function play(fromEl) { return exitVia(fromEl, () => api.playGame()); }
+    function play(fromEl) { return exitVia(fromEl, () => api.playGame(), { transition: 'through' }); }   // the move Learn makes (go(), 'through')
     const first = render(initial); first.route = initial;
     current = first; cleanup = first.cleanup;
     enter(current.el);
