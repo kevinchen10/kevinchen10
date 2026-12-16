@@ -744,13 +744,18 @@
     ];
   };
   // the figure beside the proof: A, B, C on a line, their coordinates as letters, the two parts end to end over the whole
-  const plift = (ctx) => (ctx.narrow ? { part: 44, whole: 74 } : LIFT); // a little lower on a phone, still clear of the point names
+  // A phone in teaching mode keeps two lines free on top for the direction, so the proof beat's figure, between the table and
+  // three stacked answer boxes, has less height there: its bars sit lower still, its coordinates come up closer to the line,
+  // and the length of the pink bar goes beside its right end, where the table above has no text (the bar itself then sits
+  // just under the table). The figure's box runs further right to keep room for it.
+  const tightFig = (ctx) => ctx.narrow && ctx.mode === 'teach';
+  const plift = (ctx) => (tightFig(ctx) ? { part: 38, whole: 68 } : ctx.narrow ? { part: 44, whole: 74 } : LIFT); // a little lower on a phone, still clear of the point names
   function proofFigure(ctx, flip) {
-    const PL = plift(ctx);
+    const PL = plift(ctx), tight = tightFig(ctx);
     const nl = NL.line(ctx.scene, { at: 0, unit: 1, span: [3.8, 7.2], ticks: { every: 100, label: 0 }, id: flip ? 'pf2' : 'pf1' });
     const pts = ABC.map(([n, x]) => nl.point(n, { x }, { name: n }));
     const letters = ['a', 'b', 'c'];
-    const under = pts.map((p, k) => new Label(co(letters[k]), { at: () => [p.x(), 0], dy: 28 * ctx.uiScale, size: ctx.narrow ? 16 : 19, z: 25 }));
+    const under = pts.map((p, k) => new Label(co(letters[k]), { at: () => [p.x(), 0], dy: (tight ? 24 : 28) * ctx.uiScale, size: ctx.narrow ? 16 : 19, z: 25 }));
     const names = flip ? [`${go('a-b')}`, `${go('b-c')}`, `${pk('a-c')}`] : [`${go('b-a')}`, `${go('c-b')}`, `${pk('c-a')}`];
     const bars = {
       a: nl.bar(pts[0], pts[1], { color: K.path, width: 7, lift: PL.part }),
@@ -758,7 +763,9 @@
       c: nl.bar(pts[0], pts[2], { color: K.direct, width: 7, lift: PL.whole }),
     };
     const tag = (x0, x1, lift, tex, color) => new Label(tex, { at: () => [(x0.x() + x1.x()) / 2, 0], dy: -(lift + 17) * ctx.uiScale, size: ctx.narrow ? 16 : 18, color, z: 25 });
-    const tags = [tag(pts[0], pts[1], PL.part, names[0], K.path), tag(pts[1], pts[2], PL.part, names[1], K.path), tag(pts[0], pts[2], PL.whole, names[2], K.direct)];
+    const side = (x, lift, tex, color) => new Label(tex, { at: () => [x.x(), 0], dx: 8 * ctx.uiScale, dy: -lift * ctx.uiScale, align: 'left', size: 16, color, z: 25 });
+    const tags = [tag(pts[0], pts[1], PL.part, names[0], K.path), tag(pts[1], pts[2], PL.part, names[1], K.path),
+      tight ? side(pts[2], PL.whole, names[2], K.direct) : tag(pts[0], pts[2], PL.whole, names[2], K.direct)];
     // before the proof says what AB is: a question mark over the gold bar, then |a - b|
     const ask = tag(pts[0], pts[1], PL.part, go('?'), K.path);
     const abs = tag(pts[0], pts[1], PL.part, go('\\lvert a-b\\rvert'), K.path);
@@ -771,7 +778,9 @@
     const word = Text('numbers grow', { at: [5.5, 0], dy: (arrowY + 20) * ctx.uiScale, size: ctx.narrow ? 13 : 14, color: K.muted, z: 4 });
     return { nl, pts, under, bars, tags, ask, abs, ar, head, word };
   }
-  const figSpec = (ctx, ins) => ({ x0: 3.2, x1: 7.8, y0: -0.2, y1: 0.2, topPx: plift(ctx).whole + 26, botPx: ctx.narrow ? 36 : 78, ins });
+  const figSpec = (ctx, ins) => (tightFig(ctx)
+    ? { x0: 3.2, x1: 8.6, y0: -0.2, y1: 0.2, topPx: plift(ctx).whole + 4, botPx: 32, ins }
+    : { x0: 3.2, x1: 7.8, y0: -0.2, y1: 0.2, topPx: plift(ctx).whole + 26, botPx: ctx.narrow ? 36 : 78, ins });
   // the table (not yet written) and the figure (a fresh start after a wipe)
   async function proofStart(ctx, flip, withArrow) {
     const p = (S.proof = W.proof(ctx.scene, PROOF(flip), { size: ctx.narrow ? 14 : 17 }));
