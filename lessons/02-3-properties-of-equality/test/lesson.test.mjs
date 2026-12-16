@@ -6,7 +6,8 @@ const GUESS = ['bars', 'which-property', 'squares', 'your-turn'];
 const BOOK = /\x6aacobs|\x68arold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
 // the caption without KaTeX's hidden MathML copy, spaces removed
-const capN = (page) => page.evaluate(() => { const c = document.querySelector('#caption').cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((e) => e.remove()); return c.textContent.replace(/\s+/g, ''); });
+// text as read on screen: the player's zero-width word joiner (U+2060) before punctuation after a formula left out
+const capN = (page) => page.evaluate(() => { const c = document.querySelector('#caption').cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((e) => e.remove()); return c.textContent.replace(/\u2060/g, '').replace(/\s+/g, ''); });
 const IDS = ['quote', 'opinion', 'rules', 'equation', 'two-bars', 'bars', 'same-number', 'reflexive', 'symmetric', 'transitive', 'solve', 'table', 'chain', 'gather', 'subtract', 'which-property', 'divide', 'solution', 'any-number', 'multiply', 'c-equals-d', 'substitution', 'substitute', 'square', 'root-rule', 'squares', 'root-sign', 'confess', 'mtal-points', 'mtal', 'snails', 'snail-laws', 'equivalence', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 
 test('every beat has a full guide: learn, teach, ask, answer; the quote comes first, then the designed beats in order', async () => {

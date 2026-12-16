@@ -665,3 +665,49 @@ for (const vp of VPS) {
     await h.ctx.close();
   });
 }
+
+// A card's words stay inside its frame: a long name wraps (its height counts), and a formula wider than the card's
+// text column is set smaller to fit, as eqs lines are, on upright phones in both modes
+const LONG_CARDS = [
+  { name: 'Multiplying and dividing rational expressions', text: '${(A + B)^2 = A^2 + 2AB + B^2},$ ${(A - B)^2 = A^2 - 2AB + B^2},$ and ${(A + B)(A - B) = A^2 - B^2}.$' },
+  { name: 'Absolute value inequalities', text: 'To make ${x^2 + bx}$ a perfect square, add ${\\Bigl(\\tfrac{b}{2}\\Bigr)^2}$: ${x^2 + bx + \\Bigl(\\tfrac{b}{2}\\Bigr)^2 = \\Bigl(x + \\tfrac{b}{2}\\Bigr)^2}.$' },
+];
+for (const vp of ['phone360', 'phone']) {
+  for (const mode of ['learn', 'teach']) {
+    test(`CH10.card: a long name and a wide formula stay inside the frame (${vp}, ${mode})`, async () => {
+      const h = await open(vp, { mode, beat: BEAT.card });
+      for (const [i, c] of LONG_CARDS.entries()) {
+        await h.ev(([c, i]) => { __t.K.destroy(); window.__L = CH10.card(scene, c, { place: i ? 'bottom' : 'top', width: 560 }); }, [c, i]);
+        await play(h, '__L.show()');
+        await frames(h);
+        const got = await h.ev(() => {
+          const svg = scene.svg.getBoundingClientRect(), r = __L.rect();
+          const glyphs = (el) => {
+            const out = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), rg = document.createRange();
+            for (let n = w.nextNode(); n; n = w.nextNode()) {
+              if (!n.textContent.trim()) continue;
+              rg.selectNodeContents(n);
+              for (const b of rg.getClientRects()) if (b.width > 0) out.push({ t: n.textContent, x: b.x - svg.x, y: b.y - svg.y, r: b.right - svg.x, b: b.bottom - svg.y });
+            }
+            return out;
+          };
+          return { r, name: glyphs(__L.mobs[1].el), text: glyphs(__L.mobs[2].el) };
+        });
+        const { r } = got, bad = [];
+        for (const [part, gs] of [['name', got.name], ['text', got.text]]) {
+          assert.ok(gs.length > 0, `${part} drawn`);
+          for (const g of gs) {
+            if (g.x < r.x - 0.5 || g.r > r.x + r.w + 0.5) bad.push(`${part} "${g.t}" across [${g.x.toFixed(1)}, ${g.r.toFixed(1)}] not in [${r.x.toFixed(1)}, ${(r.x + r.w).toFixed(1)}]`);
+            if (g.y < r.y - 0.5 || g.b > r.y + r.h + 0.5) bad.push(`${part} "${g.t}" down [${g.y.toFixed(1)}, ${g.b.toFixed(1)}] not in [${r.y.toFixed(1)}, ${(r.y + r.h).toFixed(1)}]`);
+          }
+        }
+        assert.deepEqual(bad, [], `card ${i}: every word inside the frame`);
+        const nameBottom = Math.max(...got.name.map((g) => g.b)), textTop = Math.min(...got.text.map((g) => g.y));
+        assert.ok(textTop >= nameBottom - 0.5, `card ${i}: the text starts below the name (${textTop.toFixed(1)} vs ${nameBottom.toFixed(1)})`);
+        await h.ev(() => __L.destroy());
+      }
+      assert.deepEqual(h.errors, []);
+      await h.ctx.close();
+    });
+  }
+}

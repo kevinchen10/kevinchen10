@@ -139,7 +139,8 @@ test('captions fit: two lines at 1093 px, three at 360 px, before and after ever
 });
 
 
-const captionOf = (page) => text(page, '#caption');
+// the caption as read on screen: the player's word joiner (U+2060, zero width) before punctuation after a formula left out
+const captionOf = async (page) => (await text(page, '#caption')).replace(/\u2060/g, '');
 const red = (page) => page.evaluate(() => { const h = document.getElementById('hud').innerHTML; return h.toLowerCase().includes('#fc6255') || h.includes('rgb(252, 98, 85)'); });
 const has = async (page, s) => { const t = (await labels(page)).map(plain); assert.ok(t.includes(s), `${s} not in ${t.join('|')}`); };
 

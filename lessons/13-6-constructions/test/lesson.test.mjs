@@ -42,7 +42,8 @@ const goTo = (page, i) => page.evaluate((k) => { window.player.goTo(k, { animate
 const settle = (page) => page.waitForFunction(() => ['asking', 'exploring', 'done'].includes(document.body.dataset.mode), null, { timeout: 120000 }).then(() => page.evaluate(() => document.body.dataset.mode));
 const idx = (page, id) => page.evaluate((x) => window.LESSON.beats.findIndex((b) => b.id === x), id);
 // the text as read on screen: KaTeX's hidden MathML copy is left out
-const text = (page, sel) => page.evaluate((s) => { const c = document.querySelector(s).cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((m) => m.remove()); return c.textContent.replace(/[\s\u200B]+/g, ' ').trim(); }, sel);
+// text as read on screen: the player's zero-width word joiner (U+2060) before punctuation after a formula left out
+const text = (page, sel) => page.evaluate((s) => { const c = document.querySelector(s).cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((m) => m.remove()); return c.textContent.replace(/\u2060/g, '').replace(/[\s\u200B]+/g, ' ').trim(); }, sel);
 // each world label's own text, one entry per label
 const labelTexts = (page) => page.evaluate(() => [...document.querySelectorAll('#labels > *')].map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((m) => m.remove()); return c.textContent.replace(/[\s\u200B]+/g, ' ').trim(); }));
 const screen = async (page) => (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');

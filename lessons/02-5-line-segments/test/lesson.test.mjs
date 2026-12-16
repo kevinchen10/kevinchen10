@@ -6,7 +6,8 @@ const GUESS = ['symbols', 'amy', 'bisectors', 'midpoints', 'ina', 'proof-idea', 
 const BOOK = /\x6aacobs|\x68arold|exercise \d/i;
 const norm = (s) => s.replace(/\s+/g, '').replace(/∣/g, '|');
 // the caption as a reader sees it: KaTeX's hidden MathML copy left out, all spaces removed
-const capText = async (page) => norm(await page.evaluate(() => { const c = document.querySelector('#caption').cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((e) => e.remove()); return c.textContent; }));
+// text as read on screen: the player's zero-width word joiner (U+2060) before punctuation after a formula left out
+const capText = async (page) => norm(await page.evaluate(() => { const c = document.querySelector('#caption').cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((e) => e.remove()); return c.textContent.replace(/\u2060/g, ''); }));
 const IDS = ['quote', 'net', 'stroke', 'endpoints', 'seg-line', 'symbols', 'notation', 'length', 'equal', 'midpoint', 'amy-line', 'amy', 'bisect', 'bisectors', 'midpoints', 'one-midpoint', 'halving', 'ina', 'confess', 'midpoint-def', 'stretch', 'theorem2', 'given-prove', 'proof-1', 'proof-2', 'proof-idea', 'proof-3', 'proof-4', 'proof-double', 'proof-5', 'proof-6', 'lisa-line', 'trisect', 'your-turn', 'resolve', 'takeaway', 'teaser'];
 
 test('every beat has a full guide: learn, teach, ask, answer; the beats come in the designed order', async () => {

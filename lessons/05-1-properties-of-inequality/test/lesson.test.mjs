@@ -36,10 +36,11 @@ async function open(vp, q) {
 const goTo = (page, i) => page.evaluate((k) => { window.player.goTo(k, { animate: false }); }, i);
 const settle = (page) => page.waitForFunction(() => ['asking', 'exploring', 'done'].includes(document.body.dataset.mode), null, { timeout: 60000 }).then(() => page.evaluate(() => document.body.dataset.mode));
 const idx = (page, id) => page.evaluate((x) => window.LESSON.beats.findIndex((b) => b.id === x), id);
-const text = (page, sel) => page.evaluate((s) => document.querySelector(s).textContent.trim(), sel);
+// text as read on screen: the player's zero-width word joiner (U+2060) before punctuation after a formula left out
+const text = (page, sel) => page.evaluate((s) => document.querySelector(s).textContent.replace(/\u2060/g, '').trim(), sel);
 const nextLocked = (page) => page.evaluate(() => document.getElementById('next').getAttribute('aria-disabled') === 'true');
 // the caption without KaTeX's hidden MathML copy, all white space removed (KaTeX spaces relations with margins, not spaces)
-const capS = (page) => page.evaluate(() => { const c = document.querySelector('#caption').cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((e) => e.remove()); return c.textContent.replace(/\s+/g, ''); });
+const capS = (page) => page.evaluate(() => { const c = document.querySelector('#caption').cloneNode(true); c.querySelectorAll('.katex-mathml').forEach((e) => e.remove()); return c.textContent.replace(/\u2060/g, '').replace(/\s+/g, ''); });
 // guide text without its $ signs and TeX commands, as a reader sees it
 const plain = (s) => s.replace(/\$([^$]*)\$/g, '$1').replace(/\\[a-z]+ ?/g, '').replace(/[{}]/g, '');
 const lines = (page, sel) => page.evaluate((s) => { const c = document.querySelector(s + ' .cap'); if (!c) return 0; return Math.round(c.getBoundingClientRect().height / parseFloat(getComputedStyle(document.querySelector(s)).lineHeight)); }, sel);
