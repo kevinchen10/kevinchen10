@@ -121,7 +121,10 @@
     });
     P.labels = Y.labels.filter((l) => l.y <= top).map((l) => wl(String(l.ft), [R.x, l.y], ls, K.muted, { align: 'right', dx: -14 * u }));
     // a short ruler (o.top, in world units) keeps its labels clear of the buttons when the camera shows little sky
-    P.ft = wl('\\text{ft}', [R.x, top], ls, K.muted, { align: 'right', dx: -14 * u, dy: -1.5 * ls * u });
+    // (on a wide stage too short for it, "ft" over the ruler would reach the summary button: it sits right of the ruler's top)
+    const ftTop = ctx.scene.cam.toScreen([R.x, top])[1] - 2.2 * ls * u, beside = !ctx.narrow && ftTop < ctx.insets.top;
+    P.ft = beside ? wl('\\text{ft}', [R.x, top], ls, K.muted, { align: 'left', dx: 10 * u })
+      : wl('\\text{ft}', [R.x, top], ls, K.muted, { align: 'right', dx: -14 * u, dy: -1.5 * ls * u });
     P.bow = [E.Poly(Y.bow.limb, { closed: false, stroke: K.text, width: 2, z: 5 }), E.Line(Y.bow.string[0], Y.bow.string[1], { stroke: K.text, width: 1, z: 5 })];
     P.note = o.note ? wl('\\text{no air resistance}', Y.note, sz(ctx, 14, 12), K.muted, { dy: 6 * u }) : null;
     P.all = [P.ground, P.ruler, ...P.ticks, ...P.labels, P.ft, ...P.bow, P.note].filter(Boolean);
@@ -724,11 +727,14 @@
     begin(ctx);
     paint(ctx);
     ctx.say();
-    await ctx.play(AnimGroup([S.exW.hide(), liftTo(LIFT(ctx))]));
+    // (on an upright phone the card below is tall: the lines rise all the way, so it clears the third line)
+    await ctx.play(AnimGroup([S.exW.hide(), liftTo(ctx.narrow ? 0 : LIFT(ctx))]));
     await ctx.play(morph('c', `${gray('x = -3')} \\text{ or } ${blue('x = 1')}`, { runTime: 1 }));
     await ctx.play(AP.sym.cancel(S.eq, 'c', [['x = -3', 0]]));
     await ctx.play(morph('b', gray('x = 1:\\ -\\dfrac{1}{2} - \\dfrac{1}{4} = -\\dfrac{3}{4} = \\dfrac{6}{-8}'), { runTime: 1.3 }));
     const note = AP.sym.brace(S.eq, 'a', ['+', 0], ['3', 1], { color: K.muted, label: '0 \\text{ at } x = -3', size: sz(ctx, 16, 13) });
+    // (on a wide stage the note hangs just over the next line's fractions: it rises 2 px, into the room under the brace's cusp)
+    if (!ctx.narrow) note.label.dy = -2 * ctx.uiScale;
     await ctx.play(note.show());
     const card = cardOf(ctx, CARD_EQ, true);
     await ctx.play(card.show());
