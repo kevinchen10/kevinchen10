@@ -30,6 +30,20 @@
   const side = (ctx, extra) => (ctx.narrow ? ins(extra, { left: 18, right: 18 }) : extra || {});
   const cam = (ctx, box, extra, runTime = 1) => ctx.frame(box, { insets: side(ctx, extra), pad: pad(ctx), runTime });
   const camNow = (ctx, box, extra) => ctx.frameNow(box, { insets: side(ctx, extra), pad: pad(ctx) });
+  // On an upright phone the fence, the tickets, the street grid and some lines are framed by their world points plus room in px for
+  // what is drawn in px round them (names, costs, tick numbers, braces), scaled with the type: the figure then spans the width
+  // between the Back and Continue zones, GAP px clear of each, whatever the mode's type size.
+  const GAP = 6;
+  // the scale the width allows (sw) and the one the room allows (s, no more than sw), and the world box that gives it
+  function pxFit(ctx, [x0, y0, x1, y1], px, extra) {
+    const i = ins(ctx.insets, extra), u = ctx.uiScale;
+    const l = (px.l || 0) * u, r = (px.r || 0) * u, t = (px.t || 0) * u, b = (px.b || 0) * u;
+    const w = ctx.size.w - i.left - i.right - 2 * GAP, h = ctx.size.h - i.top - i.bottom - 2 * GAP;
+    const sw = (w - l - r) / (x1 - x0), s = Math.min(sw, Math.max(1, h - t - b) / (y1 - y0));
+    return { s, sw, box: [x0 - l / s, y0 - b / s, x1 + r / s, y1 + t / s] };
+  }
+  const camPx = (ctx, box, px, extra, runTime = 1) => ctx.frame(pxFit(ctx, box, px, extra).box, { insets: extra || {}, pad: GAP, runTime });
+  const camPxNow = (ctx, box, px, extra) => ctx.frameNow(pxFit(ctx, box, px, extra).box, { insets: extra || {}, pad: GAP });
   async function wipe(ctx, runTime = 0.6) {
     const list = ctx.scene.mobs.slice();
     if (list.length) await ctx.play(E.FadeOut(list, { runTime }));
@@ -67,10 +81,11 @@
   }
 
   // ---------------------------------------------------------------- equation lines (never more than three at once)
-  // Lines sit above the picture on every stage (centered, a fifth of the way down on a phone, higher on a short one), or in
-  // a column beside it on a wide stage (col). band() says how much of the top they will take once all of a beat's rows are
-  // there, so the camera frames the figure once, under them: 'n' a plain row, 'f' a row with a \dfrac.
-  const TOP = (ctx) => (short(ctx) ? 0.02 : ctx.narrow ? 0.15 : 0.06);
+  // Lines sit above the picture on every stage (centered, near the top, so on an upright phone the figure under them has the
+  // height to span the width; higher still on a short stage), or in a column beside it on a wide stage (col). band() says how
+  // much of the top they will take once all of a beat's rows are there, so the camera frames the figure once, under them:
+  // 'n' a plain row, 'f' a row with a \dfrac.
+  const TOP = (ctx) => (short(ctx) ? 0.02 : 0.06);
   function eqsFor(ctx, colOnWide = false) {
     const right = colOnWide && !ctx.narrow;
     const size = right ? (short(ctx) ? 19 : 24) : ctx.narrow ? 22 : short(ctx) ? 20 : 27;
@@ -99,22 +114,41 @@
 
   // ---------------------------------------------------------------- the real line
   const LIFT = 14; // px: the solution bars sit just above the line
-  const lineOf = (ctx, key, o = {}) => {
-    const d = FIG.lines[key], t = ctx.narrow ? d.tn : d.ticks;
-    return AP.line(ctx.scene, Object.assign({ span: d.span, y: d.y || 0, ticks: { every: t[0], label: t[1] } }, o));
+  // A real line. On a phone with a list of numbers (nl) the line draws none of its own; each listed number comes from a bare
+  // companion line (no stroke, no arrows) one point long, so it looks, pops in and fades like the line's own numbers.
+  const realLine = (ctx, d, o = {}) => {
+    const t = ctx.narrow ? d.tn || d.ticks : d.ticks, list = ctx.narrow && d.nl;
+    const L = AP.line(ctx.scene, Object.assign({ span: (ctx.narrow && d.sn) || d.span, y: d.y || 0, ticks: { every: t[0], label: t[1] }, numbers: !list }, o));
+    if (!list) return L;
+    const nums = list.map((v) => AP.line(ctx.scene, { span: [v, v], y: o.y ?? d.y ?? 0, ticks: { every: 1, label: 1 }, color: 'none', arrows: false }));
+    const R = Object.create(L);
+    R.show = (so) => AnimGroup([L.show(so), ...nums.map((n) => n.show(so))]);
+    R.hide = () => AnimGroup([L.hide(), ...nums.map((n) => n.hide())]);
+    Object.defineProperty(R, 'mobs', { get: () => [...L.mobs, ...nums.flatMap((n) => n.mobs)] });
+    return R;
   };
-  const chartLine = (ctx, c) => AP.line(ctx.scene, { span: c.span, ticks: { every: 1, label: 1 } });
+  const lineOf = (ctx, key, o = {}) => realLine(ctx, FIG.lines[key], o);
+  const chartLine = (ctx, c) => realLine(ctx, { span: c.span, ticks: [1, 1], tn: c.tn, nl: c.nl });
   // a blue solution bar (made only when it is shown: an interval is on stage from the moment it is made)
   const ivShow = (ctx, L, id, ends, open, runTime = 1) => L.interval(id, ends, { open, color: K.truth, lift: pxLift(ctx, LIFT), width: 6 }).show({ runTime });
   // a label just above a world point (px above it)
-  const above = (ctx, tex, x, dyPx, color, size) => wl(tex, [x, 0], size ?? sz(ctx, 19, 15), color, { dy: -dyPx * ctx.uiScale });
+  const above = (ctx, tex, x, dyPx, color, size, cls) => wl(tex, [x, 0], size ?? sz(ctx, 19, 15), color, { dy: -dyPx * ctx.uiScale, ...(cls ? { cls } : {}) });
+  // a black ground under a label (ap.css), so the lines it sits on do not run through its words
+  const PLATE = 'ap-eq', PLATE_PAD = 8; // its padding at the sides (px): a label aligned left or right moves out by it to keep its words in place
 
   // ---------------------------------------------------------------- cards (a card's lines are 1.3 em apart: \tfrac only)
-  const cardOf = (ctx, c, eqsAbove = false) => CH10.card(ctx.scene, { name: c.name, text: c.text.replace(/\\dfrac/g, '\\tfrac') },
-    { place: ctx.narrow && !eqsAbove ? 'top' : 'bottom', width: ctx.narrow ? 560 : 640 });
+  // A card's name is one line: where it would run past the frame (the kit's width, padding and letter spacing), the card
+  // takes its short name (teaching type on a small phone)
+  const cardOf = (ctx, c, eqsAbove = false) => {
+    const u = ctx.uiScale, b = ctx.scene.baseInsets, width = ctx.narrow ? 560 : 640;
+    const tw = Math.min(width * u, ctx.size.w - b.left - b.right - 16 * u) - 28 * u;
+    const fits = W.measure(c.name, { size: 15 * u }).w + 0.04 * 15 * u * c.name.length <= tw;
+    return CH10.card(ctx.scene, { name: fits || !c.short ? c.name : c.short, text: c.text.replace(/\\dfrac/g, '\\tfrac') },
+      { place: ctx.narrow && !eqsAbove ? 'top' : 'bottom', width });
+  };
   const CARD_RULES = { name: 'Rules for Inequalities', text: 'Add or subtract the same number on both sides: the sign stays. Multiply or divide both sides by a positive number: it stays; by a negative number: it reverses.' };
   const CARD_SIGN = { name: 'The sign of a product', text: 'A product or quotient with an even number of negative factors is positive; with an odd number, negative. A factor changes sign only where it is 0.' };
-  const CARD_ABS = { name: 'Absolute value inequalities', text: 'For ${c > 0}$: ${\\lvert x - a \\rvert < c}$ means ${a - c < x < a + c}$ (within c of a); ${\\lvert x - a \\rvert > c}$ means ${x < a - c}$ or ${x > a + c}.$ The same with ≤ and ≥.' };
+  const CARD_ABS = { name: 'Absolute value inequalities', short: 'Absolute value rules', text: 'For ${c > 0}$: ${\\lvert x - a \\rvert < c}$ means ${a - c < x < a + c}$ (within c of a); ${\\lvert x - a \\rvert > c}$ means ${x < a - c}$ or ${x > a + c}.$ The same with ≤ and ≥.' };
 
   // ================================================================== the hook: a fence round a garden
   const FC = FIG.fence;
@@ -132,7 +166,7 @@
     P.x = wl('x', () => [S.fx / 2, 0], ls, K.gold, { valign: 'top', dy: 12 * u });
     P.w = wl('50 - x', () => [0, (50 - S.fx) / 2], ls, K.pink, { align: 'right', dx: -12 * u });
     P.top = wt('100 ft of fence', () => [S.fx / 2, 50 - S.fx], sz(ctx, 16, 13), K.muted, { valign: 'bottom', dy: -12 * u });
-    P.in = inner ? wl(inner(), () => [S.fx / 2, (50 - S.fx) / 2], sz(ctx, 17, 13), K.muted) : null;
+    P.in = inner ? wl(inner(), () => [S.fx / 2, (50 - S.fx) / 2], sz(ctx, 17, 12), K.muted) : null;
     if (P.in) P.in.addUpdater((m) => m.setContent(inner()));
     P.mobs = [P.rect, ...P.posts, P.x, P.w, P.top, ...(P.in ? [P.in] : [])];
     P.show = (fast = 1) => Succession([
@@ -142,6 +176,9 @@
     return P;
   }
   const toX = (x, runTime = 0.8) => { const a = S.fx; return anim(runTime, (k) => { S.fx = a + (x - a) * k; }, E.rate.smooth); };
+  // on an upright phone: the room the fence's names and posts take round it (px), the box every shape of the morph fits
+  // (x from 10 to 40), and the square at rest
+  const FENCE_PX = { l: 64, r: 10, t: 32, b: 32 }, FENCE_MORPH = [0, 0, 40, 40], FENCE_SQ = [0, 0, 25, 25];
   const FENCE_TINT = () => [TP('50 − x'), TG('x')];
 
   beat('fence', {
@@ -156,11 +193,13 @@
     paint(ctx, FENCE_TINT());
     ctx.say();
     S.fx = FC.start;
-    camNow(ctx, WD.fence);
+    if (ctx.narrow) camPxNow(ctx, FENCE_MORPH, FENCE_PX); else camNow(ctx, WD.fence);
     S.F = fenceParts(ctx);
     await ctx.play(S.F.show());
     // long and thin, short and wide, and back: the fence keeps its 100 ft
     for (const x of FC.morph.slice(1)) await ctx.play(toX(x, 0.8));
+    // on a phone the camera then closes in on the square
+    if (ctx.narrow) await ctx.play(camPx(ctx, FENCE_SQ, FENCE_PX, {}, 0.8));
   });
 
   const FENCE_OPTS = [{ id: 'r', text: 'From 20 to 30 feet long' }, { id: 'w1', text: '20 feet long or more' }, { id: 'w2', text: 'Exactly 20 or 30 feet long' }];
@@ -175,7 +214,8 @@
     ctx.say();
     const w = (S.fW = options(ctx, FENCE_OPTS));
     const need = wl('\\text{area} \\ge 600\\text{ ft}^2', () => [S.fx / 2, (50 - S.fx) / 2], sz(ctx, 17, 13), K.muted);
-    await ctx.play(AnimGroup([cam(ctx, WD.fence, { bottom: w.inset().bottom }, 0.6), FadeIn(need, { runTime: 0.6 })]));
+    const room = { bottom: w.inset().bottom };
+    await ctx.play(AnimGroup([ctx.narrow ? camPx(ctx, FENCE_SQ, FENCE_PX, room, 0.6) : cam(ctx, WD.fence, room, 0.6), FadeIn(need, { runTime: 0.6 })]));
     await ctx.play(w.show());
     S.fg = await ctx.ask(w, { default: 'r' });
     ctx.say('Saved. We\'ll find out how to solve this kind of question, and check at the end.', 'Guess saved for the end.');
@@ -314,7 +354,8 @@
       return E.Poly(pts, { closed: false, stroke: K.muted, width: 1.5, dash: '5 5', z: 4 });
     });
     await ctx.play(AnimGroup([...arcs.map((a) => Create(a, { runTime: 1.6 })), anim(1.6, (t) => { S.fp = [t, t]; }, E.rate.smooth)]));
-    S.fn = FIG.flip.pts.map((c, k) => above(ctx, `${FIG.flip.k * c}`, FIG.flip.k * c, 20, k ? K.lav : K.text));
+    // on a black ground (ap-eq), so the dashed arc from 5 to −10 does not run through −4
+    S.fn = FIG.flip.pts.map((c, k) => above(ctx, `${FIG.flip.k * c}`, FIG.flip.k * c, 20, k ? K.lav : K.text, undefined, PLATE));
     await ctx.play(AnimGroup(S.fn.map((n) => Write(n, { runTime: 0.4 }))));
     await ctx.play(swap(eq, 'f3', `-4 ${blue('>')} ${lav('-10')}`, { runTime: 0.9 }));
     await ctx.play(flash(eq, 'f3'));
@@ -680,6 +721,8 @@
   });
 
   // ================================================================== absolute value: distances
+  // on a phone the line (0 to 9 there) is framed with just the room its braces and tick numbers take
+  const ABS_LINE = [FIG.lines.abs.sn[0] - 0.6, 0, FIG.lines.abs.sn[1] + 0.6, 0], ABS_PX = { l: 8, r: 8, t: 58, b: 30 };
   const ABS_OPTS = [{ id: 'r', text: '(1,\\ 7)', tex: true }, { id: 'w1', text: '(-\\infty,\\ 7)', tex: true }, { id: 'w2', text: '(-3,\\ 3)', tex: true }];
   const ABS_SAY = {
     r: 'Right: within 3 of 4 means from 1 to 7, ends left out.',
@@ -698,7 +741,8 @@
     await wipe(ctx, 0.6);
     const eq = eqsFor(ctx, true);
     const w = (S.aW = options(ctx, ABS_OPTS));
-    camNow(ctx, WD.abs, ins(eq.band(['n', 'n', 'n']), { bottom: w.inset().bottom }));
+    const room = ins(eq.band(['n', 'n', 'n']), { bottom: w.inset().bottom });
+    if (ctx.narrow) camPxNow(ctx, ABS_LINE, ABS_PX, room); else camNow(ctx, WD.abs, room);
     S.L = lineOf(ctx, 'abs');
     await ctx.play(S.L.show({ runTime: 0.8 }));
     S.c4 = S.L.point('c4', 4, { r: 6 });
@@ -720,9 +764,11 @@
     paint(ctx, [TG('3')]);
     ctx.say();
     const eq = S.eq, card = cardOf(ctx, CARD_ABS, true);
-    await ctx.play(AnimGroup([S.aW.hide(), cam(ctx, WD.abs, ins(eq.band(['n', 'n', 'n']), card.inset()), 0.6)]));
+    // on a phone the line is framed with just the room its braces and tick numbers take, between the lines and the card
+    const room = ins(eq.band(['n', 'n', 'n']), card.inset());
+    await ctx.play(AnimGroup([S.aW.hide(), ctx.narrow ? camPx(ctx, ABS_LINE, ABS_PX, room, 0.6) : cam(ctx, WD.abs, room, 0.6)]));
     // two gold braces of 3 grow out of 4, then the blue interval between their far ends
-    const gap = 38;
+    const gap = sz(ctx, 38, 32);
     const br = [S.L.brace('d1', 1, 4, { label: '3', gap }), S.L.brace('d2', 4, 7, { label: '3', gap })];
     await ctx.play(LaggedStart(br.map((b) => b.show()), { lagRatio: 0.5 }));
     await ctx.play(ivShow(ctx, S.L, 'a', [1, 7], [true, true], 1));
@@ -780,7 +826,9 @@
     void u;
     return R;
   }
-  const tixBox = (ctx) => (ctx.narrow ? WD.ticketsN : WD.tickets);
+  // the tickets' camera: on a phone their world points (down to the note under Plan B's cost) and a little room in px
+  const tixCam = (ctx, extra, runTime) => (ctx.narrow ? (runTime ? camPx(ctx, WD.ticketsN, { l: 4, r: 4, t: 4, b: 10 }, extra, runTime) : camPxNow(ctx, WD.ticketsN, { l: 4, r: 4, t: 4, b: 10 }, extra))
+    : (runTime ? cam(ctx, WD.tickets, extra, runTime) : camNow(ctx, WD.tickets, extra)));
   const CAR_TINT = () => [TL('Plan B')];
   beat('carnival', {
     learn: 'Plan A: 6 dollars to enter and 25 cents a ride. Plan B: 2 dollars to enter and 50 cents a ride. Here is each cost for x rides.',
@@ -792,7 +840,7 @@
     paint(ctx, CAR_TINT());
     ctx.say();
     await wipe(ctx, 0.6);
-    camNow(ctx, tixBox(ctx));
+    tixCam(ctx);
     S.tix = ticketsOf(ctx);
     await ctx.play(S.tix.show());
   });
@@ -813,7 +861,7 @@
     paint(ctx, CAR_TINT());
     ctx.say();
     const w = (S.cW = options(ctx, CAR_OPTS));
-    await ctx.play(cam(ctx, tixBox(ctx), { bottom: w.inset().bottom }, 0.6));
+    await ctx.play(tixCam(ctx, { bottom: w.inset().bottom }, 0.6));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'more16' });
     ctx.say(CAR_SAY[g] || CAR_SAY.more16, 'Plan A is cheaper after 16 rides.');
@@ -884,10 +932,15 @@
     await wipe(ctx, 0.6);
     const eq = eqsFor(ctx);
     await ctx.play(eq.add(YT, { id: 'y1' }).anim);
-    // five chips under the line: in one row on a wide stage, in two rows (3 + 2) on a phone; gray, then white one by one
+    // five chips under the line: in one row on a wide stage; on a phone in as many rows as keep each row clear of the Back and
+    // Continue zones at this mode's type size (3 + 2, or 2 + 2 + 1 in teaching type on a small phone); gray, then white
     const y1 = eq.rect('y1'), u = ctx.uiScale, cs = sz(ctx, 19, 16), top = y1.y + y1.h + 34 * u, cx = centerX(ctx);
-    const rows = ctx.narrow ? [[0, 1, 2], [3, 4]] : [[0, 1, 2, 3, 4]];
-    const widths = STEPS.map((s) => (s.length * 0.55 + 2.2) * cs * u);
+    const widths = STEPS.map((s) => (s.length * 0.55 + 2.2) * cs * u), room = ctx.size.w - ctx.insets.left - ctx.insets.right - 16;
+    const rows = [[]];
+    STEPS.forEach((_, i) => {
+      const r = rows[rows.length - 1], w = r.reduce((t, k) => t + widths[k] + 14 * u, 0) + widths[i];
+      if (ctx.narrow && r.length && w > room) rows.push([i]); else r.push(i);
+    });
     S.chips = [];
     rows.forEach((r, j) => {
       const gapX = 14 * u, total = r.reduce((t, i) => t + widths[i], 0) + gapX * (r.length - 1);
@@ -970,6 +1023,12 @@
     w1: 'You picked 20 feet or more. But a longer garden is narrower: at 35 feet it\'s 35 · 15 = 525. Only 20 to 30 feet works.',
     w2: 'You picked exactly 20 or 30. Those give exactly 600, and every length between gives more: 25 gives 625. It\'s 20 to 30.',
   };
+  // On a phone the gold x under the fence (its foot 32 px under it) must clear the fence's line: its ticks reach 5 px above the
+  // line, and the blue bar from 20 sits beside x (at 15 once the fence is 30 long). Where 10 ft under the fence is under RES_DROP
+  // px, the line goes RES_DROP px (scaled with the type) under the fence instead, if the figure keeps the width that leaves x
+  // clear of the bar's end dot; otherwise (teaching type on a small phone) the line stays and the x fades as it comes, the gold
+  // dot on the line showing x from then on.
+  const RES_BOX = [0, FIG.lines.fence.y, 50, 30], RES_TOP = [0, 0, 50, 30], RES_PX = { l: 64, r: 14, t: 30, b: 30 }, RES_DROP = 42;
   beat('resolve', {
     learn: 'x(50 − x) ≥ 600 becomes (x − 20)(x − 30) ≤ 0 (times −1 reversed it), so 20 ≤ x ≤ 30. At 35 feet it\'s too narrow.',
     teach: 'Compare your guess with the answer.',
@@ -983,7 +1042,17 @@
     const eq = eqsFor(ctx, true);
     const w = (S.fW = options(ctx, FENCE_OPTS));
     w.setDraft(S.fg); w.lock();
-    camNow(ctx, WD.resolve, ins(eq.band(['n', 'n', 'n']), { bottom: w.inset().bottom }));
+    const room = ins(eq.band(['n', 'n', 'n']), { bottom: w.inset().bottom });
+    // on a phone: the fence's line (0 to 50, 10 ft under the fence) and the tallest fence tried (20 by 30), framed above the
+    // boxes only when they come; where three lines and the boxes leave too little height (teaching type on a small phone), the
+    // ×(−1) line leaves with them, so the figure keeps the width
+    const fit3 = pxFit(ctx, RES_BOX, RES_PX, room), keep3 = !ctx.narrow || fit3.s >= fit3.sw - 1e-6;
+    const endRoom = keep3 ? room : ins(eq.band(['n', 'n']), { bottom: w.inset().bottom });
+    const u = ctx.uiScale, s0 = pxFit(ctx, RES_BOX, RES_PX, endRoom).s, s1 = pxFit(ctx, RES_TOP, Object.assign({}, RES_PX, { b: RES_PX.b + RES_DROP }), endRoom).s;
+    const xGap = 20 - FC.tries[FC.tries.length - 1] / 2; // ft from x (under the last fence) to the bar's start
+    const lay = !ctx.narrow || -FIG.lines.fence.y * s0 >= RES_DROP * u ? 'keep' : xGap * s1 >= 12 * u + 2 ? 'drop' : 'fade';
+    const lineY = lay === 'drop' ? -RES_DROP * u / s1 : FIG.lines.fence.y, resBox = [0, lineY, 50, 30];
+    if (ctx.narrow) camPxNow(ctx, resBox, RES_PX, eq.band(['n', 'n', 'n'])); else camNow(ctx, WD.resolve, room);
     S.fx = FC.tooLong;
     S.F = fenceParts(ctx, areaTex);
     await ctx.play(S.F.show(0.6));
@@ -997,11 +1066,12 @@
     await ctx.play(AnimGroup([eq.remove('v1'), next(eq, 'v3', 'v4', '(x - 20)(x - 30) \\le 0')]));
     await ctx.play(AnimGroup([eq.remove('v2'), next(eq, 'v4', 'v5', blue('20 \\le x \\le 30'))]));
     // the fence's line under it: x on it in gold, the solution in blue
-    S.L = lineOf(ctx, 'fence');
+    S.L = lineOf(ctx, 'fence', { y: lineY });
     const gx = S.L.point('gx', () => S.fx, { color: K.gold, r: 5 });
-    await ctx.play(AnimGroup([S.L.show({ runTime: 0.8 }), gx.show()]));
+    await ctx.play(AnimGroup([S.L.show({ runTime: 0.8 }), gx.show(), ...(lay === 'fade' ? [E.FadeOut(S.F.x, { runTime: 0.8 })] : [])]));
     await ctx.play(ivShow(ctx, S.L, 'f', [20, 30], [false, false], 1));
     for (const x of FC.tries) { await ctx.play(toX(x, 0.9)); await ctx.wait(ctx.rebuilding ? 0 : 0.4); }
+    if (ctx.narrow) await ctx.play(AnimGroup([...(keep3 ? [] : [eq.remove('v3')]), camPx(ctx, resBox, RES_PX, endRoom, 0.6)]));
     await ctx.play(w.show());
     await ctx.wait(ctx.rebuilding ? 0 : 0.5);
     ctx.say(RESOLVE_SAY[S.fg] || RESOLVE_SAY.r, '20 ≤ x ≤ 30.');
@@ -1040,7 +1110,8 @@
     paint(ctx, [TL('Leo')]);
     await wipe(ctx);
     ctx.say();
-    camNow(ctx, WD.teaser);
+    // on a phone: the grid and its numbers (at 0.1 left of and under it), and a little room in px
+    if (ctx.narrow) camPxNow(ctx, WD.teaserN, { l: 10, r: 4, t: 4, b: 10 }); else camNow(ctx, WD.teaser);
     const u = ctx.uiScale, ns = sz(ctx, 14, 12), lines = [], nums = [];
     for (let v = CITY.lo; v <= CITY.hi; v++) {
       lines.push(E.Line([v, 0.5], [v, 11.5], { stroke: K.muted, width: 1, strokeOpacity: 0.5, z: 1 }));
@@ -1051,16 +1122,17 @@
     const c = FIG.cup(CITY.cafe);
     const body = E.Poly(c.body, { stroke: K.text, width: 2, fill: K.black, fillOpacity: 1, z: 12 });
     const handle = new E.Arc(c.handle.c, c.handle.r, -80, 80, { stroke: K.text, width: 2, z: 12, n: 24 });
-    const cafe = wt('café', [CITY.cafe[0] + 0.45, CITY.cafe[1] + 0.5], sz(ctx, 16, 13), K.muted, { align: 'left' });
+    // the names sit on black grounds (PLATE), so the streets do not run through them
+    const cafe = wt('café', [CITY.cafe[0] + 0.45, CITY.cafe[1] + 0.5], sz(ctx, 16, 13), K.muted, { align: 'left', cls: PLATE, dx: -PLATE_PAD });
     await ctx.play(AnimGroup([Create(body, { runTime: 0.5 }), Create(handle, { runTime: 0.5 }), Write(cafe, { runTime: 0.4 })]));
     const home = (p, name, color, below) => {
       const hs = E.Poly(FIG.house(p), { closed: true, stroke: color, width: 2, fill: K.black, fillOpacity: 1, z: 12 });
-      const lab = wt(name, p, sz(ctx, 16, 13), color, { dy: (below ? 22 : -24) * u });
+      const lab = wt(name, p, sz(ctx, 16, 13), color, { dy: (below ? 22 : -24) * u, cls: PLATE });
       return AnimGroup([Create(hs, { runTime: 0.5 }), Write(lab, { runTime: 0.4 })]);
     };
     await ctx.play(LaggedStart([home(CITY.mia, 'Mia', K.text, true), home(CITY.leo, 'Leo', K.lav, false)], { lagRatio: 0.5 }));
     const seg = E.Line(CITY.mia, CITY.cafe, { stroke: K.text, width: 2.5, z: 8 });
-    const segL = wt('5 blocks', [3.55, 5.05], sz(ctx, 15, 12), K.muted, { align: 'right' });
+    const segL = wt('5 blocks', [3.55, 5.05], sz(ctx, 15, 12), K.muted, { align: 'right', cls: PLATE, dx: PLATE_PAD });
     await ctx.play(Succession([Create(seg, { runTime: 0.8 }), Write(segL, { runTime: 0.4 })]));
     const q = wl('?', [CITY.cafe[0] + 0.75, CITY.cafe[1] - 0.45], sz(ctx, 26, 20), K.muted);
     await ctx.play(FadeIn(q, { runTime: 0.5 }));

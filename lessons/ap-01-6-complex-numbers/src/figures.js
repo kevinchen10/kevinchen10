@@ -77,7 +77,8 @@
     // three columns: number, real part, imaginary part
     wide: { cols: [0, 4.2, 7.6], head: 4.4, rows: [3.4, 2.4, 1.4, 0.4] },
     // on an upright phone each number takes two lines: the number, and its two parts under it
-    tall: { rows: [9, 6.5, 4, 1.5], dx: 0.3, dy: 1.05, imX: 3.6 },
+    // (the imaginary column's x is set on stage, so it ends just inside the Continue zone)
+    tall: { rows: [9, 6.5, 4, 1.5], dx: 0.3, dy: 1.2 },
   };
 
   // ---------------------------------------------------------------- the teaser's reservoir (the next lesson's hook)
@@ -89,8 +90,9 @@
   };
   F.res.bankX = (y) => { const [[x0, y0], [x1, y1]] = F.res.bank; return x0 + ((x1 - x0) * (y0 - y)) / (y0 - y1); };
   F.res.box = [-5, -1, 28, 12.4];
-  // on an upright phone the bank comes closer to the dam (as the next lesson draws it there), so the sketch is larger
-  F.resNarrow = Object.assign({}, F.res, { bank: [[10, 10], [13, 0]], floor: [[13, 0], [20, 0]], box: [9, -1, 28, 12.4] });
+  // on an upright phone the bank comes closer to the dam (as the next lesson draws it there), so the sketch is larger; its box
+  // runs from the bank to just past the gates' names (their text runs on in px, into the camera's side margin)
+  F.resNarrow = Object.assign({}, F.res, { bank: [[10, 10], [13, 0]], floor: [[13, 0], [20, 0]], box: [9.8, -1, 24.4, 12.4] });
   F.resNarrow.bankX = (y) => { const [[x0, y0], [x1, y1]] = F.resNarrow.bank; return x0 + ((x1 - x0) * (y0 - y)) / (y0 - y1); };
   F.resOf = (narrow) => (narrow ? F.resNarrow : F.res);
 
@@ -98,9 +100,11 @@
   F.W = {
     line: [-3, -2.8, 22, 2.6],
     loop: [-4.2, -3.2, 4.2, 3.2],
-    loopNarrow: [-2.9, -3.1, 2.9, 3.1],
+    // an upright phone frames the loop and the tall table by their world points only: the stacks, the spot names and the
+    // parts' text run on in px into the camera's side margin, so the figure spans the width between Back and Continue
+    loopNarrow: [-2.15, -3.1, 2.15, 3.1],
     parts: [-1.6, -0.4, 9.2, 5],
-    partsTall: [-0.6, 0, 7.4, 10.2],
+    partsTall: [-0.1, 0, 7, 10.2],
     teaser: [-5, -1, 28, 12.4],
   };
 

@@ -9,6 +9,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { chromium, VIEWPORTS } from '../../shared/test/helpers.mjs';
+import { textClear } from './text-clear.mjs';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cfg = JSON.parse(readFileSync(join(here, 'lesson.config.json'), 'utf8'));
@@ -207,6 +208,46 @@ test('phone360 upright: "your-turn" after the hint keeps every key on screen and
 });
 
 // the whole working at the end of each reveal: every line of the chain is on screen and the solution is blue
+// ---------------------------------------------------------------- upright phones: the figures use the width they have
+// The figure (every world-space mob on stage) measured on screen, as a share of the width between the Back and Continue
+// zones; it must stay inside that width and clear of the guess boxes and of every HUD text (equations, cards, readouts).
+const PHONE390 = VIEWPORTS.phone;
+const FIGURE_BEATS = ['fence', 'fence-guess', 'ray', 'flip-guess', 'flip', 'linear-guess', 'linear', 'between', 'quad-setup', 'quad-guess',
+  'test-point', 'sign-chart', 'repeated-guess', 'repeated', 'quotient-guess', 'quotient', 'abs-guess', 'abs-distance', 'abs-outside',
+  'carnival', 'carnival-guess', 'carnival-solve', 'medicine', 'your-turn-why', 'resolve', 'teaser'];
+const figureFit = (page) => page.evaluate(() => {
+  const sc = window.scene, b = sc.baseInsets;
+  const shown = (m) => m.el && m.el.isConnected && getComputedStyle(m.el).opacity !== '0' && +(m.el.getAttribute('opacity') ?? 1) > 0;
+  const rects = (list) => list.filter(shown).map((m) => m.el.getBoundingClientRect()).filter((r) => r.width || r.height);
+  const fig = rects(sc.mobs.filter((m) => m.space === 'world'));
+  const hud = [...rects(sc.mobs.filter((m) => m.space === 'hud' && m.content !== undefined)), ...[...document.querySelectorAll('[data-opt]')].map((e) => e.getBoundingClientRect())];
+  const L = Math.min(...fig.map((r) => r.left)), R = Math.max(...fig.map((r) => r.right));
+  const hit = fig.filter((a) => hud.some((c) => a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1)).length;
+  return { share: +((R - L) / (innerWidth - b.left - b.right)).toFixed(3), L: Math.round(L), R: Math.round(R), lo: b.left, hi: innerWidth - b.right, hit };
+});
+for (const [name, vp] of [['phone360', PHONE], ['phone', PHONE390]]) {
+  test(`${name} upright: each figure spans at least 80% of the width between the Back and Continue zones, inside it and clear of the text and boxes`, async () => {
+    const bad = [];
+    for (const mode of ['learn', 'teach']) {
+      const o = await open(vp, `?mode=${mode}`);
+      for (const id of FIGURE_BEATS) {
+        await goTo(o.page, await idx(o.page, id)); await settle(o.page);
+        await o.page.waitForTimeout(200);
+        // a guess is measured while asking and again after its reveal
+        for (const step of ['', ' revealed']) {
+          if (step && !(await o.page.evaluate(() => document.body.dataset.mode === 'asking'))) continue;
+          if (step) { await o.page.locator('[data-opt]').first().click(); await finishGuess(o.page); }
+          const f = await figureFit(o.page);
+          if (f.share < 0.8 || f.L < f.lo - 0.5 || f.R > f.hi + 0.5 || f.hit) bad.push(`${mode} ${id}${step}: ${JSON.stringify(f)}`);
+        }
+      }
+      assert.deepEqual(o.errors, []);
+      await o.ctx.close();
+    }
+    assert.deepEqual(bad, []);
+  });
+}
+
 for (const [name, vp] of [['laptop', LAPTOP], ['phone sideways', SIDE], ['phone360', PHONE]]) {
   test(`${name}: the reveals end on the right results, with the whole working on screen`, async () => {
     const o = await open(vp);
@@ -262,5 +303,90 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone sideways', SIDE], ['phone3
     has(a, '5blocks', 'teaser');
     assert.deepEqual(o.errors, []);
     await o.ctx.close();
+  });
+}
+
+// ---------------------------------------------------------------- upright phones: no text under the Back or Continue zones
+// Every label's text (equations, cards, option boxes, figure names) on every beat, after it settles, in both modes: teaching
+// mode's larger type is where a row of boxes or chips runs under a zone.
+const underZones = (page) => page.evaluate(() => {
+  const out = [];
+  const op = (el) => { let o = 1; for (let e = el; e && e.id !== 'labels'; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return 0; o *= +cs.opacity; } return o; };
+  const zones = ['back', 'next'].map((s) => [s, document.getElementById(s).getBoundingClientRect()]);
+  for (const el of document.querySelectorAll('#labels .lbl')) {
+    if (op(el) < 0.15) continue;
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (!n.textContent.trim()) continue;
+      const r = document.createRange(); r.selectNodeContents(n);
+      for (const q of r.getClientRects()) for (const [z, b] of zones) {
+        if (Math.min(q.right, b.right) - Math.max(q.left, b.left) > 0.5 && Math.min(q.bottom, b.bottom) - Math.max(q.top, b.top) > 0.5) out.push(`"${el.textContent.replace(/[​⁡\s]+/g, '')}" under ${z}`);
+      }
+    }
+  }
+  return [...new Set(out)];
+});
+// A card's name and words stay inside its frame; no label sits on a number line's ticks or numbers; on every line neighboring
+// numbers are at least 3 px apart.
+const figureText = (page) => page.evaluate(() => {
+  const out = [], R = (e) => e.getBoundingClientRect();
+  const vis = (el) => { for (let e = el; e && e !== document.body; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.15 || +(e.getAttribute('opacity') ?? 1) < 0.15) return false; } return true; };
+  const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+  const name = (el) => el.textContent.replace(/[​⁡\s]+/g, '');
+  const nums = [...document.querySelectorAll('[data-ap="line-num"]')].filter(vis).map((t) => ({ t: t.textContent, r: R(t) })).filter((n) => n.r.width);
+  const rows = {};
+  for (const n of nums) (rows[Math.round(n.r.top)] ||= []).push(n);
+  for (const row of Object.values(rows)) {
+    row.sort((a, b) => a.r.left - b.r.left);
+    for (let i = 1; i < row.length; i++) if (row[i].r.left - row[i - 1].r.right < 3) out.push(`numbers ${row[i - 1].t} and ${row[i].t} ${(row[i].r.left - row[i - 1].r.right).toFixed(1)} px apart`);
+  }
+  const marks = nums.concat([...document.querySelectorAll('[data-ap="line-ticks"]')].filter(vis).map((t) => ({ t: 'the ticks', r: R(t) })).filter((m) => m.r.width));
+  const frames = [...document.querySelectorAll('path')].filter((p) => vis(p) && p.getAttribute('fill') === '#000000' && (p.getAttribute('stroke') || '').toLowerCase() === '#888888').map(R);
+  for (const el of [...document.querySelectorAll('#labels .lbl')].filter(vis)) {
+    const q = R(el);
+    for (const f of frames) {
+      if (q.left >= f.left && q.left <= f.right && q.top >= f.top && q.top <= f.bottom && (q.right > f.right + 0.5 || q.bottom > f.bottom + 0.5)) out.push(`"${name(el)}" runs past its card frame`);
+    }
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (!n.textContent.trim()) continue;
+      const rg = document.createRange(); rg.selectNodeContents(n);
+      for (const r of rg.getClientRects()) for (const m of marks) if (hit(r, m.r)) out.push(`"${name(el)}" on ${m.t === 'the ticks' ? m.t : `the number ${m.t}`}`);
+    }
+  }
+  return [...new Set(out)];
+});
+// and (text-clear.mjs) no text overlaps other text or sits under 2 px from it, runs past its box, is cut by a box or a plate, or
+// has a drawn line through it; cancel and strike marks are meant to cross their terms, and card text past a card's frame is
+// the kit's to fix
+const CLEAR_ALLOW = [/ x ap=(strike|cancel)$/, /" past \[box\] by /];
+for (const [name, vp] of [['phone360', PHONE], ['phone', VIEWPORTS.phone]]) {
+  test(`${name} upright, both modes: card words inside the frame, line numbers apart and clear, no text on text or crossed by a line`, async () => {
+    const bad = [];
+    for (const mode of ['learn', 'teach']) {
+      const o = await open(vp, `?mode=${mode}`);
+      const ids = await o.page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+      for (let i = 1; i < ids.length; i++) {
+        await goTo(o.page, i); await settle(o.page);
+        await o.page.waitForTimeout(300);
+        for (const h of [...await figureText(o.page), ...await textClear(o.page, { allow: CLEAR_ALLOW })]) bad.push(`${mode} ${ids[i]}: ${h}`);
+      }
+      await o.ctx.close();
+    }
+    assert.deepEqual(bad, []);
+  });
+  test(`${name} upright, both modes: no text runs under the Back or Continue zones on any beat`, async () => {
+    const bad = [];
+    for (const mode of ['learn', 'teach']) {
+      const o = await open(vp, `?mode=${mode}`);
+      const ids = await o.page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+      for (let i = 1; i < ids.length; i++) {
+        await goTo(o.page, i); await settle(o.page);
+        await o.page.waitForTimeout(300);
+        for (const h of await underZones(o.page)) bad.push(`${mode} ${ids[i]}: ${h}`);
+      }
+      await o.ctx.close();
+    }
+    assert.deepEqual(bad, []);
   });
 }

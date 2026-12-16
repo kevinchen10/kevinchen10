@@ -22,8 +22,16 @@
   const sz = (ctx, wide, narrow) => (ctx.narrow ? narrow : wide);
   // boxes that hold only a formula are drawn larger: a small i or exponent must read at a glance
   const optSize = (ctx, items) => (!items.every((it) => it.tex) ? sz(ctx, 17, 15) : sz(ctx, 22, items.some((it) => it.text.length > 18) ? 17 : 20));
-  // short boxes stay in one row on a phone too; longer ones stack there when they don't fit
-  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: optSize(ctx, items), layout: items.length <= 2 || items.every((it) => it.text.length <= 7) ? 'row' : 'auto' }, o));
+  // short boxes stay in one row on a phone too, when the row fits between the Back and Continue zones at this mode's type size
+  // (W.options' own padding and gaps); otherwise they stack there
+  const rowFits = (ctx, items, size) => {
+    const u = ctx.uiScale, w = items.reduce((t, it) => t + W.measure(it.text, { tex: !!it.tex, size: size * u }).w + 24 * u, 0) + 10 * u * (items.length - 1);
+    return w <= ctx.size.w - ctx.insets.left - ctx.insets.right - 24;
+  };
+  const options = (ctx, items, o = {}) => {
+    const size = optSize(ctx, items), short = items.length <= 2 || items.every((it) => it.text.length <= 7);
+    return W.options(ctx.scene, items, Object.assign({ size, layout: short && (!ctx.narrow || rowFits(ctx, items, size)) ? 'row' : 'auto' }, o));
+  };
   const pad = (ctx) => (ctx.narrow ? 8 : 16);
   // on a phone the figure keeps a little clear of the Back and Continue zones, so no label sits under an arrow
   const side = (ctx, extra) => (ctx.narrow ? ins(extra, { left: 18, right: 18 }) : extra || {});
@@ -270,11 +278,20 @@
     paint(ctx, [TP('i² = −1'), TG('real part'), TP('imaginary part')]);
     ctx.say();
     await wipe(ctx, 0.6);
-    S.eq = topEqs(ctx, { size: sz(ctx, 40, 32), card: true });
-    const card = cardOf(ctx, CARD_CX, true);
-    await ctx.play(S.eq.add(`${pink('i')}^2 = -1`, { id: 'i', runTime: 1 }).anim);
-    await ctx.play(S.eq.add(`${gold('a')} \\quad + \\quad ${pink('bi')}`, { id: 'z' }).anim);
-    const ls = sz(ctx, 16, 14);
+    const size = sz(ctx, 40, 32), ls = sz(ctx, 16, 14), texI = `${pink('i')}^2 = -1`, texZ = `${gold('a')} \\quad + \\quad ${pink('bi')}`;
+    // on a phone the card can be tall: the two lines go up until they and the braces' names end 8 px above it
+    let card = null;
+    const top = () => {
+      const u = ctx.uiScale, base = (S.lift ?? 0.22) * ctx.size.h;
+      if (!card) return base;
+      const need = W.measure(texI, { tex: true, size: size * u }).h + 8 * u + W.measure(texZ, { tex: true, size: size * u }).h
+        + 19 * u + W.measure('\\text{imaginary part}', { tex: true, size: ls * u }).h;
+      return Math.max(0, Math.min(base, card.rect().y - 8 * u - need - (ctx.scene.baseInsets?.top || 0) - 8 * u));
+    };
+    S.eq = topEqs(ctx, Object.assign({ size, card: true }, ctx.narrow ? { offset: { top } } : {}));
+    card = cardOf(ctx, CARD_CX, true);
+    await ctx.play(S.eq.add(texI, { id: 'i', runTime: 1 }).anim);
+    await ctx.play(S.eq.add(texZ, { id: 'z' }).anim);
     const tags = [AP.sym.brace(S.eq, 'z', ['a', 0], ['a', 0], { color: K.muted, label: '\\text{real part}', size: ls }),
       AP.sym.brace(S.eq, 'z', ['b', 0], ['b', 0], { color: K.muted, label: '\\text{imaginary part}', size: ls })];
     await ctx.play(LaggedStart(tags.map((b) => b.show()), { lagRatio: 0.4 }));
@@ -315,17 +332,20 @@
     paint(ctx, [TG('real part'), TP('imaginary part')]);
     ctx.say();
     await wipe(ctx, 0.5);
-    const P = FIG.parts, ns = sz(ctx, 26, 20);
+    const P = FIG.parts, ns = sz(ctx, 26, 24);
     const fly = (lab, from, runTime = 0.8) => { const to = lab.at; lab.at = from; return AnimGroup([FadeIn(lab, { runTime: 0.3 }), anim(runTime, (t) => { lab.at = lerp2(from, to, t); }, E.rate.smooth)]); };
     const rows = [];
     if (ctx.narrow) {
       camNow(ctx, WD.partsTall);
-      const T = P.tall;
+      // the imaginary column ends just inside the Continue zone, whatever the type's scale: its widest label ("imaginary −7")
+      // is about 5.9 em; it keeps clear of the real column's widest label ("real −3/4", about 3.3 em)
+      const T = P.tall, c = ctx.scene.cam, u = ctx.uiScale, ps = 18;
+      const imX = Math.max(c.toWorld([ctx.size.w - ctx.insets.right - 6 * u, 0])[0] - (5.9 * ps * u) / c.s, T.dx + (3.6 * ps * u) / c.s);
       P.rows.forEach((r, k) => {
         const y = T.rows[k];
         rows.push({ num: wl(r.tex, [0, y], ns, K.text, { align: 'left' }),
-          re: wl(`\\text{real } {${r.re}}`, [T.dx, y - T.dy], sz(ctx, 20, 18), K.gold, { align: 'left' }),
-          im: wl(`\\text{imaginary } {${r.im}}`, [T.imX, y - T.dy], sz(ctx, 20, 18), K.pink, { align: 'left' }) });
+          re: wl(`\\text{real } {${r.re}}`, [T.dx, y - T.dy], ps, K.gold, { align: 'left' }),
+          im: wl(`\\text{imaginary } {${r.im}}`, [imX, y - T.dy], ps, K.pink, { align: 'left' }) });
       });
     } else {
       camNow(ctx, WD.parts);

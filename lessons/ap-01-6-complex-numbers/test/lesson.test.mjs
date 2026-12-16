@@ -9,6 +9,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { chromium, VIEWPORTS } from '../../shared/test/helpers.mjs';
+import { textClear } from './text-clear.mjs';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cfg = JSON.parse(readFileSync(join(here, 'lesson.config.json'), 'utf8'));
@@ -230,6 +231,44 @@ test('laptop: "power-guess" sends the pointer to −1 and i³⁰ joins its stack
   await o.ctx.close();
 });
 
+// ---------------------------------------------------------------- upright phones: the figures use the width they have
+// The figure (every world-space mob on stage) measured on screen, as a share of the width between the Back and Continue
+// zones; it must stay inside that width and clear of the guess boxes and of every HUD line (equations, readout, counter).
+const PHONE390 = VIEWPORTS.phone;
+const FIGURE_BEATS = ['never-zero', 'why-never', 'parts', 'powers', 'power-guess', 'teaser'];
+const figureFit = (page) => page.evaluate(() => {
+  const sc = window.scene, b = sc.baseInsets;
+  const shown = (m) => m.el && m.el.isConnected && getComputedStyle(m.el).opacity !== '0' && +(m.el.getAttribute('opacity') ?? 1) > 0;
+  const rects = (list) => list.filter(shown).map((m) => m.el.getBoundingClientRect()).filter((r) => r.width || r.height);
+  const fig = rects(sc.mobs.filter((m) => m.space === 'world'));
+  const hud = [...rects(sc.mobs.filter((m) => m.space === 'hud' && m.content !== undefined)), ...[...document.querySelectorAll('[data-opt]')].map((e) => e.getBoundingClientRect())];
+  const L = Math.min(...fig.map((r) => r.left)), R = Math.max(...fig.map((r) => r.right));
+  const hit = fig.some((a) => hud.some((c) => a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1));
+  return { share: (R - L) / (innerWidth - b.left - b.right), L, R, lo: b.left, hi: innerWidth - b.right, hit };
+});
+for (const [name, vp] of [['phone360', PHONE], ['phone', PHONE390]]) {
+  test(`${name} upright: each figure spans at least 80% of the width between the Back and Continue zones, inside it and clear of the lines and boxes`, LONG, async () => {
+    for (const mode of ['learn', 'teach']) {
+      const o = await open(vp, `?mode=${mode}`);
+      for (const id of FIGURE_BEATS) {
+        await goTo(o.page, await idx(o.page, id)); await settle(o.page);
+        await o.page.waitForTimeout(200);
+        // a guess is measured while asking and again after its reveal (i³⁰ joins the −1 stack)
+        for (const step of ['', ' revealed']) {
+          if (step && !(await o.page.evaluate(() => document.body.dataset.mode === 'asking'))) continue;
+          if (step) { await o.page.locator('[data-opt]').first().click(); await finishGuess(o.page); }
+          const f = await figureFit(o.page), at = `${mode} ${id}${step}: ${JSON.stringify(f)}`;
+          assert.ok(f.share >= 0.8, at);
+          assert.ok(f.L >= f.lo - 0.5 && f.R <= f.hi + 0.5, at);
+          assert.ok(!f.hit, at);
+        }
+      }
+      assert.deepEqual(o.errors, []);
+      await o.ctx.close();
+    }
+  });
+}
+
 // ---------------------------------------------------------------- the working stays on screen, three lines at most
 // What each reveal leaves on screen at rest: every line listed must be visible. Wide stages (laptop, phone sideways) and the
 // upright phone differ where a line would not fit the narrow column.
@@ -300,3 +339,44 @@ test('phone upright and sideways: no equation line runs under a card or the gues
     await o.ctx.close();
   }
 });
+
+// ---------------------------------------------------------------- upright phones: no text under the Back or Continue zones
+// Every label's text (equations, cards, option boxes, figure names) on every beat, after it settles, in both modes: teaching
+// mode's larger type is where a row of boxes or chips runs under a zone.
+const underZones = (page) => page.evaluate(() => {
+  const out = [];
+  const op = (el) => { let o = 1; for (let e = el; e && e.id !== 'labels'; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return 0; o *= +cs.opacity; } return o; };
+  const zones = ['back', 'next'].map((s) => [s, document.getElementById(s).getBoundingClientRect()]);
+  for (const el of document.querySelectorAll('#labels .lbl')) {
+    if (op(el) < 0.15) continue;
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (!n.textContent.trim()) continue;
+      const r = document.createRange(); r.selectNodeContents(n);
+      for (const q of r.getClientRects()) for (const [z, b] of zones) {
+        if (Math.min(q.right, b.right) - Math.max(q.left, b.left) > 0.5 && Math.min(q.bottom, b.bottom) - Math.max(q.top, b.top) > 0.5) out.push(`"${el.textContent.replace(/[​⁡\s]+/g, '')}" under ${z}`);
+      }
+    }
+  }
+  return [...new Set(out)];
+});
+// and (text-clear.mjs) no text overlaps other text or sits under 2 px from it, runs past its box, is cut by a box or a plate, or
+// has a drawn line through it; cancel and strike marks are meant to cross their terms, and card text past a card's frame is
+// the kit's to fix
+const CLEAR_ALLOW = [/ x ap=(strike|cancel)$/, /" past \[box\] by /];
+for (const [name, vp] of [['phone360', PHONE], ['phone', VIEWPORTS.phone]]) {
+  test(`${name} upright, both modes: no text under the Back or Continue zones, on other text, past its box or crossed by a line`, LONG, async () => {
+    const bad = [];
+    for (const mode of ['learn', 'teach']) {
+      const o = await open(vp, `?mode=${mode}`);
+      const ids = await o.page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+      for (let i = 1; i < ids.length; i++) {
+        await goTo(o.page, i); await settle(o.page);
+        await o.page.waitForTimeout(300);
+        for (const h of [...await underZones(o.page), ...await textClear(o.page, { allow: CLEAR_ALLOW })]) bad.push(`${mode} ${ids[i]}: ${h}`);
+      }
+      await o.ctx.close();
+    }
+    assert.deepEqual(bad, []);
+  });
+}

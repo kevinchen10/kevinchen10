@@ -65,13 +65,16 @@
   F.carnival = { A: (x) => 6 + 0.25 * x, B: (x) => 2 + 0.5 * x, tie: 16, note: 20 };
   F.toF = (c) => (9 / 5) * c + 32;
 
-  // ---------------------------------------------------------------- the real lines (span, ticks on wide and narrow stages)
+  // ---------------------------------------------------------------- the real lines (span, ticks on wide and narrow stages; sn: a
+  // shorter span on narrow stages, where −2 and −1 would crowd each other at one tick a unit). On a phone two negative numbers
+  // one unit apart run together, so the numbers there go every 2 where that keeps every number the beat uses (its zeros, ends
+  // and points), or are only the ones listed in nl (numbers on narrow stages): those, 0, and a few more where they don't crowd.
   F.lines = {
-    ray: { span: [-2, 7], ticks: [1, 1], tn: [1, 1] },
-    flip: { span: [-11, 6], ticks: [1, 1], tn: [1, 2] },
-    linear: { span: [-6, 4], ticks: [1, 1], tn: [1, 1] },
-    between: { span: [-3, 6], ticks: [1, 1], tn: [1, 1] },
-    abs: { span: [-2, 9], ticks: [1, 1], tn: [1, 1] },
+    ray: { span: [-2, 7], ticks: [1, 1], tn: [1, 2] },
+    flip: { span: [-11, 6], ticks: [1, 1], tn: [1, 2], nl: [-10, -4, 0, 2, 5] },
+    linear: { span: [-6, 4], ticks: [1, 1], tn: [1, 2] },
+    between: { span: [-3, 6], ticks: [1, 1], tn: [1, 1], nl: [-1, 0, 2, 4, 6] },
+    abs: { span: [-2, 9], sn: [0, 9], ticks: [1, 1], tn: [1, 1] },
     absOut: { span: [-6, 7], ticks: [1, 1], tn: [1, 2] },
     carnival: { span: [0, 30], ticks: [2, 4], tn: [2, 8] },
     medicine: { span: [30, 100], ticks: [5, 10], tn: [10, 20] },
@@ -82,25 +85,26 @@
   F.arcAt = (a, b, h, t) => [a + (b - a) * t, h * Math.sin(Math.PI * t)];
 
   // ---------------------------------------------------------------- sign charts
-  // zeros cut the span into pieces; each factor row shows its sign at the piece's test value
+  // zeros cut the span into pieces; each factor row shows its sign at the piece's test value; tn and nl: the numbers on a phone,
+  // as for the lines above (the test values have their own gray numbers over the line)
   F.charts = {
     quad: {
-      span: [-5, 7], zeros: [-2, 4], zc: ['text', 'lav'], tests: [-3, 0, 5], want: '≤',
+      span: [-5, 7], zeros: [-2, 4], zc: ['text', 'lav'], tests: [-3, 0, 5], want: '≤', tn: [1, 2],
       rows: [{ tex: 'x + 2', color: 'text', f: (x) => x + 2 }, { tex: 'x - 4', color: 'lav', f: (x) => x - 4 }],
       product: { tex: '(x + 2)(x - 4)', f: (x) => (x + 2) * (x - 4) }, picks: [1],
     },
     repeated: {
-      span: [-2, 7], zeros: [0, 2, 5], zc: ['text', 'lav', 'text'], tests: [-1, 1, 3, 6], want: '<',
+      span: [-2, 7], zeros: [0, 2, 5], zc: ['text', 'lav', 'text'], tests: [-1, 1, 3, 6], want: '<', nl: [0, 1, 2, 3, 4, 5, 6, 7],
       rows: [{ tex: 'x', color: 'text', f: (x) => x }, { tex: '(x - 2)^2', color: 'lav', f: (x) => (x - 2) ** 2 }, { tex: 'x - 5', color: 'text', f: (x) => x - 5 }],
       product: { tex: 'x(x - 2)^2(x - 5)', f: (x) => x * (x - 2) ** 2 * (x - 5) }, picks: [1, 2],
     },
     quotient: {
-      span: [-3, 5], zeros: [0, 3], zc: ['text', 'lav'], tests: [-1, 1, 4], want: '≥', undef: 3,
+      span: [-3, 5], zeros: [0, 3], zc: ['text', 'lav'], tests: [-1, 1, 4], want: '≥', undef: 3, nl: [-3, -1, 0, 1, 2, 3, 4, 5],
       rows: [{ tex: '2x', color: 'text', f: (x) => 2 * x }, { tex: '3 - x', color: 'lav', f: (x) => 3 - x }],
-      product: { tex: '\\dfrac{2x}{3 - x}', f: (x) => (2 * x) / (3 - x) }, picks: [1],
+      product: { tex: '\\dfrac{2x}{3 - x}', tn: '2x / (3 - x)', f: (x) => (2 * x) / (3 - x) }, picks: [1],
     },
     yourTurn: {
-      span: [-6, 6], zeros: [-3, 4], zc: ['text', 'lav'], tests: [-5, 0, 5], want: '≥',
+      span: [-6, 6], zeros: [-3, 4], zc: ['text', 'lav'], tests: [-5, 0, 5], want: '≥', nl: [-6, -3, 0, 2, 4, 6],
       rows: [{ tex: 'x + 3', color: 'text', f: (x) => x + 3 }, { tex: 'x - 4', color: 'lav', f: (x) => x - 4 }],
       product: { tex: '(x + 3)(x - 4)', f: (x) => (x + 3) * (x - 4) }, picks: [0, 2],
     },
@@ -125,23 +129,50 @@
   // the chart drawn on a real line L (browser only): gray dashed cuts at the zeros, each factor's name and its white signs
   // piece by piece, a gray rule, the product's row, gray test values above the pieces, blue frames round the product's chosen
   // pieces, and a gray "undefined" under a quotient's bad end. Every part is made here and put on stage by its own Anim.
+  // Measured in px at the camera's scale now: a cut starts under the line's numbers (the zero's number is not crossed) and, on a
+  // phone, where a row's name runs over it (the names sit over their rows there), it breaks round the name; a frame is tall
+  // enough to clear its sign. On a phone a quotient's name is written on one line (product.tn),
+  // so it keeps to its row's height.
   F.signChart = (ctx, c, o = {}) => {
     const narrow = ctx.narrow, u = ctx.uiScale, g = F.chartGeo(c.rows.length, narrow), P = F.pieces(c.span, c.zeros);
     const sS = o.signSize ?? (narrow ? 18 : 22), lS = o.labelSize ?? (narrow ? 14 : 19);
     const labX = narrow ? c.span[0] : c.span[0] - 0.6;
+    const sc = ctx.scene, perPx = () => 1 / sc.cam.s;
     const L = (tex, at, size, color, x = {}) => new E.Label(tex, Object.assign({ at, size, color, z: 12 }, x));
+    const texOf = (t) => t.replace(/\^2/g, `^{\\textcolor{${K.violet}}{2}}`), ptex = narrow && c.product.tn ? c.product.tn : c.product.tex;
     const name = (tex, y, color) => L(tex, [labX, y + g.labelDy], lS, color, { align: narrow ? 'left' : 'right' });
     const signs = (f, y) => P.map((p, i) => L(F.sign(f(c.tests[i])), [F.mid(p), y], sS, K.text));
     const R = { geo: g, pieces: P };
-    R.cuts = c.zeros.map((z) => E.Line([z, g.cutTop], [z, g.cutBottom], { stroke: K.muted, width: 1.5, dash: '5 5', z: 3 }));
-    R.names = c.rows.map((r, k) => name(r.tex.replace(/\^2/g, `^{\\textcolor{${K.violet}}{2}}`), g.rowY[k], K[r.color]));
+    // the names (and their px sizes) a cut may have to break round, on a phone
+    const nameRows = [...c.rows.map((r, k) => ({ tex: texOf(r.tex), y: g.rowY[k] + g.labelDy })), { tex: texOf(ptex), y: g.prodY + g.labelDy }]
+      .map((n) => Object.assign(n, root.W && narrow ? root.W.measure(n.tex, { tex: true, size: lS * u }) : { w: 0, h: 0 }));
+    const numFoot = (narrow ? 8 + 13 * 1.1 + 3 : 8 + 15 * 1.1 + 3) * u; // px under the line: the foot of its numbers, and 3 px
+    const cutParts = (z) => {
+      const k = perPx(), top = -numFoot * k;
+      const gaps = nameRows.filter((n) => labX + (n.w + 4 * u) * k > z).map((n) => [n.y - (n.h / 2 + 3 * u) * k, n.y + (n.h / 2 + 3 * u) * k]).sort((a, b) => b[1] - a[1]);
+      const parts = [];
+      let y = top;
+      for (const [lo, hi] of gaps) { if (hi < y) parts.push([y, hi]); y = Math.min(y, lo); }
+      parts.push([y, g.cutBottom]);
+      return parts;
+    };
+    R.cuts = c.zeros.flatMap((z) => Array.from({ length: nameRows.length + 1 }, (_, i) => {
+      const m = E.Line([z, g.cutTop], [z, g.cutBottom], { stroke: K.muted, width: 1.5, dash: '5 5', z: 3 });
+      m.addUpdater(() => { const p = cutParts(z)[i]; m.pts = p ? [[z, p[0]], [z, p[1]]] : [[z, g.cutBottom], [z, g.cutBottom]]; });
+      return m;
+    }));
+    R.names = c.rows.map((r, k) => name(texOf(r.tex), g.rowY[k], K[r.color]));
     R.signs = c.rows.map((r, k) => signs(r.f, g.rowY[k]));
     R.rule = E.Line([narrow ? c.span[0] : c.span[0] - 3.8, g.ruleY], [c.span[1], g.ruleY], { stroke: K.muted, width: 1, z: 3 });
-    R.pname = name(c.product.tex.replace(/\^2/g, `^{\\textcolor{${K.violet}}{2}}`), g.prodY, K.text);
+    R.pname = name(texOf(ptex), g.prodY, K.text);
     R.psigns = signs(c.product.f, g.prodY);
     R.tests = c.tests.map((t) => L(`${t}`, [t, 0], narrow ? 13 : 16, K.muted, { dy: -34 * u }));
-    const fh = narrow ? 0.5 : 0.42;
-    R.frames = c.picks.map((i) => { const [a, b] = P[i]; return E.Poly([[a + 0.15, g.prodY - fh], [b - 0.15, g.prodY - fh], [b - 0.15, g.prodY + fh], [a + 0.15, g.prodY + fh]], { closed: true, stroke: K.truth, width: 2.5, z: 11 }); });
+    const fh = () => Math.max(narrow ? 0.5 : 0.42, (0.35 * sS * u + 3) * perPx());
+    R.frames = c.picks.map((i) => {
+      const [a, b] = P[i], m = E.Poly([[a, 0], [b, 0], [b, 0], [a, 0]], { closed: true, stroke: K.truth, width: 2.5, z: 11 });
+      m.addUpdater(() => { const h = fh(); m.pts = [[a + 0.15, g.prodY - h], [b - 0.15, g.prodY - h], [b - 0.15, g.prodY + h], [a + 0.15, g.prodY + h]]; });
+      return m;
+    });
     R.undef = c.undef === undefined ? null : L('\\text{undefined}', [c.undef, g.cutBottom], narrow ? 12 : 15, K.muted, { valign: 'top', dy: 2 * u });
     R.mobs = [...R.cuts, ...R.names, ...R.signs.flat(), R.rule, R.pname, ...R.psigns, ...R.tests, ...R.frames, ...(R.undef ? [R.undef] : [])];
     R.showCuts = () => E.LaggedStart(R.cuts.map((m) => E.Create(m, { runTime: 0.5 })), { lagRatio: 0.3 });
@@ -185,10 +216,12 @@
     abs: [-2.6, -1.4, 9.6, 3],
     absOut: [-6.6, -1.4, 7.6, 2.4],
     tickets: [-1, -2.6, 23, 6.5],
-    ticketsN: [-1, -2.6, 11, 13],
+    // an upright phone's boxes hold only world points (lesson.js adds the room for names and numbers in px)
+    ticketsN: [0, -2.3, 10, 12.6],
     carnival: [-1, -1.4, 31, 2.6],
     medicine: [28, -1.4, 102, 2.6],
     teaser: [-0.9, -1.1, 12, 12],
+    teaserN: [0.1, -0.1, 11.5, 11.5],
   };
   for (const [k, c] of Object.entries(F.charts)) {
     F.W[`chart_${k}`] = F.chartBox(c, false, k === 'yourTurn' || k === 'quad' ? 4 : 4.2);
