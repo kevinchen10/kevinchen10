@@ -9,7 +9,8 @@
 //    same policy plus frame-ancestors (lessons and guides: one shared rule, the same policy with its
 //    hashes widened to 'unsafe-inline'); _headers stays within Cloudflare Pages' 100 rules and 2,000
 //    characters a line; no rule overlaps another on a header; vercel.json says the same as _headers;
-//    no meta policy names another origin, 'unsafe-eval', or an inline script without a hash.
+//    no meta policy names another origin, 'unsafe-eval', or an inline script without a hash; every local
+//    script, stylesheet and font a page loads carries a content hash (cache-refs.mjs).
 //    In pass "headers" a page gets both, as on a real host, and the meta's hashes still decide.
 // 2. pass "meta": python's server sends no headers, so the meta CSP is what the browser enforces.
 // 3. pass "headers": every same-origin response gets the headers _headers gives its path (Playwright
@@ -28,6 +29,8 @@ import { chromium } from '../../shared/test/helpers.mjs';
 import crypto from 'node:crypto';
 import { adPolicy, isLooser } from './ads-build.mjs';
 import { startPuzzle, solvePuzzle } from './daily-solve.mjs';
+import { unhashedRefs } from './cache-refs.mjs';
+
 const uniqArr = a => [...new Set(a)];
 
 const args = new Set(process.argv.slice(2));
@@ -177,6 +180,10 @@ const inlineScripts = html => [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/s
   const pp = (g['Permissions-Policy'] || '').split(/,\s*/);
   ok(pp.includes('accelerometer=(self)') && pp.includes('gyroscope=(self)') && pp.includes('magnetometer=()') && !pp.some(d => /^(accelerometer|gyroscope)=\*/.test(d)),
     'motion sensors: own pages only');
+  // every file of the site's own a page loads carries a content hash, so a CDN that keeps plain names longer than our
+  // Cache-Control (Cloudflare's Browser Cache TTL) can't serve a new page an old script (cache-refs.mjs)
+  const unhashed = PAGES.flatMap(rel => unhashedRefs(DIST, rel, fs.readFileSync(path.join(DIST, rel), 'utf8')).map(b => `${rel}: ${b}`));
+  ok(unhashed.length === 0, `every local script, stylesheet and font a page loads has a content hash${unhashed.length ? ` (${unhashed.length} without):\n        ` + unhashed.slice(0, 12).join('\n        ') : ''}`);
 }
 
 /* ---------- the server ---------- */

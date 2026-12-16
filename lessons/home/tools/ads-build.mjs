@@ -90,7 +90,7 @@ export function loaderize(html, { extractInline = false, ownPrefix = '', adsSrc 
   }
   if (adsSrc) {
     const ads = { ...adsAttrs, src: adsSrc };
-    const at = adsBefore ? list.findIndex(a => a.src === adsBefore) : -1;
+    const at = adsBefore ? list.findIndex(a => a.src.split('?')[0] === adsBefore) : -1;
     if (adsBefore && at < 0) throw new Error(`loaderize: no script ${adsBefore} to put the ads before`);
     list.splice(at < 0 ? list.length : at, 0, ads);
   }

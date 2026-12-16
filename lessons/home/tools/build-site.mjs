@@ -97,6 +97,33 @@ for (const f of fs.readdirSync(path.join(PG, 'fonts'))) copy(path.join(PG, 'font
 for (const m of page.matchAll(/(?:src|href)="([^"#:]+)"/g)) if (!fs.existsSync(path.join(OUT, m[1]))) throw new Error(`index.html needs ${m[1]}, which is missing`);
 for (const m of page.matchAll(/url\(([^):]+)\)/g)) if (!fs.existsSync(path.join(OUT, m[1]))) throw new Error(`index.html needs ${m[1]}, which is missing`);
 
+// Cache busting. The site's own scripts, stylesheets and fonts keep their names across publishes, and a CDN
+// may keep them longer than our Cache-Control says (Cloudflare's Browser Cache TTL serves .js with
+// max-age=14400 whatever _headers asks), so a new page could run an old script for hours. So every page
+// asks for each such file with a hash of its content in the query (site.js?v=3f2a9c01de), and a new
+// page (always revalidated) always loads the files it was built with. Files whose names already carry
+// a hash (the lessons' core/shared/<hash>.js, the legal pages' play/assets/<name>-<hash>.css, a
+// guide's g-<hash>.js) are left as they are. tools/check-security.mjs checks every page for this.
+const vq = rel => '?v=' + crypto.createHash('sha256').update(fs.readFileSync(path.join(OUT, rel))).digest('hex').slice(0, 10);
+const HASHED_NAME = /^(core\/shared\/[0-9a-f]{16}|play\/assets\/[^/]+-[A-Za-z0-9_-]{8}|learn\/[^/]+\/g-[0-9a-f]{8})\.(js|css|woff2?)$/;
+function versionRefs(html, rel) {
+  const dir = path.posix.dirname(rel);
+  const fix = url => {
+    if (/^([a-z][a-z0-9+.-]*:|\/\/|#|\$)/i.test(url) || url.includes('?')) return url;
+    const target = path.posix.normalize(path.posix.join(dir, url));
+    if (target.startsWith('..') || HASHED_NAME.test(target)) return url;
+    if (!fs.existsSync(path.join(OUT, target))) throw new Error(`${rel} loads ${url}, which is missing`);
+    return url + vq(target);
+  };
+  const attr = (tag, name) => tag.replace(new RegExp(`(\\s${name}=)(["'])([^"']+)\\2`, 'i'), (m, a, q, u) => a + q + fix(u) + q);
+  return html
+    .replace(/<script\b[^>]*>/gi, tag => attr(tag, 'src'))
+    .replace(/<link\b[^>]*>/gi, tag => /\srel=["']?(stylesheet|preload|modulepreload|icon)\b/i.test(tag) ? attr(tag, 'href') : tag)
+    .replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi, (m, a, css, b) => a + css.replace(/url\((["']?)([^)"']+)\1\)/g, (mm, q, u) => `url(${q}${fix(u)}${q})`) + b);
+}
+const pageV = versionRefs(page, 'index.html');
+fs.writeFileSync(path.join(OUT, 'index.html'), pageV);
+
 // the ads, when configured: ads.txt, ads.js (the config, then site/ads.js), and the home's scripts put
 // behind one hashed loader, which the strict ad policy ('strict-dynamic') needs (see ads-build.mjs)
 if (ADS.on) {
@@ -104,7 +131,7 @@ if (ADS.on) {
   const conf = { client: ADS.publisher, slots: ADS.slots, privacyEffective: ADS.privacyEffective };
   fs.writeFileSync(path.join(OUT, 'ads.js'), `window.QUANTL_ADS = ${JSON.stringify(conf)};\n` + fs.readFileSync(path.join(HOME, 'site/ads.js'), 'utf8'));
 }
-if (ADS_HOME) fs.writeFileSync(path.join(OUT, 'index.html'), loaderize(page, { adsSrc: 'ads.js', adsAttrs: { 'data-page': 'home' }, adsBefore: 'site.js' }).html);
+if (ADS_HOME) fs.writeFileSync(path.join(OUT, 'index.html'), loaderize(pageV, { adsSrc: 'ads.js' + vq('ads.js'), adsAttrs: { 'data-page': 'home' }, adsBefore: 'site.js' }).html);
 fs.writeFileSync(path.join(OUT, '..', 'ads-build.json'), JSON.stringify(ADS.on ? { on: true, home: ADS_HOME, guide: ADS_GUIDE, game: ADS_GAME } : { on: false }) + '\n');
 
 // the daily game, exactly as built: version 2 (the Daily) at play/, version 1 (the original game, with its music) at play/v1/.
@@ -194,7 +221,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
     try { f.contentWindow.focus(); } catch (e) { /* not the game */ }
   });
   var s = document.createElement('script');
-  s.setAttribute('data-page', 'game'); s.async = false; s.src = '../ads.js';
+  s.setAttribute('data-page', 'game'); s.async = false; s.src = '../ads.js${vq('ads.js')}';
   document.body.appendChild(s);
 })();</script>
 </body>
@@ -378,7 +405,7 @@ if (ADS_GUIDE) {
     });
     if (!html.includes('<main id="guide"></main>')) throw new Error(`${p.file}: no <main id="guide"></main> to put the ad slot after`);
     html = html.replace('<main id="guide"></main>', () => '<main id="guide"></main>\n<div class="qa-slot" data-slot="guide" hidden></div>');
-    const out = loaderize(html, { extractInline: true, ownPrefix: 'g-', adsSrc: '../../ads.js', adsAttrs: { 'data-page': 'guide' } });
+    const out = loaderize(html, { extractInline: true, ownPrefix: 'g-', adsSrc: '../../ads.js' + vq('ads.js'), adsAttrs: { 'data-page': 'guide' } });
     for (const f of out.files) fs.writeFileSync(path.join(path.dirname(p.file), f.name), f.body);
     fs.writeFileSync(p.file, out.html);
   }
@@ -517,6 +544,11 @@ const SHARED_RULE = { lesson: '/learn/*', guide: '/learn/*' };
 const sharedCsp = new Map();
 const widen = dirs => dirs.map(([k, ...v]) => k === 'script-src' || k === 'style-src-elem'
   ? [k, ...uniq([...v.filter(s => !s.startsWith("'sha256-")), "'unsafe-inline'"])] : [k, ...v]);
+// every page asks for the site's own files by content (see versionRefs above), before its CSP is worked out
+for (const file of htmlFiles(OUT)) {
+  const rel = path.relative(OUT, file).split(path.sep).join('/'), html = fs.readFileSync(file, 'utf8'), out = versionRefs(html, rel);
+  if (out !== html) fs.writeFileSync(file, out);
+}
 for (const file of htmlFiles(OUT).sort()) {
   const rel = path.relative(OUT, file).split(path.sep).join('/');
   const type = pageType(rel);
