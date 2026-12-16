@@ -3,6 +3,8 @@
 //   node lessons/home/tools/check-security.mjs [--quick] [--no-site]
 //     --quick     only the first two lessons (the home, the game and the legal pages are always visited)
 //     --no-site   skip check-site.mjs at the end
+//     --all       visit every page, not only those changed since the published site (security-scope.mjs)
+//     --fresh     ignore the record of visits that passed in an earlier run on the same bytes
 // 1. static checks: every page has its meta CSP first in <head>; _headers gives every page's URLs the
 //    same policy plus frame-ancestors (lessons and guides: one shared rule, the same policy with its
 //    hashes widened to 'unsafe-inline'); _headers stays within Cloudflare Pages' 100 rules and 2,000
@@ -34,6 +36,8 @@ const REPO = path.resolve(TOOLS, '../../..');
 const DIST = path.join(REPO, 'dist/quantl');
 const fails = [];
 const ok = (cond, msg) => { if (!cond) fails.push(msg); console.log(`${cond ? '  ok  ' : '  FAIL'} ${msg}`); return cond; };
+// the pages to visit: those changed since the published site, less those passed in an earlier run (security-scope.mjs)
+const SCOPE = (await import('./security-scope.mjs')).securityScope({ repo: REPO, dist: DIST, args });
 
 /* ---------- the header files ---------- */
 function parseHeaders(text) {
@@ -231,10 +235,12 @@ try {
     ctx.on('page', p => { if (p !== page) watch(p); });
     const wait = ms => page.waitForTimeout(ms);
     const visit = async (label, fn) => {
+      if (SCOPE.skip(pass.name, label)) return;
       where = label;
       const before = problems.length;
       try { await fn(); } catch (e) { note(`${e.message.split('\n')[0]}`); }
       ok(problems.length === before, `${label}${problems.length > before ? ':\n        ' + problems.slice(before).join('\n        ') : ''}`);
+      SCOPE.done(pass.name, label, problems.length === before);
     };
     // the game's own document: the shell's frame when the game's ads are on, else the page itself
     // (the frame only: a top-level play/game.html would mean the game had left the shell)
@@ -428,10 +434,11 @@ try {
 }
 
 /* ---------- check-site.mjs: everything still works ---------- */
-if (!args.has('--no-site')) {
+if (!args.has('--no-site') && SCOPE.site()) {
   console.log('\n== check-site.mjs');
   const r = spawnSync(process.execPath, [path.join(TOOLS, 'check-site.mjs'), path.join(process.env.TMPDIR || '/tmp', 'security-site')], { stdio: 'inherit' });
   ok(r.status === 0, 'check-site.mjs passes');
+  SCOPE.siteDone(r.status === 0);
 }
 console.log(fails.length ? `\n${fails.length} FAILED:\n${fails.join('\n')}` : '\nall security checks passed');
 process.exitCode = fails.length ? 1 : 0;
