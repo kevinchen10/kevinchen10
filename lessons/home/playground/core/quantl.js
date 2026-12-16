@@ -625,7 +625,7 @@
    *   ctx.api, ctx.courses, ctx.game
    *   ctx.go(route, fromEl)       route: {view:'home'} | {view:'course', course:'geometry', chapter?}
    *   ctx.lesson(dir, fromEl)     open a lesson (zero-matrix wipe first)
-   *   ctx.play(fromEl)            open today's game (wipe first)
+   *   ctx.play(fromEl, version)   open today's game (wipe first); version 1 (the original game) or 2 (the default)
    *   ctx.wordmark(canvas, opts)  start the Fourier wordmark; stopped automatically on view change
    *   ctx.route                   the current route
    */
@@ -725,7 +725,7 @@
       finally { clearTimeout(dog); clearOverlays(root); busy = false; }
     }
     function lesson(dir, fromEl) { return exitVia(fromEl, () => api.open(dir)); }
-    function play(fromEl) { return exitVia(fromEl, () => api.playGame()); }
+    function play(fromEl, version) { const v = version === 1 ? 1 : 2; return exitVia(fromEl, () => api.playGame(v)); }
     const first = render(initial); first.route = initial;
     current = first; cleanup = first.cleanup;
     enter(current.el);

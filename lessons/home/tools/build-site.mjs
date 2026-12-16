@@ -10,7 +10,8 @@
 //   2. regenerates home/playground/course.js and thumbs.js (tools/course-data.mjs); a lesson with no
 //      built index.html is listed there as coming soon;
 //   3. writes dist/quantl/: index.html and site.js (from home/site/), course.js, thumbs.js, core/,
-//      layouts/zoom.js, fonts/, play/ (the daily game, as built), and learn/<dir>/index.html and
+//      layouts/zoom.js, fonts/, play/ (the daily game, as built: version 2 at play/, the original game,
+//      version 1, at play/v1/), and learn/<dir>/index.html and
 //      guide.html for each ready lesson, each given a small "QuantL" link back to its chapter;
 //   3b. gives every page a Content-Security-Policy (a meta tag in the page, and a header) and writes the
 //      hosting config for it and the other security and caching headers: _headers, vercel.json and
@@ -106,8 +107,10 @@ if (ADS.on) {
 if (ADS_HOME) fs.writeFileSync(path.join(OUT, 'index.html'), loaderize(page, { adsSrc: 'ads.js', adsAttrs: { 'data-page': 'home' }, adsBefore: 'site.js' }).html);
 fs.writeFileSync(path.join(OUT, '..', 'ads-build.json'), JSON.stringify(ADS.on ? { on: true, home: ADS_HOME, guide: ADS_GUIDE, game: ADS_GAME } : { on: false }) + '\n');
 
-// the daily game, exactly as built
+// the daily game, exactly as built: version 2 (the Daily) at play/, version 1 (the original game, with its music) at play/v1/.
+// Both games share play/'s legal pages; version 1 links to them one level up.
 if (!fs.existsSync(path.join(HOME, 'play/index.html'))) throw new Error('lessons/home/play/ has no index.html: copy the built game there');
+if (!fs.existsSync(path.join(HOME, 'play/v1/index.html'))) throw new Error('lessons/home/play/v1/ has no index.html: the original game (version 1) belongs there');
 copyDir(path.join(HOME, 'play'), path.join(OUT, 'play'));
 // The game's own "QuantL" button only goes back to the game's start screen, so a player had no way
 // from the game to the lessons. Two ways back to the home's Learn view are added here (the game itself
@@ -229,6 +232,46 @@ a{color:#58C4DD}
   }
 }
 
+// Version 1 (play/v1/, the original game) gets the Learn link it had, in its own shape: the same link in its top
+// bar wider than 640px, and on phones a "Learn" button under "Monthly Teasers" and "More" on its start screen.
+// Version 1 is never framed and carries no ads, so its links stay in the window as they are.
+{
+  const file = path.join(OUT, 'play/v1/index.html');
+  let html = fs.readFileSync(file, 'utf8');
+  if (!html.includes('</head>') || !html.includes('</body>') || !html.includes('"hud"') || !html.includes('home-row')) throw new Error('play/v1/index.html: the game has changed shape; update its Learn link in build-site.mjs');
+  const css = `<style id="quantl-learn-css">
+#quantl-learn{margin-left:14px;font-size:16px;color:var(--grey);text-decoration:none;transition:color .3s var(--ease);-webkit-tap-highlight-color:transparent}
+#quantl-learn:hover{color:var(--blue)}
+#quantl-learn:focus-visible{outline:1px solid var(--grey);outline-offset:4px}
+@media (max-width:640px){#quantl-learn{display:none}}
+@media (min-width:641px){#quantl-learn-btn{display:none}}
+</style>`;
+  const js = `<script id="quantl-learn-js">(function () {
+  var LEARN = '../../#/learn';
+  var add = function () {
+    var b = document.querySelector('header.hud .brand');
+    if (b && !document.getElementById('quantl-learn')) {
+      var a = document.createElement('a');
+      a.id = 'quantl-learn'; a.href = LEARN; a.textContent = 'Learn';
+      a.setAttribute('aria-label', 'Learn: the QuantL lessons');
+      b.appendChild(a);
+    }
+    var row = document.querySelector('.home-block > .home-row');
+    if (row && !document.getElementById('quantl-learn-btn')) {
+      var k = document.createElement('button');
+      k.id = 'quantl-learn-btn'; k.type = 'button'; k.className = 'ghost'; k.textContent = 'Learn';
+      k.setAttribute('aria-label', 'Learn: the QuantL lessons');
+      k.addEventListener('click', function () { location.href = LEARN; });
+      row.parentNode.insertBefore(k, row.nextSibling);
+    }
+  };
+  new MutationObserver(add).observe(document.documentElement, { childList: true, subtree: true });
+  add();
+})();</script>`;
+  html = html.replace('</head>', () => `${css}\n</head>`).replace('</body>', () => `${js}\n</body>`);
+  fs.writeFileSync(file, html);
+}
+
 // The privacy page (the game's, copied as built) says "no ads". With ads on, its wording is changed here.
 if (ADS.on) {
   const file = path.join(OUT, 'play/privacy.html');
@@ -237,9 +280,9 @@ if (ADS.on) {
   const edits = [
     [/<p class="updated">Effective [^<]+<\/p>/, `<p class="updated">Effective ${when}</p>`],
     ['<p><strong>The short version.</strong> QuantL has no accounts, no ads, no tracking cookies and no analytics.</p>',
-      "<p><strong>The short version.</strong> QuantL has no accounts, no tracking cookies of its own and no analytics. The home page, the daily game and the teacher's guides show ads from Google; the lessons never do.</p>"],
+      "<p><strong>The short version.</strong> QuantL has no accounts, no tracking cookies of its own and no analytics. The home page, the daily game (version 2) and the teacher's guides show ads from Google; the lessons and version 1 of the game never do.</p>"],
     ["<h2>4. What we don't do</h2>",
-      "<h2>4. Ads, and what we don't do</h2>\n      <p>The home page, the daily game and the teacher's guides show ads from Google. The lessons never show ads, and neither the home page nor the game shows any while a device is in Teach mode. Google chooses ads from the content of the page, not from your browsing, with one exception: on a teacher's guide opened in Teach mode, Google may personalize ads, but never for people it knows are under 18. Google may use cookies or similar storage to limit how often an ad repeats, to measure ads and to prevent fraud. Visitors in the European Economic Area, the UK and Switzerland are asked for consent first. Learn how Google uses information from sites that use its services at <a href=\"https://policies.google.com/technologies/partner-sites\">policies.google.com/technologies/partner-sites</a>, and control personalized ads at <a href=\"https://adssettings.google.com\">adssettings.google.com</a>.</p>"],
+      "<h2>4. Ads, and what we don't do</h2>\n      <p>The home page, the daily game (version 2) and the teacher's guides show ads from Google. The lessons and version 1 of the game never show ads, and neither the home page nor the game shows any while a device is in Teach mode. Google chooses ads from the content of the page, not from your browsing, with one exception: on a teacher's guide opened in Teach mode, Google may personalize ads, but never for people it knows are under 18. Google may use cookies or similar storage to limit how often an ad repeats, to measure ads and to prevent fraud. Visitors in the European Economic Area, the UK and Switzerland are asked for consent first. Learn how Google uses information from sites that use its services at <a href=\"https://policies.google.com/technologies/partner-sites\">policies.google.com/technologies/partner-sites</a>, and control personalized ads at <a href=\"https://adssettings.google.com\">adssettings.google.com</a>.</p>"],
     ["<li>We don't use advertising, tracking cookies, third-party analytics or social-media trackers.</li>",
       "<li>We don't use tracking cookies of our own, analytics or social-media trackers.</li>"],
   ];
@@ -394,11 +437,15 @@ function zoomCss() {
 //   img        the home's, the game's and the legal pages' favicon is a data: SVG, and the home's
 //              lesson thumbnails are data: JPEGs; a lesson's summary cards show data: JPEG stills,
 //              and guides share the lessons' /learn/* header rule, so both allow data: images.
+//   connect    version 1 of the game (play/v1/) fetches its teaser music (music/*.mp3, same origin) for
+//              Web Audio. It loads its fonts with new FontFace(arrayBuffer), which no directive governs.
 const PAGE_TYPES = {
   home: { styleAttr: true, font: ["'self'"], img: ['data:'], extraStyles: () => [zoomCss()] },
   game: { styleAttr: true, font: ['data:'], img: ['data:'] },
   // the game in the shell's frame (ads on): the game's policy, framed by the site itself only
   framedGame: { styleAttr: true, font: ['data:'], img: ['data:'], framedBy: "'self'" },
+  // version 1, the original game (play/v1/): its own policy, as it had at play/; never framed, no ads
+  gameV1: { styleAttr: true, img: ['data:'], connect: ["'self'"] },
   gameShell: {},
   notFound: { img: ['data:'] },
   legal: { font: ["'self'"], img: ['data:'] },
@@ -406,7 +453,7 @@ const PAGE_TYPES = {
   guide: { styleAttr: true, font: ['data:'], img: ['data:'] },
 };
 const pageType = rel => rel === 'index.html' ? 'home' : rel === '404.html' && ADS_GAME ? 'notFound' : rel === 'play/index.html' ? (ADS_GAME ? 'gameShell' : 'game')
-  : rel === 'play/game.html' && ADS_GAME ? 'framedGame' : rel.startsWith('play/') ? 'legal'
+  : rel === 'play/game.html' && ADS_GAME ? 'framedGame' : rel === 'play/v1/index.html' ? 'gameV1' : rel.startsWith('play/v1/') ? null : rel.startsWith('play/') ? 'legal'
   : /^learn\/[^/]+\/index\.html$/.test(rel) ? 'lesson' : /^learn\/[^/]+\/guide\.html$/.test(rel) ? 'guide' : null;
 // the policy as a list of directives; `header` adds what only a header can carry
 const isAdType = type => (type === 'home' && ADS_HOME) || (type === 'guide' && ADS_GUIDE) || type === 'gameShell';
@@ -504,6 +551,7 @@ for (const [p, csp] of sharedCsp) rules.push([p, { 'Content-Security-Policy': cs
 // caching: the legal pages' assets (play/assets: their stylesheet and its fonts) carry content hashes; everything else keeps its name across changes
 const cacheRules = [
   ['/play/assets/*', 'public, max-age=31536000, immutable'],
+  ['/play/v1/music/*', 'public, max-age=86400'],
   ['/fonts/*', 'public, max-age=604800'],
   // plain names that change with the pages: always revalidate, so a page never runs older code
   ...['/site.js', '/course.js', '/thumbs.js', '/core/*', '/layouts/*', ...(ADS.on ? ['/ads.js', '/ads.txt'] : [])].map(p => [p, HTML_CACHE]),
@@ -580,7 +628,7 @@ ${cacheRules.filter(([, v]) => v !== HTML_CACHE).map(([p, v]) => `- \`${p}\`: \`
 
 ## Content-Security-Policy, by page type
 
-${['home', 'game', 'legal', 'lesson', 'guide'].map(t => sample(t) && `- **${t}** (e.g. \`${sample(t).rel}\`):\n  \`${cspText(sample(t).csp.map(d => d.length > 4 && d[1].startsWith("'sha256-") ? [d[0], `<${d.length - 1} hashes>`] : d.map(s => s.startsWith("'sha256-") ? "'sha256-...'" : s)))}\``).filter(Boolean).join('\n')}
+${['home', 'game', 'gameV1', 'legal', 'lesson', 'guide'].map(t => sample(t) && `- **${t}** (e.g. \`${sample(t).rel}\`):\n  \`${cspText(sample(t).csp.map(d => d.length > 4 && d[1].startsWith("'sha256-") ? [d[0], `<${d.length - 1} hashes>`] : d.map(s => s.startsWith("'sha256-") ? "'sha256-...'" : s)))}\``).filter(Boolean).join('\n')}
 
 Each page's own hashes are in \`_headers\` and in its meta tag. Why each source is there:
 
@@ -602,6 +650,9 @@ Each page's own hashes are in \`_headers\` and in its meta tag. Why each source 
   KaTeX fonts are inlined as \`data:\`.
 - \`img-src data:\`: the data: SVG favicon (home, game, legal pages) and the home's data: JPEG
   thumbnails, and the data: JPEG stills on a lesson's summary cards (guides share the lessons' rule).
+- \`connect-src 'self'\` (version 1 of the game, \`play/v1/\`, only): a teaser fetches its music
+  (\`play/v1/music/*.mp3\`) for Web Audio. Version 1 loads its fonts with \`new FontFace(arrayBuffer)\`,
+  which no directive governs, so it has no \`font-src\`.
 
 ## Host notes
 
@@ -622,7 +673,7 @@ Each page's own hashes are in \`_headers\` and in its meta tag. Why each source 
 
 ${ADS.on ? `Ads are **on** in this build (publisher \`${ADS.publisher}\`, from \`lessons/home/site/ads.json\` or \`--ads\`).
 
-- **Which pages:** ${[ADS_HOME && 'the home (\`index.html\`: the chapter and course views, and the landing view once the day\'s game is done; none in Teach mode)', ADS_GUIDE && 'every teacher\'s guide (\`learn/*/guide.html\`)', ADS_GAME && 'the daily game\'s shell (\`play/index.html\`; none in Teach mode)'].filter(Boolean).join('; ')}. Lessons, ${ADS_GAME ? 'the framed game itself (\`play/game.html\`)' : 'the game'} and the legal pages
+- **Which pages:** ${[ADS_HOME && 'the home (\`index.html\`: the chapter and course views, and the landing view once the day\'s game is done; none in Teach mode)', ADS_GUIDE && 'every teacher\'s guide (\`learn/*/guide.html\`)', ADS_GAME && 'the daily game\'s shell (\`play/index.html\`; none in Teach mode)'].filter(Boolean).join('; ')}. Lessons, ${ADS_GAME ? 'the framed game itself (\`play/game.html\`)' : 'the game'}, version 1 of the game (\`play/v1/\`) and the legal pages
   carry no ad code and make no request to another host. \`ads.txt\` at the root names the publisher.
 - **Ad units** (one AdSense display unit per slot ID in \`ads.json\`; a slot left \`null\` shows nothing):
 ${[['home', 'the home\'s chapter and course views', '728×90, or 320×100 on a phone'], ['game', 'the home\'s landing view after the game', '728×90 or 320×100'],

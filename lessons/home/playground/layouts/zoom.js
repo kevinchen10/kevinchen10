@@ -40,11 +40,13 @@
 .ly-zoom .zm-gd{font-size:var(--sb);color:#b9b9b9;margin-top:4px}
 .ly-zoom .zm-gr{line-height:0;margin:14px 0 10px}
 .ly-zoom .zm-gr svg{display:block;height:var(--rs);width:auto}
-.ly-zoom .zm-play{display:inline-flex;flex-direction:column;min-height:var(--tap);justify-content:center}
-.ly-zoom .zm-play .t{display:flex;align-items:center;gap:.55em}
+/* the two versions of the game, side by side: version 1 (the original game, play/v1/) and version 2 (the Daily, play/) */
+.ly-zoom .zm-vers{display:flex;flex-wrap:nowrap;align-items:center;gap:0 clamp(18px,8%,36px);max-width:100%}
+.ly-zoom .zm-play{display:inline-flex;flex-direction:column;min-height:var(--tap);justify-content:center;white-space:nowrap;flex:none}
+.ly-zoom .zm-play .t{display:flex;align-items:center;gap:.55em;transition:color .3s}
 .ly-zoom .zm-play .t svg{width:.7em;height:.8em;flex:none}
 .ly-zoom .zm-play .zm-u{background:#58C4DD;height:1.5px}
-.ly-zoom .zm-game:hover .zm-play .t{color:#58C4DD}
+.ly-zoom .zm-play:hover .t{color:#58C4DD}
 
 /* ---------- the levels (learn, course, chapter) ---------- */
 .ly-zoom .zm-level{position:relative;height:100%}
@@ -499,12 +501,12 @@
       <span class="zm-ends" aria-hidden="true"><span>${esc(C[0].name)}</span><span>${esc(C[C.length - 1].name)}</span></span>
     </button>
     <span class="zm-vsep" data-in="fade" data-at="0.3" aria-hidden="true"></span>
-    <button class="zm-game" data-in="fade" data-at="0.3" aria-label="The Daily Math Game, No. ${esc(g.no)}: ${esc(QuantL.playLabel(g))}">
+    <div class="zm-game" role="group" data-in="fade" data-at="0.3" aria-label="The Daily Math Game, No. ${esc(g.no)}: ${esc(QuantL.playLabel(g))}">
       <span class="zm-gt">The Daily Math Game</span>
       <span class="zm-gd">No. ${esc(g.no)} · ${esc(g.dateLabel)}</span>
       <span class="zm-gr" data-lag="0.15" data-at="0.45">${QuantL.cards(g, { size: 30 })}</span>
-      <span class="zm-play"><span class="t">${PLAY}<span>${esc(QuantL.playLabel(g))}</span></span><span class="zm-u" data-rule></span></span>
-    </button>
+      <span class="zm-vers">${[1, 2].map(v => `<button class="zm-play" type="button" data-version="${v}"><span class="t">${PLAY}<span>Try version ${v}</span></span><span class="zm-u" data-rule></span></button>`).join('')}</span>
+    </div>
   </div>
 </div>`;
     const canvas = el.querySelector('.zm-wm');
@@ -535,7 +537,8 @@
       }
       ctx.go({ view: 'learn' }, btn, { transition: 'through' });
     });
-    el.querySelector('.zm-game').addEventListener('click', e => ctx.play(e.currentTarget));
+    // the game: version 1 (the original game) or version 2 (the Daily), each leaving through the zero matrix
+    el.querySelectorAll('.zm-play').forEach(b => b.addEventListener('click', e => ctx.play(e.currentTarget, Number(e.currentTarget.dataset.version))));
   }
 
   /* ---------------- learn: the course line ---------------- */

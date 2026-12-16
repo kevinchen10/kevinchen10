@@ -111,7 +111,7 @@ h1{font-weight:400;font-size:22px;margin:0 8px 0 0;letter-spacing:.01em}
     setMode(m) { if (m !== 'learn' && m !== 'teach') return; mode = m; try { localStorage.setItem('lesson-mode', m); } catch (e) {} },
     open(dir) { const l = lessons[dir]; if (!l) return; toast(l.status === 'ready' ? `Would open “${l.title}” in ${mode === 'teach' ? 'teaching' : 'learning'} mode` : `“${l.title}” is still being made`); },
     guide(dir) { const l = lessons[dir]; if (l) toast(`Would open the teacher’s guide for “${l.title}”`); },
-    playGame() { toast(`Would open today’s puzzle, No. ${game.no}`); },
+    playGame(version) { toast(`Would open today’s puzzle, No. ${game.no}${version === 1 ? ', version 1' : ''}`); },
     toast,
   };
 
