@@ -21,8 +21,43 @@
   const reset = () => { for (const k of Object.keys(S)) delete S[k]; };
   const ins = (...is) => is.reduce((acc, x) => E.mergeInsets(acc, x || {}), {});
   const begin = (ctx) => { S.nw = ctx.narrow; };
-  // two short boxes sit in one row on a phone too, so the figure keeps the height; more stack there when they don't fit
-  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17, layout: items.length <= 2 ? 'row' : 'auto' }, o));
+  // two short boxes sit in one row on a phone too, so the figure keeps the height; more stack there when they don't fit.
+  // On a phone held upright the boxes take the lower part of the stage, where the plane would run on under them (its axis
+  // through the boxes, its numbers between them): there a guess on the plane (o.floor) gets a black floor from the top of the
+  // band the boxes take down to the bottom of the stage, so the plane stops above the boxes. The floor comes and goes with them.
+  const options = (ctx, items, o = {}) => {
+    const { floor: wantFloor, ...rest } = o;
+    const w = W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17, layout: items.length <= 2 ? 'row' : 'auto' }, rest));
+    if (!wantFloor || !ctx.narrow) return w;
+    const f = floorOf(ctx, w), show0 = w.show, hide0 = w.hide;
+    w.floor = f;
+    w.show = () => AnimGroup([FadeIn(f, { runTime: 0.3 }), show0()]);
+    w.hide = () => AnimGroup([hide0(), FIG.fade(f, 0.5)]);
+    return w;
+  };
+  // the floor: a black HUD rect over the band the boxes take (from the band's top to the stage's bottom, the whole width), under
+  // every other HUD shape (the boxes, their marks) and over the whole world layer (the plane, its numbers, the curves); drawn
+  // after the plane's numbers each frame, it also hides any number that would reach into it, so none shows cut in half
+  let FL = null;
+  function floorOf(ctx, w) {
+    if (!FL) {
+      FL = class extends E.PathMob {
+        draw(scene) {
+          super.draw(scene);
+          if (!(+this.style.opacity > 0.01)) return;
+          const top = this.pts[0][1];
+          for (const t of document.querySelectorAll('[data-ap="num"]')) {
+            if (t.style.display === 'none') continue;
+            if (t.getBoundingClientRect().bottom > top - 1) t.style.display = 'none';
+          }
+        }
+      };
+    }
+    const sc = ctx.scene, band = w.inset().bottom;
+    const f = new FL([[0, 0], [1, 0], [1, 1], [0, 1]], { space: 'hud', closed: true, stroke: 'none', width: 0, fill: K.black, fillOpacity: 1, z: -1, attrs: { 'data-fig': 'floor' } });
+    f.addUpdater((m) => { const top = sc.size.h - sc.baseInsets.bottom - band, W0 = sc.size.w, H0 = sc.size.h; m.pts = [[0, top], [W0, top], [W0, H0], [0, H0]]; });
+    return f;
+  }
   const pad = (ctx) => (ctx.narrow ? 8 : 16);
   // on a phone the figure keeps a little clear of the Back and Continue zones, so no label sits under an arrow
   const side = (ctx, extra) => (ctx.narrow ? ins(extra, { left: 18, right: 18 }) : extra || {});
@@ -78,11 +113,14 @@
   };
   const readoutOf = (ctx, rows) => CH10.readout(ctx.scene, rows, { size: ctx.narrow ? 16 : 19, place: ctx.narrow ? 'top' : 'right' });
   // a card sits at the bottom on a laptop; on a phone at the top, or at the bottom when equation lines hold the top
-  const cardOf = (ctx, c, eqsAbove = false) => CH10.card(ctx.scene, c, { place: ctx.narrow && !eqsAbove ? 'top' : 'bottom', width: ctx.narrow ? 560 : 640 });
+  const cardOf = (ctx, c, eqsAbove = false) => tagCard(CH10.card(ctx.scene, c, { place: ctx.narrow && !eqsAbove ? 'top' : 'bottom', width: ctx.narrow ? 560 : 640 }));
+  // A card's frame and words carry data-card: the tests hold the card's place clear of the Back and Continue zones, while how its
+  // words fit inside it (a long name, a formula wider than the card) is the kit's to settle
+  const tagCard = (card) => { for (const m of card.mobs) m.attrs = Object.assign({}, m.attrs, { 'data-card': m === card.mobs[0] ? 'frame' : 'text' }); return card; };
   // beside a figure: on a wide stage the card sits bottom right, under the equation column and as wide as it, so the figure keeps
   // its size; on a phone it goes under the figure (the equation lines hold the top). cardIns is what the figure must keep clear.
   const sideCard = (ctx, c) => (ctx.narrow ? cardOf(ctx, c, true)
-    : CH10.card(ctx.scene, c, { place: 'bottom', width: 300, offset: { x: () => (ctx.size.w - ctx.insets.left - ctx.insets.right - 300 * ctx.uiScale) / 2 - 8 * ctx.uiScale } }));
+    : tagCard(CH10.card(ctx.scene, c, { place: 'bottom', width: 300, offset: { x: () => (ctx.size.w - ctx.insets.left - ctx.insets.right - 300 * ctx.uiScale) / 2 - 8 * ctx.uiScale } })));
   const cardIns = (ctx, card) => (ctx.narrow ? card.inset() : {});
   // the explore counter, just above the caption band
   const counterAt = (ctx) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 14 * ctx.uiScale];
@@ -268,7 +306,7 @@
     paint(ctx);
     ctx.say();
     await wipeBut(ctx, planeKeep());
-    const w = options(ctx, ADDR);
+    const w = options(ctx, ADDR, { floor: true });
     await ctx.play(AnimGroup([plane(ctx), cam(ctx, boxOf(ctx, 'addr'), { bottom: w.inset().bottom }, 0.8)]));
     const pt = dot([-3, 2], K.lav, 6);
     await ctx.play(FadeIn(pt, { runTime: 0.4 }));
@@ -335,7 +373,7 @@
     paint(ctx);
     ctx.say();
     await wipeBut(ctx, planeKeep());
-    const w = options(ctx, STRIP, { layout: 'auto' });
+    const w = options(ctx, STRIP, { layout: 'auto', floor: true });
     await ctx.play(AnimGroup([plane(ctx), cam(ctx, WD.regions, ins(eqTopIns(ctx), { bottom: w.inset().bottom }), 0.6)]));
     await ctx.play(Write(eqTop(ctx, '\\lvert y \\rvert < 2'), { runTime: 0.6 }));
     await ctx.play(w.show());
@@ -400,7 +438,7 @@
     ctx.say();
     await wipeBut(ctx, planeKeep());
     S.eq = eqsOf(ctx);
-    const w = options(ctx, CLOSER);
+    const w = options(ctx, CLOSER, { floor: true });
     await ctx.play(AnimGroup([plane(ctx), cam(ctx, boxOf(ctx, 'closer'), ins(S.eq.inset(), { bottom: w.inset().bottom }), 0.8)]));
     const { A, P, Q } = FIG.closer, ls = sz(ctx, 16, 13), u = ctx.uiScale;
     const pts = [dot(A), dot(P), dot(Q, K.lav)];
@@ -443,7 +481,7 @@
     ctx.say();
     await wipeBut(ctx, planeKeep());
     S.eq = eqsOf(ctx);
-    const w = (S.mW = options(ctx, MID));
+    const w = (S.mW = options(ctx, MID, { floor: true }));
     await ctx.play(AnimGroup([plane(ctx), cam(ctx, WD.mid, ins(S.eq.inset(), { bottom: w.inset().bottom }), 0.8)]));
     const ls = sz(ctx, 16, 13), u = ctx.uiScale;
     S.ml = seg(CITY.mia, CITY.leo, K.text, { z: 6 });
@@ -500,7 +538,7 @@
     paint(ctx);
     ctx.say();
     await wipeBut(ctx, planeKeep());
-    const w = options(ctx, ONG);
+    const w = options(ctx, ONG, { floor: true });
     await ctx.play(AnimGroup([plane(ctx), cam(ctx, WD.par, ins(eqTopIns(ctx), { bottom: w.inset().bottom }), 0.8)]));
     await ctx.play(Write(eqTop(ctx, ex('y = x^2 - 3')), { runTime: 0.6 }));
     await ctx.play(w.show());
@@ -588,7 +626,7 @@
     ctx.say();
     // the table and its dots go; the curve and its equation stay
     await ctx.play(AnimGroup([S.eq.remove('t'), FIG.fade(S.dots, 0.5)]));
-    const w = (S.iW = options(ctx, INT, { layout: 'auto' }));
+    const w = (S.iW = options(ctx, INT, { layout: 'auto', floor: true }));
     await ctx.play(cam(ctx, WD.par, ins(S.eq.inset(), { bottom: w.inset().bottom }), 0.6));
     await ctx.play(E.ShowPassingFlash(E.Line([WD.par[0] - 1, 0], [WD.par[2] + 1, 0]), { color: K.text, strokeWidth: 5, runTime: 1, width: 0.4 }));
     await ctx.play(w.show());
@@ -722,6 +760,7 @@
 
   const CG = [{ id: 'r', text: '\\text{center } (3,\\ -2),\\ \\text{radius } 4', tex: true }, { id: 'w1', text: '\\text{center } (-3,\\ 2),\\ \\text{radius } 4', tex: true },
     { id: 'w2', text: '\\text{center } (3,\\ -2),\\ \\text{radius } 16', tex: true }];
+  const CG_PLAIN = [{ id: 'r', text: 'center (3, −2), radius 4' }, { id: 'w1', text: 'center (−3, 2), radius 4' }, { id: 'w2', text: 'center (3, −2), radius 16' }];
   const CG_SAY = {
     r: 'Right: y + 2 is y − (−2), so k = −2. And r² = 16, so r = 4.',
     w1: 'The form has minus signs: x − 3 means h = 3, and y + 2 = y − (−2) means k = −2. Center (3, −2).',
@@ -738,7 +777,8 @@
     ctx.say();
     await wipe(ctx, 0.5);
     S.eq = eqsOf(ctx);
-    const w = (S.gW = options(ctx, CG, { layout: 'auto' }));
+    // (on a phone in plain words, which a box wraps to its width; KaTeX would run on under the Continue zone)
+    const w = (S.gW = options(ctx, ctx.narrow ? CG_PLAIN : CG, { layout: 'auto', floor: true }));
     camNow(ctx, WD.circ, ins(S.eq.inset(), { bottom: w.inset().bottom }));
     await ctx.play(plane(ctx));
     await ctx.play(S.eq.add(circTex(3, -2, '16'), { id: 'c' }).anim);
@@ -951,7 +991,7 @@
     ctx.say();
     await wipeBut(ctx, planeKeep());
     S.eq = eqsOf(ctx);
-    const w = options(ctx, SYM);
+    const w = options(ctx, SYM, { floor: true });
     await ctx.play(AnimGroup([plane(ctx), cam(ctx, WD.sym, ins(S.eq.inset(), { bottom: w.inset().bottom }), 0.8)]));
     await ctx.play(S.eq.add(ex('x = y^2 - 2'), { id: 'e' }).anim);
     const up = AP.curve(ctx.scene, FIG.rt, { params: { h: -2 }, color: K.text });
@@ -1026,7 +1066,10 @@
     }));
     // the equation asked about, large, in the middle of the part of the stage the keypad leaves free
     const i = ins(ctx.scene.baseInsets, ans.insets), w = ctx.size.w, h = ctx.size.h;
-    S.ytL = new Label(ex('x^2 + y^2 + 4x - 10y = 7'), { space: 'hud', at: [i.left + (w - i.left - i.right) / 2, i.top + (h - i.top - i.bottom) / 2], size: ctx.narrow ? 26 : 38, color: K.text, z: 20 });
+    // (on a phone, smaller when the room between the Back and Continue zones is narrower than it: in teaching mode)
+    const ytTex = ex('x^2 + y^2 + 4x - 10y = 7'), ytRoom = w - i.left - i.right - 16, ytNat = ctx.narrow ? 26 : 38;
+    const ytW = W.measure(ytTex, { tex: true, size: ytNat * ctx.uiScale }).w;
+    S.ytL = new Label(ytTex, { space: 'hud', at: [i.left + (w - i.left - i.right) / 2, i.top + (h - i.top - i.bottom) / 2], size: ytW > ytRoom ? Math.floor(ytNat * ytRoom / ytW) : ytNat, color: K.text, z: 20 });
     await ctx.play(Write(S.ytL, { runTime: 0.8 }));
     S.ytRight = false;
     ans.then(() => { S.ytRight = true; ctx.poke(); });
