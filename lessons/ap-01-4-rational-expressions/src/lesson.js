@@ -144,6 +144,9 @@
   const HOOK_TINT = () => [TL('6 ohms')];
   // the circuit of FIG.circuit: wires, the white and lavender zigzags, terminals, the nodes A and B, the labels, the current's
   // gray chevrons and the bracket "R = ?" under it all
+  // (on an upright phone the 6 Ω label is tall in world units: the bracket and its R = ? drop a fixed number of px under it)
+  const brY = (ctx) => (ctx.narrow ? Math.min(FIG.circuit.bracket[1][1], FIG.circuit.labels.r2[1] - px(ctx, 24)) : FIG.circuit.bracket[1][1]);
+  const brLab = (ctx) => [FIG.circuit.bracketLabel[0], FIG.circuit.bracketLabel[1] + brY(ctx) - FIG.circuit.bracket[1][1]];
   function circuitParts(ctx) {
     const C = FIG.circuit, P = {};
     const path = (pts, color = K.text, w = 2) => E.Poly(pts, { closed: false, stroke: color, width: w, z: 5 });
@@ -158,7 +161,11 @@
     P.lead = C.lead.map((p) => path(FIG.chevron(p), K.muted));
     P.split = C.branches.map((p) => path(FIG.chevron(p), K.muted));
     P.bracket = path(C.bracket, K.muted);
-    P.R = wl('R = \\mathord{?}', C.bracketLabel, sz(ctx, 24, 19), K.text, { valign: 'top' });
+    P.R = wl('R = \\mathord{?}', brLab(ctx), sz(ctx, 24, 19), K.text, { valign: 'top' });
+    if (ctx.narrow) {
+      P.bracket.addUpdater((m) => { const y = brY(ctx); m.pts = C.bracket.map(([x, b]) => [x, b + y - C.bracket[1][1]]); });
+      P.R.addUpdater((m) => { m.at = brLab(ctx); });
+    }
     P.all = [...P.wires, P.zig1, P.zig2, ...P.terms, ...P.nodes, P.l1, P.l2, ...P.lead, ...P.split, P.bracket, P.R];
     // wires, then the zigzags, then the labels; the current runs along the lead and splits at A
     P.show = (fast = 1) => LaggedStart([
@@ -886,7 +893,7 @@
     await ctx.play(rc.step(fr('18', '9'), { wrap: 'r2', runTime: 1.2 }));
     await ctx.play(rc.step(blue('2\\ \\Omega'), { runTime: 1 }));
     // the bracket's "?" becomes the answer
-    const P = S.P, nl = wl(`R = ${blue('2\\ \\Omega')}`, FIG.circuit.bracketLabel, sz(ctx, 24, 19), K.text, { valign: 'top' });
+    const P = S.P, nl = wl(`R = ${blue('2\\ \\Omega')}`, brLab(ctx), sz(ctx, 24, 19), K.text, { valign: 'top' });
     await ctx.play(E.TransformMatchingTex(P.R, nl, { runTime: 1 }));
     P.R = nl;
     await ctx.play(w.show());
