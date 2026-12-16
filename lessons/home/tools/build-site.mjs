@@ -394,7 +394,8 @@ function zoomCss() {
 //              legal pages: their stylesheet's woff2 files. The game itself loads its fonts with
 //              new FontFace(arrayBuffer), which no directive governs.
 //   img        the home's, the game's and the legal pages' favicon is a data: SVG, and the home's
-//              lesson thumbnails are data: JPEGs; lessons and guides show no images, so get none.
+//              lesson thumbnails are data: JPEGs; a lesson's summary cards (and the guide's copy
+//              of them) show data: JPEG stills, so lessons and guides allow data: images too.
 //   connect    the game fetches its teaser music (music/*.mp3, same origin) for Web Audio.
 const PAGE_TYPES = {
   home: { styleAttr: true, font: ["'self'"], img: ['data:'], extraStyles: () => [zoomCss()] },
@@ -404,8 +405,8 @@ const PAGE_TYPES = {
   gameShell: {},
   notFound: { img: ['data:'] },
   legal: { font: ["'self'"], img: ['data:'] },
-  lesson: { styleAttr: true, font: ['data:'] },
-  guide: { styleAttr: true, font: ['data:'] },
+  lesson: { styleAttr: true, font: ['data:'], img: ['data:'] },
+  guide: { styleAttr: true, font: ['data:'], img: ['data:'] },
 };
 const pageType = rel => rel === 'index.html' ? 'home' : rel === '404.html' && ADS_GAME ? 'notFound' : rel === 'play/index.html' ? (ADS_GAME ? 'gameShell' : 'game')
   : rel === 'play/game.html' && ADS_GAME ? 'framedGame' : rel.startsWith('play/') ? 'legal'
@@ -605,7 +606,7 @@ Each page's own hashes are in \`_headers\` and in its meta tag. Why each source 
   inlined as \`data:\`. The game loads its fonts with \`new FontFace(arrayBuffer)\`, which no
   directive governs, so it has none.
 - \`img-src data:\`: the data: SVG favicon (home, game, legal pages) and the home's data: JPEG
-  thumbnails. Lessons and guides show no images and have none.
+  thumbnails, and the data: JPEG stills on a lesson's summary cards and in its guide.
 - \`connect-src 'self'\` (game only): a teaser fetches its music (\`play/music/*.mp3\`) for Web Audio.
 
 ## Host notes

@@ -357,6 +357,12 @@ try {
         // switch mode from the label, once the beat is done
         await page.waitForFunction(() => document.body.dataset.mode === 'done', null, { timeout: 10000 }).catch(() => {});
         await clickIf('#mode-label'); await wait(1000);
+        // the lesson summary: its cards show each part as a data: JPEG still, which the page's policy must allow
+        if (await page.evaluate(() => !!(window.player && window.player.summary && window.player.summary.button))) {
+          await page.evaluate(() => window.player.summary.button.click()); await wait(2500);
+          const im = await page.evaluate(() => { const q = [...document.querySelectorAll('.qs-card img')]; return { n: q.length, bad: q.filter(i => !(i.complete && i.naturalWidth > 0)).length }; });
+          if (im.bad) note(`summary: ${im.bad} of ${im.n} card images did not load`);
+        }
       });
       if (!pass.few) await visit(`guide  ${dir}`, async () => {
         await page.goto(`${BASE}learn/${dir}/guide.html`); await wait(1500);
