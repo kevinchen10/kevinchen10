@@ -2,7 +2,7 @@
    (core/quantl.js) over the whole viewport, with the api a layout expects backed by real data:
      - lesson progress from the lesson player's own save, localStorage 'lesson-v1:<slug of title>' = {i, guesses};
      - today's game from the game's save, localStorage 'quantl:daily:v1' = {v:1, attempts} (New York dates);
-     - lessons live at learn/<dir>/, the game at play/.
+     - lessons live at learn/<dir>/; the game at play/ (version 2, the Daily) and play/v1/ (version 1, the original game).
    Views have real URLs: #/learn, #/learn/geometry, #/learn/geometry/<chapter>. A deep link opens
    straight at its view; the browser's back and forward run the matching camera zoom. */
 (() => {
@@ -65,7 +65,7 @@
   // that resolves. We navigate away instead, so resolve only if this page comes back from the
   // back/forward cache (or, as a fallback, if the navigation never happened).
   function leaveFor(url) {
-    // only ever a relative path this file built itself (learn/<slug>/, play/): never a URL from input
+    // only ever a relative path this file built itself (learn/<slug>/, play/, play/v1/): never a URL from input
     if (typeof url !== 'string' || !/^(learn|play)\//.test(url)) return Promise.resolve();
     try { location.assign(url); } catch (e) { return Promise.resolve(); }
     return new Promise(res => {
@@ -152,8 +152,9 @@
       // in this same page, like a lesson: a viewer that hosts the site in a sandboxed frame blocks new tabs
       return leaveFor(`learn/${encodeURIComponent(dir)}/guide.html`);
     },
-    playGame() {
-      return leaveFor('play/');
+    // version 1: the original game (play/v1/); anything else: the Daily, version 2 (play/)
+    playGame(version) {
+      return leaveFor(version === 1 ? 'play/v1/' : 'play/');
     },
     toast,
   };

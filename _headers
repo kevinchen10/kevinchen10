@@ -11,19 +11,19 @@
   X-Frame-Options: DENY
 
 /
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'sha256-z2dkQKIxpsHBvSrbLZPQ4rx5fMJmf8x6GBvxxm5D/i8=' 'sha256-mRjtRuNfUKAcJqA6w0UXAanjDU2YbvbwXvU5YRzpRj8='; style-src-attr 'unsafe-inline'; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'sha256-z2dkQKIxpsHBvSrbLZPQ4rx5fMJmf8x6GBvxxm5D/i8=' 'sha256-eLBuUCEXFtr4gxd9soSidrlMuJp+BA0ET18b8pUpBew='; style-src-attr 'unsafe-inline'; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   Cache-Control: public, max-age=0, must-revalidate
 
 /index.html
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'sha256-z2dkQKIxpsHBvSrbLZPQ4rx5fMJmf8x6GBvxxm5D/i8=' 'sha256-mRjtRuNfUKAcJqA6w0UXAanjDU2YbvbwXvU5YRzpRj8='; style-src-attr 'unsafe-inline'; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'sha256-z2dkQKIxpsHBvSrbLZPQ4rx5fMJmf8x6GBvxxm5D/i8=' 'sha256-eLBuUCEXFtr4gxd9soSidrlMuJp+BA0ET18b8pUpBew='; style-src-attr 'unsafe-inline'; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   Cache-Control: public, max-age=0, must-revalidate
 
 /play/
-  Content-Security-Policy: default-src 'none'; script-src 'sha256-gwtb35or1HOoTzCSGP2qbZ8377vofGX6d5Jzd8ITeiQ=' 'sha256-sqFDcDYdjuSPZt7Pb73jBxh4GV86FMpWkyMwZlXD4jo=' 'sha256-zQCJWX42EkdQZ1J8tygbnCVYjVT1XvwWD28WrJkshdg=' 'sha256-wZxgI0z7kdB36wfMy8W3fb1tNaotIStb0Omx2XNqTJA=' 'sha256-iNojpWVUxt1e2XKzFFJKbiXfnElEA62Fp36T5H//LSU='; style-src 'unsafe-inline'; style-src-elem 'sha256-H3iDDppvBz+wdslUwvCn6bzH9rigI0ucXtbXcegJN0E=' 'sha256-eKtcXOzG14sLQUWS7tnEi1oyT4Q7OY9iAbW0X6rYU7o='; style-src-attr 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-gwtb35or1HOoTzCSGP2qbZ8377vofGX6d5Jzd8ITeiQ=' 'sha256-lZOr7YEjQPipZ5lPGYprZTg604eshEyzwzIxwZRKlVU=' 'sha256-zQCJWX42EkdQZ1J8tygbnCVYjVT1XvwWD28WrJkshdg=' 'sha256-elx034P2/+JvNkqbjTtTJrF+BTDKiYxMEF415alb5MM=' 'sha256-iNojpWVUxt1e2XKzFFJKbiXfnElEA62Fp36T5H//LSU='; style-src 'unsafe-inline'; style-src-elem 'sha256-H3iDDppvBz+wdslUwvCn6bzH9rigI0ucXtbXcegJN0E=' 'sha256-eKtcXOzG14sLQUWS7tnEi1oyT4Q7OY9iAbW0X6rYU7o='; style-src-attr 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   Cache-Control: public, max-age=0, must-revalidate
 
 /play/index.html
-  Content-Security-Policy: default-src 'none'; script-src 'sha256-gwtb35or1HOoTzCSGP2qbZ8377vofGX6d5Jzd8ITeiQ=' 'sha256-sqFDcDYdjuSPZt7Pb73jBxh4GV86FMpWkyMwZlXD4jo=' 'sha256-zQCJWX42EkdQZ1J8tygbnCVYjVT1XvwWD28WrJkshdg=' 'sha256-wZxgI0z7kdB36wfMy8W3fb1tNaotIStb0Omx2XNqTJA=' 'sha256-iNojpWVUxt1e2XKzFFJKbiXfnElEA62Fp36T5H//LSU='; style-src 'unsafe-inline'; style-src-elem 'sha256-H3iDDppvBz+wdslUwvCn6bzH9rigI0ucXtbXcegJN0E=' 'sha256-eKtcXOzG14sLQUWS7tnEi1oyT4Q7OY9iAbW0X6rYU7o='; style-src-attr 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-gwtb35or1HOoTzCSGP2qbZ8377vofGX6d5Jzd8ITeiQ=' 'sha256-lZOr7YEjQPipZ5lPGYprZTg604eshEyzwzIxwZRKlVU=' 'sha256-zQCJWX42EkdQZ1J8tygbnCVYjVT1XvwWD28WrJkshdg=' 'sha256-elx034P2/+JvNkqbjTtTJrF+BTDKiYxMEF415alb5MM=' 'sha256-iNojpWVUxt1e2XKzFFJKbiXfnElEA62Fp36T5H//LSU='; style-src 'unsafe-inline'; style-src-elem 'sha256-H3iDDppvBz+wdslUwvCn6bzH9rigI0ucXtbXcegJN0E=' 'sha256-eKtcXOzG14sLQUWS7tnEi1oyT4Q7OY9iAbW0X6rYU7o='; style-src-attr 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   Cache-Control: public, max-age=0, must-revalidate
 
 /play/privacy.html
@@ -50,12 +50,23 @@
   Content-Security-Policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   Cache-Control: public, max-age=0, must-revalidate
 
+/play/v1/
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-ftE641lTGq/k50UC8N3yCpRCnx1PZ5R3y9hXLEIm7FE=' 'sha256-tnGbgjrj1lHesiisPC48xSY+4kYhVVG1zQ8Y0Rl35LU='; style-src 'unsafe-inline'; style-src-elem 'sha256-MgTsTdmBpqSMUdjg/b9ZoAxz6qj2kIi3dOkdnaSMZu4=' 'sha256-6wKfsfnvxukg2ULw6iRjCii5jz090LVZT/cZfpiYDyo='; style-src-attr 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Cache-Control: public, max-age=0, must-revalidate
+
+/play/v1/index.html
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-ftE641lTGq/k50UC8N3yCpRCnx1PZ5R3y9hXLEIm7FE=' 'sha256-tnGbgjrj1lHesiisPC48xSY+4kYhVVG1zQ8Y0Rl35LU='; style-src 'unsafe-inline'; style-src-elem 'sha256-MgTsTdmBpqSMUdjg/b9ZoAxz6qj2kIi3dOkdnaSMZu4=' 'sha256-6wKfsfnvxukg2ULw6iRjCii5jz090LVZT/cZfpiYDyo='; style-src-attr 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Cache-Control: public, max-age=0, must-revalidate
+
 /learn/*
   Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; style-src-elem 'self' 'unsafe-inline'; style-src-attr 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   Cache-Control: public, max-age=0, must-revalidate
 
 /play/assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+/play/v1/music/*
+  Cache-Control: public, max-age=86400
 
 /fonts/*
   Cache-Control: public, max-age=604800
