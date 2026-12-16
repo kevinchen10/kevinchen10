@@ -348,8 +348,8 @@ try {
     const courseJs = `window.COURSE = ${JSON.stringify(C)};\n`;
     const thumbsJs = `window.THUMBS = ${JSON.stringify(T).replace(/^\{/, '{"__proto__":"javascript:window.__pwned=1","constructor":"javascript:window.__pwned=1",')};\n`;
     const routes = async ctx => {
-      await ctx.route(/\/course\.js$/, r => r.fulfill({ contentType: 'application/javascript', body: courseJs }));
-      await ctx.route(/\/thumbs\.js$/, r => r.fulfill({ contentType: 'application/javascript', body: thumbsJs }));
+      await ctx.route(/\/course\.js(\?.*)?$/, r => r.fulfill({ contentType: 'application/javascript', body: courseJs }));
+      await ctx.route(/\/thumbs\.js(\?.*)?$/, r => r.fulfill({ contentType: 'application/javascript', body: thumbsJs }));
       await ctx.route(/\/learn\/[^#]*\/(\?.*)?$|guide\.html/, r => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>stub</title><p>stub</p>' }));
     };
     const o = await open({ routes, init: () => { try { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('lesson-mode', 'teach'); } } catch (e) {} } });
