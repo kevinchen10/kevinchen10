@@ -162,7 +162,7 @@
     shadow: [-16, -9, 58, 50],
     mix: [-2, -1.2, 36, 8], mixN: [-2, -1, 12, 23.4],
     jet: [-1.6, -0.4, 18, 4.2], jetN: [-0.6, 0.6, 9, 8.4],
-    lot: [-9, -7, 44, 36],
+    lot: [-9, -7, 44, 36], lotN: [-9, -7, 40, 36],
     fence: [-9, -6, 46, 46],
   };
   F.box = (name, narrow = false) => {
@@ -172,31 +172,44 @@
 
   // ---------------------------------------------------------------- the step chips (HUD; in the browser only)
   // Four chips "1 Name", "2 Translate", "3 Model", "4 Solve": the lit one white with a white outline, the others gray. Top left on
-  // stages at least 700 px wide, centered at the top on upright phones; inset() → { top } (the row's height plus 10 px).
+  // stages at least 700 px wide, centered at the top on upright phones; inset() → { top } (the rows' height plus 10 px). On an
+  // upright phone the row keeps between the Back and Continue zones: when one row of four does not fit there (phone360, and
+  // every upright phone in teaching mode, where the type is a quarter larger) the chips go in two rows of two.
   F.STEPS = ['1 Name', '2 Translate', '3 Model', '4 Solve'];
   F.steps = (ctx, lit = 0) => {
     const E = root.E, Wd = root.W, u = ctx.uiScale, narrow = ctx.narrow;
     const base = ctx.scene.baseInsets, W = ctx.size.w;
     let size = (narrow ? 14 : 15) * u;
     const padX = 7 * u, gap = 6 * u;
-    let ms = F.STEPS.map((t) => Wd.measure(t, { size }));
-    let total = ms.reduce((s, m) => s + m.w + 2 * padX, 0) + gap * 3;
-    const room = W - 16;
-    if (total > room) { // shrink to fit the stage, never under 14 px
-      size = Math.max(14, size * (room / total));
-      ms = F.STEPS.map((t) => Wd.measure(t, { size }));
-      total = ms.reduce((s, m) => s + m.w + 2 * padX, 0) + gap * 3;
+    const widths = () => F.STEPS.map((t) => Wd.measure(t, { size }).w + 2 * padX);
+    const rowW = (ws) => ws.reduce((a, w) => a + w, 0) + gap * (ws.length - 1);
+    let ws = widths();
+    let rows = [[0, 1, 2, 3]];
+    if (narrow) {
+      const room = W - base.left - base.right - 8;
+      if (rowW(ws) > room) rows = [[0, 1], [2, 3]];
+      // two rows that still do not fit shrink, never under 12 px
+      const widest = () => Math.max(...rows.map((r) => rowW(r.map((k) => ws[k]))));
+      if (widest() > room) { size = Math.max(12, size * room / widest()); ws = widths(); }
+    } else {
+      const room = W - 16;
+      if (rowW(ws) > room) { size = Math.max(14, size * (room / rowW(ws))); ws = widths(); }
     }
-    const hgt = Math.max(...ms.map((m) => m.h)) + 8 * u;
-    let x = narrow ? (W - total) / 2 : base.left;
-    const y = base.top + 4;
-    const chips = ms.map((m, k) => {
-      const w = m.w + 2 * padX;
-      const box = Wd.rectMob([x, y, w, hgt], { stroke: K.muted, width: 1.5, z: 40 });
-      const lab = E.Text(F.STEPS[k], { space: 'hud', at: [x + w / 2, y + hgt / 2], size: size / u, color: K.muted, z: 41 });
-      x += w + gap;
-      return { box, lab };
+    const hgt = Math.max(...F.STEPS.map((t) => Wd.measure(t, { size }).h)) + 8 * u;
+    const y0 = base.top + 4;
+    const chips = [];
+    rows.forEach((r, j) => {
+      let x = narrow ? base.left + (W - base.left - base.right - rowW(r.map((k) => ws[k]))) / 2 : base.left;
+      const y = y0 + j * (hgt + gap);
+      for (const k of r) {
+        const w = ws[k];
+        const box = Wd.rectMob([x, y, w, hgt], { stroke: K.muted, width: 1.5, z: 40 });
+        const lab = E.Text(F.STEPS[k], { space: 'hud', at: [x + w / 2, y + hgt / 2], size: size / u, color: K.muted, z: 41 });
+        x += w + gap;
+        chips[k] = { box, lab };
+      }
     });
+    const y = y0 + (rows.length - 1) * (hgt + gap); // the top of the last row
     let on = lit;
     const paint = (k, t) => chips.forEach((c, i) => {
       const was = i + 1 === on ? K.text : K.muted, will = i + 1 === k ? K.text : K.muted;

@@ -179,7 +179,7 @@ test('the lot: w(w + 6) = 1216, (w − 32)(w + 38) = w² + 6w − 1216, length 3
   assert.equal(L.w * (L.w + 6), 1216);
   for (const v of [-2, 0, 3.5, 32]) assert.equal((v - 32) * (v + 38), v * v + 6 * v - 1216);
   assert.equal(L.across, 38); assert.equal(L.up, 32);
-  assert.ok(boxIn([0, 0, L.across, L.up], FIG.box('lot')));
+  assert.ok(boxIn([0, 0, L.across, L.up], FIG.box('lot')) && boxIn([0, 0, L.across, L.up], FIG.box('lot', true)));
 });
 
 test('the fence: perimeter 100 at every x, 20 posts every 5 ft, inside its box', () => {

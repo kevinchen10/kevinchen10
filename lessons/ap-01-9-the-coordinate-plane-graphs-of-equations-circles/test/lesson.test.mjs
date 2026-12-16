@@ -258,3 +258,145 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone sideways', SIDE]]) {
     await o.ctx.close();
   });
 }
+
+// phone360 (the narrowest phone, upright): each side zone and the lesson's side margin leave about 212 px for a figure, so
+// these beats frame a tighter box there; the planes and the teaser's pool get at least the px per unit asked here
+const MIN_UNIT = { plane: 19, 'address-guess': 20, 'your-turn-why': 16, teaser: 16 };
+for (const mode of ['learn', 'teach']) {
+  test(`phone360 ${mode}: the planes and the teaser's pool use the width (px per unit)`, async () => {
+    const o = await open(VIEWPORTS.phone360, `?mode=${mode}`);
+    const got = {};
+    for (const id of Object.keys(MIN_UNIT)) {
+      await goTo(o.page, await idx(o.page, id));
+      await settle(o.page);
+      got[id] = await o.page.evaluate(() => Math.round(window.scene.cam.s * 10) / 10);
+    }
+    for (const [id, min] of Object.entries(MIN_UNIT)) assert.ok(got[id] >= min, `${id}: ${got[id]} px per unit, want ${min}+ (${JSON.stringify(got)})`);
+    // going to the teaser replays the takeaway, whose list (teaching mode, 360 px) warns of a long item: not this test's subject
+    assert.deepEqual(o.errors.filter((e) => !/^CH8\.list: an item takes more than 3 lines/.test(e)), []);
+    await o.ctx.close();
+  });
+}
+
+// "closer-guess": the label P(−1, 1) touches neither axis nor any axis number, on every stage and in both modes
+for (const [name, vp] of [['phone360', VIEWPORTS.phone360], ['phone', VIEWPORTS.phone], ['laptop', LAPTOP], ['phone sideways', SIDE]]) {
+  test(`${name}: "closer-guess" keeps the label P(−1, 1) clear of the axes and their numbers`, async () => {
+    for (const mode of ['learn', 'teach']) {
+      const o = await at(vp, 'closer-guess', `?mode=${mode}`);
+      await o.page.locator('[data-opt="P"]').first().click();
+      await finishGuess(o.page);
+      const r = await o.page.evaluate(() => {
+        const box = (e) => { const q = e.getBoundingClientRect(); return { l: q.left, r: q.right, t: q.top, b: q.bottom }; };
+        const lab = [...document.querySelectorAll('.lbl')].find((e) => getComputedStyle(e).opacity !== '0' && /^P\(.1,1\)$/.test(e.textContent.replace(/[\s​⁠]+/g, '')));
+        const o0 = window.scene.cam.toScreen([0, 0]);
+        const nums = [...document.querySelectorAll('[data-ap="num"]')].filter((e) => e.textContent.trim() && +(e.getAttribute('opacity') ?? 1) > 0).map((e) => Object.assign(box(e), { s: e.textContent }));
+        return { lab: lab && box(lab), ax: o0[0], ay: o0[1], nums };
+      });
+      assert.ok(r.lab, `${mode}: no label P(−1, 1)`);
+      const gap = 2, L = r.lab;
+      assert.ok(L.r <= r.ax - gap || L.l >= r.ax + gap, `${mode}: the label (${L.l.toFixed(1)}–${L.r.toFixed(1)}) runs into the y-axis at x = ${r.ax.toFixed(1)}`);
+      assert.ok(L.b <= r.ay - gap || L.t >= r.ay + gap, `${mode}: the label (${L.t.toFixed(1)}–${L.b.toFixed(1)}) runs into the x-axis at y = ${r.ay.toFixed(1)}`);
+      for (const n of r.nums) assert.ok(L.r <= n.l || L.l >= n.r || L.b <= n.t || L.t >= n.b, `${mode}: the label covers the axis number ${n.s}`);
+      assert.deepEqual(o.errors, []);
+      await o.ctx.close();
+    }
+  });
+}
+
+// ---------------------------------------------------------------- upright phones: nothing under the Back and Continue zones
+// Every beat, in both modes, once settled (and a guess again after its reveal): no text of a label, equation, card or box may
+// lie under #back or #next (each zone is a full-height strip at the side of the stage).
+const underZones = (page) => page.evaluate(() => {
+  const out = [];
+  const op = (el) => { let o = 1; for (let e = el; e && e !== document.body; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return 0; o *= +cs.opacity; } return o; };
+  const zones = ['back', 'next'].map((s) => [s, document.getElementById(s).getBoundingClientRect()]);
+  // a card's words are left out (how they fit inside the card is the kit's to settle); the card itself must sit clear
+  for (const el of document.querySelectorAll('[data-card="frame"]')) {
+    if (op(el) < 0.15) continue;
+    const q = el.getBoundingClientRect();
+    for (const [z, b] of zones) if (Math.min(q.right, b.right) - Math.max(q.left, b.left) > 0.5 && Math.min(q.bottom, b.bottom) - Math.max(q.top, b.top) > 0.5) out.push(`a card under ${z}`);
+  }
+  for (const el of document.querySelectorAll('#labels .lbl')) {
+    if (op(el) < 0.15 || el.hasAttribute('data-card')) continue;
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (!n.textContent.trim()) continue;
+      const r = document.createRange(); r.selectNodeContents(n);
+      for (const q of r.getClientRects()) for (const [z, b] of zones) {
+        if (Math.min(q.right, b.right) - Math.max(q.left, b.left) > 0.5 && Math.min(q.bottom, b.bottom) - Math.max(q.top, b.top) > 0.5) out.push(`"${el.textContent.replace(/[​⁡\s]+/g, '')}" under ${z}`);
+      }
+    }
+  }
+  return [...new Set(out)];
+});
+for (const [name, vp] of [['phone360', VIEWPORTS.phone360], ['phone', VIEWPORTS.phone]]) {
+  for (const mode of ['learn', 'teach']) {
+    test(`${name} ${mode}: no text runs under the Back or Continue zone, in any beat`, async () => {
+      const o = await open(vp, `?mode=${mode}`);
+      const ids = await o.page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+      const bad = [];
+      for (let i = 1; i < ids.length; i++) {
+        await goTo(o.page, i); await settle(o.page);
+        await o.page.waitForTimeout(250);
+        for (const h of await underZones(o.page)) bad.push(`${ids[i]}: ${h}`);
+        if (await o.page.evaluate(() => document.body.dataset.mode === 'asking' && !!document.querySelector('[data-opt]'))) {
+          await o.page.locator('[data-opt]').first().click(); await finishGuess(o.page);
+          for (const h of await underZones(o.page)) bad.push(`${ids[i]} revealed: ${h}`);
+        }
+      }
+      assert.deepEqual(bad, []);
+      assert.deepEqual(o.errors.filter((e) => !/^CH8\.list: an item takes more than 3 lines/.test(e)), []);
+      await o.ctx.close();
+    });
+  }
+}
+
+// ---------------------------------------------------------------- upright phones: the guess boxes and the plane do not overlap
+// Each guess on the plane, asking and after its reveal: the plane stops above the boxes (a black floor covers the band the
+// boxes take, the whole width, down to the bottom of the stage), no plane number shows in that band, and no part of the figure
+// (a world shape that is not the plane or a curve, which the floor cuts) touches a box.
+const PLANE_GUESSES = ['address-guess', 'strip-guess', 'closer-guess', 'midpoint-guess', 'on-graph-guess', 'intercept-guess', 'circle-guess', 'sym-guess'];
+const boxesVsPlane = (page) => page.evaluate(() => {
+  const R = (e) => e.getBoundingClientRect();
+  const boxes = [...document.querySelectorAll('[data-opt]')].map(R);
+  const top = Math.min(...boxes.map((b) => b.top));
+  const fl = document.querySelector('[data-fig="floor"]');
+  const out = [];
+  if (!fl || +(fl.getAttribute('opacity') ?? 1) < 0.99) out.push('no floor under the boxes');
+  else {
+    const f = R(fl);
+    if (f.top > top - 4 || f.left > 0.5 || f.right < innerWidth - 0.5 || f.bottom < innerHeight - 0.5) out.push(`floor ${JSON.stringify([f.left, f.top, f.right, f.bottom].map(Math.round))} does not cover the band from ${Math.round(top)}`);
+  }
+  const fTop = fl ? R(fl).top : top;
+  for (const t of document.querySelectorAll('[data-ap="num"]')) {
+    if (t.style.display === 'none' || !t.textContent.trim()) continue;
+    const r = R(t);
+    if (r.bottom > fTop + 0.5) out.push(`plane number ${t.textContent} at ${Math.round(r.top)}-${Math.round(r.bottom)} below the floor's top ${Math.round(fTop)}`);
+  }
+  for (const m of window.scene.mobs) {
+    if (m.space !== 'world' || !m.el || !m.el.isConnected || m.el.hasAttribute('data-ap') || m.el.closest('[data-ap]')) continue;
+    if (getComputedStyle(m.el).opacity === '0' || +(m.el.getAttribute('opacity') ?? 1) === 0) continue;
+    const a = R(m.el);
+    if (!a.width && !a.height) continue;
+    if (boxes.some((c) => a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1)) out.push(`figure ${m.el.tagName} ${m.el.className && m.el.className.baseVal !== undefined ? '' : m.el.textContent} touches a box`);
+  }
+  return out;
+});
+for (const [name, vp] of [['phone360', VIEWPORTS.phone360], ['phone', VIEWPORTS.phone]]) {
+  test(`${name}: each guess on the plane keeps the plane and its figure clear of the boxes, asking and revealed`, async () => {
+    const bad = [];
+    for (const mode of ['learn', 'teach']) {
+      const o = await open(vp, `?mode=${mode}`);
+      for (const id of PLANE_GUESSES) {
+        await goTo(o.page, await idx(o.page, id)); await settle(o.page);
+        await o.page.waitForTimeout(250);
+        for (const h of await boxesVsPlane(o.page)) bad.push(`${mode} ${id}: ${h}`);
+        await o.page.locator('[data-opt]').first().click(); await finishGuess(o.page);
+        for (const h of await boxesVsPlane(o.page)) bad.push(`${mode} ${id} revealed: ${h}`);
+      }
+      assert.deepEqual(o.errors, []);
+      await o.ctx.close();
+    }
+    assert.deepEqual(bad, []);
+  });
+}

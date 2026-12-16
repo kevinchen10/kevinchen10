@@ -143,3 +143,18 @@ test('every world box holds what the lesson draws in it', () => {
   assert.ok(inside([0, 0], W.area) && inside([9, 9], W.area));
   assert.ok(inside([0, 0], W.pool) && inside([16, 8], W.pool));
 });
+
+test('the phone boxes (FIG.WN) are narrower, keep the height, and still hold what the lesson draws', () => {
+  const N = FIG.WN;
+  for (const [k, b] of Object.entries(N)) {
+    assert.ok(b[2] - b[0] <= W[k][2] - W[k][0], `${k} is no wider`);
+    assert.ok(b[1] <= W[k][1] && b[3] >= W[k][3], `${k} keeps the height`);
+    assert.ok((b[2] - b[0]) * 16 <= 212, `${k}: 16 px per unit in about 212 px`);
+  }
+  for (const p of [[2, 3], [4, 5], [-4, 5], [-4, -4], [4, -4]]) assert.ok(inside(p, N.plane, 0.5), `plane ${p}`);
+  assert.ok(inside([-3, 2], N.addr, 1));
+  for (const p of Object.values(FIG.closer)) assert.ok(inside(p, N.closer, 0.5));
+  for (const p of [[-8, 5], [4, 5], [-2, 11], [-2, -1]]) assert.ok(inside(p, N.yt, 0.3), `your-turn-why ${p}`);
+  assert.ok(FIG.pool.wNarrow < FIG.pool.w && FIG.depth(6) < FIG.pool.h);
+  assert.ok(inside([-1.6, 9.4], N.pool) && inside([FIG.pool.wNarrow + 1.5, FIG.pool.h], N.pool));
+});

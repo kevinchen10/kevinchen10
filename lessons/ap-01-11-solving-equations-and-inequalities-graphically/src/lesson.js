@@ -105,9 +105,12 @@
   // beside a figure: on a wide stage the card sits bottom right, under the equation column and as wide as it, so the figure keeps
   // its size; on a phone it goes under the figure (the equation lines hold the top). cardIns is what the figure must keep clear: the x-axis
   // (and a ray on it) stays above the card on every stage.
-  const sideCard = (ctx, c) => (ctx.narrow ? CH10.card(ctx.scene, c, { place: 'bottom', width: 560 })
+  const sideCard = (ctx, c) => tagCard(ctx.narrow ? CH10.card(ctx.scene, c, { place: 'bottom', width: 560 })
     : CH10.card(ctx.scene, c, { place: 'bottom', width: 300, offset: { x: () => (ctx.size.w - ctx.insets.left - ctx.insets.right - 300 * ctx.uiScale) / 2 - 8 * ctx.uiScale } }));
   const cardIns = (ctx, card) => card.inset();
+  // A card's frame and words carry data-card: the tests hold the card's place clear of the Back and Continue zones, while how its
+  // words fit inside it (a long name, a formula wider than the card) is the kit's to settle
+  const tagCard = (card) => { for (const m of card.mobs) m.attrs = Object.assign({}, m.attrs, { 'data-card': m === card.mobs[0] ? 'frame' : 'text' }); return card; };
   // the explore counter, just above the caption band
   const counterAt = (ctx) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 14 * ctx.uiScale];
   const counterIns = (ctx) => ({ bottom: Math.round(30 * ctx.uiScale) });
@@ -132,6 +135,31 @@
     const u = ctx.uiScale, s = size || sz(ctx, 18, 15);
     const dx = { ul: -8, dl: -8, l: -10, ur: 8, dr: 8, r: 10, u: 0 }[dir] * u, dy = { ul: -13, ur: -13, dl: 13, dr: 13, l: 0, r: 0, u: -16 }[dir] * u;
     return wl(tex, p, s, color, { align: dir === 'u' ? 'center' : dir.includes('l') ? 'right' : 'left', dx, dy, cls: 'ap-eq' });
+  };
+  // On an upright phone a point's name near the side of a figure can run under the Back or Continue zone (most of all in teaching
+  // mode, where the type is a quarter larger). roomFor(ctx, box, extra, names) -> the insets to frame box with: extra, plus as
+  // much on the left or right as it takes for each name ([tex, p, dir, size?], placed as name() places it) to end 4 px clear of
+  // the zones once the box is framed. Off a phone it is extra.
+  const DX = { ul: -8, dl: -8, l: -10, ur: 8, dr: 8, r: 10, u: 0 };
+  const roomFor = (ctx, box, extra, names) => {
+    if (!ctx.narrow) return extra;
+    const u = ctx.uiScale, sc = ctx.scene, lo = ctx.insets.left + 4, hi = ctx.size.w - ctx.insets.right - 4;
+    const ws = names.map(([tex, , , size]) => W.measure(tex, { tex: true, size: (size || sz(ctx, 18, 15)) * u }).w);
+    let add = { left: 0, right: 0 };
+    for (let it = 0; it < 8; it++) {
+      const f = sc.cam.fit(box, sc.size, sc.fitOpts({ insets: side(ctx, ins(extra, add)), pad: pad(ctx) }));
+      let needL = 0, needR = 0;
+      names.forEach(([, p, dir], k) => {
+        const x = f.ox + (p[0] - f.cx) * f.s + DX[dir] * u, w = ws[k];
+        // the text of a name on its black ground (ap-eq: 8 px padding and -8 px margin a side) sits 8 px left of where it would
+        // be centered, and 16 px left of its anchor when right-aligned
+        const [a, b] = dir === 'u' ? [x - w / 2 - 8, x + w / 2 - 8] : dir.includes('l') ? [x - w - 16, x - 16] : [x, x + w];
+        needL = Math.max(needL, lo - a); needR = Math.max(needR, b - hi);
+      });
+      if (needL < 0.5 && needR < 0.5) break;
+      add = { left: add.left + Math.max(0, Math.ceil(needL * 1.5)), right: add.right + Math.max(0, Math.ceil(needR * 1.5)) };
+    }
+    return ins(extra, add);
   };
   // a graph: AP.curve, tagged data-fig="curve"
   const curveOf = (ctx, base, o = {}) => { const C = AP.curve(ctx.scene, base, Object.assign({ color: K.text, width: 2.5 }, o)); fig(C.mobs[0], o.figName || 'curve'); return C; };
@@ -645,6 +673,7 @@
   });
 
   // ================================================================== two graphs, and unions
+  const TWO_NAMES = [['(-1.57,\\ 3.35)', [-1.57, 3.35], 'ur'], ['(0.77,\\ -0.15)', [0.77, -0.15], 'r']]; // the meeting points' names
   const TWO = [{ id: 'r', text: '[-1.57,\\ 0.77]', tex: true }, { id: 'w1', text: '(-\\infty,\\ -1.57] \\cup [0.77,\\ \\infty)', tex: true }, { id: 'w2', text: '[-0.15,\\ 3.35]', tex: true }];
   const TWO_SAY = {
     r: 'Right: between the meeting points the parabola is under the line: about [−1.57, 0.77].',
@@ -664,14 +693,14 @@
     S.ax = null;
     S.eq = eqsOf(ctx);
     const w = options(ctx, TWO);
-    await ctx.play(AnimGroup([plane(ctx), cam(ctx, WD.twoGraph, ins(S.eq.inset(), { bottom: w.inset().bottom }), 0.9)]));
+    await ctx.play(AnimGroup([plane(ctx), cam(ctx, WD.twoGraph, roomFor(ctx, WD.twoGraph, ins(S.eq.inset(), { bottom: w.inset().bottom }), TWO_NAMES), 0.9)]));
     await ctx.play(S.eq.add(ex(`2.5x^2 + 0.5x - 2 \\le ${lav('1 - 1.5x')}`), { id: 'a' }).anim);
     S.p1 = curveOf(ctx, FIG.par);
     S.p2 = curveOf(ctx, FIG.lin, { params: { a: -1.5, k: 1 }, color: K.lav });
     await ctx.play(AnimGroup([S.p1.show({ runTime: 1.1 }), Succession([E.Wait(0.4), S.p2.show({ runTime: 1 })])]));
     const [A, B] = X.twoGraph.meets;
     S.pm = [dot(A, K.text, 6), dot(B, K.text, 6)];
-    S.pn = [name(ctx, '(-1.57,\\ 3.35)', A, 'ur'), name(ctx, '(0.77,\\ -0.15)', B, 'r')];
+    S.pn = TWO_NAMES.map(([t, p, d]) => name(ctx, t, p, d));
     await ctx.play(AnimGroup([FadeIn(S.pm, { runTime: 0.4 }), ...S.pn.map((n) => Write(n, { runTime: 0.5 }))]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'r' });
@@ -690,7 +719,7 @@
     ctx.say();
     await wipeBut(ctx, [planeKeep(), S.eq.keep(), S.p1.mobs, S.p2.mobs, S.pm, S.pn]);
     S.ax = null;
-    await ctx.play(cam(ctx, WD.twoGraph, S.eq.inset(), 0.7));
+    await ctx.play(cam(ctx, WD.twoGraph, roomFor(ctx, WD.twoGraph, S.eq.inset(), TWO_NAMES), 0.7));
     const xs = FIG.roots(FIG.parOne, -3, 3), [A, B] = X.twoGraph.meets;
     S.pp = part(ctx, FIG.par, xs);
     await ctx.play(S.pp.show({ runTime: 0.8 }));
@@ -784,10 +813,12 @@
     // keypad leaves no room for), in the middle of the part of the stage the keypad leaves free
     const i = ins(ctx.scene.baseInsets, ans.insets), w = ctx.size.w, h = ctx.size.h;
     const cx = i.left + (w - i.left - i.right) / 2, cy = i.top + (h - i.top - i.bottom) / 2, u = ctx.uiScale;
-    const big = ctx.narrow ? 28 : 38, small = ctx.narrow ? 14 : 18;
+    // (each smaller where the room between the Back and Continue zones is narrower than it: an upright phone in teaching mode)
+    const room = w - i.left - i.right - 16, fitPx = (tex, px) => { const m = W.measure(tex, { tex: true, size: px * u }).w; return m > room ? Math.floor(px * room / m * 10) / 10 : px; };
+    const ytNote = gray(`\\begin{array}{c}\\text{The graph of } ${ex('y = x^3 - 2x^2 - x + 2')} \\\\ \\text{crosses the x-axis at } x = -1,\\ 1 \\text{ and } 2. \\end{array}`);
+    const big = fitPx(YT, ctx.narrow ? 28 : 38), small = fitPx(ytNote, ctx.narrow ? 14 : 18);
     S.ytL = new Label(YT, { space: 'hud', at: [cx, cy - 0.9 * small * u], valign: 'bottom', size: big, color: K.text, z: 20 });
-    S.ytN = new Label(gray(`\\begin{array}{c}\\text{The graph of } ${ex('y = x^3 - 2x^2 - x + 2')} \\\\ \\text{crosses the x-axis at } x = -1,\\ 1 \\text{ and } 2. \\end{array}`),
-      { space: 'hud', at: [cx, cy], valign: 'top', size: small, color: K.muted, z: 20 });
+    S.ytN = new Label(ytNote, { space: 'hud', at: [cx, cy], valign: 'top', size: small, color: K.muted, z: 20 });
     await ctx.play(AnimGroup([Write(S.ytL, { runTime: 0.8 }), Succession([E.Wait(0.5), FadeIn(S.ytN, { runTime: 0.5 })])]));
     S.ytRight = false;
     ans.then(() => { S.ytRight = true; ctx.poke(); });

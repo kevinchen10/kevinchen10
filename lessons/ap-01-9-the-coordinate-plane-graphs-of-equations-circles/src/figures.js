@@ -76,7 +76,8 @@
   };
 
   // ---------------------------------------------------------------- the teaser's pool (feet): 16 wide, 8 deep, filled steadily
-  F.pool = { w: 16, h: 8, t0: 2, t1: 6 };
+  // (8 wide on a phone held upright, so the depths it teaches read at a useful size; its width is never a number of the lesson)
+  F.pool = { w: 16, wNarrow: 8, h: 8, t0: 2, t1: 6 };
   F.depth = (t) => 1.5 + 0.75 * t; // 3 ft at 2 h, 6 ft at 6 h
 
   // ---------------------------------------------------------------- world boxes [x0, y0, x1, y1]
@@ -98,6 +99,15 @@
     origin: [-3.5, -6, 3.5, 6],
     yt: [-9, -2, 5, 12],
     pool: [-2, -1.5, 20, 10],
+  };
+  // under 700 px (a phone held upright) about 212 px are left for a figure across, so these boxes are narrower there: x is
+  // trimmed to what the beat draws, y stays the same (the height is free there), so the figure gets about 16 px per unit or more
+  F.WN = {
+    plane: [-5, -6, 5, 7],
+    addr: [-6, -5, 3.5, 5],
+    closer: [-3.2, -0.5, 8.3, 9.5], // as wide as W.closer, moved left: room for the name P(−1, 1) left of the y-axis
+    yt: [-8.5, -2, 4.3, 12],
+    pool: [-2, -1.5, 10.5, 10],
   };
 
   // ---------------------------------------------------------------- drawing helpers (browser)

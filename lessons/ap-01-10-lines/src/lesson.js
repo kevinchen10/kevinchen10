@@ -103,11 +103,14 @@
     return R;
   };
   // a card at the bottom on a laptop; on a phone at the top, or at the bottom when equation lines hold the top
-  const cardOf = (ctx, c, eqsAbove = false) => CH10.card(ctx.scene, { name: c.name, text: c.text }, { place: ctx.narrow && !eqsAbove ? 'top' : 'bottom', width: ctx.narrow ? 560 : 640 });
+  const cardOf = (ctx, c, eqsAbove = false) => tagCard(CH10.card(ctx.scene, { name: c.name, text: c.text }, { place: ctx.narrow && !eqsAbove ? 'top' : 'bottom', width: ctx.narrow ? 560 : 640 }));
+  // A card's frame and words carry data-card: the tests hold the card's place clear of the Back and Continue zones, while how its
+  // words fit inside it (a long name, a formula wider than the card) is the kit's to settle
+  const tagCard = (card) => { for (const m of card.mobs) m.attrs = Object.assign({}, m.attrs, { 'data-card': m === card.mobs[0] ? 'frame' : 'text' }); return card; };
   // beside a figure: on a wide stage the card sits bottom right, under the equation column and as wide as it, so the figure keeps
   // its size; on a phone it goes under the figure (the equation lines hold the top). cardIns is what the figure must keep clear.
   const sideCard = (ctx, c) => (ctx.narrow ? cardOf(ctx, c, true)
-    : CH10.card(ctx.scene, c, { place: 'bottom', width: 300, offset: { x: () => (ctx.size.w - ctx.insets.left - ctx.insets.right - 300 * ctx.uiScale) / 2 - 8 * ctx.uiScale } }));
+    : tagCard(CH10.card(ctx.scene, c, { place: 'bottom', width: 300, offset: { x: () => (ctx.size.w - ctx.insets.left - ctx.insets.right - 300 * ctx.uiScale) / 2 - 8 * ctx.uiScale } })));
   const cardIns = (ctx, card) => (ctx.narrow ? card.inset() : {});
   // the explore counter, just above the caption band
   const counterAt = (ctx) => [centerX(ctx), ctx.size.h - ctx.insets.bottom - 14 * ctx.uiScale];
@@ -141,6 +144,31 @@
     const u = ctx.uiScale, s = size || sz(ctx, 18, 15);
     const dx = { ul: -8, dl: -8, l: -10, ur: 8, dr: 8, r: 10, u: 0 }[dir] * u, dy = { ul: -13, ur: -13, dl: 13, dr: 13, l: 0, r: 0, u: -16 }[dir] * u;
     return wl(tex, p, s, color, { align: dir === 'u' ? 'center' : dir.includes('l') ? 'right' : 'left', dx, dy, cls: 'ap-eq' });
+  };
+  // On an upright phone a point's name near the side of a figure can run under the Back or Continue zone (most of all in teaching
+  // mode, where the type is a quarter larger). roomFor(ctx, box, extra, names) -> the insets to frame box with: extra, plus as
+  // much on the left or right as it takes for each name ([tex, p, dir, size?], placed as name() places it) to end 4 px clear of
+  // the zones once the box is framed. Off a phone it is extra.
+  const DX = { ul: -8, dl: -8, l: -10, ur: 8, dr: 8, r: 10, u: 0 };
+  const roomFor = (ctx, box, extra, names) => {
+    if (!ctx.narrow) return extra;
+    const u = ctx.uiScale, sc = ctx.scene, lo = ctx.insets.left + 4, hi = ctx.size.w - ctx.insets.right - 4;
+    const ws = names.map(([tex, , , size]) => W.measure(tex, { tex: true, size: (size || sz(ctx, 18, 15)) * u }).w);
+    let add = { left: 0, right: 0 };
+    for (let it = 0; it < 8; it++) {
+      const f = sc.cam.fit(box, sc.size, sc.fitOpts({ insets: side(ctx, ins(extra, add)), pad: pad(ctx) }));
+      let needL = 0, needR = 0;
+      names.forEach(([, p, dir], k) => {
+        const x = f.ox + (p[0] - f.cx) * f.s + DX[dir] * u, w = ws[k];
+        // the text of a name on its black ground (ap-eq: 8 px padding and -8 px margin a side) sits 8 px left of where it would
+        // be centered, and 16 px left of its anchor when right-aligned
+        const [a, b] = dir === 'u' ? [x - w / 2 - 8, x + w / 2 - 8] : dir.includes('l') ? [x - w - 16, x - 16] : [x, x + w];
+        needL = Math.max(needL, lo - a); needR = Math.max(needR, b - hi);
+      });
+      if (needL < 0.5 && needR < 0.5) break;
+      add = { left: add.left + Math.max(0, Math.ceil(needL * 1.5)), right: add.right + Math.max(0, Math.ceil(needR * 1.5)) };
+    }
+    return ins(extra, add);
   };
   // a nonvertical line through p with slope m (AP.curve: y = m(x − x₁) + y₁), tagged data-fig="line"
   const lineOf = (ctx, p, m, color = K.text, o = {}) => { const C = AP.curve(ctx.scene, FIG.lin, Object.assign({ params: FIG.linParams(p, m), color, width: 2.5 }, o)); fig(C.mobs[0], o.figName || 'line'); return C; };
@@ -328,7 +356,8 @@
     ctx.say();
     await wipeBut(ctx, planeKeep());
     const w = options(ctx, SLOPE, { layout: 'row' });
-    await ctx.play(AnimGroup([plane(ctx), cam(ctx, WD.ab, { bottom: w.inset().bottom }, 0.8)]));
+    const abNames = [['A(-2,\\ 4)', X.AB.A, ctx.narrow ? 'u' : 'ul'], ['B(4,\\ 1)', X.AB.B, 'ur']];
+    await ctx.play(AnimGroup([plane(ctx), cam(ctx, WD.ab, roomFor(ctx, WD.ab, { bottom: w.inset().bottom }, abNames), 0.8)]));
     abParts(ctx);
     S.B = dot(X.AB.B); S.Bn = name(ctx, 'B(4,\\ 1)', X.AB.B, 'ur');
     await ctx.play(AnimGroup([S.ab.show({ runTime: 1 }), FadeIn([S.A, S.B], { runTime: 0.4 }), Write(S.An, { runTime: 0.4 }), Write(S.Bn, { runTime: 0.4 })]));
@@ -526,15 +555,18 @@
     ctx.say();
     await wipeBut(ctx, planeKeep());
     S.eq = eqsOf(ctx);
-    await ctx.play(AnimGroup([plane(ctx), cam(ctx, WD.si, S.eq.inset(), 0.8)]));
-    const b0 = [0, X.si.b];
+    // the names (0, 5) left of the y-axis and the line's own; on an upright phone the line is named higher up (right of the
+    // point (1.4, 2.2), under the slope triangle), where its name has room before the Continue zone
+    const b0 = [0, X.si.b], lineAt = ctx.narrow ? [1.4, 2.2] : [3, -1];
+    const siNames = [['(0,\\ 5)', b0, 'l'], ['y = -2x + 5', lineAt, 'r']];
+    await ctx.play(AnimGroup([plane(ctx), cam(ctx, WD.si, roomFor(ctx, WD.si, S.eq.inset(), siNames), 0.8)]));
     const bd = dot(b0, K.pink, 6), bn = name(ctx, `(0,\\ ${pink('b')})`, b0, 'l');
     await ctx.play(AnimGroup([FadeIn(bd, { runTime: 0.4 }), Write(bn, { runTime: 0.4 })]));
     await ctx.play(fromLine(S.eq, 'a', `y - ${pink('b')} = m(x - 0)`, [bn], { runTime: 1.2 }));
     await ctx.play(fromLine(S.eq, 'b', `y - ${pink('b')} = mx`, ['a'], { runTime: 1.1 }));
     await ctx.play(fromLine(S.eq, 'c', `y = mx + ${pink('b')}`, ['b'], { key: [[pink('b'), pink('b')]], runTime: 1.3 }));
     const card = sideCard(ctx, CARD_SI);
-    await ctx.play(AnimGroup([cam(ctx, WD.si, ins(S.eq.inset(), cardIns(ctx, card)), 0.6), card.show()]));
+    await ctx.play(AnimGroup([cam(ctx, WD.si, roomFor(ctx, WD.si, ins(S.eq.inset(), cardIns(ctx, card)), siNames), 0.6), card.show()]));
     // the line with slope −2 and b = 5
     const bn5 = name(ctx, `(0,\\ ${pink('5')})`, b0, 'l');
     await ctx.play(E.TransformMatchingTex(bn, bn5, { runTime: 0.8 }));
@@ -542,7 +574,7 @@
     await ctx.play(L.show({ runTime: 0.6, lag: 0.9 }));
     const ln = lineOf(ctx, b0, X.si.m);
     await ctx.play(ln.show({ runTime: 1 }));
-    await ctx.play(Write(name(ctx, 'y = -2x + 5', [3, -1], 'r'), { runTime: 0.5 }));
+    await ctx.play(Write(name(ctx, 'y = -2x + 5', lineAt, 'r'), { runTime: 0.5 }));
   });
 
   const READ = [{ id: 'r', text: 'm = -\\tfrac{3}{4},\\ b = 2', tex: true }, { id: 'w1', text: 'm = 3,\\ b = 8', tex: true }, { id: 'w2', text: 'm = \\tfrac{3}{4},\\ b = 2', tex: true }];
@@ -689,7 +721,8 @@
     begin(ctx);
     paint(ctx, [TG('run'), TP('rise')]);
     ctx.say();
-    await ctx.play(AnimGroup([S.iW.hide(), cam(ctx, WD.icpt, S.eq.inset(), 0.6)]));
+    const icNames = [['(5,\\ 0)', [5, 0], 'ul'], ['(0,\\ -2)', [0, -2], 'ul']];
+    await ctx.play(AnimGroup([S.iW.hide(), cam(ctx, WD.icpt, roomFor(ctx, WD.icpt, S.eq.inset(), icNames), 0.6)]));
     const head = (c) => `${gray(c)}\\!:\\ `;
     await ctx.play(fromLine(S.eq, 'b', `${head('y = 0')}2x - 10 = 0`, ['a'], { key: [['2x', '2x'], ['10', '10']], runTime: 1.2 }));
     await ctx.play(S.eq.replace('b', `${head('y = 0')}2x - 10 = 0,\\ ${gold('x = 5')}`, { key: [[`${head('y = 0')}2x - 10 = 0`, `${head('y = 0')}2x - 10 = 0`]], runTime: 1 }));
@@ -904,8 +937,8 @@
     await wipe(ctx, 0.5);
     S.eq = eqsOf(ctx);
     const w = options(ctx, CORNER, { layout: 'row' });
-    camNow(ctx, WD.corner, ins(S.eq.inset(), { bottom: w.inset().bottom }));
     const { P, R, Q } = X.corner;
+    camNow(ctx, WD.corner, roomFor(ctx, WD.corner, ins(S.eq.inset(), { bottom: w.inset().bottom }), [['P(2,\\ 1)', P, 'dr'], ['R(8,\\ 3)', R, 'dr'], ['Q(6,\\ 9)', Q, 'ur']]));
     // the corners' names are the lesson's (on a black ground, placed clear of the axes), not the polygon's
     const T = CH10.poly(ctx.scene, [{ id: 'P', p: P, dot: true }, { id: 'R', p: R, dot: true }, { id: 'Q', p: Q, dot: true }],
       { color: K.text, width: 2.5, names: false, z: 6 });

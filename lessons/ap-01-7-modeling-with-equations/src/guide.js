@@ -8,7 +8,7 @@
     },
     concepts: [
       { name: 'What a model is; the four steps', beats: ['model-loop', 'rental', 'rental-guess', 'rental-solve'],
-        how: 'A loop of two boxes, "real world" and "model": an arc "make a model" one way, "use the model" back. The card lists the four steps, and a row of four chips (1 Name, 2 Translate, 3 Model, 4 Solve) lights the current step in every example from then on, so each example runs the same loop without a caption saying so.' },
+        how: 'A loop of two boxes, "real world" and "model": an arc "make a model" one way, "use the model" back. The card lists the four steps, and a row of four chips (1 Name, 2 Translate, 3 Model, 4 Solve; two rows of two on a small upright phone) lights the current step in every example from then on, so each example runs the same loop without a caption saying so.' },
       { name: 'A linear model from a bill', beats: ['rental', 'rental-guess', 'rental-solve'],
         how: 'Dana rents a car for 3 days at 40 dollars a day plus 20¢ a mile; the bill is 186 dollars. The miles are x (step 1); the mileage costs 0.20x dollars, since 20¢ = 0.20 dollars (step 2); mileage plus days is the total: 0.20x + 120 = 186 (step 3); 0.20x = 66, x = 330, and the check 0.20(330) + 120 = 66 + 120 = 186 (step 4). Dana drove 330 miles.' },
       { name: 'Simple interest and a split investment', beats: ['interest', 'split-guess', 'split-explore', 'split-solve'],
