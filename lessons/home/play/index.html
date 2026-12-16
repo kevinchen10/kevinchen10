@@ -746,10 +746,9 @@ window.QUANTL_WORDMARK = {"terms":[[1,-52.4264,30.3066],[-1,-62.6719,-36.893],[2
    *   mode 'out':     the reverse; the point is the new view's element matching `focus` (a
    *                   selector), i.e. where the old view lives inside the new one.
    *   mode 'through': pull back from the old view (it shrinks and fades toward the point),
-   *                   then the new view zooms in from small. With `leave`, only the pull back:
-   *                   it ends once the old view is gone (the page then goes elsewhere).
+   *                   then the new view zooms in from small.
    */
-  async function zoom(stage, oldView, makeNew, { mode = 'in', from = null, focus = null, K = 5, dur = 1.15, leave = false } = {}) {
+  async function zoom(stage, oldView, makeNew, { mode = 'in', from = null, focus = null, K = 5, dur = 1.15 } = {}) {
     if (reduced()) { oldView.remove(); makeNew(); return; }
     stage.scrollTop = 0;
     const r = stage.getBoundingClientRect();
@@ -778,9 +777,8 @@ window.QUANTL_WORDMARK = {"terms":[[1,-52.4264,30.3066],[-1,-62.6719,-36.893],[2
     const entering = enter(newView, { at: mode === 'through' ? dur * 0.75 : dur * 0.45 });
     try {
       if (mode === 'through') {
-        const S = 0.5, span = leave ? 0.5 : 1;
-        await tween(dur * 1.3 * span, a => {
-          a *= span;
+        const S = 0.5;
+        await tween(dur * 1.3, a => {
           const t1 = ease(seg(a, 0, 0.5)), t2 = ease(seg(a, 0.3, 1));
           oldView.style.transform = `scale(${sc(1, S, t1)})`;
           oldView.style.opacity = String(1 - t1);
@@ -916,7 +914,7 @@ window.QUANTL_WORDMARK = {"terms":[[1,-52.4264,30.3066],[-1,-62.6719,-36.893],[2
    *   ctx.api, ctx.courses, ctx.game
    *   ctx.go(route, fromEl)       route: {view:'home'} | {view:'course', course:'geometry', chapter?}
    *   ctx.lesson(dir, fromEl)     open a lesson (zero-matrix wipe first)
-   *   ctx.play(fromEl)            open today's game (the view pulls back first, as for Learn)
+   *   ctx.play(fromEl)            open today's game (wipe first)
    *   ctx.wordmark(canvas, opts)  start the Fourier wordmark; stopped automatically on view change
    *   ctx.route                   the current route
    */
@@ -990,30 +988,22 @@ window.QUANTL_WORDMARK = {"terms":[[1,-52.4264,30.3066],[-1,-62.6719,-36.893],[2
       } finally { clearOverlays(root); busy = false; }
     }
     /**
-     * Leave the view, run then() (which navigates away or opens something), and come back.
-     * By default the zero matrix covers the stage and uncovers after; with
-     * opts.transition 'through' the view pulls back the way go() leaves it for another view
-     * (zoom(), mode 'through'), and is drawn again after. The cover blocks clicks, so it must
-     * never stay: then() gets at most EXIT_WAIT seconds, any failure still uncovers, and a
-     * watchdog clears whatever is left after EXIT_DOG seconds (rAF-driven tweens stall in a
-     * background tab).
+     * Cover the stage with the zero matrix, run then() (which navigates away or opens something),
+     * and uncover. The cover blocks clicks, so it must never stay: then() gets at most EXIT_WAIT
+     * seconds, any failure still uncovers, and a watchdog clears whatever is left after
+     * EXIT_DOG seconds (rAF-driven tweens stall in a background tab).
      */
-    async function exitVia(fromEl, then, opts = {}) {
+    async function exitVia(fromEl, then) {
       if (busy) return; busy = true;
       const dog = setTimeout(() => clearOverlays(root), EXIT_DOG * 1000);
-      let cover = null, blank = null;
+      let cover = null;
       try {
         try {
-          if (opts.transition === 'through') {
-            const make = () => { blank = root.appendChild(document.createElement('div')); return blank; };
-            try { await zoom(root, current.el, make, { mode: 'through', from: fromEl, leave: true }); }
-            catch (e) { console.error(e); current.el.remove(); }
-          } else cover = await matrixOut(root, fromEl);
+          cover = await matrixOut(root, fromEl);
           await Promise.race([Promise.resolve().then(then), wait(EXIT_WAIT)]);
         } catch (e) { console.error(e); }
-        // playground: we stay on the page, so redraw this view fresh (under the zeros)
+        // playground: we stay on the page, so redraw this view fresh under the zeros
         const route = current.route;
-        blank?.remove();
         stopPlayers(); cleanup?.(); current.el.remove();
         const next = render(route); next.route = route;
         current = next; cleanup = next.cleanup;
@@ -1024,7 +1014,7 @@ window.QUANTL_WORDMARK = {"terms":[[1,-52.4264,30.3066],[-1,-62.6719,-36.893],[2
       finally { clearTimeout(dog); clearOverlays(root); busy = false; }
     }
     function lesson(dir, fromEl) { return exitVia(fromEl, () => api.open(dir)); }
-    function play(fromEl) { return exitVia(fromEl, () => api.playGame(), { transition: 'through' }); }   // the move Learn makes (go(), 'through')
+    function play(fromEl) { return exitVia(fromEl, () => api.playGame()); }
     const first = render(initial); first.route = initial;
     current = first; cleanup = first.cleanup;
     enter(current.el);
@@ -1329,7 +1319,7 @@ function homeScreen(){if(!$('#how').hidden){howClosing=true;$('#how').hidden=tru
     <p class="date" data-in="fade" data-at="1.1">No. ${p.no} · ${esc(longDate(d))}</p>
     ${played?`<p class="played" data-in="fade" data-at="1.2">${esc(played)}${seeResults?' <button class="link" type="button" id="seeRes">See results</button>':''}</p>`:''}
     <div class="home-block" id="homeBlock">
-      <button class="primary" id="start" type="button">${mine?(SITE?'Play again for practice':'Play again, not ranked'):'Start'}${BF}</button>
+      ${mine&&SITE?'':`<button class="primary" id="start" type="button">${mine?'Play again, not ranked':'Start'}${BF}</button>`}
       <button class="ghost" id="howBtn" type="button" aria-haspopup="dialog">How to play${BF}</button>
       <div class="home-row one"><button class="ghost" type="button" id="more" aria-expanded="false" aria-controls="settings">More${BF}</button></div>
       <div class="settings" id="settings" hidden><label class="sw"><input type="checkbox" id="tapSet" ${st.tapMode?'checked':''}><span>Tap mode<small>Tap a card, tap another, then pick + − × ÷ from the buttons around it. No dragging.</small></span></label></div>
@@ -1338,7 +1328,7 @@ function homeScreen(){if(!$('#how').hidden){howClosing=true;$('#how').hidden=tru
   const cv=$('#wm');cv.style.setProperty('--wa',Q.wordAspect().toFixed(3));
   if(wm)wm.stop();wm=Q.playWordmark(cv,{start:0.9,pad:10});
   if(!reduced())Q.enter(home);
-  $('#start').onclick=()=>start().then(labWho);
+  if($('#start'))$('#start').onclick=()=>start().then(labWho);
   $('#tapSet').onchange=e=>setTap(e.target.checked);
   $('#howBtn').onclick=openHow;
   $('#more').onclick=()=>{const s=$('#settings'),open=s.hidden;s.hidden=!open;$('#more').setAttribute('aria-expanded',open);$('#more').setAttribute('aria-pressed',open);
@@ -1567,17 +1557,17 @@ async function showResults(more,pre){const s=pre||await fetchStats(more);   // f
   else{head=ranked?`<p class="kicker good" data-in="fade">Solved</p>`:`<p class="kicker" data-in="fade">Practice run, not ranked</p>`;big=`<p class="bigtime" id="bigtime" data-in="write" data-at=".15">${clockText(r.time_ms)}</p>`;
     if(ranked&&me)line=s.n<20?`<p class="rank" data-in="fade" data-at=".9">#${n0(me.rank)} of ${n0(me.of)}</p>`:`<p class="rank" data-in="fade" data-at=".9">#${n0(me.rank)} of ${n0(me.of)}<span class="sep">·</span>faster than <span id="pct">${me.fasterThan}</span>% of solvers</p>`;
     else if(me)line=`<p class="rank" data-in="fade" data-at=".9">Your ranked time today: ${clockText(me.time_ms)}, #${n0(me.rank)} of ${n0(me.of)}</p>`}
-  const curve=s.curve&&s.sample?`<svg class="curve" id="curve" role="img" aria-label="${esc(`A simulated sample of ${s.n} solve times, slowest on the left and fastest on the right${me?`; your time today is ${clockText(me.time_ms)}`:''}`)}"></svg>`
+  const curve=s.curve&&s.sample?`<svg class="curve" id="curve" role="img" aria-label="${esc(`A sample of ${s.n} solve times, slowest on the left and fastest on the right${me?`; your time today is ${clockText(me.time_ms)}`:''}`)}"></svg>`
     :s.curve?`<svg class="curve" id="curve" role="img" aria-label="${esc(`How long today's ${n0(s.n)} solvers took, slowest on the left and fastest on the right${me?`; you are at ${clockText(me.time_ms)}`:''}`)}"></svg>`:`<p class="lock" data-in="fade" data-at="1.1">Curve unlocks at 20 solvers. ${n0(s.n)} so far.</p>`;
   const top=me?(s.n<20?`#${me.rank}`:`top ${me.top}%`):'';
   const share=me&&ranked?(SITE?`QuantL Daily #${p.no} · ${shortTime(me.time_ms)} · quantl.net`:`QuantL Daily #${p.no} · ${shortTime(me.time_ms)} · ${top} · quantl.<domain>`):'';
   box.innerHTML=`<div class="res">${head}${big}${line}${s.sample?'':`<p class="rate" data-in="fade" data-at="1">${s.solveRate}% of today's players solved it.</p>`}${curve}
-    ${s.sample?`<p class="note" data-in="fade" data-at="2">The curve is a simulated sample of ${s.n} times, there to show the spread. Real rankings are coming.</p>`
+    ${s.sample?''
       :`<p class="note" data-in="fade" data-at="2">As of now. Ranks and the curve update when you come back. <button class="link" type="button" id="refresh">Refresh</button></p>`}
-    <div class="share-actions" data-in="fade" data-at="2.2">${share?`<button class="primary" type="button" id="share">Share${BF}</button>`:''}<button class="ghost" type="button" id="again">${SITE?'Play again for practice':'Play again, not ranked'}${BF}</button><button class="ghost" type="button" id="toHome">Home${BF}</button></div>
+    <div class="share-actions" data-in="fade" data-at="2.2">${share?`<button class="primary" type="button" id="share">Share${BF}</button>`:''}${SITE?'':`<button class="ghost" type="button" id="again">Play again, not ranked${BF}</button>`}<button class="ghost" type="button" id="toHome">Home${BF}</button></div>
     ${share?`<p data-in="fade" data-at="2.4"><span class="sharetext" id="shareText">${esc(share)}</span></p>`:''}
     <p class="next" data-in="fade" data-at="2.5">Next puzzle in <span id="cd"></span></p></div>`;
-  if($('#refresh'))$('#refresh').onclick=()=>showResults(true);$('#again').onclick=()=>{homeScreen();start().then(labWho)};$('#toHome').onclick=()=>homeScreen();
+  if($('#refresh'))$('#refresh').onclick=()=>showResults(true);if($('#again'))$('#again').onclick=()=>{homeScreen();start().then(labWho)};$('#toHome').onclick=()=>homeScreen();
   if(share)$('#share').onclick=async()=>{try{await navigator.clipboard.writeText(share);toast('Copied')}catch{const rg=document.createRange();rg.selectNodeContents($('#shareText'));getSelection().removeAllRanges();getSelection().addRange(rg);toast('Selected. Copy it to share.')}};
   if(anim)Q.enter(box);
   if(anim&&big)snd('time',{},SA.now+.15);
@@ -1712,7 +1702,7 @@ const HOW=[
    loop(el.querySelector('#hpl'),on(.36,.56,1,0),D);
    loop(el.querySelector('#h12'),[{opacity:0,transform:'scale(.86)',offset:0},{opacity:0,transform:'scale(.86)',offset:.56},{opacity:1,transform:'scale(1.06)',offset:.6},{opacity:1,transform:'none',offset:.64},{opacity:1,transform:'none',offset:.88},{opacity:0,transform:'none',offset:.93},{opacity:0,transform:'none',offset:1}],D);
    loop(el.querySelector('#ht'),[{color:'#fff',transform:'none',offset:0},{color:'#fff',transform:'none',offset:.6},{color:'#83c167',transform:'scale(1.15)',offset:.66},{color:'#83c167',transform:'none',offset:.72},{color:'#83c167',transform:'none',offset:.88},{color:'#fff',transform:'none',offset:.94},{color:'#fff',transform:'none',offset:1}],D)}},
- {t:SITE?'See your time on the curve':'See where you rank',p:SITE?"Your first try each day is today's run. The curve shows how solve times spread out, faster to the right, and where yours lands. Play again any time for practice. A new puzzle comes at midnight Eastern."
+ {t:SITE?'See your time on the curve':'See where you rank',p:SITE?"Your first try each day is today's run. The curve shows how solve times spread out, faster to the right, and where yours lands. You get one try a day. A new puzzle comes at midnight Eastern."
    :'Your first try each day is ranked against everyone who played it. Faster is to the right; the shaded part is everyone you beat. Play again any time for practice. A new puzzle comes at midnight Eastern.',
   fig(el){const y=x=>100-72*Math.exp(-((x-118)**2)/(2*34**2)),X=192;let d='',a=`M10,100`;for(let x=10;x<=250;x+=4){d+=(x===10?'M':'L')+x+','+y(x).toFixed(1);if(x<=X)a+='L'+x+','+y(x).toFixed(1)}a+=`L${X},${y(X).toFixed(1)}L${X},100Z`;
    el.innerHTML=`<svg width="260" height="130" viewBox="0 0 260 130" style="overflow:visible"><path id="ha" d="${a}" fill="#58c4dd" fill-opacity=".16"/><line x1="10" x2="250" y1="100" y2="100" stroke="#888" stroke-opacity=".6"/><path id="hc" d="${d}" fill="none" stroke="#58c4dd" stroke-width="2.5"/>
