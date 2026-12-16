@@ -73,6 +73,13 @@ test('a page that loads a changed script is in; a page that does not load it is 
   assert.ok(s.skipped.includes('learn/b/index.html'));
 });
 
+test('a file gone since the published site: a page still loading it is in; one no page loads is only listed', () => {
+  const now = { ...SITE }; delete now['core/shared/x.js'];
+  const s = scopeOf(now, { ...SITE, 'core/old.js': 'old' });
+  assert.deepEqual(s.pages.get('learn/a/index.html').reasons, ['loads changed core/shared/x.js (missing)']);
+  assert.deepEqual(s.deleted, ['core/old.js']);
+});
+
 test('a changed font reached through a stylesheet, and music a script fetches from a directory it names, bring in their pages', () => {
   const s = scopeOf({ ...SITE, 'play/assets/legal.css': 'p{} @font-face{src:url(../../fonts/F.woff2)}', 'fonts/F.woff2': 'font2', 'play/music/ride/2.mp3': 'mp3-2b' });
   assert.deepEqual(s.pages.get('play/index.html').reasons, ['loads changed play/music/ride/2.mp3']);

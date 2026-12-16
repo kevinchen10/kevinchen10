@@ -234,7 +234,8 @@ export function computeScope({ dist, published, all = false }) {
     }
     if (reasons.length) pages.set(page, { reasons }); else skipped.push(page);
   }
-  const deleted = published ? [...published.files.keys()].filter(f => !hashes.has(f)) : [];
+  const wanted = new Set([...deps.values()].flat().map(d => d.dep));
+  const deleted = published ? [...published.files.keys()].filter(f => !hashes.has(f) && !wanted.has(f)) : [];
   const siteHash = sha([...hashes].sort());
   return { everything, pages, skipped, all: pagesAll, deleted, fingerprint, siteHash };
 }
