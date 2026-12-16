@@ -659,6 +659,7 @@
     await ctx.play(AnimGroup([w.hide(), cam(ctx, WD.vert, card.inset(), 0.6), card.show()]));
   });
 
+  const GEN_STACK = 196; // the lines of "general" on a phone, top of the first to the bottom of the last one's tags
   const CARD_GEN = { name: 'General equation of a line', text: 'Every line is the graph of an equation ${Ax + By + C = 0},$ with $A$ and $B$ not both 0, and every such graph is a line. ${B = 0}$ gives a vertical line.' };
   beat('general', {
     learn: 'Move every term to one side: y = −2x + 5 becomes 2x + y − 5 = 0, the form Ax + By + C = 0. A vertical line fits too, with B = 0.',
@@ -670,8 +671,16 @@
     paint(ctx);
     ctx.say();
     await wipe(ctx, 0.5);
-    // the card takes the bottom, so on a wide (short) stage the lines start higher
-    S.eq = topEqs(ctx, { gap: ctx.narrow ? 34 : 36, size: ctx.narrow ? 24 : 28, offset: { top: () => (ctx.narrow ? 0.2 : 0.07) * ctx.size.h } });
+    // the card takes the bottom, so on a wide (short) stage the lines start higher. On a phone they start a fifth of the way
+    // down, or higher where the card is tall (teaching mode on a 360 px phone), so that the three lines and the A, B, C tags
+    // under the last (GEN_STACK stage px at uiScale 1) end 20 px (at uiScale 1) above the card
+    const card = cardOf(ctx, CARD_GEN, true);
+    const genTop = () => {
+      if (!ctx.narrow) return 0.07 * ctx.size.h;
+      const u = ctx.uiScale, free = card.rect().y - ctx.scene.baseInsets.top - (8 + GEN_STACK) * u;
+      return Math.min(0.2 * ctx.size.h, Math.max(0, free - 20 * u));
+    };
+    S.eq = topEqs(ctx, { gap: ctx.narrow ? 34 : 36, size: ctx.narrow ? 24 : 28, offset: { top: genTop } });
     await ctx.play(S.eq.add('y = -2x + 5', { id: 'a' }).anim);
     await ctx.play(fromLine(S.eq, 'b', '2x + y - 5 = 0', ['a'], { key: [['2x', '2x'], ['5', '5']], runTime: 1.3 }));
     // gray tags A, B, C under the coefficients' terms
@@ -682,7 +691,6 @@
     await ctx.play(S.eq.replace('c', `x = 4\\!:\\quad x ${gray('+ 0y')} - 4 = 0`, { key: [['x = 4', 'x = 4']], runTime: 1.3 }));
     const tc = [tag('c', ['x', 1], ['x', 1], 'A'), tag('c', ['0', 0], ['y', 0], 'B'), tag('c', ['−', 0], ['4', 1], 'C')];
     await ctx.play(LaggedStart(tc.map((t) => t.show()), { lagRatio: 0.3 }));
-    const card = cardOf(ctx, CARD_GEN, true);
     await ctx.play(card.show());
   });
 

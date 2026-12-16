@@ -9,6 +9,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { chromium, VIEWPORTS } from '../../shared/test/helpers.mjs';
+import { textClear } from './text-clear.mjs';
 
 const DIR = 'ap-01-10-lines';
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -311,4 +312,21 @@ for (const [name, vp] of [['phone360', VIEWPORTS.phone360], ['phone', VIEWPORTS.
       await o.ctx.close();
     });
   }
+}
+
+// ---------------------------------------------------------------- upright phones: the general equation clear of its card
+// "general" stacks three equation lines (the last two tagged A, B, C) over the card "General equation of a line": on every
+// upright phone, in both modes, no word of the lines, their tags or the card may touch another, and no line may sit on the card.
+for (const [name, vp] of [['phone360', VIEWPORTS.phone360], ['phone', VIEWPORTS.phone]]) {
+  test(`${name} upright, both modes: "general" keeps its lines and A, B, C tags clear of the card and of each other`, async () => {
+    const bad = [];
+    for (const mode of ['learn', 'teach']) {
+      const o = await at(vp, 'general', `?mode=${mode}`);
+      await o.page.waitForTimeout(250);
+      for (const h of await textClear(o.page)) bad.push(`${mode}: ${h}`);
+      assert.deepEqual(o.errors, []);
+      await o.ctx.close();
+    }
+    assert.deepEqual(bad, []);
+  });
 }
