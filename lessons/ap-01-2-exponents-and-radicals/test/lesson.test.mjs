@@ -8,6 +8,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { chromium, VIEWPORTS } from '../../shared/test/helpers.mjs';
+import { textClear } from './text-clear.mjs';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cfg = JSON.parse(readFileSync(join(here, 'lesson.config.json'), 'utf8'));
@@ -358,6 +359,35 @@ for (const [vpName, mode] of [['phone', 'learn'], ['phone', 'teach'], ['phone360
       await settle(o.page);
       await o.page.waitForTimeout(300);
       all.push(...(await underZones(o.page)).map((x) => `${ids[i]}: ${x}`));
+    }
+    assert.deepEqual(all, []);
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}
+
+// an upright phone, both modes: after every beat settles, no text overlaps other text or sits under 2 px from it, no line or
+// curve runs through text, and no box crowds text (the text-clearance probe). Allowed: the cancel and strike marks, which
+// cross their terms on purpose, and a card's text running past the card's frame, which is the kit's to fix.
+// The gray line struck through "√a² = a" in confess crosses it on purpose too
+const CLEAR_ALLOW = [/ x ap=cancel$/, / x ap=strike$/, /^"a2=a" x path #888888$/];
+const cardNames = (page) => page.evaluate(() => window.scene.mobs.filter((m) => m.z === 45 && m.el).map((m) => {
+  const t = m.el.textContent.replace(/[\u200b\u2061\s]+/g, ''); return t.length > 28 ? t.slice(0, 27) + '\u2026' : t;
+}));
+const clearOf = async (page) => {
+  const cards = await cardNames(page);
+  return (await textClear(page, { allow: CLEAR_ALLOW })).filter((h) => !cards.some((c) => h.startsWith(`"${c}" past [box]`)));
+};
+for (const [vpName, mode] of [['phone', 'learn'], ['phone', 'teach'], ['phone360', 'learn'], ['phone360', 'teach']]) {
+  test(`${vpName} upright (${mode}): no text crowded by other text, a line or a box at the end of any beat`, async () => {
+    const o = await open(VIEWPORTS[vpName], `?mode=${mode}`);
+    const ids = await o.page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+    const all = [];
+    for (let i = 1; i < ids.length; i++) {
+      await goTo(o.page, i);
+      await settle(o.page);
+      await o.page.waitForTimeout(300);
+      all.push(...(await clearOf(o.page)).map((x) => `${ids[i]}: ${x}`));
     }
     assert.deepEqual(all, []);
     assert.deepEqual(o.errors, []);
