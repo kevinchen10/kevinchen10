@@ -50,9 +50,9 @@ for (const [a, op, b] of movesFor(nums, sol.tree)) { await p.keyboard.press(Stri
 await p.waitForTimeout(5200);
 const res = (await p.textContent('#results')).replace(/\s+/g, ' ');
 ok(/Solved/.test(res) && /\d:\d\d\.\d/.test(res), 'results: Solved with a time');
-ok(!/#\d+ of|faster than|% of today's players|Refresh/.test(res), 'results: no rank, percentage, solve rate or Refresh');
+ok(/#\d+ of \d+/.test(res) && /faster than \d+% of solvers/.test(res) && !/% of today's players|Refresh/.test(res), 'results: a rank against the sample, no solve rate or Refresh');
 ok(!/simulated|Real rankings are coming/i.test(res), 'results: no note saying the curve is simulated');
-ok(await p.locator('#again').count() === 0 && !/play again/i.test(res), 'results: no Play again button');
+ok(/Play again for practice/.test(res), 'results: Play again for practice');
 ok(!/simulated/i.test(await p.evaluate(() => (document.querySelector('#curve') || {}).getAttribute?.('aria-label') || '')), 'results: the curve label does not say simulated');
 const n = await p.evaluate(() => +((document.querySelector('#curve') || {}).getAttribute?.('aria-label') || '').match(/sample of (\d+)/)?.[1]);
 ok(n >= 300 && n <= 500, `sample size ${n} is 300 to 500`);
@@ -68,7 +68,7 @@ const n2 = await p.evaluate(() => { document.querySelector('#toHome').click(); r
 await p.reload(); await p.waitForTimeout(2500);
 const home2 = (await p.textContent('#home')).replace(/\s+/g, ' ');
 ok(/You solved today's puzzle in \d:\d\d\.\d/.test(home2) && /See results/.test(home2), 'after a reload the home says you solved it');
-ok(await p.locator('#start').count() === 0 && !/play again/i.test(home2), 'after today\'s run the home has no Start or Play again');
+ok(/Play again for practice/.test(await p.textContent('#start')), 'Start becomes Play again for practice');
 await p.click('#seeRes'); await p.waitForTimeout(3500);
 const n3 = await p.evaluate(() => +document.querySelector('#curve').getAttribute('aria-label').match(/sample of (\d+)/)[1]);
 ok(n3 === n, 'the same sample when you look again');
