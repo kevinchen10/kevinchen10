@@ -8,6 +8,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { chromium, VIEWPORTS } from '../../shared/test/helpers.mjs';
+import { textClear } from './text-clear.mjs';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cfg = JSON.parse(readFileSync(join(here, 'lesson.config.json'), 'utf8'));
@@ -233,5 +234,96 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone sideways', SIDE]]) {
     }
     assert.deepEqual(errors, []);
     await ctx.close();
+  });
+}
+
+// an upright phone, both modes: at every beat, no label (curve names, formulas, answer boxes) sits under the Back or Continue
+// zone, not even a sliver (measured by the glyphs' own text boxes, as check.mjs's layout warnings do, but in teaching mode too
+// and with no 10% allowance), so every label stays readable and no tap lands on one; and no curve runs through the formula
+// at the top left (its box against the curves' on-screen paths, sampled every 2 px); and no text (labels, the plane's numbers,
+// box words) sits on other text, past its box or cut by a box or plate, or under a drawn line (text-clear.mjs). Allowed: a
+// strike or cancel mark through its words, and a card's words past its frame (the kit's to fix).
+const CLEAR_ALLOW = [/ x ap=(strike|cancel)$/, /" past \[box\] by /];
+for (const [vpName, mode] of [['phone', 'learn'], ['phone', 'teach'], ['phone360', 'learn'], ['phone360', 'teach']]) {
+  test(`${vpName} upright (${mode}): at every beat the labels are clear of the Back and Continue zones, other text and lines`, async () => {
+    const o = await open(VIEWPORTS[vpName], `?mode=${mode}`);
+    const all = [];
+    const ids = await o.page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+    for (let i = 1; i < ids.length; i++) {
+      const id = ids[i];
+      await goTo(o.page, i);
+      await settle(o.page);
+      await o.page.waitForTimeout(300);
+      const hits = await o.page.evaluate(() => {
+        const out = [];
+        const zones = ['#back', '#next'].map((s) => document.querySelector(s)).filter((e) => e && e.getClientRects().length).map((e) => [e.id, e.getBoundingClientRect()]);
+        const opacity = (el) => { let a = 1; for (let e = el; e && e.id !== 'labels'; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return 0; a *= +cs.opacity; } return a; };
+        for (const el of document.querySelectorAll('#labels .lbl')) {
+          if (opacity(el) < 0.15) continue;
+          const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+            if (!n.textContent.trim()) continue;
+            const r = document.createRange(); r.selectNodeContents(n);
+            for (const q of r.getClientRects()) for (const [z, b] of zones) {
+              const w = Math.min(q.right, b.right) - Math.max(q.left, b.left), h = Math.min(q.bottom, b.bottom) - Math.max(q.top, b.top);
+              if (w > 0.5 && h > 0.5) out.push(`"${el.textContent.replace(/[\u200b\u2061\s]+/g, '')}" under #${z} (${w.toFixed(1)} x ${h.toFixed(1)} px)`);
+            }
+          }
+        }
+        return [...new Set(out)];
+      });
+      all.push(...hits.map((x) => `${id}: ${x}`));
+      const through = await o.page.evaluate(() => {
+        const out = [];
+        const shown = (el, stop) => { let a = 1; for (let e = el; e && e !== stop; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return 0; a *= +cs.opacity; } return a; };
+        const eqs = [...document.querySelectorAll('#labels .lbl.ap-eq')].filter((e) => e.textContent.trim() && shown(e, document.getElementById('labels')) > 0.15);
+        const curves = [...document.querySelectorAll('[data-ap="curve"]')].filter((c) => +(c.getAttribute('opacity') ?? 1) > 0.05 && shown(c, document.body) > 0.05);
+        for (const q of eqs) {
+          const b = q.getBoundingClientRect();
+          for (const c of curves) {
+            const m = c.getScreenCTM(), L = c.getTotalLength();
+            let n = 0;
+            for (let t = 0; t <= L; t += 2) { const p = c.getPointAtLength(t), x = m.a * p.x + m.c * p.y + m.e, y = m.b * p.x + m.d * p.y + m.f; if (x >= b.left && x <= b.right && y >= b.top && y <= b.bottom) n++; }
+            if (n) out.push(`the ${c.getAttribute('stroke')} curve runs through the formula "${q.textContent.replace(/[\u200b\u2061\s]+/g, '')}" (${n} points)`);
+          }
+        }
+        return out;
+      });
+      all.push(...through.map((x) => `${id}: ${x}`));
+      all.push(...(await textClear(o.page, { allow: CLEAR_ALLOW })).map((x) => `${id}: ${x}`));
+    }
+    assert.deepEqual(all, []);
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}
+
+// every screen, both modes: on "teaser" each label (the new curve's formula and the two curves' names) stays clear of the axis
+// lines, of the axes' numbers and of the other labels (glyph boxes, 1 px of slack)
+for (const vpName of ['laptop125', 'laptop150', 'phoneSide', 'phone', 'phone360']) for (const mode of ['learn', 'teach']) {
+  test(`${vpName} (${mode}): on "teaser" the labels are clear of the axes, their numbers and each other`, async () => {
+    const o = await open(VIEWPORTS[vpName], `?mode=${mode}`);
+    await goTo(o.page, await idx(o.page, 'teaser'));
+    await settle(o.page);
+    await o.page.waitForTimeout(300);
+    const bad = await o.page.evaluate(() => {
+      const out = [];
+      const boxes = (el) => { const rs = []; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) { if (!n.textContent.trim()) continue; const r = document.createRange(); r.selectNodeContents(n); for (const q of r.getClientRects()) if (q.width > 0.5 && q.height > 0.5) rs.push(q); } return rs; };
+      const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+      const name = (el) => el.textContent.replace(/[\u200b\u2061\s]+/g, '');
+      const labs = [...document.querySelectorAll('#labels .lbl')].filter((e) => e.textContent.trim() && +getComputedStyle(e).opacity > 0.15);
+      const o0 = window.scene.cam.toScreen([0, 0]);
+      const axes = [{ left: -1e4, right: 1e4, top: o0[1] - 1, bottom: o0[1] + 1, what: 'the x-axis' }, { left: o0[0] - 1, right: o0[0] + 1, top: -1e4, bottom: 1e4, what: 'the y-axis' }];
+      const nums = [...document.querySelectorAll('[data-ap="num"]')].filter((t) => t.textContent.trim() && getComputedStyle(t).display !== 'none').map((t) => Object.assign(t.getBoundingClientRect().toJSON(), { what: `the number ${t.textContent.trim()}` }));
+      labs.forEach((L, i) => {
+        const mine = boxes(L);
+        for (const q of mine) for (const z of [...axes, ...nums]) if (hit(q, z)) out.push(`"${name(L)}" on ${z.what}`);
+        labs.forEach((M, j) => { if (j > i) for (const q of mine) for (const r of boxes(M)) if (hit(q, r)) out.push(`"${name(L)}" on "${name(M)}"`); });
+      });
+      return [...new Set(out)];
+    });
+    assert.deepEqual(bad, []);
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
   });
 }

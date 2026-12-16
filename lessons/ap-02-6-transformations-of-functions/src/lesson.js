@@ -21,15 +21,31 @@
   const num = (v) => CH10.num(v, { dp: 2 });
   const col = (c, s) => `\\textcolor{${c}}{${s}}`;
   const gold = (s) => col(K.gold, s), pink = (s) => col(K.pink, s);
-  const begin = (ctx) => { S.nw = ctx.narrow; };
-  // two short boxes sit in one row on a phone too, so the figure keeps the height; three stack there when they don't fit
-  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: ctx.narrow ? 15 : 17, layout: items.length <= 2 ? 'row' : 'auto' }, o));
+  // (a formula made in an earlier beat that never reached the stage no longer counts: see eqOf)
+  const begin = (ctx) => { S.nw = ctx.narrow; for (const l of S.eqLabs || []) l.eqSoon = false; };
+  // two short boxes sit in one row on a phone too, so the figure keeps the height; three stack there when they don't fit.
+  // A row the kit would set wider than the room between the Back and Continue zones (an upright phone, most of all in teaching
+  // mode, where the text is a quarter larger) caps each box at its share of that room, so the words wrap instead of running
+  // under a zone; a frame up to 4 px under a zone (its text still 12 px inside it) is left as it is. As the kit sizes a box:
+  // its text plus 12 px a side, at most min(300, the stage minus the zones, 24 and 68); 10 px between boxes; all × uiScale.
+  const options = (ctx, items, o = {}) => {
+    const opts = Object.assign({ size: ctx.narrow ? 15 : 17, layout: items.length <= 2 ? 'row' : 'auto' }, o);
+    if (opts.layout === 'row' && opts.maxBox == null) {
+      const ui = ctx.scene.uiScale || 1, b = ctx.scene.baseInsets, between = ctx.size.w - b.left - b.right;
+      const kitMax = Math.min(300 * ui, between - 24 - 68 * ui), gaps = 10 * ui * (items.length - 1);
+      const rowW = items.reduce((sum, it) => sum + Math.min(W.measure(it.text, { tex: it.tex, size: opts.size * ui }).w + 24 * ui, kitMax), 0) + gaps;
+      if (rowW > between + 8) opts.maxBox = Math.floor((between - gaps) / items.length / ui);
+    }
+    return W.options(ctx.scene, items, opts);
+  };
   const pad = (ctx) => (ctx.narrow ? 8 : 16);
   // on a phone the figure keeps a little clear of the Back and Continue zones, so no number sits under an arrow
   const side = (ctx, extra) => (ctx.narrow ? ins(extra, { left: 18, right: 18 }) : extra || {});
   const cam = (ctx, box, extra, runTime = 1) => ctx.frame(box, { insets: side(ctx, extra), pad: pad(ctx), runTime });
   const camNow = (ctx, box, extra) => ctx.frameNow(box, { insets: side(ctx, extra), pad: pad(ctx) });
   const fadeOf = (mobs, runTime = 0.5) => FIG.fade(mobs, runTime);
+  // a world box, or its upright-phone variant (the names beside the curves need more room between the Back and Continue zones)
+  const boxOf = (ctx, box, narrowBox) => (ctx.narrow ? narrowBox : box);
   async function wipe(ctx, runTime = 0.6) {
     const list = ctx.scene.mobs.slice();
     if (list.length) await ctx.play(FadeOut(list, { runTime }));
@@ -45,8 +61,52 @@
   // ---------------------------------------------------------------- the equation, top left of the figure
   const eqSize = (ctx) => (ctx.narrow ? 20 : 26);
   const eqIns = (ctx) => ({ top: Math.round(eqSize(ctx) * 1.9 * ctx.uiScale) });
-  // (on a black ground, class ap-eq in ap.css, so the plane's lines never run through it)
-  const eqOf = (ctx, tex) => new Label(`y = ${tex}`, { space: 'hud', at: [ctx.insets.left + 14, ctx.insets.top + 6], align: 'left', valign: 'top', size: eqSize(ctx), color: K.text, z: 30, cls: 'ap-eq' });
+  // (on a black ground, class ap-eq in ap.css, so the plane's lines never run through it.)
+  // On an upright phone the figure is framed by its width, so an upward curve runs on up to the top of the screen, through the
+  // formula. While a formula is on stage (or about to be), the top of the stage down to the formula's lower edge is a black
+  // band (it fades with the formula) and every curve stops at that edge (ceilY): the figure starts below the formula. A
+  // formula counts from the moment eqOf makes it until it leaves the stage.
+  const bandPx = (scene) => scene.baseInsets.top + Math.round(20 * 1.9 * (scene.uiScale || 1)); // = insets.top + eqIns.top
+  const formulaUp = () => (S.eqLabs || []).some((l) => l.scene || l.eqSoon);
+  // (right: top right instead, for a picture whose y-axis runs where the formula would start)
+  const eqOf = (ctx, tex, color = K.text, right = false) => {
+    const x = right ? ctx.size.w - ctx.insets.right - 14 : ctx.insets.left + 14;
+    const lab = new Label(`y = ${tex}`, { space: 'hud', at: [x, ctx.insets.top + 6], align: right ? 'right' : 'left', valign: 'top', size: eqSize(ctx), color, z: 30, cls: 'ap-eq' });
+    if (ctx.narrow) {
+      lab.eqSoon = true;
+      lab.addUpdater(() => { lab.eqSoon = false; });
+      (S.eqLabs = S.eqLabs || []).push(lab);
+      if (!S.band || !S.band.scene) {
+        const w = ctx.size.w, h = bandPx(ctx.scene);
+        const band = (S.band = new E.PathMob([[0, 0], [w, 0], [w, h], [0, h]], { space: 'hud', closed: true, fill: K.black, stroke: 'none', width: 0, z: 25, opacity: 0 }));
+        band.addUpdater(() => { const on = S.eqLabs.filter((l) => l.scene); band.style.opacity = on.length ? Math.max(...on.map((l) => l.style.opacity)) : 0; });
+        ctx.scene.add(band);
+      }
+      // a curve keeps its points until the camera or its params change: a shift of h far below a pixel (back and forth, so it
+      // never adds up) redraws the curves already up, stopped at the band
+      for (const C of S.curves || []) if (C.mobs[0].scene) C.set({ h: C.params().h + (C.nudge = -(C.nudge || 1e-12)) });
+    }
+    return lab;
+  };
+  // On an upright phone the figure is also framed between the player's own words: the direction line, the mode label and the
+  // summary button above, the caption below. Black bands cover the stage's top and bottom insets (frameBands, made with the
+  // plane), so no axis, grid line or curve runs through those words; what runs into a band is hidden there.
+  // the world height of the formula band's lower edge, or Infinity when no formula is up (or on a wide stage)
+  const ceilY = (scene) => {
+    if (scene.size.w >= 700 || !formulaUp()) return Infinity;
+    return scene.cam.toWorld([0, bandPx(scene)])[1];
+  };
+  const frameBands = (ctx) => {
+    const sc = ctx.scene;
+    if (!ctx.narrow || (S.frame && S.frame[0].scene)) return;
+    const strip = (rect) => {
+      const m = new E.PathMob([[0, 0], [1, 0], [1, 1], [0, 1]], { space: 'hud', closed: true, fill: K.black, stroke: 'none', width: 0, z: 25 });
+      m.addUpdater(() => { const [y0, y1] = rect(); const w = sc.size.w; m.pts = [[0, y0], [w, y0], [w, y1], [0, y1]]; });
+      return m;
+    };
+    S.frame = [strip(() => [0, sc.baseInsets.top]), strip(() => [sc.size.h - sc.baseInsets.bottom, sc.size.h])];
+    sc.add(...S.frame);
+  };
   const form = (base, params) => AP.formTex(FIG.tex[base], params);
   // x² + k with k always written (pink), so the learner sees the number they set
   const eqK = (k) => (k < 0 ? `x^2 - ${pink(num(-k).replace('-', ''))}` : `x^2 + ${pink(num(k))}`);
@@ -57,8 +117,62 @@
   const counter = (ctx, text) => Text(text, { space: 'hud', at: counterAt(ctx), size: ctx.narrow ? 14 : 17, color: K.muted, z: 30 });
 
   // ---------------------------------------------------------------- the plane and curves
-  const planeOf = (ctx) => AP.plane(ctx.scene);
-  const curveOf = (ctx, base, params, color, o = {}) => AP.curve(ctx.scene, typeof base === 'string' ? FIG[base] : base, Object.assign({ params: params || {}, color }, o));
+  // The plane's numbers are drawn over the curves and arrows, each on a black halo: a curve that crosses a number is cut round
+  // it, so the number stays readable (g crosses the x-axis right at its −2 and 2). A number that an answer box, the formula's
+  // band or plate, or a label would touch (2 px) is not written, rather than shown cut or crowded.
+  const NUM_Z = 9, NUM_HALO = 4, NUM_GAP = 2;
+  const blackFill = (el) => { const cs = getComputedStyle(el); return /^(#000000|#000|rgb\(0, 0, 0\)|black)$/.test(cs.fill) && +cs.fillOpacity >= 0.9; };
+  const seen = (el, stop) => { for (let e = el; e && e !== stop; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05) return false; const a = e.getAttribute('opacity'); if (a !== null && +a < 0.05) return false; } return true; };
+  const covers = (scene) => {
+    const out = [];
+    for (const el of scene.hud.querySelectorAll('path')) {
+      if (!blackFill(el) || !seen(el, scene.svg)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width > 8 && r.height > 8) out.push(r);
+    }
+    for (const el of scene.labels.querySelectorAll('.lbl')) {
+      if (!el.textContent.trim() || !seen(el, scene.labels)) continue;
+      const bg = getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
+      if (bg && (bg.length < 4 || +bg[3] >= 0.9)) { out.push(el.getBoundingClientRect()); continue; }
+      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        if (!n.textContent.trim()) continue;
+        const rg = document.createRange(); rg.selectNodeContents(n);
+        out.push(...rg.getClientRects());
+      }
+    }
+    return out;
+  };
+  const planeOf = (ctx) => {
+    const sc = ctx.scene, P = AP.plane(sc);
+    frameBands(ctx);
+    const nums = P.mobs.find((m) => m.el && m.el.getAttribute('data-ap') === 'nums');
+    if (!nums) return P;
+    sc.remove(nums); nums.z = NUM_Z; sc.add(nums);
+    Object.assign(nums.el.style, { paintOrder: 'stroke', stroke: K.black, strokeWidth: `${NUM_HALO}px`, strokeLinejoin: 'round' });
+    const draw = nums.draw.bind(nums);
+    nums.draw = (scene) => {
+      draw(scene);
+      const shown = [...nums.el.children].filter((t) => t.style.display !== 'none');
+      if (!shown.length) return;
+      const cv = covers(scene);
+      for (const t of shown) {
+        const r = t.getBoundingClientRect();
+        if (cv.some((q) => q.width && q.height && Math.min(r.right, q.right) - Math.max(r.left, q.left) > -NUM_GAP && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > -NUM_GAP)) t.style.display = 'none';
+      }
+    };
+    return P;
+  };
+  // (a height above ceilY is left out, as outside the domain: the curve ends cleanly at the formula's band)
+  const curveOf = (ctx, base, params, color, o = {}) => {
+    const f = typeof base === 'string' ? FIG[base] : base, scene = ctx.scene;
+    const p0 = Object.assign({ a: 1, k: 0 }, params); // the params until AP.curve returns (it draws once on the way)
+    let C = null;
+    const capped = (u) => { const v = f(u), p = C ? C.params() : p0; return p.a * v + p.k > ceilY(scene) ? NaN : v; };
+    C = AP.curve(scene, capped, Object.assign({ params: params || {}, color }, o));
+    (S.curves = S.curves || []).push(C);
+    return C;
+  };
   const wlab = (tex, at, color = K.text, o = {}) => new Label(tex, Object.assign({ at, size: 20, color, z: 20, align: 'left' }, o));
   // the curve x² that every early beat starts from, in white, with its name
   // (its name sits left of the left branch, low enough to stay clear of the Back zone on a phone)
@@ -97,7 +211,8 @@
     S.mys = curveOf(ctx, 'sq', WD.mystery, K.peri);
     await ctx.play(S.mys.show({ runTime: 1.2 }));
     S.mysDot = FIG.dot([WD.mystery.h, WD.mystery.k], K.peri, 5);
-    S.mysLab = wlab('(1, 3)', [1, 3.7], K.peri, { size: 18, align: 'center' });
+    // (on a phone a little higher, where x² has moved further right: the name stays clear of it)
+    S.mysLab = wlab('(1, 3)', [1, ctx.narrow ? 4.2 : 3.7], K.peri, { size: 18, align: 'center' });
     await ctx.play(AnimGroup([FadeIn(S.mysDot, { runTime: 0.4 }), Write(S.mysLab, { runTime: 0.5 })]));
   });
 
@@ -196,7 +311,7 @@
     await ctx.play(fadeOf([S.upPts, S.upTo, S.upArr.map((a) => a.mobs), S.cp.mobs, S.eq]));
     S.eq2 = eqOf(ctx, form('sq', { h: 2 }));
     const w = (S.rW = options(ctx, RIGHT));
-    await ctx.play(cam(ctx, WD.rightBox, ins(eqIns(ctx), { bottom: w.inset().bottom }), 0.8));
+    await ctx.play(cam(ctx, boxOf(ctx, WD.rightBox, WD.rightBoxN), ins(eqIns(ctx), { bottom: w.inset().bottom }), 0.8));
     await ctx.play(AnimGroup([FadeIn(S.eq2, { runTime: 0.5 }), w.show()]));
     S.rGuess = await ctx.ask(w, { default: 'r2' });
     ctx.say('Let\'s see where it lands.', 'Watch where it lands.');
@@ -237,7 +352,7 @@
       cols: [{ id: 'x', head: 'x', color: K.text }, { id: 'in', head: 'x - 2', color: K.gold }, { id: 'y', head: '(x - 2)^2', color: K.text }],
       place: ctx.narrow ? 'top' : 'right', maxRows: 3, reserve: 3, insets: eqIns(ctx),
     }));
-    await ctx.play(cam(ctx, WD.rightBox, ins(eqIns(ctx), tb.inset()), 0.6));
+    await ctx.play(cam(ctx, boxOf(ctx, WD.rightBox, WD.rightBoxN), ins(eqIns(ctx), tb.inset()), 0.6));
     await ctx.play(tb.show());
     const old = [[0, 0], [1, 1], [2, 4]], nw = old.map(([x, y]) => [x + 2, y]);
     S.wrOld = old.map((p) => FIG.dot(p, K.text, 4.5));
@@ -269,7 +384,8 @@
     S.eq = eqOf(ctx, form('rt', { h: -2, k: 1 }));
     camNow(ctx, WD.rtBox, eqIns(ctx));
     S.rt = curveOf(ctx, 'rt', {}, K.text);
-    S.rtLab = wlab('y = \\sqrt{x}', [3, 2.25]);
+    // (on an upright phone under its own curve, clear of Continue and of the yellow point)
+    S.rtLab = wlab('y = \\sqrt{x}', ctx.narrow ? [1.9, 0.68] : [3, 2.25]);
     S.rt0 = FIG.dot([0, 0], K.text, 5);
     await ctx.play(S.pl.show({ runTime: 0.6 }));
     await ctx.play(AnimGroup([S.rt.show({ runTime: 1 }), FadeIn(S.rt0, { runTime: 0.4 }), Write(S.rtLab, { runTime: 0.6 }), FadeIn(S.eq, { runTime: 0.5 })]));
@@ -306,7 +422,7 @@
     ctx.say();
     S.pl = planeOf(ctx);
     S.eq = eqOf(ctx, form('sq', { a: -1 }));
-    camNow(ctx, WD.flipBox, eqIns(ctx));
+    camNow(ctx, boxOf(ctx, WD.flipBox, WD.flipBoxN), eqIns(ctx));
     parentSq(ctx, [2.45, 5.3], 'left');
     await ctx.play(S.pl.show({ runTime: 0.6 }));
     await ctx.play(AnimGroup([S.par.show({ runTime: 0.9 }), Write(S.parLab, { runTime: 0.5 }), FadeIn(S.eq, { runTime: 0.5 })]));
@@ -338,7 +454,8 @@
     const w = (S.yW = options(ctx, FLIPY));
     camNow(ctx, WD.flipYBox, ins(eqIns(ctx), { bottom: w.inset().bottom }));
     S.rt = curveOf(ctx, 'rt', {}, K.text);
-    S.rtLab = wlab('y = \\sqrt{x}', [3.2, 2.35]);
+    // (on an upright phone above its own curve and the gold arrows to come, clear of Continue)
+    S.rtLab = wlab('y = \\sqrt{x}', ctx.narrow ? [0.5, 2.85] : [3.2, 2.35]);
     await ctx.play(S.pl.show({ runTime: 0.6 }));
     await ctx.play(AnimGroup([S.rt.show({ runTime: 0.9 }), Write(S.rtLab, { runTime: 0.5 }), FadeIn(S.eq, { runTime: 0.5 })]));
     await ctx.play(w.show());
@@ -484,7 +601,9 @@
     const w = (S.qW = options(ctx, SQZ));
     camNow(ctx, WD.cubBox, ins(eqIns(ctx), { bottom: w.inset().bottom }));
     S.g = curveOf(ctx, 'cub', {}, K.text);
-    S.gLab = wlab('y = g(x)', [2.25, 3.2]);
+    // (the name goes above the curve's hump on the left, where neither g(x) nor g(2x) passes: on the right, g's steep rise
+    // runs through it in teaching mode's larger text, and on an upright phone that side lies under Continue)
+    S.gLab = wlab('y = g(x)', [-0.7, 2.7], K.text, { align: 'right' });
     S.gZeros = [-2, 0, 2].map((x) => FIG.dot([x, 0], K.text, 4.5));
     await ctx.play(S.pl.show({ runTime: 0.6 }));
     await ctx.play(AnimGroup([S.g.show({ runTime: 1 }), Write(S.gLab, { runTime: 0.5 }), FadeIn(S.eq, { runTime: 0.5 })]));
@@ -529,9 +648,11 @@
     ctx.say();
     S.pl = planeOf(ctx);
     const w = (S.oW = options(ctx, ORD));
-    camNow(ctx, WD.orderBox, { bottom: w.inset().bottom });
+    // on an upright phone no side of the curve has room for its name clear of the Back and Continue zones: the formula goes
+    // top left instead, where the reveal's legend then takes its place
+    camNow(ctx, WD.orderBox, ins(ctx.narrow ? eqIns(ctx) : {}, { bottom: w.inset().bottom }));
     S.o0 = curveOf(ctx, 'sq', { h: 1 }, K.text);
-    S.o0Lab = wlab('y = (x - 1)^2', [-1.2, 3], K.text, { align: 'right' });
+    S.o0Lab = ctx.narrow ? eqOf(ctx, '(x - 1)^2') : wlab('y = (x - 1)^2', [-1.2, 3], K.text, { align: 'right' });
     await ctx.play(S.pl.show({ runTime: 0.6 }));
     await ctx.play(AnimGroup([S.o0.show({ runTime: 0.9 }), Write(S.o0Lab, { runTime: 0.5 })]));
     await ctx.play(w.show());
@@ -691,7 +812,8 @@
     begin(ctx);
     await wipe(ctx, 0.8);
     ctx.say();
-    const big = (S.big = new Label(`y = ${pink('a')}\\,f(x - ${gold('h')}) + ${pink('k')}`, { space: 'hud', at: [centerX(ctx), ctx.insets.top + (ctx.narrow ? 40 : 60)], size: ctx.narrow ? 30 : 40, color: K.text, z: 30 }));
+    // (on an upright phone 30 px in both modes: teaching mode's larger labels would run it under the Back and Continue zones)
+    const big = (S.big = new Label(`y = ${pink('a')}\\,f(x - ${gold('h')}) + ${pink('k')}`, { space: 'hud', at: [centerX(ctx), ctx.insets.top + (ctx.narrow ? 40 : 60)], size: ctx.narrow ? 30 / ctx.uiScale : 40, color: K.text, z: 30 }));
     await ctx.play(Write(big, { runTime: 0.8 }));
     S.keep = CH8.list(ctx.scene, KEEP.map((t) => t.replace(/\\textcolor\{[^}]+\}\{([^}]+)\}/g, (m) => `$${m}$`)), { numbered: true, size: ctx.narrow ? 16 : 20, width: ctx.narrow ? undefined : 640, top: (ctx.insets.top + (ctx.narrow ? 84 : 116)) / ctx.size.h });
     await ctx.play(S.keep.show({ lag: 0.6 }));
@@ -707,11 +829,19 @@
     await wipe(ctx);
     ctx.say();
     S.pl = planeOf(ctx);
-    camNow(ctx, [-1.5, -1, 3, 5]);
+    camNow(ctx, [-1.5, -1, 3, 5], ctx.narrow ? eqIns(ctx) : {});
     S.t1 = curveOf(ctx, 'sq', {}, K.text);
     S.t2 = curveOf(ctx, 'rt', {}, K.text);
     S.t3 = curveOf(ctx, (x) => x * x + Math.sqrt(x), {}, K.lav);
-    S.tLabs = [wlab('y = x^2', [-1.7, 2], K.text, { align: 'right' }), wlab('y = \\sqrt{x}', [2.05, 1.9]), wlab('y = x^2 + \\sqrt{x}', [1.2, 4.3], K.lav, { align: 'right' })];
+    // (on an upright phone the left of x² lies under the Back zone, and √x's name ran under Continue in teaching mode: there x²
+    // is named right of its right branch, and √x under its own curve)
+    S.tLabs = [
+      ctx.narrow ? wlab('y = x^2', [1.9, 2.9]) : wlab('y = x^2', [-1.7, 2], K.text, { align: 'right' }),
+      wlab('y = \\sqrt{x}', ctx.narrow ? [1.55, 0.65] : [2.05, 1.9]),
+      // the new curve's formula at the top left, as the lesson writes every new curve (beside it, it crossed the y-axis); on an
+      // upright phone at the top right, right of the y-axis and its numbers
+      eqOf(ctx, 'x^2 + \\sqrt{x}', K.lav, ctx.narrow),
+    ];
     await ctx.play(S.pl.show({ runTime: 0.6 }));
     await ctx.play(AnimGroup([S.t1.show({ runTime: 0.8 }), S.t2.show({ runTime: 0.8 }), Write(S.tLabs[0], { runTime: 0.5 }), Write(S.tLabs[1], { runTime: 0.5 })]));
     await ctx.play(AnimGroup([S.t3.show({ runTime: 1.2 }), Write(S.tLabs[2], { runTime: 0.6 })]));

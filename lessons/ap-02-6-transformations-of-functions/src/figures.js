@@ -31,9 +31,11 @@
     home: [-4, -2, 4, 7],          // x² and its moves up and down; the pan's home in "up"
     mystery: { a: -2, h: 1, k: 3 }, // the mystery curve: y = −2(x − 1)² + 3
     rightBox: [-3, -1.5, 5, 6.5],   // x² and (x − 2)²
+    rightBoxN: [-4.2, -1.5, 5, 6.5], // the same on an upright phone: room left of x² for its name, clear of the Back zone
     rtBox: [-4, -1.5, 5, 4.5],      // √x and √(x + 2) + 1
     start: [-2, 1], startTol: 0.3, startFrom: [2, 3], // the drag guess: right within 0.3 of (−2, 1); the yellow point starts at (2, 3)
     flipBox: [-4, -5, 4, 5],        // x² and −x²
+    flipBoxN: [-4, -5, 5.6, 5],     // the same on an upright phone: room right of both curves for their names, clear of Continue
     flipYBox: [-5, -1.5, 5, 3.5],   // √x and √(−x)
     eoBox: [-3.5, -4, 3.5, 5],      // f, g and h
     pts: [-2, -1, 0, 1, 2],         // the five points that show a move
