@@ -870,8 +870,13 @@
     g.box = n ? [-4.6, -1.3, 4.6, 2.0] : [-5.8, -1.3, 5.8, 2.6];
     return g;
   }
+  // A phone in teaching mode writes the argument a size smaller, across the whole width between the side zones: its last
+  // sentence then fits on one line, and the line saved gives the your-turn diagram back the room that the direction line
+  // (two lines kept free on a phone) takes on top.
   const argLines = (ctx, y, width) => {
-    const A = area(ctx), size = ctx.narrow ? 15 : 17, gap = 4 * ctx.uiScale;
+    const tight = ctx.narrow && ctx.mode === 'teach';
+    const A = area(ctx), size = tight ? 14 : ctx.narrow ? 15 : 17, gap = 4 * ctx.uiScale;
+    if (tight) width = A.w + 16;
     const out = [];
     let yy = y;
     for (const parts of CLASS_ARG) { const r = rich(ctx, parts, [A.cx, yy], { size, width }); out.push(r); yy += r.h + gap; }
@@ -940,7 +945,8 @@
     await ctx.play(eu.show(), Create(gray, { runTime: 0.8 }), FadeIn(name, { runTime: 0.8 }));
     const me = maybe(ctx, eu, 'out', 'this class?', { dx: 14, dy: tagDy, align: 'right', valign: 'top' });
     // the ring's label is a size smaller on a phone, so it fits between the two circles now that the gray box takes some room
-    const lsz = n ? 13 : 18;
+    // (and smaller again in teaching mode, where the direction line on top leaves the diagram a little less room)
+    const lsz = n ? (ctx.mode === 'teach' ? 12 : 13) : 18;
     const alt = maybe(ctx, eu, 'b', 'before lunch?', { at: [R * 0.57, R * 0.4], dx: 0, dy: 10 * ctx.uiScale + 3, align: 'center', valign: 'top', size: lsz, width: Math.ceil(Math.max(W.measure('before', { size: lsz * ctx.uiScale }).w, W.measure('lunch?', { size: lsz * ctx.uiScale }).w) + 4) });
     await ctx.play(me.show());
     await ctx.play(alt.show());
