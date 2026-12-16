@@ -575,7 +575,11 @@
     paint(ctx);
     ctx.say();
     await wipeBut(ctx, planeKeep());
-    S.eq = eqsOf(ctx);
+    // on a phone where the card takes nearly half the stage's height (teaching mode on a 360 px phone: half; elsewhere a third),
+    // the plane is squeezed into a strip under the lines and the y-axis numbers rise behind them: there the lines sit at the
+    // right, clear of the y-axis (left of center here) and its numbers, and the steep top of the graph passes behind them instead
+    const card = sideCard(ctx, CARD_INEQ), bi = ctx.scene.baseInsets;
+    S.eq = eqsOf(ctx, ctx.narrow && card.rect().h > 0.45 * (ctx.size.h - bi.top - bi.bottom) ? { align: 'right' } : {});
     await ctx.play(AnimGroup([plane(ctx), cam(ctx, WD.two, S.eq.inset(), 1)]));
     S.g = curveOf(ctx, FIG.lin, { params: X.two.params });
     await ctx.play(AnimGroup([S.g.show({ runTime: 0.9 }), S.eq.add('2x - 5 \\ge 2', { id: 'a' }).anim]));
@@ -586,7 +590,6 @@
     S.iv1 = ivOf(ctx, 'r', [3.5, Infinity]);
     await ctx.play(S.iv1.show());
     await ctx.play(S.eq.add(`x \\in ${blue('[3.5,\\ \\infty)')}`, { id: 'c' }).anim);
-    const card = sideCard(ctx, CARD_INEQ);
     await ctx.play(AnimGroup([cam(ctx, WD.two, ins(S.eq.inset(), cardIns(ctx, card)), 0.6), card.show()]));
   });
 

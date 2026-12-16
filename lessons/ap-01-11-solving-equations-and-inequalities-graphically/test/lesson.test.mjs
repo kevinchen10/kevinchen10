@@ -9,6 +9,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { chromium, VIEWPORTS } from '../../shared/test/helpers.mjs';
+import { textClear } from './text-clear.mjs';
 
 const DIR = 'ap-01-11-solving-equations-and-inequalities-graphically';
 const TITLE = 'Solving Equations and Inequalities Graphically';
@@ -331,4 +332,21 @@ for (const [name, vp] of [['phone360', VIEWPORTS.phone360], ['phone', VIEWPORTS.
       await o.ctx.close();
     });
   }
+}
+
+// ---------------------------------------------------------------- upright phones: the axes' numbers clear of the lines
+// "ineq-idea" squeezes the plane between its three equation lines and a tall card: on every upright phone, in both modes, no
+// tick number may sit partly under a line's plate or the card (wholly under one it is not drawn), touch other text or be crossed.
+for (const [name, vp] of [['phone360', VIEWPORTS.phone360], ['phone', VIEWPORTS.phone]]) {
+  test(`${name} upright, both modes: "ineq-idea" shows every tick number whole`, async () => {
+    const bad = [];
+    for (const mode of ['learn', 'teach']) {
+      const o = await at(vp, 'ineq-idea', `?mode=${mode}`);
+      await o.page.waitForTimeout(250);
+      for (const h of await textClear(o.page)) if (/^"−?\d+"|~"−?\d+"/.test(h)) bad.push(`${mode}: ${h}`);
+      assert.deepEqual(o.errors, []);
+      await o.ctx.close();
+    }
+    assert.deepEqual(bad, []);
+  });
 }
