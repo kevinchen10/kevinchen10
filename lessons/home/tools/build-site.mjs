@@ -268,7 +268,13 @@ a{color:#58C4DD}
   new MutationObserver(add).observe(document.documentElement, { childList: true, subtree: true });
   add();
 })();</script>`;
-  html = html.replace('</head>', () => `${css}\n</head>`).replace('</body>', () => `${js}\n</body>`);
+  // and its end screen gets a simulated rank and "Play again for practice" (home/site/v1-rank.js, inline so the page's CSP hashes it)
+  const rankCss = `<style id="quantl-v1-rank-css">\n${fs.readFileSync(path.join(HOME, 'site/v1-rank.css'), 'utf8').trim()}\n</style>`;
+  const rankJs = `<script id="quantl-v1-rank-js">\n${fs.readFileSync(path.join(HOME, 'site/v1-rank.js'), 'utf8').trim()}\n</script>`;
+  if (/<\/script/i.test(rankJs.slice(8, -9)) || /<\/style/i.test(rankCss.slice(7, -8))) throw new Error('site/v1-rank.*: a closing tag inside would end the inline block');
+  if (!html.includes('id="primary"') || !html.includes('id="controls"') || !html.includes('`Copy result`') || !html.includes('quantl:day:') || !html.includes('`reset`'))
+    throw new Error('play/v1/index.html: the game has changed shape; check site/v1-rank.js (its end screen, its save and ?reset)');
+  html = html.replace('</head>', () => `${css}\n${rankCss}\n</head>`).replace('</body>', () => `${js}\n${rankJs}\n</body>`);
   fs.writeFileSync(file, html);
 }
 
