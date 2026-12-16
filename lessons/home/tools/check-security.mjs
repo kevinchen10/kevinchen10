@@ -9,16 +9,17 @@
 //    same policy plus frame-ancestors (lessons and guides: one shared rule, the same policy with its
 //    hashes widened to 'unsafe-inline'); _headers stays within Cloudflare Pages' 100 rules and 2,000
 //    characters a line; no rule overlaps another on a header; vercel.json says the same as _headers;
-//    no meta policy names another origin, 'unsafe-eval', or an inline script without a hash.
+//    no meta policy names another origin, 'unsafe-eval', or an inline script without a hash; every local
+//    script, stylesheet and font a page loads carries a content hash (cache-refs.mjs).
 //    In pass "headers" a page gets both, as on a real host, and the meta's hashes still decide.
 // 2. pass "meta": python's server sends no headers, so the meta CSP is what the browser enforces.
 // 3. pass "headers": every same-origin response gets the headers _headers gives its path (Playwright
 //    route interception), so the browser enforces the header CSP, X-Frame-Options, COOP and the rest.
 //    Also checks that another origin can't frame the site.
 // Each pass visits the home and its views, both versions of the game from the home's two buttons (the zero-matrix
-// wipe each time), version 2 (play/: How to play, today's puzzle solved with the sound on, no Play again after it,
-// then, with the save cleared, a run given up), version 1 (play/v1/: a round played, ?teasers with a teaser and its
-// music, ?more), the legal pages, and every lesson's index.html (both modes, a few beats each) and guide.html. It fails on any
+// wipe each time), version 2 (play/: How to play, today's puzzle solved with the sound on, its rank and Play again
+// after it, then, with the save cleared, a run given up), version 1 (play/v1/: a round played, a finished day's end
+// screen with its rank and Play again, ?teasers with a teaser and its music, ?more), the legal pages, and every lesson's index.html (both modes, a few beats each) and guide.html. It fails on any
 // securitypolicyviolation event, page error, console error, HTTP error, or request to another origin.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,6 +29,8 @@ import { chromium } from '../../shared/test/helpers.mjs';
 import crypto from 'node:crypto';
 import { adPolicy, isLooser } from './ads-build.mjs';
 import { startPuzzle, solvePuzzle } from './daily-solve.mjs';
+import { unhashedRefs } from './cache-refs.mjs';
+
 const uniqArr = a => [...new Set(a)];
 
 const args = new Set(process.argv.slice(2));
@@ -177,6 +180,10 @@ const inlineScripts = html => [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/s
   const pp = (g['Permissions-Policy'] || '').split(/,\s*/);
   ok(pp.includes('accelerometer=(self)') && pp.includes('gyroscope=(self)') && pp.includes('magnetometer=()') && !pp.some(d => /^(accelerometer|gyroscope)=\*/.test(d)),
     'motion sensors: own pages only');
+  // every file of the site's own a page loads carries a content hash, so a CDN that keeps plain names longer than our
+  // Cache-Control (Cloudflare's Browser Cache TTL) can't serve a new page an old script (cache-refs.mjs)
+  const unhashed = PAGES.flatMap(rel => unhashedRefs(DIST, rel, fs.readFileSync(path.join(DIST, rel), 'utf8')).map(b => `${rel}: ${b}`));
+  ok(unhashed.length === 0, `every local script, stylesheet and font a page loads has a content hash${unhashed.length ? ` (${unhashed.length} without):\n        ` + unhashed.slice(0, 12).join('\n        ') : ''}`);
 }
 
 /* ---------- the server ---------- */
@@ -302,9 +309,9 @@ try {
         await page.waitForURL(BASE + where, { timeout: 15000 }); await wait(3000);
       });
     }
-    // version 2, the Daily: How to play, today's puzzle solved with the sound on, and no Play again after it (one try a
-    // day); then, with the save cleared, a run given up
-    await visit('game: play/ (How to play, a solve, no Play again, a run given up)', async () => {
+    // version 2, the Daily: How to play, today's puzzle solved with the sound on, its rank and Play again for practice
+    // after it; then, with the save cleared, a run given up
+    await visit('game: play/ (How to play, a solve, its rank and Play again, a run given up)', async () => {
       // the home's visit saved a solve of today's puzzle (one try a day), so start from no run
       await page.goto(BASE + 'play/'); await G().evaluate(() => localStorage.removeItem('quantl:daily:v1'));
       await page.goto(BASE + 'play/'); await wait(3000);
@@ -312,9 +319,9 @@ try {
       await clickIf('#mute', G()); await wait(300); await clickIf('#mute', G());
       if (!(await solvePuzzle(G(), page))) note('could not solve the puzzle in the game');
       await wait(4000); // the results draw in
-      if (await G().locator('#again').count() || await G().evaluate(() => /play again/i.test(document.getElementById('results').textContent))) note('"Play again" on the results');
+      if (!(await G().evaluate(() => /Play again for practice/.test((document.getElementById('again') || {}).textContent || '') && /#\d[\d,]* of \d/.test(document.getElementById('results').textContent)))) note('no rank or no "Play again for practice" on the results');
       await page.goto(BASE + 'play/'); await wait(3000);
-      if (await G().locator('#start').count() || await G().evaluate(() => /play again/i.test(document.getElementById('home').textContent))) note('Start or "Play again" on the home after today\'s run');
+      if (!(await G().evaluate(() => /Play again for practice/.test((document.getElementById('start') || {}).textContent || '')))) note('no "Play again for practice" on the home after today\'s run');
       await G().evaluate(() => localStorage.removeItem('quantl:daily:v1'));
       await page.goto(BASE + 'play/'); await wait(3000);
       await startPuzzle(G()); await wait(800);
@@ -341,6 +348,22 @@ try {
         await wait(2200);
       }
       if (submitted < 1) note('could not submit an answer in version 1');
+    });
+    // version 1's end screen, a finished day seeded: its rank and Play again for practice (inline, hashed in the CSP), pressed
+    await visit('game version 1: play/v1/ (a finished day: its rank, Play again)', async () => {
+      await page.goto(BASE + 'play/v1/?debug'); await wait(2500);
+      await page.evaluate(() => {
+        const app = window.__quantl.app, d = new Date(), p = n => String(n).padStart(2, '0'), day = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+        const tasks = app.tasks.map(t => t.id);
+        localStorage.setItem('quantl:day:' + day, JSON.stringify({ v: 1, day, fmt: 3, tasks, active: null, rounds: tasks.map((task, i) => ({ task, score: [80, 75, 60, 90, 40, 70][i], answer: null, timedOut: true })) }));
+      });
+      await page.goto(BASE + 'play/v1/?debug'); await wait(2500);
+      await clickIf('#primary'); // See your results
+      await page.waitForFunction(() => !!document.getElementById('quantl-v1-rank'), null, { timeout: 30000 }).catch(() => note('no rank on the end screen'));
+      if (!(await clickIf('#quantl-v1-again'))) note('no Play again for practice on the end screen');
+      await wait(3000);
+      if (!(await page.evaluate(() => document.getElementById('primary')?.textContent.trim() === 'Start'))) note('Play again did not open a fresh start screen');
+      await page.evaluate(() => Object.keys(localStorage).filter(k => /^quantl:(day|v1:run):/.test(k)).forEach(k => localStorage.removeItem(k)));
     });
     await visit('game version 1: play/v1/?teasers (a teaser opened, with its music)', async () => {
       const music = [];

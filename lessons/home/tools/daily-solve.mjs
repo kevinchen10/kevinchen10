@@ -22,7 +22,7 @@ export function movesFor(nums, tree) {
 export const screen = f => f.evaluate(() => ['home', 'play', 'results'].find(id => { const e = document.getElementById(id); return e && !e.hidden; }) || '');
 
 /** Presses Start (or the button named by { button }) and waits until the four cards are dealt and the clock runs.
-    On the site there is one try a day: after today's run there is no Start and no Play again. Returns {numbers, target}. */
+    On the site the first try of a day is today's run; after it, Start reads Play again for practice. Returns {numbers, target}. */
 export async function startPuzzle(f, { timeout = 30000, button = '#start' } = {}) {
   await f.waitForSelector(button, { timeout });
   await f.click(button);

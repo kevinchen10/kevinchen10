@@ -28,4 +28,4 @@ class SoloServer extends Server{
   submit(b){const r=super.submit(b);this.save();return r}
   giveup(b){const r=super.giveup(b);this.save();return r}
   stats({date,player}){const p=this.puzzles.get(date),times=sampleTimes(date,p.S),mine=this.attempts.find(a=>a.date===date&&a.player===player&&a.ranked);
-    return{sample:true,n:times.length,solveRate:null,me:mine&&mine.status==='solved'?{time_ms:mine.time_ms}:null,myStatus:mine?mine.status:null,curve:binTimes(times)}}}
+    return{sample:true,n:times.length,solveRate:null,me:mine&&mine.status==='solved'?(()=>{const t=mine.time_ms,faster=times.filter(x=>x<t).length,slower=times.filter(x=>x>t).length,of=times.length+1,rank=faster+1;return{time_ms:t,rank,of,fasterThan:Math.round(100*slower/times.length),top:Math.max(1,Math.ceil(100*rank/of))}})():null,myStatus:mine?mine.status:null,curve:binTimes(times)}}}
