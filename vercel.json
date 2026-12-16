@@ -64,7 +64,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'none'; script-src 'sha256-n3w4eBia9TQHF3L4wazmLYVgoQOqBVfut5rhZlyjmoo=' 'sha256-ojSkcC5SGV3OUVwyFI/72G6pzINxyBAoQjqjP1YKiec='; style-src 'unsafe-inline'; style-src-elem 'sha256-MgTsTdmBpqSMUdjg/b9ZoAxz6qj2kIi3dOkdnaSMZu4=' 'sha256-6wKfsfnvxukg2ULw6iRjCii5jz090LVZT/cZfpiYDyo='; style-src-attr 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
+          "value": "default-src 'none'; script-src 'sha256-gwtb35or1HOoTzCSGP2qbZ8377vofGX6d5Jzd8ITeiQ=' 'sha256-sqFDcDYdjuSPZt7Pb73jBxh4GV86FMpWkyMwZlXD4jo=' 'sha256-zQCJWX42EkdQZ1J8tygbnCVYjVT1XvwWD28WrJkshdg=' 'sha256-wZxgI0z7kdB36wfMy8W3fb1tNaotIStb0Omx2XNqTJA=' 'sha256-iNojpWVUxt1e2XKzFFJKbiXfnElEA62Fp36T5H//LSU='; style-src 'unsafe-inline'; style-src-elem 'sha256-H3iDDppvBz+wdslUwvCn6bzH9rigI0ucXtbXcegJN0E=' 'sha256-eKtcXOzG14sLQUWS7tnEi1oyT4Q7OY9iAbW0X6rYU7o='; style-src-attr 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
         },
         {
           "key": "Cache-Control",
@@ -77,7 +77,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'none'; script-src 'sha256-n3w4eBia9TQHF3L4wazmLYVgoQOqBVfut5rhZlyjmoo=' 'sha256-ojSkcC5SGV3OUVwyFI/72G6pzINxyBAoQjqjP1YKiec='; style-src 'unsafe-inline'; style-src-elem 'sha256-MgTsTdmBpqSMUdjg/b9ZoAxz6qj2kIi3dOkdnaSMZu4=' 'sha256-6wKfsfnvxukg2ULw6iRjCii5jz090LVZT/cZfpiYDyo='; style-src-attr 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
+          "value": "default-src 'none'; script-src 'sha256-gwtb35or1HOoTzCSGP2qbZ8377vofGX6d5Jzd8ITeiQ=' 'sha256-sqFDcDYdjuSPZt7Pb73jBxh4GV86FMpWkyMwZlXD4jo=' 'sha256-zQCJWX42EkdQZ1J8tygbnCVYjVT1XvwWD28WrJkshdg=' 'sha256-wZxgI0z7kdB36wfMy8W3fb1tNaotIStb0Omx2XNqTJA=' 'sha256-iNojpWVUxt1e2XKzFFJKbiXfnElEA62Fp36T5H//LSU='; style-src 'unsafe-inline'; style-src-elem 'sha256-H3iDDppvBz+wdslUwvCn6bzH9rigI0ucXtbXcegJN0E=' 'sha256-eKtcXOzG14sLQUWS7tnEi1oyT4Q7OY9iAbW0X6rYU7o='; style-src-attr 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
         },
         {
           "key": "Cache-Control",
@@ -182,15 +182,6 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=31536000, immutable"
-        }
-      ]
-    },
-    {
-      "source": "/play/music/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=86400"
         }
       ]
     },
