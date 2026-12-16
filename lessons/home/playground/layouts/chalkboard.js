@@ -254,12 +254,8 @@
       <section class="cb-game" aria-label="The Daily Math Game">
         <div class="cb-game-label" data-in="fade" data-at="0.2"><b>The Daily Math Game</b> · <span class="nw">No. ${esc(g.no)} · ${esc(g.dateLabel)}</span></div>
         <div class="cb-game-row">
-          <span class="cb-rings" data-lag="0.15" data-run="1.2" data-at="0.45">${QuantL.rings(g, { size: 28, gap: 8 })}</span>
+          <span class="cb-rings" data-lag="0.15" data-run="1.2" data-at="0.45">${QuantL.cards(g, { size: 28 })}</span>
           <button class="cb-play" type="button" data-in="fade" data-at="0.6">${esc(QuantL.playLabel(g))}<span class="cb-r" data-rule></span></button>
-          <span class="cb-links" data-in="fade" data-at="0.75">
-            <button class="cb-link" type="button" data-play="teasers">Monthly Teasers<span class="cb-r" data-rule></span></button>
-            <button class="cb-link" type="button" data-play="more">More<span class="cb-r" data-rule></span></button>
-          </span>
         </div>
       </section>`;
 
@@ -283,8 +279,7 @@
     }));
     el.querySelectorAll('.cb-cont').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); ctx.lesson(b.dataset.next, b); }));
     el.querySelectorAll('.cb-cont').forEach(b => b.addEventListener('keydown', e => e.stopPropagation()));
-    el.querySelector('.cb-play').addEventListener('click', e => ctx.play(undefined, e.currentTarget));
-    el.querySelectorAll('.cb-link').forEach(b => b.addEventListener('click', e => ctx.play(b.dataset.play, b)));
+    el.querySelector('.cb-play').addEventListener('click', e => ctx.play(e.currentTarget));
   }
   function placeCentre(w, h, pad) {
     const b = window.QUANTL_WORDMARK.box, bw = b.x1 - b.x0, bh = b.y1 - b.y0;

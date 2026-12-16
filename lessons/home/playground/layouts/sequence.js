@@ -279,9 +279,8 @@
   <aside class="sq-game" aria-label="The Daily Math Game">
     <div class="sq-gt" data-in="fade">The Daily Math Game</div>
     <div class="sq-gd" data-in="fade" data-at="0.08">No. ${esc(g.no)} · ${esc(g.dateLabel)}</div>
-    <div class="sq-gr" data-lag="0.15" data-at="0.2">${QuantL.rings(g, { size: 26, gap: 8 })}</div>
+    <div class="sq-gr" data-lag="0.15" data-at="0.2">${QuantL.cards(g, { size: 26 })}</div>
     <button class="sq-play" data-in="fade" data-at="0.45"><span class="t">${PLAY}<span>${esc(QuantL.playLabel(g))}</span></span><span class="sq-u" data-rule></span></button>
-    <div class="sq-gl" data-in="fade" data-at="0.55"><button data-w="teasers">Monthly Teasers<span class="sq-u" data-rule></span></button><span aria-hidden="true">·</span><button data-w="more">More<span class="sq-u" data-rule></span></button></div>
   </aside>
 </div>`;
 
@@ -430,8 +429,7 @@
       else if (b.classList.contains('sq-open')) ctx.go({ view: 'course', course: c.id }, b);
       else if (b.classList.contains('sq-chr')) ctx.go({ view: 'course', course: c.id, chapter: +b.dataset.n }, b);
     });
-    el.querySelector('.sq-play').addEventListener('click', e => ctx.play(undefined, e.currentTarget));
-    el.querySelectorAll('.sq-gl button').forEach(b => b.addEventListener('click', () => ctx.play(b.dataset.w, b)));
+    el.querySelector('.sq-play').addEventListener('click', e => ctx.play(e.currentTarget));
     return () => { ro.disconnect(); clearTimeout(hoverT); };
   }
 

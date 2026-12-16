@@ -8,6 +8,7 @@ import path from 'node:path';
 import net from 'node:net';
 import { spawn, spawnSync } from 'node:child_process';
 import { chromium } from '../../shared/test/helpers.mjs';
+import { startPuzzle, playMoves, solvePuzzle, screen } from './daily-solve.mjs';
 
 const TOOLS = path.dirname(new URL(import.meta.url).pathname);
 const REPO = path.resolve(TOOLS, '../../..');
@@ -63,7 +64,6 @@ const UP = { width: 390, height: 844 };
 const LAPTOP = { viewport: { width: 1366, height: 768 } };
 const PHONE = { viewport: UP, screen: UP, isMobile: true, hasTouch: true };
 const PHONE_SIDE = { viewport: { width: 844, height: 390 }, screen: UP, isMobile: true, hasTouch: true };
-const today = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
 const problems = [];   // CSP violations, page errors and console errors, over every page
 // a fresh browser context: { gameDone, mode, blockStorage, blockAds, delayAds, noticeSeen }
 async function open(url, opts = {}, ctxOpts = LAPTOP) {
@@ -88,9 +88,9 @@ async function open(url, opts = {}, ctxOpts = LAPTOP) {
     if (o.noticeSeen) try { localStorage.setItem('qa-notice', '2026-12-14'); } catch (e) {}
     if (o.mode) try { localStorage.setItem('lesson-mode', o.mode); } catch (e) {}
     if (o.gameDone) try {
-      const d = new Date(), p = n => String(n).padStart(2, '0');
-      const day = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-      localStorage.setItem(`quantl:day:${day}`, JSON.stringify({ v: 1, day, fmt: 3, rounds: Array.from({ length: 6 }, () => ({ score: 80 })) }));
+      // today's puzzle (the New York date) given up: done, as a solve would be
+      const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+      localStorage.setItem('quantl:daily:v1', JSON.stringify({ v: 1, attempts: [{ id: 1, date: day, started_at: Date.now() - 6e4, finished_at: Date.now(), time_ms: null, input_type: 'mouse', status: 'gave_up', ranked: true, introMs: 0 }] }));
     } catch (e) {}
     if (o.blockStorage) Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } });
   }, { noticeSeen: opts.noticeSeen !== false, mode: opts.mode, gameDone: opts.gameDone, blockStorage: opts.blockStorage });
@@ -338,18 +338,8 @@ try {
     const gameFrame = page => page.frames().find(f => /\/play\/game\.html/.test(f.url()));
     const frameRect = page => page.evaluate(() => { const f = document.getElementById('qg-frame'); if (!f) return null; const r = f.getBoundingClientRect(); return { top: r.top, left: r.left, right: r.right, bottom: r.bottom, w: r.width, h: r.height }; });
     const stripH = page => page.evaluate(() => { const s = document.querySelector('.qa-strip'); return s ? s.getBoundingClientRect().height : -1; });
-    const appClass = f => f.evaluate(() => (document.getElementById('app') || {}).className || '');
-    // plays today's game through: presses the primary button whenever it is enabled (rounds time out unanswered)
-    async function playThrough(f, ms = 330000) {
-      const t0 = Date.now();
-      while (Date.now() - t0 < ms) {
-        const s = await f.evaluate(() => { const a = document.getElementById('app'), b = document.getElementById('primary'); return { app: a ? a.className : '', off: !b || b.disabled }; });
-        if (/\bwith-you\b/.test(s.app)) return true;
-        if (!s.off) await f.click('#primary', { timeout: 3000 }).catch(() => {});
-        await sleep(1000);
-      }
-      return false;
-    }
+    // plays today's puzzle through: starts it and solves it with the keyboard, to the results
+    const playThrough = (f, page) => solvePuzzle(f, page).catch(e => { console.log('    ' + e.message.split('\n')[0]); return false; });
     for (const [vw, vh, rw] of [[1100, 700, 160], [1600, 900, 300]]) {
       const { ctx, page, requests } = await open('play/', {}, { viewport: { width: vw, height: vh } });
       const s = (await slots(page)).sort((a, b) => a.left - b.left), fr = await frameRect(page);
@@ -374,12 +364,11 @@ try {
       if (!f) { ok(false, 'game, phone: the shell frames play/game.html'); return ctx.close(); }
       ok(s0.length === 1 && s0[0].name === 'gameStrip' && s0[0].w === 320 && s0[0].filled && fr0 && fr0.top >= s0[0].bottom + 40 && fr0.bottom <= UP.height + 1,
         `game, phone, start screen: the 320×50 strip above the game, 40 px clear of it (${JSON.stringify(s0.map(x => [x.top, x.bottom, x.w]))}, frame ${JSON.stringify(fr0)})`);
-      await f.click('#primary');
-      await f.waitForFunction(() => !/home-mode/.test(document.getElementById('app').className), null, { timeout: 15000 }).catch(() => {});
+      const puzzle = await startPuzzle(f).catch(() => null);
       await sleep(1000); // the fold
-      const inRound = await appClass(f), h = await stripH(page), fr1 = await frameRect(page);
-      ok(!/home-mode|with-you/.test(inRound) && h === 0 && fr1.top === 0 && fr1.h === UP.height, `game, phone, in a round: the strip folded to 0 px, the game takes the screen (${inRound}, ${h}, ${JSON.stringify(fr1)})`);
-      const done = await playThrough(f); await sleep(1500);
+      const inRound = await screen(f), h = await stripH(page), fr1 = await frameRect(page);
+      ok(!!puzzle && inRound === 'play' && h === 0 && fr1.top === 0 && fr1.h === UP.height, `game, phone, playing the puzzle: the strip folded to 0 px, the game takes the screen (${inRound}, ${h}, ${JSON.stringify(fr1)})`);
+      const done = !!puzzle && await playMoves(f, page, puzzle).catch(() => false); await sleep(1500);
       const s2 = await slots(page);
       ok(done && s2.length === 1 && s2[0].name === 'gameStrip' && s2[0].filled && scriptLoads(requests) === 1 && (await stub(page)).length === 1,
         `game, phone: the full game in the frame reaches the results, the same strip back (one request) (done ${done}, ${JSON.stringify(s2.map(x => x.name))}, pushes ${(await stub(page)).length})`);
@@ -394,7 +383,7 @@ try {
       await page.keyboard.press('5');
       const keys = await f.evaluate(() => window.__keys);
       ok(focused === 'qg-frame' && keys.includes('5'), `game, laptop: the frame has the focus, keys reach the game (${focused}, ${JSON.stringify(keys)})`);
-      const done = await playThrough(f);
+      const done = await playThrough(f, page);
       const s = await slots(page);
       ok(done && s.length === 2 && s.every(x => x.filled) && scriptLoads(requests) === 1 && (await stub(page)).length === 2,
         `game, laptop: the full game in the frame reaches the results, the rails stay, never asked again (done ${done}, pushes ${(await stub(page)).length})`);
@@ -418,24 +407,16 @@ try {
     {
       const { ctx, page, requests } = await open('play/game.html', {}, { viewport: { width: 1600, height: 900 } });
       ok(foreign(requests).length === 0 && !requests.some(u => /\/ads\.js/.test(u)) && (await page.evaluate(() => document.querySelectorAll('.qa-slot, ins.adsbygoogle, iframe').length)) === 0
-        && /home-mode/.test(await appClass(page.mainFrame())), 'play/game.html alone: the game, with no ad code and no request to another host');
+        && await screen(page.mainFrame()) === 'home', 'play/game.html alone: the game, with no ad code and no request to another host');
       await ctx.close();
     }
     {
-      // old links with the game's own queries still land in the game
+      // the game reads no query: the shell frames play/game.html as it is, and links out of the game leave the frame
       const { ctx, page } = await open('play/?teasers', {});
       const f = gameFrame(page);
-      ok(!!f && /\/play\/game\.html\?teasers$/.test(f.url()), `play/?teasers: the frame opens game.html?teasers (${f && f.url()})`);
-      await ctx.close();
-    }
-    {
-      // the game's own links (a teaser, Practice, the archive) move the frame, not the whole window
-      const { ctx, page } = await open('play/?teasers', {});
-      const f = gameFrame(page);
-      if (f) { await f.locator('#stage a').first().click({ timeout: 10000 }).catch(() => {}); await page.waitForTimeout(3000); }
-      const g = gameFrame(page), shell = await page.evaluate(() => !!document.getElementById('qg-frame'));
-      ok(shell && /\/play\/$/.test(new URL(page.url()).pathname) && !!g && /\/play\/game\.html\?teaser=/.test(g.url()),
-        `play/?teasers: a teaser opens in the frame, the shell stays (top ${page.url()}, frame ${g && g.url()})`);
+      const out = f ? await f.evaluate(() => [...document.querySelectorAll('a[href]')].map(a => a.target)) : [];
+      ok(!!f && /\/play\/game\.html$/.test(f.url()) && out.length > 0 && out.every(t => t === '_top'),
+        `play/?teasers: the frame opens game.html, no query passed on; the game's ${out.length} links open in the whole window (${f && f.url()} ${JSON.stringify(out)})`);
       await ctx.close();
     }
     {

@@ -7,6 +7,7 @@ import net from 'node:net';
 import { spawn } from 'node:child_process';
 import { chromium } from '../../shared/test/helpers.mjs';
 import { adsOn, stubGoogle } from './ads-stub.mjs';
+import { startPuzzle, screen } from './daily-solve.mjs';
 
 const parts = process.argv.slice(2).length ? process.argv.slice(2) : ['lesson', 'site'];
 const REPO = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../..');
@@ -123,6 +124,15 @@ if (parts.includes('lesson')) {
     const { ctx, page } = await open(PHONE, url);
     const loads = await page.evaluate(() => [...document.scripts].some(s => /turn\.js/.test(s.src)));
     ok(!(await shown(page)) && !loads, `${url} upright phone: no card, no turn.js`);
+    await ctx.close();
+  }
+  {
+    // the daily puzzle is played upright: no card while it is played either (with the game ads on, the game is in the shell's frame)
+    const { ctx, page } = await open(PHONE, 'play/');
+    const f = page.frames().find(x => /\/play\/game\.html$/.test(x.url())) || page.mainFrame();
+    const started = await startPuzzle(f).then(() => true, () => false);
+    const loads = await f.evaluate(() => [...document.scripts].some(s => /turn\.js/.test(s.src)) || !!document.getElementById('qt-card'));
+    ok(started && await screen(f) === 'play' && !(await shown(page)) && !loads, `play/ upright phone, the puzzle in play: no card (started ${started}, turn code ${loads})`);
     await ctx.close();
   }
   {

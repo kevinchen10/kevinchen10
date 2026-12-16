@@ -94,14 +94,15 @@ const inspect = () => {
   const views = [...document.querySelectorAll('#stage > .q-view')].map(v => v.className.replace('q-view q-view-', ''));
   return {
     pwned: window.__pwned !== undefined || window.top.__pwned !== undefined,
-    polluted: ({}).polluted !== undefined || ({}).guess !== undefined || ({}).i !== undefined || ({}).v !== undefined || Object.prototype.hasOwnProperty.call(Object.prototype, 'rounds'),
+    polluted: ({}).polluted !== undefined || ({}).guess !== undefined || ({}).i !== undefined || ({}).v !== undefined || ({}).ranked !== undefined || Object.prototype.hasOwnProperty.call(Object.prototype, 'attempts'),
     bad,
     views,
     overlays: document.querySelectorAll('#stage > svg, #stage svg[data-q-overlay]').length,
     hash: location.hash,
     route: window.__site ? window.__site.route : null,
     doors: !!document.querySelector('.zm-learn') && !!document.querySelector('.zm-game'),
-    rings: document.querySelectorAll('.zm-gr .q-rings > g').length,
+    cards: document.querySelectorAll('.zm-gr .q-cards > g').length,
+    play: (document.querySelector('.zm-play') || {}).textContent || '',
     line: document.querySelectorAll('.zm-pt').length,
     // the ruler's own state: a chapter point is selected on the course, a lesson point in a chapter
     ruler: (t => (t ? (t.classList.contains('chp') ? 'course' : 'chapter') : null))(document.querySelector('.zm-rv .zm-pt[aria-pressed="true"]')),
@@ -130,7 +131,8 @@ async function check(o, tag, { expect = null, allowConsole = false } = {}) {
   ok(CANON.test(s.hash), `${tag}: canonical URL (${s.hash.slice(0, 60)})`);
   if (s.views.length === 1 && RULER.has(s.views[0])) ok(s.ruler && (!s.route || s.route.view === s.ruler), `${tag}: the ruler shows the route (${s.ruler}, route ${s.route && s.route.view})`);
   if (s.views.length === 1) ok(viewNow(s) === viewOfHash(s.hash), `${tag}: view ${viewNow(s)} matches URL ${s.hash.slice(0, 40)}`);
-  if (viewNow(s) === 'home') ok(s.doors && s.rings === 6, `${tag}: home renders (doors ${s.doors}, ${s.rings} rings)`);
+  if (viewNow(s) === 'home') ok(s.doors && (s.cards === 4 || s.cards === 1) && /^(Play today's puzzle|Solved in \d+:\d\d\.\d|You gave up today|You left today's puzzle unsolved)$/.test(s.play.trim()),
+    `${tag}: home renders (doors ${s.doors}, ${s.cards} cards, "${s.play.trim().slice(0, 60)}")`);
   else ok(s.line > 0, `${tag}: number line renders (${s.line} points)`);
   if (expect) ok(viewNow(s) === expect.view && (expect.chapter === undefined || (s.route && s.route.chapter === expect.chapter)), `${tag}: lands on ${JSON.stringify(expect)} (got ${viewNow(s)} ${JSON.stringify(s.route)})`);
   o.errors.length = 0; o.consoleErrors.length = 0; o.foreign.length = 0;
@@ -220,40 +222,46 @@ try {
   const J = JSON.stringify;
   // each case: (day) -> [[key, raw string], ...]
   const allLessons = v => lessonKeys.map(k => [k, v]);
+  // the game's save, 'quantl:daily:v1' = {v:1, attempts:[..]} (daily/src/solo.js); d is today's New York date
+  const KEY = 'quantl:daily:v1';
+  const run1 = (d, o = {}) => ({ id: 1, date: d, started_at: 1, finished_at: 2, time_ms: 42170, input_type: 'mouse', status: 'solved', ranked: true, introMs: 0, ...o });
+  const save = (...attempts) => J({ v: 1, attempts });
   const STORAGE = {
-    'malformed JSON everywhere': d => [[`quantl:day:${d}`, '{'], ['lesson-mode', '{'], ...allLessons('{"i":')],
-    'JSON null / numbers / arrays': d => [[`quantl:day:${d}`, 'null'], ...lessonKeys.map((k, i) => [k, ['null', '123', '[]', '"x"', 'true', '[1,2]'][i % 6]])],
-    'a JSON string payload': d => [[`quantl:day:${d}`, J(P)], ['lesson-mode', J(P)], ...allLessons(J(P))],
-    'raw payload strings': d => [[`quantl:day:${d}`, P], ['lesson-mode', P], ...allLessons(P), [`quantl:${P}`, P], [`lesson-v1:${P}`, P]],
-    'rounds is a string': d => [[`quantl:day:${d}`, J({ v: 1, day: d, rounds: P, fmt: 3 })]],
-    'scores as strings': d => [[`quantl:day:${d}`, J({ v: 1, day: d, rounds: [{ score: P }, { score: '95' }, { score: '' }, { score: ' ' }, { score: 'NaN' }, { score: 'Infinity' }], fmt: 3 })]],
-    'scores of every wrong type': d => [[`quantl:day:${d}`, J({ v: 1, day: d, rounds: [{ score: null }, { score: true }, { score: [] }, { score: {} }, { score: [95] }, 7], fmt: 3 })]],
-    'negative, huge and infinite scores': d => [[`quantl:day:${d}`, `{"v":1,"day":"${d}","rounds":[{"score":-50},{"score":-1e308},{"score":1e308},{"score":101},{"score":1e999},{"score":-1e999}],"fmt":3}`]],
-    'payloads in every round field': d => [[`quantl:day:${d}`, J({ v: 1, day: d, rounds: Array.from({ length: 6 }, () => ({ score: 90, color: P, word: P, task: P, answer: P, label: PALL })), fmt: 3, tasks: [P], active: P })]],
-    'a huge rounds array': d => [[`quantl:day:${d}`, J({ v: 1, day: d, rounds: Array.from({ length: 20000 }, (_, i) => ({ score: i % 100, color: P })), fmt: 3 })]],
-    'prototype-pollution shapes': d => [[`quantl:day:${d}`, `{"__proto__":{"v":1,"day":"${d}","rounds":[{"score":99}],"polluted":1},"constructor":{"prototype":{"polluted":1}}}`],
+    'malformed JSON everywhere': d => [[KEY, '{'], ['lesson-mode', '{'], ...allLessons('{"i":')],
+    'JSON null / numbers / arrays': d => [[KEY, 'null'], ...lessonKeys.map((k, i) => [k, ['null', '123', '[]', '"x"', 'true', '[1,2]'][i % 6]])],
+    'a JSON string payload': d => [[KEY, J(P)], ['lesson-mode', J(P)], ...allLessons(J(P))],
+    'raw payload strings': d => [[KEY, P], ['lesson-mode', P], ...allLessons(P), [`quantl:${P}`, P], [`lesson-v1:${P}`, P]],
+    'attempts is a string or an object': d => [[KEY, J({ v: 1, attempts: P })], ['quantl:daily:v2', J({ v: 1, attempts: { 0: run1(d), length: 1 } })]],
+    'times as strings': d => [[KEY, save(run1(d, { time_ms: P }), run1(d, { id: 2, time_ms: '95' }), run1(d, { id: 3, time_ms: '' }), run1(d, { id: 4, time_ms: 'NaN' }), run1(d, { id: 5, time_ms: 'Infinity' }))]],
+    'fields of every wrong type': d => [[KEY, save(run1(d, { time_ms: null }), run1(d, { status: true }), run1(d, { ranked: 'true' }), run1(d, { date: [d] }), run1(d, { status: ['solved'] }), 7, null, P)]],
+    'negative, huge and infinite times': d => [[KEY, `{"v":1,"attempts":[${[-50, -1e308, 1e308, 0, '1e999', '-1e999', 864e5].map((t, i) => `{"id":${i + 1},"date":"${d}","status":"solved","ranked":true,"time_ms":${t}}`).join(',')}]}`]],
+    'payloads in every run field': d => [[KEY, save(run1(d, { id: P, date: d, status: 'solved', input_type: P, started_at: P, finished_at: PALL, introMs: P, label: PALL, moves: [P] }))]],
+    'a status that is not a status': d => [[KEY, save(run1(d, { status: P }), run1(d, { status: '__proto__' }), run1(d, { status: 'constructor' }), run1(d, { status: 'toString' }))]],
+    'a huge attempts array': d => [[KEY, J({ v: 1, attempts: Array.from({ length: 20000 }, (_, i) => run1(d, { id: i + 1, time_ms: i * 37, input_type: P, ranked: i % 2 === 0 })) })]],
+    'prototype-pollution shapes': d => [[KEY, `{"__proto__":{"v":1,"attempts":[{"date":"${d}","status":"solved","ranked":true,"time_ms":5000}],"polluted":1},"constructor":{"prototype":{"polluted":1}}}`],
       ...allLessons('{"__proto__":{"i":5,"polluted":1},"constructor":{"prototype":{"i":9}},"guesses":{"__proto__":{"guess":1}}}'),
       ['lesson-mode', '__proto__']],
-    'rounds with __proto__ entries': d => [[`quantl:day:${d}`, `{"v":1,"day":"${d}","rounds":[{"__proto__":{"score":99}},{"score":50,"__proto__":{"color":"red"}},null,null,null,null],"fmt":3}`]],
-    'wrong version, wrong day': d => [[`quantl:day:${d}`, J({ v: '1', day: d, rounds: [{ score: 99 }] })], [`quantl:day:${d}`, J({ v: 1, day: P, rounds: [{ score: 99 }] })]],
-    'deeply nested JSON': d => [[`quantl:day:${d}`, '['.repeat(60000) + ']'.repeat(60000)], ...allLessons('{"i":' + '['.repeat(20000) + ']'.repeat(20000) + '}')],
-    'an oversized save (2.5 MB)': d => [[`quantl:day:${d}`, '{"v":1,"rounds":"' + 'a'.repeat(2500000) + '"}']],
+    'runs with __proto__ entries': d => [[KEY, `{"v":1,"attempts":[{"__proto__":{"date":"${d}","status":"solved","ranked":true,"time_ms":5000}},{"date":"${d}","status":"gave_up","__proto__":{"ranked":true}},null]}`]],
+    'wrong version, wrong day, practice only': d => [[KEY, J({ v: '1', attempts: [run1(d)] })], [KEY, save(run1(P), run1('2026-12-14'), run1(d + ' '), run1(d, { ranked: false }))]],
+    'deeply nested JSON': d => [[KEY, '['.repeat(60000) + ']'.repeat(60000)], ...allLessons('{"i":' + '['.repeat(20000) + ']'.repeat(20000) + '}')],
+    'an oversized save (2.5 MB)': d => [[KEY, '{"v":1,"attempts":"' + 'a'.repeat(2500000) + '"}']],
     'lesson i as a string or object': () => lessonKeys.map((k, i) => [k, J({ i: [P, '5', [5], { valueOf: 5 }, true, null][i % 6], guesses: P })]),
     'lesson i negative, NaN, infinite, fractional, huge': () => lessonKeys.map((k, i) => [k, ['{"i":-1}', '{"i":"NaN"}', '{"i":1e999}', '{"i":3.7}', '{"i":1e308}', '{"i":-1e999}', '{"i":0}'][i % 7]]),
     'lesson saves past the end': () => allLessons(J({ i: 99999, guesses: { [P]: P } })),
     'lesson-mode variants': () => [['lesson-mode', 'TEACH ']],
-    'lesson-mode teach (guide buttons) with payload saves': d => [['lesson-mode', 'teach'], [`quantl:day:${d}`, J({ v: 1, day: d, rounds: [{ score: 97, color: P }, null, { score: 12 }, null, null, null] })], ...allLessons(J({ i: 3, guesses: { a: P } }))],
-    'other quantl keys poisoned': d => [['quantl:practice:settings', P], [`quantl:rarity:${d}:roads`, J({ [P]: P, __proto__: 1 })], ['quantl:stats', J({ played: P, streak: -1 })], [`quantl:day:${P}`, P], ['quantl:', P]],
-    'payloads in key names': () => PAYLOADS.map((p, i) => [`${i % 2 ? 'quantl:' : 'lesson-v1:'}${p}`, J({ i: 5, v: 1, rounds: [{ score: 50 }] })]),
-    'everything at once': d => [[`quantl:day:${d}`, J({ v: 1, day: d, rounds: [{ score: 'x' }, { score: 1e308, color: PALL }, P, null, -3, { score: 26 }] })], ['lesson-mode', PALL], ...lessonKeys.map((k, i) => [k, i % 2 ? P : J({ i: i, guesses: P })]), ...PAYLOADS.map((p, i) => [`quantl:${i}`, p])],
+    'lesson-mode teach (guide buttons) with payload saves': d => [['lesson-mode', 'teach'], [KEY, save(run1(d, { input_type: P, label: P }))], ...allLessons(J({ i: 3, guesses: { a: P } }))],
+    'other quantl keys poisoned': d => [['quantl:muted', P], [`quantl:day:${d}`, J({ v: 1, day: d, rounds: [{ score: 99, color: P }] })], ['quantl:stats', J({ played: P, streak: -1 })], [`quantl:daily:${P}`, P], ['quantl:', P]],
+    'payloads in key names': () => PAYLOADS.map((p, i) => [`${i % 2 ? 'quantl:' : 'lesson-v1:'}${p}`, J({ i: 5, v: 1, attempts: [{ status: 'solved', time_ms: 50 }] })]),
+    'everything at once': d => [[KEY, J({ v: 1, attempts: [{ status: 'x' }, run1(d, { time_ms: 1e308, input_type: PALL }), P, null, -3, run1(d, { id: 9, status: 'gave_up' })] })], ['lesson-mode', PALL], ...lessonKeys.map((k, i) => [k, i % 2 ? P : J({ i: i, guesses: P })]), ...PAYLOADS.map((p, i) => [`quantl:${i}`, p])],
   };
   const STORAGE_URLS = ['', '#/learn', '#/learn/geometry', '#/learn/geometry/1', '#/learn/geometry/2'];
   /** What the home's api makes of the stored data: always the right types and ranges. */
   const apiShape = P => {
     const a = window.__site.api, g = a.game, bad = [];
-    if (!Array.isArray(g.rounds) || g.rounds.length !== 6) bad.push('rounds');
-    for (const r of g.rounds) if (r !== null && !(typeof r.score === 'number' && r.score >= 0 && r.score <= 100 && /^#[0-9a-f]{6}$/i.test(r.color))) bad.push(`round ${JSON.stringify(r)}`);
-    if (!['new', 'partial', 'done'].includes(g.status)) bad.push('status');
+    if (!['new', 'done', 'abandoned'].includes(g.status)) bad.push('status');
+    if (g.timeMs !== null && !(Number.isInteger(g.timeMs) && g.timeMs > 0 && g.timeMs < 864e5 && g.status === 'done')) bad.push(`timeMs ${JSON.stringify(g.timeMs)}`);
+    if (!Number.isInteger(g.no) || typeof g.dateLabel !== 'string' || g.url !== 'play/') bad.push(`no, date or url ${JSON.stringify([g.no, g.dateLabel, g.url])}`);
+    if ('rounds' in g || 'teasersUrl' in g || 'moreUrl' in g) bad.push('old fields');
     if (!['learn', 'teach'].includes(a.mode())) bad.push('mode');
     for (const c of window.COURSE.chapters) for (const l of c.lessons) {
       const p = a.progress(l.dir);
@@ -265,7 +273,7 @@ try {
   if (run(3)) {
     const o = await open();
     await load(o, BASE);
-    const day = await o.page.evaluate(() => { const t = new Date(), p = n => String(n).padStart(2, '0'); return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`; });
+    const day = await o.page.evaluate(() => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()));
     let n = 0;
     for (const [name, make] of Object.entries(STORAGE)) {
       n++;
@@ -278,6 +286,25 @@ try {
         if (u === '') { const bad = await o.page.evaluate(apiShape, P); ok(bad.length === 0, `storage "${name}": api returns sane types ${JSON.stringify(bad).slice(0, 120)}`); }
         void s;
       }
+    }
+    // what the home makes of well-formed saves: only today's first run (ranked) counts, on the New York date
+    const yesterday = new Date(Date.parse(day + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
+    const EXPECT = [
+      ['a solve', [run1(day)], 'done', 42170, 'Solved in 0:42.1'],
+      ['given up', [run1(day, { status: 'gave_up', time_ms: null })], 'done', null, 'You gave up today'],
+      ['left', [run1(day, { status: 'abandoned', time_ms: null, finished_at: null })], 'abandoned', null, "You left today's puzzle unsolved"],
+      ['given up, then a practice solve', [run1(day, { status: 'gave_up', time_ms: null }), run1(day, { id: 2, ranked: false, time_ms: 9000 })], 'done', null, 'You gave up today'],
+      ['practice only', [run1(day, { ranked: false })], 'new', null, "Play today's puzzle"],
+      ["yesterday's solve", [run1(yesterday)], 'new', null, "Play today's puzzle"],
+      ['a broken solve, then a good one', [run1(day, { time_ms: 'x' }), run1(day, { id: 2, time_ms: 61949.6 })], 'done', 61950, 'Solved in 1:01.9'],
+      ['a run with no id', [run1(day, { id: '1' }), run1(day, { id: 0 }), run1(day, { id: 2.5 })], 'new', null, "Play today's puzzle"],
+    ];
+    for (const [name, runs, status, timeMs, label] of EXPECT) {
+      n++;
+      await o.page.evaluate(([k, v]) => { localStorage.clear(); localStorage.setItem(k, v); }, [KEY, save(...runs)]);
+      await load(o, BASE);
+      const g = await o.page.evaluate(() => { const x = window.__site.api.game; return { status: x.status, timeMs: x.timeMs, label: document.querySelector('.zm-play').textContent.trim() }; });
+      ok(g.status === status && g.timeMs === timeMs && g.label === label, `storage "${name}": ${JSON.stringify(g)}`);
     }
     await o.ctx.close();
     // storage that throws or misbehaves

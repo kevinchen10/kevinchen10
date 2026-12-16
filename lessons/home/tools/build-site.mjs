@@ -113,22 +113,24 @@ copyDir(path.join(HOME, 'play'), path.join(OUT, 'play'));
 // from the game to the lessons. Two ways back to the home's Learn view are added here (the game itself
 // is left exactly as built), one at each screen size:
 //   - wider than 640px: in the top bar, a "Learn" link after "QuantL No. 51", in the type of that
-//     "No. 51", so it is there during a round too;
-//   - 640px and narrower (phones): the bar has no room (the link would push "QuantL" or the timer off
-//     the screen), so the start screen gets a "Learn" button under "Monthly Teasers" and "More", in the
-//     game's own button style (a <button> of its .ghost kind, which navigates when pressed). The game's
-//     "QuantL" button leads back to that start screen from anywhere in the game.
+//     "No. 51", so it is there while the puzzle is played too (the bar's right side, the sound button
+//     and the clock, stays clear);
+//   - 640px and narrower (phones): the bar has no room (the link would push "QuantL" or the clock off
+//     the screen), so the start screen gets a "Learn" button beside "More", in the game's own button
+//     style (a <button> of its .ghost kind, with its drawn border, which navigates when pressed). The
+//     game's "QuantL" button leads back to that start screen from anywhere in the game.
 // The game draws both by script, so a small script adds them once they exist, and again if the game
 // draws them anew.
 {
   const file = path.join(OUT, 'play/index.html');
   let html = fs.readFileSync(file, 'utf8');
-  if (!html.includes('</head>') || !html.includes('</body>') || !html.includes('"hud"') || !html.includes('home-row')) throw new Error('play/index.html: the game has changed shape; update the Learn link in build-site.mjs');
+  if (!html.includes('</head>') || !html.includes('</body>') || !html.includes('<header class="hud">') || !html.includes('class="brand"')
+    || !html.includes('home-block') || !html.includes('<div class="home-row one">')) throw new Error('play/index.html: the game has changed shape; update the Learn link in build-site.mjs');
   const css = `<style id="quantl-learn-css">
 #quantl-learn{margin-left:14px;font-size:16px;color:var(--grey);text-decoration:none;transition:color .3s var(--ease);-webkit-tap-highlight-color:transparent}
 #quantl-learn:hover{color:var(--blue)}
 #quantl-learn:focus-visible{outline:1px solid var(--grey);outline-offset:4px}
-@media (max-width:640px){#quantl-learn{display:none}}
+@media (max-width:640px){#quantl-learn{display:none}.home-row.one:has(>#quantl-learn-btn){grid-template-columns:1fr 1fr}}
 @media (min-width:641px){#quantl-learn-btn{display:none}}
 </style>`;
   const js = `<script id="quantl-learn-js">(function () {
@@ -144,18 +146,16 @@ copyDir(path.join(HOME, 'play'), path.join(OUT, 'play'));
     var row = document.querySelector('.home-block > .home-row');
     if (row && !document.getElementById('quantl-learn-btn')) {
       var k = document.createElement('button');
-      k.id = 'quantl-learn-btn'; k.type = 'button'; k.className = 'ghost'; k.textContent = 'Learn';
+      k.id = 'quantl-learn-btn'; k.type = 'button'; k.className = 'ghost';
+      k.innerHTML = 'Learn<svg class="bf" aria-hidden="true"><rect width="100%" height="100%" pathLength="1"/></svg>';
       k.setAttribute('aria-label', 'Learn: the QuantL lessons');
       k.addEventListener('click', function () { ${ADS_GAME ? 'top.location.href = new URL(LEARN, location.href).href' : 'location.href = LEARN'}; });
-      row.parentNode.insertBefore(k, row.nextSibling);
+      row.appendChild(k);
     }${ADS_GAME ? `
-    // in the shell's frame, links that leave the game open in the whole window; the game's own links
-    // (a teaser, Practice, the archive: play/game.html?..) stay in the frame, so the shell and its ads stay
+    // in the shell's frame, every link opens in the whole window (the game has none of its own pages: its
+    // links are the terms and the privacy policy, which may not be framed)
     var links = document.querySelectorAll('a[href]:not([target])');
-    for (var i = 0; i < links.length; i++) {
-      var p = new URL(links[i].href, location.href).pathname;
-      if (p.slice(-15) !== '/play/game.html' && p.slice(-10) !== '/play/game') links[i].target = '_top';
-    }` : ''}
+    for (var i = 0; i < links.length; i++) links[i].target = '_top';` : ''}
   };
   new MutationObserver(add).observe(document.documentElement, { childList: true, subtree: true });
   add();
@@ -166,8 +166,7 @@ copyDir(path.join(HOME, 'play'), path.join(OUT, 'play'));
     // The game's ads (docs/superpowers/specs/2026-12-13-ads-design.md, "How the game gets its window"): the game
     // moves to play/game.html as it is, and play/index.html becomes a black shell that frames it, with the
     // ads beside it (ads.js, data-page="game"). The shell's own script sets the frame going even when ads.js
-    // is blocked: the game's queries (?teasers, ?play=..) pass through, the frame gets the keys, and the
-    // address follows the game's own moves so a reload lands where the player was.
+    // is blocked, and gives the frame the keys. The game reads no query or hash, so none is passed on.
     fs.renameSync(file, path.join(OUT, 'play/game.html'));
     const title = (html.match(/<title>[^<]*<\/title>/) || [])[0], icon = (html.match(/<link rel="icon"[^>]*>/) || [])[0];
     if (!title || !icon) throw new Error('play/index.html: no <title> or icon to copy into the game shell');
@@ -187,9 +186,9 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 <iframe id="qg-frame" title="${title.replace(/<\/?title>/g, '')}"></iframe>
 <script>(function () {
   var f = document.getElementById('qg-frame');
-  f.src = 'game.html' + location.search + location.hash;
+  f.src = 'game.html';
   f.addEventListener('load', function () {
-    try { f.contentWindow.focus(); var l = f.contentWindow.location; history.replaceState(null, '', './' + l.search + l.hash); } catch (e) { /* not the game */ }
+    try { f.contentWindow.focus(); } catch (e) { /* not the game */ }
   });
   var s = document.createElement('script');
   s.setAttribute('data-page', 'game'); s.async = false; s.src = '../ads.js';
@@ -390,18 +389,16 @@ function zoomCss() {
 //              the guides' math (shared guide-render.js). The home's progress bars (layouts/zoom.js,
 //              <i style="width:..">) and the game's markup set them too. CSSOM (el.style.x = ..)
 //              and katex.render() need nothing; only markup and setAttribute('style') do.
-//   font       home: its KaTeX woff2 files; lessons: KaTeX fonts inlined as data: URLs; the game's
-//              legal pages: their stylesheet's woff2 files. The game itself loads its fonts with
-//              new FontFace(arrayBuffer), which no directive governs.
+//   font       home: its KaTeX woff2 files; lessons and the game: KaTeX fonts inlined as data: URLs;
+//              the game's legal pages: their stylesheet's woff2 files.
 //   img        the home's, the game's and the legal pages' favicon is a data: SVG, and the home's
-//              lesson thumbnails are data: JPEGs; a lesson's summary cards (and the guide's copy
-//              of them) show data: JPEG stills, so lessons and guides allow data: images too.
-//   connect    the game fetches its teaser music (music/*.mp3, same origin) for Web Audio.
+//              lesson thumbnails are data: JPEGs; a lesson's summary cards show data: JPEG stills,
+//              and guides share the lessons' /learn/* header rule, so both allow data: images.
 const PAGE_TYPES = {
   home: { styleAttr: true, font: ["'self'"], img: ['data:'], extraStyles: () => [zoomCss()] },
-  game: { styleAttr: true, img: ['data:'], connect: ["'self'"] },
+  game: { styleAttr: true, font: ['data:'], img: ['data:'] },
   // the game in the shell's frame (ads on): the game's policy, framed by the site itself only
-  framedGame: { styleAttr: true, img: ['data:'], connect: ["'self'"], framedBy: "'self'" },
+  framedGame: { styleAttr: true, font: ['data:'], img: ['data:'], framedBy: "'self'" },
   gameShell: {},
   notFound: { img: ['data:'] },
   legal: { font: ["'self'"], img: ['data:'] },
@@ -504,10 +501,9 @@ for (const file of htmlFiles(OUT).sort()) {
   for (const u of urls) rules.push([u, headers]);
 }
 for (const [p, csp] of sharedCsp) rules.push([p, { 'Content-Security-Policy': csp, 'Cache-Control': HTML_CACHE, ...xfo('DENY') }]);
-// caching: the game's assets carry content hashes; everything else keeps its name across changes
+// caching: the legal pages' assets (play/assets: their stylesheet and its fonts) carry content hashes; everything else keeps its name across changes
 const cacheRules = [
   ['/play/assets/*', 'public, max-age=31536000, immutable'],
-  ['/play/music/*', 'public, max-age=86400'],
   ['/fonts/*', 'public, max-age=604800'],
   // plain names that change with the pages: always revalidate, so a page never runs older code
   ...['/site.js', '/course.js', '/thumbs.js', '/core/*', '/layouts/*', ...(ADS.on ? ['/ads.js', '/ads.txt'] : [])].map(p => [p, HTML_CACHE]),
@@ -602,12 +598,10 @@ Each page's own hashes are in \`_headers\` and in its meta tag. Why each source 
   tight), so the risk left is restyling the page.
 - \`style-src 'unsafe-inline'\`: only a fallback for browsers without the -elem/-attr split (before
   Chrome 75, Firefox 108, Safari 15.4); every browser that has the split ignores it.
-- \`font-src\`: the home and legal pages' KaTeX woff2 files (\`'self'\`); the lessons' KaTeX fonts are
-  inlined as \`data:\`. The game loads its fonts with \`new FontFace(arrayBuffer)\`, which no
-  directive governs, so it has none.
+- \`font-src\`: the home and legal pages' KaTeX woff2 files (\`'self'\`); the lessons' and the game's
+  KaTeX fonts are inlined as \`data:\`.
 - \`img-src data:\`: the data: SVG favicon (home, game, legal pages) and the home's data: JPEG
-  thumbnails, and the data: JPEG stills on a lesson's summary cards and in its guide.
-- \`connect-src 'self'\` (game only): a teaser fetches its music (\`play/music/*.mp3\`) for Web Audio.
+  thumbnails, and the data: JPEG stills on a lesson's summary cards (guides share the lessons' rule).
 
 ## Host notes
 
