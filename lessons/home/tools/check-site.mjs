@@ -199,15 +199,17 @@ try {
     ok(gameHome.start && /^No\. \d+$/.test(gameHome.no) && gameHome.learn, `play/ (version 2) shows the daily puzzle's start screen, with its No. and the Learn link (${JSON.stringify(gameHome)})`);
     const solved = await solvePuzzle(game(), page);
     const res = await game().evaluate(() => ({ time: (document.getElementById('results').textContent.match(/\d+:\d\d\.\d/) || [''])[0],
-      again: !!document.getElementById('again'), playAgain: /play again/i.test(document.getElementById('results').textContent), simulated: /simulated/i.test(document.getElementById('results').innerHTML) }));
+      again: (document.getElementById('again') || {}).textContent?.trim() || null, rank: ((document.querySelector('#results .rank') || {}).textContent || '').replace(/\s+/g, ' ').trim(),
+      simulated: /simulated/i.test(document.getElementById('results').innerHTML) }));
     const time = res.time;
     ok(solved && !!time, `today's puzzle solved in version 2 (${time})`);
-    ok(!res.again && !res.playAgain && !res.simulated, `version 2's results: no Play again, and nothing says the curve is simulated (${JSON.stringify(res)})`);
+    ok(res.again === 'Play again for practice' && /^#\d[\d,]* of \d[\d,]* ?· ?faster than \d+% of solvers$/.test(res.rank) && !res.simulated,
+      `version 2's results: Play again for practice, a rank "#N of M · faster than X% of solvers", and nothing says the curve is simulated (${JSON.stringify(res)})`);
     await shot('9b-solved');
-    // one try a day: back at the game's start screen after today's run, there is no Start and no Play again
+    // one ranked try a day: back at the game's start screen after today's run, Start has become Play again for practice
     await page.goto(BASE + 'play/'); await settle(3500);
-    const again = await game().evaluate(() => ({ start: !!document.getElementById('start'), playAgain: /play again/i.test(document.getElementById('home').textContent), seen: /You solved today's puzzle/.test(document.getElementById('home').textContent) }));
-    ok(again.seen && !again.start && !again.playAgain, `version 2 after today's run: no Start and no Play again (${JSON.stringify(again)})`);
+    const again = await game().evaluate(() => ({ start: ((document.getElementById('start') || {}).textContent || '').trim(), seen: /You solved today's puzzle/.test(document.getElementById('home').textContent) }));
+    ok(again.seen && again.start === 'Play again for practice', `version 2 after today's run: the solve, and Start reads Play again for practice (${JSON.stringify(again)})`);
     await page.goto(BASE); await settle(4000);
     const after = await page.evaluate(() => ({ text: document.querySelector('.zm-game').innerText.replace(/\s+/g, ' ').trim(), status: (document.querySelector('.zm-game').getAttribute('aria-label') || '').replace(/^The Daily Math Game, No\. \d+: /, ''), mark: document.querySelector('.zm-gr svg').getAttribute('aria-label'),
       date: document.querySelector('.zm-gd').textContent.trim(), buttons: [...document.querySelectorAll('.zm-game button')].map(b => b.textContent.trim()) }));
@@ -230,6 +232,28 @@ try {
     }));
     ok(v1.start && /No\. \d+/.test(v1.no) && (v1.learn === BASE + '#/learn' || v1.learn === 'button') && v1.legal.length > 0 && v1.legal.every(p => /^\/play\/(terms|privacy|security)\.html$/.test(p)) && v1.music === 200,
       `play/v1/ (version 1) shows the original game's start screen, its Learn link, the legal pages in play/ and its music (${JSON.stringify(v1)})`);
+    // version 1's end screen (a finished day, seeded): its simulated rank and Play again for practice (home/site/v1-rank.js;
+    // check-v1-rank.mjs plays it through)
+    await page.goto(BASE + 'play/v1/?debug'); await settle(2500);
+    await page.evaluate(() => {
+      const app = window.__quantl.app, d = new Date(), p = n => String(n).padStart(2, '0'), day = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+      const tasks = app.tasks.map(t => t.id);
+      localStorage.setItem('quantl:day:' + day, JSON.stringify({ v: 1, day, fmt: 3, tasks, active: null, rounds: tasks.map((task, i) => ({ task, score: [80, 75, 60, 90, 40, 70][i], answer: null, timedOut: true })) }));
+    });
+    await page.goto(BASE + 'play/v1/?debug'); await settle(2500);
+    if (/See your results/.test(await page.textContent('#primary'))) await page.click('#primary');
+    await page.waitForFunction(() => window.__quantl?.app?.phase === 'end', null, { timeout: 20000 }).catch(() => {});
+    await settle(15000);
+    await shot('9e-play-v1-end');
+    const v1end = await page.evaluate(() => {
+      const line = document.getElementById('quantl-v1-rank'), b = document.getElementById('quantl-v1-again'), r = e => e && e.getBoundingClientRect();
+      const inView = e => { const x = r(e); return !!x && x.width > 0 && x.left >= 0 && x.right <= innerWidth + 0.5 && x.bottom <= innerHeight + 0.5; };
+      return { rank: line ? line.textContent.replace(/\s+/g, ' ').trim() : null, again: b ? b.textContent.trim() : null, total: document.getElementById('hud-total')?.textContent.trim(),
+        seen: inView(line) && inView(b), sideways: document.documentElement.scrollWidth > innerWidth };
+    });
+    ok(v1end.total === '420' && /^#\d[\d,]* of \d[\d,]* · better than \d+% of players$/.test(v1end.rank || '') && v1end.again === 'Play again for practice' && v1end.seen && !v1end.sideways,
+      `version 1's end screen: a simulated rank "#N of M · better than X% of players" and Play again for practice, on screen (${JSON.stringify(v1end)})`);
+    await page.evaluate(() => Object.keys(localStorage).filter(k => /^quantl:(day|v1:run):/.test(k)).forEach(k => localStorage.removeItem(k)));
     if (laptop) {
       await page.click('#quantl-learn');
       await page.waitForURL(BASE + '#/learn', { timeout: 10000 }); await settle();
