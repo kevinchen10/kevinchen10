@@ -21,7 +21,23 @@
   // two short boxes sit in one row on a phone too, so the figure keeps the height; more stack there when they don't fit. Boxes
   // that hold only a formula are larger (a formula's exponents and fractions are small at a word's size)
   const optSize = (ctx, items) => (items.every((it) => it.tex) ? sz(ctx, 22, 20) : sz(ctx, 17, 15));
-  const options = (ctx, items, o = {}) => W.options(ctx.scene, items, Object.assign({ size: optSize(ctx, items), layout: items.length <= 2 ? 'row' : 'auto' }, o));
+  // A row the kit would set wider than the room between the Back and Continue zones (an upright phone, most of all in teaching
+  // mode, where the text is a quarter larger) caps each box at its share of that room, so the words wrap instead of running
+  // under a zone; a formula never wraps, so a formula box there takes its two-line form (tex2). As the kit sizes a box: its text
+  // plus 12 px a side, at most min(300, the stage minus the zones, 24 and 68); 10 px between boxes; all × uiScale.
+  const options = (ctx, items, o = {}) => {
+    const opts = Object.assign({ size: optSize(ctx, items), layout: items.length <= 2 ? 'row' : 'auto' }, o);
+    if (opts.layout === 'row' && opts.maxBox == null) {
+      const ui = ctx.scene.uiScale || 1, b = ctx.scene.baseInsets, between = ctx.size.w - b.left - b.right;
+      const kitMax = Math.min(300 * ui, between - 24 - 68 * ui), gaps = 10 * ui * (items.length - 1);
+      const rowW = items.reduce((sum, it) => sum + Math.min(W.measure(it.text, { tex: it.tex, size: opts.size * ui }).w + 24 * ui, kitMax), 0) + gaps;
+      if (rowW > between + 8) {
+        opts.maxBox = Math.floor((between - gaps) / items.length / ui);
+        items = items.map((it) => (it.tex2 ? Object.assign({}, it, { text: it.tex2 }) : it));
+      }
+    }
+    return W.options(ctx.scene, items, opts);
+  };
   const pad = (ctx) => (ctx.narrow ? 8 : 16);
   // on a phone the figure keeps a little clear of the Back and Continue zones, so no number sits under an arrow
   const side = (ctx, extra) => (ctx.narrow ? ins(extra, { left: 18, right: 18 }) : extra || {});
@@ -104,7 +120,8 @@
   // of day, alder, brook, diff; k the day (−1: the row's or column's name)
   const cellSize = (ctx) => sz(ctx, 20, 15);
   const nameX = -0.7;
-  const COLX = { day: 0, alder: 1.6, brook: 3.0, diff: 4.5 };
+  // (on an upright phone: the columns a little further apart, so their names keep apart in teaching mode's larger type)
+  const COLX = { day: 0, alder: 1.6, brook: 3.2, diff: 4.9 };
   const cellAt = (ctx, kind, k) => {
     if (!ctx.narrow) return [k < 0 ? nameX : k, WD.rowY[kind]];
     return [COLX[kind], k < 0 ? 8.1 : 7 - k];
@@ -190,12 +207,14 @@
     S.L = kindsLine(ctx);
     await ctx.play(S.L.show({ runTime: 1 }));
     S.nat = [1, 2, 3, 4, 5].map((k) => S.L.point(`n${k}`, k));
-    S.more = wl('\\cdots', [5.75, 0.45], sz(ctx, 20, 16), K.muted);
+    // (the dots sit a fixed px above the line: on a phone 0.45 world units would put them on the ticks)
+    const dots = (x) => (ctx.narrow ? wl('\\cdots', [x, 0], 16, K.muted, { valign: 'bottom', dy: -8 * ctx.uiScale }) : wl('\\cdots', [x, 0.45], 20, K.muted));
+    S.more = dots(5.75);
     await ctx.play(LaggedStart([...S.nat.map((p) => p.show()), Write(S.more, { runTime: 0.4 })], { lagRatio: 0.3 }));
     // their mirror images: copies swing from k to −k, and 0 pops
     S.neg = [1, 2, 3, 4, 5].map((k) => S.L.point(`m${k}`, k));
     S.zero = S.L.point('z0', 0);
-    S.less = wl('\\cdots', [-5.75, 0.45], sz(ctx, 20, 16), K.muted);
+    S.less = dots(-5.75);
     await ctx.play(AnimGroup([S.zero.show(), ...S.neg.map((p, i) => p.moveTo(-(i + 1), { runTime: 1.2 })), Write(S.less, { runTime: 0.5 })]));
   });
 
@@ -215,7 +234,8 @@
     const R = [
       { c: -3 / 7, h: 0.7, tex: '-\\dfrac{3}{7}' },
       { c: 0.5, h: 0.7, tex: '\\dfrac{1}{2}' },
-      { c: 0.17, h: 1.45, tex: `0.17 = ${col(K.muted, '\\dfrac{17}{100}')}` },
+      // (on a phone the world is small: 0.17's label goes a fixed px above the others' height, so it keeps clear of 1/2)
+      { c: 0.17, h: ctx.narrow ? 0.7 + px(ctx, 52) : 1.45, tex: `0.17 = ${col(K.muted, '\\dfrac{17}{100}')}` },
     ];
     S.rat = R.map((r, i) => {
       const p = S.L.point(`r${i}`, r.c);
@@ -383,7 +403,7 @@
     const ns = sz(ctx, 17, 13), ms = sz(ctx, 19, 15);
     S.nest = (ctx.narrow ? FIG.nestN : FIG.nest).map((r) => ({
       box: E.Poly(FIG.rounded(r.box), { closed: true, stroke: K.text, width: 2, z: 5 }),
-      name: Text(r.name, { at: [r.box[0] + 0.25, r.box[3] - 0.2], align: 'left', valign: 'top', size: ns, color: K.muted, z: 20 }),
+      name: Text(r.name, { at: [r.box[0] + 0.25, r.row ?? r.box[3] - 0.2], align: 'left', valign: r.row ? 'middle' : 'top', size: ns, color: K.muted, z: 20 }),
       mem: r.members.map(([t, p]) => wl(t, p, ms)),
     }));
     await ctx.play(LaggedStart(S.nest.map((n) => AnimGroup([Create(n.box, { runTime: 0.8 }), Write(n.name, { runTime: 0.6 }), ...n.mem.map((m) => FadeIn(m, { runTime: 0.5 }))])), { lagRatio: 0.55 }));
@@ -453,7 +473,8 @@
     begin(ctx);
     paint(ctx, GARDEN_TINT());
     ctx.say();
-    S.eq = eqsOf(ctx);
+    // (on a phone the lines start a little lower: the pink arcs above the first one keep clear of the summary button)
+    S.eq = eqsOf(ctx, ctx.narrow ? { offset: { top: () => 18 * ctx.uiScale } } : {});
     const card = (S.card = cardOf(ctx, CARD_DIST, true));
     await ctx.play(AnimGroup([S.gW.hide(), cam(ctx, gardenBox(ctx, false), ins(S.eq.inset(), card.inset()), 0.6)]));
     // three lines, each step under the last; the pink arcs stay on the first
@@ -540,7 +561,8 @@
   });
 
   // ================================================================== order on the line
-  const ORDER = [{ id: 'rs5', text: '-\\sqrt{5}\\text{ is larger}', tex: true }, { id: 'r25', text: '-2.5\\text{ is larger}', tex: true }];
+  const ORDER = [{ id: 'rs5', text: '-\\sqrt{5}\\text{ is larger}', tex: true, tex2: '\\begin{matrix}-\\sqrt{5}\\\\ \\text{is larger}\\end{matrix}' },
+    { id: 'r25', text: '-2.5\\text{ is larger}', tex: true, tex2: '\\begin{matrix}-2.5\\\\ \\text{is larger}\\end{matrix}' }];
   const ORDER_SAY = {
     rs5: 'Right: √5 is about 2.24, so −√5 ≈ −2.24 sits to the right of −2.5. Further right is larger.',
     r25: '2.5 is larger than √5 ≈ 2.24, but their negatives switch: −2.5 is further left, so −√5 is larger.',
@@ -561,6 +583,8 @@
     await ctx.play(S.L.show({ runTime: 0.8 }));
     S.p25 = S.L.point('p25', -2.5, { name: '-2.5' });
     S.ps5 = S.L.point('ps5', -Math.sqrt(5), { name: '-\\sqrt{5}' });
+    // (on an upright phone the two names nearly touch over dots 0.26 apart: each leans a few px away from the other)
+    if (ctx.narrow) { S.p25.mobs[1].dx = -4 * ctx.uiScale; S.ps5.mobs[1].dx = 4 * ctx.uiScale; }
     await ctx.play(AnimGroup([S.p25.show(), S.ps5.show()]));
     await ctx.play(w.show());
     const g = await ctx.ask(w, { default: 'rs5' });
@@ -745,8 +769,10 @@
     ctx.say();
     await wipe(ctx, 0.6);
     const card = (S.card = cardOf(ctx, CARD_ABS));
-    camNow(ctx, WD.absBox, card.inset());
-    S.L = AP.line(ctx.scene, { span: [-8, 8] });
+    // (on an upright phone the line stops at 5, so it is drawn larger there and |−7| = 7 and |4| = 4 keep apart over their braces)
+    const nb = WD.absBox, box = ctx.narrow ? [nb[0], nb[1], 5.6, nb[3]] : nb;
+    camNow(ctx, box, card.inset());
+    S.L = AP.line(ctx.scene, { span: [-8, ctx.narrow ? 5 : 8] });
     await ctx.play(S.L.show({ runTime: 0.8 }));
     const p4 = S.L.point('a4', 4, { name: '4', side: 'below' });
     await ctx.play(p4.show());
@@ -875,11 +901,15 @@
     wed: 'You picked Wednesday: −8 is the lowest number, but it\'s a gap of 8°. Closeness is |A − B|: Thursday\'s 1° is smallest.',
     mon: 'You picked Monday, 4° apart. Closeness is the distance |A − B|, and Thursday\'s gap, 1°, is the week\'s smallest.',
   };
-  // the seven rows fill the height the stage leaves: rows ≈ 44 px apart on a laptop, never more than 50 px
+  // the seven rows fill the height the stage leaves: rows ≈ 44 px apart on a laptop, never more than 50 px. On an upright phone
+  // the box's left edge leaves room for the day names in px (22 px clear of the lines, the widest name at its drawn size,
+  // teaching mode's a quarter larger), so they stay clear of the Back zone
   const rowsOf = (ctx, extra) => {
     const i = side(ctx, ins(ctx.insets, extra)), p = pad(ctx);
     const aw = ctx.size.w - i.left - i.right - 2 * p, ah = ctx.size.h - i.top - i.bottom - 2 * p;
-    const x0 = 59.5, x1 = ctx.narrow ? 95 : 91, s = aw / (x1 - x0);
+    const x1 = ctx.narrow ? 95 : 91;
+    const L = 22 + Math.max(...FIG.days.map((d) => W.measure(d, { size: 13 * ctx.uiScale }).w)) + 4;
+    const s = ctx.narrow ? (aw - L) / (x1 - 64) : aw / (x1 - 59.5), x0 = ctx.narrow ? 64 - L / s : 59.5;
     const rowPx = Math.max(24, Math.min(50, (ah - 70) / 6.9));
     const r = rowPx / s;
     return { r, x1, box: [x0, -0.9 * r - 44 / s, x1, 6 * r + 26 / s] };

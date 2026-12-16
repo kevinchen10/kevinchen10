@@ -9,6 +9,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { chromium, VIEWPORTS } from '../../shared/test/helpers.mjs';
+import { textClear } from './text-clear.mjs';
 
 const here = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cfg = JSON.parse(readFileSync(join(here, 'lesson.config.json'), 'utf8'));
@@ -302,6 +303,22 @@ for (const [name, vp] of [['laptop', LAPTOP], ['phone sideways', SIDE], ['phone3
   });
 }
 
+// an upright phone is narrow: at the end of every beat at most three rows of working, notes counted (rule D2), and every row
+// at 15 px or more; the domain beats' notes (the numbers that make a bottom 0) leave once their numbers are on the line
+test('phone360: every beat ends on at most three rows of working, notes counted, none under 15 px', async () => {
+  const o = await open(PHONE);
+  for (const id of IDS.slice(1)) {
+    await goTo(o.page, await idx(o.page, id));
+    await settle(o.page);
+    if (id.endsWith('-guess')) { await o.page.locator(`[data-opt="${id === 'circuit-guess' ? 'a2' : 'r'}"]`).first().click(); await finishGuess(o.page); }
+    const r = await rows(o.page), all = r.map((x) => `${x.t} (${x.px} px${x.note ? ', note' : ''})`).join(' | ');
+    assert.ok(r.length <= 3, `${id}: ${r.length} rows: ${all}`);
+    for (const x of r) assert.ok(x.px >= 15, `${id}: "${x.t}" is ${x.px} px`);
+  }
+  assert.deepEqual(o.errors, []);
+  await o.ctx.close();
+});
+
 // the summary's hero at rest (after its intro ends, and when the intro is skipped): every label shows, the result in white
 const heroAtRest = (page) => page.evaluate(() => [...document.querySelectorAll('#summary .qs-fig [data-a]')].map((e) => ({
   a: e.dataset.a, t: e.textContent.trim(), op: +getComputedStyle(e).opacity, blue: !!e.querySelector('[fill="#58C4DD"]') || e.getAttribute('fill') === '#58C4DD',
@@ -317,6 +334,73 @@ for (const how of ['ends', 'is skipped']) {
     for (const s of ['3 Ω', '6 Ω', 'R = 18/9 = 2 Ω']) assert.ok(txt.includes(s), `no "${s}" at rest: ${JSON.stringify(h)}`);
     for (const a of ['lead', 'split']) assert.ok(shown.some((e) => e.a === a), `the ${a} chevrons are hidden at rest`);
     assert.ok(shown.filter((e) => e.t === 'R = 18/9 = 2 Ω').every((e) => !e.blue), 'the result is white at rest');
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}
+
+// an upright phone, both modes (teaching mode's type is a quarter larger): after every beat settles, no text of a label or box
+// sits under the Back or Continue zone (measured by the glyphs' own text boxes, as the layout survey does). A card's name and
+// text (CH10.card, z 45) are left out: the card's frame sits between the zones, and its text running past the frame is the
+// kit's to fix
+const underZones = (page) => page.evaluate(() => {
+  const out = [];
+  const op = (el) => { let o = 1; for (let e = el; e && e.id !== 'labels'; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return 0; o *= +cs.opacity; } return o; };
+  const zones = ['back', 'next'].map((s) => document.getElementById(s)).filter((e) => e && e.getClientRects().length).map((e) => [e.id, e.getBoundingClientRect()]);
+  const card = new Set(window.scene.mobs.filter((m) => m.z === 45 && m.el).map((m) => m.el));
+  for (const el of document.querySelectorAll('#labels .lbl')) {
+    if (op(el) < 0.15 || card.has(el)) continue;
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (!n.textContent.trim()) continue;
+      const r = document.createRange(); r.selectNodeContents(n);
+      for (const q of r.getClientRects()) for (const [z, b] of zones) {
+        const w = Math.min(q.right, b.right) - Math.max(q.left, b.left), h = Math.min(q.bottom, b.bottom) - Math.max(q.top, b.top);
+        if (w > 0.5 && h > 0.5) out.push(`"${el.textContent.replace(/[​⁡\s]+/g, '')}" under #${z}`);
+      }
+    }
+  }
+  return [...new Set(out)];
+});
+for (const [vpName, mode] of [['phone', 'learn'], ['phone', 'teach'], ['phone360', 'learn'], ['phone360', 'teach']]) {
+  test(`${vpName} upright (${mode}): no text under the Back or Continue zone at the end of any beat`, async () => {
+    const o = await open(VIEWPORTS[vpName], `?mode=${mode}`);
+    const all = [];
+    for (const id of IDS.slice(1)) {
+      await goTo(o.page, await idx(o.page, id));
+      await settle(o.page);
+      await o.page.waitForTimeout(300);
+      all.push(...(await underZones(o.page)).map((x) => `${id}: ${x}`));
+    }
+    assert.deepEqual(all, []);
+    assert.deepEqual(o.errors, []);
+    await o.ctx.close();
+  });
+}
+
+// an upright phone, both modes: after every beat settles, no text overlaps other text or sits under 2 px from it, no line or
+// curve runs through text, and no box crowds text (the text-clearance probe). Allowed: the cancel and strike marks, which
+// cross their terms on purpose, and a card's text running past the card's frame, which is the kit's to fix
+const CLEAR_ALLOW = [/ x ap=cancel$/, / x ap=strike$/];
+const cardNames = (page) => page.evaluate(() => window.scene.mobs.filter((m) => m.z === 45 && m.el).map((m) => {
+  const t = m.el.textContent.replace(/[\u200b\u2061\s]+/g, ''); return t.length > 28 ? t.slice(0, 27) + '\u2026' : t;
+}));
+const clearOf = async (page) => {
+  const cards = await cardNames(page);
+  return (await textClear(page, { allow: CLEAR_ALLOW })).filter((h) => !cards.some((c) => h.startsWith(`"${c}" past [box]`)));
+};
+for (const [vpName, mode] of [['phone', 'learn'], ['phone', 'teach'], ['phone360', 'learn'], ['phone360', 'teach']]) {
+  test(`${vpName} upright (${mode}): no text crowded by other text, a line or a box at the end of any beat`, async () => {
+    const o = await open(VIEWPORTS[vpName], `?mode=${mode}`);
+    const ids = await o.page.evaluate(() => window.LESSON.beats.map((b) => b.id));
+    const all = [];
+    for (let i = 1; i < ids.length; i++) {
+      await goTo(o.page, i);
+      await settle(o.page);
+      await o.page.waitForTimeout(300);
+      all.push(...(await clearOf(o.page)).map((x) => `${ids[i]}: ${x}`));
+    }
+    assert.deepEqual(all, []);
     assert.deepEqual(o.errors, []);
     await o.ctx.close();
   });

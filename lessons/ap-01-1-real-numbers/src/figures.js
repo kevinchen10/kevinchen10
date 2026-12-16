@@ -62,8 +62,8 @@
     sqrt2: Math.SQRT2,
     diag: [-0.6, -0.8, 2.4, 1.6],         // the unit square and its diagonal swung down to √2
     nest: [-0.5, -0.5, 12.5, 8.5],        // the nested kinds of real numbers
-    nestN: [-0.5, -0.5, 8.5, 12.9],
-    tableN: [-0.9, 0.4, 5.4, 8.6],        // the table on an upright phone: days down, towns across
+    nestN: [-0.5, -0.5, 9.9, 10.9],
+    tableN: [-0.9, 0.4, 5.7, 8.6],        // the table on an upright phone: days down, towns across
     garden: [-4, -4, 36, 15],             // the garden, 1 unit = 1 ft
     gardenWide: [-4, -4, 48, 15],         // the garden while its end is dragged
     strip: 8, xMin: 1, xMax: 20,          // the added strip: 8 ft at first; the handle gives x from 1 to 20
@@ -89,13 +89,14 @@
     { id: 'irr', name: 'Irrational', box: [8.4, 0.4, 11.6, 7.0], members: [['\\sqrt{2}', [10, 4.3]], ['\\pi', [10, 2.1]]] },
     { id: 'real', name: 'Real numbers', box: [0, 0, 12, 8], members: [] },
   ];
-  // the same, stacked for an upright phone: the irrationals in a band above the rationals
+  // the same, stacked for an upright phone: the irrationals in a band above the rationals; each kind's name and
+  // members share one row (row: the row's y), so the bands stay short and the drawing large enough for its labels
   F.nestN = [
-    { id: 'nat', name: 'Natural', box: [1.2, 1.2, 6.8, 3.6], members: [['1', [3, 2.0]], ['46', [5, 2.0]]] },
-    { id: 'int', name: 'Integers', box: [0.8, 0.8, 7.2, 5.8], members: [['0', [3, 4.4]], ['-5', [5, 4.4]]] },
-    { id: 'rat', name: 'Rational', box: [0.4, 0.4, 7.6, 8.4], members: [['\\dfrac{1}{2}', [3, 6.8]], ['0.17', [5, 6.8]]] },
-    { id: 'irr', name: 'Irrational', box: [0.4, 8.8, 7.6, 11.4], members: [['\\sqrt{2}', [3, 9.7]], ['\\pi', [5, 9.7]]] },
-    { id: 'real', name: 'Real numbers', box: [0, 0, 8, 12.4], members: [] },
+    { id: 'nat', name: 'Natural', box: [1.2, 1.2, 8.2, 2.8], row: 2.0, members: [['1', [5.6, 2.0]], ['46', [7.2, 2.0]]] },
+    { id: 'int', name: 'Integers', box: [0.8, 0.8, 8.6, 4.6], row: 3.7, members: [['0', [5.6, 3.7]], ['-5', [7.2, 3.7]]] },
+    { id: 'rat', name: 'Rational', box: [0.4, 0.4, 9.0, 7.0], row: 5.8, members: [['\\dfrac{1}{2}', [5.6, 5.8]], ['0.17', [7.2, 5.8]]] },
+    { id: 'irr', name: 'Irrational', box: [0.4, 7.4, 9.0, 9.0], row: 8.2, members: [['\\sqrt{2}', [5.6, 8.2]], ['\\pi', [7.2, 8.2]]] },
+    { id: 'real', name: 'Real numbers', box: [0, 0, 9.4, 10.4], members: [] },
   ];
   // a rounded rectangle's outline, as points (corner radius r)
   F.rounded = ([x0, y0, x1, y1], r = 0.3, n = 6) => {

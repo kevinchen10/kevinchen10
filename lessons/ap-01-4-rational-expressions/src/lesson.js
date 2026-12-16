@@ -144,6 +144,9 @@
   const HOOK_TINT = () => [TL('6 ohms')];
   // the circuit of FIG.circuit: wires, the white and lavender zigzags, terminals, the nodes A and B, the labels, the current's
   // gray chevrons and the bracket "R = ?" under it all
+  // (on an upright phone the 6 Ω label is tall in world units: the bracket and its R = ? drop a fixed number of px under it)
+  const brY = (ctx) => (ctx.narrow ? Math.min(FIG.circuit.bracket[1][1], FIG.circuit.labels.r2[1] - px(ctx, 24)) : FIG.circuit.bracket[1][1]);
+  const brLab = (ctx) => [FIG.circuit.bracketLabel[0], FIG.circuit.bracketLabel[1] + brY(ctx) - FIG.circuit.bracket[1][1]];
   function circuitParts(ctx) {
     const C = FIG.circuit, P = {};
     const path = (pts, color = K.text, w = 2) => E.Poly(pts, { closed: false, stroke: color, width: w, z: 5 });
@@ -158,7 +161,11 @@
     P.lead = C.lead.map((p) => path(FIG.chevron(p), K.muted));
     P.split = C.branches.map((p) => path(FIG.chevron(p), K.muted));
     P.bracket = path(C.bracket, K.muted);
-    P.R = wl('R = \\mathord{?}', C.bracketLabel, sz(ctx, 24, 19), K.text, { valign: 'top' });
+    P.R = wl('R = \\mathord{?}', brLab(ctx), sz(ctx, 24, 19), K.text, { valign: 'top' });
+    if (ctx.narrow) {
+      P.bracket.addUpdater((m) => { const y = brY(ctx); m.pts = C.bracket.map(([x, b]) => [x, b + y - C.bracket[1][1]]); });
+      P.R.addUpdater((m) => { m.at = brLab(ctx); });
+    }
     P.all = [...P.wires, P.zig1, P.zig2, ...P.terms, ...P.nodes, P.l1, P.l2, ...P.lead, ...P.split, P.bracket, P.R];
     // wires, then the zigzags, then the labels; the current runs along the lead and splits at A
     P.show = (fast = 1) => LaggedStart([
@@ -228,7 +235,9 @@
       const g = S.eq.glyph('f', frag);
       return new Label(tex, { space: 'hud', at: () => { const r = g(); return [r.x + r.w / 2, r.y + r.h + 10 * u]; }, valign: 'top', size: ts, color: K.muted, z: 30 });
     };
-    const not = ctx.narrow ? '\\begin{matrix}\\text{not rational:}\\\\ \\sqrt{x}\\end{matrix}' : '\\text{not rational: }\\sqrt{x}';
+    // (on a phone the row fills the room between the Back and Continue zones, so the third tag, centered under its bottom,
+    // breaks into three short lines to stay clear of Continue)
+    const not = ctx.narrow ? '\\begin{matrix}\\text{not}\\\\ \\text{rational:}\\\\ \\sqrt{x}\\end{matrix}' : '\\text{not rational: }\\sqrt{x}';
     S.tags = [tag('x^2 + 4', '\\text{rational}'), tag('x - 5', '\\text{rational}'), tag('x + 1', not)];
     await ctx.play(LaggedStart(S.tags.map((t) => FadeIn(t, { runTime: 0.5 })), { lagRatio: 0.5 }));
   });
@@ -280,6 +289,11 @@
     void u;
     return { ivs, labs, leads };
   }
+  // the two gray notes of a domain beat (the numbers that are left out): on a phone each is a gray line at full size (a
+  // note's 70% is too small to read there), and both leave once their numbers are on the real line, so the beat ends on
+  // two rows, the expression and the domain
+  const domNote = (ctx, tex, id) => (ctx.narrow ? S.eq.add(gray(tex), { id, runTime: 0.6 }) : S.eq.note(tex, { id }));
+  const dropNotes = async (ctx) => { if (ctx.narrow) await ctx.play(AnimGroup([S.eq.remove('n1'), S.eq.remove('n2')])); };
 
   beat('domain', {
     learn: 'Factor the bottom: (x − 3)(x + 2). Those two numbers are cut out, and the domain is the whole line minus two holes.',
@@ -292,13 +306,14 @@
     ctx.say();
     await ctx.play(AnimGroup([S.dW.hide(), cam(ctx, WD.domain, S.eq.inset(), 0.6)]));
     await ctx.play(S.dc.step(fr('x + 1', '(x - 3)(x + 2)'), { key: [['x + 1', 'x + 1']], runTime: 1.3 }));
-    const n1 = S.eq.note('x - 3 = 0 \\text{ at } x = 3', { id: 'n1' }), n2 = S.eq.note('x + 2 = 0 \\text{ at } x = -2', { id: 'n2' });
+    const n1 = domNote(ctx, 'x - 3 = 0 \\text{ at } x = 3', 'n1'), n2 = domNote(ctx, 'x + 2 = 0 \\text{ at } x = -2', 'n2');
     await ctx.play(n1.anim);
     await ctx.play(n2.anim);
     const D = domainLine(ctx, S.dL, [[-Infinity, -2, [true, true]], [-2, 3, [true, true]], [3, Infinity, [true, true]]], [-2, 3]);
     // (all at once: an interval is on stage from the moment it is made)
     await ctx.play(AnimGroup(D.ivs.map((iv) => iv.show({ runTime: 1 }))));
     await ctx.play(AnimGroup([flyFrom(D.labs[0], n2.label), flyFrom(D.labs[1], n1.label), Create(D.leads, { runTime: 0.6 })]));
+    await dropNotes(ctx);
     const iv = [[-Infinity, -2], [-2, 3], [3, Infinity]].map((e) => AP.intervalTex(e, [true, true])).join(' \\cup ');
     await ctx.play(S.eq.add(iv, { id: 'iv', runTime: 1 }).anim);
   });
@@ -317,7 +332,7 @@
     const card = cardOf(ctx, CARD_DOMAIN, true);
     camNow(ctx, under(WD.root, 1.6), ins(S.eq.inset(), card.inset()));
     await ctx.play(S.eq.add(fr('\\sqrt{x}', 'x - 4'), { id: 'f' }).anim);
-    const n1 = S.eq.note('\\sqrt{x} \\text{ needs } x \\ge 0', { id: 'n1' }), n2 = S.eq.note('x - 4 \\ne 0', { id: 'n2' });
+    const n1 = domNote(ctx, '\\sqrt{x} \\text{ needs } x \\ge 0', 'n1'), n2 = domNote(ctx, 'x - 4 \\ne 0', 'n2');
     await ctx.play(n1.anim);
     await ctx.play(n2.anim);
     const L = lineOf(ctx, FIG.lines.root.span);
@@ -327,6 +342,7 @@
     // (all at once: an interval is on stage from the moment it is made)
     await ctx.play(AnimGroup(D.ivs.map((iv) => iv.show({ runTime: 1 }))));
     await ctx.play(AnimGroup([flyFrom(D.labs[0], n1.label), flyFrom(D.labs[1], n2.label), Create(D.leads, { runTime: 0.6 })]));
+    await dropNotes(ctx);
     await ctx.play(S.eq.add(`${AP.intervalTex([0, 4], [false, true])} \\cup ${AP.intervalTex([4, Infinity], [true, true])}`, { id: 'iv', runTime: 1 }).anim);
     await ctx.play(card.show());
   });
@@ -877,7 +893,7 @@
     await ctx.play(rc.step(fr('18', '9'), { wrap: 'r2', runTime: 1.2 }));
     await ctx.play(rc.step(blue('2\\ \\Omega'), { runTime: 1 }));
     // the bracket's "?" becomes the answer
-    const P = S.P, nl = wl(`R = ${blue('2\\ \\Omega')}`, FIG.circuit.bracketLabel, sz(ctx, 24, 19), K.text, { valign: 'top' });
+    const P = S.P, nl = wl(`R = ${blue('2\\ \\Omega')}`, brLab(ctx), sz(ctx, 24, 19), K.text, { valign: 'top' });
     await ctx.play(E.TransformMatchingTex(P.R, nl, { runTime: 1 }));
     P.R = nl;
     await ctx.play(w.show());

@@ -121,7 +121,10 @@
     });
     P.labels = Y.labels.filter((l) => l.y <= top).map((l) => wl(String(l.ft), [R.x, l.y], ls, K.muted, { align: 'right', dx: -14 * u }));
     // a short ruler (o.top, in world units) keeps its labels clear of the buttons when the camera shows little sky
-    P.ft = wl('\\text{ft}', [R.x, top], ls, K.muted, { align: 'right', dx: -14 * u, dy: -1.5 * ls * u });
+    // (on a wide stage too short for it, "ft" over the ruler would reach the summary button: it sits right of the ruler's top)
+    const ftTop = ctx.scene.cam.toScreen([R.x, top])[1] - 2.2 * ls * u, beside = !ctx.narrow && ftTop < ctx.insets.top;
+    P.ft = beside ? wl('\\text{ft}', [R.x, top], ls, K.muted, { align: 'left', dx: 10 * u })
+      : wl('\\text{ft}', [R.x, top], ls, K.muted, { align: 'right', dx: -14 * u, dy: -1.5 * ls * u });
     P.bow = [E.Poly(Y.bow.limb, { closed: false, stroke: K.text, width: 2, z: 5 }), E.Line(Y.bow.string[0], Y.bow.string[1], { stroke: K.text, width: 1, z: 5 })];
     P.note = o.note ? wl('\\text{no air resistance}', Y.note, sz(ctx, 14, 12), K.muted, { dy: 6 * u }) : null;
     P.all = [P.ground, P.ruler, ...P.ticks, ...P.labels, P.ft, ...P.bow, P.note].filter(Boolean);
@@ -150,7 +153,9 @@
   function timeLine(ctx) {
     const u = ctx.uiScale, Y = FIG.sky;
     const L = AP.line(ctx.scene, { y: Y.timeY, span: Y.span, ticks: { every: 1, label: 2 }, arrows: false, numColor: K.muted });
-    const word = wl('\\text{seconds}', [Y.span[1], Y.timeY], sz(ctx, 15, 13), K.muted, { align: 'left', dx: 16 * u });
+    // (on an upright phone the line reaches the Continue zone's edge: its title goes under the numbers, centered)
+    const word = ctx.narrow ? wl('\\text{seconds}', [(Y.span[0] + Y.span[1]) / 2, Y.timeY], 13, K.muted, { valign: 'top', dy: 28 * u })
+      : wl('\\text{seconds}', [Y.span[1], Y.timeY], 15, K.muted, { align: 'left', dx: 16 * u });
     return { L, word, show: () => AnimGroup([L.show({ runTime: 0.8 }), Write(word, { runTime: 0.5 })]) };
   }
   const flightOf = () => FIG.flight(S.t);
@@ -722,11 +727,14 @@
     begin(ctx);
     paint(ctx);
     ctx.say();
-    await ctx.play(AnimGroup([S.exW.hide(), liftTo(LIFT(ctx))]));
+    // (on an upright phone the card below is tall: the lines rise all the way, so it clears the third line)
+    await ctx.play(AnimGroup([S.exW.hide(), liftTo(ctx.narrow ? 0 : LIFT(ctx))]));
     await ctx.play(morph('c', `${gray('x = -3')} \\text{ or } ${blue('x = 1')}`, { runTime: 1 }));
     await ctx.play(AP.sym.cancel(S.eq, 'c', [['x = -3', 0]]));
     await ctx.play(morph('b', gray('x = 1:\\ -\\dfrac{1}{2} - \\dfrac{1}{4} = -\\dfrac{3}{4} = \\dfrac{6}{-8}'), { runTime: 1.3 }));
     const note = AP.sym.brace(S.eq, 'a', ['+', 0], ['3', 1], { color: K.muted, label: '0 \\text{ at } x = -3', size: sz(ctx, 16, 13) });
+    // (on a wide stage the note hangs just over the next line's fractions: it rises 2 px, into the room under the brace's cusp)
+    if (!ctx.narrow) note.label.dy = -2 * ctx.uiScale;
     await ctx.play(note.show());
     const card = cardOf(ctx, CARD_EQ, true);
     await ctx.play(card.show());
@@ -816,7 +824,11 @@
     }));
     // the equation asked about, large, in the middle of the part of the stage the keypad leaves free
     const i = ins(ctx.scene.baseInsets, ans.insets), w = ctx.size.w, h = ctx.size.h;
-    S.ytL = new Label('x - 1 = \\sqrt{x + 5}', { space: 'hud', at: [i.left + (w - i.left - i.right) / 2, i.top + (h - i.top - i.bottom) / 2], size: ctx.narrow ? 34 : 44, color: K.text, z: 20 });
+    // (on an upright phone at most as wide as the room between the Back and Continue zones less 8 px a side: teaching mode's
+    // larger type would run under them)
+    const YT = 'x - 1 = \\sqrt{x + 5}', room = w - i.left - i.right - 16 * ctx.uiScale;
+    const ys = ctx.narrow ? Math.min(34, (34 * room) / W.measure(YT, { tex: true, size: 34 * ctx.uiScale }).w) : 44;
+    S.ytL = new Label(YT, { space: 'hud', at: [i.left + (w - i.left - i.right) / 2, i.top + (h - i.top - i.bottom) / 2], size: ys, color: K.text, z: 20 });
     await ctx.play(Write(S.ytL, { runTime: 0.8 }));
     S.ytRight = false;
     ans.then(() => { S.ytRight = true; ctx.poke(); });
@@ -879,9 +891,11 @@
     const ride = T.L.point('ride', () => S.t, { color: K.gold });
     await ctx.play(AnimGroup([ride.show(), anim(1.6, (k) => { S.t = FIG.tTop() * k; })]));
     const y = FIG.top() / FT, gray400 = P.labels.find((l) => l.content === '400');
-    const top = wl('400\\text{ ft}', [R.x, y], sz(ctx, 17, 14), K.truth, { align: 'right', dx: -14 * u });
+    // (on an upright phone the ruler's left has no room for "400 ft" clear of the Back zone: it goes on the right, with its lead)
+    const sd = ctx.narrow ? 1 : -1;
+    const top = wl('400\\text{ ft}', [R.x, y], sz(ctx, 17, 14), K.truth, { align: ctx.narrow ? 'left' : 'right', dx: 14 * u * sd });
     const lead = E.Line([R.x, y], [R.x, y], { stroke: K.truth, width: 1, z: 7 });
-    lead.addUpdater((m) => { m.pts = [[R.x - px(ctx, 12), y], [R.x, y]]; });
+    lead.addUpdater((m) => { m.pts = [[R.x + sd * px(ctx, 12), y], [R.x, y]]; });
     await ctx.play(AnimGroup([E.FadeOut(gray400, { runTime: 0.4 }), Write(top, { runTime: 0.6 }), Create(lead, { runTime: 0.5 })]));
     await ctx.play(anim(1.6, (k) => { S.t = FIG.tTop() + (FIG.tLand() - FIG.tTop()) * k; }));
     await ctx.play(w.show());
