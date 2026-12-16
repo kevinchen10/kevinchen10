@@ -21,8 +21,8 @@ export function movesFor(nums, tree) {
 /** The game's screen: 'home', 'play' or 'results' (the one of its three layers shown), or '' while it loads. */
 export const screen = f => f.evaluate(() => ['home', 'play', 'results'].find(id => { const e = document.getElementById(id); return e && !e.hidden; }) || '');
 
-/** Presses Start (or, with { button: '#again' }, "Play again for practice" on the results, which starts at once)
-    and waits until the four cards are dealt and the clock runs. Returns {numbers, target}. */
+/** Presses Start (or the button named by { button }) and waits until the four cards are dealt and the clock runs.
+    On the site there is one try a day: after today's run there is no Start and no Play again. Returns {numbers, target}. */
 export async function startPuzzle(f, { timeout = 30000, button = '#start' } = {}) {
   await f.waitForSelector(button, { timeout });
   await f.click(button);
@@ -48,7 +48,7 @@ export async function playMoves(f, page, { numbers, target }, { timeout = 30000 
     .then(() => true, () => false);
 }
 
-/** Starts today's puzzle (the day's run, or practice once that is played) and solves it. Resolves true once the results show the solve. */
+/** Starts today's puzzle and solves it. Resolves true once the results show the solve. */
 export async function solvePuzzle(f, page, opts = {}) {
   return playMoves(f, page, await startPuzzle(f, opts), opts);
 }

@@ -158,28 +158,83 @@ try {
     ok(back.v === 1 && !back.covered && back.hash === '#/learn/geometry/1', `back from a lesson shows the chapter uncovered (${JSON.stringify(back)})`);
     await shot('8b-back-from-lesson');
 
-    // 6. the daily game, from the home (with the game ads on, play/ is a shell and the game is in its #qg-frame):
-    // today's puzzle solved there shows on the home as the game saved it
+    // 6. the daily game, from the home: one card, two buttons side by side, "Try version 1" (the original game,
+    // play/v1/) and "Try version 2" (the Daily, play/; with the game ads on, play/ is a shell and the game is in its #qg-frame).
+    // Each leaves the home through the zero-matrix wipe, which starts at the pressed button's rule.
     await page.goto(BASE); await settle(3000);
-    ok(await page.evaluate(() => document.querySelector('.zm-play').textContent.trim()) === "Play today's puzzle", 'game button before playing: Play today\'s puzzle');
-    await page.click('.zm-game');
+    const card = await page.evaluate(() => {
+      const c = document.querySelector('.zm-game').getBoundingClientRect();
+      const bs = [...document.querySelectorAll('.zm-game button')].map(b => { const r = b.getBoundingClientRect(); return { text: b.textContent.trim(), l: r.left, r: r.right, t: r.top, b: r.bottom, h: r.height }; });
+      return { bs, c: { l: c.left, r: c.right }, iw: innerWidth, status: (document.querySelector('.zm-game').getAttribute('aria-label') || '').replace(/^The Daily Math Game, No\. \d+: /, ''), title: document.querySelector('.zm-gt').textContent.trim(), text: document.querySelector('.zm-game').innerText.replace(/\s+/g, ' ').trim() };
+    });
+    const [b1, b2] = card.bs;
+    ok(card.bs.length === 2 && b1.text === 'Try version 1' && b2.text === 'Try version 2' && card.title === 'The Daily Math Game',
+      `the game card: "${card.title}" with two buttons, ${card.bs.map(b => `"${b.text}"`).join(' and ')}`);
+    ok(card.bs.length === 2 && Math.abs(b1.t - b2.t) < 1 && b1.r <= b2.l && b2.r <= Math.min(card.c.r, card.iw) + 0.5 && b1.l >= card.c.l - 0.5 && b1.h >= 44 && b2.h >= 44,
+      `the two buttons sit side by side inside the card and the screen, each at least 44 px tall (${JSON.stringify(card.bs.map(b => [Math.round(b.l), Math.round(b.r), Math.round(b.t), Math.round(b.h)]))}, card ${Math.round(card.c.l)}-${Math.round(card.c.r)})`);
+    ok(card.status === "Play today's puzzle" && /^The Daily Math Game No\. \d+ · \w+, \w+ \d+ Try version 1 Try version 2$/.test(card.text),
+      `the card shows only its title, No. and date, cards and the two buttons ("${card.text}"; read aloud: ${card.status})`);
+    await noScroll('home with the game card');
+    // the first 400 ms after a click of the n-th button: the zero matrix covers the stage, from that button's rule
+    const wipe = n => page.evaluate(n => new Promise(res => {
+      const bs = document.querySelectorAll('.zm-game button'), home = document.querySelector('#stage > .q-view-home');
+      let zeros = 0, ruleHidden = false, otherHidden = false, scaled = false; const t0 = performance.now();
+      const look = () => {
+        zeros = Math.max(zeros, document.querySelectorAll('#stage > svg[data-q-overlay]').length);
+        ruleHidden = ruleHidden || getComputedStyle(bs[n].querySelector('[data-rule]')).visibility === 'hidden';
+        otherHidden = otherHidden || getComputedStyle(bs[1 - n].querySelector('[data-rule]')).visibility === 'hidden';
+        scaled = scaled || /scale/.test(home.style.transform);
+        if (performance.now() - t0 < 400) requestAnimationFrame(look); else res({ zeros, ruleHidden, otherHidden, scaled });
+      };
+      bs[n].click(); requestAnimationFrame(look);
+    }), n);
+    const w2 = await wipe(1);
+    ok(w2.zeros > 0 && w2.ruleHidden && !w2.otherHidden && !w2.scaled, `Try version 2 leaves through the zero matrix, from its own rule (${JSON.stringify(w2)})`);
     await page.waitForURL(BASE + 'play/', { timeout: 15000 });
     await settle(3500);
     await shot('9a-play');
     const game = () => page.frames().find(f => /\/play\/game\.html$/.test(f.url())) || page.mainFrame();
     const gameHome = await game().evaluate(() => ({ start: !!document.getElementById('start'), no: (document.getElementById('hudNo') || {}).textContent || '',
       learn: !!document.getElementById(innerWidth > 640 ? 'quantl-learn' : 'quantl-learn-btn') }));
-    ok(gameHome.start && /^No\. \d+$/.test(gameHome.no) && gameHome.learn, `play/ shows the daily puzzle's start screen, with its No. and the Learn link (${JSON.stringify(gameHome)})`);
+    ok(gameHome.start && /^No\. \d+$/.test(gameHome.no) && gameHome.learn, `play/ (version 2) shows the daily puzzle's start screen, with its No. and the Learn link (${JSON.stringify(gameHome)})`);
     const solved = await solvePuzzle(game(), page);
-    const time = await game().evaluate(() => (document.getElementById('results').textContent.match(/\d+:\d\d\.\d/) || [''])[0]);
-    ok(solved && !!time, `today's puzzle solved in the game (${time})`);
+    const res = await game().evaluate(() => ({ time: (document.getElementById('results').textContent.match(/\d+:\d\d\.\d/) || [''])[0],
+      again: !!document.getElementById('again'), playAgain: /play again/i.test(document.getElementById('results').textContent), simulated: /simulated/i.test(document.getElementById('results').innerHTML) }));
+    const time = res.time;
+    ok(solved && !!time, `today's puzzle solved in version 2 (${time})`);
+    ok(!res.again && !res.playAgain && !res.simulated, `version 2's results: no Play again, and nothing says the curve is simulated (${JSON.stringify(res)})`);
     await shot('9b-solved');
+    // one try a day: back at the game's start screen after today's run, there is no Start and no Play again
+    await page.goto(BASE + 'play/'); await settle(3500);
+    const again = await game().evaluate(() => ({ start: !!document.getElementById('start'), playAgain: /play again/i.test(document.getElementById('home').textContent), seen: /You solved today's puzzle/.test(document.getElementById('home').textContent) }));
+    ok(again.seen && !again.start && !again.playAgain, `version 2 after today's run: no Start and no Play again (${JSON.stringify(again)})`);
     await page.goto(BASE); await settle(4000);
-    const after = await page.evaluate(() => ({ label: document.querySelector('.zm-play').textContent.trim(), mark: document.querySelector('.zm-gr svg').getAttribute('aria-label'),
-      date: document.querySelector('.zm-gd').textContent.trim() }));
-    ok(after.label === `Solved in ${time}` && after.mark === "Today's puzzle: solved" && after.date.startsWith(gameHome.no + ' · '),
-      `the home shows the solve, as the game saved it: ${JSON.stringify(after)}`);
+    const after = await page.evaluate(() => ({ text: document.querySelector('.zm-game').innerText.replace(/\s+/g, ' ').trim(), status: (document.querySelector('.zm-game').getAttribute('aria-label') || '').replace(/^The Daily Math Game, No\. \d+: /, ''), mark: document.querySelector('.zm-gr svg').getAttribute('aria-label'),
+      date: document.querySelector('.zm-gd').textContent.trim(), buttons: [...document.querySelectorAll('.zm-game button')].map(b => b.textContent.trim()) }));
+    ok(after.status === `Solved in ${time}` && after.text === card.text && after.mark === "Today's puzzle: solved" && after.date.startsWith(gameHome.no + ' · ') && after.buttons.join() === 'Try version 1,Try version 2',
+      `the home shows the solve, as the game saved it, and both buttons stay: ${JSON.stringify(after)}`);
     await shot('9c-home-solved');
+    // version 1, the original game, at play/v1/: its start screen, its Learn link back to the home's Learn view, the
+    // legal pages one level up, and its music (fetched for Web Audio, which its policy allows from this site only)
+    const w1 = await wipe(0);
+    ok(w1.zeros > 0 && w1.ruleHidden && !w1.otherHidden && !w1.scaled, `Try version 1 leaves through the zero matrix, from its own rule (${JSON.stringify(w1)})`);
+    await page.waitForURL(BASE + 'play/v1/', { timeout: 15000 });
+    await settle(3500);
+    await shot('9d-play-v1');
+    const v1 = await page.evaluate(async () => ({
+      start: [...document.querySelectorAll('#controls button, #primary')].some(b => b.textContent.trim() === 'Start'),
+      no: (document.getElementById('hud-num') || {}).textContent || '',
+      learn: innerWidth > 640 ? document.getElementById('quantl-learn')?.href : document.getElementById('quantl-learn-btn') && getComputedStyle(document.getElementById('quantl-learn-btn')).display !== 'none' && 'button',
+      legal: [...document.querySelectorAll('a[href$=".html"]')].map(a => new URL(a.href).pathname),
+      music: await fetch(new URL('music/smooth-ride/1-glass-garden.mp3', location.href)).then(r => r.status, e => String(e)),
+    }));
+    ok(v1.start && /No\. \d+/.test(v1.no) && (v1.learn === BASE + '#/learn' || v1.learn === 'button') && v1.legal.length > 0 && v1.legal.every(p => /^\/play\/(terms|privacy|security)\.html$/.test(p)) && v1.music === 200,
+      `play/v1/ (version 1) shows the original game's start screen, its Learn link, the legal pages in play/ and its music (${JSON.stringify(v1)})`);
+    if (laptop) {
+      await page.click('#quantl-learn');
+      await page.waitForURL(BASE + '#/learn', { timeout: 10000 }); await settle();
+      ok(await view() === 'learn', 'version 1\'s Learn link lands on the home\'s Learn view');
+    }
     await page.goto(BASE + 'play/terms.html'); await page.waitForTimeout(500);
 
     // 7. seeded progress: today's puzzle given up (the day's run, then a practice solve, which doesn't count) and two lessons show on the home
@@ -197,9 +252,9 @@ try {
     }, last11);
     await page.reload(); await settle(4000);
     await shot('10a-seeded-home');
-    const g = await page.evaluate(() => ({ label: document.querySelector('.zm-play').textContent.trim(), mark: document.querySelector('.zm-gr svg').getAttribute('aria-label'),
+    const g = await page.evaluate(() => ({ label: (document.querySelector('.zm-game').getAttribute('aria-label') || '').replace(/^The Daily Math Game, No\. \d+: /, ''), mark: document.querySelector('.zm-gr svg').getAttribute('aria-label'),
       cards: [...document.querySelectorAll('.q-cards rect')].map(r => r.getAttribute('stroke-opacity') || '1') }));
-    ok(g.label === 'You gave up today', `game button: ${g.label}`);
+    ok(g.label === 'You gave up today', `the game card's status line: ${g.label}`);
     ok(g.mark === "Today's puzzle: given up" && g.cards.join() === '0.4,0.4,0.4,0.4', `the four cards, dimmed (${g.mark}: ${g.cards.join()})`);
     await page.click('.zm-learn'); await settle();
     await shot('10b-seeded-learn');

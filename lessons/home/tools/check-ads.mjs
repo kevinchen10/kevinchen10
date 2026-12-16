@@ -54,8 +54,9 @@ const STUB = `(function () {
 // the privacy page says where ads show, the game included (the spec's extension)
 {
   const priv = (await import('node:fs')).readFileSync(path.join(DIST, 'play/privacy.html'), 'utf8');
-  ok(priv.includes("The home page, the daily game and the teacher's guides show ads from Google") && !/the game never/i.test(priv) && /neither the home page nor the game shows any while a device is in Teach mode/.test(priv),
-    'privacy page: names the home, the game and the guides as showing ads; lessons never; none in Teach mode');
+  ok(priv.includes("The home page, the daily game (version 2) and the teacher's guides show ads from Google") && /The lessons and version 1 of the game never show ads/.test(priv)
+    && /neither the home page nor the game shows any while a device is in Teach mode/.test(priv),
+    'privacy page: names the home, the game (version 2) and the guides as showing ads; lessons and version 1 never; none in Teach mode');
 }
 const GIF = Buffer.from('R0lGODlhAQABAAAAACwAAAAAAQABAAA=', 'base64');
 
@@ -411,6 +412,15 @@ try {
       await ctx.close();
     }
     {
+      // version 1, the original game (play/v1/): never framed, no ad code, no request to another host; its links stay in the window
+      const { ctx, page, requests } = await open('play/v1/', {}, { viewport: { width: 1600, height: 900 } });
+      const v1 = await page.evaluate(() => ({ ads: document.querySelectorAll('.qa-slot, ins.adsbygoogle, iframe').length, start: [...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Start'),
+        top: window.top === window, targets: [...document.querySelectorAll('a[href]')].filter(a => a.target === '_top').length, learn: document.getElementById('quantl-learn')?.getAttribute('href') }));
+      ok(foreign(requests).length === 0 && !requests.some(u => /\/ads\.js/.test(u)) && v1.ads === 0 && v1.start && v1.top && v1.targets === 0 && v1.learn === '../../#/learn',
+        `play/v1/ (version 1): the original game on its own page, with no ad code and no request to another host (${JSON.stringify(v1)})`);
+      await ctx.close();
+    }
+    {
       // the game reads no query: the shell frames play/game.html as it is, and links out of the game leave the frame
       const { ctx, page } = await open('play/?teasers', {});
       const f = gameFrame(page);
@@ -426,7 +436,7 @@ try {
         .map(([p, ...h]) => [p.trim(), Object.fromEntries(h.map(l => { const i = l.indexOf(':'); return [l.slice(0, i).trim(), l.slice(i + 1).trim()]; }))]);
       const eff = url => Object.assign({}, ...rules.filter(([p]) => p.endsWith('*') ? url.startsWith(p.slice(0, -1)) : url === p).map(([, h]) => h));
       const g = eff('/play/game.html'), g2 = eff('/play/game');
-      const others = ['/', '/index.html', '/play/', '/play/index.html', '/play/privacy.html', '/play/terms', '/learn/09-3-triangles/', '/learn/09-3-triangles/guide.html', '/ads.js', '/play/assets/x.js'].map(u => [u, eff(u)]);
+      const others = ['/', '/index.html', '/play/', '/play/index.html', '/play/privacy.html', '/play/terms', '/learn/09-3-triangles/', '/learn/09-3-triangles/guide.html', '/ads.js', '/play/assets/x.js', '/play/v1/', '/play/v1/index.html', '/play/v1/music/smooth-ride/1-glass-garden.mp3'].map(u => [u, eff(u)]);
       const bad = others.filter(([, h]) => h['X-Frame-Options'] !== 'DENY' || (h['Content-Security-Policy'] && !/frame-ancestors 'none'/.test(h['Content-Security-Policy']))).map(([u]) => u);
       ok([g, g2].every(h => h['X-Frame-Options'] === 'SAMEORIGIN' && /frame-ancestors 'self'/.test(h['Content-Security-Policy'] || '') && !/googlesyndication|https:(?!\/\/)/.test(h['Content-Security-Policy']))
         && bad.length === 0, `_headers: play/game.html framed by the site only (SAMEORIGIN, frame-ancestors 'self', no ad hosts); every other page DENY ${bad.length ? 'NOT: ' + bad.join(' ') : ''}`);

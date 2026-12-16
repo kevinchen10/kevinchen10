@@ -33,6 +33,16 @@ for (const f of frames) {
   };
   await p.waitForTimeout(4000);
   await shot('1-home'); await scroll('home', true);
+  // the game card: two buttons side by side, "Try version 1" and "Try version 2", inside the card and the screen
+  const card = await dev.evaluate(d => {
+    const c = d.querySelector('.zm-game')?.getBoundingClientRect(), dr = d.getBoundingClientRect();
+    const bs = [...d.querySelectorAll('.zm-game button')].map(b => { const r = b.getBoundingClientRect(); return { text: b.textContent.trim(), l: r.left, r: r.right, t: r.top, h: r.height }; });
+    return { bs, cl: c?.left, cr: c?.right, dr: dr.right };
+  });
+  const [v1, v2] = card.bs;
+  const sideBySide = card.bs.length === 2 && v1.text === 'Try version 1' && v2.text === 'Try version 2' && Math.abs(v1.t - v2.t) < 1 && v1.r <= v2.l && v1.l >= card.cl - 0.5 && v2.r <= Math.min(card.cr, card.dr) + 0.5 && v1.h >= 44 && v2.h >= 44;
+  console.log(`${f} game card: ${card.bs.map(b => `"${b.text}" ${Math.round(b.l)}-${Math.round(b.r)}`).join(', ')}`);
+  if (!sideBySide) errs.push(`${f}: the game card's two buttons are not "Try version 1" and "Try version 2" side by side inside the card (${JSON.stringify(card)})`);
   await zoomFrames('#device .zm-learn', 'z1-home-learn');
   await shot('2-learn'); await scroll('learn', true);
   await p.locator('#device [data-zoom-key="precalculus"] .zm-tg').click();
@@ -63,7 +73,19 @@ for (const f of frames) {
   await p.waitForTimeout(5000);
   await zoomFrames('#device [data-crumb="0"]', '', false);
   await shot('9-chapter-learn'); await scroll('chapter-learn', true);
+  // back home: each game button wipes with the zero matrix and asks for its own version (the playground's toast says which)
+  await zoomFrames('#device [data-crumb="0"]', '', false);
+  for (const [i, want] of [[0, /, version 1$/], [1, /No\. \d+$/]]) {
+    await p.locator('#device .zm-game button').nth(i).click();
+    await p.waitForTimeout(700);
+    const zeros = await dev.evaluate(d => d.querySelectorAll('svg[data-q-overlay]').length);
+    await p.waitForTimeout(2600);
+    const t = await p.textContent('#toast');
+    if (!zeros || !want.test(t.trim())) errs.push(`${f}: "Try version ${i + 1}" (zero matrix ${zeros}, toast "${t}")`);
+    await p.waitForTimeout(3500);
+  }
   await p.close();
 }
 await b.close();
 console.log(errs.length ? errs.join('\n') : 'no errors');
+process.exitCode = errs.length ? 1 : 0;

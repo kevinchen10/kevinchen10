@@ -102,7 +102,8 @@ const inspect = () => {
     route: window.__site ? window.__site.route : null,
     doors: !!document.querySelector('.zm-learn') && !!document.querySelector('.zm-game'),
     cards: document.querySelectorAll('.zm-gr .q-cards > g').length,
-    play: (document.querySelector('.zm-play') || {}).textContent || '',
+    status: (document.querySelector('.zm-game') && document.querySelector('.zm-game').getAttribute('aria-label') || '').replace(/^The Daily Math Game, No\. \d+: /, ''),
+    versions: [...document.querySelectorAll('.zm-game .zm-play')].map(b => b.textContent.trim()).join('|'),
     line: document.querySelectorAll('.zm-pt').length,
     // the ruler's own state: a chapter point is selected on the course, a lesson point in a chapter
     ruler: (t => (t ? (t.classList.contains('chp') ? 'course' : 'chapter') : null))(document.querySelector('.zm-rv .zm-pt[aria-pressed="true"]')),
@@ -131,8 +132,8 @@ async function check(o, tag, { expect = null, allowConsole = false } = {}) {
   ok(CANON.test(s.hash), `${tag}: canonical URL (${s.hash.slice(0, 60)})`);
   if (s.views.length === 1 && RULER.has(s.views[0])) ok(s.ruler && (!s.route || s.route.view === s.ruler), `${tag}: the ruler shows the route (${s.ruler}, route ${s.route && s.route.view})`);
   if (s.views.length === 1) ok(viewNow(s) === viewOfHash(s.hash), `${tag}: view ${viewNow(s)} matches URL ${s.hash.slice(0, 40)}`);
-  if (viewNow(s) === 'home') ok(s.doors && (s.cards === 4 || s.cards === 1) && /^(Play today's puzzle|Solved in \d+:\d\d\.\d|You gave up today|You left today's puzzle unsolved)$/.test(s.play.trim()),
-    `${tag}: home renders (doors ${s.doors}, ${s.cards} cards, "${s.play.trim().slice(0, 60)}")`);
+  if (viewNow(s) === 'home') ok(s.doors && (s.cards === 4 || s.cards === 1) && /^(Play today's puzzle|Solved in \d+:\d\d\.\d|You gave up today|You left today's puzzle unsolved)$/.test(s.status.trim()) && s.versions === 'Try version 1|Try version 2',
+    `${tag}: home renders (doors ${s.doors}, ${s.cards} cards, status "${s.status.trim().slice(0, 60)}", buttons "${s.versions.slice(0, 60)}")`);
   else ok(s.line > 0, `${tag}: number line renders (${s.line} points)`);
   if (expect) ok(viewNow(s) === expect.view && (expect.chapter === undefined || (s.route && s.route.chapter === expect.chapter)), `${tag}: lands on ${JSON.stringify(expect)} (got ${viewNow(s)} ${JSON.stringify(s.route)})`);
   o.errors.length = 0; o.consoleErrors.length = 0; o.foreign.length = 0;
@@ -303,7 +304,7 @@ try {
       n++;
       await o.page.evaluate(([k, v]) => { localStorage.clear(); localStorage.setItem(k, v); }, [KEY, save(...runs)]);
       await load(o, BASE);
-      const g = await o.page.evaluate(() => { const x = window.__site.api.game; return { status: x.status, timeMs: x.timeMs, label: document.querySelector('.zm-play').textContent.trim() }; });
+      const g = await o.page.evaluate(() => { const x = window.__site.api.game; return { status: x.status, timeMs: x.timeMs, label: (document.querySelector('.zm-game') && document.querySelector('.zm-game').getAttribute('aria-label') || '').replace(/^The Daily Math Game, No\. \d+: /, '') }; });
       ok(g.status === status && g.timeMs === timeMs && g.label === label, `storage "${name}": ${JSON.stringify(g)}`);
     }
     await o.ctx.close();
@@ -488,6 +489,31 @@ try {
     await overlayAfter('open() never settles', 'hangs', 16000);
     await overlayAfter('navigation to a bad URL throws', 'badurl', 5000);
     await o.ctx.close();
+
+    // the game card's two buttons: each wipes with the zero matrix and asks the api for its own version; the
+    // api goes to play/v1/ for version 1 only, and to play/ for anything else (a payload included)
+    console.log('\n== 6b. the game buttons (full motion)');
+    const gameRoutes = async ctx => { await ctx.route(/\/play\/(v1\/)?(\?.*)?$/, r => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>game stub</title><p>game</p>' })); };
+    const gq = await open({ reduced: false, routes: gameRoutes });
+    for (const [i, want] of [[0, 1], [1, 2]]) {
+      await load(gq, BASE); await settle(gq, 3000);
+      await gq.page.evaluate(() => { window.__asked = []; window.__site.api.playGame = v => { window.__asked.push(v); return Promise.resolve(); }; });
+      await gq.page.locator('.zm-game .zm-play').nth(i).click();
+      await settle(gq, 900);
+      const during = await gq.page.evaluate(() => document.querySelectorAll('#stage > svg[data-q-overlay]').length);
+      await settle(gq, 5000);
+      const asked = await gq.page.evaluate(() => window.__asked);
+      ok(during === 1 && asked.length === 1 && asked[0] === want, `"Try version ${want}": the zero matrix covers the stage (${during}), then the api is asked for version ${want} (${JSON.stringify(asked)})`);
+      await check(gq, `"Try version ${want}": overlay gone, home intact`);
+    }
+    for (const [v, where] of [[1, 'play/v1/'], [2, 'play/'], [null, 'play/'], ['1', 'play/'], [P, 'play/'], [{ valueOf: 1 }, 'play/'], [[1], 'play/']]) {
+      await load(gq, BASE); await settle(gq, 1500);
+      await gq.page.evaluate(v => { window.__site.api.playGame(v === null ? undefined : v); }, v);
+      await gq.page.waitForURL(u => /\/play\//.test(u.pathname), { timeout: TIMEOUT }).catch(() => {});
+      ok(gq.page.url() === BASE + where, `api.playGame(${JSON.stringify(v)}) goes to ${where} (${gq.page.url()})`);
+      ok(gq.navs.every(u => u.startsWith(BASE)), 'every navigation is same-origin');
+    }
+    await gq.ctx.close();
   }
 } catch (e) {
   fails.push(`harness: ${e.stack || e.message}`);

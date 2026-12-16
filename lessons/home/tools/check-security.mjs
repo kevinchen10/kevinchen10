@@ -13,8 +13,10 @@
 // 3. pass "headers": every same-origin response gets the headers _headers gives its path (Playwright
 //    route interception), so the browser enforces the header CSP, X-Frame-Options, COOP and the rest.
 //    Also checks that another origin can't frame the site.
-// Each pass visits the home and its views, the game (play/: How to play, today's puzzle solved with the
-// sound on, then a practice run given up), the legal pages, and every lesson's index.html (both modes, a few beats each) and guide.html. It fails on any
+// Each pass visits the home and its views, both versions of the game from the home's two buttons (the zero-matrix
+// wipe each time), version 2 (play/: How to play, today's puzzle solved with the sound on, no Play again after it,
+// then, with the save cleared, a run given up), version 1 (play/v1/: a round played, ?teasers with a teaser and its
+// music, ?more), the legal pages, and every lesson's index.html (both modes, a few beats each) and guide.html. It fails on any
 // securitypolicyviolation event, page error, console error, HTTP error, or request to another origin.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -285,18 +287,77 @@ try {
       await page.click('#quantl-home'); await wait(3000);
     });
 
-    // the daily game: How to play, today's puzzle solved with the sound on, then a practice run given up
-    await visit('game: play/ (How to play, a solve, a practice run given up)', async () => {
+    // the game card: each button wipes the home with the zero matrix, then opens its version
+    for (const [i, where] of [[0, 'play/v1/'], [1, 'play/']]) {
+      await visit(`home: "Try version ${i + 1}" → ${where}`, async () => {
+        await page.goto(BASE); await wait(3500);
+        await page.locator('.zm-game .zm-play').nth(i).click(); await wait(500);
+        if (!(await page.evaluate(() => document.querySelectorAll('#stage > svg[data-q-overlay]').length).catch(() => 0))) note('no zero matrix after the click');
+        await page.waitForURL(BASE + where, { timeout: 15000 }); await wait(3000);
+      });
+    }
+    // version 2, the Daily: How to play, today's puzzle solved with the sound on, and no Play again after it (one try a
+    // day); then, with the save cleared, a run given up
+    await visit('game: play/ (How to play, a solve, no Play again, a run given up)', async () => {
+      // the home's visit saved a solve of today's puzzle (one try a day), so start from no run
+      await page.goto(BASE + 'play/'); await G().evaluate(() => localStorage.removeItem('quantl:daily:v1'));
       await page.goto(BASE + 'play/'); await wait(3000);
       if (await clickIf('#howBtn', G())) { await wait(1200); await clickIf('#howX', G()); await wait(800); } else note('no How to play button');
       await clickIf('#mute', G()); await wait(300); await clickIf('#mute', G());
       if (!(await solvePuzzle(G(), page))) note('could not solve the puzzle in the game');
       await wait(4000); // the results draw in
-      if (await G().locator('#again').count()) {
-        await startPuzzle(G(), { button: '#again' }); await wait(800);
-        await G().click('#giveup'); await wait(400); await G().click('#giveYes'); await wait(3000);
-        if (!(await G().evaluate(() => /You gave up/.test(document.getElementById('results').textContent)))) note('the practice run did not end at its results');
-      } else note('no "Play again for practice" on the results');
+      if (await G().locator('#again').count() || await G().evaluate(() => /play again/i.test(document.getElementById('results').textContent))) note('"Play again" on the results');
+      await page.goto(BASE + 'play/'); await wait(3000);
+      if (await G().locator('#start').count() || await G().evaluate(() => /play again/i.test(document.getElementById('home').textContent))) note('Start or "Play again" on the home after today\'s run');
+      await G().evaluate(() => localStorage.removeItem('quantl:daily:v1'));
+      await page.goto(BASE + 'play/'); await wait(3000);
+      await startPuzzle(G()); await wait(800);
+      await G().click('#giveup'); await wait(400); await G().click('#giveYes'); await wait(3000);
+      if (!(await G().evaluate(() => /You gave up/.test(document.getElementById('results').textContent)))) note('the run given up did not end at its results');
+    });
+    // version 1, the original game (play/v1/, never framed): a round or two with the sound on, a teaser with its music, More
+    await visit('game version 1: play/v1/ (a round played)', async () => {
+      await page.goto(BASE + 'play/v1/'); await wait(4000);
+      await page.waitForFunction(() => { const b = document.getElementById('primary'); return b && !b.disabled; }, null, { timeout: 30000 });
+      await page.click('#primary'); await wait(1500); // Start
+      await clickIf('#mute'); await wait(300); await clickIf('#mute');
+      const box = await page.locator('#stage').boundingBox();
+      let submitted = 0;
+      for (let k = 0; k < 14 && submitted < 2; k++) {
+        const inp = page.locator('#controls input[type=text], #controls input:not([type])').first();
+        if (await inp.count() && await inp.isEditable()) await inp.fill('2');
+        for (const r of await page.locator('#controls input[type=range]').all()) await r.focus().then(() => page.keyboard.press('ArrowRight'));
+        await page.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.5); await page.mouse.down();
+        await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.45, { steps: 8 }); await page.mouse.up();
+        await wait(800);
+        const label = await page.evaluate(() => { const b = document.getElementById('primary'); return b && !b.disabled ? b.textContent.trim() : null; });
+        if (label) { if (/Submit/.test(label)) submitted++; await page.click('#primary'); }
+        await wait(2200);
+      }
+      if (submitted < 1) note('could not submit an answer in version 1');
+    });
+    await visit('game version 1: play/v1/?teasers (a teaser opened, with its music)', async () => {
+      const music = [];
+      const onReq = r => { if (/\/play\/v1\/music\/.+\.mp3$/.test(r.url())) music.push(r.url()); };
+      page.on('request', onReq);
+      await page.goto(BASE + 'play/v1/?teasers'); await wait(3500);
+      await page.locator('#stage a').first().click({ timeout: 10000 }); await wait(3000);
+      const box = await page.locator('#stage').boundingBox();
+      for (let k = 0; k < 4; k++) {
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.6); await wait(1200);
+        const label = await page.evaluate(() => { const b = document.getElementById('primary'); return b && !b.disabled && b.offsetParent ? b.textContent.trim() : null; });
+        if (label) { await page.click('#primary'); await wait(1800); }
+      }
+      page.off('request', onReq);
+      // the reason version 1's policy has connect-src 'self'
+      if (!music.length) note('the teaser fetched no music: check whether connect-src is still needed');
+    });
+    await visit('game version 1: play/v1/?more', async () => {
+      await page.goto(BASE + 'play/v1/?more'); await wait(4000);
+      for (let k = 0; k < 3; k++) {
+        const label = await page.evaluate(() => { const b = document.getElementById('primary'); return b && !b.disabled && b.offsetParent ? b.textContent.trim() : null; });
+        if (label) { await page.click('#primary'); await wait(2500); }
+      }
     });
     if (ADS.on && ADS.game) await visit('game: play/game.html alone (the framed game, no ads)', async () => { await page.goto(BASE + 'play/game.html'); await wait(3000); });
     if (!pass.few) for (const f of ['privacy.html', 'terms.html', 'security.html']) await visit(`game: play/${f}`, async () => { await page.goto(BASE + 'play/' + f); await wait(800); });
@@ -350,12 +411,12 @@ try {
         where = 'framing';
         const fctx = await browser.newContext();
         await fctx.route(u => u.href.startsWith(BASE), async route => { const res = await route.fetch(); await route.fulfill({ response: res, headers: { ...res.headers(), ...headersFor(new URL(route.request().url()).pathname) } }); });
-        await fctx.route('http://framer.test/', route => route.fulfill({ contentType: 'text/html', body: `<iframe src="${BASE}"></iframe><iframe src="${BASE}play/"></iframe><iframe src="${BASE}learn/${LESSONS[0]}/"></iframe><iframe src="${BASE}play/game.html"></iframe>` }));
+        await fctx.route('http://framer.test/', route => route.fulfill({ contentType: 'text/html', body: `<iframe src="${BASE}"></iframe><iframe src="${BASE}play/"></iframe><iframe src="${BASE}learn/${LESSONS[0]}/"></iframe><iframe src="${BASE}play/game.html"></iframe><iframe src="${BASE}play/v1/"></iframe>` }));
         const fp = await fctx.newPage();
         await fp.goto('http://framer.test/'); await fp.waitForTimeout(3000);
         const loaded = [];
         for (const f of fp.frames().slice(1)) { const t = await f.evaluate(() => document.title).catch(() => null); if (t) loaded.push(`${f.url()} ("${t}")`); }
-        ok(fp.frames().length === 5 && loaded.length === 0, `another origin can't frame the home, the game (play/ and play/game.html) or a lesson${loaded.length ? ': framed ' + loaded.join(', ') : ''}`);
+        ok(fp.frames().length === 6 && loaded.length === 0, `another origin can't frame the home, the game (play/, play/game.html and version 1 at play/v1/) or a lesson${loaded.length ? ': framed ' + loaded.join(', ') : ''}`);
         await fctx.close();
       }
     }

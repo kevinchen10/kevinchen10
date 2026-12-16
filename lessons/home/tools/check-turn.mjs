@@ -120,7 +120,7 @@ if (parts.includes('lesson')) {
     ok(!(await shown(page)), 'small phone (667 px long side): no card');
     await ctx.close();
   }
-  for (const url of [LESSON + 'guide.html', 'play/', 'play/privacy.html']) {
+  for (const url of [LESSON + 'guide.html', 'play/', 'play/v1/', 'play/privacy.html']) {
     const { ctx, page } = await open(PHONE, url);
     const loads = await page.evaluate(() => [...document.scripts].some(s => /turn\.js/.test(s.src)));
     ok(!(await shown(page)) && !loads, `${url} upright phone: no card, no turn.js`);
@@ -189,6 +189,18 @@ if (parts.includes('site')) {
     ok(await shown(page), 'upright on Learn after a turn: card shows');
     await page.goBack(); await page.waitForTimeout(1500);
     ok(!(await shown(page)) && (await route(page)) === '#', `back to home removes the card (${await route(page)})`);
+    await ctx.close();
+  }
+  // the game card's buttons, upright: no turn scene, the zero matrix, then the game (each version is played upright)
+  for (const [i, path] of [[0, 'play/v1/'], [1, 'play/']]) {
+    const { ctx, page } = await open(PHONE, '');
+    await page.locator('.zm-game .zm-play').nth(i).click(); await page.waitForTimeout(500);
+    const mid = await page.evaluate(() => document.querySelectorAll('#stage > svg[data-q-overlay]').length);
+    const cardMid = await shown(page);
+    await page.waitForURL(u => new URL(u).pathname.endsWith('/' + path), { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    ok(mid === 1 && !cardMid && new URL(page.url()).pathname.endsWith('/' + path) && !(await shown(page)),
+      `"Try version ${i + 1}" upright: the zero matrix, no card, then ${path} (${page.url()})`);
     await ctx.close();
   }
   {
