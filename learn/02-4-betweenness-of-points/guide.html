@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-n8pKkOhA2MwXiLa3OOMCLmx6lbyZcI4CqMzgFqxnEig=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-YepirkjBiXVyFa455JJwhVZ4oSoLfVzB/rCGtepjO48=' 'sha256-EbourkL7OXAy1hwJ//uPjrIJvYyjp3Td02bWXeXPxMY=' 'sha256-KK4O8KlBJHM7szWWvAWfk6OOKx2a2aC3dXxdEhcjK+o=' 'sha256-IBxc3NSclE3Tt2mBStfYMPaZjVtCuyFVp35A4W7q4yA=' 'sha256-hzxcai3yvKNg4eMfZ6hLpveLLY4+Hd7cvo7+Z0BFCEw=' 'sha256-7cO44pTnMO6cmYijDfVKjfCY4fVcYvvAFYmEkFMmGrY='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-n8pKkOhA2MwXiLa3OOMCLmx6lbyZcI4CqMzgFqxnEig=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-YepirkjBiXVyFa455JJwhVZ4oSoLfVzB/rCGtepjO48=' 'sha256-EbourkL7OXAy1hwJ//uPjrIJvYyjp3Td02bWXeXPxMY=' 'sha256-Z5qQad6x3h0OL7gHH4EGutwzZOdIlZw+dscmAxbiJ1U=' 'sha256-IBxc3NSclE3Tt2mBStfYMPaZjVtCuyFVp35A4W7q4yA=' 'sha256-hzxcai3yvKNg4eMfZ6hLpveLLY4+Hd7cvo7+Z0BFCEw=' 'sha256-7cO44pTnMO6cmYijDfVKjfCY4fVcYvvAFYmEkFMmGrY='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
@@ -58,7 +58,7 @@ window.LESSON_QUOTE = {"text":"Of all lines which have the same extremities the 
 <script src="../../core/shared/ed076882a352a61f.js"></script>
 <script src="../../core/shared/6fe5b123c78e316b.js"></script>
 <script src="../../core/shared/e84da040e152fbc6.js"></script>
-<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/863b32f2fc9143d7.js"></script>
 <script src="../../core/shared/5257ee8bce4b38d2.js"></script>
 <script src="../../core/shared/2fa8614a424be051.js"></script>
 <script src="../../core/shared/1a8006aaf7d4786e.js"></script>
@@ -995,13 +995,18 @@ window.LESSON_QUOTE = {"text":"Of all lines which have the same extremities the 
     ];
   };
   // the figure beside the proof: A, B, C on a line, their coordinates as letters, the two parts end to end over the whole
-  const plift = (ctx) => (ctx.narrow ? { part: 44, whole: 74 } : LIFT); // a little lower on a phone, still clear of the point names
+  // A phone in teaching mode keeps two lines free on top for the direction, so the proof beat's figure, between the table and
+  // three stacked answer boxes, has less height there: its bars sit lower still, its coordinates come up closer to the line,
+  // and the length of the pink bar goes beside its right end, where the table above has no text (the bar itself then sits
+  // just under the table). The figure's box runs further right to keep room for it.
+  const tightFig = (ctx) => ctx.narrow && ctx.mode === 'teach';
+  const plift = (ctx) => (tightFig(ctx) ? { part: 38, whole: 68 } : ctx.narrow ? { part: 44, whole: 74 } : LIFT); // a little lower on a phone, still clear of the point names
   function proofFigure(ctx, flip) {
-    const PL = plift(ctx);
+    const PL = plift(ctx), tight = tightFig(ctx);
     const nl = NL.line(ctx.scene, { at: 0, unit: 1, span: [3.8, 7.2], ticks: { every: 100, label: 0 }, id: flip ? 'pf2' : 'pf1' });
     const pts = ABC.map(([n, x]) => nl.point(n, { x }, { name: n }));
     const letters = ['a', 'b', 'c'];
-    const under = pts.map((p, k) => new Label(co(letters[k]), { at: () => [p.x(), 0], dy: 28 * ctx.uiScale, size: ctx.narrow ? 16 : 19, z: 25 }));
+    const under = pts.map((p, k) => new Label(co(letters[k]), { at: () => [p.x(), 0], dy: (tight ? 24 : 28) * ctx.uiScale, size: ctx.narrow ? 16 : 19, z: 25 }));
     const names = flip ? [`${go('a-b')}`, `${go('b-c')}`, `${pk('a-c')}`] : [`${go('b-a')}`, `${go('c-b')}`, `${pk('c-a')}`];
     const bars = {
       a: nl.bar(pts[0], pts[1], { color: K.path, width: 7, lift: PL.part }),
@@ -1009,7 +1014,9 @@ window.LESSON_QUOTE = {"text":"Of all lines which have the same extremities the 
       c: nl.bar(pts[0], pts[2], { color: K.direct, width: 7, lift: PL.whole }),
     };
     const tag = (x0, x1, lift, tex, color) => new Label(tex, { at: () => [(x0.x() + x1.x()) / 2, 0], dy: -(lift + 17) * ctx.uiScale, size: ctx.narrow ? 16 : 18, color, z: 25 });
-    const tags = [tag(pts[0], pts[1], PL.part, names[0], K.path), tag(pts[1], pts[2], PL.part, names[1], K.path), tag(pts[0], pts[2], PL.whole, names[2], K.direct)];
+    const side = (x, lift, tex, color) => new Label(tex, { at: () => [x.x(), 0], dx: 8 * ctx.uiScale, dy: -lift * ctx.uiScale, align: 'left', size: 16, color, z: 25 });
+    const tags = [tag(pts[0], pts[1], PL.part, names[0], K.path), tag(pts[1], pts[2], PL.part, names[1], K.path),
+      tight ? side(pts[2], PL.whole, names[2], K.direct) : tag(pts[0], pts[2], PL.whole, names[2], K.direct)];
     // before the proof says what AB is: a question mark over the gold bar, then |a - b|
     const ask = tag(pts[0], pts[1], PL.part, go('?'), K.path);
     const abs = tag(pts[0], pts[1], PL.part, go('\\lvert a-b\\rvert'), K.path);
@@ -1022,7 +1029,9 @@ window.LESSON_QUOTE = {"text":"Of all lines which have the same extremities the 
     const word = Text('numbers grow', { at: [5.5, 0], dy: (arrowY + 20) * ctx.uiScale, size: ctx.narrow ? 13 : 14, color: K.muted, z: 4 });
     return { nl, pts, under, bars, tags, ask, abs, ar, head, word };
   }
-  const figSpec = (ctx, ins) => ({ x0: 3.2, x1: 7.8, y0: -0.2, y1: 0.2, topPx: plift(ctx).whole + 26, botPx: ctx.narrow ? 36 : 78, ins });
+  const figSpec = (ctx, ins) => (tightFig(ctx)
+    ? { x0: 3.2, x1: 8.6, y0: -0.2, y1: 0.2, topPx: plift(ctx).whole + 4, botPx: 32, ins }
+    : { x0: 3.2, x1: 7.8, y0: -0.2, y1: 0.2, topPx: plift(ctx).whole + 26, botPx: ctx.narrow ? 36 : 78, ins });
   // the table (not yet written) and the figure (a fresh start after a wipe)
   async function proofStart(ctx, flip, withArrow) {
     const p = (S.proof = W.proof(ctx.scene, PROOF(flip), { size: ctx.narrow ? 14 : 17 }));

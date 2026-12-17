@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-mLUULpllRGh6PJkeXRhFSdi/4CwIsSP7Vtoypr78ppQ=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-oB+Gr7lrxerHJvEktjlY4IZqhDUxcv0Cc6DgCC5kH2c=' 'sha256-xYwmusJgKmheed7dwuyYG1hcyvkiybUhImkXBvg6x3c=' 'sha256-qsgGLBtXRCWbggEgboJLwTrfKZgl8r3QPUweVdfjHZM=' 'sha256-MprZ3nNEfntMMc+Avk2cazVqWksG01SbA4ERlKkNukU=' 'sha256-Ta1oRDTEnArr2yAF4B2Roz11HKbwyE6f16Uua0DXNdM='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-mLUULpllRGh6PJkeXRhFSdi/4CwIsSP7Vtoypr78ppQ=' 'sha256-pLBOt2aHiQPchWs7ggnLkk3AH+mP+yGom4t0D/UYoDY=' 'sha256-hlZ3337O4mfHDovrg2+snFS84tW7TViK6qTX9uecZjI=' 'sha256-oB+Gr7lrxerHJvEktjlY4IZqhDUxcv0Cc6DgCC5kH2c=' 'sha256-X0DtkVeI2mOIzVYAxtAxxqDVHD7M20Bk5JYRg7lMu+0=' 'sha256-qsgGLBtXRCWbggEgboJLwTrfKZgl8r3QPUweVdfjHZM=' 'sha256-MprZ3nNEfntMMc+Avk2cazVqWksG01SbA4ERlKkNukU=' 'sha256-Ta1oRDTEnArr2yAF4B2Roz11HKbwyE6f16Uua0DXNdM='; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
@@ -58,7 +58,7 @@ window.LESSON_QUOTE = {"text":"When there are disputes among persons, we can sim
 <script src="../../core/shared/ed076882a352a61f.js"></script>
 <script src="../../core/shared/6fe5b123c78e316b.js"></script>
 <script src="../../core/shared/e84da040e152fbc6.js"></script>
-<script src="../../core/shared/299f52621c60a2ca.js"></script>
+<script src="../../core/shared/863b32f2fc9143d7.js"></script>
 <script src="../../core/shared/5257ee8bce4b38d2.js"></script>
 <script src="../../core/shared/2fa8614a424be051.js"></script>
 <script src="../../core/shared/1a8006aaf7d4786e.js"></script>
@@ -1101,8 +1101,13 @@ window.LESSON_QUOTE = {"text":"When there are disputes among persons, we can sim
     g.box = n ? [-4.6, -1.3, 4.6, 2.0] : [-5.8, -1.3, 5.8, 2.6];
     return g;
   }
+  // A phone in teaching mode writes the argument a size smaller, across the whole width between the side zones: its last
+  // sentence then fits on one line, and the line saved gives the your-turn diagram back the room that the direction line
+  // (two lines kept free on a phone) takes on top.
   const argLines = (ctx, y, width) => {
-    const A = area(ctx), size = ctx.narrow ? 15 : 17, gap = 4 * ctx.uiScale;
+    const tight = ctx.narrow && ctx.mode === 'teach';
+    const A = area(ctx), size = tight ? 14 : ctx.narrow ? 15 : 17, gap = 4 * ctx.uiScale;
+    if (tight) width = A.w + 16;
     const out = [];
     let yy = y;
     for (const parts of CLASS_ARG) { const r = rich(ctx, parts, [A.cx, yy], { size, width }); out.push(r); yy += r.h + gap; }
@@ -1171,7 +1176,8 @@ window.LESSON_QUOTE = {"text":"When there are disputes among persons, we can sim
     await ctx.play(eu.show(), Create(gray, { runTime: 0.8 }), FadeIn(name, { runTime: 0.8 }));
     const me = maybe(ctx, eu, 'out', 'this class?', { dx: 14, dy: tagDy, align: 'right', valign: 'top' });
     // the ring's label is a size smaller on a phone, so it fits between the two circles now that the gray box takes some room
-    const lsz = n ? 13 : 18;
+    // (and smaller again in teaching mode, where the direction line on top leaves the diagram a little less room)
+    const lsz = n ? (ctx.mode === 'teach' ? 12 : 13) : 18;
     const alt = maybe(ctx, eu, 'b', 'before lunch?', { at: [R * 0.57, R * 0.4], dx: 0, dy: 10 * ctx.uiScale + 3, align: 'center', valign: 'top', size: lsz, width: Math.ceil(Math.max(W.measure('before', { size: lsz * ctx.uiScale }).w, W.measure('lunch?', { size: lsz * ctx.uiScale }).w) + 4) });
     await ctx.play(me.show());
     await ctx.play(alt.show());

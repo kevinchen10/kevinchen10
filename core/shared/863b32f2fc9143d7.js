@@ -389,8 +389,27 @@
     renderMixed(el, s);
     (document.getElementById('labels') || document.body).appendChild(el);
     const r = el.getBoundingClientRect();
+    // cw: how far the words reach, past the width where a formula cannot break
+    let cw = 0;
+    for (const c of el.children) cw = Math.max(cw, c.getBoundingClientRect().right - r.left);
     el.remove();
-    return { w: Math.ceil(r.width), h: Math.ceil(r.height) };
+    return { w: Math.ceil(r.width), h: Math.ceil(r.height), cw };
+  }
+  // A card's name, letter-spaced as the card draws it: on one line (no width), or wrapped to a width.
+  // w: the box; cw: how far the letters reach (past the width where one word is longer than it)
+  function measureName(s, px, width) {
+    const el = document.createElement('div');
+    el.className = 'lbl text';
+    el.style.cssText = `position:absolute;left:0;top:0;visibility:hidden;line-height:1.25;letter-spacing:0.04em;font-size:${px}px;` +
+      (width ? `width:${width}px;white-space:normal;text-align:left;` : 'white-space:nowrap;');
+    el.textContent = s;
+    (document.getElementById('labels') || document.body).appendChild(el);
+    const r = el.getBoundingClientRect(), rg = document.createRange();
+    rg.selectNodeContents(el);
+    let cw = 0;
+    for (const b of rg.getClientRects()) cw = Math.max(cw, b.right - r.left);
+    el.remove();
+    return { w: Math.ceil(r.width), h: Math.ceil(r.height), cw };
   }
 
   // ------------------------------------------------------------ CH10.poly
@@ -1060,8 +1079,16 @@
     const padX = 14 * u, padY = 10 * u, nameSize = 15, textSize = 18;
     const w = Math.max(120 * u, Math.min(st.width * u, A0.w - 16 * u));
     const tw = w - 2 * padX;
-    const nm = name ? W.measure(name, { size: nameSize * u }) : { w: 0, h: 0 };
-    const tm = text ? measureMixed(text, tw, textSize * u) : { w: 0, h: 0 };
+    // the name: one line where it keeps at least half the padding from the frame (letter spacing counted); else it
+    // wraps to the text column (its height counts), and a word longer than the column is set smaller
+    let namePx = nameSize * u, nameW = null, nm = { w: 0, h: 0 };
+    if (name && measureName(name, namePx).cw > tw + padX / 2) {
+      nameW = tw; nm = measureName(name, namePx, tw);
+      for (let i = 0; i < 4 && nm.cw > tw + 0.5; i++) { namePx *= tw / nm.cw; nm = measureName(name, namePx, tw); }
+    } else if (name) nm = W.measure(name, { size: namePx });
+    // the text: a formula wider than the column (it cannot break) sets all the text smaller to fit, as eqs lines are
+    let textPx = textSize * u, tm = text ? measureMixed(text, tw, textPx) : { w: 0, h: 0, cw: 0 };
+    for (let i = 0; i < 4 && tm.cw > tw + 0.5; i++) { textPx *= tw / tm.cw; tm = measureMixed(text, tw, textPx); }
     const h = padY + nm.h + (name && text ? 6 * u : 0) + tm.h + padY;
     const SMALL = 0.5;
     const state = { corner: 0 };
@@ -1075,8 +1102,8 @@
     const frame = W.rectMob([0, 0, 1, 1], { stroke: GRAY, width: 1.5, fill: '#000000', z: 44 });
     frame.addUpdater(() => { frame.pts = rectPts(rect()); });
     const fade = (c) => E.lerpColor(c, GRAY, state.corner);
-    const nameLab = name ? E.Text(name, { space: 'hud', at: () => { const r = rect(); return [r.x + padX * r.k, r.y + padY * r.k]; }, align: 'left', valign: 'top', size: nameSize, color: WHITE, z: 45 }) : null;
-    const textLab = text ? new (cls().Mixed)(text, { space: 'hud', at: () => { const r = rect(); return [r.x + padX * r.k, r.y + (padY + nm.h + (name ? 6 * u : 0)) * r.k]; }, align: 'left', valign: 'top', size: textSize, width: tw, color: WHITE, z: 45 }) : null;
+    const nameLab = name ? E.Text(name, { space: 'hud', at: () => { const r = rect(); return [r.x + padX * r.k, r.y + padY * r.k]; }, align: 'left', valign: 'top', size: namePx / u, width: nameW, color: WHITE, z: 45 }) : null;
+    const textLab = text ? new (cls().Mixed)(text, { space: 'hud', at: () => { const r = rect(); return [r.x + padX * r.k, r.y + (padY + nm.h + (name ? 6 * u : 0)) * r.k]; }, align: 'left', valign: 'top', size: textPx / u, width: tw, color: WHITE, z: 45 }) : null;
     for (const lab of [nameLab, textLab].filter(Boolean)) {
       const make = lab.createEl.bind(lab);
       lab.createEl = () => { const el = make(); el.style.transformOrigin = '0 0'; if (lab === nameLab) el.style.letterSpacing = '0.04em'; return el; };
