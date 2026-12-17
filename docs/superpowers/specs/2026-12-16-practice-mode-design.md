@@ -267,8 +267,8 @@ animation is kept for that problem in the browser.
 - **No ads** on the practice page, like the lessons.
 
 ### 5.2 The AI and its two actions
-One practice AI runs each turn. Starting choice: Opus 5.5 at high effort; the recorded-session test (8)
-confirms it or picks Sonnet 5.5. Everything except posing and ending a problem is conversation. Those two
+One practice AI runs each turn: **Sonnet 5.5** (owner, Dec 17), at high effort; the recorded-session test (8)
+confirms the effort level. Everything except posing and ending a problem is conversation. Those two
 are actions the server enforces:
 - **Pose**: statement, kind, fact ids (optional), locked solution. This ends the AI's turn. It is refused
   while a problem is open, and unknown fact ids are refused. **A problem is never written as plain chat**;
@@ -286,7 +286,8 @@ Other AI tools:
 - **web search**, for fact checks (3.5);
 - **image reading**, for attached photos.
 
-The side helper (4.5) is a separate, cheaper model with no tools. Starting choice: Haiku 5.5.
+The side helper (4.5) is a separate model with no tools: **Haiku 5.5** (owner, Dec 17). Visualize recipes
+are made by the practice AI (Sonnet 5.5).
 
 ### 5.3 Animations as recipes
 On Visualize, the AI fills in a **recipe** in a fixed JSON format; it never writes code. A recipe contains:
@@ -320,8 +321,9 @@ history** button erases it.
 - **Per-browser limit**: 300 AI replies per day (helper replies count; Visualize counts as 5).
 - **Cloudflare Turnstile** (an invisible human check) before a session, and a Cloudflare rate-limiting rule
   on `/api/practice/`.
-- **Rough cost** (to confirm in 8): about $1–1.50 per 10-problem session on Opus 5.5 at high, or about
-  half that on Sonnet 5.5. A Visualize is about 10¢. So $200 covers roughly 150–300 sessions a month.
+- **Rough cost** (to confirm in 8): about 50–75¢ per 10-problem session on Sonnet 5.5 at high, plus well
+  under 1¢ per helper reply on Haiku 5.5. A Visualize is about 5¢. So $200 covers roughly 270–400
+  sessions a month.
   Prompt caching of the fixed instructions is required.
 
 ## 7. Privacy
@@ -343,8 +345,8 @@ history** button erases it.
 - End-to-end tests of the practice page with a stand-in for the AI: pose, working, hint, wrong answer,
   right answer, give up, dismiss, the pause, Next problem, the helper, Visualize, budget pause, under-13.
 - Layout checks on the practice page at phone and laptop sizes.
-- A recorded-session test before launch: about 20 scripted student sessions run against each model and
-  effort choice. It compares cost and quality. The checks are:
+- A recorded-session test before launch: about 20 scripted student sessions run on Sonnet 5.5 at medium
+  and high effort. It compares cost and quality to set the effort level. The checks are:
   - every problem goes through the pose action;
   - hints go one step at a time;
   - no solution leaks;
@@ -370,12 +372,13 @@ history** button erases it.
 - Dec 16: monthly budget cap $200, alert at $100; Visualize only after the solution.
 - Dec 17: Practice must work the same as the studied app in function; the only exceptions are in 2.4.
 - Dec 17: when the budget runs out, Practice pauses (no prebuilt fallback).
+- Dec 17: the practice AI is Sonnet 5.5; the side helper is Haiku 5.5.
 - Superseded by Dec 17: prebuilt diagnostics, the shared pool, the Report button, tutored pool questions,
   separate answer and hint controls, and typing only.
 
 ## Calls made by the designer (owner may change)
 - Free-form starts are limited to math.
-- The practice AI starts as Opus 5.5 at high and the side helper as Haiku 5.5, pending the recorded-session test.
+- Sonnet 5.5 starts at high effort, pending the recorded-session test; Visualize uses Sonnet 5.5 too.
 - One topic = one lesson; a fact map per lesson ships with the page.
 - The hint steps' names and the "explaining the question is free" wording.
 - The locked solution is sealed by the server and held by the browser; the server stores no conversation.
