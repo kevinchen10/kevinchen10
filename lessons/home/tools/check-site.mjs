@@ -237,6 +237,17 @@ try {
       const t = await page.evaluate(() => ({ start: document.getElementById('primary')?.textContent.trim(), hud: (document.getElementById('hud-num') || {}).textContent || '' }));
       ok(t.start === 'Start' && /No\. \d+/.test(t.hud), `play/v1/${q} (an old teaser link) opens the game's start screen (${JSON.stringify(t)})`);
     }
+    // the site's icon as files (Google's results can't show a data: icon): at the root, and named by the home, the game and the legal pages
+    {
+      const got = [];
+      for (const f of ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png']) {
+        const r = await fetch(BASE + f);
+        got.push(`${f} ${r.status} ${r.headers.get('content-type')}`);
+      }
+      const pages = ['index.html', 'play/v1/index.html', 'play/terms.html'].map(f => [f, (fs.readFileSync(path.join(DIST, f), 'utf8').match(/<link rel="(icon|apple-touch-icon)"[^>]*>/g) || []).join(' ')]);
+      ok(got.every(g => / 200 image\//.test(g)) && pages.every(([, l]) => /favicon\.ico\?v=/.test(l) && /favicon\.svg\?v=/.test(l) && /apple-touch-icon\.png\?v=/.test(l) && !/data:/.test(l)),
+        `the icon is three files at the root, and the home, the game and the legal pages link them (${got.join(', ')})`);
+    }
     // version 1's end screen (a finished day, seeded): its simulated rank and Play again for practice (home/site/v1-rank.js;
     // check-v1-rank.mjs plays it through)
     await page.goto(BASE + 'play/v1/?debug'); await settle(2500);

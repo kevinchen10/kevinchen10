@@ -91,6 +91,10 @@ fs.writeFileSync(path.join(OUT, 'index.html'), page);
 copy(path.join(HOME, 'site/site.js'), path.join(OUT, 'site.js'));
 // the turn card (phones held upright ask to be turned sideways): the home loads it, and every lesson (below)
 for (const f of ['turn.js', 'turn.css']) copy(path.join(HOME, 'site', f), path.join(OUT, f));
+// the site's icon as files at the root (tools/make-icons.mjs makes them from site/favicon.svg): Google's search
+// results can't show an icon given as a data: URL, and browsers ask for /favicon.ico on pages that name none
+const ICON_FILES = ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png'];
+for (const f of ICON_FILES) copy(path.join(HOME, 'site', f), path.join(OUT, f));
 for (const f of ['course.js', 'thumbs.js', 'core/quantl.js', 'core/wordmark-data.js', 'layouts/zoom.js']) copy(path.join(PG, f), path.join(OUT, f));
 for (const f of fs.readdirSync(path.join(PG, 'fonts'))) copy(path.join(PG, 'fonts', f), path.join(OUT, 'fonts', f));
 // every file the page asks for must be there
@@ -118,7 +122,7 @@ function versionRefs(html, rel) {
   const attr = (tag, name) => tag.replace(new RegExp(`(\\s${name}=)(["'])([^"']+)\\2`, 'i'), (m, a, q, u) => a + q + fix(u) + q);
   return html
     .replace(/<script\b[^>]*>/gi, tag => attr(tag, 'src'))
-    .replace(/<link\b[^>]*>/gi, tag => /\srel=["']?(stylesheet|preload|modulepreload|icon)\b/i.test(tag) ? attr(tag, 'href') : tag)
+    .replace(/<link\b[^>]*>/gi, tag => /\srel=["']?(stylesheet|preload|modulepreload|icon|apple-touch-icon)\b/i.test(tag) ? attr(tag, 'href') : tag)
     .replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi, (m, a, css, b) => a + css.replace(/url\((["']?)([^)"']+)\1\)/g, (mm, q, u) => `url(${q}${fix(u)}${q})`) + b);
 }
 const pageV = versionRefs(page, 'index.html');
@@ -467,21 +471,22 @@ function zoomCss() {
 //              and katex.render() need nothing; only markup and setAttribute('style') do.
 //   font       home: its KaTeX woff2 files; lessons and the game: KaTeX fonts inlined as data: URLs;
 //              the game's legal pages: their stylesheet's woff2 files.
-//   img        the home's, the game's and the legal pages' favicon is a data: SVG, and the home's
+//   img        the home's, the game's and the legal pages' icon is a file of the site's ('self'; favicon.ico,
+//              favicon.svg, apple-touch-icon.png, at the root), and the home's
 //              lesson thumbnails are data: JPEGs; a lesson's summary cards show data: JPEG stills,
 //              and guides share the lessons' /learn/* header rule, so both allow data: images.
 //   (version 1 of the game, play/v1/, fetches nothing: its Monthly Teasers and their music were taken out. It
 //              loads its fonts from data: URLs with new FontFace(arrayBuffer), which no directive governs.)
 const PAGE_TYPES = {
-  home: { styleAttr: true, font: ["'self'"], img: ['data:'], extraStyles: () => [zoomCss()] },
-  game: { styleAttr: true, font: ['data:'], img: ['data:'] },
+  home: { styleAttr: true, font: ["'self'"], img: ["'self'", 'data:'], extraStyles: () => [zoomCss()] },
+  game: { styleAttr: true, font: ['data:'], img: ["'self'", 'data:'] },
   // the game in the shell's frame (ads on): the game's policy, framed by the site itself only
-  framedGame: { styleAttr: true, font: ['data:'], img: ['data:'], framedBy: "'self'" },
+  framedGame: { styleAttr: true, font: ['data:'], img: ["'self'", 'data:'], framedBy: "'self'" },
   // version 1, the original game (play/v1/): its own policy, as it had at play/; never framed, no ads
-  gameV1: { styleAttr: true, img: ['data:'] },
+  gameV1: { styleAttr: true, img: ["'self'", 'data:'] },
   gameShell: {},
   notFound: { img: ['data:'] },
-  legal: { font: ["'self'"], img: ['data:'] },
+  legal: { font: ["'self'"], img: ["'self'", 'data:'] },
   lesson: { styleAttr: true, font: ['data:'], img: ['data:'] },
   guide: { styleAttr: true, font: ['data:'], img: ['data:'] },
 };
@@ -544,9 +549,16 @@ const SHARED_RULE = { lesson: '/learn/*', guide: '/learn/*' };
 const sharedCsp = new Map();
 const widen = dirs => dirs.map(([k, ...v]) => k === 'script-src' || k === 'style-src-elem'
   ? [k, ...uniq([...v.filter(s => !s.startsWith("'sha256-")), "'unsafe-inline'"])] : [k, ...v]);
+// every page that carried the icon as a data: SVG links the icon files instead (relative, so versionRefs can hash them)
+const iconLinks = rel => {
+  const up = '../'.repeat(rel.split('/').length - 1);
+  return `<link rel="icon" href="${up}favicon.ico" sizes="48x48"><link rel="icon" href="${up}favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${up}apple-touch-icon.png">`;
+};
 // every page asks for the site's own files by content (see versionRefs above), before its CSP is worked out
 for (const file of htmlFiles(OUT)) {
-  const rel = path.relative(OUT, file).split(path.sep).join('/'), html = fs.readFileSync(file, 'utf8'), out = versionRefs(html, rel);
+  const rel = path.relative(OUT, file).split(path.sep).join('/'), html = fs.readFileSync(file, 'utf8');
+  const out = versionRefs(html.replace(/<link rel="icon" href="data:image\/svg\+xml,[^"]*"\s*\/?>/g, () => iconLinks(rel)), rel);
+  if (/<link[^>]*rel="icon"[^>]*href="data:/.test(out)) throw new Error(`${rel}: an icon is still a data: URL`);
   if (out !== html) fs.writeFileSync(file, out);
 }
 for (const file of htmlFiles(OUT).sort()) {
@@ -589,6 +601,8 @@ for (const [p, csp] of sharedCsp) rules.push([p, { 'Content-Security-Policy': cs
 // caching: the legal pages' assets (play/assets: their stylesheet and its fonts) carry content hashes; everything else keeps its name across changes
 const cacheRules = [
   ['/play/assets/*', 'public, max-age=31536000, immutable'],
+  // the icon files: pages ask for them by content, but Google and browsers also ask for the plain names
+  ...ICON_FILES.map(f => ['/' + f, 'public, max-age=86400']),
   ['/fonts/*', 'public, max-age=604800'],
   // plain names that change with the pages: always revalidate, so a page never runs older code
   ...['/site.js', '/course.js', '/thumbs.js', '/core/*', '/layouts/*', ...(ADS.on ? ['/ads.js', '/ads.txt'] : [])].map(p => [p, HTML_CACHE]),
@@ -685,7 +699,9 @@ Each page's own hashes are in \`_headers\` and in its meta tag. Why each source 
   Chrome 75, Firefox 108, Safari 15.4); every browser that has the split ignores it.
 - \`font-src\`: the home and legal pages' KaTeX woff2 files (\`'self'\`); the lessons' and the game's
   KaTeX fonts are inlined as \`data:\`.
-- \`img-src data:\`: the data: SVG favicon (home, game, legal pages) and the home's data: JPEG
+- \`img-src 'self'\` (home, game, legal pages): the icon files (\`favicon.ico\`, \`favicon.svg\`,
+  \`apple-touch-icon.png\`).
+- \`img-src data:\`: the home's data: JPEG
   thumbnails, and the data: JPEG stills on a lesson's summary cards (guides share the lessons' rule).
 - Version 1 of the game (\`play/v1/\`) fetches nothing, so it has no \`connect-src\`. It loads its fonts
   from \`data:\` URLs with \`new FontFace(arrayBuffer)\`, which no directive governs, so it has no \`font-src\`.

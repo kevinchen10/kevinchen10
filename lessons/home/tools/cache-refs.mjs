@@ -1,5 +1,5 @@
 // Every file of the site's own that a built page loads by markup (<script src>, <link rel=stylesheet|
-// preload|modulepreload|icon href>, url() in an inline <style>, and the ads loader's list) must carry a
+// preload|modulepreload|icon|apple-touch-icon href>, url() in an inline <style>, and the ads loader's list) must carry a
 // content hash: ?v=<the first 10 hex digits of its SHA-256>, or a name that has one (core/shared/<hash>.js,
 // play/assets/<name>-<hash>.css, a guide's g-<hash>.js). A CDN may keep a plain name longer than our
 // Cache-Control says, so without the hash a new page could run an old script (build-site.mjs, versionRefs).
@@ -15,7 +15,7 @@ export function loadedUrls(html) {
   const urls = [];
   const attr = (tag, name) => { const m = new RegExp(`\\s${name}=(["'])([^"']+)\\1`, 'i').exec(tag); if (m) urls.push(m[2]); };
   for (const [tag] of html.matchAll(/<script\b[^>]*>/gi)) attr(tag, 'src');
-  for (const [tag] of html.matchAll(/<link\b[^>]*>/gi)) if (/\srel=["']?(stylesheet|preload|modulepreload|icon)\b/i.test(tag)) attr(tag, 'href');
+  for (const [tag] of html.matchAll(/<link\b[^>]*>/gi)) if (/\srel=["']?(stylesheet|preload|modulepreload|icon|apple-touch-icon)\b/i.test(tag)) attr(tag, 'href');
   for (const [, css] of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) for (const m of css.matchAll(/url\((["']?)([^)"']+)\1\)/g)) urls.push(m[2]);
   // the ads loader (ads-build.mjs loaderize): var L=[{"src":..},..]
   for (const [, list] of html.matchAll(/<script>\(function\(\)\{var L=(\[[\s\S]*?\]),d=document;/g)) { try { for (const a of JSON.parse(list)) if (a && a.src) urls.push(a.src); } catch { urls.push('(unreadable loader list)'); } }
