@@ -1,40 +1,58 @@
 # Practice mode: design
 
-Status: draft for the owner's approval (Dec 16, 2026). Pilot: Geometry Chapter 11, The Right Triangle.
+Status: draft for the owner's approval (rewritten Dec 17, 2026, to match the studied app in function).
+Pilot: Geometry Chapter 11, The Right Triangle.
 
 ## 1. Intent
 
-QuantL's lessons teach an idea until it makes sense. Practice is a separate mode whose job is different:
-make what was learned come to mind and work in situations unlike the lesson's, through real effort.
+QuantL's lessons teach an idea until it makes sense. Practice is a separate mode with a different job:
+it makes what was learned come to mind and work in situations unlike the lesson's, through real effort.
 A student should struggle a little on each problem (the friction is the point), get only as much
 help as unblocks them, see an honest verdict, and leave with every miss retested.
 
-The method below was studied from an open-source tutoring app and is restated here in our own words.
-Nothing of that app's code or prompt text is used. **Builders work only from this document and must
-not open that app's files.** (The app is licensed AGPL-3.0; reusing its code or text would bind
-QuantL to that license.)
+The method and the student's workflow match an open-source tutoring app the owner chose as the model.
+**It must work the same way.** The only differences are the ones listed in section 2.4. Function is
+matched; code and wording are not. Everything here is restated in our own words, and nothing of that
+app's code or prompt text is used. **Builders work only from this document and must not open that
+app's files.** (The app is licensed AGPL-3.0; reusing its code or text would bind QuantL to that license.)
 
-## 2. Goals, non-goals, anti-goals
+## 2. Goals, non-goals, anti-goals, approaches
 
-Goals
-- A Practice mode per chapter, reached from the chapter view next to Learn.
-- Each topic (one lesson = one topic) opens with about 3 prebuilt diagnostic questions, then adapts.
-- Adaptive questions, hints and verdicts come from an AI that reads the student's typed working.
-- Hints arrive one step at a time; a full solution is available; a **Visualize** button plays a
-  lesson-style animation of that exact question.
-- Everything the AI makes is checked, then saved to a shared pool and reused for later students.
+### 2.1 Goals
+- A Practice mode for each chapter, reached from the chapter view next to Learn.
+- One AI runs the whole session: it writes each problem fresh for this student, tutors, judges, and
+  decides what comes next.
+- The student works in one box and the AI reads it. Hints come one step at a time, and verdicts are honest.
+- After a problem ends, a **Visualize** button plays a lesson-style animation of that exact problem's solution.
 
-Non-goals (for now)
-- Photos of handwritten work (planned later).
-- Accounts or sign-in. Progress lives in the browser, as with lessons and the Daily.
+### 2.2 Non-goals (for now)
+- Accounts or sign-in. History lives in the browser, as with lessons and the Daily.
 - Practice for Algebra 2 (after the Geometry pilot).
 
-Anti-goals: it fails even if it works if
+### 2.3 Anti-goals: it has failed, even if it works, if
 - practice turns into re-teaching (long explanations instead of short nudges);
 - help gives away what the student could still work out;
-- a student is marked wrong when right (a bad answer key);
+- a student is marked wrong when right (an unsound locked solution);
 - AI spending runs past the monthly budget;
 - any code or wording is taken from the studied app.
+
+### 2.4 Differences from the studied app (all others are bugs)
+- **Limits** (section 6): QuantL pays for every visitor's replies, so there is a monthly budget cap,
+  a per-browser daily limit, a bot check and a rate limit. When the cap is reached, Practice **pauses**
+  until next month (owner, Dec 17); there is no fallback.
+- **13+ gate** (section 7): a US law requirement before a student's text is sent to an AI service.
+  Under 13, Practice is unavailable.
+- **Visualize** (section 4.6): the owner asked for it; the studied app has nothing like it.
+- **Subject scope**: free-form starts are limited to math (designer's call: QuantL pays for them).
+- **Where things are stored**: it's a website, not a desktop app, so history lives in the browser
+  (section 5.4).
+
+### 2.5 Approaches considered
+- **A. Prebuilt questions, a shared pool and separate tutor/maker/checker models** (Dec 16 draft):
+  cheaper, works partly without AI, but the student works differently from the studied app
+  (an answer box, a Check button, a Hint button, fixed diagnostics).
+- **B. Match the studied app in function** (chosen by the owner, Dec 17): one AI, one working box,
+  every problem made fresh. It costs more per session and has nothing to show when the budget runs out.
 
 ## 3. The method (our own statement)
 
@@ -42,9 +60,11 @@ Anti-goals: it fails even if it works if
 Knowing a fact and having it come to mind when needed are different. Right after a lesson, the fact is
 still "warm"; a question then only tests whether it was understood. Practice asks for facts the
 student is **not** currently thinking about, in a situation that does not say which fact applies.
-Each time the student has to pick the right fact themselves is a **decision point**; those are what
-make practice work, so good problems are short and have several decision points, not long chains of
-routine steps.
+Each time the student has to pick the right fact themselves is a **decision point**. Decision points
+are what make practice work. So good problems are short and have several decision points, not long
+chains of routine steps. Practice is not a test (it builds the problem that strengthens most, not the
+cheapest one to grade), not a lesson, and not puzzle training (long contest problems train searching,
+which is a different skill).
 
 ### 3.2 Three kinds of problem, in order
 | Kind | What it trains | Shape |
@@ -53,28 +73,59 @@ routine steps.
 | **Tell apart** | the right fact wins over a look-alike (e.g. sine vs cosine, 45-45-90 vs 30-60-90) | twin situations where one feature decides |
 | **Chain** | several facts run together as one solution | longer, decision points where facts join |
 
-A topic moves Recall → Tell apart → Chain. A failure at a later kind often means an earlier kind is
-weaker than it looked: step back and check it. Variations that fit any kind: give the result and ask
-why (backwards), and change one given and ask what breaks.
+For each fact, the kinds go Recall → Tell apart → Chain. A failure at a later kind often means an earlier
+kind is weaker than it looked: step back and check it. Each kind has its own difficulty dial: how far the
+situation is from the lesson's (Recall), how alike the twins look (Tell apart), and length and
+distracting givens (Chain). Variations that fit any kind: give the result and ask why (backwards), and
+weaken one given and ask what breaks.
 
-### 3.3 Choosing the next problem
-Before each problem: which topic is weakest and least recently practiced, and which kind has it not
-yet shown? Pick the cheapest problem that would most strengthen it or most clarify where the student
-stands. **Mix topics; never give several problems on the same topic in a row.**
+### 3.3 The facts being practiced
+Each Chapter 11 lesson has a list of its **facts**: short statements, each with an id. Each fact also lists
+the facts it depends on. The list ships with the page and is the practice map. Each problem is tagged
+with the ids of the facts it exercises, or left untagged for a free-form start (3.9).
 
-Difficulty follows the last result on that topic: solved cleanly → a notch harder; solved with hints →
-same; missed → a notch easier (and maybe an earlier kind). Two missed problems in a row on one topic →
-switch topics next time. Aim for problems the student usually solves *with effort*.
+### 3.4 Choosing the next problem
+Before each problem, the AI asks: what is the cheapest problem that would most strengthen the weakest
+skill not yet shown, or most clarify where the student stands?
+- **Kind**: the earliest kind this fact hasn't been shown at yet. A fact with no evidence is untested, not unknown.
+- **Fact**: weakest first, then the ones the most other facts depend on, then the least recently practiced.
+  The AI judges this from the map, this session's working and the student's past sessions (5.4).
+- **Mix facts; never give several problems on the same fact in a row.**
+- **Difficulty** follows the last result on that fact: solved cleanly → a notch harder; solved with hints →
+  same; missed → a notch easier (and maybe an earlier kind). After two missed problems in a row on one
+  fact, the next problem moves to another fact. A problem never ends because of the number of attempts.
+  Aim for problems the student solves *with effort*: about 85% success per decision point, at the hard end
+  of that, since hints can rescue a stalled student.
+- **Situation**: a kind of situation not yet used for this fact this session. Whether it's abstract or
+  real-world follows the student's preference.
 
-Before showing a problem, the maker solves it completely, looks for a shortcut that would skip the
-intended fact (if one exists, fix or drop the problem), and confirms it needs nothing beyond the
-chapter. The problem never says which fact it is about.
+### 3.5 Writing and locking a problem
+Before the student sees anything, the AI:
+1. writes the full solution, with its steps in order;
+2. solves it and looks for a shortcut that would skip the intended fact (if one exists, it fixes or drops
+   the problem);
+3. confirms it needs nothing beyond the material;
+4. checks any fact it is even slightly unsure of by looking it up, and poses the problem only after the check.
 
-### 3.4 Hints: one step per request
+The solution is then **locked**: the student never sees it until the problem ends, and it is exactly what
+the student sees then. It is never rewritten. The problem never says which fact it is about; an obvious
+cue is allowed only as a deliberate easy Recall problem. Only one problem can be open at a time.
+
+### 3.6 Reading the student's working
+The student's text is the main evidence. The AI reads all of it, to see how the student thinks (what
+they reach for first, what they take for granted, where they guess), not only the answer. A right answer
+on a confused picture is a warning; a wrong answer with sound reasoning is progress. Each submission is
+one of:
+- **working, stuck, or asking for help** → one hint step (3.7);
+- **a claimed answer** → a verdict (3.8).
+
+The AI tells which from the text itself; there is no separate button.
+
+### 3.7 Hints: one step per request
 Help can't be taken back, and the student can always think longer, so each request gives the
-**smallest** step that unblocks. From the typed working, find the first place the reasoning fails
-(that is often earlier than where the student feels stuck) and respond only to that. Six steps, least
-to most revealing:
+**smallest** step that unblocks, however hard the student is struggling. From the working, find the
+first place the reasoning fails and respond only to that. That place is often earlier than where the
+student feels stuck. With an empty "I'm stuck", start at step 1. Six steps, least to most revealing:
 
 1. **Look again**: point at a given or a feature to re-read.
 2. **Name the pattern**: describe what kind of situation this is, without naming a fact.
@@ -84,159 +135,253 @@ to most revealing:
 6. **Show the step**.
 
 If the working applies the wrong fact, the nudge is "check the assumption behind this step", not the
-correction. **Explaining what the question means is always free** and does not count as a hint.
-How many steps a problem needed sets the next difficulty (steps 1–2: about right; step 4 or more: too hard).
+correction. **Explaining what the question means is always free** and does not count as a hint. When a
+nudge doesn't land, reassess and give only the next necessary piece, never the full solution. The step
+a problem needed sets the next difficulty: steps 1–2 mean it was about right, and step 4 or more means it
+was too hard.
 
-### 3.5 Answers and verdicts
-A claimed answer is judged plainly and honestly, never softened or inflated.
+### 3.8 Answers and verdicts
+Every verdict is plain and honest, never softened or inflated.
 - **Right**: confirm in one line and name what made it work.
-- **Wrong**: say so, point to where it first goes wrong without giving the fix, give the smallest nudge,
-  and wait. Keep going until the student solves it or chooses to stop. A wrong answer never by itself
+- **Wrong**: say so and point to where it first goes wrong, without giving the fix. Give the smallest
+  nudge and wait. Keep going until the student solves it or asks to stop. A wrong answer alone never
   ends the problem or reveals the solution.
 
-Each miss is sorted as: **nothing came to mind**, **wrong fact chosen**, **slip in carrying it out**,
-**careless**, or **misconception** (the fact itself is held wrongly). A misconception gets short,
-targeted nudges until it is repaired, still not a re-taught lesson.
+Each miss is sorted as **nothing came to mind**, **wrong fact chosen**, **slip in carrying it out**,
+**careless**, or **misconception** (the fact itself is held wrongly). A misconception gets short, targeted
+nudges, as many as it takes, until it is repaired. It is still not a re-taught lesson.
 
-### 3.6 Ending a problem, and the pause
-A problem ends only when the student solves it or chooses to stop (**Show solution** counts as stopping).
-The solution then appears. Between problems the student may ask about the one just finished; answers are
-focused and short. The next problem comes only when the student asks for it (**Next problem**).
+### 3.9 Starting a session
+Material comes in two ways, and both are full starts:
+- **Picked topics**: one Chapter 11 lesson, several, or "All of Chapter 11". The first reply poses a problem.
+- **Free-form**: the student types a math topic in their own words, or pastes or photographs a problem
+  from outside (homework, a test). For an outside problem, the AI solves it, works out which facts any
+  correct solution must use, and runs it through the same hints, verdict and retest.
 
-### 3.7 Shape of a session
-- **Warm up**: 1–3 easy recall problems on the weakest topics.
-- **Middle**: mixed topics, kinds and difficulty as in 3.3.
-- **Close**: retest every miss, every problem that needed step 4 or more, and every stopped problem,
-  each in a **new** situation, never the same problem again.
+Either way, **as soon as there is material for a problem, the reply poses one**. It may give at most one
+short line of orientation first. There is no warm-up chat and no clarifying questions when the material
+already defines the problem. A free-form start is never refused or sent back for rewording, unless it
+isn't math.
+
+### 3.10 Ending a problem, and the pause
+A problem ends only when:
+- the student solves it (**solved** or **solved with hints**); or
+- the student asks to end it (**gave up**, with the solution shown); or
+- the student **dismisses** it (3.11).
+
+Mistakes, time, frustration or the number of attempts never end a problem. When it ends, the locked
+solution appears, followed by the AI's closing words: a read of the last working, what the verdict
+means, and the one thing done well. Then the AI stops.
+
+The **pause** that follows belongs to the student. They may ask about the problem just finished, and the
+answers are full but short repairs and clarifications, never a re-taught lesson. The next problem comes
+only when the student presses **Next problem** or asks for one in words. A clarifying question is never
+taken as "next". When the session's shape (3.12) is complete, the AI ends the session in text instead.
+
+### 3.11 Dismissing a problem
+The student can throw a problem away with **Esc** or a **Dismiss** button (phones have no Esc), after a
+confirm dialog. That counts as giving up without seeing the solution. The problem shows as one muted line,
+"Problem dismissed.", is marked for a retest if it mattered, and the pause begins.
+
+### 3.12 Shape of a session
+- **Warm up**: 1–3 easy Recall problems on the weakest nearby facts. This also gauges difficulty;
+  there is no diagnostic quiz.
+- **Middle**: mixed facts, kinds and difficulty as in 3.4, with new kinds of situations after successes.
+- **Close**: retest every miss, every problem that needed step 4 or more, and every abandoned problem, each
+  in a **new** situation, never the same problem again. Nothing that failed goes unretested.
+
+There is no fixed problem count.
+
+### 3.13 Voice
+The AI writes in a dry voice: no praise ("great question"), no performed excitement, no softening and no
+hedging by reflex. "That's not right" and "that's a misconception" are ordinary replies. Uncertain things
+are marked as uncertain. The student's pace and choices are never judged. The material sets the length of
+every reply.
 
 ## 4. What the student sees (pilot: Chapter 11)
 
-Entry: the chapter view gets a **Practice** button next to Learn. The student chooses one topic or
-"All of Chapter 11" (mixed).
+### 4.1 Entry
+The chapter view gets a **Practice** button next to Learn. The start screen offers lesson checkboxes,
+"All of Chapter 11", and a box for typing a topic or pasting a problem.
 
-The practice screen (black background, lesson colors: yellow = their answer, blue = exact, green = right,
-red = wrong, gold = emphasis):
+### 4.2 The session screen
+The black background and lesson colors stay. The conversation runs down the page as a column of messages:
+AI replies, problem cards, the student's submitted working (labeled "Your thinking") and end cards.
+Replies render math (KaTeX), lists, tables, flowchart diagrams and a highlighted box for a key idea,
+used sparingly.
+
+### 4.3 The working dock
+While a problem is open, the bottom of the screen becomes the problem:
 ```
- Practice · The Right Triangle                     3 of ~10
- ┌───────────────────────────────────────────────┐
- │ problem statement (KaTeX), figure if needed    │
- └───────────────────────────────────────────────┘
- Your working   [ typed text box ]  [√] [x²] [a/b] [π] [°]
- Your answer    [ ______ ]   [Check]
- [Hint]  [Show solution]  [Visualize]            hints used: ●●○○○○
+ ┌───────────────────────────────────────────────────────┐
+ │ problem statement (KaTeX), figure if needed            │
+ ├───────────────────────────────────────────────────────┤
+ │ Your thinking                                          │
+ │ [ Work here, think out loud.                         ] │
+ │ [√] [x²] [a/b] [π] [°]  [🎤] [📎]                       │
+ │ ↵ submits · ⇧↵ newline     [Dismiss] [Submit thinking] │
+ └───────────────────────────────────────────────────────┘
 ```
-- Typing only for now; a row of math buttons helps on phones.
-- **Diagnostic questions** (the first 3 per topic) are prebuilt: their answer is checked automatically,
-  their hints are the six prebuilt steps, their solution and animation are prebuilt. They need no AI.
-  They run once per topic per browser; later sessions start from what they showed.
-- **Prebuilt follow-ups**: each topic also has 5 more prebuilt questions (spread over the three kinds),
-  so a session and its closing retest work with no AI at all. When a topic's prebuilt questions are used
-  up and no AI is available, the page says so and offers to redo the ones that were missed.
-- **Adaptive questions** come from the AI, which reads the typed working for every hint and answer.
-- **Saved (pool) questions** are tutored the same way while the budget lasts. When the monthly cap is
-  reached, or the student is under 13, they run on their six saved hint steps and answer key instead.
-- **Answers** are either short (a number, an expression or a choice, checked against the answer key)
-  or written "why" answers in sentences (the "backwards" and "what breaks" variations, and proof-style
-  steps). The answer box grows for a written answer. Only the tutor judges a written answer, against
-  the question's model answer and its key points, so written questions appear only when the AI is
-  available; without it, practice uses short-answer questions only. Every prebuilt question has a short
-  answer.
-- **Visualize** plays the question's animation in the lesson player's style. It appears only after
-  the solution is shown: it animates the solution, for a student who is still confused.
+- There is one box and one Submit, with no answer box, Check button, Hint button, counter or hint dots.
+  Enter submits; Shift+Enter makes a new line. On phones, the math buttons help and Enter makes a new line.
+- **🎤** dictation (the browser's speech recognition) adds spoken words to the box. **📎** attaches a photo
+  of handwritten work or a pasted image.
+- A half-written entry survives scrolling.
+- Between problems, the dock becomes a normal message box with a **Next problem** button.
+
+### 4.4 End card
+After a problem ends, an end card appears with:
+- a badge (Solved, Solved with hints, Gave up, Dismissed);
+- the verdict;
+- a divider;
+- the locked solution, labeled;
+- a **Details** toggle: kind, facts practiced, hint step reached, miss type, retest yes or no;
+- the **Visualize** button.
+
+### 4.5 Side helper
+A **"?"** button opens a small side panel for questions like "what does *hypotenuse* mean?" during a problem.
+It is answered by a separate helper that never solves the problem or gives hints. The practice AI sees
+what was asked and answered, but it treats the helper's explanation as no proof that the student
+understood it.
+
+### 4.6 Visualize
+It appears only on an end card that shows a solution. It plays an animation of that solution in the
+lesson player's style. Making it takes about a minute, and the button shows that it is being made. A made
+animation is kept for that problem in the browser.
 
 ## 5. How it is built
 
 ### 5.1 Pieces
-- **Practice page** (static, built by the site build like the lessons): the screen above, the prebuilt
-  diagnostic sets, the session rules that need no AI (warm-up, retest list, hint counting), and the
-  recipe player for animations.
-- **Practice API** (Cloudflare Pages Functions at `quantl.net/api/practice/...`): calls the AI, stores
-  the pool, enforces limits. Same Cloudflare project as the site; the Daily's planned server sits beside it.
-- **Deploying**: the site is a Git-connected Cloudflare Pages project whose production branch
-  (`site-live`) holds the built site and builds nothing. The `functions/` folder and the D1 migrations
-  ship inside that built site. Practice needs Cloudflare; the notes for other hosts don't cover it.
-  The owner does the account steps from a list the builder writes: create the D1 database and bind it,
-  add the AI key as a secret, create the Turnstile keys, add the rate-limit rule.
+- **Practice page** (static, built by the site build like the lessons): the screens above, the Chapter 11
+  fact map (3.3), the browser history store (5.4), and the recipe player for animations.
+- **Practice API** (Cloudflare Pages Functions at `quantl.net/api/practice/...`): runs the AI turns, keeps
+  the budget and limit counters, enforces limits. It's the same Cloudflare project as the site, and the
+  Daily's planned server sits beside it.
+- **Deploying**: the site is a Git-connected Cloudflare Pages project whose production branch (`site-live`)
+  holds the built site and builds nothing. The `functions/` folder and the D1 migrations ship inside that
+  built site. The owner does the account steps from a list the builder writes:
+  1. create the D1 database (budget and limit counters only) and bind it;
+  2. add the AI key as a secret;
+  3. create the Turnstile keys;
+  4. add the rate-limit rule.
 - **No ads** on the practice page, like the lessons.
-- **Pool** (Cloudflare D1): AI-made questions with statement, answer, hints, solution, animation recipe,
-  topic, kind, difficulty, check status, use count and a "pulled" flag. No student text is stored in it.
 
-### 5.2 AI roles (starting choices; confirmed by the recorded-session test in 8)
-| Role | When | Model, effort |
-|---|---|---|
-| Tutor: reads working, gives hints and verdicts | every hint/answer on adaptive and pool questions while the budget lasts | Sonnet 5.5, high |
-| Maker: writes a new question, its hints, solution and animation recipe | only when no pool question fits | Opus 5.5, high |
-| Checker: solves a new question independently | once per new question | Haiku 5.5 |
+### 5.2 The AI and its two actions
+One practice AI runs each turn. Starting choice: Opus 5.5 at high effort; the recorded-session test (8)
+confirms it or picks Sonnet 5.5. Everything except posing and ending a problem is conversation. Those two
+are actions the server enforces:
+- **Pose**: statement, kind, fact ids (optional), locked solution. This ends the AI's turn. It is refused
+  while a problem is open, and unknown fact ids are refused. **A problem is never written as plain chat**;
+  that's a broken turn, and the server retries it.
+- **End**: outcome (solved, solved with hints, gave up), verdict, hint step reached (or none), miss type
+  (or none), and retest yes or no. It is refused with no problem open. After it, the AI may write closing
+  words, then must stop: posing in the same turn is refused. **Dismissed** is recorded by the page, never
+  by the AI.
 
-The checker's answer must match the maker's before a question is shown or pooled. For numeric answers
-the server also checks the answer by computing it where it can. For a written question the maker also
-writes a model answer and 2–4 key points; the checker writes its own answer, and the question is kept
-only if that answer covers every key point. A tutor's verdict on a written answer lists which key
-points it found, and when unsure it says what to add rather than marking the answer wrong.
+The locked solution never reaches the browser in readable form before the end. The server seals it with a
+server-only key, the browser holds the sealed copy and sends it back with each turn, and the server opens
+it when the problem ends. The server stores no conversation.
+
+Other AI tools:
+- **web search**, for fact checks (3.5);
+- **image reading**, for attached photos.
+
+The side helper (4.5) is a separate, cheaper model with no tools. Starting choice: Haiku 5.5.
 
 ### 5.3 Animations as recipes
-The AI never writes code. It fills in a **recipe** in a fixed JSON format: points, segments, polygons,
-angle and right-angle marks, labels, KaTeX lines, and timed steps (draw, highlight, move, fade, show
-equation). Our recipe player, built on the shared lesson engine, draws it. This keeps the site's
-security policy intact (no generated code runs), keeps the lesson look, and lets recipes be checked
-automatically (valid against the schema, everything on screen, no overlapping labels, using the
-existing layout survey tools). A recipe that fails falls back to the written solution. Making a new
-animation takes about a minute; the button shows that it is being made. Pooled animations play at once.
+On Visualize, the AI fills in a **recipe** in a fixed JSON format; it never writes code. A recipe contains:
+- points, segments and polygons;
+- angle and right-angle marks;
+- labels and KaTeX lines;
+- timed steps (draw, highlight, move, fade, show equation).
 
-### 5.4 The pool
-Before making a question, the API looks for a pool question matching the topic, kind and difficulty
-that this browser has not seen. Only if none fits does the maker run. Pool questions can be pulled
-(hidden) by the owner if a problem is found. Students see a **Report this problem** button; a question
-reported from 3 different browsers is hidden until the owner looks. The owner reviews reports with a
-short list of commands the builder writes; there is no admin page.
+Our recipe player, built on the shared lesson engine, draws it. This keeps the site's security policy
+intact (no generated code runs) and keeps the lesson look. It also lets recipes be checked automatically:
+valid against the schema, everything on screen, and no overlapping labels, using the existing layout
+survey tools. A recipe that fails the checks gets one retry, then the button says it couldn't make one.
+The written solution is already shown.
+
+### 5.4 History in the browser
+The browser keeps each past session's record:
+- problems, kinds and facts;
+- the student's working;
+- hints, verdicts, outcomes and retests;
+- the student's helper questions.
+
+At the start of a session, and when the AI asks, the page sends past records to the API. To keep requests
+small, it sends a short per-fact summary up front, and the AI can request specific past sessions or search
+them for a word. The AI treats old work as dated observations, not a current grade. A **Clear my practice
+history** button erases it.
 
 ## 6. Limits and cost
-- **Monthly budget cap: $200.** When reached, adaptive practice pauses until next month;
-  diagnostic and pool questions keep working. An alert goes to the owner at half the cap ($100), at the email on the account.
-- **Per-browser limit**: generous, 300 AI replies per day (pool and prebuilt questions don't count).
-- **Cloudflare Turnstile** (invisible human check) before an AI session, and a Cloudflare rate-limiting
-  rule on `/api/practice/`.
-- Rough cost (to confirm in 8): a tutor reply about 2–3¢ on Sonnet 5.5 at high, so a 10-problem session
-  with AI help is about 50–75¢; a new pooled question about 4¢ plus under 0.1¢ to check. Reusing pool
-  questions saves the making cost, not the tutor cost.
+- **Monthly budget cap: $200.** When it's reached, **Practice pauses** until the 1st of next month. The
+  page says so and offers the lessons. An alert goes to the owner at half the cap ($100), at the email on
+  the account.
+- **Per-browser limit**: 300 AI replies per day (helper replies count; Visualize counts as 5).
+- **Cloudflare Turnstile** (an invisible human check) before a session, and a Cloudflare rate-limiting rule
+  on `/api/practice/`.
+- **Rough cost** (to confirm in 8): about $1–1.50 per 10-problem session on Opus 5.5 at high, or about
+  half that on Sonnet 5.5. A Visualize is about 10¢. So $200 covers roughly 150–300 sessions a month.
+  Prompt caching of the fixed instructions is required.
 
 ## 7. Privacy
-- Before the first adaptive (AI) question: "Are you 13 or older?" Under 13: prebuilt questions only.
-- Typed working goes to the AI provider to produce a reply and is not stored on our server. The pool
-  stores only AI-made questions. Progress stays in the browser.
+- Before the first session: "Are you 13 or older?" Under 13: Practice is unavailable, and the page says so
+  and offers the lessons.
+- Typed working, dictated text and attached photos go to the AI provider to produce a reply. They are not
+  stored on our server. History stays in the browser and can be cleared.
 - The privacy page is updated before launch: what is sent to the AI provider and why, the 13+ rule,
-  and what the pool stores.
+  photos, and the browser history.
 
 ## 8. Testing
-- Unit tests for the session rules (choosing the next topic and kind, difficulty steps, retest list,
-  hint counting) and for recipe validation.
-- End-to-end tests of the practice page with the AI replaced by a stand-in.
-- The prebuilt diagnostic questions go through the lesson checks (layout survey, phone and laptop sizes).
+- Unit tests for the server's rules:
+  - one open problem at a time;
+  - no posing after ending in the same turn;
+  - the locked solution sealed until the end;
+  - unknown fact ids refused;
+  - budget, limit and pause.
+- Unit tests for recipe validation and the history store.
+- End-to-end tests of the practice page with a stand-in for the AI: pose, working, hint, wrong answer,
+  right answer, give up, dismiss, the pause, Next problem, the helper, Visualize, budget pause, under-13.
+- Layout checks on the practice page at phone and laptop sizes.
 - A recorded-session test before launch: about 20 scripted student sessions run against each model and
-  effort choice, comparing cost and the quality of hints and verdicts.
+  effort choice. It compares cost and quality. The checks are:
+  - every problem goes through the pose action;
+  - hints go one step at a time;
+  - no solution leaks;
+  - verdicts are honest;
+  - retests happen.
 - The site's security check gains the practice page and the API's headers.
 
 ## 9. Phases
-1. **Practice page with prebuilt questions only** (Chapter 11, 5 topics × 8 questions: 3 diagnostic + 5 follow-ups): the screen, the
-   six-step hints, solutions, prebuilt animations, the recipe player. Shippable on its own; no AI, no cost.
-2. **AI tutor and pool**: the API, the tutor/maker/checker, Turnstile, limits, budget, the 13+ gate,
-   the privacy update.
-3. **Visualize made on the click** for adaptive questions, saved to the pool.
+1. **Practice with the AI, text only** (Chapter 11):
+   - the fact map;
+   - the API and the two actions;
+   - the sealed solution;
+   - the dock, end cards, details, dismiss, the pause;
+   - free-form starts and outside problems;
+   - fact-check search;
+   - browser history;
+   - the side helper;
+   - limits, budget pause, Turnstile, the 13+ gate, the privacy update.
+2. **Visualize**: the recipe format, the player and its checks.
+3. **Dictation and photos**: 🎤 and 📎 in the dock, and image reading.
 
-## 10. Owner's decisions (Dec 16)
-- Pool questions are tutored while the budget lasts; saved hints and key otherwise.
-- Written "why" answers are allowed, judged by the tutor.
-- Monthly budget cap $200, alert at $100.
-- Visualize only after the solution.
+## 10. Owner's decisions
+- Dec 16: monthly budget cap $200, alert at $100; Visualize only after the solution.
+- Dec 17: Practice must work the same as the studied app in function; the only exceptions are in 2.4.
+- Dec 17: when the budget runs out, Practice pauses (no prebuilt fallback).
+- Superseded by Dec 17: prebuilt diagnostics, the shared pool, the Report button, tutored pool questions,
+  separate answer and hint controls, and typing only.
 
 ## Calls made by the designer (owner may change)
-- One topic = one lesson; a session is one topic or the whole chapter mixed.
-- The six hint steps' names and the "explaining the question is free" rule's wording.
-- Prebuilt diagnostic questions follow the chapter's problem types with our own numbers and wording.
-- Typed working is not stored on the server.
-- The models and efforts in 5.2, pending the recorded-session test.
-- 5 prebuilt follow-ups per topic besides the 3 diagnostics; diagnostics once per topic per browser.
-- Practice ships on Cloudflare only; the owner does the account steps from a written list.
+- Free-form starts are limited to math.
+- The practice AI starts as Opus 5.5 at high and the side helper as Haiku 5.5, pending the recorded-session test.
+- One topic = one lesson; a fact map per lesson ships with the page.
+- The hint steps' names and the "explaining the question is free" wording.
+- The locked solution is sealed by the server and held by the browser; the server stores no conversation.
+- History lives in the browser, with a Clear button.
+- The 300-per-day limit counts helper replies, and Visualize as 5.
+- A failed Visualize gets one retry, then says it couldn't make one.
+- Under 13: Practice is unavailable.
 - No ads on the practice page.
-- Report button: 3 reports from different browsers hide a pool question until the owner looks.
 - The half-budget alert goes to the account's email.
