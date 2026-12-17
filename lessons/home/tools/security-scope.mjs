@@ -7,7 +7,7 @@
 //      - it is new, or its bytes changed ("new", "changed");
 //      - a file it loads is new, changed or gone ("loads changed X"): its <script src>, <link href>, <img>,
 //        <iframe>/<frame>, <audio>/<video>/<source>, url() and @import in its CSS, and, in its scripts, any string
-//        that names a file in dist or a directory in dist (the game's music: `music/smooth-ride/` + a name),
+//        that names a file in dist or a directory in dist (a directory + a name),
 //        followed through stylesheets, scripts and frames;
 //      - a _headers rule for one of its URLs, or for a file it loads, changed ("header rule changed: /learn/*");
 //      - it is the home or the 404 page ("always").

@@ -436,7 +436,7 @@ try {
         .map(([p, ...h]) => [p.trim(), Object.fromEntries(h.map(l => { const i = l.indexOf(':'); return [l.slice(0, i).trim(), l.slice(i + 1).trim()]; }))]);
       const eff = url => Object.assign({}, ...rules.filter(([p]) => p.endsWith('*') ? url.startsWith(p.slice(0, -1)) : url === p).map(([, h]) => h));
       const g = eff('/play/game.html'), g2 = eff('/play/game');
-      const others = ['/', '/index.html', '/play/', '/play/index.html', '/play/privacy.html', '/play/terms', '/learn/09-3-triangles/', '/learn/09-3-triangles/guide.html', '/ads.js', '/play/assets/x.js', '/play/v1/', '/play/v1/index.html', '/play/v1/music/smooth-ride/1-glass-garden.mp3'].map(u => [u, eff(u)]);
+      const others = ['/', '/index.html', '/play/', '/play/index.html', '/play/privacy.html', '/play/terms', '/learn/09-3-triangles/', '/learn/09-3-triangles/guide.html', '/ads.js', '/play/assets/x.js', '/play/v1/', '/play/v1/index.html'].map(u => [u, eff(u)]);
       const bad = others.filter(([, h]) => h['X-Frame-Options'] !== 'DENY' || (h['Content-Security-Policy'] && !/frame-ancestors 'none'/.test(h['Content-Security-Policy']))).map(([u]) => u);
       ok([g, g2].every(h => h['X-Frame-Options'] === 'SAMEORIGIN' && /frame-ancestors 'self'/.test(h['Content-Security-Policy'] || '') && !/googlesyndication|https:(?!\/\/)/.test(h['Content-Security-Policy']))
         && bad.length === 0, `_headers: play/game.html framed by the site only (SAMEORIGIN, frame-ancestors 'self', no ad hosts); every other page DENY ${bad.length ? 'NOT: ' + bad.join(' ') : ''}`);

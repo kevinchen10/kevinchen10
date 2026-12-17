@@ -217,7 +217,7 @@ try {
       `the home shows the solve, as the game saved it, and both buttons stay: ${JSON.stringify(after)}`);
     await shot('9c-home-solved');
     // version 1, the original game, at play/v1/: its start screen, its Learn link back to the home's Learn view, the
-    // legal pages one level up, and its music (fetched for Web Audio, which its policy allows from this site only)
+    // legal pages one level up, and no Monthly Teasers (taken out: no button, and the old links open the game)
     const w1 = await wipe(0);
     ok(w1.zeros > 0 && w1.ruleHidden && !w1.otherHidden && !w1.scaled, `Try version 1 leaves through the zero matrix, from its own rule (${JSON.stringify(w1)})`);
     await page.waitForURL(BASE + 'play/v1/', { timeout: 15000 });
@@ -228,10 +228,15 @@ try {
       no: (document.getElementById('hud-num') || {}).textContent || '',
       learn: innerWidth > 640 ? document.getElementById('quantl-learn')?.href : document.getElementById('quantl-learn-btn') && getComputedStyle(document.getElementById('quantl-learn-btn')).display !== 'none' && 'button',
       legal: [...document.querySelectorAll('a[href$=".html"]')].map(a => new URL(a.href).pathname),
-      music: await fetch(new URL('music/smooth-ride/1-glass-garden.mp3', location.href)).then(r => r.status, e => String(e)),
+      teasers: [...document.querySelectorAll('button, a')].filter(b => /teaser/i.test(b.textContent)).length,
     }));
-    ok(v1.start && /No\. \d+/.test(v1.no) && (v1.learn === BASE + '#/learn' || v1.learn === 'button') && v1.legal.length > 0 && v1.legal.every(p => /^\/play\/(terms|privacy|security)\.html$/.test(p)) && v1.music === 200,
-      `play/v1/ (version 1) shows the original game's start screen, its Learn link, the legal pages in play/ and its music (${JSON.stringify(v1)})`);
+    ok(v1.start && /No\. \d+/.test(v1.no) && (v1.learn === BASE + '#/learn' || v1.learn === 'button') && v1.legal.length > 0 && v1.legal.every(p => /^\/play\/(terms|privacy|security)\.html$/.test(p)) && v1.teasers === 0 && !fs.existsSync(path.join(DIST, 'play/v1/music')),
+      `play/v1/ (version 1) shows the original game's start screen, its Learn link, the legal pages in play/, no Monthly Teasers and no teaser music (${JSON.stringify(v1)})`);
+    for (const q of ['?teasers', '?teaser=2026-11']) {
+      await page.goto(BASE + 'play/v1/' + q); await settle(3500);
+      const t = await page.evaluate(() => ({ start: document.getElementById('primary')?.textContent.trim(), hud: (document.getElementById('hud-num') || {}).textContent || '' }));
+      ok(t.start === 'Start' && /No\. \d+/.test(t.hud), `play/v1/${q} (an old teaser link) opens the game's start screen (${JSON.stringify(t)})`);
+    }
     // version 1's end screen (a finished day, seeded): its simulated rank and Play again for practice (home/site/v1-rank.js;
     // check-v1-rank.mjs plays it through)
     await page.goto(BASE + 'play/v1/?debug'); await settle(2500);

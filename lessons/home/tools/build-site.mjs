@@ -260,7 +260,7 @@ a{color:#58C4DD}
 }
 
 // Version 1 (play/v1/, the original game) gets the Learn link it had, in its own shape: the same link in its top
-// bar wider than 640px, and on phones a "Learn" button under "Monthly Teasers" and "More" on its start screen.
+// bar wider than 640px, and on phones a "Learn" button beside "More" on its start screen.
 // Version 1 is never framed and carries no ads, so its links stay in the window as they are.
 {
   const file = path.join(OUT, 'play/v1/index.html');
@@ -271,7 +271,7 @@ a{color:#58C4DD}
 #quantl-learn:hover{color:var(--blue)}
 #quantl-learn:focus-visible{outline:1px solid var(--grey);outline-offset:4px}
 @media (max-width:640px){#quantl-learn{display:none}}
-@media (min-width:641px){#quantl-learn-btn{display:none}}
+@media (min-width:641px){#quantl-learn-btn{display:none}.home-block>.home-row{grid-template-columns:1fr}}
 </style>`;
   const js = `<script id="quantl-learn-js">(function () {
   var LEARN = '../../#/learn';
@@ -289,7 +289,7 @@ a{color:#58C4DD}
       k.id = 'quantl-learn-btn'; k.type = 'button'; k.className = 'ghost'; k.textContent = 'Learn';
       k.setAttribute('aria-label', 'Learn: the QuantL lessons');
       k.addEventListener('click', function () { location.href = LEARN; });
-      row.parentNode.insertBefore(k, row.nextSibling);
+      row.appendChild(k);
     }
   };
   new MutationObserver(add).observe(document.documentElement, { childList: true, subtree: true });
@@ -470,15 +470,15 @@ function zoomCss() {
 //   img        the home's, the game's and the legal pages' favicon is a data: SVG, and the home's
 //              lesson thumbnails are data: JPEGs; a lesson's summary cards show data: JPEG stills,
 //              and guides share the lessons' /learn/* header rule, so both allow data: images.
-//   connect    version 1 of the game (play/v1/) fetches its teaser music (music/*.mp3, same origin) for
-//              Web Audio. It loads its fonts with new FontFace(arrayBuffer), which no directive governs.
+//   (version 1 of the game, play/v1/, fetches nothing: its Monthly Teasers and their music were taken out. It
+//              loads its fonts from data: URLs with new FontFace(arrayBuffer), which no directive governs.)
 const PAGE_TYPES = {
   home: { styleAttr: true, font: ["'self'"], img: ['data:'], extraStyles: () => [zoomCss()] },
   game: { styleAttr: true, font: ['data:'], img: ['data:'] },
   // the game in the shell's frame (ads on): the game's policy, framed by the site itself only
   framedGame: { styleAttr: true, font: ['data:'], img: ['data:'], framedBy: "'self'" },
   // version 1, the original game (play/v1/): its own policy, as it had at play/; never framed, no ads
-  gameV1: { styleAttr: true, img: ['data:'], connect: ["'self'"] },
+  gameV1: { styleAttr: true, img: ['data:'] },
   gameShell: {},
   notFound: { img: ['data:'] },
   legal: { font: ["'self'"], img: ['data:'] },
@@ -589,7 +589,6 @@ for (const [p, csp] of sharedCsp) rules.push([p, { 'Content-Security-Policy': cs
 // caching: the legal pages' assets (play/assets: their stylesheet and its fonts) carry content hashes; everything else keeps its name across changes
 const cacheRules = [
   ['/play/assets/*', 'public, max-age=31536000, immutable'],
-  ['/play/v1/music/*', 'public, max-age=86400'],
   ['/fonts/*', 'public, max-age=604800'],
   // plain names that change with the pages: always revalidate, so a page never runs older code
   ...['/site.js', '/course.js', '/thumbs.js', '/core/*', '/layouts/*', ...(ADS.on ? ['/ads.js', '/ads.txt'] : [])].map(p => [p, HTML_CACHE]),
@@ -688,9 +687,8 @@ Each page's own hashes are in \`_headers\` and in its meta tag. Why each source 
   KaTeX fonts are inlined as \`data:\`.
 - \`img-src data:\`: the data: SVG favicon (home, game, legal pages) and the home's data: JPEG
   thumbnails, and the data: JPEG stills on a lesson's summary cards (guides share the lessons' rule).
-- \`connect-src 'self'\` (version 1 of the game, \`play/v1/\`, only): a teaser fetches its music
-  (\`play/v1/music/*.mp3\`) for Web Audio. Version 1 loads its fonts with \`new FontFace(arrayBuffer)\`,
-  which no directive governs, so it has no \`font-src\`.
+- Version 1 of the game (\`play/v1/\`) fetches nothing, so it has no \`connect-src\`. It loads its fonts
+  from \`data:\` URLs with \`new FontFace(arrayBuffer)\`, which no directive governs, so it has no \`font-src\`.
 
 ## Host notes
 

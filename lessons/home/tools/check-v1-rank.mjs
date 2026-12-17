@@ -70,7 +70,7 @@ try {
   const [rank, of, pct] = m ? [num(m[1]), num(m[2]), +m[3]] : [0, 0, 0];
   ok(of >= 301 && of <= 501 && rank >= 1 && rank <= of, `#${rank} of ${of}: a field of 300 to 500 others`);
   ok(!!m && (Math.abs(100 * (of - rank) / (of - 1) - pct) <= 2 || (pct === 1 && rank === of)), `the rank agrees with the percentage (${pct}%)`);
-  ok(e1.again === 'Play again for practice' && e1.againInRow, `"Play again for practice" sits with Monthly Teasers and More (${e1.again})`);
+  ok(e1.again === 'Play again for practice' && e1.againInRow, `"Play again for practice" sits with More (${e1.again})`);
   ok(e1.rankColor === 'rgb(255, 255, 0)' && /KaTeX_Main/.test(e1.rankFont || ''), `the line is in the game's type, the numbers in its yellow (${e1.rankColor}, ${e1.rankFont})`);
   ok(await inView(p), 'the rank line and the button are on screen, with no sideways scroll');
   const kv = await p.evaluate(() => Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)])));

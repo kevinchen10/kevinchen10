@@ -19,7 +19,7 @@
 // Each pass visits the home and its views, both versions of the game from the home's two buttons (the zero-matrix
 // wipe each time), version 2 (play/: How to play, today's puzzle solved with the sound on, its rank and Play again
 // after it, then, with the save cleared, a run given up), version 1 (play/v1/: a round played, a finished day's end
-// screen with its rank and Play again, ?teasers with a teaser and its music, ?more), the legal pages, and every lesson's index.html (both modes, a few beats each) and guide.html. It fails on any
+// screen with its rank and Play again, ?teasers (now the start screen), ?more), the legal pages, and every lesson's index.html (both modes, a few beats each) and guide.html. It fails on any
 // securitypolicyviolation event, page error, console error, HTTP error, or request to another origin.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -328,7 +328,7 @@ try {
       await G().click('#giveup'); await wait(400); await G().click('#giveYes'); await wait(3000);
       if (!(await G().evaluate(() => /You gave up/.test(document.getElementById('results').textContent)))) note('the run given up did not end at its results');
     });
-    // version 1, the original game (play/v1/, never framed): a round or two with the sound on, a teaser with its music, More
+    // version 1, the original game (play/v1/, never framed): a round or two with the sound on, the old teaser link, More
     await visit('game version 1: play/v1/ (a round played)', async () => {
       await page.goto(BASE + 'play/v1/'); await wait(4000);
       await page.waitForFunction(() => { const b = document.getElementById('primary'); return b && !b.disabled; }, null, { timeout: 30000 });
@@ -365,21 +365,9 @@ try {
       if (!(await page.evaluate(() => document.getElementById('primary')?.textContent.trim() === 'Start'))) note('Play again did not open a fresh start screen');
       await page.evaluate(() => Object.keys(localStorage).filter(k => /^quantl:(day|v1:run):/.test(k)).forEach(k => localStorage.removeItem(k)));
     });
-    await visit('game version 1: play/v1/?teasers (a teaser opened, with its music)', async () => {
-      const music = [];
-      const onReq = r => { if (/\/play\/v1\/music\/.+\.mp3$/.test(r.url())) music.push(r.url()); };
-      page.on('request', onReq);
+    await visit('game version 1: play/v1/?teasers (taken out: opens the normal game)', async () => {
       await page.goto(BASE + 'play/v1/?teasers'); await wait(3500);
-      await page.locator('#stage a').first().click({ timeout: 10000 }); await wait(3000);
-      const box = await page.locator('#stage').boundingBox();
-      for (let k = 0; k < 4; k++) {
-        await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.6); await wait(1200);
-        const label = await page.evaluate(() => { const b = document.getElementById('primary'); return b && !b.disabled && b.offsetParent ? b.textContent.trim() : null; });
-        if (label) { await page.click('#primary'); await wait(1800); }
-      }
-      page.off('request', onReq);
-      // the reason version 1's policy has connect-src 'self'
-      if (!music.length) note('the teaser fetched no music: check whether connect-src is still needed');
+      if (!(await page.evaluate(() => document.getElementById('primary')?.textContent.trim() === 'Start'))) note('?teasers did not open the start screen');
     });
     await visit('game version 1: play/v1/?more', async () => {
       await page.goto(BASE + 'play/v1/?more'); await wait(4000);

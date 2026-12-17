@@ -108,7 +108,7 @@
     }
   } catch (e) { /* storage blocked */ }
 
-  // the end screen: the game's "Copy result" button, and its Monthly Teasers / More row
+  // the end screen: the game's "Copy result" button, and its Share / More row
   function atEnd() {
     var p = document.getElementById('primary');
     return p && !p.hidden && /^(Copy result|Copied)/.test(p.textContent) && document.querySelector('#controls > .share-actions');
