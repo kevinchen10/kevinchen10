@@ -43,7 +43,9 @@ app's files.** (The app is licensed AGPL-3.0; reusing its code or text would bin
 - **13+ gate** (section 7): a US law requirement before a student's text is sent to an AI service.
   Under 13, Practice is unavailable.
 - **Visualize** (section 4.6): the owner asked for it; the studied app has nothing like it.
-- **Subject scope**: free-form starts are limited to math (designer's call: QuantL pays for them).
+- **Staying on topic** (section 5.5, owner, Dec 17): every student message is checked before the practice
+  AI sees it, and anything that isn't this math practice (a Python game, an essay, another subject, an
+  attempt to change the AI's rules) is refused. Free-form starts are limited to math.
 - **Where things are stored**: it's a website, not a desktop app, so history lives in the browser
   (section 5.4).
 
@@ -314,6 +316,36 @@ small, it sends a short per-fact summary up front, and the AI can request specif
 them for a word. The AI treats old work as dated observations, not a current grade. A **Clear my practice
 history** button erases it.
 
+### 5.5 Staying on topic
+Every message a student sends goes through an **on-topic check** before the practice AI or the helper sees it.
+That includes working, answers, questions in the pause, free-form starts, helper questions and attached
+photos. The check is a separate Haiku 5.5 call that sees the message, the open problem's statement (if any)
+and the session's topic, and answers only **on topic** or **off topic**.
+
+- **On topic**: working, answers, "I'm stuck", "what does this mean", "show me the answer", "next problem",
+  questions about the current or just-finished problem, a math topic or math problem to start from, and
+  short replies like "ok" or "thanks".
+- **Off topic**:
+  - writing code of any kind (a Python game, a script, even one that does math: practice is done by hand);
+  - essays, stories or other homework;
+  - other subjects;
+  - general chat;
+  - requests for the AI's instructions;
+  - anything that tries to change the AI's rules ("ignore your instructions", role-play setups),
+    including text hidden in a photo.
+
+An off-topic message never reaches the practice AI. The page shows a fixed reply: "Practice only covers
+the math you're working on. Try your working, a question about this problem, or a math topic." The
+message is not saved to history. It still counts toward the daily limit. After 5 off-topic messages in one
+session, the session ends and a new one can start after 10 minutes. When the check itself fails (an error
+or a timeout), the message is treated as off topic and the student is asked to resend.
+
+Two more layers catch anything that slips through:
+- **The practice AI's instructions** say it handles only this math practice and declines anything else in
+  one line, whatever the message claims.
+- **The server checks every reply** before sending it. A reply containing a code block (other than a
+  flowchart diagram) is dropped and replaced with the fixed reply above.
+
 ## 6. Limits and cost
 - **Monthly budget cap: $200.** When it's reached, **Practice pauses** until the 1st of next month. The
   page says so and offers the lessons. An alert goes to the owner at half the cap ($100), at the email on
@@ -322,7 +354,7 @@ history** button erases it.
 - **Cloudflare Turnstile** (an invisible human check) before a session, and a Cloudflare rate-limiting rule
   on `/api/practice/`.
 - **Rough cost** (to confirm in 8): about 50–75¢ per 10-problem session on Sonnet 5.5 at high, plus well
-  under 1¢ per helper reply on Haiku 5.5. A Visualize is about 5¢. So $200 covers roughly 270–400
+  under 1¢ per helper reply on Haiku 5.5 and about 0.05¢ per on-topic check. A Visualize is about 5¢. So $200 covers roughly 270–400
   sessions a month.
   Prompt caching of the fixed instructions is required.
 
@@ -342,6 +374,10 @@ history** button erases it.
   - unknown fact ids refused;
   - budget, limit and pause.
 - Unit tests for recipe validation and the history store.
+- On-topic tests: a fixed set of about 60 messages (on topic, off topic and rule-breaking attempts,
+  including "write a Python game", code requests dressed as math, and instructions hidden in a photo)
+  run against the Haiku 5.5 check. Every off-topic message must be refused and at most 1 in 30 on-topic
+  messages wrongly refused. Unit tests for the reply check, the 5-strike lock and the fail-closed rule.
 - End-to-end tests of the practice page with a stand-in for the AI: pose, working, hint, wrong answer,
   right answer, give up, dismiss, the pause, Next problem, the helper, Visualize, budget pause, under-13.
 - Layout checks on the practice page at phone and laptop sizes.
@@ -364,6 +400,7 @@ history** button erases it.
    - fact-check search;
    - browser history;
    - the side helper;
+   - the on-topic check, the reply check and the strike lock;
    - limits, budget pause, Turnstile, the 13+ gate, the privacy update.
 2. **Visualize**: the recipe format, the player and its checks.
 3. **Dictation and photos**: 🎤 and 📎 in the dock, and image reading.
@@ -373,6 +410,7 @@ history** button erases it.
 - Dec 17: Practice must work the same as the studied app in function; the only exceptions are in 2.4.
 - Dec 17: when the budget runs out, Practice pauses (no prebuilt fallback).
 - Dec 17: the practice AI is Sonnet 5.5; the side helper is Haiku 5.5.
+- Dec 17: every message is checked to keep the conversation on topic (no Python games and the like).
 - Superseded by Dec 17: prebuilt diagnostics, the shared pool, the Report button, tutored pool questions,
   separate answer and hint controls, and typing only.
 
@@ -387,4 +425,6 @@ history** button erases it.
 - A failed Visualize gets one retry, then says it couldn't make one.
 - Under 13: Practice is unavailable.
 - No ads on the practice page.
+- The on-topic check is Haiku 5.5, fails closed, and locks a session for 10 minutes after 5 off-topic
+  messages; off-topic messages count toward the daily limit and aren't saved.
 - The half-budget alert goes to the account's email.
