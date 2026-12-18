@@ -1021,7 +1021,7 @@ window.COURSE = {
      "hook": "whirl",
      "guide": true,
      "quote": {
-      "text": "This is not only the most useful and most general problem in geometry that I know, but even that I have ever desired to know.",
+      "text": "…this is not only the most useful and most general problem in geometry that I know, but even that I have ever desired to know.",
       "who": "René Descartes (1596–1650)"
      }
     },
@@ -1144,7 +1144,7 @@ window.COURSE = {
      "hook": "euclid-known",
      "guide": true,
      "quote": {
-      "text": "Magnitudes are in equilibrium at distances reciprocally proportional to their weights.",
+      "text": "Two magnitudes, whether commensurable or incommensurable, balance at distances reciprocally proportional to the magnitudes.",
       "who": "Archimedes (c. 287–212 BCE)"
      }
     },
@@ -1157,7 +1157,7 @@ window.COURSE = {
      "hook": "stick",
      "guide": true,
      "quote": {
-      "text": "The centre of gravity of any triangle is at the intersection of the lines drawn from any two angles to the middle points of the opposite sides respectively.",
+      "text": "…the centre of gravity of any triangle is at the intersection of the lines drawn from any two angles to the middle points of the opposite sides respectively.",
       "who": "Archimedes (c. 287–212 BCE)"
      }
     },
@@ -1215,7 +1215,7 @@ window.COURSE = {
      "hook": "map",
      "guide": true,
      "quote": {
-      "text": "The area of any circle is equal to a right-angled triangle in which one of the sides about the right angle is equal to the radius, and the other to the circumference.",
+      "text": "The area of any circle is equal to a right-angled triangle in which one of the sides about the right angle is equal to the radius, and the other to the circumference, of the circle.",
       "who": "Archimedes (c. 287–212 BCE)"
      }
     },
