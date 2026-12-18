@@ -576,9 +576,9 @@
     "answer": "Every point on the circle is the same distance from the center, so every radius is the same length, and the center is what ties the whole circle together."
   },
   "12-2-tangents": {
-    "text": "This is not only the most useful and most general problem in geometry that I know, but even that I have ever desired to know.",
+    "text": "…this is not only the most useful and most general problem in geometry that I know, but even that I have ever desired to know.",
     "who": "René Descartes (1596–1650)",
-    "source": "La Géométrie, 1637, on drawing a line at right angles to a curve",
+    "source": "La Géométrie, Book II, 1637, on drawing a line at right angles to a curve (trans. D. E. Smith and M. L. Latham, 1925)",
     "attributed": false,
     "ask": "Why would a line that meets a curve at a right angle help you find the tangent there?",
     "answer": "The tangent and the perpendicular through the same point are tied together; for a circle the tangent is perpendicular to the radius, so knowing one gives the other."
@@ -648,15 +648,15 @@
     "answer": "It must be the same distance from all three sides, so it lies where the angle bisectors meet."
   },
   "13-4-cevas-theorem": {
-    "text": "Magnitudes are in equilibrium at distances reciprocally proportional to their weights.",
+    "text": "Two magnitudes, whether commensurable or incommensurable, balance at distances reciprocally proportional to the magnitudes.",
     "who": "Archimedes (c. 287–212 BCE)",
-    "source": "On the Equilibrium of Planes, Book I, Propositions 6 and 7 (paraphrase of the law of the lever)",
-    "attributed": true,
+    "source": "On the Equilibrium of Planes, Book I, Propositions 6 and 7 (T. L. Heath translation, 1897)",
+    "attributed": false,
     "ask": "Put weights on the corners of a triangle so a cevian balances: how does a weight ratio become a length ratio?",
     "answer": "The heavier end sits closer to the balance point, so the two segment lengths are in the inverse ratio of the weights. Multiplying such ratios around the triangle gives 1."
   },
   "13-5-the-centroid-of-a-triangle": {
-    "text": "The centre of gravity of any triangle is at the intersection of the lines drawn from any two angles to the middle points of the opposite sides respectively.",
+    "text": "…the centre of gravity of any triangle is at the intersection of the lines drawn from any two angles to the middle points of the opposite sides respectively.",
     "who": "Archimedes (c. 287–212 BCE)",
     "source": "On the Equilibrium of Planes, Book I, Proposition 14 (T. L. Heath translation, 1897)",
     "attributed": false,
@@ -682,15 +682,15 @@
   "14-2-the-perimeter-of-a-regular-polygon": {
     "text": "The ratio of the circumference of any circle to its diameter is less than 3 1/7 but greater than 3 10/71.",
     "who": "Archimedes (c. 287–212 BCE)",
-    "source": "Measurement of a Circle, Proposition 3 (Heath translation, 1897)",
+    "source": "Measurement of a Circle, Proposition 3 (T. L. Heath translation, 1897)",
     "attributed": false,
     "ask": "Archimedes trapped this ratio using polygons with 96 sides. Why is a perimeter the natural thing to compute for a polygon?",
     "answer": "A regular polygon has equal sides, so its perimeter is just the number of sides times one side length. Polygons inside and outside the circle give lower and upper bounds."
   },
   "14-3-the-area-of-a-regular-polygon": {
-    "text": "The area of any circle is equal to a right-angled triangle in which one of the sides about the right angle is equal to the radius, and the other to the circumference.",
+    "text": "The area of any circle is equal to a right-angled triangle in which one of the sides about the right angle is equal to the radius, and the other to the circumference, of the circle.",
     "who": "Archimedes (c. 287–212 BCE)",
-    "source": "Measurement of a Circle, Proposition 1 (Heath translation, 1897)",
+    "source": "Measurement of a Circle, Proposition 1 (T. L. Heath translation, 1897)",
     "attributed": false,
     "ask": "Cut a regular polygon into triangles from its center. What do the triangle heights and the bases add up to?",
     "answer": "The heights are all the apothem and the bases add up to the perimeter, so the area is half the apothem times the perimeter, the same shape of result Archimedes found for the circle."
