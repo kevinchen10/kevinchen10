@@ -2,7 +2,7 @@
 // browser: every round's card waits for Start with the clock held full, and round 3 is Make the Target,
 // version 2's puzzle of the day (four cards, + − × ÷, exact fractions), scored by time: 100 within 30 s,
 // then down in a straight line to 40 at 90 s, 0 if not solved. Also its practice under More, phones,
-// an old saved day (Quick Math in round 3) and no network requests.
+// an old saved day (Quick Math in round 3, finished or left mid-way) and no network requests.
 //   node lessons/home/tools/check-v1-target.mjs [shotdir]     exits 1 on any failure
 import path from 'node:path';
 import net from 'node:net';
@@ -306,7 +306,7 @@ async function practice() {
     ok(!!s, `E: a solve offers "New puzzle" (${(await appState(p)).primary})`);
     await shot(p, 'practice-solved-1280.png');
     await p.click('#primary');
-    s = await until(p, s => s.target && s.stageCards.length === 4 && JSON.stringify(s.target) !== JSON.stringify(pz) && s.phase !== 'practice-done', 6000);
+    s = await until(p, s => s.target && s.target.elapsed === null && s.stageCards.length === 4 && s.stageCards.join() === s.target.cards.join() && JSON.stringify([s.target.numbers, s.target.target]) !== JSON.stringify([pz.numbers, pz.target]) && s.phase !== 'practice-done', 6000);
     ok(!!s, `E: and New puzzle deals another (${JSON.stringify(s?.target)})`);
     ok(!errs.length, `E: no page errors (${errs.slice(0, 3)})`);
   } finally { await ctx.close(); }
@@ -340,6 +340,26 @@ async function oldDay() {
   } finally { await ctx.close(); }
 }
 
+// G. A day left in the middle of Quick Math (saved before this change) with its clock run out: round 3 counts as
+// Make the Target, not solved, 0, with no closeness line from the old round's answer
+async function oldMidRound() {
+  const tasks = (await (async () => { const { ctx, p } = await open(); const t = await p.evaluate(() => window.__quantl.app.tasks.map(t => t.id)); await ctx.close(); return t; })()).map(t => t === 'target' ? 'quick' : t);
+  const state = { v: 1, day: DAY, fmt: 3, tasks, active: { index: 2, deadline: Date.now() - 5000, draft: { solved: 3, typed: '1' } },
+    rounds: [{ task: tasks[0], score: 72, answer: null, timedOut: true, result: null }, { task: tasks[1], score: 64, answer: null, timedOut: true, result: null }, null, null, null, null] };
+  const { ctx, p, errs } = await open({}, '?debug&day=' + DAY, { ['quantl:day:' + DAY]: JSON.stringify(state) });
+  try {
+    const s0 = await appState(p);
+    ok(/round 3 of 6/.test(s0.primary), `G: a day left mid-way through Quick Math opens on round 3 (${s0.primary})`);
+    await p.click('#primary');
+    const s = await until(p, s => s.phase === 'next', 15000);
+    const r3 = (await saved(p))?.rounds?.[2];
+    ok(!!s && r3?.task === 'target' && r3.score === 0 && r3.answer === null && r3.timedOut === true, `G: its round 3 ran out while away: Make the Target, 0, no answer kept (${JSON.stringify(r3)})`);
+    const texts = await sceneTexts(p);
+    ok(!texts.some(t => /points from|Way off/.test(t)), `G: no closeness words for it (${texts.filter(t => /from|off/.test(t))})`);
+    ok(!errs.length, `G: no page errors (${errs.slice(0, 3)})`);
+  } finally { await ctx.close(); }
+}
+
 const src = fs.readFileSync(path.join(PLAY, 'v1/index.html'), 'utf8');
 ok(!/Quick Math/.test(src), 'the page has no "Quick Math" anywhere');
 const run = async (name, f) => { try { await f(); } catch (e) { ok(false, `${name}: ${e.message.split('\n')[0]}`); } };
@@ -348,7 +368,7 @@ try {
   await Promise.all([
     run('D 390x844', () => phone({ width: 390, height: 844 }, '390x844')),
     run('D 844x390', () => phone({ width: 844, height: 390 }, '844x390')),
-    run('E', practice), run('F', oldDay)]);
+    run('E', practice), run('F', oldDay), run('G', oldMidRound)]);
 } finally {
   await browser.close(); server.kill();
 }
