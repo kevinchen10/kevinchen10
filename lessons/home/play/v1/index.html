@@ -532,10 +532,13 @@ const showTree=(t,top=true)=>t.leaf?String(t.v[0]):(top?'':'(')+showTree(t.l,fal
     };
     b.fade = () => {
       if (layer.dataset.gone) return;
-      ((layer.dataset.gone = `1`), (b.on = !1));
+      ((layer.dataset.gone = `1`), (b.on = !1), (row.style.pointerEvents = `none`));
+      // gone for the keyboard too: a card left holding the focus would take the Enter meant for the next button
+      layer.contains(document.activeElement) && document.activeElement.blur();
+      let hide = () => (layer.style.visibility = `hidden`);
       reduced() || scene.skipping
-        ? (layer.style.opacity = `0`)
-        : layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: EASE, fill: `forwards` });
+        ? ((layer.style.opacity = `0`), hide())
+        : (layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: EASE, fill: `forwards` }).onfinish = hide);
     };
     scene.onResize(() => b.layout());
     return b;

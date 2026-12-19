@@ -217,13 +217,22 @@ async function slowSolve() {
     await p.keyboard.press('Escape'); await p.waitForTimeout(150); await p.keyboard.press('Escape'); await p.waitForTimeout(250);
     s = await appState(p);
     ok(s.stageCards.join() === NUMBERS.join(), `B: Escape with nothing picked goes back to the four starting cards (${s.stageCards})`);
-    // solve at about 40 s
-    await p.waitForTimeout(Math.max(0, 39500 - (Date.now() - t0)));
-    await play(p, SOLUTION);
-    const t = (Date.now() - t0 - 250) / 1000;
+    // solve at about 40 s, with the mouse this time (card, operation button, card)
+    await p.waitForTimeout(Math.max(0, 39000 - (Date.now() - t0)));
+    for (const [a, op, b] of SOLUTION) {
+      await p.click(`#stage button >> nth=${a - 1}`);
+      await p.click(`#controls button:text-is("${{ '+': '+', '-': '−', '*': '×', '/': '÷' }[op]}")`);
+      await p.click(`#stage button >> nth=${b - 1}`);
+    }
+    const t = (Date.now() - t0) / 1000;
     s = await until(p, s => s.phase === 'next', 30000, 250);
     const r3 = (await saved(p))?.rounds?.[2];
     ok(r3 && Math.abs(r3.score - expected(t)) <= 1, `B: solved after ${t.toFixed(1)} s it scores ${expected(t)} ± 1 (${r3?.score})`);
+    // the cards have gone: none can be seen, clicked or hold the focus, so Enter presses Next round
+    const left = await p.evaluate(() => ({ shown: [...document.querySelectorAll('#stage button')].filter(b => b.checkVisibility({ visibilityProperty: true, opacityProperty: true })).length, focus: !!document.activeElement?.closest('#stage') }));
+    ok(left.shown === 0 && !left.focus, `B: after the solve no card is left showing or focused (${JSON.stringify(left)})`);
+    await p.keyboard.press('Enter');
+    ok(!!(await until(p, s => s.phase !== 'next', 3000, 100)), 'B: Enter then goes on to the next round');
     ok(!errs.length, `B: no page errors (${errs.slice(0, 3)})`);
   } finally { await ctx.close(); }
 }
