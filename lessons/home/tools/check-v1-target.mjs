@@ -1,9 +1,12 @@
 // Version 1 of the daily game (lessons/home/play/v1/, served as it sits, no site build needed) in a real
 // browser: every round's card waits for Start with the clock held full, and round 3 is Make the Target,
 // version 2's puzzle of the day (four cards, + − × ÷, exact fractions), scored by time: 100 within 30 s,
-// then down in a straight line to 40 at 90 s, 0 if not solved. Also its practice under More, phones,
-// an old saved day (Quick Math in round 3, finished or left mid-way) and no network requests.
+// then down in a straight line to 40 at 90 s, 0 if not solved (or solved at the limit). Also its practice under
+// More, phones, an old saved day (Quick Math in round 3, finished or left mid-way), no network requests, a double
+// press at "Next round", round 3's messages against the countdown, "You vs you" with old Quick Math scores,
+// long card values, and Quick Math practice's leftovers on the device.
 //   node lessons/home/tools/check-v1-target.mjs [shotdir]     exits 1 on any failure
+//   ONLY=H,I node ...                                            runs only the parts named
 import path from 'node:path';
 import net from 'node:net';
 import fs from 'node:fs';
@@ -157,6 +160,7 @@ async function laptopDay() {
     s = await until(p, s => s.phase === 'intro' && s.card, 10000);
     ok(s?.card?.name === 'Make the Target', `A: round 3 is Make the Target (${s?.card?.name})`);
     ok(s?.card?.lines?.[0] === 'Round 3 of 6 · 90 seconds' && s.card.lines[1] === INSTRUCTION && s.card.lines.length >= 3, `A: its card says "Round 3 of 6 · 90 seconds", the instruction and the how-to (${JSON.stringify(s?.card?.lines)})`);
+    ok(/type 1–4 and \+ − \* \//.test(s?.card?.lines?.[2] ?? '') && !/× ÷\)/.test(s?.card?.lines?.[2] ?? ''), `A: the keyboard how-to names the keys that work, * and / ("${s?.card?.lines?.[2]}")`);
     await p.waitForTimeout(2500); await shot(p, 'round3-card-1280.png');
     s = await appState(p);
     ok(s.timer === '90' && !s.running, `A: the clock shows 90 and waits (${s.timer})`);
@@ -191,6 +195,7 @@ async function slowSolve() {
   try {
     let s = await toRound3Card(p);
     ok(s?.card?.name === 'Make the Target', 'B: a day with two rounds played opens on Make the Target');
+    await p.waitForTimeout(1000); // Start lets go of presses in the card's first 0.7 s
     await p.click('#primary');
     s = await until(p, s => s.phase === 'play', 5000, 50);
     const t0 = Date.now();
@@ -349,36 +354,224 @@ async function oldDay() {
   } finally { await ctx.close(); }
 }
 
-// G. A day left in the middle of Quick Math (saved before this change) with its clock run out: round 3 counts as
-// Make the Target, not solved, 0, with no closeness line from the old round's answer
-async function oldMidRound() {
-  const tasks = (await (async () => { const { ctx, p } = await open(); const t = await p.evaluate(() => window.__quantl.app.tasks.map(t => t.id)); await ctx.close(); return t; })()).map(t => t === 'target' ? 'quick' : t);
-  const state = { v: 1, day: DAY, fmt: 3, tasks, active: { index: 2, deadline: Date.now() - 5000, draft: { solved: 3, typed: '1' } },
+// each day's six rounds, as the page deals them (read from ?debug)
+async function lineups(days) {
+  const ctx = await browser.newContext(), p = await ctx.newPage(), out = {};
+  try {
+    for (const d of days) {
+      await p.goto(BASE + '?debug&day=' + d);
+      await p.waitForFunction(() => window.__quantl?.app?.tasks);
+      out[d] = await p.evaluate(() => window.__quantl.app.tasks.map(t => t.id));
+    }
+  } finally { await ctx.close(); }
+  return out;
+}
+const addDays = (d, n) => new Date(Date.UTC(...d.split('-').map((x, i) => +x - (i === 1))) + n * 864e5).toISOString().slice(0, 10);
+const hintLook = p => p.evaluate(() => { const h = document.getElementById('hint'); return { text: h.textContent.trim(), bad: h.classList.contains('bad') }; });
+
+// G. A day left in the middle of Quick Math (saved before this change), its clock still running or run out:
+// round 3 starts again as Make the Target from its card, with the full 90 seconds
+async function oldMidRound(ahead) {
+  const tag = ahead ? 'G (clock still running)' : 'G (clock run out)';
+  const tasks = (await lineups([DAY]))[DAY].map(t => t === 'target' ? 'quick' : t);
+  const state = { v: 1, day: DAY, fmt: 3, tasks, active: { index: 2, deadline: Date.now() + (ahead ? 20000 : -5000), draft: { solved: 3, typed: '1' } },
     rounds: [{ task: tasks[0], score: 72, answer: null, timedOut: true, result: null }, { task: tasks[1], score: 64, answer: null, timedOut: true, result: null }, null, null, null, null] };
   const { ctx, p, errs } = await open({}, '?debug&day=' + DAY, { ['quantl:day:' + DAY]: JSON.stringify(state) });
   try {
     const s0 = await appState(p);
-    ok(/round 3 of 6/.test(s0.primary), `G: a day left mid-way through Quick Math opens on round 3 (${s0.primary})`);
+    ok(/round 3 of 6/.test(s0.primary), `${tag}: a day left mid-way through Quick Math opens on round 3 (${s0.primary})`);
     await p.click('#primary');
-    const s = await until(p, s => s.phase === 'next', 15000);
+    let s = await until(p, s => s.phase === 'intro' && s.card, 10000);
+    ok(s?.card?.name === 'Make the Target', `${tag}: Continue shows Make the Target's card (${JSON.stringify(s?.card)} ${s?.phase})`);
+    await p.waitForTimeout(1500);
+    s = await appState(p);
+    ok(s.phase === 'intro' && s.timer === '90' && !s.running, `${tag}: and its clock waits, full at 90 (${s.phase}, ${s.timer}, running ${s.running})`);
+    ok(!errs.length, `${tag}: no page errors (${errs.slice(0, 3)})`);
+  } finally { await ctx.close(); }
+}
+
+// H. A double press at "Next round" (a double click, two taps, Enter twice, Enter held) does not also press the
+// next card's Start: the card stays up 1 s later, and one deliberate press then starts the round
+async function doublePress(how) {
+  const touch = how === 'two taps';
+  const { ctx, p, errs } = await open(touch ? { hasTouch: true } : {}, '?debug&limit=3&day=' + DAY);
+  const press = sel => touch ? p.tap(sel) : p.click(sel);
+  try {
+    await press('#primary');
+    let s = await until(p, s => s.phase === 'intro' && s.card, 10000);
+    await p.waitForTimeout(1000);
+    await press('#primary');
+    s = await until(p, s => s.phase === 'next' && s.primaryOn, 30000, 100);
+    if (!s) throw new Error('never reached Next round');
+    await p.waitForTimeout(500);
+    if (how === 'double click') await p.dblclick('#primary');
+    else if (touch) { await p.tap('#primary'); await p.waitForTimeout(150); await p.tap('#primary'); }
+    else if (how === 'Enter twice') { await p.keyboard.press('Enter'); await p.waitForTimeout(120); await p.keyboard.press('Enter'); }
+    else if (how === 'Enter twice on the button') { await p.focus('#primary'); await p.keyboard.press('Enter'); await p.waitForTimeout(120); await p.keyboard.press('Enter'); }
+    else if (how === 'Enter held') { await p.keyboard.down('Enter'); await p.waitForTimeout(900); await p.keyboard.down('Enter'); await p.waitForTimeout(50); await p.keyboard.up('Enter'); }
+    await p.waitForTimeout(1000);
+    s = await appState(p);
+    ok(s.phase === 'intro' && /^Round 2 of 6/.test(s.card?.lines?.[0] ?? '') && s.primary === 'Start' && s.primaryOn && !s.running,
+      `H ${how} at Next round: 1 s later round 2's card is still up, Start not yet taken (${s.phase}, ${s.card?.lines?.[0]}, ${s.primary}, on ${s.primaryOn}, running ${s.running})`);
+    if (how === 'double click') await shot(p, 'double-click-next-round.png');
+    await press('#primary');
+    s = await until(p, s => s.phase === 'play', 5000, 50);
+    ok(!!s, `H ${how}: one deliberate press after that starts round 2`);
+    ok(!errs.length, `H ${how}: no page errors (${errs.slice(0, 3)})`);
+  } finally { await ctx.close(); }
+}
+
+// I. Round 3's messages and the "N seconds left" countdown share the line under the stage: a wrong result
+// before the countdown, a division by 0 during it, then a solve, leaves no old red message behind
+async function staleHint() {
+  const { ctx, p, errs } = await open({}, '?debug&limit=10&day=' + DAY, seedRound3);
+  try {
+    await toRound3Card(p); await p.waitForTimeout(1000);
+    await p.click('#primary');
+    let s = await until(p, s => s.phase === 'play', 5000, 50);
+    if (!s) throw new Error('round 3 never started');
+    // all four added up (never the target: the schedule leaves out puzzles where the sum is the target)
+    await play(p, [[1, '+', 2], [1, '+', 2], [1, '+', 2]]);
+    let h = await hintLook(p);
+    ok(/isn.t the target/.test(h.text) && h.bad, `I: a wrong result shows in red ("${h.text}", bad ${h.bad})`);
+    s = await until(p, s => /seconds? left/.test(s.hint), 8000, 100);
+    ok(!!s, `I: then the countdown takes the line (${s?.hint})`);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(250);
+    // 0 from the two equal numbers, then a division by it, during the countdown
+    const i = NUMBERS.findIndex((v, k) => NUMBERS.indexOf(v) !== k), j = NUMBERS.indexOf(NUMBERS[i]);
+    await play(p, [[j + 1, '-', i + 1]]);
+    s = await appState(p);
+    const z = s.stageCards.indexOf('0'), other = z === 0 ? 1 : 0;
+    // every look the line takes from here on (the countdown can take it back within the second)
+    await p.evaluate(() => { const h = document.getElementById('hint'), log = window.__hintLog = [];
+      new MutationObserver(() => log.push({ text: h.textContent.trim(), bad: h.classList.contains('bad') })).observe(h, { childList: true, characterData: true, subtree: true, attributes: true }); });
+    await play(p, [[other + 1, '/', z + 1]]);
+    await p.waitForTimeout(1300);
+    const log = await p.evaluate(() => window.__hintLog), d0 = log.findIndex(e => /divide by 0/.test(e.text));
+    ok(d0 >= 0 && log[d0].bad, `I: dividing by 0 in the last seconds shows in red (${JSON.stringify(log[d0])})`);
+    const after = log.slice(d0 + 1).filter(e => /seconds? left/.test(e.text));
+    ok(after.length > 0 && after.every(e => !e.bad), `I: the countdown that follows is not red (${JSON.stringify(after)})`);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(150); await p.keyboard.press('Escape'); await p.waitForTimeout(250);
+    await play(p, SOLUTION);
+    s = await until(p, s => s.phase === 'next', 15000, 100);
+    h = await hintLook(p);
     const r3 = (await saved(p))?.rounds?.[2];
-    ok(!!s && r3?.task === 'target' && r3.score === 0 && r3.answer === null && r3.timedOut === true, `G: its round 3 ran out while away: Make the Target, 0, no answer kept (${JSON.stringify(r3)})`);
-    const texts = await sceneTexts(p);
-    ok(!texts.some(t => /points from|Way off/.test(t)), `G: no closeness words for it (${texts.filter(t => /from|off/.test(t))})`);
-    ok(!errs.length, `G: no page errors (${errs.slice(0, 3)})`);
+    ok(!!s && r3?.score > 0, `I: the solve in the last seconds counts (${r3?.score})`);
+    ok(!/isn.t the target|divide by 0/.test(h.text) && !h.bad, `I: after the solve the line under the stage has no old red message ("${h.text}", bad ${h.bad})`);
+    ok(!errs.length, `I: no page errors (${errs.slice(0, 3)})`);
+  } finally { await ctx.close(); }
+}
+
+// J. "You vs you" compares a round with itself only: Quick Math scores from before this change (saved as round 3,
+// now read as Make the Target) don't count as Make the Target's trend
+async function trend() {
+  const past = Array.from({ length: 13 }, (_, k) => addDays(DAY, -(k + 1)));
+  const lines = await lineups([DAY, ...past]);
+  const seed = {};
+  for (const d of past) {
+    const thisWeek = d >= addDays(DAY, -6), tasks = lines[d].map(t => t === 'target' ? 'quick' : t);
+    seed['quantl:day:' + d] = JSON.stringify({ v: 1, day: d, fmt: 3, tasks, active: null,
+      rounds: tasks.map(t => ({ task: t, score: t === 'quick' ? (thisWeek ? 95 : 15) : t === 'cut' ? (thisWeek ? 80 : 60) : 60, answer: null, timedOut: true, result: null })) });
+  }
+  seed['quantl:day:' + DAY] = JSON.stringify({ v: 1, day: DAY, fmt: 3, tasks: lines[DAY], active: null,
+    rounds: lines[DAY].map((t, i) => i === 2 ? null : { task: t, score: t === 'cut' ? 80 : 60, answer: null, timedOut: true, result: null }) });
+  const { ctx, p, errs } = await open({}, '?debug&limit=3&day=' + DAY, seed);
+  try {
+    for (let i = 0; i < 200 && (await appState(p)).phase !== 'end'; i++) {
+      const s = await appState(p);
+      if (s.primaryOn && !/Copy result/.test(s.primary)) await p.click('#primary').catch(() => {});
+      await p.waitForTimeout(250);
+    }
+    for (let i = 0; i < 80 && !(await sceneTexts(p)).includes('You vs you'); i++) await p.waitForTimeout(250);
+    await p.waitForTimeout(1000);
+    const texts = [...await sceneTexts(p), await p.evaluate(() => document.body.innerText)];
+    if (process.env.DEBUG_J) console.log(texts);
+    const notes = texts.join('\n').match(/[^\n:]+: (up|down) \d+ on last week/g) ?? [];
+    const you = await p.evaluate(() => document.getElementById('app').classList.contains('with-you'));
+    ok(you && notes.some(n => /: up 20 on last week/.test(n)), `J: the end screen compares this week with last (${JSON.stringify(notes)}, with-you ${you})`);
+    ok(!notes.some(n => /Make the Target/.test(n)), `J: and no Quick Math score counts as Make the Target's (${JSON.stringify(notes)})`);
+    await shot(p, 'end-trend-1280.png');
+    ok(!errs.length, `J: no page errors (${errs.slice(0, 3)})`);
+  } finally { await ctx.close(); }
+}
+
+// K. A long card value (2026-12-17 is 4, 9, 9, 13: 4 ÷ 9, ÷ 13, then 9 minus it is −1049/117) fits on its card
+async function cardFit(vp, tag) {
+  const D = '2026-12-17';
+  const seed = { ['quantl:day:' + D]: JSON.stringify({ v: 1, day: D, fmt: 3, active: null,
+    rounds: [{ task: 'cut', score: 72, answer: null, timedOut: true, result: null }, { task: 'ballpark', score: 64, answer: null, timedOut: true, result: null }, null, null, null, null] }) };
+  const phone = vp.width < 1000;
+  const { ctx, p, errs } = await open({ viewport: vp, ...(phone ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}) }, '?debug&day=' + D, seed);
+  try {
+    let s = await toRound3Card(p); await p.waitForTimeout(1000);
+    await p.click('#primary');
+    s = await until(p, s => s.phase === 'play', 5000, 50);
+    await play(p, [[1, '/', 2], [1, '/', 3], [2, '-', 1]]);
+    await p.waitForTimeout(600);
+    s = await appState(p);
+    const fit = await p.evaluate(() => [...document.querySelectorAll('#stage .mt-card')].map(e => ({ t: e.textContent.trim(), w: e.querySelector('.mt-num').scrollWidth, card: e.clientWidth })));
+    ok(s.stageCards.join() === '−1049/117' && fit.length === 1 && fit[0].w <= fit[0].card, `K ${tag}: −1049/117 fits on its card (${JSON.stringify(fit)})`);
+    await shot(p, `card-fit-${tag}.png`);
+    ok(!errs.length, `K ${tag}: no page errors (${errs.slice(0, 3)})`);
+  } finally { await ctx.close(); }
+}
+
+// L. Practice's "Show a way" is big enough to tap on a phone
+async function showWayTouch() {
+  const { ctx, p, errs } = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, '?practice&debug');
+  try {
+    await until(p, s => s.card, 8000); await p.waitForTimeout(1000);
+    await p.tap('#primary');
+    await until(p, s => s.target && s.stageCards.length === 4 && !s.card, 6000);
+    const h = await p.evaluate(() => { const b = [...document.querySelectorAll('#controls button')].find(b => b.textContent.trim() === 'Show a way'); return b ? Math.round(b.getBoundingClientRect().height) : null; });
+    ok(h >= 44, `L: practice's Show a way is at least 44 px tall at 390x844 (${h})`);
+    ok(!errs.length, `L: no page errors (${errs.slice(0, 3)})`);
+  } finally { await ctx.close(); }
+}
+
+// M. Quick Math practice's saved settings and bests are removed from the device; nothing else is
+async function oldPractice() {
+  const seed = { 'quantl:practice:settings': '{"ops":["+"]}', 'quantl:practice:best:add-12': '17', 'quantl:practice:best:mul': '9', 'quantl:keep-me': '1' };
+  const { ctx, p, errs } = await open({}, '?debug&day=' + DAY, seed);
+  try {
+    const keys = await p.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('quantl:')));
+    ok(!keys.some(k => k.startsWith('quantl:practice:')) && keys.includes('quantl:keep-me'), `M: the old practice keys are gone, others stay (${keys})`);
+    ok(!errs.length, `M: no page errors (${errs.slice(0, 3)})`);
+  } finally { await ctx.close(); }
+}
+
+// N. A solve at or past the round's limit scores 0 (the score itself, through ?debug)
+async function lateScore() {
+  const { ctx, p, errs } = await open();
+  try {
+    const moves = SOLUTION.map(([a, op, b]) => ({ a: a - 1, op, b: b - 1 }));
+    const pts = await p.evaluate(async ([numbers, target, moves]) => {
+      const r = window.__quantl.app.tasks.find(t => t.id === 'target'), q = { numbers, target };
+      const at = async (ms, o) => (await r.score(q, { ms, moves }, o)).points;
+      return { s89: await at(89000), s90: await at(90000), s95: await at(95000), l3: await at(3000, { limit: 3 }), l3b: await at(2900, { limit: 3 }) };
+    }, [NUMBERS, TARGET, moves]);
+    ok(pts.s89 === expected(89) && pts.s90 === 0 && pts.s95 === 0 && pts.l3 === 0 && pts.l3b === 100,
+      `N: a solve at 89 s scores ${expected(89)}, at 90 s or later 0, and at a shorter round's limit 0 (${JSON.stringify(pts)})`);
+    ok(!errs.length, `N: no page errors (${errs.slice(0, 3)})`);
   } finally { await ctx.close(); }
 }
 
 const src = fs.readFileSync(path.join(PLAY, 'v1/index.html'), 'utf8');
 ok(!/Quick Math/.test(src), 'the page has no "Quick Math" anywhere');
 ok(!/Quick Math/.test(fs.readFileSync(path.join(PLAY, 'privacy.html'), 'utf8')), 'the privacy page no longer names Quick Math (its practice ranges are gone)');
-const run = async (name, f) => { try { await f(); } catch (e) { ok(false, `${name}: ${e.message.split('\n')[0]}`); } };
+// ONLY=H,I runs just the parts named (their first letters)
+const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
+const run = async (name, f) => { if (only && !only.includes(name[0])) return; try { await f(); } catch (e) { ok(false, `${name}: ${e.message.split('\n')[0]}`); } };
 try {
   await Promise.all([run('A', laptopDay), run('B', slowSolve), run('C', shortDay)]);
   await Promise.all([
     run('D 390x844', () => phone({ width: 390, height: 844 }, '390x844')),
     run('D 844x390', () => phone({ width: 844, height: 390 }, '844x390')),
-    run('E', practice), run('F', oldDay), run('G', oldMidRound)]);
+    run('E', practice), run('F', oldDay), run('G ahead', () => oldMidRound(true)), run('G behind', () => oldMidRound(false))]);
+  await Promise.all(['double click', 'two taps', 'Enter twice', 'Enter twice on the button', 'Enter held'].map(how => run('H ' + how, () => doublePress(how))));
+  await Promise.all([run('I', staleHint), run('J', trend),
+    run('K 1280x800', () => cardFit({ width: 1280, height: 800 }, '1280x800')), run('K 844x390', () => cardFit({ width: 844, height: 390 }, '844x390')),
+    run('L', showWayTouch), run('M', oldPractice), run('N', lateScore)]);
 } finally {
   await browser.close(); server.kill();
 }
