@@ -362,6 +362,7 @@ async function oldMidRound() {
 
 const src = fs.readFileSync(path.join(PLAY, 'v1/index.html'), 'utf8');
 ok(!/Quick Math/.test(src), 'the page has no "Quick Math" anywhere');
+ok(!/Quick Math/.test(fs.readFileSync(path.join(PLAY, 'privacy.html'), 'utf8')), 'the privacy page no longer names Quick Math (its practice ranges are gone)');
 const run = async (name, f) => { try { await f(); } catch (e) { ok(false, `${name}: ${e.message.split('\n')[0]}`); } };
 try {
   await Promise.all([run('A', laptopDay), run('B', slowSolve), run('C', shortDay)]);
